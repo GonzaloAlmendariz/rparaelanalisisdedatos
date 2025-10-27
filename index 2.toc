@@ -1,0 +1,157 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Agradecimientos}{7}{chapter*.2}%
+\contentsline {chapter}{Introducción}{9}{chapter*.3}%
+\contentsline {chapter}{Estructura del libro}{11}{chapter*.4}%
+\contentsline {chapter}{\numberline {1}Fundamentos de la Estadística}{15}{chapter.1}%
+\contentsline {section}{\numberline {1.1}La estadística y las ciencias sociales}{16}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Datos}{18}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Variables y variabilidad}{20}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Tipos de variables}{21}{subsection.1.3.1}%
+\contentsline {section}{\numberline {1.4}Muestreo}{22}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Tipos de muestreo}{23}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Comparación de métodos de muestreo}{27}{subsection.1.4.2}%
+\contentsline {section}{\numberline {1.5}Estadística descriptiva e inferencial}{28}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Flor y el transporte público en Lima Metropolitana}{30}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Resumen del capítulo}{32}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Ejercicios}{32}{section.1.8}%
+\contentsline {chapter}{\numberline {2}Fundamentos de R}{35}{chapter.2}%
+\contentsline {section}{\numberline {2.1}R como lenguaje de programación}{36}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Instalación de R y RStudio}{37}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Interfaz}{38}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Crear y configurar tu carpeta de trabajo}{40}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Crear un archivo de script}{42}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Flujo de trabajo}{44}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Objetos}{48}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Nombrar un objeto}{49}{subsection.2.4.1}%
+\contentsline {section}{\numberline {2.5}Funciones}{49}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Paquetes}{53}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Instalar un paquete}{54}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Cargar un paquete}{54}{subsection.2.6.2}%
+\contentsline {section}{\numberline {2.7}Elementos}{55}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}Tipos de elementos}{55}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}Operaciones básicas}{58}{subsection.2.7.2}%
+\contentsline {section}{\numberline {2.8}Tipos de objetos}{60}{section.2.8}%
+\contentsline {subsection}{\numberline {2.8.1}Vectores}{66}{subsection.2.8.1}%
+\contentsline {subsection}{\numberline {2.8.2}Operaciones con vectores}{67}{subsection.2.8.2}%
+\contentsline {subsection}{\numberline {2.8.3}Selección de elementos en vectores}{70}{subsection.2.8.3}%
+\contentsline {section}{\numberline {2.9}Flor y el análisis de datos electorales}{74}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Resumen del capítulo}{78}{section.2.10}%
+\contentsline {section}{\numberline {2.11}Ejercicios}{79}{section.2.11}%
+\contentsline {chapter}{\numberline {3}Integración}{83}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Data.frames}{84}{section.3.1}%
+\contentsline {section}{\numberline {3.2}El flujo de trabajo en el Tidyverse}{87}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Importación y resumen}{88}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Importación}{88}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Funciones resumen}{91}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}Limpieza}{95}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Manipulación}{102}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Funciones principales}{103}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Dplyr en acción}{115}{subsection.3.5.2}%
+\contentsline {section}{\numberline {3.6}Visualización}{119}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Fundamentos de ggplot2}{119}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Tipos de gráficos}{134}{subsection.3.6.2}%
+\contentsline {section}{\numberline {3.7}Flor y el análisis del bienestar social}{141}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Resumen del capítulo}{150}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Ejercicios}{151}{section.3.9}%
+\contentsline {chapter}{\numberline {4}Estadística descriptiva}{156}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Resúmenes numéricos}{157}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Medidas de tendencia central}{157}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Medidas de dispersión}{163}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Medidas de posición}{168}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Medidas de forma de la distribución}{170}{subsection.4.1.4}%
+\contentsline {section}{\numberline {4.2}Resúmenes categóricos}{174}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Gráficos descriptivos}{176}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Gráficos para variables numéricas}{176}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Gráficos para variables categóricas}{195}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Prácticas a evitar al crear gráficos}{202}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Análisis exploratorio de datos}{204}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Análisis univariado}{205}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Análisis bivariado}{210}{subsection.4.4.2}%
+\contentsline {section}{\numberline {4.5}Flor analiza la confianza en instituciones}{218}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Resumen del capítulo}{231}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Ejercicios}{232}{section.4.7}%
+\contentsline {chapter}{\numberline {5}Probabilidad}{238}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Fundamentos de Probabilidad}{238}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}La probabilidad como frecuencia relativa a largo plazo}{241}{subsection.5.1.1}%
+\contentsline {section}{\numberline {5.2}Distribuciones de probabilidad}{254}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Distribución Binomial}{257}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Distribución de Poisson}{260}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Distribución Normal}{264}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}La distribución normal en detalle}{268}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Funciones para distribuciones de probabilidad}{271}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Probabilidades y valor z}{276}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Distribución muestral}{285}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Teorema del límite central}{290}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Flor y el uso de las redes sociales}{294}{section.5.8}%
+\contentsline {section}{\numberline {5.9}Resumen del capítulo}{300}{section.5.9}%
+\contentsline {section}{\numberline {5.10}Ejercicios}{302}{section.5.10}%
+\contentsline {chapter}{\numberline {6}Estadística inferencial}{308}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Estimación}{310}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Estimación y la regla empírica}{310}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Nivel de Confianza y Alfa}{312}{subsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.1.3}Construcción del Intervalo de Confianza}{315}{subsection.6.1.3}%
+\contentsline {subsection}{\numberline {6.1.4}Intervalo de Confianza para una Media}{322}{subsection.6.1.4}%
+\contentsline {subsection}{\numberline {6.1.5}Intervalo de Confianza para una Proporción}{327}{subsection.6.1.5}%
+\contentsline {section}{\numberline {6.2}Contraste de hipótesis}{332}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Pasos del Contraste de Hipótesis}{332}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Contraste de Hipótesis para una Media}{340}{subsection.6.2.2}%
+\contentsline {subsection}{\numberline {6.2.3}Contraste de Hipótesis para una Proporción}{344}{subsection.6.2.3}%
+\contentsline {subsection}{\numberline {6.2.4}Tipos de error}{346}{subsection.6.2.4}%
+\contentsline {section}{\numberline {6.3}Supuestos en la inferencia}{357}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Resumen del capítulo}{360}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Ejercicios}{361}{section.6.5}%
+\contentsline {chapter}{\numberline {7}Comparando grupos}{365}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Comparación entre dos medias}{367}{section.7.1}%
+\contentsline {subsection}{\numberline {7.1.1}Estimación para la diferencia de medias}{370}{subsection.7.1.1}%
+\contentsline {subsection}{\numberline {7.1.2}Contraste de hipótesis para la diferencia de medias}{374}{subsection.7.1.2}%
+\contentsline {section}{\numberline {7.2}Comparación entre proporciones}{379}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}Estimación para la diferencia de proporciones}{382}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Contraste de hipótesis para la diferencia de proporciones}{387}{subsection.7.2.2}%
+\contentsline {section}{\numberline {7.3}Comparaciones de dos grupos relacionados}{392}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Comparación de múltiples grupos}{398}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}ANOVA}{398}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Chi-Cuadrado}{407}{subsection.7.4.2}%
+\contentsline {section}{\numberline {7.5}Supuestos}{414}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Pruebas no paramétricas}{415}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Remuestreo e inferencia con el paquete infer}{418}{section.7.7}%
+\contentsline {subsection}{\numberline {7.7.1}Estimación y contraste de hipótesis para una media}{420}{subsection.7.7.1}%
+\contentsline {subsection}{\numberline {7.7.2}Estimación y contraste de hipótesis para una proporción}{428}{subsection.7.7.2}%
+\contentsline {subsection}{\numberline {7.7.3}Estimación y contraste de hipótesis de medias entre dos grupos}{434}{subsection.7.7.3}%
+\contentsline {subsection}{\numberline {7.7.4}Estimación y contraste de hipótesis de proporción entre dos grupos}{441}{subsection.7.7.4}%
+\contentsline {section}{\numberline {7.8}Resumen del capítulo}{447}{section.7.8}%
+\contentsline {section}{\numberline {7.9}Ejercicios}{448}{section.7.9}%
+\contentsline {chapter}{\numberline {8}Regresión}{453}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Regresión lineal simple}{453}{section.8.1}%
+\contentsline {subsection}{\numberline {8.1.1}Ecuación de regresión lineal}{456}{subsection.8.1.1}%
+\contentsline {subsection}{\numberline {8.1.2}Mínimos cuadrados ordinarios (OLS)}{466}{subsection.8.1.2}%
+\contentsline {subsection}{\numberline {8.1.3}Desviación estándar condicional}{468}{subsection.8.1.3}%
+\contentsline {subsection}{\numberline {8.1.4}La correlación y la pendiente}{470}{subsection.8.1.4}%
+\contentsline {subsection}{\numberline {8.1.5}Coeficiente de determinación}{471}{subsection.8.1.5}%
+\contentsline {subsection}{\numberline {8.1.6}Resumen del modelo en R con \texttt {summary()}}{473}{subsection.8.1.6}%
+\contentsline {section}{\numberline {8.2}Inferencia de coeficientes para el modelo lineal}{476}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}Estimación de la pendiente}{477}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}Prueba de independencia: contraste de hipótesis sobre \(\beta \)}{480}{subsection.8.2.2}%
+\contentsline {subsection}{\numberline {8.2.3}Supuestos y calidad de ajuste}{483}{subsection.8.2.3}%
+\contentsline {section}{\numberline {8.3}Regresión múltiple}{493}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Modelo de regresión múltiple}{495}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Control de variables}{498}{subsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.3.3}Evaluando multicolinealidad}{502}{subsection.8.3.3}%
+\contentsline {subsection}{\numberline {8.3.4}R2 en la correlación múltiple}{505}{subsection.8.3.4}%
+\contentsline {subsection}{\numberline {8.3.5}Inferencia de coeficientes}{508}{subsection.8.3.5}%
+\contentsline {subsection}{\numberline {8.3.6}Modelos múltiples con interacción}{511}{subsection.8.3.6}%
+\contentsline {section}{\numberline {8.4}Un vistazo a otros modelos de regresión}{519}{section.8.4}%
+\contentsline {subsection}{\numberline {8.4.1}Más allá de la linealidad}{520}{subsection.8.4.1}%
+\contentsline {subsection}{\numberline {8.4.2}Modelos lineales generalizados}{522}{subsection.8.4.2}%
+\contentsline {section}{\numberline {8.5}Resumen del capítulo}{524}{section.8.5}%
+\contentsline {section}{\numberline {8.6}Ejercicios}{525}{section.8.6}%
+\contentsline {chapter}{\numberline {9}Glosario de funciones y operaciones útiles en R}{528}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Vectores}{528}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Data.frames}{532}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Limpieza y reestructuración de datos}{540}{section.9.3}%
+\contentsline {section}{\numberline {9.4}Dplyr para manipulacion de datos}{552}{section.9.4}%
+\contentsline {section}{\numberline {9.5}Ggplot para la elaboración de gráficos}{561}{section.9.5}%
+\contentsline {section}{\numberline {9.6}Complementos de ggplot2}{573}{section.9.6}%
+\contentsline {section}{\numberline {9.7}Dlookr para análisis exploratorio}{587}{section.9.7}%
+\contentsline {chapter}{Solucionario}{596}{chapter*.60}%
+\contentsline {chapter}{Bilbiografía}{600}{chapter*.61}%
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

@@ -1,0 +1,297 @@
+# Fundamentos de R II
+
+## Tipos de elementos
+
+R reconoce una serie de distintos tipos de datos. Entre los más usados están:
+
+-   **numerics:** números decimales como 7.85 o 23.2.
+-   **logical:** valores lógicos TRUE y FALSE.
+-   **character:** texto, debe estar entre comillas, por ejemplo "Hola que tal".
+
+Algunos ejemplos:
+
+```{r}
+# Creamos distintos tipos de variables
+
+num <- 3.5 
+logic <- FALSE
+chr <- "Hey, este es un texto"
+
+# Los podemos mostrar con solo llamar el nombre de la variable
+
+num
+logic
+chr
+```
+
+Una forma muy práctica de asegurarnos qué tipo de elemento es la variable es llamar a la función `class()`, simplemente tomando como argumento el nombre de la variable:
+
+```{r}
+class(num)
+```
+
+Hagámoslo para el resto:
+
+```{r}
+class(logic)
+class(chr)
+```
+
+## Tipos de objetos
+
+En R, los datos se organizan en estructuras denominadas **objetos**. Es importante notar que un **elemento** se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres), mientras que un **objeto** es una estructura que puede contener uno o más elementos. Los tipos de objetos principales incluyen **vectores**, **matrices**, **listas**, **dataframes** y **factores**.
+
+1.  **Vectores:**
+    -   Son una secuencia de elementos del mismo tipo.
+    -   Pueden ser de tipo numérico, lógico, o de caracteres.
+    -   Se pueden crear utilizando la función `c()`.
+
+```{r}
+# Ejemplo de vector numérico
+numeros = c(1, 2, 3, 4, 5)
+   
+# Ejemplo de vector de caracteres
+letras = c("a", "b", "c", "d", "e")
+
+numeros
+
+letras
+```
+
+2.  **Matrices:**
+    -   Son una estructura bidimensional de elementos del mismo tipo.
+    -   Se pueden crear utilizando la función `matrix()`.
+
+```{r}
+# Ejemplo de matriz numérica
+matriz_numerica = matrix(1:9, nrow = 3, ncol = 3)
+   
+# Ejemplo de matriz de caracteres
+matriz_caracteres = matrix(letters[1:9], nrow = 3, ncol = 3)
+
+matriz_numerica
+
+matriz_caracteres
+```
+
+3.  **Listas:**
+    -   Son una colección ordenada de objetos que pueden ser de diferentes tipos.
+    -   Se pueden crear utilizando la función `list()`.
+
+```{r}
+# Ejemplo de lista
+mi_lista = list(numeros, letras, matriz_numerica)
+
+mi_lista
+```
+
+4.  **Factores:**
+    -   Son utilizados para representar datos categóricos.
+    -   Se pueden crear utilizando la función `factor()`.
+
+```{r}
+# Ejemplo de factor
+temperaturas = c("Alta", "Baja", "Alta", "Media", "Baja")
+temperaturas = factor(temperaturas)
+```
+
+5.  **DataFrames:**
+    -   Son estructuras de datos tabulares similares a las tablas de una base de datos o hoja de cálculo.
+    -   Cada columna puede contener diferentes tipos de datos.
+    -   Se pueden crear utilizando la función `data.frame()`.
+
+```{r}
+# Ejemplo de data frame
+datos = data.frame(numeros, letras, temperaturas)
+
+datos
+```
+
+## Funciones II
+
+Por ejemplo:
+
+### La funcion seq()
+
+La función `seq()` en R genera secuencias de números y se utiliza mucho para crear rangos o intervalos:
+
+Argumentos:
+
+-   **`from`**: Es el valor inicial de la secuencia. Por defecto, es `1`. Esto indica desde qué número empezará la secuencia.
+
+-   **`to`**: Es el valor final de la secuencia, es decir, hasta dónde llegará. Si no se especifica, solo se toma el valor de `from` y se genera un solo número.
+
+-   **`by`**: Es el valor del incremento de la secuencia, es decir, cuánto va a aumentar o disminuir en cada paso. Por defecto, lo calcula automáticamente según el intervalo entre `from` y `to`.
+
+-   **`length.out`**: Especifica cuántos elementos debería tener la secuencia. Si no se especifica, la secuencia se ajusta al valor de `by` y los valores de `from` y `to`. Si se especifica, este valor define el número total de elementos de la secuencia, redondeando si es necesario.
+
+-   **`along.with`**: Crea una secuencia cuya longitud será la misma que la de otro objeto (por ejemplo, un vector). Se usa para generar secuencias basadas en la longitud de otro elemento.
+
+Cómo funciona:
+
+La función `seq()` genera una secuencia de números a partir de los valores que se le pasen en `from`, `to`, y `by`. Si usas `length.out` o `along.with`, puedes controlar la longitud de la secuencia en lugar de definir un `by` específico. Aquí algunos ejemplos básicos de cómo se usa:
+
+Ejemplo 1: Generar una secuencia del 1 al 10
+
+```{r}
+seq(from = 1, to = 10)
+```
+
+Esto generaría: `1, 2, 3, 4, ..., 10`
+
+Ejemplo 2: Generar una secuencia de 1 a 10, pero de dos en dos
+
+```{r}
+seq(from = 1, to = 10, by = 2)
+```
+
+Esto generaría: `1, 3, 5, 7, 9`
+
+Ejemplo 3: Generar una secuencia con 5 elementos entre 1 y 10
+
+```{r}
+seq(from = 1, to = 10, length.out = 5)
+```
+
+Esto generaría: `1, 3.25, 5.5, 7.75, 10`
+
+Ejemplo 4: Crear una secuencia con la misma longitud que otro vector
+
+```{r}
+vector = c(4, 5, 6, 7, 8, 9)
+seq(along.with = vector)
+```
+
+Otro ejemplo:
+
+Aquí tienes una explicación sencilla de los argumentos de la función `mean()` en R, similar a lo que hicimos con la función `seq()`:
+
+### La función `mean()`:
+
+Calcula la media aritmética de un conjunto de datos, con opciones para excluir valores faltantes (NA) o recortar valores en los extremos.
+
+Argumentos:
+
+-   **`x`**: Es el objeto en R que contiene los datos, típicamente un vector de números o valores lógicos. Se calcula la media de estos datos.
+
+-   **`trim`**: Representa la fracción de datos a recortar de los extremos antes de calcular la media. Por ejemplo, un valor de `0.1` eliminará el 10% de los valores más pequeños y más grandes antes de calcular la media. Este valor puede ir de `0` (sin recorte) a `0.5` (recorta el 50% de los datos en total).
+
+-   **`na.rm`**: Es un valor lógico (`TRUE` o `FALSE`) que indica si deben eliminarse los valores `NA` (faltantes) antes de calcular la media. Si se pone `TRUE`, los `NA` se ignoran. Si se deja como `FALSE`, se producirá un error si hay valores faltantes.
+
+-   **`...`**: Permite pasar otros argumentos adicionales a la función, generalmente utilizados por otros métodos o funciones específicas.
+
+Ejemplos de uso:
+
+Ejemplo 1: Calcular la media de un vector numérico
+
+``` r
+mean(c(1, 2, 3, 4, 5))
+```
+
+Resultado: `3`, ya que es la media de los números.
+
+Ejemplo 2: Calcular la media ignorando los valores faltantes (NA)
+
+``` r
+mean(c(1, 2, NA, 4, 5), na.rm = TRUE)
+```
+
+Resultado: `3`, los valores `NA` se ignoran y no afectan el cálculo.
+
+Ejemplo 3: Calcular la media recortando el 10% de los valores más altos y más bajos
+
+``` r
+mean(c(1, 2, 3, 4, 5), trim = 0.1)
+```
+
+Resultado: En este caso, la media se calcula sobre el 80% de los datos centrales, eliminando el 10% más pequeño y el 10% más grande antes de calcular.
+
+En resumen, la función `mean()` te permite calcular la media de un conjunto de datos de una manera flexible, controlando si quieres eliminar valores extremos o ignorar los datos faltantes.
+
+## Paquetes
+
+En R, muchas de las funciones que queremos realizar pueden pueden realizarse a través de "paquetes". Un paquete en R es como una caja de herramientas que contiene funciones específicas para realizar un grupo de tareas en particular. Existen paquetes para cada cosa. Por ejemplo, el paquete dplyr (lo veremos en detalle más adelante) es un paquete muy popular para poder fácilmente y a través de un código intuitivo y legible manipular datos.
+
+Es importante que entendamos la diferencia entre instalar y cargar un paquete en R. Podemos usar la analogía de una caja de herramientas. Imagina que tienes una caja de herramientas en un almacén y necesitas usar algunas de esas herramientas en tu mesa de trabajo.
+
+### Instalar un paquete
+
+Instalar un paquete en R es como ir al almacén y comprar una caja de herramientas. Una vez que la compras, la llevas a tu almacén personal para tenerla disponible cuando la necesites. Este proceso se realiza solo una vez para cada paquete, a menos que necesites actualizarlo.
+
+En R, para instalar un paquete lo realizamos con la función `install.packages()` y el nombre del paquete entre comillas.
+
+```{r}
+# install.packages('dplyr')
+```
+
+### Cargar un paquete
+
+Cargar un paquete en R es como sacar la caja de herramientas del almacén y ponerla en tu mesa de trabajo. Solo así puedes acceder a las herramientas dentro de la caja y usarlas para tus proyectos. Esto se hace cada vez que empiezas a trabajar en un nuevo documento o sesión de R.
+
+Esto lo hacemos con la función `library()`.
+
+```{r, echo=FALSE}
+library(dplyr)
+```
+
+Si solo necesitas una función específica de un paquete y no quieres cargar todo el paquete, puedes hacerlo usando `::`. Esto es como sacar una sola herramienta de la caja sin poner toda la caja en tu mesa de trabajo.
+
+Por ejemplo, para usar la función describe del paquete `psych` sin cargar todo el paquete, puedes hacer lo siguiente:
+
+```{r}
+data(cars)
+# Usar la función describe del paquete psych
+psych::describe(cars)
+
+```
+
+Lo que hace esta línea es acceder a la función `describe` dentro del paquete `psych` y aplicarla a los datos de `crecimiento_neto`. Al utilizar `psych::describe()`, estamos indicando explícitamente que queremos usar esta función del paquete `psych`, sin necesidad de cargar todo el paquete con `library(psych)`.
+
+Esto proporciona un resumen estadístico de los datos, incluyendo medidas como la media, la desviación estándar y los valores mínimos y máximos, sin necesidad de cargar todo el paquete `psych`. No te preocupes si estos conceptos aún no te son familiares; más adelante, en la sección de estadística descriptiva, utilizaremos `psych` para calcular y analizar estas estadísticas descriptivas de nuestros datos.
+
+Recuerda:
+
+-   **Instalar un paquete** es obtener y guardar la caja de herramientas en tu almacén personal.
+
+-   **Cargar un paquete** es poner esa caja de herramientas en tu mesa de trabajo para poder usar las herramientas que contiene.
+
+-   **Cargar una función del paquete** es solo coger una herramienta de la caja.
+
+### Repositorio
+
+El Repositorio es el lugar desde donde se descargan los paquetes en R. En general, los paquetes de R se almacenan en repositorios centralizados que permiten acceder a ellos de manera fácil y confiable. Los repositorios más comunes en R son:
+
+CRAN (Comprehensive R Archive Network): Es el repositorio oficial y más utilizado en R. CRAN alberga miles de paquetes que han pasado pruebas de calidad y están disponibles para instalación tanto en formato binario como en código fuente.
+
+GitHub: Es una plataforma de desarrollo colaborativo donde los programadores pueden alojar y compartir su código. Los paquetes de R también pueden estar disponibles en GitHub, y los desarrolladores suelen usar este repositorio para compartir versiones en desarrollo o experimentales de sus paquetes.
+
+-   **Repository (Repositorio)**: Indica de dónde proviene el paquete (por ejemplo, CRAN o GitHub).
+-   **Source**: Muestra si el código fuente del paquete se descarga desde internet o ya está en disco.
+-   **Bundle**: Indica si el paquete está en un formato comprimido o empaquetado en el disco.
+-   **Binary**: Muestra si el paquete se instala desde un archivo binario, que es más rápido de cargar.
+-   **Installed (Instalado)**: Muestra si el paquete está ya instalado en la biblioteca de R (en tu computadora).
+-   **In Memory**: Muestra si el paquete ha sido cargado en la memoria del entorno de R para ser utilizado.
+
+### Funciones para paquetes:
+
+-   **`library()`**: Carga un paquete ya instalado en la memoria (no lo instala).
+
+-   **`install.packages()`**: Descarga e instala el paquete desde CRAN en formato binario o fuente.
+
+-   **`install.packages(type = "source")`**: Fuerza la instalación desde el código fuente (más lento), descargándolo desde CRAN.
+
+-   **`devtools::install_github()`**: Descarga e instala el paquete desde GitHub, usando el código fuente.
+
+-   **`devtools::install()`**: Instala un paquete local que ya está en disco (por ejemplo, uno que hayas desarrollado o descargado).
+
+-   **`devtools::build()`**: Empaqueta el código de un paquete en un archivo comprimido que se puede compartir o instalar. Lo crea desde el código fuente.
+
+-   **`devtools::build(binary = TRUE)`**: Crea un archivo binario del paquete, que se instala más rápido que el código fuente.
+
+-   **`devtools::load_all()`**: Carga un paquete desde su código fuente en la memoria, útil para el desarrollo sin necesidad de instalarlo cada vez.
+
+-   Algunas funciones como `library()` solo cargan un paquete ya instalado en la memoria.
+
+-   Funciones como `install.packages()` obtienen los paquetes desde internet (CRAN) y los instalan en la biblioteca.
+
+-   Las funciones de `devtools` son más útiles para desarrolladores, ya que permiten construir y cargar paquetes localmente sin pasar por CRAN.

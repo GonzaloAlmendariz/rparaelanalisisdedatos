@@ -1,0 +1,65 @@
+project:
+  type: book
+  output-dir: docs
+
+lang: es
+
+book:
+  title: "R para el análisis de datos"
+  author: "Gonzalo Almendariz Villanueva"
+
+  chapters:
+    - index.qmd
+    - intro.qmd
+    - summary.qmd
+    - fundamentos.qmd
+    - fundamentosR.qmd
+    - integración.qmd
+    - statdesc.qmd
+    - prob.qmd
+    - inf.qmd
+    - comp.qmd
+    - regr.qmd
+    - glosariofunciones.qmd
+    - solucionario.qmd
+    - references.qmd
+
+  site-url: https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/
+  repo-url: https://github.com/gonzaloalmendariz/rparaelanalisisdedatos
+
+bibliography: references.bib
+
+format:
+  html:
+    theme: cosmo
+    lang: es
+    page-navigation: true
+    number-sections: true
+    anchor-sections: true
+    smooth-scroll: true
+
+    # TOC del capítulo
+    toc: true
+    toc-location: right
+    toc-depth: 3
+    toc-expand: true
+
+    # Estilo propio y toggle para TOC móvil
+    css: styles.css
+    include-after-body: toc-toggle.html
+
+  pdf:
+    documentclass: scrreprt
+    toc: true
+    number-sections: true
+    classoption: ["twoside"]
+    geometry: inner=3.2cm, outer=2.5cm, top=2.5cm, bottom=2.8cm, includeheadfoot
+    include-in-header: include.tex
+    pdf-engine: pdflatex
+
+  epub:
+    toc: true
+    number-sections: true
+    cover-image: portada.jpg
+
+editor: visual

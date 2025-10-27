@@ -1,0 +1,392 @@
+# Fundamentos de R
+
+### 1. Operaciones con variables
+
+Las **variables** son una parte fundamental de cualquier lenguaje de programación, y R no es la excepción. Una variable es un contenedor que almacena un valor para que lo puedas reutilizar más adelante en cálculos o análisis. En R, puedes asignar un valor a una variable utilizando el operador de asignación `=` o `<-`. Ambos funcionan de manera similar, pero en R es común utilizar `<-` para asignar valores.
+
+Por ejemplo, si deseas asignar el número 12 a una variable llamada `x`, escribirías:
+
+``` {r}
+x <- 12
+```
+
+Una vez que hayas asignado un valor a una variable, puedes realizar **operaciones aritméticas** con ella, tales como:
+
+-   **Suma (`+`)**: Combina dos valores.
+-   **Resta (`-`)**: Resta un valor de otro.
+-   **Multiplicación (`*`)**: Multiplica dos valores.
+-   **División (`/`)**: Divide un valor entre otro.
+-   **Potencia (`^`)**: Eleva un número a una potencia.
+
+Por ejemplo, si tienes dos variables `x <- 12` y `y <- 8`, puedes realizar las siguientes operaciones:
+
+```{r}
+x = 12
+
+y = 8
+```
+
+``` {r}
+suma <- x + y         # Suma de x e y
+resta <- x - y        # Resta de x menos y
+producto <- x * y     # Multiplicación de x por y
+division <- x / y     # División de x entre y
+potencia <- x^y       # x elevado a la potencia de y
+```
+
+### 2. Comparación de variables
+
+Además de realizar operaciones aritméticas, R te permite hacer **comparaciones** entre variables. Estas comparaciones son útiles para saber si un valor es mayor, menor, igual o diferente a otro valor. Los resultados de estas comparaciones son valores **lógicos** que pueden ser `TRUE` (verdadero) o `FALSE` (falso).
+
+Los operadores de comparación más comunes en R son:
+
+-   `>` (mayor que)
+-   `<` (menor que)
+-   `>=` (mayor o igual que)
+-   `<=` (menor o igual que)
+-   `==` (igual a)
+-   `!=` (diferente de)
+
+Por ejemplo, si tienes las variables `x <- 12` y `y <- 8`, puedes hacer las siguientes comparaciones:
+
+``` {r}
+x > y    # ¿Es x mayor que y? (TRUE)
+x <= y   # ¿Es x menor o igual que y? (FALSE)
+x == y   # ¿Son x e y iguales? (FALSE)
+x != y   # ¿Son x y y diferentes? (TRUE)
+```
+
+Punto clave:
+
+-   El resultado de una comparación en R siempre es un valor **lógico** (`TRUE` o `FALSE`), que luego puedes usar en otras partes de tu código (como en decisiones o filtros).
+
+
+
+### 3. Creación y selección de elementos de un vector
+
+Los **vectores** son una estructura de datos clave en R. Un vector es simplemente una **secuencia de elementos** del mismo tipo. Puedes pensar en ellos como una lista de valores, donde cada valor tiene una posición, o índice, que comienza en 1 (a diferencia de otros lenguajes de programación donde los índices empiezan en 0).
+
+Para crear un vector, puedes usar la función `c()`, que permite combinar varios valores en una sola estructura. Por ejemplo:
+
+``` {r}
+mis_numeros <- c(1, 2, 3, 4, 5)
+```
+
+En este caso, `mis_numeros` es un vector que contiene los valores 1, 2, 3, 4 y 5.
+
+Una vez que tienes un vector, puedes acceder a sus elementos usando su **posición**, o índice. Por ejemplo:
+
+``` {r}
+mis_numeros[3]  # Devuelve el tercer elemento del vector, en este caso 3
+```
+
+También puedes seleccionar varios elementos a la vez, o aplicar condiciones para extraer solo ciertos valores. Por ejemplo:
+
+```{r}
+mis_numeros[mis_numeros > 3]  # Devuelve los elementos mayores a 3
+```
+
+Punto clave:
+
+-   Un **vector** puede contener cualquier tipo de datos, pero **todos los elementos** del vector deben ser del mismo tipo (por ejemplo, todos numéricos o todos caracteres).
+
+
+### 4. Uso de funciones con vectores
+
+Una de las grandes ventajas de R es la cantidad de **funciones** disponibles para realizar operaciones con vectores. Algunas funciones útiles incluyen:
+
+-   `sum()`: Suma todos los elementos de un vector.
+-   `mean()`: Calcula el promedio (media) de los elementos del vector.
+-   `max()` y `min()`: Devuelven el valor máximo y mínimo de un vector, respectivamente.
+
+Por ejemplo, si tienes el siguiente vector:
+
+``` {r}
+mis_numeros <- c(1, 2, 3, 4, 5)
+```
+
+Puedes realizar las siguientes operaciones:
+
+``` {r}
+suma_total <- sum(mis_numeros)    # Suma de todos los elementos
+promedio <- mean(mis_numeros)     # Promedio de los elementos
+valor_maximo <- max(mis_numeros)  # Valor máximo del vector
+valor_minimo <- min(mis_numeros)  # Valor mínimo del vector
+```
+
+Punto clave:
+
+-   Las funciones en R toman **argumentos** (como el vector sobre el que operan) y devuelven un resultado, como la suma, el promedio, etc.
+
+
+### 5. Comparación de elementos en un vector
+
+Al igual que puedes comparar dos variables, también puedes comparar los elementos de un **vector** entre sí o con otros valores. Esto es muy útil cuando necesitas filtrar o seleccionar ciertos elementos de un vector.
+
+Por ejemplo, si tienes el siguiente vector:
+
+``` {r}
+alturas <- c(150, 165, 172, 180, 190)
+```
+
+Puedes realizar una comparación para encontrar los elementos que cumplen una condición:
+
+``` {r}
+alturas_mayores_170 <- alturas[alturas > 170]  # Selecciona los valores mayores a 170
+```
+
+Otra función útil es `sum()`, que cuenta cuántos elementos de un vector cumplen una condición lógica:
+
+``` {r}
+sum(alturas > 170)  # Cuenta cuántos elementos son mayores a 170
+```
+
+
+### 6. Uso del operador `:` para generar secuencias
+
+El operador `:` en R es una herramienta simple pero muy poderosa que te permite generar secuencias de números de manera rápida. Este operador genera todos los números entre un valor inicial y un valor final.
+
+Por ejemplo:
+
+``` {r}
+secuencia <- 1:10  # Crea una secuencia de 1 a 10
+```
+
+También puedes generar secuencias en orden descendente:
+
+``` {r}
+secuencia_inversa <- 10:1  # Crea una secuencia de 10 a 1
+```
+
+Este operador es muy útil cuando necesitas crear **rangos de números** rápidamente, sin tener que escribirlos manualmente.
+
+
+### 7. Uso de la función `seq()`
+
+La función `seq()` es similar al operador `:`, pero más flexible. Te permite crear secuencias donde puedes controlar el **inicio**, el **final**, y el **incremento** entre los números. Por ejemplo, si quieres una secuencia de números de 0 a 100, con un salto de 10 entre cada número, usarías:
+
+``` {r}
+secuencia <- seq(0, 100, by = 10)
+```
+
+El argumento `by` te permite especificar el tamaño del paso entre los números en la secuencia. 
+
+
+### 8. Uso de la función `rep()` para replicar elementos
+
+La función `rep()` se utiliza para **replicar** un valor un número específico de veces. Esto es útil cuando necesitas crear un vector donde todos los elementos sean iguales o cuando quieres replicar una secuencia de elementos.
+
+Por ejemplo, para crear un vector que contenga el número 5 repetido 10 veces, puedes usar:
+
+``` {r}
+repeticiones <- rep(5, 10)
+```
+
+También puedes replicar una secuencia de números:
+
+``` {r}
+rep(c(1, 2, 3), times = 3)  # Repite el vector (1, 2, 3) tres veces
+```
+
+
+# Ejercicios Propuestos
+
+**Operaciones con variables**
+
+Crea dos variables llamadas `x` y `y` que contengan los valores 12 y 8, respectivamente. Luego, realiza las siguientes operaciones y escribe los resultados:
+
+-   Suma de `x` y `y`
+
+-   Resta de `x` menos `y`
+
+-   Multiplicación de `x` por `y`
+
+-   División de `x` entre `y`
+
+-   Elevación de `x` a la potencia de `y`
+
+```{r}
+# Operaciones con las variables x y y
+x <- 12
+y <- 8
+
+# Suma
+suma <- x + y
+
+# Resta
+resta <- x - y
+
+# Multiplicación
+multiplicacion <- x * y
+
+# División
+division <- x / y
+
+# Potencia
+potencia <- x ^ y
+
+suma
+resta
+multiplicacion
+division
+potencia
+```
+
+**Comparación de variables**
+
+Usando las mismas variables `x` y `y` del ejercicio anterior, realiza las siguientes comparaciones e indica si son verdaderas o falsas:
+
+-   ¿Es `x` mayor que `y`?
+
+-   ¿Es `x` menor o igual que `y`?
+
+-   ¿Son `x` y `y` iguales?
+
+```{r}
+# Comparación de las variables
+x_mayor_y <- x > y
+x_menor_igual_y <- x <= y
+x_igual_y <- x == y
+
+x_mayor_y
+x_menor_igual_y
+x_igual_y
+```
+
+**Creación y selección de elementos de un vector**
+
+Crea un vector numérico llamado `mis_numeros` que contenga los números del 1 al 10. Realiza las siguientes tareas:
+
+-   Selecciona el tercer elemento del vector.
+
+-   Selecciona todos los elementos mayores a 5.
+
+-   Cambia el valor del quinto elemento por 20.
+
+```{r}
+# Creación del vector
+mis_numeros <- 1:10
+
+# Seleccionar el tercer elemento
+tercer_elemento <- mis_numeros[3]
+
+# Seleccionar todos los elementos mayores a 5
+elementos_mayores_a_5 <- mis_numeros[mis_numeros > 5]
+
+# Cambiar el valor del quinto elemento por 20
+mis_numeros[5] <- 20
+
+tercer_elemento
+elementos_mayores_a_5
+mis_numeros
+```
+
+**Uso de funciones con vectores**
+
+Usa el vector `mis_numeros` del ejercicio anterior. Calcula e imprime lo siguiente:
+
+-   La suma de todos los elementos.
+
+-   El promedio de los elementos.
+
+-   El valor máximo y mínimo del vector.
+
+```{r}
+# Suma de todos los elementos
+suma_total <- sum(mis_numeros)
+
+# Promedio de los elementos
+promedio <- mean(mis_numeros)
+
+# Valor máximo y mínimo
+maximo <- max(mis_numeros)
+minimo <- min(mis_numeros)
+
+suma_total
+promedio
+maximo
+minimo
+```
+
+**Comparación de elementos en un vector**
+
+Crea un vector llamado `alturas` con los siguientes valores: 150, 165, 172, 180, 190. Luego, realiza las siguientes tareas:
+
+-   Selecciona las alturas que sean mayores a 170.
+
+-   Indicar cuantas alturas hay mayor a 170 usando `sum()`
+
+-   Indica si existe alguna altura menor a 160.
+
+```{r}
+# Creación del vector de alturas
+alturas <- c(150, 165, 172, 180, 190)
+
+# Seleccionar las alturas mayores a 170
+alturas_mayores_170 <- alturas[alturas > 170]
+
+# Contar cuántas alturas hay mayores a 170
+cuenta_mayores_170 <- sum(alturas > 170)
+
+# Comprobar si existe alguna altura menor a 160
+alguna_menor_160 <- any(alturas < 160)
+
+alturas_mayores_170
+cuenta_mayores_170
+alguna_menor_160
+```
+
+**Uso de la función seq()**
+
+Crea una secuencia de números del 0 al 100 usando la función `seq()` y con un salto de 10 entre cada número. Guarda esta secuencia en una variable llamada `secuencia_10`. Luego, realiza las siguientes tareas:
+
+-   Muestra la longitud de la secuencia (cuántos elementos tiene).
+
+-   Selecciona los elementos que sean mayores a 50.
+
+-   Cambia el valor del tercer elemento de la secuencia a 25.
+
+```{r}
+# Crear una secuencia del 0 al 100 con salto de 10
+secuencia_10 <- seq(0, 100, by = 10)
+
+# Mostrar la longitud de la secuencia
+longitud_secuencia <- length(secuencia_10)
+
+# Seleccionar los elementos mayores a 50
+elementos_mayores_50 <- secuencia_10[secuencia_10 > 50]
+
+# Cambiar el valor del tercer elemento de la secuencia a 25
+secuencia_10[3] <- 25
+
+longitud_secuencia
+elementos_mayores_50
+secuencia_10
+```
+
+**Uso de la función rep() para replicar elementos**
+
+Crea un vector llamado `repeticiones` que contenga el valor 5 repetido 10 veces utilizando la función `rep()`. Luego, realiza las siguientes tareas:
+
+-   Cambia el valor de las posiciones impares del vector repeticiones a 3.
+
+-   Calcula el promedio de todos los elementos del vector.
+
+-   Cambia el último valor del vector a 100.
+
+```{r}
+# Crear un vector con el valor 5 repetido 10 veces
+repeticiones <- rep(5, 10)
+
+# Cambiar el valor de las posiciones impares a 3
+repeticiones[seq(1, length(repeticiones), 2)] <- 3
+
+# Calcular el promedio de todos los elementos
+promedio_repeticiones <- mean(repeticiones)
+
+# Cambiar el último valor del vector a 100
+repeticiones[length(repeticiones)] <- 100
+
+repeticiones
+promedio_repeticiones
+```

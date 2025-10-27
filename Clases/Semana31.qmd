@@ -1,0 +1,121 @@
+
+```{r}
+library(gapminder)
+library(dplyr)
+```
+
+```{r}
+str(gapminder)
+```
+
+```{r}
+skimr::skim(gapminder)
+```
+
+```{r}
+glimpse(gapminder)
+```
+
+Empezando con DPLYR
+
+filter()
+select()
+mutate()
+arrage()
+summarise() | reframe()
+gruop_by()
+
+Filter()
+
+```{r}
+gapminder %>%
+  filter(year == 2007)
+```
+
+```{r}
+gp_america_2007 = gapminder %>%
+  filter(year == 2007,
+         continent == 'Americas')
+```
+
+
+```{r}
+gp_america_2007
+```
+
+```{r}
+gapminder %>% 
+  filter(year == 2007,
+         pop > 100000000)
+```
+
+```{r}
+gapminder %>% 
+  filter(year == 2007,
+         continent == "Africa",
+         lifeExp > 70)
+```
+
+Arrange()
+
+```{r}
+gapminder %>% 
+  filter(year == 2007) %>% 
+  arrange(lifeExp)
+```
+
+```{r}
+gapminder %>% 
+  filter(year == 2007) %>% 
+  arrange(desc(lifeExp))
+```
+
+Mutate()
+
+```{r}
+gapminder_2007 = gapminder %>% 
+  filter(year == 2007)
+```
+
+```{r}
+gapminder_2007
+```
+
+```{r}
+gapminder_2007 = gapminder_2007 %>% 
+  mutate(pbi_total = pop * gdpPercap)
+```
+
+```{r}
+gapminder_2007 %>% 
+  mutate(pbi_total = round((pop * gdpPercap)/ 10000000000))
+```
+
+
+```{r}
+gapminder_2007 %>% 
+  mutate(pbi_total = pop * gdpPercap) %>% 
+  arrange(desc(pbi_total))
+```
+
+summarise()
+
+```{r}
+gapminder_2007 %>% 
+  summarise(esperanza_vida_prom = mean(lifeExp),
+            pop_prom = mean(pop))
+```
+
+gruop_by()
+
+```{r}
+gapminder_2007 %>% 
+  group_by(continent) %>% 
+  summarise(esperanza_vida_prom = mean(lifeExp),
+            poblacion_total = sum(pop)) %>% 
+  arrange(desc(poblacion_total))
+```
+
+
+
+

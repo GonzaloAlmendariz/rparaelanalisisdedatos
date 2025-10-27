@@ -1,0 +1,679 @@
+---
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+casas = read_csv('taiwan_casas.csv')
+```
+
+-   **dist_to_mrt_station_m**: Distancia a la estación de metro MRT más cercana, en metros.
+-   **n_convenience**: Número de tiendas de conveniencia a distancia caminable.
+-   **house_age_years**: Edad de la casa, en años, dividida en 3 grupos.
+-   **price_twd_msq**: Precio de la casa por unidad de área, en dólares taiwaneses (TWD) por metro cuadrado.
+
+```{r}
+head(casas)
+```
+
+```{r}
+glimpse(casas)
+```
+
+Usando el conjunto de datos `taiwan_real_estate`, dibuja un diagrama de dispersión de `price_twd_msq` (eje y) versus `n_convenience` (eje x).
+
+```{r}
+# Dibuja un diagrama de dispersión de n_convenience vs. price_twd_msq
+ggplot(casas, aes(
+  y = price_twd_msq, 
+  x = n_convenience)) +
+  geom_point()
+
+```
+
+Agrega una línea de tendencia lineal sin la banda de confianza.
+
+```{r}
+ggplot(casas, aes(n_convenience, price_twd_msq)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE)
+
+```
+
+Para realizar una regresión lineal en R y obtener el intercepto y la pendiente como variables, puedes utilizar la función `lm()` (que significa "linear model" en inglés). A diferencia de `geom_smooth()` en `ggplot`, `lm()` te permite trabajar directamente con los resultados del modelo y extraer los valores de interés, como el intercepto y la pendiente.
+
+**Define el modelo de regresión lineal**\
+Supongamos que queremos predecir el precio (`price_twd`) en función del tamaño (`s_convenience`):
+
+```{r}
+modelo = lm(price_twd_msq ~ n_convenience, data = casas)
+```
+
+2.  **Explora el modelo**\
+    Utiliza `summary(modelo)` para ver detalles, como el intercepto, la pendiente, el valor ( R\^2 ), y los valores p:
+
+```{r}
+summary(modelo)
+```
+
+3.  **Extrae los coeficientes (intercepto y pendiente)**
+
+Si deseas obtener específicamente el intercepto y la pendiente como variables, puedes extraerlos así:
+
+```{r}
+coef(modelo)[1]
+
+coef(modelo)[2]
+```
+
+En modelos estadísticos como la regresión lineal, una de las características más útiles es que puedes hacer **predicciones**. Es decir, al especificar valores para cada una de las variables explicativas y pasarlos al modelo, obtienes una predicción para la variable de respuesta correspondiente. A continuación, te muestro cómo puedes hacerlo con el modelo de regresión lineal.
+
+En este caso, harás predicciones de precios de casas en el conjunto de datos `taiwan_real_estate` utilizando el modelo de regresión lineal `mdl_price_vs_conv`, el cual predice el precio en función del número de tiendas de conveniencia cercanas.
+
+```{r}
+# Datos explicativos con valores específicos para el número de tiendas de conveniencia
+datos_explicativos = tibble(
+  n_convenience = c(5, 10, 15)  # Cambia estos valores según los que quieras predecir
+)
+
+# Agrega una columna con las predicciones del precio basadas en el modelo
+predicciones = datos_explicativos %>%
+  mutate(
+    price_twd_msq = predict(modelo, datos_explicativos)
+  )
+
+# Muestra las predicciones
+print(predicciones)
+```
+
+Para visualizar las predicciones, los datos de predicción calculados contienen una columna con los valores de la variable explicativa y otra con los valores de la variable de respuesta. Esto significa que puedes graficarlos en el mismo gráfico de dispersión de los datos originales de respuesta versus explicativa, y añadir una línea de tendencia lineal para ver cómo se ajustan las predicciones al modelo.
+
+```{r}
+ggplot(casas, aes(x = n_convenience, y= price_twd_msq)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  geom_point(data = predicciones, color = "darkgreen", size = 3) +
+  theme_minimal()
+```
+
+**Los límites de la predicción**\
+En el último ejercicio, realizaste predicciones en algunas situaciones sensatas, que podrían suceder en la vida real. Es decir, en los casos en los que el número de tiendas de conveniencia cercanas estaba entre cero y diez. Para probar los límites de la capacidad de predicción del modelo, intenta algunas situaciones imposibles.
+
+Usa la consola para intentar predecir los precios de las casas con `mdl_price_vs_conv` cuando hay -1 tiendas de conveniencia. Haz lo mismo para 2.5 tiendas de conveniencia. ¿Qué sucede en cada caso?
+
+```{r}
+# Define un tibble donde n_convenience es -1
+minus_one <- tibble(n_convenience = -1)
+
+# Define un tibble donde n_convenience es 2.5
+two_pt_five <- tibble(n_convenience = 2.5)
+```
+
+```{r}
+predict(modelo, minus_one)
+
+predict(modelo, two_pt_five)
+```
+
+Los modelos lineales no saben qué es posible o no en la vida real. Esto significa que pueden darte predicciones que no tienen sentido cuando se aplican a tus datos. Necesitas entender el significado de tus datos para determinar si una predicción es absurda o no.
+
+```{r}
+# Genera los gráficos de diagnóstico para el modelo lineal
+par(mfrow = c(2, 2))  # Organiza los gráficos en una cuadrícula de 2x2
+plot(modelo)
+par(mfrow = c(1, 1))  # Restablece la disposición de gráficos a la normalidad
+
+```
+
+Residuos vs. Valores Ajustados: Permite detectar patrones en los residuos. Idealmente, deberían estar distribuidos aleatoriamente alrededor de cero.
+
+QQ Plot: Evalúa la normalidad de los residuos. Si los residuos siguen una línea aproximadamente recta, es una señal de normalidad.
+
+Gráfico de Escala vs. Ubicación (Spread-Location): Muestra la homocedasticidad (varianza constante) de los residuos. La línea debería ser lo más horizontal posible. R
+
+esiduos vs. Leverage: Identifica puntos influyentes en el modelo. Los puntos con alto leverage o residuos altos pueden indicar valores atípicos significativos.
+
+### Agregar Variables Explicativas Adicionales
+
+1.  **Definir el modelo con variables adicionales**\
+    Incluimos las nuevas variables en la fórmula separándolas con el símbolo `+`. En este caso, usaremos `n_convenience` y `dist_to_mrt_station_m` para predecir el precio:
+
+```{r}
+modelo_multiple <- lm(price_twd_msq ~ n_convenience + dist_to_mrt_m, data = casas)
+```
+
+2.  **Explorar el modelo con variables adicionales**\
+    Para ver cómo afectan estas variables adicionales a la predicción, utilizamos `summary(modelo_multiple)`, que mostrará el impacto de cada variable explicativa en el precio, incluyendo los coeficientes y los valores p para evaluar la significancia de cada variable en el modelo.
+
+```{r}
+   summary(modelo_multiple)
+```
+
+3.  **Hacer predicciones con el modelo de múltiples variables**\
+    Al tener múltiples variables explicativas, ahora nuestras predicciones deberán incluir valores para cada una de las variables. Podemos definir un tibble con valores específicos para ambas variables:
+
+```{r}
+   datos_explicativos_multiple <- tibble(
+     n_convenience = c(5, 10, 15),
+     dist_to_mrt_m = c(500, 1000, 1500)  # Valores de ejemplo para la distancia a la estación
+   )
+
+   predicciones_multiple <- datos_explicativos_multiple %>%
+     mutate(
+       price_twd_msq = predict(modelo_multiple, datos_explicativos_multiple)
+     )
+
+   print(predicciones_multiple)
+```
+
+Este enfoque te permite crear un modelo más robusto y realista, considerando múltiples factores que afectan el precio. La inclusión de variables adicionales puede mejorar la precisión del modelo, pero es importante que sean relevantes para evitar el sobreajuste o introducir ruido en el análisis.
+
+# Imagenes
+
+```{r}
+# Load the required libraries
+library(ggplot2)
+
+# Generate a sample dataset with a linear relationship
+set.seed(123)
+data <- data.frame(
+  x = 1:100,
+  y = 5 + 1.5 * (1:100) + rnorm(100, mean = 0, sd = 10)
+)
+
+# Fit a linear model to get the slope and intercept
+model <- lm(y ~ x, data = data)
+intercept <- round(coef(model)[1], 2)
+slope <- round(coef(model)[2], 2)
+
+# Create a ggplot
+ggplot(data, aes(x = x, y = y)) +
+  geom_point(color = "blue", alpha = 0.6) +  # Points
+  geom_smooth(method = "lm", se = FALSE, color = "red") +  # Linear regression line
+  annotate("text", x = 80, y = 50, 
+           label = bquote("Ecuación: " ~ y == .(intercept) + .(slope) * x),
+           size = 5) +  # Equation with bquote
+  labs(
+    title = "Relación Lineal",
+    subtitle = "Cada relación lineal cuenta con una ecuación de regresión",
+    x = "Variable explicativa (x)",
+    y = "Variable de respuesta (y)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 16),
+    plot.subtitle = element_text(hjust = 0.5, size = 12)
+  )
+
+```
+
+```{r}
+# Load the required libraries
+library(ggplot2)
+
+# Generate a sample dataset with a linear relationship
+set.seed(123)
+data <- data.frame(
+  x = 1:100,
+  y = 5 + 1.5 * (1:100) + rnorm(100, mean = 0, sd = 10)
+)
+
+# Fit a linear model to get the slope and intercept
+model <- lm(y ~ x, data = data)
+intercept <- round(coef(model)[1], 2)
+slope <- round(coef(model)[2], 2)
+
+# Create a ggplot
+ggplot(data, aes(x = x, y = y)) +
+  geom_point(color = "blue", alpha = 0.6) +  # Scatter points
+  geom_smooth(method = "lm", se = FALSE, color = "red") +  # Regression line
+  # Highlight the intercept on the y-axis
+  geom_point(aes(x = 0, y = intercept), color = "purple", size = 3) +
+  annotate("text", x = 5, y = intercept, label = paste("Intercepto =", intercept), 
+           color = "purple", vjust = -1.5, size = 4) +
+  # Draw a line to show the slope (rise over run)
+  geom_segment(aes(x = 20, y = intercept + slope * 20, xend = 30, yend = intercept + slope * 30),
+               color = "darkgreen", arrow = arrow(length = unit(0.3, "cm")), size = 1) +
+  annotate("text", x = 35, y = intercept + slope * 30, 
+           label = paste("Pendiente =", slope, "(cambio en y por unidad de x)"),
+           color = "darkgreen", hjust = 0, vjust = 1.5, size = 4) +
+  labs(
+    x = "Variable explicativa (x)",
+    y = "Variable de respuesta (y)"
+  ) +
+  theme_minimal()
+
+```
+
+\
+\
+
+```{r}
+# Cargar la biblioteca ggplot2
+library(ggplot2)
+
+# Crear un conjunto de datos de ejemplo
+data <- data.frame(x = seq(0, 100, by = 1))
+
+# Definir las ecuaciones de las líneas
+data$y1 <- 1756 - 16 * data$x   # Línea con pendiente negativa
+data$y2 <- 210 + 25 * data$x    # Línea con pendiente positiva
+data$y3 <- 800                  # Línea con pendiente cero
+data$y4 <- 26 + 8 * data$x      # Otra línea con pendiente positiva
+
+# Crear el gráfico
+ggplot(data, aes(x = x)) +
+  # Agregar cada línea con un color diferente y su valor de intercepto correspondiente
+  geom_line(aes(y = y1), color = "darkred") +
+  geom_text(aes(x = 30, y = 1756 - 16 * 30, label = "α = 1756"), 
+            vjust = 1, hjust = 0, color = "darkred", size = 4) +
+  
+  geom_line(aes(y = y2), color = "darkblue") +
+  geom_text(aes(x = 25, y = 210 + 25 * 25, label = "α = 210"), 
+            vjust = -0.5, hjust = -1, color = "darkblue", size = 4) +
+  
+  geom_line(aes(y = y3), color = "darkgreen") +
+  geom_text(aes(x = 75, y = 800, label = "α = 800"), 
+            vjust = -1, hjust = 0, color = "darkgreen", size = 4) +
+  
+  geom_line(aes(y = y4), color = "purple") +
+  geom_text(aes(x = 85, y = 26 + 8 * 85, label = "α = 26"), 
+            vjust = 4, hjust = 1.8, color = "purple", size = 4) +
+  
+  # Ajustar etiquetas y temas
+  labs(x = "x", y = "y") +
+  theme_minimal()
+
+```
+
+```{r}
+# Cargar las bibliotecas necesarias
+library(ggplot2)
+
+# Crear un conjunto de datos de ejemplo
+data <- data.frame(x = seq(0, 100, by = 1))
+
+# Definir las ecuaciones de las líneas
+data$y1 <- 1756 - 16 * data$x   # Línea con pendiente negativa (beta < 0)
+data$y2 <- 210 + 25 * data$x    # Línea con pendiente positiva (beta > 0)
+data$y3 <- 800                  # Línea con pendiente cero (beta = 0)
+data$y4 <- 26 + 8 * data$x      # Otra línea con pendiente positiva (beta > 0)
+
+# Crear el gráfico
+ggplot(data, aes(x = x)) +
+  # Agregar cada línea con un color diferente y su ecuación correspondiente
+  geom_line(aes(y = y1), color = "darkred") +
+  geom_text(aes(x = 30, y = 1756 - 16 * 30, label = "y = 1756 - 16x (β < 0)"), 
+            angle = -30, vjust = 1, hjust = 0, color = "darkred", size = 4) +
+  
+  geom_line(aes(y = y2), color = "darkblue") +
+  geom_text(aes(x = 25, y = 210 + 25 * 25, label = "y = 210 + 25x (β > 0)"), 
+            angle = 43, vjust = -0.5, hjust = -1, color = "darkblue", size = 4) +
+  
+  geom_line(aes(y = y3), color = "darkgreen") +
+  geom_text(aes(x = 75, y = 800, label = "y = 800 (β = 0)"), 
+            vjust = -1, hjust = 0, color = "darkgreen", size = 4) +
+  
+  geom_line(aes(y = y4), color = "purple") +
+  geom_text(aes(x = 85, y = 26 + 8 * 85, label = "y = 26 + 8x (β > 0)"), 
+            angle = 8, vjust = 4, hjust = 1.8, color = "purple", size = 4) +
+  
+  # Ajustar etiquetas y temas
+  labs(x = "x", y = "y") +
+  theme_minimal()
+
+```
+
+```{r}
+
+# Crear un conjunto de datos de ejemplo
+data <- data.frame(x = seq(0, 100, by = 1))
+
+# Definir las ecuaciones de las líneas
+data$y1 <- 1756 - 16 * data$x   # Línea con pendiente negativa (beta < 0)
+data$y2 <- 210 + 25 * data$x    # Línea con pendiente positiva (beta > 0)
+data$y3 <- 800                  # Línea con pendiente cero (beta = 0)
+data$y4 <- 26 + 8 * data$x      # Otra línea con pendiente positiva (beta > 0)
+
+# Crear el gráfico
+ggplot(data, aes(x = x)) +
+  # Agregar cada línea con un color diferente y su ecuación correspondiente
+  geom_line(aes(y = y1), color = "darkred") +
+  geom_text(aes(x = 30, y = 1756 - 16 * 30, label = "y = 1756 - 16x (β < 0)"), 
+            angle = -30, vjust = 1, hjust = 0, color = "darkred", size = 4) +
+  
+  geom_line(aes(y = y2), color = "darkblue") +
+  geom_text(aes(x = 25, y = 210 + 25 * 25, label = "y = 210 + 25x (β > 0)"), 
+            angle = 43, vjust = -0.5, hjust = -1, color = "darkblue", size = 4) +
+  
+  geom_line(aes(y = y3), color = "darkgreen") +
+  geom_text(aes(x = 75, y = 800, label = "y = 800 (β = 0)"), 
+            vjust = -1, hjust = 0, color = "darkgreen", size = 4) +
+  
+  geom_line(aes(y = y4), color = "purple") +
+  geom_text(aes(x = 85, y = 26 + 8 * 85, label = "y = 26 + 8x (β > 0)"), 
+            angle = 8, vjust = 4, hjust = 1.8, color = "purple", size = 4) +
+  
+  # Ajustar etiquetas y temas
+  labs(x = "x", y = "y") +
+  theme_minimal()
+
+```
+
+```{r}
+# Cargar la librería ggplot2
+library(ggplot2)
+
+# Crear un conjunto de datos de ejemplo
+set.seed(123)
+x <- 1:20
+y <- 5 + 0.7 * x + rnorm(20, mean = 0, sd = 2)  # Generar una relación lineal con ruido
+data <- data.frame(x = x, y = y)
+
+# Ajustar un modelo de regresión lineal
+modelo <- lm(y ~ x, data = data)
+intercepto <- round(coef(modelo)[1], 2)
+pendiente <- round(coef(modelo)[2], 2)
+data$y_estimado <- predict(modelo)  # Valores predichos para cada x
+
+# Crear el gráfico
+ggplot(data, aes(x = x, y = y)) +
+  geom_point(color = "blue", alpha = 0.6) +  # Puntos de datos (diagrama de dispersión)
+  geom_line(aes(y = y_estimado), color = "red") +  # Línea de regresión ajustada
+  
+  # Añadir líneas para los residuos (errores)
+  geom_segment(aes(xend = x, yend = y_estimado), color = "gray", linetype = "dotted") +
+  
+  # Anotar la ecuación teórica de la población y la ecuación de la muestra
+  annotate("text", x = 5, y = max(y) + 3, 
+           label = expression("Modelo poblacional:  " ~ y == alpha + beta * x),
+           color = "blue", size = 5, hjust = 0) +
+  annotate("text", x = 5, y = max(y) + 1, 
+           label = paste("Modelo estimado:  ", "y =", intercepto, "+", pendiente, "* x"),
+           color = "red", size = 5, hjust = 0) +
+  
+  # Etiquetas de ejes
+  labs(
+    x = "Variable explicativa (x)",
+    y = "Variable de respuesta (y)"
+  ) +
+  theme_minimal()
+
+```
+
+```{r}
+# Cargar las librerías necesarias
+library(ggplot2)
+library(gridExtra)  # Para mostrar gráficos en un solo panel
+
+# Crear un conjunto de datos de la "población"
+set.seed(123)
+x_poblacion <- runif(1000, 0, 100)  # 1000 observaciones para x en la población
+y_poblacion <- 5 + 0.8 * x_poblacion + rnorm(1000, mean = 0, sd = 5)  # Relación poblacional con ruido
+
+# Crear un data frame de la población
+data_poblacion <- data.frame(x = x_poblacion, y = y_poblacion)
+
+# Crear una muestra de la "población" con mayor variabilidad en el ruido
+set.seed(456)
+sample_indices <- sample(1:1000, 100)  # Elegir 100 observaciones de la población
+x_muestra <- data_poblacion$x[sample_indices]
+y_muestra <- 5 + 0.8 * x_muestra + rnorm(100, mean = 0, sd = 10)  # Mayor variabilidad en la muestra
+
+data_muestra <- data.frame(x = x_muestra, y = y_muestra)
+
+# Ajustar un modelo de regresión lineal a la muestra
+modelo_muestra <- lm(y ~ x, data = data_muestra)
+
+# Gráfico de la población con puntos de la muestra resaltados en azul
+poblacion_plot <- ggplot(data_poblacion, aes(x = x, y = y)) +
+  geom_point(color = "red", alpha = 0.3) +  # Puntos de la población en rojo
+  geom_point(data = data_muestra, aes(x = x, y = y), color = "blue", alpha = 0.6) +  # Puntos de la muestra en azul sobre la población
+  geom_smooth(method = "lm", se = FALSE, color = "red", size = 1) +  # Línea de regresión poblacional
+  annotate("text", x = 10, y = max(y_poblacion), 
+           label = expression("Población:  " ~ y == alpha + beta * x),
+           color = "red", size = 5, hjust = 0) +
+  labs(
+    title = "Relación Poblacional",
+    x = "Variable explicativa (x)",
+    y = "Variable de respuesta (y)"
+  ) +
+  theme_minimal()
+
+# Gráfico de la muestra con variabilidad aumentada
+muestra_plot <- ggplot(data_muestra, aes(x = x, y = y)) +
+  geom_point(color = "blue", alpha = 0.6) +  # Puntos de la muestra en azul
+  geom_smooth(method = "lm", se = FALSE, color = "blue", size = 1) +  # Línea de regresión de la muestra
+  annotate("text", x = 10, y = max(data_muestra$y), 
+           label = expression("Muestra:  " ~ hat(y) == a + b * x),
+           color = "blue", size = 5, hjust = 0) +
+  labs(
+    title = "Estimación de la Muestra",
+    x = "Variable explicativa (x)",
+    y = "Variable de respuesta (y)"
+  ) +
+  theme_minimal()
+
+# Mostrar los dos gráficos en un solo panel
+grid.arrange(poblacion_plot, muestra_plot, ncol = 2)
+
+```
+
+```{r}
+# Cargar las librerías necesarias
+library(ggplot2)
+library(gridExtra)  # Para organizar múltiples gráficos en un solo panel
+
+# Crear un conjunto de datos de la "población"
+set.seed(123)
+x_poblacion <- runif(1000, 0, 100)  # 1000 observaciones para x en la población
+y_poblacion <- 5 + 0.8 * x_poblacion + rnorm(1000, mean = 0, sd = 5)  # Relación poblacional con ruido moderado
+data_poblacion <- data.frame(x = x_poblacion, y = y_poblacion)
+
+# Crear 10 muestras con mayor variabilidad y ajustar una regresión lineal a cada una
+graficos_muestras <- list()
+
+for (i in 1:10) {
+  # Seleccionar una muestra aleatoria de la población
+  sample_indices <- sample(1:1000, 100)  # Elegir 100 observaciones de la población
+  data_muestra <- data_poblacion[sample_indices, ]
+  
+  # Agregar más variabilidad en el ruido de cada muestra
+  data_muestra$y <- 5 + 0.8 * data_muestra$x + rnorm(100, mean = 0, sd = 10)  # Mayor variabilidad
+  
+  # Ajustar un modelo de regresión lineal a la muestra
+  modelo_muestra <- lm(y ~ x, data = data_muestra)
+  
+  # Crear un gráfico para la muestra con su línea de regresión
+  grafico <- ggplot(data_muestra, aes(x = x, y = y)) +
+    geom_point(color = "blue", alpha = 0.6) +  # Puntos de la muestra en azul
+    geom_smooth(method = "lm", se = FALSE, color = "blue", size = 1) +  # Línea de regresión de la muestra
+    annotate("text", x = 10, y = max(data_muestra$y), 
+             label = expression(hat(y) == a + b * x),
+             color = "blue", size = 4, hjust = 0) +
+    labs(
+      title = paste("Muestra", i),
+      x = "Variable explicativa (x)",
+      y = "Variable de respuesta (y)"
+    ) +
+    theme_minimal()
+  
+  # Agregar el gráfico a la lista
+  graficos_muestras[[i]] <- grafico
+}
+
+# Mostrar los 10 gráficos en una cuadrícula de 2 filas y 5 columnas
+grid.arrange(grobs = graficos_muestras, ncol = 5, nrow = 2)
+
+```
+
+```{r}
+# Cargar las librerías necesarias
+library(ggplot2)
+
+# Crear un conjunto de datos de la "población"
+set.seed(123)
+x_poblacion <- runif(1000, 0, 100)  # 1000 observaciones para x en la población
+y_poblacion <- 5 + 0.8 * x_poblacion + rnorm(1000, mean = 0, sd = 5)  # Relación poblacional con ruido
+data_poblacion <- data.frame(x = x_poblacion, y = y_poblacion)
+
+# Gráfico 1: Superposición de líneas de regresión de 10 muestras
+set.seed(456)
+superposicion_grafico <- ggplot(data_poblacion, aes(x = x, y = y)) +
+  geom_point(color = "red", alpha = 0.3) +  # Puntos de la población en rojo
+  geom_smooth(method = "lm", se = FALSE, color = "red", size = 1.2) +  # Línea de regresión de la población
+
+  # Generar 10 muestras y superponer las líneas de regresión
+  lapply(1:10, function(i) {
+    sample_indices <- sample(1:1000, 100)
+    data_muestra <- data_poblacion[sample_indices, ]
+    modelo_muestra <- lm(y ~ x, data = data_muestra)
+    intercepto <- coef(modelo_muestra)[1]
+    pendiente <- coef(modelo_muestra)[2]
+    geom_abline(intercept = intercepto, slope = pendiente, color = "blue", alpha = 0.4)
+  }) +
+  
+  labs(
+    title = "Líneas de regresión de las 10 muestras",
+    x = "Variable explicativa (x)",
+    y = "Variable de respuesta (y)"
+  ) +
+  theme_minimal()
+
+# Mostrar el gráfico de superposición
+print(superposicion_grafico)
+
+# Gráfico 2: Distribución de coeficientes beta a partir de 10,000 muestras
+set.seed(789)
+betas <- numeric(10000)
+
+# Simulación de 10,000 muestras para calcular los coeficientes beta
+for (i in 1:10000) {
+  sample_indices <- sample(1:1000, 100)
+  data_muestra <- data_poblacion[sample_indices, ]
+  modelo_muestra <- lm(y ~ x, data = data_muestra)
+  betas[i] <- coef(modelo_muestra)[2]  # Almacenar la pendiente estimada
+}
+
+# Crear un gráfico de distribución de los coeficientes beta
+distribucion_beta_grafico <- ggplot(data.frame(beta = betas), aes(x = beta)) +
+  geom_histogram(color = "black", fill = "lightblue", bins = 50) +
+  geom_vline(xintercept = 0.8, color = "red", linetype = "dashed", size = 1) +  # Valor poblacional de beta
+  labs(
+    title = "Distribución de los coeficientes beta (pendiente) de 10,000 muestras",
+    x = "Coeficiente beta estimado",
+    y = "Frecuencia"
+  ) +
+  theme_minimal()
+
+# Mostrar el gráfico de distribución de beta
+print(distribucion_beta_grafico)
+
+```
+
+```{r}
+
+# Crear un conjunto de datos con una relación lineal negativa
+set.seed(42)
+data <- data.frame(
+  x = rnorm(100),
+  y = -2 * data$x + rnorm(100, sd = 0.5)  # Generamos y con una pendiente negativa y algo de ruido
+)
+
+# Calcular el coeficiente de correlación (r)
+correlation <- cor(data$x, data$y)
+
+# Gráfico 1: Correlación con el valor de r y una línea de tendencia
+plot_correlation <- ggplot(data, aes(x = x, y = y)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "darkred", linetype = "dashed") +
+  annotate("text", x = min(data$x), y = max(data$y), 
+           label = paste("r =", round(correlation, 2)), 
+           hjust = 0, vjust = 1.5, size = 5) +
+  theme_minimal()
+
+# Calcular la ecuación de la línea de regresión
+model <- lm(y ~ x, data = data)
+intercept <- coef(model)[1]
+slope <- coef(model)[2]
+equation <- paste("y =", round(intercept, 2), "+", round(slope, 2), "* x")
+
+# Gráfico 2: Regresión lineal con la ecuación de la línea
+plot_regression <- ggplot(data, aes(x = x, y = y)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "darkblue") +
+  annotate("text", x = min(data$x), y = max(data$y), 
+           label = equation, 
+           hjust = -0.4, vjust = 1.5, size = 5) +
+  theme_minimal()
+
+# Mostrar ambos gráficos
+print(plot_correlation)
+print(plot_regression)
+
+```
+
+```{r}
+# Cargar las bibliotecas necesarias
+library(ggplot2)
+library(latex2exp)
+
+# Crear el conjunto de datos con la relación lineal negativa especificada
+set.seed(42)
+data <- data.frame(
+  x = rnorm(100)
+)
+data$y <- -2 * data$x + rnorm(100, sd = 0.5)  # Generamos y con una pendiente negativa y algo de ruido
+
+# Calcular el coeficiente de correlación (r)
+correlation <- cor(data$x, data$y)
+
+# Calcular la pendiente (beta) usando la fórmula beta = r * (s_y / s_x)
+sx <- sd(data$x)
+sy <- sd(data$y)
+beta <- correlation * (sy / sx)
+
+# Calcular el modelo de regresión lineal para obtener el intercepto (alpha)
+model <- lm(y ~ x, data = data)
+alpha <- coef(model)[1]
+
+# Calcular las líneas de desviación estándar (media +/- sd)
+mean_x <- mean(data$x)
+mean_y <- mean(data$y)
+
+# Crear el gráfico
+ggplot(data, aes(x = x, y = y)) +
+  geom_point() +  # Graficar los puntos de datos
+  geom_smooth(method = "lm", se = FALSE, color = "darkblue") +  # Línea de regresión
+  geom_vline(xintercept = mean_x, linetype = "dashed", color = "darkred") +  # Línea en media de X
+  geom_vline(xintercept = mean_x + sx, linetype = "dotted", color = "darkred") +  # Línea en media + sd de X
+  geom_vline(xintercept = mean_x - sx, linetype = "dotted", color = "darkred") +  # Línea en media - sd de X
+  geom_hline(yintercept = mean_y, linetype = "dashed", color = "darkgreen") +  # Línea en media de Y
+  geom_hline(yintercept = mean_y + sy, linetype = "dotted", color = "darkgreen") +  # Línea en media + sd de Y
+  geom_hline(yintercept = mean_y - sy, linetype = "dotted", color = "darkgreen") +  # Línea en media - sd de Y
+  # Etiquetas de las desviaciones estándar y medias en LaTeX con colores oscuros
+  annotate("text", x = mean_x, y = min(data$y) - 0.5, label = TeX("$\\bar{x}$"), color = "darkred", vjust = 1.5, hjust = -0.5) +
+  annotate("text", x = mean_x + sx, y = min(data$y) - 0.5, label = TeX("$\\bar{x} + s_x$"), color = "darkred", vjust = 1.5) +
+  annotate("text", x = mean_x - sx, y = min(data$y) - 0.5, label = TeX("$\\bar{x} - s_x$"), color = "darkred", vjust = 1.5) +
+  annotate("text", x = max(data$x) + 0.5, y = mean_y, label = TeX("$\\bar{y}$"), color = "darkgreen", hjust = 0.5) +
+  annotate("text", x = max(data$x) + 0.5, y = mean_y + sy, label = TeX("$\\bar{y} + s_y$"), color = "darkgreen", hjust = 0.5) +
+  annotate("text", x = max(data$x) + 0.5, y = mean_y - sy, label = TeX("$\\bar{y} - s_y$"), color = "darkgreen", hjust = 0.5) +
+  # Anotaciones de fórmulas y valores calculados en LaTeX en el lado derecho con colores oscuros
+  annotate("text", x = max(data$x), y = max(data$y), 
+           label = TeX(sprintf("$r = %.2f$", correlation)), 
+           hjust = 1, vjust = 1.5, size = 5, color = "black") +
+  annotate("text", x = max(data$x), y = max(data$y) - 0.5, 
+           label = TeX(sprintf("$y = %.2f + %.2f \\cdot x$", alpha, beta)), 
+           hjust = 1, vjust = 1.5, size = 5, color = "black") +
+  annotate("text", x = max(data$x), y = max(data$y) - 1, 
+           label = TeX(sprintf("$\\beta = r \\cdot \\frac{s_y}{s_x} = %.2f$", beta)), 
+           hjust = 1, vjust = 1.5, size = 5, color = "black") +
+  labs(x = "Variable X", y = "Variable Y") +
+  theme_minimal()
+
+```

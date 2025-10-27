@@ -1,0 +1,141 @@
+Tipos de elmentos
+
+```{r}
+num = 5
+
+log = TRUE
+
+chr = 'Hola'
+```
+
+```{r}
+class(chr)
+```
+
+```{r}
+vector = c(3, 4, 3)
+```
+
+```{r}
+vector_log = c(T, F, F, F)
+
+vector_log
+```
+
+```{r}
+lista = list(2, 'Hola', vector_log)
+
+lista
+```
+
+```{r}
+matrix(1:12, ncol= 4, byrow = T)
+```
+
+Factores
+
+```{r}
+colores = c('rojo', 'verde', 'rojo', 'verde', 'amarillo')
+colores
+```
+
+```{r}
+colores_fct = as.factor(colores)
+```
+
+```{r}
+colores_fct
+```
+
+```{r}
+edad = c(25, 37, 42)
+
+nacionalidad = c('Peruano', 'Chileno', 'Colombiano')
+
+est_civil = c(T, T, F)
+```
+
+```{r}
+edad
+
+nacionalidad
+
+est_civil
+```
+
+```{r}
+class(est_civil)
+```
+
+```{r}
+datos = data.frame(edad, nacionalidad, est_civil)
+```
+
+```{r}
+datos
+```
+
+```{r}
+class(datos)
+```
+
+```{r}
+str(datos)
+```
+
+Seq()
+
+```{r}
+vector = c(1, 2, 3, 4, 5)
+seq(from = 1, to = 100, along.with = vector) 
+```
+
+Mean
+
+```{r}
+mean(vector)
+
+sum(vector)  / length(vector)
+```
+
+```{r}
+vector = c(3, 8, NA)
+
+mean(vector, na.rm = T)
+```
+
+```{r}
+vector = c(1, 5, 7, 9, 5, 7, 4, 8, 7, 200)
+
+mean(vector)
+```
+
+```{r}
+vector = c(1, 5, 7, 9, 5, 7, 4, 8, 7, 200)
+
+mean(vector, trim = 0.2)
+```
+
+Paquetes
+
+```{r}
+library(dplyr)
+```
+
+```{r}
+data(cars)
+```
+
+```{r}
+cars
+```
+
+```{r}
+cars %>% 
+  arrange(desc(dist)) %>% 
+  select(dist)
+```
+
+```{r}
+psych::describe(cars)
+```

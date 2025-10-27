@@ -1,0 +1,122 @@
+```{r}
+library(gapminder)
+library(tidyverse)
+```
+
+```{r}
+gapminder 
+```
+
+```{r}
+gp_2007 = gapminder %>% 
+  filter(year == 2007)
+```
+
+```{r}
+vector = c(1:10)
+
+mean(vector)
+```
+
+```{r}
+mean(gp_2007$lifeExp)
+
+
+sum(gp_2007$lifeExp) / length(gp_2007$lifeExp)
+```
+
+```{r}
+median(gp_2007$lifeExp)
+```
+
+```{r}
+sd(gp_2007$lifeExp)
+```
+
+```{r}
+min(gp_2007$lifeExp)
+max(gp_2007$lifeExp)
+quantile(gp_2007$lifeExp)
+```
+
+```{r}
+IQR(gp_2007$lifeExp)
+
+```
+
+```{r}
+library(moments)
+skewness(gp_2007$lifeExp)
+```
+
+```{r}
+dlookr::kurtosis(gp_2007$lifeExp)
+```
+
+```{r}
+gp_2007 %>% 
+  ggplot(aes(x = lifeExp)) +
+  geom_histogram() +
+  geom_vline(xintercept = mean(gp_2007$lifeExp), color = 'red') +
+  geom_vline(xintercept = median(gp_2007$lifeExp), color = 'green')
+```
+
+```{r}
+gp_2007 %>% 
+  ggplot(aes(x = lifeExp)) +
+  geom_boxplot()
+```
+
+```{r}
+gp_2007 %>% 
+  ggplot(aes(x = log10(gdpPercap), y = lifeExp)) +
+  geom_point()
+```
+
+```{r}
+gp_2007 %>% 
+  ggplot(aes(x = gdpPercap)) +
+  geom_histogram()
+```
+
+```{r}
+gp_2007 %>% 
+  ggplot(aes(x = gdpPercap)) +
+  geom_boxplot()
+```
+
+```{r}
+gp_2007 %>% 
+  arrange(desc(gdpPercap)) %>% 
+  head(10)
+```
+
+```{r}
+table(gp_2007$continent)
+```
+
+```{r}
+prop.table(table(gp_2007$continent))
+```
+
+```{r}
+gp_2007 %>% 
+  ggplot(aes(x = continent)) +
+  geom_bar()
+```
+
+```{r}
+library(dlookr)
+```
+
+```{r}
+diagnose_numeric(gp_2007)
+```
+
+```{r}
+psych::describe(gp_2007)
+```
+
+```{r}
+diagnose_category(gp_2007)
+```

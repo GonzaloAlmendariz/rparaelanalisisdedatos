@@ -1,0 +1,374 @@
+---
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+library(tidyverse)
+library(latex2exp)
+library(gridExtra)
+```
+
+```{r}
+ncbirths = read_csv('ncbirths.csv')
+```
+
+# Código de la clase: Análisis de Pruebas t y Permutaciones
+
+```{r setup, include=FALSE}
+# Cargar librerías necesarias
+library(dplyr)
+library(infer)
+library(ggplot2)
+```
+
+## Prueba t de una muestra (Paramétrica)
+
+```{r}
+# Comparación de la media de 'weight' con un valor de referencia (mu = 7)
+t_test_one_sample <- t.test(ncbirths$weight, mu = 7)
+t_test_one_sample
+```
+
+## Prueba t de dos muestras independientes (Paramétrica)
+
+```{r}
+# Comparación de medias entre fumadores y no fumadores
+t_test_two_samples <- t.test(weight ~ habit, data = ncbirths, var.equal = TRUE)
+t_test_two_samples
+```
+
+## Prueba t no paramétrica (Bootstrap)
+
+```{r}
+# Comparación de la media de 'weight' con un valor de referencia (mu = 7) utilizando bootstrap
+ncbirths %>%
+  specify(response = weight) %>%  # Especificamos la variable respuesta
+  hypothesize(null = "point", mu = 7) %>%  # Definir la hipótesis nula (media = 7)
+  generate(reps = 1000, type = "bootstrap") %>%  # Generar distribuciones muestrales mediante bootstrap
+  calculate(stat = "mean") %>%  # Calcular el promedio de cada muestra bootstrap
+  visualize() +  # Visualizar la distribución de las medias generadas bajo H0
+  geom_vline(xintercept = mean(ncbirths$weight, na.rm = TRUE), color = "red", linetype = "dashed")
+```
+
+## Prueba t de dos muestras no paramétrica (Permutación)
+
+```{r}
+# Filtrar y preparar los datos
+ncbirths <- ncbirths %>%
+  filter(!is.na(habit)) %>%
+  mutate(habit = as.factor(habit))
+
+# Comparación de medias entre fumadores y no fumadores utilizando permutaciones
+ncbirths %>%
+  specify(response = weight, explanatory = habit) %>%  # Especificar variable respuesta y explicativa
+  hypothesize(null = "independence") %>%  # Hipótesis nula: independencia entre grupos
+  generate(reps = 1000, type = "permute") %>%  # Generar muestras permutadas
+  calculate(stat = "diff in means", order = c("nonsmoker", "smoker")) %>%  # Calcular diferencia de medias
+  visualize() +  # Visualizar la distribución permutada de diferencias de medias
+  geom_vline(xintercept = mean(ncbirths$weight[ncbirths$habit == "smoker"], na.rm = TRUE) - mean(ncbirths$weight[ncbirths$habit == "nonsmoker"], na.rm = TRUE), 
+             color = "red", linetype = "dashed")
+```
+
+## Intervalo de confianza paramétrico (Una muestra)
+
+```{r}
+# Intervalo de confianza para la media de 'weight'
+ci_parametric <- t.test(ncbirths$weight)$conf.int
+ci_parametric
+```
+
+## Intervalo de confianza no paramétrico (Bootstrap)
+
+```{r}
+# Intervalo de confianza para la media de 'weight' usando bootstrap
+ci_non_parametric <- ncbirths %>%
+  specify(response = weight) %>%  # Especificamos la variable respuesta
+  generate(reps = 1000, type = "bootstrap") %>%  # Generar muestras bootstrap
+  calculate(stat = "mean") %>%  # Calcular la media de cada muestra bootstrap
+  get_confidence_interval(level = 0.95, type = "percentile")
+ci_non_parametric
+```
+
+## Prueba paramétrica (Prueba t de una muestra)
+
+```{r}
+# Realizar una prueba t de una muestra comparando la media con 7
+t_test_one_sample_again <- t.test(ncbirths$weight, mu = 7)
+t_test_one_sample_again
+```
+
+## Prueba no paramétrica (Prueba de Permutación)
+
+```{r}
+# Comparación de independencia entre 'weight' y 'habit' utilizando permutaciones
+ncbirths %>%
+  specify(response = weight, explanatory = habit) %>%  # Especificar variable respuesta y explicativa
+  hypothesize(null = "independence") %>%  # Hipótesis nula: independencia entre grupos
+  generate(reps = 1000, type = "permute") %>%  # Generar muestras permutadas
+  calculate(stat = "diff in means", order = c("nonsmoker", "smoker")) %>%  # Calcular diferencia de medias
+  visualize() +  # Visualizar la distribución permutada de diferencias de medias
+  geom_vline(xintercept = mean(ncbirths$weight[ncbirths$habit == "smoker"], na.rm = TRUE) - mean(ncbirths$weight[ncbirths$habit == "nonsmoker"], na.rm = TRUE), 
+             color = "red", linetype = "dashed")
+```
+
+Ejemplo CH 1
+
+```{r}
+ncbirths = read.csv('ncbirths.csv')
+```
+
+```{r}
+mean(ncbirths$weight)
+```
+
+La idea es determinar si el peso promedio de los bebés es significativamente diferente de 7 libras.
+
+Hipótesis nula (H₀): El peso promedio de los bebés es igual a 7 libras.
+
+Hipótesis alternativa (H₁): El peso promedio de los bebés es diferente de 7 libras.
+
+Grafico de dist nula
+
+```{r}
+# Parámetros de la distribución nula
+mu <- 7  # Hipótesis nula: peso promedio es 7 libras
+n <- length(na.omit(ncbirths$weight))  # Tamaño de la muestra
+sd_muestra <- sd(ncbirths$weight, na.rm = TRUE)
+se_muestra <- sd_muestra / sqrt(n)  # Error estándar de la media
+
+# Crear el gráfico de la distribución nula teórica
+ggplot(data.frame(x = c(mu - 4 * se_muestra, mu + 4 * se_muestra)), aes(x = x)) +
+  # Distribución normal bajo H0 (si la media es 7 libras)
+  stat_function(fun = dnorm, args = list(mean = mu, sd = se_muestra), color = "darkblue", size = 1) +
+  
+  # Áreas de rechazo en los extremos
+  geom_area(stat = "function", fun = dnorm, args = list(mean = mu, sd = se_muestra),
+            fill = "skyblue", alpha = 0.5, xlim = c(mu + 1.96 * se_muestra, mu + 4 * se_muestra)) +
+  geom_area(stat = "function", fun = dnorm, args = list(mean = mu, sd = se_muestra),
+            fill = "skyblue", alpha = 0.5, xlim = c(mu - 4 * se_muestra, mu - 1.96 * se_muestra)) +
+  
+  # Etiquetas y detalles
+  labs(title = "Distribución Nula Teórica",
+       subtitle = "Distribución de medias muestrales si la media es 7 libras (Hipótesis Nula)",
+       x = "Peso promedio (libras)",
+       y = "Densidad") +
+  theme_minimal() +
+  
+  # Anotaciones para identificar áreas de rechazo
+  annotate("text", x = mu + 2.5 * se_muestra, y = 0.02, label = "Área de rechazo", color = "darkblue", hjust = 0) +
+  annotate("text", x = mu - 2.5 * se_muestra, y = 0.02, label = "Área de rechazo", color = "darkblue", hjust = 1)
+```
+
+Usamos un nivel de significancia de α = 0.05.
+
+Grafico de comparativa de alpha
+
+```{r}
+# Parámetros de la distribución nula
+mu <- 7  # Hipótesis nula: peso promedio es 7 libras
+n <- length(na.omit(ncbirths$weight))  # Tamaño de la muestra
+sd_muestra <- sd(ncbirths$weight, na.rm = TRUE)
+se_muestra <- sd_muestra / sqrt(n)  # Error estándar de la media
+
+# Crear un data frame con los niveles de confianza y sus valores críticos
+conf_levels <- data.frame(
+  confidence = c("90%", "95%", "99%"),
+  crit_lower = c(qnorm(0.05, mean = mu, sd = se_muestra),
+                 qnorm(0.025, mean = mu, sd = se_muestra),
+                 qnorm(0.005, mean = mu, sd = se_muestra)),
+  crit_upper = c(qnorm(0.95, mean = mu, sd = se_muestra),
+                 qnorm(0.975, mean = mu, sd = se_muestra),
+                 qnorm(0.995, mean = mu, sd = se_muestra))
+)
+
+# Crear el gráfico base
+p <- ggplot(data.frame(x = c(mu - 4 * se_muestra, mu + 4 * se_muestra)), aes(x = x)) +
+  # Distribución normal bajo H0 (si la media es 7 libras)
+  stat_function(fun = dnorm, args = list(mean = mu, sd = se_muestra), color = "darkblue", size = 1) +
+  labs(title = "Distribución Nula Teórica con Diferentes Niveles de Confianza",
+       x = "Peso promedio (libras)",
+       y = "Densidad") +
+  theme_minimal()
+
+# Añadir capas para cada nivel de confianza con rangos finitos para las áreas de rechazo
+p90 <- p +
+  geom_area(stat = "function", fun = dnorm, args = list(mean = mu, sd = se_muestra),
+            fill = "skyblue", alpha = 0.5, xlim = c(conf_levels$crit_lower[1], mu - 4 * se_muestra)) +
+  geom_area(stat = "function", fun = dnorm, args = list(mean = mu, sd = se_muestra),
+            fill = "skyblue", alpha = 0.5, xlim = c(mu + 4 * se_muestra, conf_levels$crit_upper[1])) +
+  ggtitle("Nivel de Confianza: 90%")
+
+p95 <- p +
+  geom_area(stat = "function", fun = dnorm, args = list(mean = mu, sd = se_muestra),
+            fill = "skyblue", alpha = 0.5, xlim = c(conf_levels$crit_lower[2], mu - 4 * se_muestra)) +
+  geom_area(stat = "function", fun = dnorm, args = list(mean = mu, sd = se_muestra),
+            fill = "skyblue", alpha = 0.5, xlim = c(mu + 4 * se_muestra, conf_levels$crit_upper[2])) +
+  ggtitle("Nivel de Confianza: 95%")
+
+p99 <- p +
+  geom_area(stat = "function", fun = dnorm, args = list(mean = mu, sd = se_muestra),
+            fill = "skyblue", alpha = 0.5, xlim = c(conf_levels$crit_lower[3], mu - 4 * se_muestra)) +
+  geom_area(stat = "function", fun = dnorm, args = list(mean = mu, sd = se_muestra),
+            fill = "skyblue", alpha = 0.5, xlim = c(mu + 4 * se_muestra, conf_levels$crit_upper[3])) +
+  ggtitle("Nivel de Confianza: 99%")
+
+# Usar el paquete gridExtra para combinar los gráficos
+if (!requireNamespace("gridExtra", quietly = TRUE)) {
+  install.packages("gridExtra")
+}
+library(gridExtra)
+
+# Mostrar los tres gráficos juntos
+grid.arrange(p90, p95, p99, ncol = 3)
+
+```
+
+```{r}
+t.test(ncbirths$weight, 
+       mu = 7,
+       conf.level = 0.95)
+```
+
+Lo que pasa detras de camaras
+
+```{r}
+# Parámetros para la prueba
+mu <- 7  # Hipótesis nula: peso promedio es 7 libras
+n <- length(na.omit(ncbirths$weight))  # Tamaño de la muestra
+df <- n - 1  # Grados de libertad
+
+# Calcular la estadística t de la muestra
+media_muestra <- mean(ncbirths$weight, na.rm = TRUE)
+sd_muestra <- sd(ncbirths$weight, na.rm = TRUE)
+t_stat <- (media_muestra - mu) / (sd_muestra / sqrt(n))  # Estadístico t observado
+
+# Crear el gráfico
+ggplot(data.frame(x = c(-4, 4)), aes(x = x)) +
+  # Distribución t teórica con df grados de libertad
+  stat_function(fun = dt, args = list(df = df), color = "blue", size = 1) +
+  
+  # Área de significancia (alrededor de las colas)
+  geom_area(stat = "function", fun = dt, args = list(df = df), fill = "lightblue",
+            xlim = c(qt(0.975, df), 4)) +
+  geom_area(stat = "function", fun = dt, args = list(df = df), fill = "lightblue",
+            xlim = c(-4, qt(0.025, df))) +
+  geom_vline(xintercept = t_stat, color = "red", linetype = "dashed", size = 1) +
+  
+  # Etiquetas y detalles
+  labs(title = "Distribución t de Student para la Hipótesis Nula",
+       subtitle = paste("Distribución teórica t (grados de libertad =", df, ") y valor t observado"),
+       x = "Valor t",
+       y = "Densidad") +
+  theme_minimal() +
+  
+  # Anotaciones para identificar la línea t observada
+  annotate("text", x = t_stat + 0.2, y = 0.1, label = "t observado", color = "red", hjust = 0) +
+  annotate("text", x = 3, y = 0.05, label = "Área de rechazo", color = "blue", hjust = 0)
+```
+
+Distribución t
+
+```{r}
+rt(1000, df = 1)
+```
+
+Tipos de error
+
+```{r}
+# Instalar y cargar ggplot2 y ggtext si no están instalados
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+if (!requireNamespace("ggtext", quietly = TRUE)) {
+  install.packages("ggtext")
+}
+if (!requireNamespace("reshape2", quietly = TRUE)) {
+  install.packages("reshape2")
+}
+
+library(ggplot2)
+library(ggtext)
+library(reshape2)
+
+# Crear un data frame con la información de errores, usando nombres sin espacios
+errores_df <- data.frame(
+  Resultado_Test = c("Rechazar H0", "No Rechazar H0"),
+  H0_Verdadera = c("Error Tipo I (α)", "Decisión Correcta (1 - α)"),
+  H0_Falsa = c("Decisión Correcta (1 - β)", "Error Tipo II (β)")
+)
+
+# Convertir a formato largo para ggplot
+errores_long <- melt(errores_df, id.vars = "Resultado_Test")
+
+# Crear la tabla como gráfico
+ggplot(errores_long, aes(x = variable, y = Resultado_Test, fill = value)) +
+  geom_tile(color = "white", size = 0.5) +
+  geom_text(aes(label = value), color = "black", size = 5) +
+  scale_fill_manual(values = c("Error Tipo I (α)" = "#F8766D", "Error Tipo II (β)" = "#00BFC4",
+                               "Decisión Correcta (1 - α)" = "#7CAE00", "Decisión Correcta (1 - β)" = "#C77CFF")) +
+  labs(
+    title = "Tipos de Error",
+    x = "Estado Verdadero de H0",
+    y = "Resultado del Test"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
+    axis.title = element_text(size = 14),
+    axis.text = element_text(size = 12),
+    legend.position = "none"
+  )
+
+```
+
+Ejemplo CH 2
+
+```{r}
+ggplot(data.frame(x = c(-4 * se_diff, 4 * se_diff)), aes(x = x)) +
+  stat_function(fun = dnorm, args = list(mean = 0, sd = se_diff), color = "darkblue", size = 1) +
+  geom_vline(xintercept = c(qnorm(0.025, mean = 0, sd = se_diff), qnorm(0.975, mean = 0, sd = se_diff)), 
+             color = "skyblue", linetype = "dashed", size = 1) +
+  geom_vline(xintercept = mu_diff, color = "red", linetype = "dashed", size = 1) +
+  labs(
+    title = "Distribución Nula Teórica",
+    subtitle = TeX("Distribución teórica para $\\mu_1 - \\mu_2$"),
+    x = TeX("Diferencia de Medias ($\\mu_1 - \\mu_2$)"),
+    y = "Densidad"
+  ) +
+  theme_minimal() +
+  annotate("text", x = mu_diff, y = 0.1, label = "Diferencia observada", color = "red", vjust = -1)
+
+```
+
+# Pruebas no parametricas
+
+```{r}
+library(infer)
+
+
+# Cargar el conjunto de datos ncbirths
+ncbirths <- read.csv('ncbirths.csv')
+
+# Crear la distribución nula asumiendo que el peso promedio es 7 libras
+n_replicates <- 1500 # Número de simulaciones
+
+weight_null_dist <- ncbirths %>%
+  specify(response = weight) %>%             # Especificar la variable de interés
+  hypothesize(null = "point", mu = 7) %>%    # Hipótesis nula: media = 7
+  generate(reps = n_replicates, type = "bootstrap") %>% # Generar replicaciones de bootstrap
+  calculate(stat = "mean")                   # Calcular la media en cada muestra bootstrap
+
+# Graficar la distribución nula
+ggplot(weight_null_dist, aes(x = stat)) +
+  geom_histogram(binwidth = 0.05, color = "black", fill = "skyblue") +
+  labs(title = "Distribución Nula de la Media del Peso de Bebés",
+       x = "Media Muestral del Peso (bajo H0: μ = 7)",
+       y = "Frecuencia") +
+  theme_minimal()
+```
+
+Ejemplo 1:
+
+Ejemplo 2:

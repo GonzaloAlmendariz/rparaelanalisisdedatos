@@ -1,0 +1,102 @@
+---
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+ncbirths = read_csv('ncbirths.csv')
+```
+
+```{r}
+head(ncbirths)
+```
+
+```{r}
+mean(ncbirths$weight)
+```
+
+```{r}
+t.test(
+  ncbirths$weight,
+  alternative = 'two.sided',
+  mu = 7,
+  conf.level = 0.95
+)
+```
+
+```{r}
+fumador = ncbirths %>% 
+  filter(habit == 'smoker')
+```
+
+```{r}
+no_fumador = ncbirths %>% 
+  filter(habit == 'nonsmoker')
+```
+
+```{r}
+mean(fumador$weight) - mean(no_fumador$weight)
+```
+
+```{r}
+t.test(weight ~ habit,
+       data = ncbirths,
+       conf.level = 0.95
+       )
+```
+
+```{r}
+casas = read_csv('taiwan_casas.csv')
+```
+
+```{r}
+glimpse(casas)
+```
+
+```{r}
+casas %>% 
+  ggplot(aes(x = n_convenience, y = price_twd_msq)) +
+  geom_point() +
+  geom_smooth(method = 'lm', se = F)
+```
+
+```{r}
+casas %>% 
+  ggplot(aes(x = dist_to_mrt_m, y = price_twd_msq)) +
+  geom_point() +
+  geom_smooth(method = 'lm', se = F)
+```
+
+```{r}
+cor(casas$n_convenience, casas$price_twd_msq)
+```
+
+```{r}
+cor(casas$dist_to_mrt_m, casas$price_twd_msq)
+```
+
+```{r}
+modelo = lm(price_twd_msq ~ n_convenience, data = casas)
+```
+
+```{r}
+summary(modelo)
+```
+
+```{r}
+par(mfrow = c(2,2))
+plot(modelo)
+```
+
+```{r}
+modelo_2 = lm(price_twd_msq ~ n_convenience + dist_to_mrt_m, data = casas)
+```
+
+```{r}
+summary(modelo_2)
+```

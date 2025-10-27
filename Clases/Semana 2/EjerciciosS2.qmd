@@ -1,0 +1,80 @@
+# Ejericios Propuestos - Semana 2
+
+```{r}
+library(readr)
+library(dplyr)
+```
+
+
+Recuerdas que debes importar cada dataset por ejercicio y las liberías necesarias.
+
+### 1: Análisis de ventas
+
+1.  Filtra los productos con más de 50,000 unidades vendidas en cualquier mes.
+2.  Ordena las ventas de mayor a menor y muestra los 5 productos más vendidos.
+3.  Crea una nueva columna `precio_unitario` dividiendo ingresos por ventas.
+4.  Calcula el total de ventas y el promedio de ingresos por producto.
+
+```{r}
+ventas = read_csv('ventas.csv')
+```
+
+```{r}
+colnames(ventas)
+```
+
+
+```{r}
+ventas %>% 
+  filter(ventas > 50000) %>% 
+  arrange(desc(ventas)) %>% 
+  head(5) %>% 
+  mutate(precio_unitario = ingresos / ventas)
+```
+```{r}
+ventas %>% 
+  group_by(producto) %>% 
+  summarise(total_ventas = sum(ventas),
+            prom_ingresos = mean(ingresos))
+```
+
+
+
+
+### 2: Análisis socioeconómico
+
+1.  Filtra los datos para los años 2010 y 2020.
+2.  Calcula la esperanza de vida promedio y el total de población por continente en ambos años.
+3.  Muestra las estadísticas obtenidas en forma tabular.
+
+```{r}
+socio_econ = read_csv('socioeconomico.csv')
+```
+
+```{r}
+socio_econ %>% 
+  filter(año %in% c(2010, 2020)) %>% 
+  group_by(continente, año) %>% 
+  summarise(esp_vid_prom = mean(esperanza_vida),
+            pop_total = sum(poblacion))
+```
+
+### Ejercicio 3: Comparación salarial
+
+1.  Calcula el salario promedio por departamento y género.
+2.  Crea una nueva columna con el incremento salarial proyectado del 5%.
+3.  Identifica el empleado con el salario más alto y más bajo en cada departamento.
+
+```{r}
+
+```
+
+### 4: Análisis de preferencias de medios
+
+1.  Filtra los datos para personas de entre 18 y 30 años.
+2.  Cuenta la frecuencia de cada medio favorito.
+3.  Muestra las estadísticas obtenidas en forma tabular.
+
+```{r}
+
+```

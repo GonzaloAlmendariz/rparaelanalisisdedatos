@@ -1,0 +1,39 @@
+
+```{r}
+library(dplyr)
+library(ggplot2)
+```
+
+
+
+```{r}
+gapminder = gapminder::gapminder
+```
+
+```{r}
+gp2007 = gapminder %>% 
+  filter(year == 2007) %>% 
+  select(-year)
+```
+
+```{r}
+gp2007 %>% 
+  ggplot(aes(x = gdpPercap,
+             y = lifeExp,
+             color = continent,
+             size = pop)) +
+  geom_point(alpha = 0.8) +
+  scale_x_log10() +
+  labs(title ='Relación entre PBI per capita y la Esperanza de vida',
+       x = 'PBI per cap',
+       y = 'Esperanza de vida') +
+  theme_minimal()
+  
+```
+
+```{r}
+gp2007 %>% 
+  ggplot(aes(x = gdpPercap)) +
+  geom_histogram(color = 'black', fill = 'green', bins =10) 
+```
+

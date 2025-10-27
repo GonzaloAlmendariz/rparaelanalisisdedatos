@@ -1,0 +1,610 @@
+# Bienvenido al Tidyverse
+
+## El workflow de un analista
+
+La imagen ilustra el flujo de trabajo típico realiza por un analista usando los paquetes del tidyverse. Seguir un orden asegura que podamos manejar nuestros datos de manera coherente, reproducible y eficiente.
+
+Importación de Datos
+
+readr: Utilizado para leer datos en varios formatos, como archivos CSV. Este es el primer paso en el flujo de trabajo, donde se importan los datos al entorno de R en forma de tibbles.
+
+Transformación de Datos
+
+tidyr: Ayuda a organizar los datos en un formato "tidy" (ordenado), es decir, donde cada variable es una columna y cada observación es una fila.
+
+dplyr: Proporciona funciones para manipular y transformar los datos, como seleccionar columnas, filtrar filas, agrupar datos y realizar resúmenes. dplyr es fundamental para el flujo de trabajo, ya que permite realizar transformaciones eficientes y legibles.
+
+Modelado de Datos
+
+linear models: Representa los modelos lineales y otros tipos de modelos estadísticos que podemos ajustar a nuestros datos.
+
+broom: Convierte los resultados de modelos estadísticos en data frames ordenados, facilitando el análisis y la visualización.
+
+Visualización de Datos
+
+ggplot2: Utilizado para crear gráficos de alta calidad de manera intuitiva y personalizable. ggplot2 es una herramienta poderosa para visualizar datos.
+
+ggmap: Extiende ggplot2 para trabajar con datos geoespaciales y mapas.
+
+Documentación y Comunicación
+
+rmarkdown: Permite combinar texto, código y resultados en un solo documento, facilitando la creación de reportes reproducibles y presentaciones interactivas.
+
+En este capítulo, nuestro foco de atención será en los tres pasos más importante del flujo: la importación, la manipulación y la visualización de datos.
+
+El tidyverse es un sistema coherente de paquetes para la manipulación, exploración y visualización de datos que comparten una filosofía de diseño común @wickham2019 . Estos paquetes son fundamentales en el flujo de trabajo de un analista de datos y, en mi opinión personal, son algunos de los más comprensibles e intuitivos que existen.
+
+Algunas características del tidyverse:
+
+Todos los paquetes del tidyverse siguen principios de diseño similares y se entienden entre sí.
+
+La sintaxis y las funciones están diseñadas para ser fáciles de entender y usar.
+
+## Importación
+
+Para comenzar a trabajar con RStudio, es fundamental aprender a importar datos. Los investigadores a menudo trabajan con bases de datos provenientes de encuestas, experimentos o datos recolectados desde otras plataformas, como Excel. Aunque los datos pueden presentarse en diversos tipos y formatos, en este libro nos centraremos en conjuntos de datos que pueden almacenarse en hojas de cálculo, ya que esta es la forma habitual de trabajar con datos en las ciencias sociales.
+
+Aunque R base tiene funciones para la importación de datos, preferimos utilizar paquetes como readr, readxl y haven en lugar de las funciones base. Estos paquetes generan tibbles, que son versiones mejoradas y más eficientes de los data.frames.
+
+Seguiremos usando el ejemplo de una encuesta realizada a un grupo de personas sobre sus preferencias de medios de comunicación. Veremos cómo importar estos datos en diferentes formatos.
+
+Los formatos de datos más comunes incluyen:
+
+CSV (Comma-Separated Values): Uno de los formatos más comunes para almacenar datos tabulares. Cada línea del archivo representa una fila de datos, y los valores de cada columna están separados por comas. Los archivos CSV son fáciles de leer y escribir, tanto por humanos como por máquinas, y son ampliamente compatibles con diversos programas de software. En R, se pueden cargar utilizando el paquete readr y utilizar su función read_csv().
+
+```{r}
+library(readr) # Cargamos el paquete
+
+#escuesta_csv = read_csv('encuesta.csv') # Importamos y asignamos
+
+#escuesta_csv # Mostramos
+```
+
+Excel (XLS y XLSX): Los archivos de Excel son populares en las ciencias sociales debido a su uso generalizado y su capacidad para almacenar datos en un formato tabular fácil de manipular. R puede importar datos desde archivos Excel utilizando el paquete readxl con su función read_excel().
+
+```{r}
+library(readxl) # Cargamos el paquete
+
+#escuesta_excel = read_excel('encuesta.xlsx') # Importamos y asignamos
+
+#escuesta_excel # Mostramos
+```
+
+¿Recuerdas los conjuntos de datos? Se trata de una estructura tabular donde las filas representan observaciones (personas, regiones, etc.) y las columnas representan variables distintas. En R, almacenamos esta información en una estructura también tabular llamada data.frame.
+
+Los data.frames son estructuras de datos bidimensionales que se asemejan a matrices, pero con la capacidad de almacenar columnas de diferentes tipos de datos. Son una herramienta esencial para almacenar y analizar conjuntos de datos. Cada columna en un data.frame puede contener datos numéricos, de caracteres o lógicos, lo cual es esencial para almacenar diversas variables presentes en la investigación.
+
+Es crucial entender el data.frame como una tabla donde cada fila representa una observación y cada columna una variable. Por ejemplo, un data.frame puede contener datos de una encuesta con columnas para edad, género y medio de comunicación preferido.
+
+## Funciones de resumen y limpieza
+
+Vamos a utilizar como ejemplo el conjunto de datos **gapminder**, que contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Este dataset incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años.
+
+Puedes descargar la base de datos desde el siguiente enlace y guardarla en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
+
+Dado que el archivo está en formato .csv (valores separados por comas), utilizaremos la función `read_csv()` del paquete `readr`, que forma parte del tidyverse, para leer los datos:
+
+```{r}
+library(readr)
+
+# Importar el archivo CSV
+#gapminder <- read_csv('gapminder.csv')
+
+library(gapminder)
+
+# Mostrar las primeras filas del dataset
+head(gapminder)
+```
+
+Otra opción es instalar y cargar el paquete llamado `gapminder`, que contiene el mismo conjunto de datos:
+
+```{r}
+# Instalar el paquete gapminder (si no lo tienes instalado)
+# install.packages("gapminder")
+
+# Cargar el paquete
+library(gapminder)
+
+# Mostrar las primeras filas del dataset
+head(gapminder)
+```
+
+Una vez que hayas importado el dataset, puedes utilizar varias funciones útiles para explorar y comprender mejor la estructura y el contenido de los datos.
+
+```{r}
+# Mostrar la estructura del dataset
+str(gapminder)
+```
+
+Resumen:
+
+str(): Muestra la estructura interna del dataframe, el tipo de datos de cada columna y una vista rápida de los valores. summary(): Proporciona un resumen estadístico básico para cada columna del dataframe. dim(): Devuelve las dimensiones del dataframe (número de filas y columnas). nrow() y ncol(): Devuelven el número de filas y columnas, respectivamente. head() y tail(): Muestran las primeras o últimas filas del dataframe, respectivamente.
+
+dplyr::glimpse(): Ofrece una vista compacta más legible que str() skimr::skim(): Genera un resumen detallado con estadísticas básicas, tipos de datos, valores perdidos, etc. psych::describe(): Proporciona media, desviación estándar, curtosis, asimetría, y más. dlookr::diagnose_numeric(): Proporciona estadísticas descriptivas detalladas de variables numéricas, incluyendo valores extremos y atípicos. dlookr::diagnose_category(): Resume variables categóricas, incluyendo la distribución de frecuencias y proporciones.
+
+Limpieza:
+
+is.na() y anyNA(): Identifica valores faltantes (NA). tidyr::drop_na(): Elimina filas con valores faltantes. dplyr::distinct(): Detecta y elimina duplicados. janitor::clean_names(): Limpia y estandariza los nombres de las columnas.
+
+## Manipulación de datos con DPYLR
+
+## Manipulación de datos
+
+Perfecto, ya tenemos nuestra base de datos importada. Ahora pasamos al segundo paso: la manipulación de datos. La manipulación de datos consiste en transformar y preparar los datos para su análisis, lo que puede incluir la limpieza de datos, la creación de nuevas variables, el filtrado de observaciones, y más. Para ello, usaremos el paquete dplyr del tidyverse.
+
+dplyr es un paquete del tidyverse diseñado específicamente para la manipulación de datos. Proporciona un conjunto de funciones que permiten seleccionar, filtrar, ordenar, resumir y transformar datos en data.frames. Una de las características más importantes de dplyr es su uso del "pipe operator" (%\>%), que permite encadenar múltiples operaciones de manera secuencial, pasando el resultado de una función directamente como entrada a la siguiente. Esto hace que el código sea más fácil de leer y mantener.
+
+### Un sistema de tuberías
+
+Para poder realizar múltiples acciones en secuencia conectando cada acción con la siguiente a través de "tuberías" debemos utilizar lo que se llama el *pipe operator* (`%>%`).
+
+Lo iremos viendo, de momento tienes que conocer algunas de las principales funciones de dplyr:
+
+-   `filter()`: Filtra filas de un dataframe según una condición específica.
+-   `select()`: Selecciona columnas específicas de un dataframe.
+-   `mutate()`: Crea nuevas columnas o modifica las existentes en un dataframe.
+-   `summarize()`: Resumen estadístico de las columnas de un dataframe.
+-   `arrange()`: Ordena las filas de un dataframe según una o más variables.
+-   `group_by()`: Agrupa un dataframe por una o más variables, preparándolo para operaciones de resumen.
+
+Para empezar a trabajar con `dplyr` recuerda primero cargarlo (o instarlarlo primero en caso no lo esté).
+
+```{r}
+#install.packages('dplyr')
+```
+
+```{r, warning=FALSE}
+library(dplyr)
+```
+
+A contunación, verás que muchas de las funciones empiezan con un comando `head()` , esto es únicamente para mejorar evitar mostrar todos los datos del data.frame por motivos puramente estéticos del libro.
+
+### Funciones principales
+
+**Filter()**
+
+La función `filter()` nos ayuda a filtrar filas bajo una condición.
+
+Utilizando el pipe operator (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
+
+```{r}
+head(gapminder %>%
+  filter(year == 2007))
+```
+
+Podemos asignarle un propio nombre
+
+```{r}
+gapminder_2007 = gapminder %>%
+  filter(year == 2007)
+```
+
+Ahora tenemos otro dataframe filtrado solo por los valores que tenían como año el 2007. Podemos resumirlo de la misma forma.
+
+```{r}
+str(gapminder_2007)
+```
+
+También podemos filtrar con más de una condición. Imaginemos que queremos saber los valores del 2002 del Perú
+
+```{r}
+gapminder %>%
+  filter(year == 2002, country == 'Peru')
+```
+
+O los países que al año 2007 tenían mas de 100 millones de habitantes.
+
+```{r}
+gapminder %>%
+  filter(year == 2007, pop > 100000000)
+```
+
+**Select()**
+
+Utilizamos la función `select()` para filtrar por las columnas que son de nuestro interés. Muchas veces vamos a querer seleccionar solo algunas para nuestro análisis.
+
+Como argumentos *select()* solo necesita el nombre de la columna de interés.
+
+```{r}
+head(gapminder %>%
+  select(country, year, pop))
+```
+
+**Arrange()**
+
+Utilizamos la función *arrange()* para poder ordenar las observaciones (filas) que tengamos.
+
+Imagina que queremos ordenarlo por quien tenga la menor esperanza de vida.
+
+```{r}
+head(gapminder %>%
+  arrange(lifeExp))
+```
+
+Si lo queremos de mayor a menor solo debemos que envolverlo en otra función llamada *desc()*
+
+```{r}
+head(gapminder %>%
+       arrange(desc(lifeExp)))
+```
+
+Esto es fenomenal, pero si tomamos a todos los países en cualquier momento no tenemos una fotografía muy clara de los hechos. Quizás convendría mejor analizar los datos únicamente centrándonos en un año. Podemos filtrar los valores solo para el año 2007 con *filter()* y luego conectarlo con *arrnage()* y *desc()* para ordenarlo de mayor a menor. Para concatenar acciones solo debemos conectarlas con el pipe operator (%\>%)
+
+```{r}
+head(
+  gapminder %>%
+    filter(year == 2007) %>%
+    arrange(desc(lifeExp))
+)
+```
+
+**Mutate()**
+
+Usamos la función *mutate()* para modificar columna existentes o crear nuevas.
+
+Supongamos que queremos crear una nueva columna con el Producto Interno Bruto (PIB). Para ello tendriamos que multiplicar el PBI per cápita por la población de cada país. La función *mutate()* necesita el nombre y la operación y se pone manos a la obra.
+
+Podemos crear una nueva variable.
+
+```{r}
+head(gapminder %>%
+  mutate(PIB_Bruto = gdpPercap * pop)
+)
+
+# Por mil millones
+head(gapminder %>%
+       mutate(PBI_Mil_Millones = (gdpPercap * pop)/1000000000)
+  
+)
+```
+
+También podemos utilizar *mutate()* para modificar una variable existente, sobreescribiendola. Supongamos que queremos aumentar en un 10% el PBI per cápita de todos los países.
+
+```{r}
+
+head(gapminder %>%
+       mutate(gdpPercap = gdpPercap * 1.1 )
+  
+)
+```
+
+```{r}
+head(gapminder %>%
+       mutate(PBI_Mil_Millones = (gdpPercap * pop)/1000000000)
+  
+)
+```
+
+Finalmente, podemos concatenarlo con el resto de operaciones de la misa forma.
+
+```{r}
+head(gapminder %>%
+  select(country, year, pop, gdpPercap) %>%
+  filter(year == 2007) %>%
+  arrange(desc(gdpPercap)) %>%
+  mutate(PBI = (gdpPercap * pop))
+)
+```
+
+**Summarise()**
+
+Usamos la función `summarise()` cuando queremos calcular estadísticas sobre alguna de las variables. El valor resultando no agregará información al dataframe sino que resultará en otro con los valores solicitados. (Si tienes la última version descargada de dplyr verás que ahora se llama `reframe()`).
+
+Supongamos que queremos conocer la esperanza de vida media.
+
+```{r}
+gapminder %>%
+  summarise(espvida_media = mean(lifeExp))
+```
+
+Podemos calcular dos cosas a la vez.La esperanza de vida media y el total de la población
+
+```{r}
+gapminder %>%
+  reframe(espvida_media = mean(lifeExp), popTotal = sum(pop))
+```
+
+Intentemos esta vez calcular la esperanza de vida media y el total de la población en América en 2002.
+
+```{r}
+gapminder %>%
+  filter(year == 2002, continent == "Americas") %>%
+  summarise(espvida_media = mean(lifeExp), popTotal = sum(pop))
+```
+
+Sin embargo, el verdadero poder de *summarise()* es cuando lo combinamos con la siguiente función.
+
+**Gruop_by()**
+
+Supongamos que queremos calcular la esperanza de vida y el total de la población de todos los países cada año. Para ello podríamos realizar el siguiente código
+
+```{r}
+# Empezando por el primer año...
+gapminder %>%
+  filter(year == 1952) %>%
+  summarize(espvida_media = mean(lifeExp), popTotal = sum(pop))
+```
+
+Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto sería bastante tedioso y quereriría muchas líneas de código, sin contar con que el resultado estará en dataframes separados. Para esto la función *group_by()* entra en acción.
+
+La función *group_by* le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el datset a la vez.
+
+Para ello simplemente tenemos que especificar la variable a agrupar, en este caso, los años.
+
+```{r}
+gapminder %>%
+  group_by(year) %>% # Ya no es necesario filter()
+  summarize(espvida_media = mean(lifeExp), popTotal = sum(pop))
+```
+
+Y listo! El nuevo data.frame ahora muestra los datos para cada año en que se tomaron los datos.
+
+### Dplyr en acción
+
+Ahora que hemos aprendido las funciones básicas de `dplyr`, vamos a ponerlas en práctica con ejemplos concretos.
+
+**Calcular la esperanza de vida media y el total de población de cada continente en el 2007, ordenado por mayor esperanza de vida**
+
+Podemos filtrar los datos para el año 2007, agruparlos por continente, calcular la esperanza de vida media y el total de población, y luego ordenar los resultados por esperanza de vida media en orden descendente.
+
+```{r}
+gapminder %>%
+# Filtramos los datos para el año 2007
+  filter(year == 2007) %>%  
+# Agrupamos los datos por continente
+  group_by(continent) %>% 
+# Calculamos la esperanza de vida media y el total de población
+  summarise(espvida_media = mean(lifeExp), popTotal = sum(pop)) %>%  
+# Ordenamos los resultados por esperanza de vida media en orden descendente
+  arrange(desc(espvida_media))  
+```
+
+**Crear una nueva columna con el PIB total (PIB per cápita \* población) y filtrar los países con un PIB total mayor a 1 billón en 2007**
+
+Vamos a crear una nueva columna para el PIB total, filtrar los datos para el año 2007, y luego seleccionar solo los países con un PIB total mayor a 1 billón.
+
+```{r}
+gapminder %>%
+# Creamos una nueva columna para el PIB total
+  mutate(PIB_Total = gdpPercap * pop) %>% 
+# Filtramos los datos para el año 2007 y PIB total mayor a 1 billón
+  filter(year == 2007, PIB_Total > 1e12) %>% 
+# Seleccionamos las columnas de interés
+  select(country, continent, PIB_Total) %>%  
+# Ordenamos los resultados por PIB total en orden descendente
+  arrange(desc(PIB_Total))  
+```
+
+**Calcular la esperanza de vida media y el total de población de cada continente a lo largo del tiempo**
+
+En este ejemplo, queremos ver cómo ha cambiado la esperanza de vida media y la población total en cada continente a lo largo del tiempo.
+
+```{r}
+# Creamos 'x'
+x = gapminder %>% 
+# Agrupamos los datos por continente y año
+  group_by(continent, year) %>% 
+# Calculamos la esperanza de vida media y el total de población
+  summarise(espvida_media = mean(lifeExp), popTotal = sum(pop)) %>% 
+# Ordenamos los resultados por continente y año
+  arrange(continent, year)  
+# Seleccionamos únicamente los primeros 12 (África) por motivos estéticos
+head(x, 12) 
+```
+
+**Comparar la esperanza de vida y el PIB per cápita entre dos países específicos (Perú y Chile) en 2007**
+
+Vamos a filtrar los datos para los países Perú y Chile en el año 2007, y comparar la esperanza de vida y el PIB per cápita entre ellos.
+
+```{r}
+gapminder %>%
+# Filtramos los datos para Perú y Chile en el año 2007
+  filter(year == 2007, country %in% c("Peru", "Chile")) %>%
+# Seleccionamos las columnas de interés
+  select(country, lifeExp, gdpPercap) %>%  
+# Ordenamos los resultados por país
+  arrange(country)  
+```
+
+**Crear una nueva columna con la relación PIB per cápita y esperanza de vida, y analizar esta relación para los países en Asia en 2007**
+
+Podemos crear una nueva columna para la relación entre PIB per cápita y esperanza de vida, y luego analizamos esta relación para los países en Asia en 2007.
+
+```{r}
+x = gapminder %>%
+# Filtramos los datos para los países en Asia en 2007
+  filter(year == 2007, continent == "Asia") %>%
+# Creamos una nueva columna para la relación PIB per cápita / esperanza de vida
+  mutate(PIB_vs_vida = gdpPercap / lifeExp) %>% 
+# Seleccionamos las columnas de interés
+  select(country, PIB_vs_vida) %>% 
+# Ordenamos los resultados por la relación PIB per cápita / esperanza de vida en orden descendente
+  arrange(desc(PIB_vs_vida))  
+
+head(x, 10)
+```
+
+## Ejercicios propuestos
+
+```{r}
+# Generar archivos CSV simulados para los ejercicios
+
+# 1. Encuesta de preferencias de medios de comunicación (medios.csv)
+set.seed(123)  # Para reproducibilidad
+medios <- data.frame(
+  id = 1:100,
+  edad = sample(15:65, 100, replace = TRUE),
+  genero = sample(c("Masculino", "Femenino", "Otro"), 100, replace = TRUE),
+  medio_favorito = sample(c("Televisión", "Radio", "Internet", "Periódico", "Revista"), 100, replace = TRUE),
+  frecuencia_uso = sample(c("Diaria", "Semanal", "Mensual"), 100, replace = TRUE)
+)
+write.csv(medios, "medios.csv", row.names = FALSE)
+
+# 2. Ventas mensuales de productos (ventas.csv)
+productos <- c("Producto A", "Producto B", "Producto C", "Producto D", "Producto E")
+meses <- c("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio")
+
+ventas <- expand.grid(producto = productos, mes = meses)
+ventas$ventas <- sample(5000:100000, nrow(ventas), replace = TRUE)
+ventas$ingresos <- ventas$ventas * sample(5:50, nrow(ventas), replace = TRUE)
+write.csv(ventas, "ventas.csv", row.names = FALSE)
+
+# 3. Datos socioeconómicos (socioeconomico.csv)
+set.seed(123)  # Para reproducibilidad
+
+# Listas de países y continentes
+paises_continentes <- data.frame(
+  pais = c("China", "India", "Japón", "Rusia", 
+           "Brasil", "Argentina", "Canadá", "Estados Unidos", 
+           "Alemania", "Francia", "Sudáfrica", "Australia"),
+  continente = c("Asia", "Asia", "Asia", "Europa", 
+                 "América", "América", "América", "América", 
+                 "Europa", "Europa", "África", "Oceanía")
+)
+
+# Crear combinación de países y años
+años <- 2000:2020
+socio <- expand.grid(pais = paises_continentes$pais, año = años)
+
+# Asociar cada país con su continente
+socio <- merge(socio, paises_continentes, by = "pais")
+
+# Generar datos socioeconómicos aleatorios
+socio$poblacion <- sample(1e6:1.5e9, nrow(socio), replace = TRUE)
+socio$gdpPercap <- sample(1000:50000, nrow(socio), replace = TRUE)
+socio$esperanza_vida <- sample(50:85, nrow(socio), replace = TRUE)
+
+# Guardar como CSV
+write.csv(socio, "socioeconomico.csv", row.names = FALSE)
+
+
+# 4. Empleados y salarios (empleados.csv)
+empleados <- data.frame(
+  empleado_id = 1:50,
+  departamento = sample(c("Ventas", "IT", "Recursos Humanos", "Marketing"), 50, replace = TRUE),
+  genero = sample(c("Masculino", "Femenino", "Otro"), 50, replace = TRUE),
+  salario = sample(20000:80000, 50, replace = TRUE),
+  años_experiencia = sample(1:30, 50, replace = TRUE)
+)
+write.csv(empleados, "empleados.csv", row.names = FALSE)
+
+
+```
+
+Perfecto. Vamos a adaptar los ejercicios para que se enfoquen exclusivamente en la **importación, manipulación y análisis de datos** sin introducir gráficos. Aquí tienes las versiones revisadas de los ejercicios.
+
+### **Ejercicio 1: Análisis de ventas**
+
+**Instrucciones:**
+
+1.  Filtra los productos con más de 50,000 unidades vendidas en cualquier mes.
+2.  Ordena las ventas de mayor a menor y muestra los 5 productos más vendidos.
+3.  Crea una nueva columna `precio_unitario` dividiendo ingresos por ventas.
+4.  Calcula el total de ventas y el promedio de ingresos por producto.
+
+**Código:**
+
+```{r}
+library(readr)
+library(dplyr)
+
+ventas <- read_csv("ventas.csv")
+
+ventas_filtradas <- ventas %>%
+  filter(ventas > 50000) %>%
+  arrange(desc(ventas)) %>%
+  head(5)
+
+ventas_con_precio <- ventas %>%
+  mutate(precio_unitario = ingresos / ventas)
+
+resumen_ventas <- ventas %>%
+  summarise(total_ventas = sum(ventas), promedio_ingresos = mean(ingresos))
+
+ventas_filtradas
+ventas_con_precio
+resumen_ventas
+```
+
+### **Ejercicio 2: Análisis socioeconómico**
+
+**Objetivo:** Comparar indicadores entre países y analizar tendencias a lo largo del tiempo.
+
+**Instrucciones:**
+
+1.  Filtra los datos para los años 2010 y 2020.
+2.  Calcula la esperanza de vida promedio y el total de población por continente en ambos años.
+3.  Muestra las estadísticas obtenidas en forma tabular.
+
+**Código:**
+
+```{r}
+socio <- read_csv("socioeconomico.csv")
+
+socio_filtrado <- socio %>%
+  filter(año %in% c(2010, 2020))
+
+resumen_continente <- socio_filtrado %>%
+  group_by(año, continente) %>%
+  summarise(esperanza_vida_media = mean(esperanza_vida), 
+            poblacion_total = sum(poblacion))
+
+socio_filtrado
+resumen_continente
+```
+
+### **Ejercicio 3: Comparación salarial**
+
+**Objetivo:** Analizar la relación entre salario y experiencia laboral.
+
+**Instrucciones:**
+
+1.  Calcula el salario promedio por departamento y género.
+2.  Crea una nueva columna con el incremento salarial proyectado del 5%.
+3.  Identifica el empleado con el salario más alto y más bajo en cada departamento.
+
+**Código:**
+
+```{r}
+empleados <- read_csv("empleados.csv")
+
+salario_promedio <- empleados %>%
+  group_by(departamento, genero) %>%
+  summarise(salario_promedio = mean(salario))
+
+empleados_incremento <- empleados %>%
+  mutate(salario_proyectado = salario * 1.05)
+
+salario_extremos <- empleados %>%
+  group_by(departamento) %>%
+  summarise(salario_max = max(salario), salario_min = min(salario))
+
+salario_promedio
+empleados_incremento
+salario_extremos
+```
+
+### **Ejercicio 4: Análisis de preferencias de medios**
+
+**Objetivo:** Explorar los datos de la encuesta de preferencias de medios y generar estadísticas descriptivas.
+
+**Instrucciones:**
+
+1.  Filtra los datos para personas de entre 18 y 30 años.
+2.  Cuenta la frecuencia de cada medio favorito.
+3.  Muestra las estadísticas obtenidas en forma tabular.
+
+**Código:**
+
+```{r}
+medios <- read_csv("medios.csv")
+
+medios_18_30 <- medios %>%
+  filter(edad >= 18 & edad <= 30)
+
+frecuencia_medios <- medios_18_30 %>%
+  count(medio_favorito)
+
+medios_18_30
+frecuencia_medios
+```

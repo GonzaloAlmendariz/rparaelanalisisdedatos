@@ -1,0 +1,51 @@
+"empleado_id","departamento","genero","salario","años_experiencia"
+1,"Marketing","Femenino",25391,14
+2,"Ventas","Femenino",65029,20
+3,"IT","Masculino",29562,8
+4,"Marketing","Femenino",51879,24
+5,"IT","Otro",52709,5
+6,"IT","Masculino",44789,9
+7,"Ventas","Femenino",24868,29
+8,"IT","Femenino",48649,10
+9,"Ventas","Otro",22472,17
+10,"Marketing","Masculino",30548,20
+11,"Recursos Humanos","Otro",72817,7
+12,"Marketing","Masculino",69465,22
+13,"Recursos Humanos","Masculino",38936,12
+14,"Ventas","Femenino",63800,11
+15,"IT","Otro",74813,18
+16,"Recursos Humanos","Otro",62983,12
+17,"IT","Masculino",36885,7
+18,"Recursos Humanos","Femenino",70035,3
+19,"Marketing","Femenino",37561,27
+20,"Ventas","Otro",51071,14
+21,"Marketing","Femenino",70813,18
+22,"Marketing","Femenino",30173,16
+23,"Recursos Humanos","Masculino",36020,17
+24,"Marketing","Masculino",33938,6
+25,"IT","Masculino",43568,30
+26,"Recursos Humanos","Masculino",22909,6
+27,"Recursos Humanos","Masculino",57271,4
+28,"Recursos Humanos","Masculino",77538,21
+29,"Ventas","Otro",55543,29
+30,"Ventas","Masculino",62458,5
+31,"IT","Otro",41078,29
+32,"Marketing","Masculino",32333,14
+33,"Recursos Humanos","Masculino",50091,10
+34,"Ventas","Masculino",33447,8
+35,"Ventas","Otro",29045,22
+36,"IT","Femenino",49572,10
+37,"Ventas","Masculino",36460,23
+38,"Ventas","Otro",30846,30
+39,"Marketing","Otro",30259,14
+40,"IT","Masculino",78551,29
+41,"Marketing","Masculino",69288,15
+42,"Ventas","Otro",49396,19
+43,"Recursos Humanos","Otro",29470,1
+44,"Ventas","Femenino",53713,2
+45,"IT","Femenino",60392,15
+46,"Recursos Humanos","Masculino",23648,10
+47,"IT","Masculino",34538,5
+48,"Ventas","Otro",37520,5
+49,"Recursos Humanos","Masculino",59885,23
+50,"Marketing","Femenino",32529,17

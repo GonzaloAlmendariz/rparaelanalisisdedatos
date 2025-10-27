@@ -1,0 +1,195 @@
+Aqui voy a hacer una suma
+
+```{r}
+30 + 1
+```
+
+Este es el resultado de mi suma.
+
+Vamos a crear una variable
+```{r}
+y = 20
+```
+
+```{r}
+y
+```
+
+Suma
+
+```{r}
+4 + 5
+```
+
+Resta
+
+```{r}
+4 - 10
+```
+
+```{r}
+10*8
+```
+
+División
+
+```{r}
+40/3
+```
+
+Potencia
+
+```{r}
+10^2
+```
+
+
+```{r}
+suma = 45 + 36
+```
+
+```{r}
+suma 
+```
+
+```{r}
+potencia = 100^4
+```
+
+```{r}
+potencia
+```
+
+Operaciones con variables
+
+```{r}
+x = 10
+y = 15
+```
+
+
+```{r}
+x + y
+
+x - y
+```
+
+Comparacion
+
+```{r}
+5 > 10
+```
+
+```{r}
+5 < 10
+```
+
+```{r}
+10 <= 10
+```
+
+```{r}
+5 <= 8
+```
+
+```{r}
+5 == 9
+```
+
+```{r}
+4 != 4
+```
+
+Vectores
+
+```{r}
+mi_vector = c(5, 6, 7, 8, 9, 10)
+```
+
+```{r}
+mi_vector
+```
+
+```{r}
+mi_texto = c("Hola", "Como", "Estas")
+```
+
+```{r}
+mi_texto
+```
+```{r}
+mi_logico = c(TRUE, TRUE, FALSE, FALSE)
+```
+
+```{r}
+mi_logico
+```
+
+```{r}
+mi_vector
+```
+
+```{r}
+mi_vector[6]
+```
+
+```{r}
+mi_vector[mi_vector >= 7]
+```
+
+Funciones
+
+```{r}
+suma = sum(mi_vector)
+```
+
+```{r}
+suma
+```
+
+```{r}
+mean(mi_vector)
+```
+
+```{r}
+min(mi_vector)
+```
+```{r}
+max(mi_vector)
+```
+
+```{r}
+length(mi_vector)
+```
+
+```{r}
+mi_vector[length(mi_vector)]
+```
+
+```{r}
+secuencia = c(1:100)
+```
+
+```{r}
+secuencia
+```
+
+```{r}
+secuencia_10 = seq(0, 100, by = 10)
+```
+
+```{r}
+secuencia_10
+```
+
+Repeticiones
+```{r}
+repeticiones = rep(25, 10)
+```
+
+```{r}
+repeticiones
+```
+
+
+

@@ -1,0 +1,103 @@
+# Ejercicios Propuestos
+
+**Operaciones con variables**
+
+Crea dos variables llamadas `x` y `y` que contengan los valores 12 y 8, respectivamente. Luego, realiza las siguientes operaciones y escribe los resultados:
+
+-   Suma de `x` y `y`
+
+-   Resta de `x` menos `y`
+
+-   Multiplicación de `x` por `y`
+
+-   División de `x` entre `y`
+
+-   Elevación de `x` a la potencia de `y`
+
+```{r}
+
+```
+
+**Comparación de variables**
+
+Usando las mismas variables `x` y `y` del ejercicio anterior, realiza las siguientes comparaciones e indica si son verdaderas o falsas:
+
+-   ¿Es `x` mayor que `y`?
+
+-   ¿Es `x` menor o igual que `y`?
+
+-   ¿Son `x` y `y` iguales?
+
+```{r}
+
+```
+
+**Creación y selección de elementos de un vector**
+
+Crea un vector numérico llamado `mis_numeros` que contenga los números del 1 al 10. Realiza las siguientes tareas:
+
+-   Selecciona el tercer elemento del vector.
+
+-   Selecciona todos los elementos mayores a 5.
+
+-   Cambia el valor del quinto elemento por 20.
+
+```{r}
+
+```
+
+**Uso de funciones con vectores**
+
+Usa el vector `mis_numeros` del ejercicio anterior. Calcula e imprime lo siguiente:
+
+-   La suma de todos los elementos.
+
+-   El promedio de los elementos.
+
+-   El valor máximo y mínimo del vector.
+
+```{r}
+
+```
+
+**Comparación de elementos en un vector**
+
+Crea un vector llamado `alturas` con los siguientes valores: 150, 165, 172, 180, 190. Luego, realiza las siguientes tareas:
+
+-   Selecciona las alturas que sean mayores a 170.
+
+-   Indicar cuantas alturas hay mayor a 170 usando `sum()`
+
+-   Indica si existe alguna altura menor a 160.
+
+```{r}
+
+```
+
+**Uso de la función seq()**
+
+Crea una secuencia de números del 0 al 100 usando la función `seq()` y con un salto de 10 entre cada número. Guarda esta secuencia en una variable llamada `secuencia_10`. Luego, realiza las siguientes tareas:
+
+-   Muestra la longitud de la secuencia (cuántos elementos tiene).
+
+-   Selecciona los elementos que sean mayores a 50.
+
+-   Cambia el valor del tercer elemento de la secuencia a 25.
+
+```{r}
+
+```
+
+**Uso de la función rep() para replicar elementos**
+
+Crea un vector llamado `repeticiones` que contenga el valor 5 repetido 10 veces utilizando la función `rep()`. Luego, realiza las siguientes tareas:
+
+-   Cambia el valor de las posiciones impares del vector repeticiones a 3.
+
+-   Calcula el promedio de todos los elementos del vector.
+
+-   Cambia el último valor del vector a 100.
+
+```{r}
+
+```

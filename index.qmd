@@ -1,0 +1,56 @@
+# Agradecimientos {.unnumbered}
+
+Deseo expresar, en primer lugar, mi más profundo agradecimiento a mi abuela Nonoy, quien ha sido un pilar fundamental de apoyo emocional durante los momentos más difíciles de mi vida personal, en paralelo al proceso de elaboración de este libro. Su compañía constante, su fortaleza y su amor incondicional han sostenido este proyecto desde sus cimientos. Sin ella, nada de esto habría sido posible.
+
+Extiendo también mi gratitud a mis hermanas, Ale y Francesca; a mi padre, José Luis; a mi mejor amigo, Diego; y a mi gata Antonia, por brindarme su respaldo emocional y compartir reflexiones sinceras justo cuando más las necesitaba. Asimismo, deseo honrar la memoria de mi madre Sandra, quien, aunque ya no me acompaña físicamente, permanece como la piedra angular de mis convicciones. De ella heredé el amor por la divulgación del conocimiento, la compasión hacia los demás y una profunda valoración por la educación. Ha sido, y sigue siendo, la mayor fuente de inspiración en mi vida.
+
+Quiero dedicar un agradecimiento especial a un grupo de estudiantes sanmarquinos que, con generosidad y paciencia, leyeron el desarrollo de los capítulos y me ofrecieron valiosas observaciones. Gracias a sus comentarios, fue posible enriquecer los contenidos y acercar aún más esta obra a su público objetivo. Ellos son:
+
+Gabriel Stefano Ancajima Raymundo
+
+Nicole Melody Acosta Cuya
+
+Luis Buleje Aguirre
+
+Matías Abel Brito La Madrid
+
+Xiomara Alessandra Esquia Vásquez
+
+Sandra Isabel Ramos Castillo
+
+Génesis Lorena Paredes Prado
+
+Jhassury Nallel Viera Noriega
+
+A cada uno de ellos, les extiendo mi más sincero y sentido agradecimiento.
+
+Finalmente, agradezco a la artista y amiga Rafaela Prado (IG: lapizela) por el diseño de la portada, así como por dar vida a Flor a lo largo de estas páginas.
+
+
+```{r}
+#| label: setup-figs
+#| include: false
+if (knitr::is_latex_output()) {
+  knitr::opts_chunk$set(
+    # Tamaño final de inclusión (sin deformar)
+    out.width  = "\\linewidth",      # ocupa todo el ancho del texto
+    out.extra  = "keepaspectratio",  # mantiene proporción al escalar
+
+    # Altura “un poco más alta” SOLO para chunks que NO definan height
+    fig.asp    = 0.75,               # se ignora si el chunk trae fig.height
+
+    # Cosas útiles
+    fig.align  = "center",
+    fig.pos    = "H",
+    dev        = "cairo_pdf",
+    dpi        = 300
+  )
+} else {
+  knitr::opts_chunk$set(
+    out.width = "100%",
+    fig.align = "center",
+    dpi       = 96
+  )
+}
+```
+
