@@ -428,7 +428,7 @@ library(gridExtra)
 grid.arrange(grobs = graficos_lista, ncol = 2)
 ```
 
-Podemos ver claramente cómo la forma de la distribución cambia con la probabilidad de éxito $p$. Con valores bajos de $p$ (cercanos a 0.1), la mayor parte de los ensayos tienen pocos éxitos, lo que genera una distribución sesgada hacia la izquierda. A medida que $p$ aumenta, la distribución se vuelve más simétrica, y con valores altos (cercanos a 0.9), la distribución se concentra en el extremo de mayores éxitos.
+Podemos ver claramente cómo la forma de la distribución cambia con la probabilidad de éxito $p$. Con valores bajos de $p$ (cercanos a 0.1), la mayor parte de los ensayos tienen pocos éxitos, lo que genera una distribución sesgada hacia la derecha (la cola larga queda de ese lado). A medida que $p$ aumenta, la distribución se vuelve más simétrica, y con valores altos (cercanos a 0.9), la distribución se concentra en el extremo de mayores éxitos.
 
 La **distribución binomial** es ideal para modelar el número de éxitos en experimentos como encuestas, pruebas de productos o cualquier proceso donde haya dos posibles resultados (sí/no, éxito/fracaso).
 
@@ -677,7 +677,7 @@ La media ($\mu$) determina la posición de la curva en el eje horizontal. Si la 
 
 Una propiedad fundamental de la distribución normal es que, sin importar los valores específicos de la media y la desviación estándar, las probabilidades de encontrar datos dentro de ciertos rangos de desviaciones estándar desde la media son siempre las mismas. Lo denominamos la regla empírica:
 
-**Aproximadamente el 68% de los datos se encuentran dentro de 1 desviación estándar de la media (**$\mu \pm 2 \sigma$**) el 95% dentro de 2 desviaciones estándar (**$\mu \pm 2 \sigma$**) 99.7% dentro de 3 desviaciones estándar (**$\mu \pm 3 \sigma$**).**
+**Aproximadamente el 68% de los datos se encuentran dentro de 1 desviación estándar de la media (**$\mu \pm 1 \sigma$**), el 95% dentro de 2 desviaciones estándar (**$\mu \pm 2 \sigma$**) y el 99.7% dentro de 3 desviaciones estándar (**$\mu \pm 3 \sigma$**).**
 
 Lo característico de la **regla empírica** es que se cumple consistentemente en cualquier **distribución normal**, sin importar los valores específicos de la media o la desviación estándar. Ya sea que la media sea 5 o 50, o que la dispersión sea mayor o menor, la proporción de datos que se concentra dentro de 1, 2 o 3 desviaciones estándar alrededor de la media se mantiene aproximadamente constante. Aproximadamente:
 
@@ -1145,7 +1145,7 @@ Recuerdas que vimos en el capítulo anterior que cuando extraemos una muestra de
 
 ![](images/clipboard-4066337643.png)
 
-El propósito de una distribución muestral es comprender cómo varía un estadístico (como la media) cuando repetimos el proceso de muestreo múltiples veces. En estadística, pocas veces tenemos acceso a toda la población, por lo que, en la práctica, trabajamos con muestras para hacer inferencias sobre esa población completa. Sin embargo, al tomar solo una muestra, no tenemos la certeza de que su media sea exactamente la media de la población, ya que siempre existirá cierta variación entre diferentes muestras. Aquí es donde la **Ley de los Grandes Números** nos recuerda que, a medida que aumentamos el número de muestras, la media muestral tenderá a acercarse a la media poblacional.
+El propósito de una distribución muestral es comprender cómo varía un estadístico (como la media) cuando repetimos el proceso de muestreo múltiples veces. En estadística, pocas veces tenemos acceso a toda la población, por lo que, en la práctica, trabajamos con muestras para hacer inferencias sobre esa población completa. Sin embargo, al tomar solo una muestra, no tenemos la certeza de que su media sea exactamente la media de la población, ya que siempre existirá cierta variación entre diferentes muestras. Aquí es donde la **Ley de los Grandes Números** nos recuerda que, a medida que aumenta el tamaño de la muestra, la media muestral tenderá a acercarse a la media poblacional.
 
 La **distribución muestral de la media** nos permite entender y cuantificar esta variabilidad al analizar cómo se distribuyen las medias de muchas muestras extraídas de la misma población. Al observar cómo se comportan las medias de múltiples muestras, podemos obtener una visión más precisa y confiable de la **media poblaciona**l.
 
@@ -1290,13 +1290,13 @@ ggplot(medias_df, aes(x = media_muestral)) +
 
 ## Teorema del límite central
 
-Exacto, lo que estamos observando es un fenómeno descrito por el **Teorema del Límite Central** (TLC). Este teorema afirma que, si tomamos suficientes muestras grandes de una población, la distribución de sus medias tenderá a ser aproximadamente normal, independientemente de la forma de la distribución original de los datos.
+Exacto, lo que estamos observando es un fenómeno descrito por el **Teorema del Límite Central** (TLC). Este teorema afirma que, si tomamos muestras suficientemente grandes de una población, la distribución de sus medias tenderá a ser aproximadamente normal, independientemente de la forma de la distribución original de los datos.
 
 Aquí es donde el TLC es especialmente valioso. En la práctica, los datos de una población pueden tener cualquier forma: podrían ser altamente asimétricos, como los ingresos de una población, donde la mayoría de las personas tiene ingresos bajos y unos pocos tienen ingresos muy altos. También podríamos encontrarnos con distribuciones con múltiples picos o incluso distribuciones muy sesgadas en una dirección. Sin embargo, el TLC nos asegura que, **aunque la forma original de los datos sea irregular o no normal, la distribución de las medias de muchas muestras grandes se aproximará a una distribución normal**.
 
 Pero te preguntarás, ¿por qué hemos hecho tantas simulaciones de muestras? ¿No es que, en la práctica, solo tenemos acceso a una única muestra? La razón es que este ejercicio con múltiples muestras nos permite visualizar y comprender cómo se comportaría la media muestral si pudiéramos repetir el proceso de muestreo muchas veces, aunque en la realidad usualmente solo tengamos una muestra.
 
-El Teorema del Límite Central nos da la seguridad de que, **con una muestra suficientemente grande, la media de esa única muestra se aproximará razonablemente bien a la media de la población**, sin necesidad de repetir el muestreo varias veces. Esta teoría es la base de muchas herramientas estadísticas que usamos para hacer inferencias sobre las características de la población (parámetros) a partir de la información de las muestras (estadísticos). En esencia, nos evita tener que recolectar múltiples muestras en la práctica, porque sabemos (gracias al TLC) que el promedio de nuestra muestra es un estimador confiable de la media poblacional.
+La Ley de los Grandes Números nos da la seguridad de que, **con una muestra suficientemente grande, la media de esa única muestra se aproximará razonablemente bien a la media de la población**, sin necesidad de repetir el muestreo varias veces. El Teorema del Límite Central añade cómo varía esa media de una muestra a otra. Estas ideas son la base de muchas herramientas estadísticas que usamos para hacer inferencias sobre las características de la población (parámetros) a partir de la información de las muestras (estadísticos). En esencia, nos evita tener que recolectar múltiples muestras en la práctica, porque sabemos (gracias a ambos resultados) que el promedio de nuestra muestra es un estimador confiable de la media poblacional.
 
 Así, aunque en este ejercicio hicimos simulaciones para observar el proceso y entender cómo se construye la distribución muestral, el Teorema del Límite Central nos permite inferir el comportamiento de la población completa usando solo una muestra.
 
@@ -1447,7 +1447,7 @@ ggplot(internet, aes(x = tiempo)) +
 
 La línea roja (promedio) está ligeramente por encima de la línea púrpura (mediana), confirmando la **asimetría positiva**.
 
-Flor sabe que, según el Teorema del Límite Central, si se toman muchas muestras de un tamaño lo suficientemente alto ($n = 2000$) con respecto a la población, las medias de esas muestras seguirán una distribución aproximadamente normal, incluso si los datos originales (en este caso, las horas semanales dedicadas a redes sociales) no tienen una distribución normal. Es decir, aunque las respuestas individuales puedan variar y estar distribuidas de forma asimétrica, las medias de múltiples muestras tenderán a concentrarse cerca de un valor central.
+Flor sabe que, según el Teorema del Límite Central, si se toman muchas muestras de un tamaño lo suficientemente alto (aquí, $n = 2000$), las medias de esas muestras seguirán una distribución aproximadamente normal, incluso si los datos originales (en este caso, las horas semanales dedicadas a redes sociales) no tienen una distribución normal. Es decir, aunque las respuestas individuales puedan variar y estar distribuidas de forma asimétrica, las medias de múltiples muestras tenderán a concentrarse cerca de un valor central.
 
 Para entender mejor esta idea y calcular cuánta variación esperaríamos en estas medias si repitiera el estudio, Flor necesita calcular el error estándar. El error estándar es la medida que nos dice cuánto podría variar la media de una muestra debido a la aleatoriedad de los datos. Se calcula utilizando la fórmula:
 

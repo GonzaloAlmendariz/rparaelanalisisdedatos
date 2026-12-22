@@ -225,13 +225,15 @@ La varianza nos da una idea de cuánta variabilidad hay en las esperanzas de vid
 var(gapminder_2007$lifeExp)
 ```
 
+Un detalle: `var()` y `sd()` dividen entre $n - 1$ y no entre $n$, porque están pensadas para muestras. Con 142 países la diferencia es mínima.
+
 Sin embargo, la varianza tiene un problema: no es tan fácil de interpretar directamente porque está en unidades "cuadradas". Sabemos que una menor varianza indica menos variación y una mayor varianza indica más, pero al elevar al cuadrado las diferencias, hemos "inflado" estos valores. Para corregir esto, le sacamos la raíz cuadrada a la varianza, lo que nos da la **desviación estándar**. La desviación estándar nos dice, en promedio, cuánto se desvía la esperanza de vida de un país del valor central de 67 años, pero en las mismas unidades que estamos utilizando para medir la esperanza de vida (años).
 
 $$ 
 \sigma = \sqrt{\frac{\sum_{i=1}^{n} (x_i - \mu)^2}{n}} 
 $$
 
-La desviación estándar recibe su nombre porque es una medida "estandarizada" de cuánto se desvían los datos del valor central, la media. Al sacar la raíz cuadrada de la varianza, no solo hacemos que la medida sea más fácil de interpretar, sino que también estandarizamos la dispersión de los datos, permitiendo que podamos comparar la variabilidad entre diferentes conjuntos de datos, incluso si están en diferentes escalas o unidades. La desviación estándar nos proporciona una manera consistente de entender la variabilidad en cualquier situación, sean años, alturas, dinero, gramos o kilómetros:
+Al sacar la raíz cuadrada de la varianza, hacemos que la medida sea más fácil de interpretar, porque vuelve a estar en las unidades de los datos, sean años, soles, gramos o kilómetros. Por esa misma razón, la desviación estándar no sirve para comparar variables medidas en unidades distintas. Para eso se usa el **coeficiente de variación**, que es la desviación estándar dividida entre la media.
 
 En R, calculamos la desviación estándar usando `sd()`
 
@@ -937,7 +939,7 @@ Esto genera una tabla con los siguientes valores:
 
 7.  **skewness**: La asimetría de la distribución de la variable (positiva o negativa).
 
-8.  **kurtosis**: La curtosis, que indica que tan pronunciada o plana es la distribución.
+8.  **kurtosis**: La curtosis, que indica qué tan pronunciada o plana es la distribución. Ojo, aquí la distribución normal vale 0 y no 3, por eso para `lifeExp` verás -0.83 y no el 2.16 de antes.
 
 9.  **percentiles** (p00, p01, ..., p100): Percentiles que indican el valor por debajo del cual cae un cierto porcentaje de las observaciones.
 
@@ -1020,7 +1022,7 @@ En los análisis multivariados, el objetivo principal es estudiar las relaciones
 
 ![Elaboración propia](images/Observación-9.png)
 
-El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que los valores de una variable no influyen en los valores de la otra, y los resultados se distribuyen de manera uniforme entre las categorías.
+El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
 
 **Bivariado numérico**
 

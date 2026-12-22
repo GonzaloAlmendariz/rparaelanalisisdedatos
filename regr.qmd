@@ -36,7 +36,7 @@ g_gp2007 = gp2007 %>%
   g_gp2007
 ```
 
-Podemos apreciar visualmente como a medida que avanzamos por el eje $x$ (mayor esperanza de vida), las observaciones **tienden** subir por el eje $y$ (mayor esperanza de vida).
+Podemos apreciar visualmente como a medida que avanzamos por el eje $x$ (mayor PIB per cápita), las observaciones **tienden** a subir por el eje $y$ (mayor esperanza de vida).
 
 Otro ejemplo clásico de análisis de regresión lo encontramos cuando queremos entender la relación entre el precio de una vivienda (variable cuantitativa) en función de determinados factores. Toma por ejemplo este conjunto de datos sobre precios de viviendas. Este conjunto contiene información sobre el precio de viviendas en Taiwan y su relación con otras variables como la distancia a la estación de METRO más cercana (`dist_to_mrt_m`, medida en metros) y el precio promedio por metro cuadrado (`price_twd_msq`, medido en decenas de miles de dólares taiwaneses).
 
@@ -389,10 +389,10 @@ Hasta este punto, ya hemos explorado todas las características de un modelo lin
 En el caso de la regresión lineal, cuando hablamos del **modelo poblacional**, la relación entre las variables se expresa de la siguiente manera:
 
 $$
-Y = \alpha + \beta X
+Y = \alpha + \beta X + \varepsilon
 $$
 
-Aquí, $\alpha$ y $\beta$ son **parámetros poblacionales desconocidos**, es decir, todas aquellas influencias sobre $Y$ que no se explican a través de $X$. Sin embargo, como **en la práctica no tenemos acceso a toda la población**, lo que hacemos es trabajar con una muestra y, por lo tanto, estimar esos parámetros a partir de los datos disponibles.Es por ello que el modelo cambia de forma y se convierte en una versión estimada:
+Aquí, $\alpha$ y $\beta$ son **parámetros poblacionales desconocidos**: el punto de partida y la pendiente de la recta en toda la población. El **término de error**, $\varepsilon$, reúne todas aquellas influencias sobre $Y$ que no se explican a través de $X$. Sin embargo, como **en la práctica no tenemos acceso a toda la población**, lo que hacemos es trabajar con una muestra y, por lo tanto, estimar esos parámetros a partir de los datos disponibles.Es por ello que el modelo cambia de forma y se convierte en una versión estimada:
 
 $$
 \hat{Y} = a + bX
@@ -681,10 +681,10 @@ En la regresión simple trabajamos con dos parámetros clave: el intercepto ($\a
 Este modelo se expresa de la siguiente manera:
 
 $$
-y_i = \alpha + \beta_1 x_{1i} + \beta_2 x_{2i} + \dots + \beta_p x_{pi} 
+y_i = \alpha + \beta_1 x_{1i} + \beta_2 x_{2i} + \dots + \beta_p x_{pi} + \varepsilon_i
 $$
 
-donde: - $y_i$ es el valor observado de la variable respuesta para la observación $i$, - $x_{1i}, x_{2i}, \dots, x_{pi}$ son los valores de las $p$ variables explicativas en esa observación, - $\alpha$ es el intercepto, que representa el valor esperado de $y$ cuando todas las variables explicativas valen cero.
+donde: - $y_i$ es el valor observado de la variable respuesta para la observación $i$, - $x_{1i}, x_{2i}, \dots, x_{pi}$ son los valores de las $p$ variables explicativas en esa observación, - $\alpha$ es el intercepto, que representa el valor esperado de $y$ cuando todas las variables explicativas valen cero, - $\varepsilon_i$ es el término de error, lo que el modelo no explica.
 
 Ahora bien, lo interesante de esta versión del modelo no es solo que agregamos más variables, sino que **los parámetros adquieren un nuevo sentido**. En la regresión simple, la pendiente $\beta$ representaba el efecto total de $x$ sobre $y$. Pero en este caso, **cada** $\beta_j$ representa un efecto parcial, es decir, el **cambio promedio en** $y$ cuando $x_j$ varía una unidad, manteniendo constantes todas las demás variables del modelo.
 
@@ -743,7 +743,7 @@ Uno de los aportes más importantes de la regresión múltiple es que **nos perm
 
 Desde una perspectiva práctica, lo que hacemos al incluir una variable en el modelo no es simplemente añadir información, sino **aislar la parte de la variación en** $y$ que se asocia exclusivamente con una de las variables explicativas, neta del efecto de las demás. En vez de preguntarnos simplemente “¿qué tan fuerte es la relación entre $x_1$ e $y$?”, lo que preguntamos es: “¿qué tan fuerte es esa relación **una vez que ya hemos tomado en cuenta** lo que explican $x_2$, $x_3$ y demás?”.
 
-Este tipo de razonamiento es crucial en contextos donde las variables explicativas están correlacionadas entre sí. Por ejemplo, en estudios sobre participación electoral, podríamos observar que las personas mayores tienden a votar más que las personas jóvenes. Sin embargo, si no controlamos por variables como el nivel educativo, el interés político o el acceso a información, podríamos **atribuir a la edad un efecto que en realidad está mediado por otros factores**. Al incorporar esas variables en un modelo de regresión múltiple, podemos distinguir si la edad tiene un efecto directo sobre la propensión a votar o si su efecto está condicionado por la formación, la socialización política o el contexto institucional. En ese sentido, **el control de variables permite aislar el efecto específico de un factor dentro de un fenómeno que, en la práctica, es multidimensional**.
+Este tipo de razonamiento es crucial en contextos donde las variables explicativas están correlacionadas entre sí. Por ejemplo, en estudios sobre participación electoral, podríamos observar que las personas mayores tienden a votar más que las personas jóvenes. Sin embargo, si no controlamos por variables como el nivel educativo, el interés político o el acceso a información, podríamos **atribuir a la edad un efecto que en realidad se debe a otros factores asociados a ella**. Al incorporar esas variables en un modelo de regresión múltiple, podemos distinguir si la edad tiene un efecto directo sobre la propensión a votar o si su efecto está condicionado por la formación, la socialización política o el contexto institucional. En ese sentido, **el control de variables permite aislar el efecto específico de un factor dentro de un fenómeno que, en la práctica, es multidimensional**.
 
 Otro ejemplo aparece en el análisis del mercado inmobiliario. Supongamos que queremos estimar el efecto del número de baños sobre el precio de una vivienda. Si usamos una regresión simple, podríamos encontrar una relación positiva: más baños, mayor precio. Sin embargo, las viviendas con más baños también suelen tener más metros cuadrados, mejor ubicación y otras características que contribuyen al valor final. Al incluir **los metros cuadrados como variable de control**, lo que estimamos ahora es el efecto de los baños **manteniendo constante el tamaño de la vivienda**. En ese contexto, el signo del coeficiente puede incluso invertirse: podría ocurrir que, entre dos viviendas del mismo tamaño, la que tiene más baños sea percibida como mal distribuida o incómoda. En ese caso, **la relación entre número de baños y precio puede pasar de positiva a negativa al controlar por otra variable clave**, lo que se conoce como **una paradoja de Simpson**. Este fenómeno ocurre cuando **la relación observada a nivel general se revierte al examinarla dentro de subgrupos homogéneos** o al ajustar por una variable relevante que estaba oculta en el análisis simple.
 
@@ -785,13 +785,13 @@ casas %>%
         legend.text = element_text(size = 9))
 ```
 
-Una observación importante que surge al visualizar nuestros datos es que **la distancia a la estación de metro y el número de tiendas cercanas no son independientes entre sí**. Más bien, tienden a ir en la misma dirección: a medida que las viviendas se ubican más cerca del metro, también suelen estar rodeadas de una mayor cantidad de tiendas de conveniencia. Comprender esta lógica es fundamental para interpretar correctamente los resultados y para diseñar modelos sólidos. No controlar por ciertas variables puede llevarnos a **sobreestimar o subestimar efectos**, o incluso a encontrar relaciones que se revierten cuando se incorpora más información.
+Una observación importante que surge al visualizar nuestros datos es que **la distancia a la estación de metro y el número de tiendas cercanas no son independientes entre sí**. Más bien, van en sentido contrario: a menor distancia al metro, mayor cantidad de tiendas de conveniencia alrededor de las viviendas. Comprender esta lógica es fundamental para interpretar correctamente los resultados y para diseñar modelos sólidos. No controlar por ciertas variables puede llevarnos a **sobreestimar o subestimar efectos**, o incluso a encontrar relaciones que se revierten cuando se incorpora más información.
 
-Pero cuidado, cuando decidimos controlar por una variable, **no basta con incluirla automáticamente en el modelo**. También es necesario preguntarnos **cómo se relaciona con las demás variables explicativas**. Si dos predictores van en la misma dirección, como ocurre aquí entre la distancia al metro y el número de tiendas, debemos evaluar con cuidado **cuán fuerte es esa asociación**, porque a partir de cierto punto puede generar **multicolinealidad**. Y esto no es un error del modelo, pero **sí un riesgo para la interpretación de los coeficientes**: lo que parecía un efecto claro en un modelo simple puede diluirse, invertirse o volverse inestable cuando lo analizamos dentro de un sistema más complejo.
+Pero cuidado, cuando decidimos controlar por una variable, **no basta con incluirla automáticamente en el modelo**. También es necesario preguntarnos **cómo se relaciona con las demás variables explicativas**. Si dos predictores están asociados, como ocurre aquí con la distancia al metro y el número de tiendas, debemos evaluar con cuidado **cuán fuerte es esa asociación**, porque a partir de cierto punto puede generar **multicolinealidad**. Y esto no es un error del modelo, pero **sí un riesgo para la interpretación de los coeficientes**: lo que parecía un efecto claro en un modelo simple puede diluirse, invertirse o volverse inestable cuando lo analizamos dentro de un sistema más complejo.
 
 ### Evaluando multicolinealidad
 
-Antes de pasar al modelo formal, conviene retomar brevemente lo que observamos en la visualización anterior. En ese gráfico, modelamos la relación entre el precio por metro cuadrado y la distancia a la estación de metro, **coloreando los puntos según el número de tiendas cercanas**. A través de ese recurso visual, ya habíamos notado que las dos variables explicativas (la distancia al metro y la densidad de tiendas) **parecían ir en la misma dirección**: a menor distancia, mayor número de tiendas.
+Antes de pasar al modelo formal, conviene retomar brevemente lo que observamos en la visualización anterior. En ese gráfico, modelamos la relación entre el precio por metro cuadrado y la distancia a la estación de metro, **coloreando los puntos según el número de tiendas cercanas**. A través de ese recurso visual, ya habíamos notado que las dos variables explicativas (la distancia al metro y la densidad de tiendas) **parecían moverse en sentido contrario**: a menor distancia, mayor número de tiendas.
 
 Esta asociación empírica es coherente con lo que esperaríamos en el contexto urbano, pero también nos plantea una pregunta importante al momento de ajustar el modelo: **¿cómo se comportan estas dos variables cuando se incluyen simultáneamente como predictores?** En particular, ¿están aportando información independiente, o están explicando aspectos similares del fenómeno?
 
@@ -842,7 +842,7 @@ Evaluar la multicolinealidad no es una formalidad técnica, sino parte del proce
 
 En nuestro caso, aunque no se observa una colinealidad excesiva, el análisis nos recuerda que **las variables urbanas suelen estar interrelacionadas**, y que esa interdependencia debe ser tenida en cuenta no solo en el ajuste del modelo, sino también en la lectura crítica de sus resultados.
 
-### R2 en la correlación múltiple
+### R2 en la regresión múltiple
 
 Hasta ahora hemos evaluado cómo se comportan individualmente las variables explicativas, qué aportan por sí solas y cómo se relacionan entre sí. Sin embargo, cuando construimos modelos de regresión múltiple, **lo que realmente queremos saber no es solo qué efecto tiene cada variable, sino cuánto mejora el modelo al incluirlas**. En otras palabras: **¿vale la pena añadir una variable más? ¿Estamos explicando mejor el fenómeno o solo estamos complicando el modelo?**
 
@@ -1101,7 +1101,7 @@ Una de las primeras cosas que suele fallar en la regresión clásica es la **sup
 
 **Regresión logística (cuando la respuesta es binaria)**
 
-Cuando la variable que queremos explicar **no es continua, sino dicotómica** (sí/no, participa/no participa, vota/no vota), la regresión lineal no es útil. Usamos la **regresión logística**, que modela la **probabilidad** de que ocurra el evento de interés a partir de una función que representa los cambios de la probabilidad. Aquí ya no hablamos de cambios en la media, sino de **efectos sobre la razón de probabilidades** (odds). El coeficiente de una variable nos dice cuánto se multiplican las odds de que ocurra el evento cuando esa variable aumenta una unidad, manteniendo constantes las demás. Un ejemplo clásico en ciencias sociales podría ser: ¿cuáles son las características que aumentan la probabilidad de participar de votar en elecciones municipales?
+Cuando la variable que queremos explicar **no es continua, sino dicotómica** (sí/no, participa/no participa, vota/no vota), la regresión lineal no es útil. Usamos la **regresión logística**, que modela la **probabilidad** de que ocurra el evento de interés a partir de una función que representa los cambios de la probabilidad. Aquí ya no hablamos de cambios en la media, sino de **efectos sobre la razón de probabilidades** (odds). El coeficiente de una variable está en escala logarítmica, así que primero le aplicamos `exp()`. El resultado nos dice cuánto se multiplican las odds de que ocurra el evento cuando esa variable aumenta una unidad, manteniendo constantes las demás. Un ejemplo clásico en ciencias sociales podría ser: ¿cuáles son las características que aumentan la probabilidad de participar de votar en elecciones municipales?
 
 **Regresión polinómica (cuando la relación es curva)**
 
@@ -1177,7 +1177,7 @@ La inferencia sobre los coeficientes se realiza mediante pruebas $t$, intervalos
 
 La regresión múltiple extiende el modelo lineal para incluir varias variables explicativas. Cada coeficiente estimado representa el efecto de una variable, manteniendo constante el resto. Se introdujo el uso de VIF para evaluar colinealidad entre predictores, y el $R^2$ ajustado como medida más precisa del ajuste cuando se incluyen múltiples variables. Se explicó también cómo interpretar variables categóricas mediante codificación por referencia y cómo controlar por variables para evitar sesgos por omisión. Rcordar además a los modelos con interacción, donde el efecto de una variable puede depender del valor de otra. Estos modelos incluyen un término multiplicativo que modifica la pendiente, permitiendo estimar relaciones diferenciadas según grupos.
 
-Hay una visión general de otros modelos de regresión más allá de la lineal: regresión logística para variables binarias, ordinal para escalas tipo Likert, multinomial para respuestas sin orden, Poisson para conteos, polinómica para relaciones curvas, y modelos multinivel para datos jerárquicos. Todos estos se agrupan dentro de la familia de los Modelos Lineales Generalizados (GLM), que permiten adaptar la regresión a diferentes tipos de distribución y estructura de datos. La elección del modelo debe hacerse en función del tipo de variable respuesta y de los supuestos que se puedan sostener en el análisis.
+Hay una visión general de otros modelos de regresión más allá de la lineal: regresión logística para variables binarias, ordinal para escalas tipo Likert, multinomial para respuestas sin orden, Poisson para conteos, polinómica para relaciones curvas, y modelos multinivel para datos jerárquicos. Varios de ellos se agrupan dentro de la familia de los Modelos Lineales Generalizados (GLM), que permiten adaptar la regresión a diferentes tipos de distribución y estructura de datos. La elección del modelo debe hacerse en función del tipo de variable respuesta y de los supuestos que se puedan sostener en el análisis.
 
 ## Ejercicios
 

@@ -69,7 +69,7 @@ ocio %>%
   theme_minimal()
 ```
 
-El gráfico muestra una diferencia en la distribución entre los grupos. La clave aquí es *que tan diferentes* son como para poder afirmar que efectivamente el género influye o *explica* la *variación* en las horas de ocio.
+El gráfico muestra una diferencia en la distribución entre los grupos. La clave aquí es *que tan diferentes* son como para poder afirmar que el género está asociado a las horas de ocio o *explica* parte de su *variación*.
 
 Podemos generar un resumen descriptivo con la media y la desviación estándar utilizando `dplyr`
 
@@ -315,7 +315,7 @@ prueba_t = t.test(horas_ocio ~ genero,
 prueba_t$conf.int
 ```
 
-El intervalo de confianza **\[2.93, 4.27\]** con un **95% de confianza** nos dice que, si repitiésemos este estudio muchas veces, en el **95% de los casos** el intervalo calculado contendría la diferencia en población de medias en la población. Un punto clave es que el intervalo **no incluye el 0**, lo que implica que una diferencia de **cero** (sean iguales ambos grupos) no es una posibilidad dentro del rango estimado. Esto es relevante porque, si el intervalo incluyera el 0, significaría que la diferencia observada en la muestra podría explicarse por el azar, ya que el valor de **cero** indicaría que no hay una diferencia real entre los grupos en la población. Sin embargo, dado que el intervalo se encuentra completamente por encima de 0, esto sugiere que la diferencia observada **no es producto del azar**, y es altamente probable que los hombres de la población de estudio realmente dediquen entre **2.93 y 4.27 horas más al ocio** que las mujeres.
+El intervalo de confianza **\[2.93, 4.27\]** con un **95% de confianza** nos dice que, si repitiésemos este estudio muchas veces, en el **95% de los casos** el intervalo calculado contendría la diferencia en población de medias en la población. Un punto clave es que el intervalo **no incluye el 0**, lo que implica que una diferencia de **cero** (sean iguales ambos grupos) no es una posibilidad dentro del rango estimado. Esto es relevante porque, si el intervalo incluyera el 0, significaría que la diferencia observada en la muestra podría explicarse por el azar, ya que el valor de **cero** indicaría que no hay una diferencia real entre los grupos en la población. Sin embargo, dado que el intervalo se encuentra completamente por encima de 0, esto sugiere que la diferencia observada **no se explica solo por el azar**. Un rango razonable para la diferencia en la población es que los hombres dediquen entre **2.93 y 4.27 horas más al ocio** que las mujeres.
 
 ### Contraste de hipótesis para la diferencia de medias
 
@@ -337,7 +337,7 @@ El primer paso es formular nuestras hipótesis estadísticas:
     H_1: \mu_{Hombres} - \mu_{Mujeres} \neq 0
     $$
 
-El contraste de hipótesis nos permite evaluar si la diferencia observada en las horas de ocio promedio es lo suficientemente grande como para no atribuirse al azar. Bajo la hipótesis nula ($H_0$), asumimos que **el género no influye en las horas de ocio**, es decir, que la diferencia de medias en la población es **cero** ($\mu\_1 = \mu\_2$). Si rechazamos ($H_0$), concluimos que el género sí tiene un efecto significativo.
+El contraste de hipótesis nos permite evaluar si la diferencia observada en las horas de ocio promedio es lo suficientemente grande como para no atribuirse al azar. Bajo la hipótesis nula ($H_0$), asumimos que **no hay relación entre el género y las horas de ocio**, es decir, que la diferencia de medias en la población es **cero** ($\mu\_1 = \mu\_2$). Si rechazamos ($H_0$), concluimos que sí hay una diferencia significativa entre ambos grupos.
 
 En nuestro caso, hemos planteado una **prueba bilateral**, donde la hipótesis alternativa ($H_A$) simplemente indica que **existe una diferencia entre los grupos**, sin especificar la dirección:
 
@@ -553,7 +553,7 @@ tidy(prueba_t)
 
 La prueba nos proporciona el **p-valor**, que representa la probabilidad de obtener una diferencia tan extrema como la observada si la hipótesis nula $H_0$ fuera cierta. Del capítulo anterior, sabemos que el valor está directamente relacionado con el **estadístico t**, ya que **a mayor valor absoluto de t, menor será el p-valor, lo que indica que la diferencia observada es menos probable bajo** $H_0$. En este caso, el **p-valor es menor que** $\alpha = 0.05$ ($3.04 \times 10^{-21}$), por lo que rechazamos $H_0$ y concluimos que la diferencia en las horas de ocio entre hombres y mujeres es **estadísticamente significativa**.
 
-Además, esta conclusión ya se podía intuir desde la construcción del **intervalo de confianza**, donde observamos que los hombres tienen entre **2.9 y 4.3 horas más de ocio semanal** que las mujeres y, crucialmente, el intervalo **no incluía el 0**, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia **no puede atribuirse únicamente al azar**, lo que sugiere que el **género influye en las horas de ocio**.
+Además, esta conclusión ya se podía intuir desde la construcción del **intervalo de confianza**, donde observamos que los hombres tienen entre **2.9 y 4.3 horas más de ocio semanal** que las mujeres y, crucialmente, el intervalo **no incluía el 0**, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia **no puede atribuirse únicamente al azar**, lo que sugiere que el **género está asociado a las horas de ocio**. Asociado no quiere decir que sea la causa: la prueba nos dice que hay una diferencia, no por qué existe.
 
 ## Comparación entre proporciones
 
@@ -585,7 +585,7 @@ $$
 \Delta p = \hat{p}_{urbana} - \hat{p}_{rural}
 $$
 
-Si $\Delta p$ es **cercano a cero**, indicaría que ambos grupos tienen un nivel de apoyo similar. Si es **positivo o negativo y lo suficientemente grande**, podríamos sospechar que la zona de residencia influye en la opinión sobre la política ambiental.
+Si $\Delta p$ es **cercano a cero**, indicaría que ambos grupos tienen un nivel de apoyo similar. Si es **positivo o negativo y lo suficientemente grande**, podríamos sospechar que la zona de residencia está asociada a la opinión sobre la política ambiental.
 
 Para explorar estos datos, primero carga el conjunto de datos y examina su estructura:
 
@@ -1103,7 +1103,7 @@ Flor está investigando si un **programa de refuerzo educativo** mejora el rendi
 - **antes:** Puntaje en la prueba antes de recibir el programa de refuerzo.\
 - **después:** Puntaje en la misma prueba, aplicada nuevamente tras la intervención.
 
-Este enfoque permite analizar si el programa tuvo un impacto real en el rendimiento de los estudiantes, comparando los puntajes de cada individuo en dos momentos distintos. En lugar de comparar **grupos independientes**, aquí evaluamos el **cambio dentro de los mismos estudiantes**, lo que hace que el análisis sea más preciso y reduzca la variabilidad causada por diferencias individuales. Por tanto, Flor está evaluando si la diferencia observada en los puntajes antes y después del programa **es estadísticamente significativa** y si puede atribuirse al programa de refuerzo educativo en lugar del azar.
+Este enfoque permite analizar si el rendimiento de los estudiantes cambió después del programa, comparando los puntajes de cada individuo en dos momentos distintos. En lugar de comparar **grupos independientes**, aquí evaluamos el **cambio dentro de los mismos estudiantes**, lo que hace que el análisis sea más preciso y reduzca la variabilidad causada por diferencias individuales. Por tanto, Flor está evaluando si la diferencia observada en los puntajes antes y después del programa **es estadísticamente significativa** o si podría explicarse solo por el azar.
 
 Carga los datos y observa su estructura:
 
@@ -1123,9 +1123,9 @@ library(psych)
 describeBy(rendimiento, group = NULL)
 ```
 
-Fíjate en los valores de la **media, mediana y desviación estándar** en los puntajes **antes y después** de la intervención. La media pasó de **48.38 a 57.68**, lo que sugiere una mejora en el rendimiento de los estudiantes. La **mediana** aumentó de **47 a 60**, lo que indica que más de la mitad de los estudiantes tienen puntajes más altos después del programa. Sin embargo, la **desviación estándar también aumentó** (de **11.14 a 14.24**), lo que nos dice que los puntajes después de la intervención son más dispersos. Esto podría deberse a que algunos estudiantes mejoraron, mientras que otros se mantuvieron iguales o incluso bajaron su rendimiento. Pero la verdadera pregunta es **¿qué tan diferente es este cambio?** ¿Es suficiente para concluir que el programa realmente tuvo un efecto o pudo haber ocurrido por azar? Para responder esto, necesitamos un análisis estadístico más riguroso.
+Fíjate en los valores de la **media, mediana y desviación estándar** en los puntajes **antes y después** de la intervención. La media pasó de **48.38 a 57.68**, lo que sugiere una mejora en el rendimiento de los estudiantes. La **mediana** aumentó de **47 a 60**, en la misma dirección. De hecho, 43 de los 50 estudiantes subieron su puntaje. Sin embargo, la **desviación estándar también aumentó** (de **11.14 a 14.24**), lo que nos dice que los puntajes después de la intervención son más dispersos. Esto podría deberse a que algunos estudiantes mejoraron, mientras que otros se mantuvieron iguales o incluso bajaron su rendimiento. Pero la verdadera pregunta es **¿qué tan diferente es este cambio?** ¿Es demasiado grande para explicarse solo por el azar? Para responder esto, necesitamos un análisis estadístico más riguroso.
 
-Podemos visualizar la diferencia de manera más intuitiva con un **boxplot pareado**, donde observamos cómo cambian los valores antes y después para cada estudiante.
+Podemos visualizar la diferencia de manera más intuitiva con un **boxplot**, donde comparamos la distribución de los puntajes antes y después.
 
 ```{r}
 rendimiento %>%
@@ -1138,7 +1138,7 @@ rendimiento %>%
   theme(legend.position = "none")
 ```
 
-Vemos que efectivamente hay una diferencia. La clave aquí es determinar **qué tan grande es la diferencia y si puede atribuirse al azar o a un efecto real del programa**.
+Vemos que efectivamente hay una diferencia. La clave aquí es determinar **qué tan grande es la diferencia y si puede explicarse solo por el azar**.
 
 Dado que estamos trabajando con **muestras pareadas**, en lugar de comparar las medias de dos grupos independientes, calculamos **las diferencias dentro de cada individuo**
 
@@ -1164,7 +1164,7 @@ estadisticas
 
 Esto nos da la diferencia promedio observada en los puntajes tras la intervención.
 
-Para evaluar si el efecto de la intervención es significativo, construimos un **intervalo de confianza del 95%** para la diferencia de medias pareadas. La fórmula sigue la misma lógica que en el caso de muestras independientes, pero ahora el **error estándar** se basa únicamente en la distribución de las diferencias pareadas:
+Para evaluar si el cambio es significativo, construimos un **intervalo de confianza del 95%** para la diferencia de medias pareadas. La fórmula sigue la misma lógica que en el caso de muestras independientes, pero ahora el **error estándar** se basa únicamente en la distribución de las diferencias pareadas:
 
 $$
 \text{Error estándar} = \frac{s_d}{\sqrt{n}}
@@ -1218,7 +1218,7 @@ $$
 IC = (7.07, 11.53)
 $$
 
-Esto significa que, con un **95% de confianza**, podemos decir que la **media de las diferencias individuales** en la población ($\bar{d}$) se encuentra dentro de este rango. Como el intervalo **no incluye el 0**, esto sugiere que la diferencia observada en los puntajes **no se debe al azar**, sino que hay evidencia de que el programa tuvo un efecto real en el rendimiento de los estudiantes. Pero realicemos un contraste de hipótesis para complementar el analisis.
+Esto significa que, con un **95% de confianza**, podemos decir que la **media de las diferencias individuales** en la población ($\mu_d$) se encuentra dentro de este rango. Como el intervalo **no incluye el 0**, esto sugiere que la diferencia observada en los puntajes **no se debe al azar**, sino que las notas subieron en promedio después del programa. Pero realicemos un contraste de hipótesis para complementar el analisis.
 
 El **t-test para muestras pareadas** nos permite evaluar si la diferencia observada es **estadísticamente significativa**.
 
@@ -1236,7 +1236,9 @@ tidy(prueba_pareada)
 
 Analizando el resultado de la prueba vemos que el **estadístico t** es **-8.38**, lo que indica que la diferencia entre los puntajes antes y después es mucho mayor de lo que esperaríamos por azar (la diferencia observada esta mas de 8 errores estándar lejos de la media de $H_0:\text{No hay diferencia}(\bar d= 0)$). Además, el **p-valor es 5.07e-11**, es decir, prácticamente **cero**, lo que nos permite rechazar la hipótesis nula $H_0$ con un altísimo nivel de confianza.
 
-Dado que el **p-valor es menor que** $\alpha = 0.05$, tenemos evidencia suficiente para concluir que la intervención educativa **tuvo un impacto significativo en el rendimiento de los estudiantes**. La consistencia entre la prueba de hipótesis y el intervalo de confianza refuerza la conclusión de que el efecto no es producto del azar, sino una diferencia real en la población.
+Dado que el **p-valor es menor que** $\alpha = 0.05$, tenemos evidencia suficiente para concluir que **los puntajes subieron, en promedio, después de la intervención educativa**. La consistencia entre la prueba de hipótesis y el intervalo de confianza refuerza la conclusión de que el cambio no se explica solo por el azar.
+
+Pero cuidado: esto no basta para decir que el programa causó la mejora. Como no tenemos un grupo que no lo haya recibido, no sabemos cuánto habrían subido las notas de todos modos, por ejemplo por la práctica o por el paso del tiempo.
 
 ## Comparación de múltiples grupos
 
@@ -1330,11 +1332,11 @@ ggplot(satisfaccion, aes(x = sector,
   theme_minimal()
 ```
 
-Vemos que los niveles de satisfacción varían entre los sectores, pero ¿son estas diferencias lo suficientemente grandes como para concluir que el sector influye en la satisfacción laboral? En otras palabras, ¿la variabilidad en la satisfacción está asociada al sector o varía de forma independiente? En ANOVA, el concepto de **independencia** significa que, si no hay relación entre el sector y la satisfacción laboral, la variabilidad en los niveles de satisfacción sería similar tanto dentro de cada sector como entre ellos. En este caso, diríamos que la satisfacción laboral es **independiente** del sector, ya que pertenecer a uno u otro no influye en la percepción de satisfacción.
+Vemos que los niveles de satisfacción varían entre los sectores, pero ¿son estas diferencias lo suficientemente grandes como para concluir que el sector está asociado a la satisfacción laboral? En otras palabras, ¿la variabilidad en la satisfacción está asociada al sector o varía de forma independiente? En ANOVA, el concepto de **independencia** significa que, si no hay relación entre el sector y la satisfacción laboral, la variabilidad en los niveles de satisfacción sería similar tanto dentro de cada sector como entre ellos. En este caso, diríamos que la satisfacción laboral es **independiente** del sector, ya que pertenecer a uno u otro no influye en la percepción de satisfacción.
 
-Por el contrario, si los niveles de satisfacción son muy distintos entre sectores pero relativamente homogéneos dentro de cada uno, significa que la satisfacción **depende** del sector económico. Es decir, el sector en el que una persona trabaja influye en su nivel de satisfacción laboral, y las diferencias observadas no pueden atribuirse únicamente al azar.
+Por el contrario, si los niveles de satisfacción son muy distintos entre sectores pero relativamente homogéneos dentro de cada uno, significa que la satisfacción **depende** del sector económico. Es decir, el nivel de satisfacción laboral varía según el sector en el que una persona trabaja, y las diferencias observadas no pueden atribuirse únicamente al azar.
 
-**ANOVA** nos permite responder esta cuestión: **¿las diferencias en satisfacción laboral reflejan un efecto real del sector o simplemente variaciones dentro de los grupos?** Si encontramos diferencias significativas, concluimos que la satisfacción **no es independiente** del sector y que existe una relación que merece un análisis más detallado.
+**ANOVA** nos permite responder esta cuestión: **¿las diferencias en satisfacción laboral reflejan una diferencia real entre sectores o simplemente variaciones dentro de los grupos?** Si encontramos diferencias significativas, concluimos que la satisfacción **no es independiente** del sector y que existe una relación que merece un análisis más detallado.
 
 Utilizamos la función `aov()` que realiza un **ANOVA**. Esta función ajusta un modelo estadístico donde la variable repsuesta (satisfacción laboral) se compara entre los niveles de la variable explicativa (sector económico). Al ejecutar `summary()`, obtenemos una tabla con los resultados del análisis, incluyendo el **estadístico F** y su **p-valor**, que nos indican si existe una diferencia significativa entre los grupos. Fíjate en el Pr(\>F)
 
@@ -1353,7 +1355,7 @@ Podmeos usar `tidy()` de la misma forma
 tidy(anova_resultado)
 ```
 
-El **p-valor de 2.01e-06** indica los mismo que anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo influye en el nivel de satisfacción.
+El **p-valor de 2.01e-06** indica los mismo que anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo está asociado al nivel de satisfacción.
 
 Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
@@ -1388,7 +1390,7 @@ El nuevo ANOVA sin **Manufactura** da un **p-valor de 0.0511**, apenas por encim
 
 ¿Ves lo importante que es complementar un ANOVA con otras pruebas? Si solo nos hubiéramos quedado con el primer resultado, podríamos haber pensado que **todos los sectores** tenían diferencias significativas en la satisfacción laboral. Sin embargo, al hacer la prueba sin Manufactura, la evidencia es mucho más débil: **las diferencias son menores**. Esto indica que **buena parte de la variabilidad detectada en el primer ANOVA se debía a Manufactura**, que tenía niveles de satisfacción claramente más bajos.
 
-Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado el efecto del sector en la satisfacción laboral. Aquí es donde las pruebas post-hoc como Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
+Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado las diferencias entre sectores. Aquí es donde las pruebas post-hoc como Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
 
 El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se utiliza para comparar las medias de tres o más grupos basados en un solo factor. Este tipo de ANOVA permite determinar si existe una diferencia significativa entre las medias de los grupos. Existen otros tipos de ANOVA, como la **ANOVA de dos factores**, que evalúa la interacción entre dos factores, y la **ANOVA de medidas repetidas**, que se usa cuando se mide la misma variable en los mismos sujetos en diferentes condiciones. Sugiero le eches un vistazo a estos métodos ya que son importantes en algunos contextos más complejos.
 
@@ -1396,7 +1398,7 @@ El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se ut
 
 De acuerdo, si la prueba ANOVA nos permite comparar medias entre tres o más grupos cuando los datos son numéricos.¿Qué ocurre cuando queremos analizar proporciones en grupos diferentes? En estos casos, la prueba de Chi-cuadrado es la herramienta adecuada.
 
-Flor ahora está investigando si **el nivel educativo** de una persona influye en el **tipo de empleo** que obtiene. Para ello, ha recopilado datos de 500 personas y ha clasificado su educación en tres categorías:
+Flor ahora está investigando si **el nivel educativo** de una persona está relacionado con el **tipo de empleo** que tiene. Para ello, ha recopilado datos de 500 personas y ha clasificado su educación en tres categorías:
 
 -   **Básica**: Primaria o secundaria incompleta.\
 -   **Media**: Secundaria completa o educación técnica.\
@@ -1409,7 +1411,7 @@ También ha registrado el **tipo de empleo** de cada persona:
 
 El objetivo de Flor es determinar si **la distribución de empleo formal e informal varía según el nivel educativo**.
 
-Si la educación **no influye** en el tipo de empleo, esperaríamos que las proporciones de empleados formales e informales sean **similares en todos los niveles educativos**. Sin embargo, si hay una relación, podríamos ver que, por ejemplo, las personas con educación superior tienen más empleo formal que aquellas con educación básica. a prueba de **Chi-cuadrado de independencia** nos ayuda a responder la pregunta:
+Si la educación **no está relacionada** con el tipo de empleo, esperaríamos que las proporciones de empleados formales e informales sean **similares en todos los niveles educativos**. Sin embargo, si hay una relación, podríamos ver que, por ejemplo, las personas con educación superior tienen más empleo formal que aquellas con educación básica. a prueba de **Chi-cuadrado de independencia** nos ayuda a responder la pregunta:
 
 > ¿Existe una relación entre el nivel educativo y el tipo de empleo, o las diferencias observadas podrían explicarse solo por azar?
 
@@ -1427,7 +1429,7 @@ $$
 H_1: \text{El tipo de empleo depende del nivel educativo}
 $$
 
-Si rechazamos $H_0$, significa que el nivel educativo influye en la probabilidad de obtener empleo formal o informal.
+Si rechazamos $H_0$, significa que el nivel educativo y el tipo de empleo están asociados.
 
 Importa los datos
 
@@ -1501,7 +1503,7 @@ $$
   \text{k} = (3-1) \times (2-1) = 2
 $$\
 
-El **p-valor de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, el hecho de que una persona tenga empleo formal o informal en nuestra población de estudio **es altamente improbable que sea debido al azar**, sino que está influenciado por su nivel educativo. En an análisis descriptivos observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la probabilidad de acceder a un empleo formal**.
+El **p-valor de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo **difícilmente se explica solo por el azar**. En el análisis descriptivo observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la proporción de personas con empleo formal**.
 
 ![Comparar múltiples grupos requiere atención al detalle](images/Ilustración_sin_título.png){fig-align="center" width="488"}
 
@@ -1627,7 +1629,7 @@ En lugar de suponer una forma específica para la distribución de los datos, es
 
 El **método bootstrap** nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas **con reemplazo** de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.
 
-El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace ideal cuando el tamaño muestral es pequeño o cuando la distribución de los datos es desconocida. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
+El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
 
 **Permutación: Pruebas de hipótesis sin distribuciones teóricas**
 
@@ -2460,7 +2462,7 @@ D\) Que siempre se rechace la hipótesis nula.
 
 **10. ¿Cuál es la principal ventaja de los métodos de permutación y bootstrapping en inferencia estadística?**
 
-A)  Permiten estimar distribuciones sin asumir normalidad.\*\*\
+A)  Permiten estimar distribuciones sin asumir normalidad.\
 B)  Solo se pueden aplicar en estudios con más de 1000 observaciones.\
 C)  Siempre proporcionan valores p más pequeños que las pruebas paramétricas.\
 D)  No dependen de los datos originales, solo de los intervalos de confianza.

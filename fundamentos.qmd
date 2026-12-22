@@ -115,11 +115,11 @@ Para asegurar la representatividad, nuestra selección para la muestra debe ser 
 
 ### Tipos de muestreo
 
-Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo. Una muestra será representativa si todos los sujetos de la población tienen la misma posibilidad de ser seleccionados y si el tamaño de la muestra refleja adecuadamente las características de la población en términos de la distribución de las variables estudiadas. @otzen2017muestreo establecen una clara disntinción:
+Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo. Para acercarnos a eso, cada sujeto de la población debe tener una probabilidad conocida de ser seleccionado (puede ser distinta entre grupos, si después se corrige con ponderadores) y la muestra debe tener un tamaño suficiente para reflejar la distribución de las variables estudiadas. @otzen2017muestreo establecen una clara disntinción:
 
 **Técnicas de muestreo probabilístico**
 
-En el muestreo probabilístico, cada individuo de la población tiene una probabilidad conocida y no nula de ser seleccionado. Esto garantiza que la muestra sea representativa y que las conclusiones puedan generalizarse a la población total.
+En el muestreo probabilístico, cada individuo de la población tiene una probabilidad conocida y no nula de ser seleccionado. Esto no garantiza que una muestra en particular sea un retrato exacto de la población, pero sí permite generalizar las conclusiones y medir cuánto suele equivocarse el método.
 
 -   **Aleatorio simple:** Cada miembro de la población tiene la misma probabilidad de ser seleccionado. Por ejemplo, en un estudio sobre la percepción de los servicios municipales en una ciudad, se obtiene una lista de los residentes inscritos en el padrón electoral. Luego, asigna un número a cada residente y selecciona al azar a 300 personas. Este enfoque asegura que cada persona de la ciudad tenga la misma probabilidad de ser seleccionada.
 
@@ -152,7 +152,7 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
 | **Aleatorio simple** | Probabilístico | Igualdad en la probabilidad de inclusión, sencillo. | Puede no representar subgrupos pequeños o diversos. |
 | **Estratificado** | Probabilístico | Representación garantizada de subgrupos importantes. | Requiere información previa sobre los estratos. |
 | **Sistemático** | Probabilístico | Eficiente y fácil de aplicar. | Introduce sesgo si hay patrones en la lista. |
-| **Por conglomerados** | Probabilístico | Práctico y económico para poblaciones grandes y dispersas. | Menor precisión si los conglomerados no son representativos. |
+| **Por conglomerados** | Probabilístico | Práctico y económico para poblaciones grandes y dispersas. | Menor precisión si las personas de un mismo conglomerado se parecen mucho entre sí. |
 | **Por conveniencia** | No probabilístico | Rápido y económico. | Alta probabilidad de sesgo y falta de representatividad. |
 | **Intencional** | No probabilístico | Útil para temas específicos o grupos únicos. | Depende del criterio del investigador, no es generalizable. |
 
