@@ -1142,13 +1142,13 @@ La **confianza en las instituciones** se mide utilizando una escala de 1 a 4, do
 
 -   `P13STGBS.A`: Confianza en el Ejército\
 -   `P13STGBS.B`: Confianza en la Policía\
--   `P13STGBS.C`: Confianza en la Iglesia\
--   `P13STGBS.D`: Confianza en el Congreso\
--   `P13STGBS.E`: Confianza en el Gobierno\
--   `P13STGBS.F`: Confianza en el Poder Judicial\
--   `P13STGBS.G`: Confianza en los Partidos Políticos\
--   `P13STGBS.H`: Confianza en la Institución Electoral\
--   `P13STGBS.I`: Confianza en el Presidente
+-   `P13ST.C`: Confianza en la Iglesia\
+-   `P13ST.D`: Confianza en el Congreso\
+-   `P13ST.E`: Confianza en el Gobierno\
+-   `P13ST.F`: Confianza en el Poder Judicial\
+-   `P13ST.G`: Confianza en los Partidos Políticos\
+-   `P13ST.H`: Confianza en la Institución Electoral\
+-   `P13ST.I`: Confianza en el Presidente
 
 Cada una de estas variables refleja el nivel de confianza en una institución específica. Un valor de `1` significa *"mucha confianza"*, mientras que un valor de `4` representa *"ninguna confianza"*.
 
@@ -1315,7 +1315,7 @@ O en el Congreso
 ggplot(confianza, aes(x = confianza_congreso)) +
   geom_bar(fill = "#1F618D", 
            color = "black") +
-  labs(title = "Distribución de confianza en el Gobierno", 
+  labs(title = "Distribución de confianza en el Congreso", 
        x = "Nivel de confianza", 
        y = "Frecuencia") +
   theme_minimal()
@@ -1346,9 +1346,9 @@ confianza %>%
             mean(confianza_gobierno))  
 ```
 
-Flor puede observar que, a medida que la satisfacción con la democracia aumenta, también lo hace la **desconfianza en el Gobierno** (recordemos que en la escala de confianza, un número mayor indica menor confianza).
+Flor puede observar que, a medida que la satisfacción con la democracia disminuye, aumenta la **desconfianza en el Gobierno** (recordemos que en las dos escalas el número mayor es el extremo negativo: menor satisfacción y menor confianza).
 
-Aquellos que expresan el **nivel más bajo de satisfacción con la democracia (1)** tienen un promedio de **2.85** en confianza en el Gobierno, lo que sugiere que su nivel de desconfianza es menor en comparación con otros grupos. Conforme la satisfacción con la democracia **aumenta a nivel 2 y 3**, el promedio de confianza en el Gobierno **se incrementa a 3.10 y 3.40**, respectivamente, lo que indica que la desconfianza es cada vez mayor. Además, quienes reportan estar **más satisfechos con la democracia (nivel 4)** presentan el **nivel más alto de desconfianza en el Gobierno**, con un promedio de **3.75**.
+Aquellos que están **muy satisfechos con la democracia (nivel 1)** tienen un promedio de **2.85** en confianza en el Gobierno, lo que sugiere que su nivel de desconfianza es menor en comparación con otros grupos. Conforme la satisfacción con la democracia **baja a los niveles 2 y 3**, el promedio de la escala de confianza en el Gobierno **se incrementa a 3.10 y 3.40**, respectivamente, lo que indica que la desconfianza es cada vez mayor. Además, quienes reportan estar **nada satisfechos con la democracia (nivel 4)** presentan el **nivel más alto de desconfianza en el Gobierno**, con un promedio de **3.75**.
 
 Para visualizar mejor esta relación, Flor crea un gráfico de barras donde cada barra representa el **promedio de confianza en el Gobierno** según el nivel de satisfacción con la democracia. Se asegura de mejorar la estética del gráfico eliminando la leyenda, ya que el eje X ya indica claramente las categorías, y utiliza una escala de colores para facilitar la interpretación.
 
@@ -1413,7 +1413,7 @@ ggplot(confianza, aes(x = as.factor(confianza_congreso),
   theme_minimal()
 ```
 
-Las personas con una mejor percepción de la economía tienen una distribución de confianza más baja (es decir, mayor confianza en el Congreso), mientras que aquellas que evalúan negativamente la economía muestran una mayor concentración en los niveles más altos de desconfianza.
+Cada barra muestra cómo ven la economía las personas de un mismo nivel de confianza. Entre quienes no confían en el Congreso (nivel 4), seis de cada diez consideran que la situación económica es mala o muy mala, mientras que entre quienes confían algo (nivel 2) lo piensa menos de un tercio.
 
 ![La estadítica descriptiva nos permite entender el comportamiento de nuestras variables](images/Ilustración_sin_título%204.png){fig-align="center" width="594"}
 

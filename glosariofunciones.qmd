@@ -435,13 +435,71 @@ df = df %>%
   )
 ```
 
-En este punto, la base ya está considerablemente más limpia y lista para ser usada con métodos estadísticos o gráficos.
+**Unidades, regiones y fechas**
+
+Todavía quedan tres problemas. Algunos ingresos venían escritos con punto de miles ("1.500", "2.000") y R los leyó como 1.5 y 2, la misma región aparece escrita de varias formas ("lima", "Lima", "LIMA"; "Cusco", "Cuzco") y las fechas tienen tres formatos distintos. Conviene corregirlos antes de seguir, porque afectan a los promedios y a los conteos.
+
+```{r}
+df = df %>%
+  mutate(
+    # Paso 1: Corregimos los ingresos que venían con punto de miles
+    ingreso_mensual = ifelse(ingreso_mensual < 100, 
+                             ingreso_mensual * 1000, 
+                             ingreso_mensual),
+
+    # Paso 2: Unificamos la escritura de las regiones
+    region = str_to_title(region),
+    region = str_replace(region, "Cuzco", "Cusco"),
+
+    # Paso 3: Dejamos todas las fechas como año-mes-día
+    encuesta_fecha = str_replace_all(encuesta_fecha, "/", "-"),
+    encuesta_fecha = str_replace(encuesta_fecha, 
+                                 "^(\\d{2})-(\\d{2})-(\\d{4})$", 
+                                 "\\3-\\2-\\1")
+  )
+```
+
+En este punto, las variables ya tienen un formato consistente. Falta revisar los duplicados y los valores perdidos.
 
 ```{r}
 head(df)
 ```
 
-3.  Valores perdidos
+3.  Observaciones duplicadas
+
+Los duplicados pueden surgir por errores en la recolección, registros múltiples del mismo individuo o procesos de integración de bases de datos. Si no se detectan y corrigen, pueden sesgar promedios, inflar conteos y distorsionar cualquier análisis posterior. Los revisamos antes de imputar: si dos filas repetidas tienen un dato vacío, la imputación podría darles valores distintos y ya no las reconoceríamos como iguales.
+
+La forma más directa de detectar duplicados es verificar si existen filas exactamente iguales en todas las columnas:
+
+```{r}
+df %>% 
+  duplicated() %>% 
+  sum()
+```
+
+Si se desea ver cuáles son esos duplicados exactos:
+
+```{r}
+df %>% 
+  filter(duplicated(.))
+```
+
+Podemos eliminarlos con `distinct()`, que retiene únicamente las filas únicas:
+
+```{r}
+df = df %>% 
+  distinct()
+```
+
+Lo que nos deja con:
+
+```{r}
+df %>% 
+  duplicated() %>% 
+  sum()
+```
+
+4.  Valores perdidos
 
 En el análisis de datos reales, lidiar con valores perdidos es inevitable. Ya sea por errores en la recolección, datos incompletos o fallas de ingreso, siempre es necesario diagnosticar y decidir cómo abordarlos.
 
@@ -516,41 +574,7 @@ gg_miss_var(df)
 head(df)
 ```
 
-3.  Observaciones duplicados
-
-Los duplicados pueden surgir por errores en la recolección, registros múltiples del mismo individuo o procesos de integración de bases de datos. Si no se detectan y corrigen, pueden sesgar promedios, inflar conteos y distorsionar cualquier análisis posterior.
-
-La forma más directa de detectar duplicados es verificar si existen filas exactamente iguales en todas las columnas:
-
-```{r}
-df %>% 
-  duplicated() %>% 
-  sum()
-```
-
-Si se desea ver cuáles son esos duplicados exactos:
-
-```{r}
-df %>% 
-  filter(duplicated(.))
-```
-
-Podemos eliminarlos con `distinct()`, que retiene únicamente las filas únicas:
-
-```{r}
-df = df %>% 
-  distinct()
-```
-
-Lo que nos deja con:
-
-```{r}
-df %>% 
-  duplicated() %>% 
-  sum()
-```
-
-4.  Tidyr
+5.  Tidyr
 
 Una vez corregidos errores en las variables categóricas y estandarizados los valores faltantes o inconsistentes, es común encontrarse con problemas estructurales. Algunas columnas pueden estar duplicando información, otras pueden combinar múltiples variables en una sola. Aquí es donde entra en juego el paquete `tidyr`.
 
@@ -809,7 +833,8 @@ Hay algunos argumentos generales que pueden usarse en la mayoría de gráficos
 | `color`       | Color del borde de elementos gráficos             |
 | `fill`        | Color de relleno en elementos como barras o áreas |
 | `alpha`       | Nivel de transparencia (0 a 1)                    |
-| `size`        | Tamaño de puntos, líneas o texto                  |
+| `size`        | Tamaño de puntos o texto                          |
+| `linewidth`   | Grosor de las líneas                              |
 | `shape`       | Forma de los puntos (en `geom_point()`)           |
 | `linetype`    | Tipo de línea (continua, punteada, etc.)          |
 | `stroke`      | Grosor del borde en puntos                        |
@@ -874,14 +899,16 @@ ggplot(encuesta, aes(x = Educacion,
 
 5.  Gráfico de Líneas (`geom_line()`)
 
+Una línea une valores que siguen un orden, como los años o los meses. Por eso no conviene unir a personas distintas: aquí calculamos primero el ingreso promedio de cada edad.
+
 ```{r}
-set.seed(123)
 encuesta %>% 
-  sample_n(20) %>% 
+  group_by(Edad) %>% 
+  summarise(Ingreso = mean(Ingreso, na.rm = TRUE)) %>% 
 ggplot(aes(x = Edad, y = Ingreso)) +
-  geom_line(color = "blue", size = 1, linetype = "dashed") +
+  geom_line(color = "blue", linewidth = 1, linetype = "dashed") +
   geom_point(size = 3, color = "red") +
-  labs(title = "Relación Edad vs Ingreso", x = "Edad", y = "Ingreso") +
+  labs(title = "Ingreso promedio por edad", x = "Edad", y = "Ingreso promedio") +
   theme_light()
 ```
 
@@ -902,15 +929,18 @@ ggplot(encuesta, aes(x = Ingreso)) +
 7.  Gráfico de Área (`geom_area()`)
 
 ```{r}
-ggplot(encuesta, aes(x = Edad, 
-               y = Ingreso)) +
+encuesta %>% 
+  group_by(Edad) %>% 
+  summarise(Ingreso = mean(Ingreso, na.rm = TRUE)) %>% 
+ggplot(aes(x = Edad, 
+           y = Ingreso)) +
   geom_area(fill = "darkgreen", 
             alpha = 0.5, 
             linetype = "dotted", 
             color = "black") +
-  labs(title = "Área de Relación Edad vs Ingreso", 
+  labs(title = "Ingreso promedio por edad", 
        x = "Edad", 
-       y = "Ingreso") +
+       y = "Ingreso promedio") +
   theme_classic()
 ```
 
@@ -1317,13 +1347,13 @@ diagnose(encuesta)
 
 Para obtener un **resumen detallado de las variables numéricas**, usamos `diagnose_numeric()`.
 
--   Media, mediana, desviación estándar y varianza
-
 -   Valores mínimo y máximo
 
--   Coeficiente de asimetría (Skewness) y curtosis
+-   Media, mediana y los cuartiles 1 y 3
 
--   Valores atípicos detectados
+-   Cantidad de ceros y de valores negativos
+
+-   Cantidad de valores atípicos detectados
 
 ```{r}
 diagnose_numeric(encuesta)

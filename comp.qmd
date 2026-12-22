@@ -93,7 +93,7 @@ diferencia
 ```
 
 Por lo que la diferencia de medias $\Delta \bar{x}$ es: $$
-\Delta \bar{x} = \bar{x}_{Hombres} - \bar{x}_{Mujeres} = 15.8 - 12.2 = 3.6
+\Delta \bar{x} = \bar{x}_{Hombres} - \bar{x}_{Mujeres} = 15.7 - 12.1 = 3.6
 $$ La distribución de ambos grupos es la siguiente
 
 ```{r, echo=FALSE, warning=FALSE}
@@ -203,7 +203,7 @@ ee = sqrt((estadisticas$sd[1]^2 / estadisticas$n[1]) +
 ee
 ```
 
-Siendo $EE = 0.337$
+Siendo $EE = 0.338$
 
 Ahora definamos nuestro valor $t$, el valor crítico para un nivel de confianza del 95% ($z = 1.96$). Si asumimos **homogeneidad de varianzas**(es decir que la variación en ambos grupos de homogénea), los grados de libertad se calculan como $gl = n_1 + n_2 - 2$, ya que combinamos la información de ambas muestras para estimar una única varianza poblacional. Recuerda que estamos comparando medias porlo que al no conocer la desviación estándar poblacional, utilizamos la **distribución t de Student** en lugar de la normal estándar, ya que esta ajusta la mayor incertidumbre en muestras finitas.
 
@@ -241,7 +241,7 @@ ic
 ```
 
 $$
-\text{IC}_{\Delta \bar{x}} = -3.6 \pm 0.5 = [-4.26, -2.93]
+\text{IC}_{\Delta \bar{x}} = -3.6 \pm 0.67 = [-4.27, -2.93]
 $$
 
 Representado graficamente tenemos lo siguiente:
@@ -398,14 +398,14 @@ ocio %>%
 
 Por lo que:
 
--   $\bar{x}_{Hombres} = 15.8$, $s_{Hombres} = 2.47$
+-   $\bar{x}_{Hombres} = 15.7$, $s_{Hombres} = 2.47$
 
--   $\bar{x}_{Mujeres} = 12.2$, $s_{Mujeres} = 2.31$
+-   $\bar{x}_{Mujeres} = 12.1$, $s_{Mujeres} = 2.31$
 
 La diferencia observada entre las medias es:
 
 $$
-\Delta \bar{x} = \bar{x}_{Hombres} - \bar{x}_{Mujeres} = 15.8 - 12.2 = 3.6
+\Delta \bar{x} = \bar{x}_{Hombres} - \bar{x}_{Mujeres} = 15.7 - 12.1 = 3.6
 $$
 
 **3. Nivel de Significancia**
@@ -525,7 +525,7 @@ ggplot(grafico_nulo, aes(x, y)) +
     subtitle = paste0("gl = ", df,
                       " | SE ≈ ", formatC(error_estandar, format = "f", digits = 3),
                       " | t* ≈ ", round(tcrit, 3),
-                      " | Región crítica: [", round(ic_min, 2), ", ", round(ic_max, 2), "]"),
+                      " | No rechazo: [", round(ic_min, 2), ", ", round(ic_max, 2), "]"),
     x = "Diferencia de medias (Δ)",
     y = NULL
   ) +
@@ -533,7 +533,7 @@ ggplot(grafico_nulo, aes(x, y)) +
   theme_minimal()
 ```
 
-El gráfico muestra la **distribución nula** y la región de rechazo para el contraste de hipótesis. La diferencia de medias observada $\Delta \bar{x} = -3.6$ está claramente fuera del **intervalo de confianza** $[-0.66, 0.66]$, lo que indica que el resultado es altamente improbable bajo $H_0$. Esto se alinea con el valor $t = 10.66$, que nos dice que la diferencia observada está **10.66 errores estándar** alejada de lo esperado bajo $H_0$. Como el valor observado cae en la **zona de rechazo**, hay evidencia suficiente para rechazar $H_0$ y concluir que la diferencia entre los grupos es **estadísticamente significativa**.
+El gráfico muestra la **distribución nula** y la región de rechazo para el contraste de hipótesis. La diferencia de medias observada $\Delta \bar{x} = -3.6$ está claramente fuera de la **zona de no rechazo** $[-0.67, 0.67]$, lo que indica que el resultado es altamente improbable bajo $H_0$. Esto se alinea con el valor $t = 10.66$, que nos dice que la diferencia observada está **10.66 errores estándar** alejada de lo esperado bajo $H_0$. Como el valor observado cae en la **zona de rechazo**, hay evidencia suficiente para rechazar $H_0$ y concluir que la diferencia entre los grupos es **estadísticamente significativa**.
 
 Felizmente R puede hacer todo el cálculo por nosotros con la función `t.test()`, en este caso para la diferencia de muestras. Vamos a utilizar `~` para indicar la relación (se peude leer como `horas_ocio` es explicada por `genero`).
 
@@ -551,9 +551,9 @@ prueba_t = t.test(horas_ocio ~ genero,
 tidy(prueba_t)
 ```
 
-La prueba nos proporciona el **p-valor**, que representa la probabilidad de obtener una diferencia tan extrema como la observada si la hipótesis nula $H_0$ fuera cierta. Del capítulo anterior, sabemos que el valor está directamente relacionado con el **estadístico t**, ya que **a mayor valor absoluto de t, menor será el p-valor, lo que indica que la diferencia observada es menos probable bajo** $H_0$. En este caso, el **p-valor es menor que** $\alpha = 0.05$ ($2.2e-16$), por lo que rechazamos $H_0$ y concluimos que la diferencia en las horas de ocio entre hombres y mujeres es **estadísticamente significativa**.
+La prueba nos proporciona el **p-valor**, que representa la probabilidad de obtener una diferencia tan extrema como la observada si la hipótesis nula $H_0$ fuera cierta. Del capítulo anterior, sabemos que el valor está directamente relacionado con el **estadístico t**, ya que **a mayor valor absoluto de t, menor será el p-valor, lo que indica que la diferencia observada es menos probable bajo** $H_0$. En este caso, el **p-valor es menor que** $\alpha = 0.05$ ($3.04 \times 10^{-21}$), por lo que rechazamos $H_0$ y concluimos que la diferencia en las horas de ocio entre hombres y mujeres es **estadísticamente significativa**.
 
-Además, esta conclusión ya se podía intuir desde la construcción del **intervalo de confianza**, donde observamos que los hombres tienen entre **2.9 y 4.2 horas más de ocio semanal** que las mujeres y, crucialmente, el intervalo **no incluía el 0**, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia **no puede atribuirse únicamente al azar**, lo que sugiere que el **género influye en las horas de ocio**.
+Además, esta conclusión ya se podía intuir desde la construcción del **intervalo de confianza**, donde observamos que los hombres tienen entre **2.9 y 4.3 horas más de ocio semanal** que las mujeres y, crucialmente, el intervalo **no incluía el 0**, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia **no puede atribuirse únicamente al azar**, lo que sugiere que el **género influye en las horas de ocio**.
 
 ## Comparación entre proporciones
 
@@ -963,7 +963,7 @@ $$
 
 5.  Zonas de Rechazo
 
-Bajo $H_0$, las zonas de rechazo se definen como:
+Bajo $H_0$, los límites de las zonas de rechazo se definen como:
 
 $$
 p_0 \pm z \cdot se_0.
@@ -998,7 +998,7 @@ prueba_prop = prop.test(tabla, conf.level = 0.95)
 tidy(prueba_prop)
 ```
 
-El estadístico $z = 4.51$ corresponde a un valor $p$ extremadamente pequeño ($p \approx 0.000008$), menor que $\alpha = 0.05$. Por lo tanto rechazamos $H_0$ y podemos concluir que existe una diferencia significativa en las proporciones de apoyo entre zonas urbanas y rurales.
+El estadístico $z = 4.51$ corresponde a un valor $p$ extremadamente pequeño ($p \approx 0.00001$ en la salida de `prop.test()`, que aplica una corrección por continuidad), menor que $\alpha = 0.05$. Por lo tanto rechazamos $H_0$ y podemos concluir que existe una diferencia significativa en las proporciones de apoyo entre zonas urbanas y rurales.
 
 La interpretación gráfica es la siguiente:
 
@@ -1082,7 +1082,7 @@ ggplot(grafico_nulo, aes(x = x, y = y)) +
     subtitle = paste0(
       "SE ≈ ", formatC(error_estandar, format = "f", digits = 4, decimal.mark = "."),
       " | z* ≈ ", round(z_critico, 3),
-      " | Región crítica: [", round(zona_rechazo_min, 3), ", ", round(zona_rechazo_max, 3), "]"
+      " | No rechazo: [", round(zona_rechazo_min, 3), ", ", round(zona_rechazo_max, 3), "]"
     ),
     x = bquote("Diferencia de proporciones (" * Delta * hat(p) * ")"),
     y = NULL
@@ -1215,7 +1215,7 @@ ic
 Lo que nos da un intervalo de confianza de:
 
 $$
-IC = (5.2, 10.1)
+IC = (7.07, 11.53)
 $$
 
 Esto significa que, con un **95% de confianza**, podemos decir que la **media de las diferencias individuales** en la población ($\bar{d}$) se encuentra dentro de este rango. Como el intervalo **no incluye el 0**, esto sugiere que la diferencia observada en los puntajes **no se debe al azar**, sino que hay evidencia de que el programa tuvo un efecto real en el rendimiento de los estudiantes. Pero realicemos un contraste de hipótesis para complementar el analisis.
@@ -1353,7 +1353,7 @@ Podmeos usar `tidy()` de la misma forma
 tidy(anova_resultado)
 ```
 
-El **p-valor de 2.1e-06** indica los mismo que anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo influye en el nivel de satisfacción.
+El **p-valor de 2.01e-06** indica los mismo que anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo influye en el nivel de satisfacción.
 
 Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
@@ -1365,9 +1365,9 @@ tukey = TukeyHSD(anova_resultado)
 tidy(tukey)
 ```
 
-Para interpretar los resultados, observamos cuatro elementos clave. La columna **diff** muestra la diferencia promedio en satisfacción entre los sectores comparados; un valor positivo indica que el primer sector tiene mayor satisfacción que el segundo, mientras que un valor negativo indica lo contrario. Las columnas **lwr y upr** representan el intervalo de confianza del 95%, lo que significa que, si este intervalo incluye el cero, la diferencia entre los sectores no es estadísticamente significativa. Finalmente, la columna **p adj** nos indica si la diferencia observada es lo suficientemente grande como para ser considerada significativa, siendo relevante cuando es menor a 0.05.
+Para interpretar los resultados, observamos cuatro elementos clave. La columna **estimate** muestra la diferencia promedio en satisfacción entre los sectores comparados; un valor positivo indica que el primer sector tiene mayor satisfacción que el segundo, mientras que un valor negativo indica lo contrario. Las columnas **conf.low y conf.high** representan el intervalo de confianza del 95%, lo que significa que, si este intervalo incluye el cero, la diferencia entre los sectores no es estadísticamente significativa. Finalmente, la columna **adj.p.value** nos indica si la diferencia observada es lo suficientemente grande como para ser considerada significativa, siendo relevante cuando es menor a 0.05.
 
-En nuestra muestra, los resultados muestran que **manufactura tiene una satisfacción laboral significativamente menor** en comparación con Educación, Finanzas, Salud y Tecnología, ya que sus diferencias de medias son negativas y tienen p-valores menores a 0.05. En cambio, entre los otros sectores no hay diferencias significativas, esto nos puede hacer sospechar que la variabilidad detectada en el ANOVA se debe principalmente a Manufactura, mientras que el resto de los sectores presentan niveles de satisfacción comparables.
+En nuestra muestra, los resultados muestran que **manufactura tiene una satisfacción laboral significativamente menor** que Educación, Salud y Tecnología, con p-valores menores a 0.05. Frente a Finanzas también es menor, pero esa diferencia no llega a ser significativa (p = 0.080). Además, Salud supera de forma significativa a Finanzas (p = 0.0225). Entre los demás pares no hay diferencias significativas. Esto nos puede hacer sospechar que buena parte de la variabilidad detectada en el ANOVA se debe a Manufactura, aunque no toda.
 
 Para verificar si la variabilidad detectada en el ANOVA se debe principalmente a **manufactura**, realizamos nuevamente la prueba excluyendo este sector y comparando únicamente **Tecnología, Finanzas, Educación y Salud**. S
 
@@ -1384,9 +1384,9 @@ anova_sin_manufactura = aov(nivel_satisfaccion ~ sector,
 tidy(anova_sin_manufactura)
 ```
 
-El nuevo ANOVA sin **Manufactura** muestra que **ya no hay diferencias significativas** en la satisfacción laboral entre los sectores restantes (**Tecnología, Finanzas, Educación y Salud**). El **p-valor de 0.51** muy superior al umbral de 0.05, lo que significa que no hay suficiente evidencia para decir que estos sectores tienen niveles de satisfacción distintos. En otras palabras, cualquier diferencia observada entre ellos es pequeña y puede explicarse simplemente por variaciones dentro de los grupos, sin que el sector tenga un efecto real sobre la satisfacción laboral.
+El nuevo ANOVA sin **Manufactura** da un **p-valor de 0.0511**, apenas por encima del umbral de 0.05. En sentido estricto, **ya no hay diferencias significativas** entre los sectores restantes (**Tecnología, Finanzas, Educación y Salud**): no tenemos suficiente evidencia para decir que sus niveles de satisfacción son distintos. Pero el resultado quedó en el borde, así que tampoco podemos afirmar que sean iguales. De hecho, la prueba de Tukey ya nos había mostrado una diferencia entre Salud y Finanzas.
 
-¿Ves lo importante que es complementar un ANOVA con otras pruebas? Si solo nos hubiéramos quedado con el primer resultado, podríamos haber pensado que **todos los sectores** tenían diferencias significativas en la satisfacción laboral. Sin embargo, al hacer la prueba sin Manufactura, el ANOVA nos dice algo muy diferente: **las diferencias son menores**. Esto confirma que **la variabilidad detectada en el primer ANOVA se debía principalmente a Manufactura**, que tenía niveles de satisfacción claramente más bajos.
+¿Ves lo importante que es complementar un ANOVA con otras pruebas? Si solo nos hubiéramos quedado con el primer resultado, podríamos haber pensado que **todos los sectores** tenían diferencias significativas en la satisfacción laboral. Sin embargo, al hacer la prueba sin Manufactura, la evidencia es mucho más débil: **las diferencias son menores**. Esto indica que **buena parte de la variabilidad detectada en el primer ANOVA se debía a Manufactura**, que tenía niveles de satisfacción claramente más bajos.
 
 Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado el efecto del sector en la satisfacción laboral. Aquí es donde las pruebas post-hoc como Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
 
@@ -1653,6 +1653,8 @@ Utilizaremos los ejemplos que llevamos usando estos dos capítulos:
 
 ```{r}
 library(infer)
+# Fijamos una semilla para que las simulaciones den siempre el mismo resultado
+set.seed(123)
 ```
 
 ### Estimación y contraste de hipótesis para una media
@@ -1691,7 +1693,7 @@ media_observada
 El **intervalo de confianza del 95%** obtenido mediante bootstrap es:
 
 $$
-IC_{95\%} = [169.28, 171.32]
+IC_{95\%} \approx [169.3, 171.3]
 $$
 
 Esto significa que, con un **95% de confianza**, podemos afirmar que la media poblacional $\mu$ se encuentra dentro de este rango.
@@ -1812,7 +1814,7 @@ zona_rechazo
 ```
 
 $$
-\text{Zona de Rechazo} = \left[169, 171\right]
+\text{Zona de no rechazo} \approx \left[169, 171\right]
 $$
 
 ```{r}
@@ -1839,7 +1841,7 @@ g_dist_nula_rechazo = dist_nula_media %>%
              linetype = "dashed", 
              size = 1) +
   labs(title = "Distribución nula con la zona de rechazo",
-  subtitle = "Líneas púrpuras: Zona de rechazo (IC 95%)|Línea roja: Media observada",
+  subtitle = "Líneas púrpuras: Límites de la zona de rechazo|Línea roja: Media observada",
        x = "Media Bootstrap",
        y = "Frecuencia") +
   theme_minimal()
@@ -1883,7 +1885,7 @@ prop_observada
 ```
 
 $$
-IC_{95\%} = [0.548, 0.651]
+IC_{95\%} \approx [0.549, 0.651]
 $$ Visualmente
 
 ```{r}
@@ -1928,7 +1930,7 @@ Al ser una proporción, generamos la hipoteiss nula usando `draw`
 ```{r}
 dist_nula_prop = apoyo %>%
   specify(response = apoyo, success = "A") %>%    # Definimos la variable de éxito
-  hypothesize(null = "point", p = 0.5) %>%        # Hipótesis nula: proporción = 0.6
+  hypothesize(null = "point", p = 0.5) %>%        # Hipótesis nula: proporción = 0.5
   generate(type = "draw", reps = 10000) %>%       # Generamos la distribución nula
   calculate(stat = "prop")                        # Calculamos la proporción
 ```
@@ -1955,7 +1957,7 @@ g_dist_nula_prop
 Calculamos la proporción observada:
 
 ```{r}
-prop_observada = mean(apoyo$apoyo == "sí")
+prop_observada = mean(apoyo$apoyo == "A")
 
 prop_observada
 ```
@@ -1965,11 +1967,13 @@ Calculamos el p-valor:
 ```{r}
 p_valor_prop = dist_nula_prop %>%
   summarise(
-    p_value = mean(abs(stat - 0.6) >= abs(prop_observada - 0.6))
+    p_value = mean(abs(stat - 0.5) >= abs(prop_observada - 0.5))
   )
 
 p_valor_prop
 ```
+
+El p-valor ronda 0.0002: si la proporción real fuera 0.5, casi nunca veríamos una muestra tan alejada como la nuestra (0.6), así que rechazamos $H_0$. Si en una simulación como esta el resultado es exactamente 0, no significa que sea imposible, sino que ninguna de las 10 000 repeticiones fue tan extrema. En ese caso reportamos $p < 0.0001$.
 
 Visualizamos
 
@@ -1984,7 +1988,7 @@ zona_rechazo
 ```
 
 $$
-\text{Zona de Rechazo} = \left[0.449, 0.554\right]
+\text{Zona de no rechazo} \approx \left[0.449, 0.551\right]
 $$
 
 ```{r}
@@ -2007,7 +2011,7 @@ g_dist_nula_rechazo_prop = dist_nula_prop %>%
              linetype = "dashed", 
              size = 1) +
   labs(title = "Distribución Nula con Zona de Rechazo",
-  subtitle = "Líneas púrpuras: Zona de rechazo (IC 95%)|Línea roja: Proporción observada",
+  subtitle = "Líneas púrpuras: Límites de la zona de rechazo|Línea roja: Proporción observada",
        x = "Proporción Simulada",
        y = "Frecuencia") +
   theme_minimal()
@@ -2050,7 +2054,7 @@ dif_media_observada
 El **intervalo de confianza del 95%** obtenido mediante bootstrap es:
 
 $$
-IC_{95\%} = [2.94, 4.27]
+IC_{95\%} \approx [2.9, 4.3]
 $$
 
 Visualizamos la distribución bootstrap con el intervalo de confianza:
@@ -2134,7 +2138,9 @@ p_valor_dif_media = dist_nula_dif_media %>%
 p_valor_dif_media
 ```
 
-Ahora, definimos la **zona de rechazo**, que representa los valores extremos de la distribución nula:
+Ninguna de las 10 000 permutaciones fue tan extrema como la diferencia que observamos, por lo que reportamos $p < 0.0001$ y rechazamos $H_0$.
+
+Ahora, definimos los límites de la **zona de rechazo**. Lo que queda fuera de ellos son los valores extremos de la distribución nula:
 
 ```{r}
 zona_rechazo = dist_nula_dif_media %>%
@@ -2147,7 +2153,7 @@ zona_rechazo
 ```
 
 $$
-\text{Zona de Rechazo} = \left[-0.84, 0.84\right]
+\text{Zona de no rechazo} \approx \left[-0.8, 0.8\right]
 $$
 
 Finalmente, graficamos la distribución nula con la **zona de rechazo** y la **diferencia observada**:
@@ -2172,7 +2178,7 @@ g_dist_nula_rechazo_dif_media = dist_nula_dif_media %>%
              linetype = "dashed", 
              size = 1) +
   labs(title = "Distribución Nula con Zona de Rechazo",
-       subtitle = "Líneas púrpuras: Zona de rechazo (IC 95%) | Línea roja: Diferencia observada",
+       subtitle = "Líneas púrpuras: Límites de la zona de rechazo | Línea roja: Diferencia observada",
        x = "Diferencia Simulada",
        y = "Frecuencia") +
   theme_minimal()
@@ -2214,7 +2220,7 @@ dif_prop_observada
 El **intervalo de confianza del 95%** obtenido mediante bootstrap es:
 
 $$
-IC_{95\%} = [0.13, 0.34]
+IC_{95\%} \approx [0.14, 0.34]
 $$
 
 Visualizamos la distribución bootstrap con el intervalo de confianza:
@@ -2298,7 +2304,9 @@ p_valor_dif_prop = dist_nula_dif_prop %>%
 p_valor_dif_prop
 ```
 
-Ahora, definimos la **zona de rechazo**, que representa los valores extremos de la distribución nula:
+Casi ninguna de las 10 000 permutaciones es tan extrema como la diferencia que observamos. Si R muestra 0, reportamos $p < 0.0001$. En cualquier caso, rechazamos $H_0$.
+
+Ahora, definimos los límites de la **zona de rechazo**. Lo que queda fuera de ellos son los valores extremos de la distribución nula:
 
 ```{r}
 zona_rechazo = dist_nula_dif_prop %>%
@@ -2311,7 +2319,7 @@ zona_rechazo
 ```
 
 $$
-\text{Zona de Rechazo} = \left[-0.1, 0.09\right]
+\text{Zona de no rechazo} \approx \left[-0.1, 0.1\right]
 $$
 
 Finalmente, graficamos la distribución nula con la **zona de rechazo** y la **diferencia observada**:
@@ -2336,7 +2344,7 @@ g_dist_nula_rechazo_dif_prop = dist_nula_dif_prop %>%
              linetype = "dashed", 
              size = 1) +
   labs(title = "Distribución Nula con Zona de Rechazo",
-       subtitle = "Líneas púrpuras: Zona de rechazo (IC 95%) | Línea roja: Diferencia observada",
+       subtitle = "Líneas púrpuras: Límites de la zona de rechazo | Línea roja: Diferencia observada",
        x = "Diferencia Simulada",
        y = "Frecuencia") +
   theme_minimal()

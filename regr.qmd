@@ -38,7 +38,7 @@ g_gp2007 = gp2007 %>%
 
 Podemos apreciar visualmente como a medida que avanzamos por el eje $x$ (mayor esperanza de vida), las observaciones **tienden** subir por el eje $y$ (mayor esperanza de vida).
 
-Otro ejemplo clásico de análisis de regresión lo encontramos cuando queremos entender la relación entre el precio de una vivienda (variable cuantitativa) en función de determinados factores. Toma por ejemplo este conjunto de datos sobre precios de viviendas. Este conjunto contiene información sobre el precio de viviendas en Taiwan y su relación con otras variables como la distancia a la estación de METRO más cercana (`dist_to_mrt_m`, medida en metros) y el precio promedio por metro cuadrado (`price_twd_msq`, medido en dólares taiwaneses).
+Otro ejemplo clásico de análisis de regresión lo encontramos cuando queremos entender la relación entre el precio de una vivienda (variable cuantitativa) en función de determinados factores. Toma por ejemplo este conjunto de datos sobre precios de viviendas. Este conjunto contiene información sobre el precio de viviendas en Taiwan y su relación con otras variables como la distancia a la estación de METRO más cercana (`dist_to_mrt_m`, medida en metros) y el precio promedio por metro cuadrado (`price_twd_msq`, medido en decenas de miles de dólares taiwaneses).
 
 Aquí también podemos utilizar un gráfico de dispersión para explorar cómo el precio de las viviendas podría variar según la proximidad al transporte público.
 
@@ -60,7 +60,7 @@ g_casa = casas %>%
   labs(
     title = "Relación entre distancia al Metro y precio por metro cuadrado",
     x = "Distancia al metro (metros)",
-    y = "Precio (TWD/m²)"
+    y = "Precio (10 000 TWD/m²)"
   ) +
   theme_minimal()  
 
@@ -157,10 +157,10 @@ coef(modelo)
 Con esta información, ya podemos escribir la ecuación del modelo muestral:
 
 $$
-\text{Precio de la vivienda} = 13.87 - 0.0022 \cdot \text{Distancia en }m^2
+\text{Precio de la vivienda} = 13.87 - 0.0022 \cdot \text{Distancia en metros}
 $$
 
-Esto significa que, en base a la información que tenemos disponible sobre las viviendas, **la pendiente del modelo** es $-0.0022$. Es decir, **por cada metro adicional de distancia a la estación de metro**, el precio promedio por metro cuadrado **disminuye** en alrededor de 0.0022 dólares taiwaneses. Por otro lado, **el intercepto** es $13.87$, lo que indica que cuando la distancia a la estación es cero (es decir, en una vivienda ubicada justo al lado del metro, $x=0$) el precio estimado por metro cuadrado sería de 13.87 dólares taiwaneses. Si bien en la práctica puede que no existan viviendas exactamente a cero metros del metro, este valor nos da una referencia inicial del modelo y completa la ecuación de la línea recta ajustada.
+Esto significa que, en base a la información que tenemos disponible sobre las viviendas, **la pendiente del modelo** es $-0.0022$. Es decir, **por cada metro adicional de distancia a la estación de metro**, el precio promedio por metro cuadrado **disminuye** en alrededor de 0.0022 unidades, es decir, unos 22 dólares taiwaneses (el precio está en decenas de miles). Por otro lado, **el intercepto** es $13.87$, lo que indica que cuando la distancia a la estación es cero (es decir, en una vivienda ubicada justo al lado del metro, $x=0$) el precio estimado por metro cuadrado sería de 13.87 decenas de miles, es decir, unos 138 700 dólares taiwaneses. Si bien en la práctica puede que no existan viviendas exactamente a cero metros del metro, este valor nos da una referencia inicial del modelo y completa la ecuación de la línea recta ajustada.
 
 Aunque esta **representación matemática** puede parecer un poco abstracta al principio, es simplemente una manera formal de expresar algo que podemos ver intuitivamente en el gráfico. La línea recta nos ayuda a simplificar y entender mejor los patrones en nuestros datos. Sin embargo, como toda **simplificación**, debemos ser conscientes de sus **limitaciones**: no todos los puntos se alinean perfectamente con la línea, por lo que la relación que estamos estableciendo es una **aproximación**. Todos los modelos son aproximaciones simples de la realidad. **Un modelo es, en esencia, una representación simplificada de la relación entre variables en una población**. Nos ayuda a interpretar patrones observados en los datos.
 
@@ -247,7 +247,7 @@ Podemos extraerlo de la siguiente forma
 summary(modelo)$sigma
 ```
 
-Este valor significa que, en promedio, los precios reales por metro cuadrado se desvían unos 3.05 dólares taiwaneses del valor estimado por el modelo. Por ahora, nos enfocamos en entender que este modelo es solo una aproximación, y que $\sigma$ nos da una idea clave de cuánta variabilidad existe alrededor de esa tendencia. Más adelante, abordaremos con más detalle estas suposiciones y su impacto en el análisis y la interpretación de los resultados.
+Este valor significa que, en promedio, los precios reales por metro cuadrado se desvían unas 3.05 unidades (unos 30 500 dólares taiwaneses) del valor estimado por el modelo. Por ahora, nos enfocamos en entender que este modelo es solo una aproximación, y que $\sigma$ nos da una idea clave de cuánta variabilidad existe alrededor de esa tendencia. Más adelante, abordaremos con más detalle estas suposiciones y su impacto en el análisis y la interpretación de los resultados.
 
 ### La correlación y la pendiente
 
@@ -455,13 +455,13 @@ $$
 Sustituyendo los valores:
 
 $$
-IC_{95\%}(\beta) = -0.0021973 \pm 1.966885 \cdot 0.0001188
+IC_{95\%}(\beta) = -0.0021973 \pm 1.965739 \cdot 0.0001188
 $$
 
 Calculamos el margen de error:
 
 $$
-1.966885 \cdot 0.0001188 \approx 0.0002337
+1.965739 \cdot 0.0001188 \approx 0.0002335
 $$
 
 Por lo tanto, el intervalo de confianza es:
@@ -503,7 +503,8 @@ Este valor nos indica **cuántas desviaciones estándar se encuentra** $b$ por e
 Al tener un $t$-valor de -18.5, podemos observar que la probabilidad de tener un $\beta$ como el de nuestra muestra bajo $H_0$ es extremamente bajo. Podemos calcularlo para ser más exactos:
 
 ```{r}
-pt(-18.5, df = 412)
+# Multiplicamos por 2 porque la prueba es bilateral
+2 * pt(-18.5, df = 412)
 ```
 
 De hecho, si observas bien, ya está calculado al lado.
@@ -572,7 +573,7 @@ Para nuestro modelo, la dispersión de los puntos aumenta ligeramente con los va
 plot(modelo, which = 5)
 ```
 
-Para nuestro modelo vemos algunos puntos etiquetados (como 271, 149 y 2500) que tienen mayor leverage y residuos relativamente grandes, lo que sugiere que podrían estar influyendo en los coeficientes del modelo. Sin embargo, ninguno parece extremadamente fuera de rango en cuanto a distancia de Cook (curvas punteadas).
+Para nuestro modelo vemos algunos puntos etiquetados (como 271, 149 y 250) que tienen mayor leverage y residuos relativamente grandes, lo que sugiere que podrían estar influyendo en los coeficientes del modelo. Sin embargo, ninguno parece extremadamente fuera de rango en cuanto a distancia de Cook (curvas punteadas).
 
 Podemos evaluarlo individualmente:
 
@@ -758,7 +759,7 @@ casas %>%
   labs(
     title = "Relación entre distancia al Metro y precio por metro cuadrado",
     x = "Distancia a la estación de metro (m)",
-    y = "Precio por m² (TWD)"
+    y = "Precio por m² (10 000 TWD)"
   ) +
   theme_minimal()  
 ```
@@ -776,7 +777,7 @@ casas %>%
   scale_color_viridis_c(option = "D", direction = 1) +
   labs(title = "Controlando por número de tiendas cercanas",
        x = "Distancia a la estación de metro (m)",
-       y = "Precio por m² (TWD)",
+       y = "Precio por m² (10 000 TWD)",
        color = "Tiendas cercanas") +
   theme_minimal() +
   theme(legend.position = "bottom",
@@ -1145,7 +1146,7 @@ Esta estructura común tiene tres componentes clave:
 | Ordinal logit | Categórica ordinal | Logit acumulado | Opiniones, niveles de confianza o satisfacción |
 | Multinomial logit | Categórica nominal | Multilogit | Preferencias electorales, elección de vivienda |
 
-R nos permite ajustar todos estos modelos usando la misma función: `glm()`. Lo único que cambia es la **familia** que indicamos en el argumento `family =`.
+R nos permite ajustar los tres primeros usando la misma función: `glm()`. Lo único que cambia es la **familia** que indicamos en el argumento `family =`. Los modelos ordinal y multinomial necesitan otras funciones, como `polr()` del paquete `MASS` y `multinom()` del paquete `nnet`. Ojo con esto: si usas `glm()` con `family = binomial` y una respuesta de tres categorías, R no avisa y junta dos de ellas.
 
 ```         
 # Regresión logística 
@@ -1156,6 +1157,12 @@ glm(n_conflictos ~ pobreza + desempleo, data = regiones, family = poisson)
 
 # Regresión lineal clásica (
 glm(satisfaccion ~ ingreso + zona, data = datos, family = gaussian)
+
+# Regresión ordinal (la respuesta debe ser un factor ordenado)
+MASS::polr(confianza ~ edad + educacion, data = encuesta)
+
+# Regresión multinomial
+nnet::multinom(partido ~ edad + educacion, data = encuesta)
 ```
 
 De hecho, muchas veces, cuando el modelo lineal clásico falla (por violaciones de normalidad, varianza desigual, o variable respuesta inapropiada), el camino no es abandonar la regresión, sino **moverse dentro de la familia GLM** hacia un modelo más adecuado.

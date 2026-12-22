@@ -558,7 +558,7 @@ donde:
 
 Sustituimos los valores en la fórmula para el cálculo del EE:
 
-$$\text{EE} = \sqrt{\frac{0.6 \times (1 - 0.6)}{350}} = \sqrt{\frac{0.6 \times 0.4}{350}} \approx 0.0252$$
+$$\text{EE} = \sqrt{\frac{0.6 \times (1 - 0.6)}{350}} = \sqrt{\frac{0.6 \times 0.4}{350}} \approx 0.02619$$
 
 **Paso 3: Calcular el Intervalo de Confianza**
 
@@ -568,25 +568,25 @@ $$\text{IC} = \hat{p} \pm z \times \text{EE}$$
 
 Sustituyendo los valores:
 
-$$\text{IC} = 0.6 \pm 1.96 \times 0.0252$$
+$$\text{IC} = 0.6 \pm 1.96 \times 0.02619$$
 
 Calculando el margen de error:
 
-$$1.96 \times 0.0252 \approx 0.0494$$
+$$1.96 \times 0.02619 \approx 0.0513$$
 
 Entonces, el intervalo de confianza es:
 
-$$\text{IC} = 0.6 \pm 0.0494 = [0.5506, 0.6494]$$
+$$\text{IC} = 0.6 \pm 0.0513 = [0.5487, 0.6513]$$
 
 es decir:
 
-$$\text{IC} = 0.5506 \text{ hasta } 0.6494$$
+$$\text{IC} = 0.5487 \text{ hasta } 0.6513$$
 
-Esto indica que, con un nivel de confianza del 95%, estimamos que la proporción de la población que votaría por el partido A se encuentra entre **55.06%** y **64.94%**.
+Esto indica que, con un nivel de confianza del 95%, estimamos que la proporción de la población que votaría por el partido A se encuentra entre **54.87%** y **65.13%**.
 
 **Interpretación del Resultado**
 
-Con un nivel de confianza del 95%, Flor estima que entre el **55.06% y el 64.94%** de la población votaría por el partido A.
+Con un nivel de confianza del 95%, Flor estima que entre el **54.87% y el 65.13%** de la población votaría por el partido A.
 
 Podemos calcular este intervalo de confianza en R directamente usando `prop.test()`, una función que facilita los cálculos de intervalos de confianza para proporciones.
 
@@ -595,6 +595,8 @@ prueba_prop = prop.test(210, 350, conf.level = 0.95)
 
 prueba_prop$conf.int
 ```
+
+Los límites difieren un poco de los que calculamos a mano porque `prop.test()` usa una fórmula algo distinta, con una corrección por continuidad.
 
 Gráficamente:
 
@@ -1043,9 +1045,9 @@ Ahora, supongamos que está investigando si la proporción de personas que votar
 
 **Planteamiento de Hipótesis:**
 
--   **Hipótesis nula** ($H_0$): La proporción de personas que votan por el partido A es igual a 60%. $$ H_0: p = 0.6 $$
+-   **Hipótesis nula** ($H_0$): La proporción de personas que votan por el partido A es igual a 50%. $$ H_0: p = 0.5 $$
 
--   **Hipótesis alternativa** ($H_1$): La proporción de personas que votan por el partido A es diferente de 60%. $$ H_1: p \neq 0.6 $$
+-   **Hipótesis alternativa** ($H_1$): La proporción de personas que votan por el partido A es diferente de 50%. $$ H_1: p \neq 0.5 $$
 
 ```{r}
 apoyo = read_csv('apoyo.csv')
@@ -1055,7 +1057,7 @@ apoyo = read_csv('apoyo.csv')
 glimpse(apoyo)
 ```
 
-Describe la variable `intencion` en su muestra.
+Describe la variable `apoyo` en su muestra.
 
 Tamaño de la muestra:
 
@@ -1078,7 +1080,7 @@ Definimos un nivel de significancia: $\alpha = 0.05$
 
 **Realización de la Prueba en R**
 
-Para realizar el contraste de hipótesis para una proporción, usamos `prop.test()` en R especificando la hipótesis nula de que la proporción poblacional es 0.6.
+Para realizar el contraste de hipótesis para una proporción, usamos `prop.test()` en R especificando la hipótesis nula de que la proporción poblacional es 0.5.
 
 ```{r}
 prueba_prop = prop.test(210, 
@@ -1097,7 +1099,7 @@ El p-valor es 0.0002258415
 
 **Interpretación del Resultado**
 
-Si el p-valor es menor que $\alpha = 0.05$, rechazaría la hipótesis nula y llegaría a la conclusión que la proporción de personas que votarían por el partido A es significativamente diferente de 60%. Si el p-valor es mayor que 0.05, no tendría suficiente evidencia para rechazar la hipótesis nula, por lo que no podría afirmar que la proporción de votantes por el partido A difiera de 60%.
+Si el p-valor es menor que $\alpha = 0.05$, rechazaría la hipótesis nula y llegaría a la conclusión que la proporción de personas que votarían por el partido A es significativamente diferente de 50%. Si el p-valor es mayor que 0.05, no tendría suficiente evidencia para rechazar la hipótesis nula, por lo que no podría afirmar que la proporción de votantes por el partido A difiera de 50%.
 
 Gráficamente:
 
@@ -1189,7 +1191,7 @@ ggplot(grafico_nulo, aes(x, y)) +
   theme_minimal()
 ```
 
-Dado que la proporción muestral observada 0.6 está claramente fuera de esta región crítica, el p-valor es extremadamente pequeño (0.000226), lo que indica que es altamente improbable obtener una proporción muestral tan distante de 0.5 solo por azar.
+Dado que la proporción muestral observada (0.6) cae claramente dentro de la región de rechazo, por encima de 0.552, el p-valor es extremadamente pequeño (0.000226), lo que indica que es altamente improbable obtener una proporción muestral tan distante de 0.5 solo por azar. Por lo tanto, **rechazamos** $H_0$: la proporción de personas que votarían por el partido A es distinta de 50%.
 
 ### Tipos de error
 
