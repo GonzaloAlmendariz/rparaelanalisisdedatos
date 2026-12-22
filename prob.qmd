@@ -1567,7 +1567,7 @@ D)  0.8413 (84.13%)
 **5. En una distribución normal con media** $\mu = 175\text{ cm}$ **y desviación estándar** $\sigma = 10\text{ cm}$**, ¿qué altura corresponde al percentil 95, es decir, el valor por debajo del cual se encuentra el 95% de la población?**
 
 A)  185.25 cm\
-B)  190.45 cm\
+B)  191.45 cm\
 C)  195.30 cm\
 D)  200.75 cm
 
