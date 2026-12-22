@@ -647,8 +647,8 @@ dataset$y_hat <- predict(modelo3d)
 grafico <- scatterplot3d(dataset$x1, dataset$x2, dataset$y,
                          pch = 16, color = "black",
                          xlab = "Variable explicativa (x1)",
-                         ylab = "Variable respuesta (y)",
-                         zlab = "Variable explicativa (x2)",
+                         ylab = "Variable explicativa (x2)",
+                         zlab = "Variable respuesta (y)",
                          angle = 60,
                          highlight.3d = TRUE,
                          type = "p",
@@ -661,8 +661,8 @@ grafico$plane3d(modelo3d, draw_polygon = TRUE,
 # Líneas verticales desde y real a y ajustado (residuos)
 for (i in 1:nrow(dataset)) {
   grafico$points3d(x = rep(dataset$x1[i], 2),
-                   y = c(dataset$y[i], dataset$y_hat[i]),
-                   z = rep(dataset$x2[i], 2),
+                   y = rep(dataset$x2[i], 2),
+                   z = c(dataset$y[i], dataset$y_hat[i]),
                    type = "l",
                    col = "gray")
 }
