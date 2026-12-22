@@ -28,7 +28,7 @@ Por ejemplo, si realizamos una encuesta sobre la opinión pública respecto a un
 
 La **inferencia** es el proceso de usar datos para sacar conclusiones sobre algo más amplio. Nos ayuda a entender y generalizar sobre aquello que está sucediendo en el presente y también nos permite predecir cómo podrían comportarse los datos en el futuro o bajo diferentes condiciones. Este enfoque es especialmente útil cuando no podemos observar todas los casos posibles, pero contamos con una muestra representativa.
 
-Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y descubrimos que el 60% de los participantes apoyan una política, podemos usar esta información para estimar que algo similar podría ocurrir en toda la población. Además, la inferencia puede ayudarnos a predecir cómo cambiarán las ventas de un producto el próximo mes o a entender cómo una nueva medicina podría afectar a los pacientes en un ensayo clínico. Hablaremos más sobre la representatividad en el apartado del muestreo (4.4)
+Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y descubrimos que el 60% de los participantes apoyan una política, podemos usar esta información para estimar que algo similar podría ocurrir en toda la población. Además, la inferencia puede ayudarnos a predecir cómo cambiarán las ventas de un producto el próximo mes o a entender cómo una nueva medicina podría afectar a los pacientes en un ensayo clínico. Hablaremos más sobre la representatividad en el apartado del muestreo (1.4)
 
 ## Datos
 

@@ -294,7 +294,7 @@ Por eso, aquí tienes una tabla con una clasificación que te ayudará a explora
 
 ## Paquetes
 
-En R, muchas de las cosas que queremos hacer se pueden realizar con "paquetes". En R, un paquete es generalmente un conjunto de herramientas con funciones específicas para realizar tareas específicas. Existen paquetes para prácticamente todo. Por ejemplo, el paquete `dplyr` (6.5) es un paquete ampliamente utilizado para la manipulación de datos como filtrar valores o crear nuevas columnas. Pero antes, necesitamos entender la diferencia entre instalar un paquete y cargar un paquete en R.
+En R, muchas de las cosas que queremos hacer se pueden realizar con "paquetes". En R, un paquete es generalmente un conjunto de herramientas con funciones específicas para realizar tareas específicas. Existen paquetes para prácticamente todo. Por ejemplo, el paquete `dplyr` (3.5) es un paquete ampliamente utilizado para la manipulación de datos como filtrar valores o crear nuevas columnas. Pero antes, necesitamos entender la diferencia entre instalar un paquete y cargar un paquete en R.
 
 ### Instalar un paquete
 
@@ -325,7 +325,7 @@ Por ejemplo, el paquete `psych` tiene una función `describe` que produce un
 psych::describe(iris)
 ```
 
-Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas antes, no te asustes, vamos a usar `psych` en la sección de Estadística Descriptiva (7.0) para calcular e interpretar estadísticas descriptivas para nuestros datos.
+Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas antes, no te asustes, vamos a usar `psych` en la sección de Estadística Descriptiva (capítulo 4) para calcular e interpretar estadísticas descriptivas para nuestros datos.
 
 **Recuerda:**
 
