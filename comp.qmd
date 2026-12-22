@@ -69,7 +69,7 @@ ocio %>%
   theme_minimal()
 ```
 
-El gráfico muestra una diferencia en la distribución entre los grupos. La clave aquí es *que tan diferentes* son como para poder afirmar que el género está asociado a las horas de ocio o *explica* parte de su *variación*.
+El gráfico muestra una diferencia en la distribución entre los grupos. La clave aquí es *qué tan diferentes* son como para poder afirmar que el género está asociado a las horas de ocio o *explica* parte de su *variación*.
 
 Podemos generar un resumen descriptivo con la media y la desviación estándar utilizando `dplyr`
 
@@ -184,7 +184,7 @@ $$
 
 donde $s$ es la desviación estándar muestral y $n$ es el tamaño de la muestra.
 
-Por lo que si $n_1$ y $n_2$ son los tamaños de las muestras para las primera y segunda muestra, respectivamente. Y $s_1$ y $s_2$ las desviaciones estándar muestrales, que son **estimaciones** de las desviaciones estándar poblacionales correspondientes $\sigma_1$ y $\sigma_2$. La diferencia entre las medias muestrales $\bar{x}_2 - \bar{x}_1$, provenientes de muestras independientes, tiene un error estándar estimado dado por:
+Por lo que si $n_1$ y $n_2$ son los tamaños de las muestras para la primera y segunda muestra, respectivamente. Y $s_1$ y $s_2$ las desviaciones estándar muestrales, que son **estimaciones** de las desviaciones estándar poblacionales correspondientes $\sigma_1$ y $\sigma_2$. La diferencia entre las medias muestrales $\bar{x}_2 - \bar{x}_1$, provenientes de muestras independientes, tiene un error estándar estimado dado por:
 
 $$
 EE = \sqrt{(se_1)^2 + (se_2)^2} = \sqrt{\left(\frac{s_1}{\sqrt{n_1}}\right)^2 + \left(\frac{s_2}{\sqrt{n_2}}\right)^2} = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}.
@@ -205,7 +205,7 @@ ee
 
 Siendo $EE = 0.338$
 
-Ahora definamos nuestro valor $t$, el valor crítico para un nivel de confianza del 95% ($z = 1.96$). Si asumimos **homogeneidad de varianzas**(es decir que la variación en ambos grupos de homogénea), los grados de libertad se calculan como $gl = n_1 + n_2 - 2$, ya que combinamos la información de ambas muestras para estimar una única varianza poblacional. Recuerda que estamos comparando medias porlo que al no conocer la desviación estándar poblacional, utilizamos la **distribución t de Student** en lugar de la normal estándar, ya que esta ajusta la mayor incertidumbre en muestras finitas.
+Ahora definamos nuestro valor $t$, el valor crítico para un nivel de confianza del 95% ($z = 1.96$). Si asumimos **homogeneidad de varianzas**(es decir que la variación en ambos grupos de homogénea), los grados de libertad se calculan como $gl = n_1 + n_2 - 2$, ya que combinamos la información de ambas muestras para estimar una única varianza poblacional. Recuerda que estamos comparando medias por lo que al no conocer la desviación estándar poblacional, utilizamos la **distribución t de Student** en lugar de la normal estándar, ya que esta ajusta la mayor incertidumbre en muestras finitas.
 
 ```{r}
 # Cálculo de los grados de libertad con varianzas iguales
@@ -244,7 +244,7 @@ $$
 \text{IC}_{\Delta \bar{x}} = -3.6 \pm 0.67 = [-4.27, -2.93]
 $$
 
-Representado graficamente tenemos lo siguiente:
+Representado gráficamente tenemos lo siguiente:
 
 ```{r, echo=FALSE, warning=FALSE}
 library(ggplot2)
@@ -306,7 +306,7 @@ ggplot(grafico_t_centrada, aes(x, y)) +
   theme_minimal()
 ```
 
-Las pruebas t tambien puede utilizarse para compara dos medias, con una ligera modificacion en el codigo, debemos especificar nuestra variable respuesta y explicativa utilizando `~`, se puede leer como la variable ocio esta explicada (`~`) a travez de la variable genero.
+Las pruebas t también pueden utilizarse para comparar dos medias, con una ligera modificación en el código, debemos especificar nuestra variable respuesta y explicativa utilizando `~`, se puede leer como la variable ocio está explicada (`~`) a través de la variable género.
 
 ```{r}
 prueba_t = t.test(horas_ocio ~ genero, 
@@ -367,7 +367,7 @@ Aquí, estamos evaluando si **el grupo 1 dedica significativamente menos horas a
 
 **2. Estadísticas Descriptivas**
 
-Podemos establecer las característica de cada grupo
+Podemos establecer las características de cada grupo
 
 **Tamaños de las Muestras**
 
@@ -454,7 +454,7 @@ $$
 t = \frac{3.6}{0.338} \approx 10.66
 $$
 
-El valor $t = 10.66$ indica que la diferencia observada ($3.6$) está a 10.66 $EE$ de distancia de lo esperado bajo $H_0$. Recuerda que este estadístico se compara con el **valor crítico** $t_{\alpha/2}$ de la distribución t con los grados de libertad cque calculamos, para determinar si se encuentra en la **zona de rechazo**. Aquí una representación gráfica, nota como el valor observado se encuentra en el area de rechazo.
+El valor $t = 10.66$ indica que la diferencia observada ($3.6$) está a 10.66 $EE$ de distancia de lo esperado bajo $H_0$. Recuerda que este estadístico se compara con el **valor crítico** $t_{\alpha/2}$ de la distribución t con los grados de libertad que calculamos, para determinar si se encuentra en la **zona de rechazo**. Aquí una representación gráfica, nota como el valor observado se encuentra en el área de rechazo.
 
 ```{r, echo=FALSE, warning=FALSE}
 library(ggplot2)
@@ -535,7 +535,7 @@ ggplot(grafico_nulo, aes(x, y)) +
 
 El gráfico muestra la **distribución nula** y la región de rechazo para el contraste de hipótesis. La diferencia de medias observada $\Delta \bar{x} = -3.6$ está claramente fuera de la **zona de no rechazo** $[-0.67, 0.67]$, lo que indica que el resultado es altamente improbable bajo $H_0$. Esto se alinea con el valor $t = 10.66$, que nos dice que la diferencia observada está **10.66 errores estándar** alejada de lo esperado bajo $H_0$. Como el valor observado cae en la **zona de rechazo**, hay evidencia suficiente para rechazar $H_0$ y concluir que la diferencia entre los grupos es **estadísticamente significativa**.
 
-Felizmente R puede hacer todo el cálculo por nosotros con la función `t.test()`, en este caso para la diferencia de muestras. Vamos a utilizar `~` para indicar la relación (se peude leer como `horas_ocio` es explicada por `genero`).
+Felizmente R puede hacer todo el cálculo por nosotros con la función `t.test()`, en este caso para la diferencia de muestras. Vamos a utilizar `~` para indicar la relación (se puede leer como `horas_ocio` es explicada por `genero`).
 
 Nota: A partir de ahora usaremos uso del paquete `broom` y su función `tidy()`, el cual ordena los resultados de las pruebas estadísticas en tibble de forma ordenada.
 
@@ -557,7 +557,7 @@ Además, esta conclusión ya se podía intuir desde la construcción del **inter
 
 ## Comparación entre proporciones
 
-Cuando trabajamos con **variables cualitativas o categóricas**, como el género, la preferencia electoral o la afiliación política, las comparaciones entre dos grupos se centran en analizar **las proporciones** asociadas a cada categoría. En lugar de comparar medias como en el caos anterior, aquí nos interesa evaluar si **la proporción de individuos que pertenecen a una categoría específica difiere entre los grupos**.
+Cuando trabajamos con **variables cualitativas o categóricas**, como el género, la preferencia electoral o la afiliación política, las comparaciones entre dos grupos se centran en analizar **las proporciones** asociadas a cada categoría. En lugar de comparar medias como en el caso anterior, aquí nos interesa evaluar si **la proporción de individuos que pertenecen a una categoría específica difiere entre los grupos**.
 
 Recuerda que la **proporción muestral** ($\hat{p}$) es una estimación del porcentaje de individuos que pertenecen a una categoría específica en la población. Se calcula como:
 
@@ -597,7 +597,7 @@ votantes = read_csv("votantes.csv")
 glimpse(votantes)
 ```
 
-Visualizamos las proporciones de cada grupo, al ser variables categóricas utilizaremos una gráfico de barras apilado.
+Visualizamos las proporciones de cada grupo, al ser variables categóricas utilizaremos un gráfico de barras apilado.
 
 ```{r}
 votantes %>%
@@ -878,7 +878,7 @@ Para evaluar si la diferencia observada $\Delta \hat{p} = 0.238$ es significativ
 
 Cálculo de la Estimación Combinada $(\hat{\pi})$
 
-Para la realicación de la prueba debemos estimar el valor común de las proporciones poblacionales utilizando la proporción combinada para toda la muestra. Esta proporción $(\hat{\pi})$ se calcula como:
+Para la realización de la prueba debemos estimar el valor común de las proporciones poblacionales utilizando la proporción combinada para toda la muestra. Esta proporción $(\hat{\pi})$ se calcula como:
 
 $$
 \hat{\pi} = \frac{\text{Éxitos totales}}{\text{Tamaño total de la muestra}}.
@@ -990,7 +990,7 @@ lim_sup
 
 Dado que el valor observado ($0.238$) está fuera de este intervalo, cae en la **zona de rechazo**.
 
-Nuevamente, esto se puede hacer facilmente en R utilizando la tabla de contingencia ya creada.
+Nuevamente, esto se puede hacer fácilmente en R utilizando la tabla de contingencia ya creada.
 
 ```{r}
 prueba_prop = prop.test(tabla, conf.level = 0.95)
@@ -1218,7 +1218,7 @@ $$
 IC = (7.07, 11.53)
 $$
 
-Esto significa que, con un **95% de confianza**, podemos decir que la **media de las diferencias individuales** en la población ($\mu_d$) se encuentra dentro de este rango. Como el intervalo **no incluye el 0**, esto sugiere que la diferencia observada en los puntajes **no se debe al azar**, sino que las notas subieron en promedio después del programa. Pero realicemos un contraste de hipótesis para complementar el analisis.
+Esto significa que, con un **95% de confianza**, podemos decir que la **media de las diferencias individuales** en la población ($\mu_d$) se encuentra dentro de este rango. Como el intervalo **no incluye el 0**, esto sugiere que la diferencia observada en los puntajes **no se debe al azar**, sino que las notas subieron en promedio después del programa. Pero realicemos un contraste de hipótesis para complementar el análisis.
 
 El **t-test para muestras pareadas** nos permite evaluar si la diferencia observada es **estadísticamente significativa**.
 
@@ -1246,7 +1246,7 @@ Perfecto, ya sabemos que cuando queremos comparar **dos grupos**, utilizamos pru
 
 ### ANOVA
 
-Cuando comparamos variación en las medias de los dinstitnos grupos, la prueba de **ANOVA (Análisis de Varianza)** es la herramienta adecuada. Las pruebas ANOVA siguen la misma lógica e untición matemática vista en las anteriores pruebas pero los cálculos matemáticos son algo más complejas y están fuera del propósito del libro, aunque te animo a revisarlas por ti mismo.
+Cuando comparamos variación en las medias de los distintos grupos, la prueba de **ANOVA (Análisis de Varianza)** es la herramienta adecuada. Las pruebas ANOVA siguen la misma lógica e intuición matemática vista en las anteriores pruebas pero los cálculos matemáticos son algo más complejos y están fuera del propósito del libro, aunque te animo a revisarlos por ti mismo.
 
 Imagina que Flor está investigando si existe una **diferencia en la satisfacción laboral** entre distintos sectores económicos. Para ello, ha recopilado datos de empleados en cinco sectores: **Tecnología, Finanzas, Educación, Salud y Manufactura**. Su objetivo es determinar si el nivel de satisfacción laboral varía significativamente entre los grupos.
 
@@ -1272,7 +1272,7 @@ $$\
 
 ¿Pero por qué nos interesa comparar la **variabilidad entre los grupos** con la **variabilidad dentro de los grupos**? Porque esto nos dice si las diferencias observadas son reales o simplemente producto del azar. Si la variabilidad entre los grupos es similar a la variabilidad dentro de ellos, significa que las diferencias en las medias no son mayores que las fluctuaciones normales que ocurren dentro de cada grupo. En otras palabras, aunque haya cierta dispersión en los datos, esta dispersión es comparable en todos los grupos, por lo que no hay razones para pensar que alguno de ellos sea realmente diferente. Sin embargo, si la variabilidad entre los grupos es mucho mayor que la variabilidad dentro de ellos, entonces estamos viendo diferencias que van más allá de la variación esperada dentro de cada grupo. Esto nos sugiere que al menos un grupo tiene una media que se aleja significativamente de los demás. Esa es la clave del ANOVA.
 
-La distribución F tiene características particulares que la hacen adecuada para comparar varianzas y analizar relaciones entre grupos.Por un lado, la distribución F **siempre toma valores positivos**. Esto ocurre porque se construye a partir de la razón de dos varianzas, y una varianza nunca puede ser negativa. Por esta razón, su forma es asimétrica y se extiende hacia la derecha, lo que significa que valores grandes de F indican una mayor diferencia entre los grupos analizados.
+La distribución F tiene características particulares que la hacen adecuada para comparar varianzas y analizar relaciones entre grupos. Por un lado, la distribución F **siempre toma valores positivos**. Esto ocurre porque se construye a partir de la razón de dos varianzas, y una varianza nunca puede ser negativa. Por esta razón, su forma es asimétrica y se extiende hacia la derecha, lo que significa que valores grandes de F indican una mayor diferencia entre los grupos analizados.
 
 Otra propiedad importante es que la forma de la distribución F **cambia según los grados de libertad**. En cada prueba ANOVA, hay dos conjuntos de grados de libertad: uno asociado a la variabilidad entre los grupos y otro a la variabilidad dentro de los grupos. A medida que aumentan los grados de libertad, la distribución F se va pareciendo más a una distribución normal, pero sigue siendo asimétrica.
 
@@ -1338,7 +1338,7 @@ Por el contrario, si los niveles de satisfacción son muy distintos entre sector
 
 **ANOVA** nos permite responder esta cuestión: **¿las diferencias en satisfacción laboral reflejan una diferencia real entre sectores o simplemente variaciones dentro de los grupos?** Si encontramos diferencias significativas, concluimos que la satisfacción **no es independiente** del sector y que existe una relación que merece un análisis más detallado.
 
-Utilizamos la función `aov()` que realiza un **ANOVA**. Esta función ajusta un modelo estadístico donde la variable repsuesta (satisfacción laboral) se compara entre los niveles de la variable explicativa (sector económico). Al ejecutar `summary()`, obtenemos una tabla con los resultados del análisis, incluyendo el **estadístico F** y su **p-valor**, que nos indican si existe una diferencia significativa entre los grupos. Fíjate en el Pr(\>F)
+Utilizamos la función `aov()` que realiza un **ANOVA**. Esta función ajusta un modelo estadístico donde la variable respuesta (satisfacción laboral) se compara entre los niveles de la variable explicativa (sector económico). Al ejecutar `summary()`, obtenemos una tabla con los resultados del análisis, incluyendo el **estadístico F** y su **p-valor**, que nos indican si existe una diferencia significativa entre los grupos. Fíjate en el Pr(\>F)
 
 ```{r}
 # Realizar ANOVA de una vía para comparar la satisfacción laboral entre sectores
@@ -1349,13 +1349,13 @@ anova_resultado = aov(nivel_satisfaccion ~ sector,
 summary(anova_resultado)
 ```
 
-Podmeos usar `tidy()` de la misma forma
+Podemos usar `tidy()` de la misma forma
 
 ```{r}
 tidy(anova_resultado)
 ```
 
-El **p-valor de 2.01e-06** indica los mismo que anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo está asociado al nivel de satisfacción.
+El **p-valor de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo está asociado al nivel de satisfacción.
 
 Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
@@ -1371,7 +1371,7 @@ Para interpretar los resultados, observamos cuatro elementos clave. La columna *
 
 En nuestra muestra, los resultados muestran que **manufactura tiene una satisfacción laboral significativamente menor** que Educación, Salud y Tecnología, con p-valores menores a 0.05. Frente a Finanzas también es menor, pero esa diferencia no llega a ser significativa (p = 0.080). Además, Salud supera de forma significativa a Finanzas (p = 0.0225). Entre los demás pares no hay diferencias significativas. Esto nos puede hacer sospechar que buena parte de la variabilidad detectada en el ANOVA se debe a Manufactura, aunque no toda.
 
-Para verificar si la variabilidad detectada en el ANOVA se debe principalmente a **manufactura**, realizamos nuevamente la prueba excluyendo este sector y comparando únicamente **Tecnología, Finanzas, Educación y Salud**. S
+Para verificar si la variabilidad detectada en el ANOVA se debe principalmente a **manufactura**, realizamos nuevamente la prueba excluyendo este sector y comparando únicamente **Tecnología, Finanzas, Educación y Salud**.
 
 ```{r}
 # Filtrar la base de datos excluyendo el sector Manufactura
@@ -1411,7 +1411,7 @@ También ha registrado el **tipo de empleo** de cada persona:
 
 El objetivo de Flor es determinar si **la distribución de empleo formal e informal varía según el nivel educativo**.
 
-Si la educación **no está relacionada** con el tipo de empleo, esperaríamos que las proporciones de empleados formales e informales sean **similares en todos los niveles educativos**. Sin embargo, si hay una relación, podríamos ver que, por ejemplo, las personas con educación superior tienen más empleo formal que aquellas con educación básica. a prueba de **Chi-cuadrado de independencia** nos ayuda a responder la pregunta:
+Si la educación **no está relacionada** con el tipo de empleo, esperaríamos que las proporciones de empleados formales e informales sean **similares en todos los niveles educativos**. Sin embargo, si hay una relación, podríamos ver que, por ejemplo, las personas con educación superior tienen más empleo formal que aquellas con educación básica. La prueba de **Chi-cuadrado de independencia** nos ayuda a responder la pregunta:
 
 > ¿Existe una relación entre el nivel educativo y el tipo de empleo, o las diferencias observadas podrían explicarse solo por azar?
 
@@ -1483,7 +1483,7 @@ prueba_chi = chisq.test(tabla_educacion)
 tidy(prueba_chi)
 ```
 
-La prueba nos arroja una serie de estadísticos, interpétemoslos:
+La prueba nos arroja una serie de estadísticos, interpretémoslos:
 
 $$
 \chi^2 = 10.3, \quad p\text{-valor} = 0.00585, \quad \text{k} = 2
@@ -1623,7 +1623,7 @@ Hasta ahora, hemos trabajado con pruebas paramétricas como la **prueba t, prueb
 
 Además de las pruebas no paramétricas, ¿existe otra forma de estimar parámetros y evaluar la significancia estadística sin depender de distribuciones teóricas? Sabemos que, gracias al **Teorema del Límite Central (TLC)**, los estadísticos de muestra tienden a seguir ciertas distribuciones, pero ¿qué pasaría si, en lugar de asumirlo, **nosotros mismos generamos esas distribuciones a partir de nuestros datos**? Es decir, en vez de basarnos en modelos teóricos predefinidos, podríamos replicar el proceso de muestreo una y otra vez y observar empíricamente cómo se comportan los estadísticos. **Esto es justamente lo que hacen los métodos basados en simulaciones** .
 
-En lugar de suponer una forma específica para la distribución de los datos, estos métodos generan una **distribución empírica** a partir de los datos observados mediante un proceso conocido como **re-muestreo** [@cetinkaya2021modern]. En este enfoque, en lugar de confiar en distribuciones teóricas como la normal, generamos un número elevado de muestras simuladas y construimos nuestra propia distribución a partir de los datos. Esto nos permite calcular probabilidades, intervalos de confianza y contrastes de hipótesis sin depender estrictamente de los supuestos. El el paquete `infer` [@infer] existen 3 diferentes formas de aplicar este enfoque, cada una con una utilidad particular: **bootstrap**, **permutación** y **simulación binomial (draw)**.
+En lugar de suponer una forma específica para la distribución de los datos, estos métodos generan una **distribución empírica** a partir de los datos observados mediante un proceso conocido como **re-muestreo** [@cetinkaya2021modern]. En este enfoque, en lugar de confiar en distribuciones teóricas como la normal, generamos un número elevado de muestras simuladas y construimos nuestra propia distribución a partir de los datos. Esto nos permite calcular probabilidades, intervalos de confianza y contrastes de hipótesis sin depender estrictamente de los supuestos. En el paquete `infer` [@infer] existen 3 diferentes formas de aplicar este enfoque, cada una con una utilidad particular: **bootstrap**, **permutación** y **simulación binomial (draw)**.
 
 **Bootstrap: Estimación sin supuestos de normalidad**
 
@@ -1641,7 +1641,7 @@ Si la diferencia observada en nuestros datos es mucho mayor que las diferencias 
 
 Cuando queremos evaluar hipótesis sobre una proporción, el método **draw** nos permite generar una distribución empírica basada en simulaciones de datos bajo la hipótesis nula. En este caso, en lugar de reorganizar los datos existentes (como en la permutación), generamos nuevos valores aleatorios siguiendo un modelo binomial que representa el escenario nulo.
 
-Para poder relizar todo esot haremos uso del paquete **`infer`**. `infer` son da una seride de herrmientas y metodología que facilita la implementación de estos métodos sin necesidad de escribir código complejo. Nos permite realizar pruebas estadísticas. El análisis con **infer** sigue un proceso estructurado:
+Para poder realizar todo esto haremos uso del paquete **`infer`**. `infer` nos da una serie de herramientas y metodología que facilita la implementación de estos métodos sin necesidad de escribir código complejo. Nos permite realizar pruebas estadísticas. El análisis con **infer** sigue un proceso estructurado:
 
 1.  **Definición del problema:** Con la función `specify()`, se **establece qué variable o relación entre variables se analizará**. Esto puede incluir, por ejemplo, la evaluación de una media poblacional ($\mu$), una proporción ($p$) o una diferencia entre grupos ($\mu\_1 - \mu\_2$).
 
@@ -1649,7 +1649,7 @@ Para poder relizar todo esot haremos uso del paquete **`infer`**. `infer` son da
 
 3.  **Simulación de datos bajo (H0):** Con la función `generate()`, se **generan datos simulados** que reflejan el escenario donde $H_0$ es verdadera. Para pruebas de hipótesis, esto implica generar una distribución nula a través de permutaciones de los datos observados. Para estimación, el bootstrap genera múltiples muestras con reemplazo a partir de los datos originales. Este argumento es el que genera las múltiples muestras.
 
-4.  **Cálculo de la estadística de interés:** Finalmente, la función `calculate()` e**valúa una estadística específica** (como una media, proporción, diferencia, o estadístico t o z) en las distribuciones simuladas. Esto permite comparar el valor observado en los datos con la distribución nula para calcular un p-valor o construir intervalos de confianza.
+4.  **Cálculo de la estadística de interés:** Finalmente, la función `calculate()` **evalúa una estadística específica** (como una media, proporción, diferencia, o estadístico t o z) en las distribuciones simuladas. Esto permite comparar el valor observado en los datos con la distribución nula para calcular un p-valor o construir intervalos de confianza.
 
 Utilizaremos los ejemplos que llevamos usando estos dos capítulos:
 
@@ -1927,7 +1927,7 @@ Generamos la distribución nula factorizando la variable apoyo previamente:
 apoyo$apoyo = factor(apoyo$apoyo) 
 ```
 
-Al ser una proporción, generamos la hipoteiss nula usando `draw`
+Al ser una proporción, generamos la hipótesis nula usando `draw`
 
 ```{r}
 dist_nula_prop = apoyo %>%
@@ -2372,7 +2372,7 @@ Si no se cumplen los supuestos de normalidad o homogeneidad de varianzas, se apl
 
 ## Ejercicios
 
-**1: Un investigador realiza una prueba** $t$ **de Student para comparar dos grupos y obtiene un valor de** $t = 2.5$. **Sabiendo que el valor crítico para un nivel de significancia de** $\alpha = 0.05$ **es** $t_\text{crítrico} = 2.0$, **¿cuál es la conclusión correcta?**
+**1: Un investigador realiza una prueba** $t$ **de Student para comparar dos grupos y obtiene un valor de** $t = 2.5$. **Sabiendo que el valor crítico para un nivel de significancia de** $\alpha = 0.05$ **es** $t_\text{crítico} = 2.0$, **¿cuál es la conclusión correcta?**
 
 A)  No podemos concluir nada sin conocer los grados de libertad.
 
@@ -2404,7 +2404,7 @@ C)  La hipótesis nula y la alternativa se formulan en términos de medias muest
 D)  La hipótesis nula afirma que el primer método es mejor que el segundo, mientras que la hipótesis alternativa establece que el segundo método es superior al primero.\
     $H_0: \mu_1 > \mu_2$ y $H_a: \mu_1 < \mu_2$
 
-**4.Se quiere quiere comparar las medias de dos grupos diferentes con distribución normal y varianzas desconocidas. ¿Qué prueba se debería usar?**\
+**4.Se quiere comparar las medias de dos grupos diferentes con distribución normal y varianzas desconocidas. ¿Qué prueba se debería usar?**\
 A. ANOVA
 
 B. Prueba de Chi-cuadrado.\

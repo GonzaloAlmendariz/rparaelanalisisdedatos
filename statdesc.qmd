@@ -10,7 +10,7 @@ En los primeros capítulos de la guía, mencionamos los fundamentos de la estad�
 
 Comprender el tipo de variable es fundamental para realizar análisis iniciales. Específicamente, tomamos en cuenta los tipos de variables para aplicar la estadística descriptiva, ya que esta nos permite resumir y organizar la información para identificar patrones, tendencias y relaciones significativas en los datos. Por ejemplo, para datos numéricos, utilizamos medidas como la media, mediana y desviación estándar, mientras que para datos categóricos empleamos frecuencias y proporciones.
 
-En este capítulo seguirmos haciendo uso de los paquetes del `tidyverse` y el conjunto de datos `gapminder`, filtrado al 2007 y categorizando la variable continente:
+En este capítulo seguiremos haciendo uso de los paquetes del `tidyverse` y el conjunto de datos `gapminder`, filtrado al 2007 y categorizando la variable continente:
 
 ```{r}
 library(tidyverse)
@@ -153,7 +153,7 @@ Al final, la elección entre la **media** y la **mediana** depende del conte
 
 **Moda**
 
-La moda se define como el valor que ocurre con mayor frecuencia en un conjunto de datos. Es especialmente útil cuando se trabaja con datos categóricos o discretos, donde los valores no son numéricos o no tienen una relación de orden clara (por ejemplo, preferencias políticas, o nacionalidades). Hablaremos mas de ella en los resúmenes categóricos.
+La moda se define como el valor que ocurre con mayor frecuencia en un conjunto de datos. Es especialmente útil cuando se trabaja con datos categóricos o discretos, donde los valores no son numéricos o no tienen una relación de orden clara (por ejemplo, preferencias políticas, o nacionalidades). Hablaremos más de ella en los resúmenes categóricos.
 
 ### Medidas de dispersión
 
@@ -209,7 +209,7 @@ Sin embargo, si simplemente sumáramos estas diferencias, las positivas y las ne
 
 ![Elaboración propia](images/Untitled%20design.png)
 
-Luego, tomamos el promedio de todas esas diferencias al cuadrado y las dividimos el el número de datos, lo que nos da la **varianza**. La varianza mide cuánto se dispersan los datos en relación con la media. Se define como:
+Luego, tomamos el promedio de todas esas diferencias al cuadrado y las dividimos entre el número de datos, lo que nos da la **varianza**. La varianza mide cuánto se dispersan los datos en relación con la media. Se define como:
 
 $$ 
 \sigma^2 = \frac{\sum_{i=1}^{n} (x_i - \mu)^2}{n} 
@@ -388,7 +388,7 @@ Para variables categóricas, utilizamos dos medidas clave: la **frecuencia** y l
 
 -   **Proporción**: La proporción representa la frecuencia de cada categoría en relación con el total de observaciones. Se calcula dividiendo la frecuencia de una categoría por el número total de observaciones. La proporción es útil para entender la distribución relativa de las categorías en el conjunto de datos.
 
-Siguiendo el mismo ejemplo, la proporción nos indicará qué fracción del total de países cae en cada categoría de esperanza de vida. Usamos `prop.table` sobre la tabla de frecuencias (es posible aplicar un función dentro de otra):
+Siguiendo el mismo ejemplo, la proporción nos indicará qué fracción del total de países cae en cada categoría de esperanza de vida. Usamos `prop.table` sobre la tabla de frecuencias (es posible aplicar una función dentro de otra):
 
 ```{r}
 prop.table(table(gapminder_mod$nivel_esp))
@@ -567,7 +567,7 @@ gapminder_2007 %>%
 
 ```
 
-Podemos modificar los puntos por otras formas geométrias con `shape`
+Podemos modificar los puntos por otras formas geométricas con `shape`
 
 ```{r}
 gapminder_2007 %>%
@@ -781,7 +781,7 @@ gapminder_2007 %>%
   theme_minimal()
 ```
 
-Incluso con `facet_warp()` podemos crear un gráfico de barras para cada continente
+Incluso con `facet_wrap()` podemos crear un gráfico de barras para cada continente
 
 ```{r}
 gapminder_2007 %>%
@@ -827,7 +827,7 @@ gapminder_2007 %>%
 
 **Diagramas de torta (Pie charts):**
 
-El diagrama de torta es otra forma común de representar variables categóricas. Aunque se usa con frecuencia, es importante tener en cuenta que este gráfico puede no ser tan eficaz cuando hay muchas categorías o cuando las diferencias entre las proporciones son mínimas. El propósito es mostrar las proporciones relativas de cada categoría dentro del total. En caso usarlo es importarte saber que añadir etiquetas con los porcentajes en un diagrama de torta es necesario para mejorar la comprensión visual del gráfico.
+El diagrama de torta es otra forma común de representar variables categóricas. Aunque se usa con frecuencia, es importante tener en cuenta que este gráfico puede no ser tan eficaz cuando hay muchas categorías o cuando las diferencias entre las proporciones son mínimas. El propósito es mostrar las proporciones relativas de cada categoría dentro del total. En caso de usarlo, es importante saber que añadir etiquetas con los porcentajes en un diagrama de torta es necesario para mejorar la comprensión visual del gráfico.
 
 ```{r}
 gapminder_2007 %>%
@@ -907,7 +907,7 @@ ggplot(mtcars, aes(x = mpg,
 
 ## Análisis exploratorio de datos
 
-El **EDA** (*Exploratory Data Analysis*) es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: en univariado y el bivariado.
+El **EDA** (*Exploratory Data Analysis*) es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: el univariado y el bivariado.
 
 Vamos a recordar la estructura del dataset `gapminder_2007`
 
@@ -956,7 +956,7 @@ describe(gapminder_2007)[c("described_variables", "n", "mean", "sd", "IQR",
                            "skewness", "kurtosis", "p50")]
 ```
 
-Podemos especificar las variable que queremos describir introduciendo el nombre del dataset como primer argumento y las variables de interés luego.
+Podemos especificar las variables que queremos describir introduciendo el nombre del dataset como primer argumento y las variables de interés luego.
 
 ```{r}
 describe(gapminder_2007, lifeExp)[c("described_variables", "n", "mean", "sd", "IQR", 
@@ -978,7 +978,7 @@ gapminder %>%
   select(described_variables, mean, p25, p50, p75)
 ```
 
-Podemos hacer uso de las funciones de agrupamiento que nos proporciona `dplyr` para hacer una análisis por categoría. Por ejemplo, filtremos el conjunto de datos `gapminder_2007` para excluir a Oceanía, ya que solo contiene dos países (Australia y Nueva Zelanda). Luego, agrupamos los datos por continente y utilizamos `describe()` para calcular estadísticas descriptivas para todas las variables numéricas excepto el año. Seleccionamos y mostramos la media, mediana y desviación estándar de cada variable
+Podemos hacer uso de las funciones de agrupamiento que nos proporciona `dplyr` para hacer un análisis por categoría. Por ejemplo, filtremos el conjunto de datos `gapminder_2007` para excluir a Oceanía, ya que solo contiene dos países (Australia y Nueva Zelanda). Luego, agrupamos los datos por continente y utilizamos `describe()` para calcular estadísticas descriptivas para todas las variables numéricas excepto el año. Seleccionamos y mostramos la media, mediana y desviación estándar de cada variable
 
 ```{r}
 gapminder_2007 %>%
@@ -1038,7 +1038,7 @@ O usa el QR:
 
 ![Dirígete a la pestaña Correlación](images/QR_Code_1745519927.png){fig-align="center" width="85"}
 
-Debes ser consciente que la correlación solo captura relaciones lineales. Si la relación entre dos variables es no lineal, la correlación podría no reflejarla adecuadamente.
+Debes ser consciente de que la correlación solo captura relaciones lineales. Si la relación entre dos variables es no lineal, la correlación podría no reflejarla adecuadamente.
 
 El paquete `dlookr` también puede ayudarnos a realizar este análisis bivariado de manera sencilla y visual.
 
@@ -1055,7 +1055,7 @@ Con la función `correlate()` de `dlookr`, podemos obtener una tabla con los coe
 correlate(gapminder_2007)
 ```
 
-Con esto tendremos una matriz de correlaciones que muestra qué tan fuerte es la relación entre cada par de variables cuantitativas. Los coeficientes de correlación varían entre -1 y 1. Recuerda,, valores cercanos a 1 indican una fuerte relación positiva, valores cercanos a -1 indican una fuerte relación negativa, y valores cercanos a 0 indican poca o ninguna relación lineal.
+Con esto tendremos una matriz de correlaciones que muestra qué tan fuerte es la relación entre cada par de variables cuantitativas. Los coeficientes de correlación varían entre -1 y 1. Recuerda, valores cercanos a 1 indican una fuerte relación positiva, valores cercanos a -1 indican una fuerte relación negativa, y valores cercanos a 0 indican poca o ninguna relación lineal.
 
 Para interpretar mejor los resultados, puedes utilizar la función `plot_correlate()` que genera un gráfico visual de las correlaciones entre las variables.
 
@@ -1207,7 +1207,7 @@ Comprueba el nuevo data.frame y sus variables
 glimpse(confianza)
 ```
 
-En total son 1200 observacioes y 15 variables las que está tomando en cuenta.
+En total son 1200 observaciones y 15 variables las que está tomando en cuenta.
 
 Flor se da cuenta de que las variables tienen nombres poco intuitivos. Por lo tanto, decide renombrarlas con nombres más descriptivos, para ello puede hacer uso de `rename`.
 
@@ -1417,7 +1417,7 @@ ggplot(confianza, aes(x = as.factor(confianza_congreso),
 
 Cada barra muestra cómo ven la economía las personas de un mismo nivel de confianza. Entre quienes no confían en el Congreso (nivel 4), seis de cada diez consideran que la situación económica es mala o muy mala, mientras que entre quienes confían algo (nivel 2) lo piensa menos de un tercio.
 
-![La estadítica descriptiva nos permite entender el comportamiento de nuestras variables](images/Ilustración_sin_título%204.png){fig-align="center" width="594"}
+![La estadística descriptiva nos permite entender el comportamiento de nuestras variables](images/Ilustración_sin_título%204.png){fig-align="center" width="594"}
 
 ## Resumen del capítulo
 
@@ -1442,7 +1442,7 @@ confianza %>%
   select(described_variables, mean, p50, sd) 
 ```
 
-¿Cual es la media de la variable `confianza_gobierno` y cual es una correcta interpretación?
+¿Cuál es la media de la variable `confianza_gobierno` y cuál es una correcta interpretación?
 
 a\) La media de la confianza en el Gobierno es 3.51, lo que indica que la percepción de confianza es alta, ya que los valores más altos en la escala representan mayor confianza y la mayoría de los encuestados se inclinó hacia ellos.
 

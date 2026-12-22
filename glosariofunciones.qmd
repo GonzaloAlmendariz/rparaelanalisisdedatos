@@ -332,7 +332,7 @@ encuesta = read_csv('glosario.csv')
 library(tidyverse)
 ```
 
-La limpieza de datos es un paso fundamental en todo análisis cuantitativo, ya que garantiza la calidad, consistencia y fiabilidad de los resultados. Errores como nombres mal escritos, valores faltantes, codificaciones inconsistentes o estructuras duplicadas pueden distorsionar el análisis y generar conclusiones erróneas. T
+La limpieza de datos es un paso fundamental en todo análisis cuantitativo, ya que garantiza la calidad, consistencia y fiabilidad de los resultados. Errores como nombres mal escritos, valores faltantes, codificaciones inconsistentes o estructuras duplicadas pueden distorsionar el análisis y generar conclusiones erróneas.
 
 Tomaremos como punto de referencia un dataset con múltiples problemas intencionados, el cual servirá como ejemplo para aplicar herramientas como `janitor`, `stringr`, `naniar` y `tidyr`, de gran ayuda para transformar datos sucios en insumos analíticos ordenados y listos para modelar o visualizar.
 
@@ -363,7 +363,7 @@ df = df %>%
 colnames(df)
 ```
 
-2.  Limpieza de strings y numericos
+2.  Limpieza de strings y numéricos
 
 Los errores tipográficos, los formatos inconsistentes y las codificaciones irregulares son comunes en datos reales, especialmente en variables de texto como nombres o categorías como el sexo.
 
@@ -612,13 +612,13 @@ df = df %>%
 
 Ahora cada persona aparece tres veces (una por pregunta), lo cual permite comparar puntuaciones medias entre preguntas o agrupar por categorías ahora que tenemos la variable categórica `pregunta`.
 
-Así quedo nuestro dataset luego de la limpieza
+Así quedó nuestro dataset luego de la limpieza
 
 ```{r}
 head(df, 12)
 ```
 
-## Dplyr para manipulacion de datos
+## Dplyr para manipulación de datos
 
 El paquete dplyr es uno de los más utilizados en R para manipulación y transformación de datos. El operador %\>% (pipe) es una herramienta central que permite encadenar funciones, pasando el resultado de una función como entrada a la siguiente.
 
@@ -696,7 +696,7 @@ encuesta %>%
 5.  Resumir datos (agrupados)
 
 -   `reframe` Calcula métricas agregadas como promedios, totales o máximos en devolver cualquier número de filas por grupo.
--   `group_by()` agrupa los datos según una o más columnas. Esto significa que las filas se organizan en grupos definidos por los valores únicos de las columnas seleccionadas sin modificar el contenido del data framepor si solo.
+-   `group_by()` agrupa los datos según una o más columnas. Esto significa que las filas se organizan en grupos definidos por los valores únicos de las columnas seleccionadas sin modificar el contenido del data frame por sí solo.
 
 `reframe\`: Calculamos la satisfacción promedio y el rango de edades por género, reduciendo los datos a una fila por grupo.
 
@@ -1033,7 +1033,7 @@ La funciones principales son: `scale_fill_nejm()`, `scale_fill_lancet()`, `scale
 library(ggsci)
 ```
 
-NJEJM:
+NEJM:
 
 ```{r, fig.width=6, fig.height=4}
 ggplot(gm_07, aes(x = continent, 
@@ -1284,7 +1284,7 @@ gm_07 = gm_07 %>%
   mutate(nivel = cut(lifeExp, breaks = c(0, 60, 75, Inf), 
                      labels = c("Baja", "Media", "Alta")))
 
-# Gráfico debarra horizontal dividida por proporción y continente
+# Gráfico de barra horizontal dividida por proporción y continente
 ggplot(gm_07, aes(y = continent, 
                   fill = nivel)) +
   geom_bar(position = "fill", 
@@ -1329,7 +1329,7 @@ library(dlookr)
 
 1.  Resumen de Datos y Diagnóstico con `dlookr`
 
-El paquete `dlookr` permite realizar diagnósticos detallados sobrela información en cada una de las variables en un `data.frame`.
+El paquete `dlookr` permite realizar diagnósticos detallados sobre la información en cada una de las variables en un `data.frame`.
 
 -   Número de observaciones
 
@@ -1392,7 +1392,7 @@ Esto mostrará:
 diagnose_outlier(encuesta)
 ```
 
-5.  Gráficos Descriptivos con `dlookr`\*
+5.  Gráficos Descriptivos con `dlookr`
 
 Podemos graficar la **distribución de nuestras variable numérica** con `plot_hist_numeric()`.
 
@@ -1407,7 +1407,7 @@ Podemos usar también `plot_box_numeric()` para ver **valores atípicos** y la d
 plot_box_numeric(encuesta)
 ```
 
-Podemos usar también `plot_normality` para evaluar la normalidad de cada variable numérica y sus tranformaciones.
+Podemos usar también `plot_normality` para evaluar la normalidad de cada variable numérica y sus transformaciones.
 
 ```{r}
 plot_normality(encuesta)

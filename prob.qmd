@@ -37,7 +37,7 @@ De ahí que presenten tres **axiomas fundamentales** que toda probabilidad váli
 
 Sin embargo, en un texto introductorio como este, lo más valioso es adoptar una forma intuitiva y operativa de pensar la probabilidad que sirva como base. En ese sentido, sugiero partamos de una noción algo más accesible: la **probabilidad como proporción**. Esta idea sugiere que hablar de la probabilidad de un evento es cuantificar cuán probable es su ocurrencia, comparada con todos los resultados posibles. Al lanzar una moneda, la probabilidad de obtener sello es de $\frac{1}{2}$, lo que equivale a 0.5 o al 50%. Esta proporción puede visualizarse como una fracción de veces que se espera que ocurra el evento a lo largo de múltiples repeticiones del experimento.
 
-Podemos visualizar la probabilidad de este evento como una **barra** que representa el resultado del la moneda que nos interesa, en relación con el total de resultados posibles.
+Podemos visualizar la probabilidad de este evento como una **barra** que representa el resultado de la moneda que nos interesa, en relación con el total de resultados posibles.
 
 ```{r, echo=FALSE, warning=FALSE}
 # Crear un data frame con los posibles resultados de una moneda y sus probabilidades
@@ -59,7 +59,7 @@ Ambas barras representan la **proporción** del total de posibles resultados. En
 
 Aquí es donde el concepto de **área** tiene relevancia. La probabilidad de cada número puede visualizarse como el **área** de la barra en un gráfico, en comparación con el área total que representan todos los posibles resultados. Para la moneda, la probabilidad de obtener un sello es $\frac{1}{2}$, lo que significa que la barra para el resultado sello ocupa la mitad del área total del gráfico.
 
-Pero, ¿qué pasa cuando no estamos tratando con eventos discretos, como el lanzamiento de una modena, sino con variables que pueden tomar un **rango infinito** de valores? Por ejemplo, si quisiéramos saber la probabilidad de que la altura de una persona esté entre 160 cm y 170 cm, no podemos representar esta situación con barras, porque los valores posibles son infinitos (puede haber alturas de 160.1 cm, 160.2 cm, etc.).
+Pero, ¿qué pasa cuando no estamos tratando con eventos discretos, como el lanzamiento de una moneda, sino con variables que pueden tomar un **rango infinito** de valores? Por ejemplo, si quisiéramos saber la probabilidad de que la altura de una persona esté entre 160 cm y 170 cm, no podemos representar esta situación con barras, porque los valores posibles son infinitos (puede haber alturas de 160.1 cm, 160.2 cm, etc.).
 
 En estos casos, la probabilidad la representamos con una **curva**. Al igual que con las barras, el **área bajo la curva** nos muestra la probabilidad, pero en este caso, la probabilidad se calcula para un **rango de valores**. La idea sigue siendo la misma: la probabilidad es el área, pero ahora estamos mirando el área bajo una curva en lugar de barras separadas.
 
@@ -111,7 +111,7 @@ Lo importante aquí es entender que estamos trabajando con un sistema en el que 
 
 En algunos casos, calcular la probabilidad teórica puede ser bastante sencillo, **siempre que sepamos con certeza cuáles son todos los resultados posibles y que estos tengan probabilidades conocidas o igual de probables**.
 
-Volviendo al ejemplo de los dados, sabemos que tiene seis caras y que cada una de ellas tiene la misma probabilidad de salir. Esto significa que, en promedio, uno de cada seis lanzamientos del dado debería resultar en un 3. Esta es la expectativa teórica que calculamos partiendo del hecho de que conocemos el proceso fisico en su totalidad.
+Volviendo al ejemplo de los dados, sabemos que tiene seis caras y que cada una de ellas tiene la misma probabilidad de salir. Esto significa que, en promedio, uno de cada seis lanzamientos del dado debería resultar en un 3. Esta es la expectativa teórica que calculamos partiendo del hecho de que conocemos el proceso físico en su totalidad.
 
 Sin embargo, en la vida real, y especialmente en áreas como las ciencias sociales, muchas veces no tenemos claro cuáles son todos los posibles resultados o no sabemos con precisión sus probabilidades. En estos casos, no podemos calcular directamente la probabilidad teórica porque nos falta información. Debemos encontrar la forma de aproximarnos a ella con la **probabilidad experimental**
 
@@ -164,7 +164,7 @@ lanzamientos_100 = sample(1:6, 100, replace = TRUE)
 sum(lanzamientos_100 == 3) / 100
 ```
 
-Podemos observar que la probabilidad experimental se empieza a cercar a la teórica. Vamos a graficar estos resultados:
+Podemos observar que la probabilidad experimental se empieza a acercar a la teórica. Vamos a graficar estos resultados:
 
 ```{r}
 # Convertimos los resultados a un data frame
@@ -753,11 +753,11 @@ Cuando realizamos análisis estadístico, es común trabajar con estas distribuc
 
 ![Extraído de: https://diggingdeeperwithstats.wordpress.com/2021/05/21/visual-guide-to-pnorm-dnorm-qnorm-and-rnorm-functions-in-r/](images/clipboard-3684905616.png)
 
-No te preocupes si esto resulta particularmente complejo, lo es. Pero interna entender y poner en practica los siguiente ejemplos.
+No te preocupes si esto resulta particularmente complejo, lo es. Pero intenta entender y poner en práctica los siguientes ejemplos.
 
 Como ya sabes, la distribución normal describe fenómenos continuos simétricos. En la vida real, puede modelar características como la **altura de las personas**.
 
-Imaginemos que las altura de los hombres adultos en una región siguen una distribución normal con media de 175 cm y desviación estándar de 10 cm.
+Imaginemos que las alturas de los hombres adultos en una región siguen una distribución normal con media de 175 cm y desviación estándar de 10 cm.
 
 ```{r}
 # Parámetros
@@ -896,7 +896,7 @@ ggplot(data, aes(x=x, y=y)) +
   geom_vline(xintercept=0, linetype="dashed")  # Línea vertical en la media
 ```
 
-Ahora bien, en estadística, muchas veces necesitamos medir **cuán lejos está un valor de la media** en términos de **desviaciones estándar**. A esto lo llamamos **valor z**. El valor z nos indica cuántas desviaciones estándar por encima o por debajo de la media se encuentra un dato específico en la distribución normal sin importar la media o la disviación estandar que tengan.
+Ahora bien, en estadística, muchas veces necesitamos medir **cuán lejos está un valor de la media** en términos de **desviaciones estándar**. A esto lo llamamos **valor z**. El valor z nos indica cuántas desviaciones estándar por encima o por debajo de la media se encuentra un dato específico en la distribución normal sin importar la media o la desviación estándar que tengan.
 
 Así, el valor z es simplemente una forma de estandarizar los datos en una distribución normal. Nos dice cuántas desviaciones estándar ($\sigma$) está un valor ($x$) por encima o por debajo de la media ($\mu$). La fórmula es:
 
@@ -969,7 +969,7 @@ ggplot(data, aes(x=x, y=y)) +
   geom_vline(xintercept=0, linetype="dashed")  # Línea vertical en la media
 ```
 
-Recordemos que la curva normal es símetrica. Entocnes, si queremos encontrar los valores z que dejan un **95% de los datos en el centro** de la distribución, dejamos un 2.5% en cada cola (5% dividido entre 2). Calculamos ambos extremos:
+Recordemos que la curva normal es simétrica. Entonces, si queremos encontrar los valores z que dejan un **95% de los datos en el centro** de la distribución, dejamos un 2.5% en cada cola (5% dividido entre 2). Calculamos ambos extremos:
 
 ```{r}
 qnorm(0.025)  # Para el límite inferior
@@ -1045,7 +1045,7 @@ data <- data.frame(x, y)
 ggplot(data, aes(x=x, y=y)) + 
   geom_line(size=1) + 
   geom_area(data=subset(data, x <= 1), aes(x=x, y=y), fill="blue", alpha=0.5) +
-  labs(title=TeX("Probabilidad acomulada hasta \\z = 1"), 
+  labs(title=TeX("Probabilidad acumulada hasta \\z = 1"), 
        y="Densidad") +
   scale_x_continuous(breaks = c(-3, -2, -1, 0, 1, 2, 3), 
                      labels = TeX(c("-3\\sigma", "-2\\sigma", "-1\\sigma", "\\mu", "1\\sigma", "2\\sigma", "3\\sigma"))) +
@@ -1059,7 +1059,7 @@ Al ser $z = 1$. En R, puedes hacer todo el cálculo con la función `pnorm()` , 
 pnorm(1)
 ```
 
-También podemos especificar la media y las desviación estándar y el valor deseado, dándonos el mismo resultado.
+También podemos especificar la media y la desviación estándar y el valor deseado, dándonos el mismo resultado.
 
 ```{r}
 pnorm(180, mean=170, sd=10)
@@ -1139,7 +1139,7 @@ ggplot(data, aes(x=x, y=y)) +
 
 ## Distribución muestral
 
-Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribución normal, es momento de ponernos manos a la obra y ver como podemos integrarlo en la inferencia.
+Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribución normal, es momento de ponernos manos a la obra y ver cómo podemos integrarlo en la inferencia.
 
 Recuerdas que vimos en el capítulo anterior que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
 
@@ -1147,7 +1147,7 @@ Recuerdas que vimos en el capítulo anterior que cuando extraemos una muestra de
 
 El propósito de una distribución muestral es comprender cómo varía un estadístico (como la media) cuando repetimos el proceso de muestreo múltiples veces. En estadística, pocas veces tenemos acceso a toda la población, por lo que, en la práctica, trabajamos con muestras para hacer inferencias sobre esa población completa. Sin embargo, al tomar solo una muestra, no tenemos la certeza de que su media sea exactamente la media de la población, ya que siempre existirá cierta variación entre diferentes muestras. Aquí es donde la **Ley de los Grandes Números** nos recuerda que, a medida que aumenta el tamaño de la muestra, la media muestral tenderá a acercarse a la media poblacional.
 
-La **distribución muestral de la media** nos permite entender y cuantificar esta variabilidad al analizar cómo se distribuyen las medias de muchas muestras extraídas de la misma población. Al observar cómo se comportan las medias de múltiples muestras, podemos obtener una visión más precisa y confiable de la **media poblaciona**l.
+La **distribución muestral de la media** nos permite entender y cuantificar esta variabilidad al analizar cómo se distribuyen las medias de muchas muestras extraídas de la misma población. Al observar cómo se comportan las medias de múltiples muestras, podemos obtener una visión más precisa y confiable de la **media poblacional**.
 
 Empecemos simulando una recolección de datos a partir de una muestra inicial de la población y calculando su media:
 
@@ -1410,7 +1410,7 @@ Los resultados muestran lo siguiente:
 
 \- **Mediana:** (21) horas. Esto significa que la mitad de los encuestados dedica menos de 21 horas a las redes sociales, y la otra mitad más.
 
-\- **Mínimo y máximo:** Los valores oscilan entre (11 y (53) horas, con un rango de ( 42 ) horas.
+\- **Mínimo y máximo:** Los valores oscilan entre 11 y 53 horas, con un rango de 42 horas.
 
 \- **Asimetría positiva:** La asimetría ($skew = 1.01$) indica que algunos encuestados pasan muchas más horas que el promedio en redes sociales.
 
@@ -1500,7 +1500,7 @@ dist_muestral %>%
 
 El histograma resultante muestra una **distribución normal** centrada en $21.75$ horas con una dispersión reducida ($0.13$ horas).
 
-![La probabilidad representa la base fundamental de la estadística inferenical](images/Ilustración_sin_título%205.png){fig-align="center" width="472"}
+![La probabilidad representa la base fundamental de la estadística inferencial](images/Ilustración_sin_título%205.png){fig-align="center" width="472"}
 
 ## Resumen del capítulo
 
@@ -1524,7 +1524,7 @@ Un valor z positivo indica que el dato está por encima de la media, mientras qu
 
 Cuando se trabaja con muestras extraídas de una población, la **distribución muestral** describe la variabilidad de un estadístico como la media. Aunque diferentes muestras pueden producir medias distintas, estas siguen un patrón predecible, lo que permite hacer inferencias sobre la población. Aquí entra en juego el **Teorema del Límite Central**, que establece que, independientemente de la forma de la distribución original, la distribución de las medias muestrales tiende a una distribución normal cuando el tamaño de la muestra es suficientemente grande. Este principio es crucial porque justifica el uso de métodos estadísticos basados en la normalidad, incluso cuando los datos individuales no siguen una distribución normal.
 
-El error estándar permite cuantificar la variación de la distribución muestral y es fundamental para la consutrucción de herrmaientas inferenciales como la estimación y el contraste de hipó. Se calcula como la desviación estándar dividida por la raíz del tamaño de la muestra:
+El error estándar permite cuantificar la variación de la distribución muestral y es fundamental para la construcción de herramientas inferenciales como la estimación y el contraste de hipótesis. Se calcula como la desviación estándar dividida por la raíz del tamaño de la muestra:
 
 $$
 \text{Error estándar} = \frac{\sigma}{\sqrt{n}}

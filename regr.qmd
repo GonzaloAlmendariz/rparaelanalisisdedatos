@@ -24,7 +24,7 @@ gp2007 = gapminder::gapminder %>%
   filter(year == 2007)
 ```
 
-En el eje X colocamos la **variable explicativa**, el PIB per cápita (`gdpPerCap`), mientras que en el eje Y situamos la **variable respuesta**, la esperanza de vida (`lifeExp`).
+En el eje X colocamos la **variable explicativa**, el PIB per cápita (`gdpPercap`), mientras que en el eje Y situamos la **variable respuesta**, la esperanza de vida (`lifeExp`).
 
 ```{r}
 g_gp2007 = gp2007 %>% 
@@ -71,7 +71,7 @@ Podemos notar un tendencia negativa conforma la distancia de la vivienda es mayo
 
 ### Ecuación de regresión lineal
 
-De hecho, podemos representar la linea recta que mejor represente esta relación entre las variables utilizando `geom_smooth` y definiendo un **modelo lineal** o linear model (lm).
+De hecho, podemos representar la línea recta que mejor represente esta relación entre las variables utilizando `geom_smooth` y definiendo un **modelo lineal** o linear model (lm).
 
 ```{r}
 g_gp2007 +
@@ -79,7 +79,7 @@ g_gp2007 +
   geom_smooth(method = 'lm',
               color = 'red',
               se = F # Vamos a omitir el error 
-                     # estándar por el mometo
+                     # estándar por el momento
               )
 ```
 
@@ -144,7 +144,7 @@ O usa el QR:
 
 ![Dirígete a la pestaña Regresión lineal](images/QR_Code_1745519927.png){fig-align="center" width="85"}
 
-En R podemos ajustar el modelo de regresión lineal y extraer los parametros de ecuación usando `lm()`. Su estructura básica sigue la lógica de una fórmula: `lm(y ~ x, data = ...)`, donde `y` representa la variable dependiente o respuesta, y `x` la variable independiente. El símbolo `~` se lee como “explicado por” o “en función de”, por lo que la expresión `y ~ x` indica que estamos tratando de explicar los valores de `y` a partir de los valores de `x`. El argumento `data = ...` especifica el nombre del data frame donde se encuentran esas variables.
+En R podemos ajustar el modelo de regresión lineal y extraer los parámetros de la ecuación usando `lm()`. Su estructura básica sigue la lógica de una fórmula: `lm(y ~ x, data = ...)`, donde `y` representa la variable dependiente o respuesta, y `x` la variable independiente. El símbolo `~` se lee como “explicado por” o “en función de”, por lo que la expresión `y ~ x` indica que estamos tratando de explicar los valores de `y` a partir de los valores de `x`. El argumento `data = ...` especifica el nombre del data frame donde se encuentran esas variables.
 
 ```{r}
 # Ajustamos el modelo lineal
@@ -166,7 +166,7 @@ Aunque esta **representación matemática** puede parecer un poco abstracta al p
 
 Sin embargo, es fundamental destacar que este tipo de modelos **no pretende capturar toda la complejidad de la realidad**. Más bien, funcionan como una **herramienta para aproximarnos a las relaciones observadas en los datos**. Es crucial recordar que **correlación no implica causalidad**, y que la relación entre variables dentro de un modelo estadístico no siempre refleja un vínculo de causa y efecto.
 
-Por ejemplo, si un modelo muestra que un mayor **PIB per cápita** se asocia con una mayor **esperanza de vida**, esto no significa que un país pueda simplemente aumentar su PIB per cápita y, como resultado directo, su población vivirá más tiempo. Lo que el modelo realmente indica es que, según los datos disponibles, al comparar dos países, aquel con un PIB per cápita más alto **tiende** a presentar una mayor esperanza de vida. Sin embargo, esto **no implica que el PIB sea el único elemento asociado** a esta diferencia, sino que señala una relación observada en los datos, la cual puede estar influenciada por múltiples factores adicionales (debemos ser muy cautos al interpetar estos modelos como asociaciónes, no causas)
+Por ejemplo, si un modelo muestra que un mayor **PIB per cápita** se asocia con una mayor **esperanza de vida**, esto no significa que un país pueda simplemente aumentar su PIB per cápita y, como resultado directo, su población vivirá más tiempo. Lo que el modelo realmente indica es que, según los datos disponibles, al comparar dos países, aquel con un PIB per cápita más alto **tiende** a presentar una mayor esperanza de vida. Sin embargo, esto **no implica que el PIB sea el único elemento asociado** a esta diferencia, sino que señala una relación observada en los datos, la cual puede estar influenciada por múltiples factores adicionales (debemos ser muy cautos al interpretar estos modelos como asociaciones, no causas)
 
 Otro elementos importante a considerar es que, **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
 
@@ -179,7 +179,7 @@ De hecho, podemos recurrir a otros métodos para construir modelos (aproximacion
 ```{r}
 g_gp2007 +
   labs(title = 'Relación PBI per cápita y esperanza de vida') +
-  geom_smooth(method = 'loess', # Metodo loess en ves de lm
+  geom_smooth(method = 'loess', # Método loess en vez de lm
               color = 'red',
               se = F 
               )
@@ -194,7 +194,7 @@ g_casa +
 
 Ahora bien, aunque métodos como LOESS pueden ofrecer una representación más precisa de la relación entre variables, especialmente cuando esta no es lineal, su principal desventaja es que resultan menos interpretables, ya que no generan una ecuación clara que podamos analizar o comunicar fácilmente (como la ecuación lineal).
 
-Por esta razón, y con el objetivo de facilitar la comprensión del modelo, en esta etapa nos centraremos únicamente en las **regresiones lineales simples**, que si bien pueden ser menos precisas en algunos casos, permiten identificar patrones generales de forma directa y facilmente interpetable. Estoy seguro de que puede proporcionará un punto de partida útil para el propósito de este libro, pero ten en cuenta de que no es el único.
+Por esta razón, y con el objetivo de facilitar la comprensión del modelo, en esta etapa nos centraremos únicamente en las **regresiones lineales simples**, que si bien pueden ser menos precisas en algunos casos, permiten identificar patrones generales de forma directa y fácilmente interpretable. Estoy seguro de que puede proporcionar un punto de partida útil para el propósito de este libro, pero ten en cuenta que no es el único.
 
 ### Mínimos cuadrados ordinarios (OLS)
 
@@ -227,7 +227,7 @@ Pero ¿por qué minimizamos el cuadrado de los errores y no simplemente los erro
 1.  Penaliza más los errores grandes, lo que asegura que la línea no esté significativamente lejos de ningún punto.
 2.  Convierte todos los errores en valores positivos, lo que evita que los errores positivos y negativos se anulen mutuamente.
 
-Este método asegura que la línea recta que obtenemos sea, en cierto sentido, la "mejor representación posible" de los datos según el criterio de los mínimos cuadrados. Al aplicar el OLS, establecemos la linea recta adecuada para nuestras observaciones y, en consecuencia, podemos determinar numéricamente los valores del intercepto ($\alpha$) y la pendiente ($\beta$) que la definen.
+Este método asegura que la línea recta que obtenemos sea, en cierto sentido, la "mejor representación posible" de los datos según el criterio de los mínimos cuadrados. Al aplicar el OLS, establecemos la línea recta adecuada para nuestras observaciones y, en consecuencia, podemos determinar numéricamente los valores del intercepto ($\alpha$) y la pendiente ($\beta$) que la definen.
 
 ### Desviación estándar condicional
 
@@ -358,7 +358,7 @@ $$
 r^2 = \frac{TSS - SSE}{TSS} 
 $$
 
-Pero, ¿qué significa esto de forma más intuitiva? Volviendo al ejemplo de las viviendas, imagina que estás tratando de predecir el precio de una vivienda en función de su distancia a la estación de metro. Puedes extrar el coefiecente de la siguiente forma:
+Pero, ¿qué significa esto de forma más intuitiva? Volviendo al ejemplo de las viviendas, imagina que estás tratando de predecir el precio de una vivienda en función de su distancia a la estación de metro. Puedes extraer el coeficiente de la siguiente forma:
 
 ```{r}
 summary(modelo)$r.squared
@@ -392,7 +392,7 @@ $$
 Y = \alpha + \beta X + \varepsilon
 $$
 
-Aquí, $\alpha$ y $\beta$ son **parámetros poblacionales desconocidos**: el punto de partida y la pendiente de la recta en toda la población. El **término de error**, $\varepsilon$, reúne todas aquellas influencias sobre $Y$ que no se explican a través de $X$. Sin embargo, como **en la práctica no tenemos acceso a toda la población**, lo que hacemos es trabajar con una muestra y, por lo tanto, estimar esos parámetros a partir de los datos disponibles.Es por ello que el modelo cambia de forma y se convierte en una versión estimada:
+Aquí, $\alpha$ y $\beta$ son **parámetros poblacionales desconocidos**: el punto de partida y la pendiente de la recta en toda la población. El **término de error**, $\varepsilon$, reúne todas aquellas influencias sobre $Y$ que no se explican a través de $X$. Sin embargo, como **en la práctica no tenemos acceso a toda la población**, lo que hacemos es trabajar con una muestra y, por lo tanto, estimar esos parámetros a partir de los datos disponibles. Es por ello que el modelo cambia de forma y se convierte en una versión estimada:
 
 $$
 \hat{Y} = a + bX
@@ -424,9 +424,9 @@ $$
 IC_{95\%}(\beta) = b \pm t_{(1 - \alpha/2, \, n - 2)} \cdot \text{EE}(b)
 $$
 
-Este intervalo nos da un rango plausible de valores para el verdadero $\beta$ en la población, asumiendo que el modelo está bien especificado y que los supuestos se cumplen. Recuerda que para in intervalo de confianza es fundamental conocer el Error Estándar: $\text{SE}(b)$. Este valor nos da una idea de **cuánta incertidumbre hay en la estimación de la pendiente**. Mientras más pequeño sea el error estándar, más precisa será nuestra estimación y más estrecho será el intervalo. La fórmula es algo más complicada por lo que, para mantener la simplicidad del libro, no nos centraremos en ella. R ya se encarga de hacer este cálculo por nosotros al ajustar el modelo, por lo que en este capítulo **nos enfocaremos únicamente en interpretar el resultado** y en comprender lo que significa en el contexto del análisis.
+Este intervalo nos da un rango plausible de valores para el verdadero $\beta$ en la población, asumiendo que el modelo está bien especificado y que los supuestos se cumplen. Recuerda que para un intervalo de confianza es fundamental conocer el Error Estándar: $\text{SE}(b)$. Este valor nos da una idea de **cuánta incertidumbre hay en la estimación de la pendiente**. Mientras más pequeño sea el error estándar, más precisa será nuestra estimación y más estrecho será el intervalo. La fórmula es algo más complicada por lo que, para mantener la simplicidad del libro, no nos centraremos en ella. R ya se encarga de hacer este cálculo por nosotros al ajustar el modelo, por lo que en este capítulo **nos enfocaremos únicamente en interpretar el resultado** y en comprender lo que significa en el contexto del análisis.
 
-Para nuestro nuestro modelo de viviendas podemos ver que para nuestra variable `dist_to_mrt_m` la columna `Std. Error` nos indica el EE
+Para nuestro modelo de viviendas podemos ver que para nuestra variable `dist_to_mrt_m` la columna `Std. Error` nos indica el EE
 
 ![](images/Intercepto-2.png)
 
@@ -549,7 +549,7 @@ plot(modelo, which = 1)
 Podemos ver que, en el caso de nuestro modelo para las viviendas, aunque la nube de puntos en el gráfico **Residuals vs Fitted** se distribuye de forma más o menos horizontal, la línea de suavizado roja muestra una **ligera curvatura**, especialmente en los extremos. Esto sugiere que la relación entre la distancia al metro y el precio por metro cuadrado **no es perfectamente lineal**, y que el modelo tiende a **ajustarse peor conforme aumentan los valores de** $x$.
 
 2.  **Normal Q-Q Plot**\
-    Aquí examinamos si los residuos siguen una distribución aproximadamente normal, como lo requiere la inferencia basada en mínimos cuadrados. Si los residuos **se alinean con la línea diagonal**, el supuesto de normalidad es razonable. Desviaciones sistemáticas (especialmente en los extremos) pueden señalar asimetría, colas pesadas o valores atípicos. El eje $y$ representa ambos extremos de la distribución en desviaicones estándar.
+    Aquí examinamos si los residuos siguen una distribución aproximadamente normal, como lo requiere la inferencia basada en mínimos cuadrados. Si los residuos **se alinean con la línea diagonal**, el supuesto de normalidad es razonable. Desviaciones sistemáticas (especialmente en los extremos) pueden señalar asimetría, colas pesadas o valores atípicos. El eje $y$ representa ambos extremos de la distribución en desviaciones estándar.
 
 ```{r, fig.width=4, fig.height=6}
 plot(modelo, which = 2)
@@ -611,14 +611,14 @@ ggplot(casas_cook, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
 
 Normalmente vemos las cuatro en conjunto para poder hacernos una idea general del desempeño del ajuste:
 
-```{r, rig.width=8, fig.height=8}
-# Ajusta los graficos 2x2
+```{r, fig.width=8, fig.height=8}
+# Ajusta los gráficos 2x2
 par(mfrow = c(2, 2)) 
 
 plot(modelo)
 ```
 
-Los cuatro gráficos de diagnóstico nos muestran que, para este modelo ajustado con los datos de viviendas, **la relación lineal es razonable pero no perfecta**. En conjunto, el modelo resulta útil para describir la tendencia general y realizar inferencias básicas, aunque si quisieramos **mejorar la precisión del ajuste y la estabilidad de los errores estándar, sería recomendable considerar transformaciones o incorporar variables adicionales que expliquen mejor la variabilidad observada en los extremos**.
+Los cuatro gráficos de diagnóstico nos muestran que, para este modelo ajustado con los datos de viviendas, **la relación lineal es razonable pero no perfecta**. En conjunto, el modelo resulta útil para describir la tendencia general y realizar inferencias básicas, aunque si quisiéramos **mejorar la precisión del ajuste y la estabilidad de los errores estándar, sería recomendable considerar transformaciones o incorporar variables adicionales que expliquen mejor la variabilidad observada en los extremos**.
 
 Todas estas evaluaciones permiten **entender las limitaciones del modelo, detectar posibles errores de especificación** y son sumamente importantes. Ignorar esta etapa sería asumir que el modelo es correcto solo porque produce coeficientes y valores p, lo cual propondría un error metodológico grave.
 
@@ -630,7 +630,7 @@ Cuando establecemos un modelo de regresión con más de una variable explicativa
 
 La representación gráfica del modelo múltiple no es tan directa. Más allá de tres variables, no podemos visualizar de forma intuitiva el espacio geométrico del modelo, por lo que el análisis visual se vuelve más abstracto y la atención se centra en la interpretación de sus coeficientes.
 
-```{r, echo=FALSE, warning=FALSE, rig.width=8, fig.height=6}
+```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
 library(scatterplot3d)
 
 # Datos
@@ -670,7 +670,7 @@ for (i in 1:nrow(dataset)) {
 
 Sabemos que en muchos fenómenos del mundo real, y con aún mayor énfasis en las ciencias sociales, una sola variable rara vez es suficiente para capturar la complejidad de un fenómeno. Por ejemplo, el precio de una vivienda puede depender de su cercanía al metro, pero también del tamaño, el número de habitaciones, el estado de conservación, la ubicación, entre otros factores. Un caso similar se da en estudios sobre rendimiento educativo, donde no basta con analizar solo el nivel socioeconómico del estudiante. También influyen variables como el tipo de colegio, el capital cultural del hogar, la calidad de los docentes, la carga horaria y el acceso a recursos extracurriculares.
 
-Desde una perspectiva más general, al pasar de un modelo simple a uno múltiple, transitamos de una lógica unidimensional a una lógica multivariable, en la que la variable respuesta se modela como una función lineal de varios predictores. Esto amplía las posibilidades del análisis, pero también introduce nuevos desafíos en término de su interpretación con los coeficientes y la necesidad de verificar supuestos adicionales. Incluir más variables permite construir un modelo que refleje la dinámica del fenómeno de una forma más realista. Y si bien, generalmente mejora también su capacidad explicativa, muchas veces tampoco de garante de un mejor modelo por lo que tendremos que ser cuidadosos.
+Desde una perspectiva más general, al pasar de un modelo simple a uno múltiple, transitamos de una lógica unidimensional a una lógica multivariable, en la que la variable respuesta se modela como una función lineal de varios predictores. Esto amplía las posibilidades del análisis, pero también introduce nuevos desafíos en término de su interpretación con los coeficientes y la necesidad de verificar supuestos adicionales. Incluir más variables permite construir un modelo que refleje la dinámica del fenómeno de una forma más realista. Y si bien, generalmente mejora también su capacidad explicativa, muchas veces tampoco es garante de un mejor modelo por lo que tendremos que ser cuidadosos.
 
 ### Modelo de regresión múltiple
 
@@ -688,9 +688,9 @@ donde: - $y_i$ es el valor observado de la variable respuesta para la observaci�
 
 Ahora bien, lo interesante de esta versión del modelo no es solo que agregamos más variables, sino que **los parámetros adquieren un nuevo sentido**. En la regresión simple, la pendiente $\beta$ representaba el efecto total de $x$ sobre $y$. Pero en este caso, **cada** $\beta_j$ representa un efecto parcial, es decir, el **cambio promedio en** $y$ cuando $x_j$ varía una unidad, manteniendo constantes todas las demás variables del modelo.
 
-Este matriz cambia por completo la lógica interpretativa: ya no estamos leyendo relaciones directas, sino **efectos condicionados**, donde cada coeficiente nos dice qué aporta esa variable *por sí sola*, en el contexto del resto. Es por eso que, en regresión múltiple, **la interpretación debe hacerse con más cautela**, y debemos considerar cómo interactúan y se correlacionan las variables entre sí. Los coeficientes siguen siendo pendientes, sí, pero ahora **pendientes parciales**, que solo pueden leerse correctamente entendiendo el entorno estadístico en el que están estimadas.
+Este matiz cambia por completo la lógica interpretativa: ya no estamos leyendo relaciones directas, sino **efectos condicionados**, donde cada coeficiente nos dice qué aporta esa variable *por sí sola*, en el contexto del resto. Es por eso que, en regresión múltiple, **la interpretación debe hacerse con más cautela**, y debemos considerar cómo interactúan y se correlacionan las variables entre sí. Los coeficientes siguen siendo pendientes, sí, pero ahora **pendientes parciales**, que solo pueden leerse correctamente entendiendo el entorno estadístico en el que están estimadas.
 
-En R, ajustar un modelo de regresión lineal múltiple es tan sencillo como en el caso simple. La función `lm()` se utiliza de la misma manera, pero ahora incluimos más de una variable explicativa en la fórmula. Por ejemplo, si quisieramos queremos modelar el precio por metro cuadrado (`price_twd_msq`) como una función de la **distancia a la estación de metro** (`dist_to_mrt_m`) y ahora también del **número de tiendas de conveniencia cercanas** (`n_convenience`). El código sería el siguiente:
+En R, ajustar un modelo de regresión lineal múltiple es tan sencillo como en el caso simple. La función `lm()` se utiliza de la misma manera, pero ahora incluimos más de una variable explicativa en la fórmula. Por ejemplo, si quisiéramos modelar el precio por metro cuadrado (`price_twd_msq`) como una función de la **distancia a la estación de metro** (`dist_to_mrt_m`) y ahora también del **número de tiendas de conveniencia cercanas** (`n_convenience`), el código sería el siguiente:
 
 ```{r}
 modelo_multiple = lm(price_twd_msq ~ dist_to_mrt_m + n_convenience, 
@@ -895,7 +895,7 @@ En nuestro caso, los resultados nos permiten leer con claridad el efecto de ir a
 
 Cuando añadimos el número de tiendas cercanas, el $R^2$ sube a **49.7%**, y lo que es más importante, el $R^2$ ajustado también crece de forma consistente hasta **49.4%**. Esto nos indica que **la nueva variable realmente está aportando capacidad explicativa al modelo**, no solo inflando artificialmente su rendimiento. En otras palabras, tiene sentido mantenerla: no solo tiene coherencia urbana, sino que mejora la calidad del ajuste.
 
-Finalmente, al incorporar la edad de la vivienda, llegamos a un $R^2$ de **53.7%** y un $R^2$ ajustado de **53.2%**. De nuevo, el crecimiento es moderado, pero consistente. No estamos forzando forzando un modelo más complejo ni cayendo en sobreajuste: estamos **incorporando un factor relevante que ayuda a explicar parte de la variabilidad restante**.
+Finalmente, al incorporar la edad de la vivienda, llegamos a un $R^2$ de **53.7%** y un $R^2$ ajustado de **53.2%**. De nuevo, el crecimiento es moderado, pero consistente. No estamos forzando un modelo más complejo ni cayendo en sobreajuste: estamos **incorporando un factor relevante que ayuda a explicar parte de la variabilidad restante**.
 
 Esto confirma que cada una de las variables agregadas ha mejorado el ajuste **de forma útil y justificable**. No solo desde el punto de vista del modelo, sino también desde la lógica del fenómeno urbano que estamos tratando de modelar: el valor de una vivienda no depende únicamente de un factor, sino de la combinación entre ubicación, accesibilidad, servicios y características propias del inmueble. La regresión múltiple no nos da respuestas absolutas, pero sí **una lectura más honesta de cómo interactúan esos factores al momento de predecir un precio**.
 
@@ -919,7 +919,7 @@ Comencemos por lo que ya conoces. El intercepto:
 
 `(Intercept) = 12.46`
 
-Como ya explicamos, este valor representa **el precio promedio por metro cuadrado de una vivienda de entre 0 y 15 años de antigüedad**, ubicada a 0 metros de una estación de metro (lo cual es hipotético,), y con cero tiendas de conveniencia cercanas (también poco realista). En modelos múltiples, el intercepto no suele tener un sentido práctico directo, pero **funciona como punto de referencia** a partir del cual se aplican los efectos de las otras variables.
+Como ya explicamos, este valor representa **el precio promedio por metro cuadrado de una vivienda de entre 0 y 15 años de antigüedad**, ubicada a 0 metros de una estación de metro (lo cual es hipotético), y con cero tiendas de conveniencia cercanas (también poco realista). En modelos múltiples, el intercepto no suele tener un sentido práctico directo, pero **funciona como punto de referencia** a partir del cual se aplican los efectos de las otras variables.
 
 `dist_to_mrt_m = –0.00157`
 
@@ -965,7 +965,7 @@ stf = read_csv('satisfaccion.csv')
 glimpse(stf)
 ```
 
-Antes de modelar, conviene graficar los los datos para ver si hay alguna pista de interacción.
+Antes de modelar, conviene graficar los datos para ver si hay alguna pista de interacción.
 
 Primero la relación global:
 
@@ -1091,13 +1091,13 @@ Esta diferencia no es solo visual, tiene una implicancia estadística importante
 
 ## Un vistazo a otros modelos de regresión
 
-Hasta ahora hemos trabajado con el modelo lineal clásico y sus variaciones: simple, múltiple, con interacción. Hemos aprendido a leer pendientes, interpretar interceptos y evaluar supuestos. Pero también hemos visto que este modelo funciona bajo ciertas condiciones: que la variable respuesta sea continua, que la relación con los predictores sea aproximadamente lineal, y que los errores se comporten de forma razonable. Sin embargo, cuando salimos de los ejemplos didácticos y nos enfrentamos a fenómenos reales, especialmente en las ciencias sociales, **esas condiciones se tensan o directamente se rompen**. Hay variables que no son continuas, sino categóricas, ordinales, proporciones, conteos. Hay relaciones que no son lineales, sino curvas o de otra naturaleza. Hay fenómenos donde los errores no son normales, y donde la media no es un bien resumen numérico del comportamiento esperado.
+Hasta ahora hemos trabajado con el modelo lineal clásico y sus variaciones: simple, múltiple, con interacción. Hemos aprendido a leer pendientes, interpretar interceptos y evaluar supuestos. Pero también hemos visto que este modelo funciona bajo ciertas condiciones: que la variable respuesta sea continua, que la relación con los predictores sea aproximadamente lineal, y que los errores se comporten de forma razonable. Sin embargo, cuando salimos de los ejemplos didácticos y nos enfrentamos a fenómenos reales, especialmente en las ciencias sociales, **esas condiciones se tensan o directamente se rompen**. Hay variables que no son continuas, sino categóricas, ordinales, proporciones, conteos. Hay relaciones que no son lineales, sino curvas o de otra naturaleza. Hay fenómenos donde los errores no son normales, y donde la media no es un buen resumen numérico del comportamiento esperado.
 
-Y entonces uno se da cuenta de algo clave: **el mundo de las regresiones no termina en la línea recta**, sino que **es un campo vasto, flexible, como la realidad misma**. Lo que une a todos estos modelos es su propósito: **intentar representar, con cierta estructura matemática, una relación que observamos o que queremos cuantificar**. Pero el cómo se hace varía, y eso es precisamente lo que exploraremos aquí. En este apartado no voy a mostar en detalle cada técnica (que se puede aplicar en R pero el capítulo se está tornando más largo de lo esperado), pero sí voy a trazar un mapa que pueda ser de tu utilidad para investigar con mayor profundidad. Mostrar que hay otras formas de modelar, otras maneras de construir relaciones entre variables, y que la elección del modelo **no es solo una cuestión técnica, sino también teórica y sustantiva**: se trata de elegir el modelo que mejor captura la estructura del fenómeno que estamos estudiando.
+Y entonces uno se da cuenta de algo clave: **el mundo de las regresiones no termina en la línea recta**, sino que **es un campo vasto, flexible, como la realidad misma**. Lo que une a todos estos modelos es su propósito: **intentar representar, con cierta estructura matemática, una relación que observamos o que queremos cuantificar**. Pero el cómo se hace varía, y eso es precisamente lo que exploraremos aquí. En este apartado no voy a mostrar en detalle cada técnica (que se puede aplicar en R pero el capítulo se está tornando más largo de lo esperado), pero sí voy a trazar un mapa que pueda ser de tu utilidad para investigar con mayor profundidad. Mostrar que hay otras formas de modelar, otras maneras de construir relaciones entre variables, y que la elección del modelo **no es solo una cuestión técnica, sino también teórica y sustantiva**: se trata de elegir el modelo que mejor captura la estructura del fenómeno que estamos estudiando.
 
 ### Más allá de la linealidad
 
-Una de las primeras cosas que suele fallar en la regresión clásica es la **suposición de linealidad**. No siempre el cambio en la variable respuesta es proporcional al cambio en la variable explicativa. Y aunque en muchos casos podemos “forzar” linealidad con transformaciones (como logaritmos o raíces cuadradas), esto tiene un costo interpretativo. Por ejemplo, si modelamos `log(ingreso)` en lugar de ingreso, la pendiente ya no se interpreta como un cambio absoluto, sino como **un cambio en la variable respuesta ante un cambio porcentual en ingreso**. Las transformaciones son útiles y necesarias, pero deben ser manejadas con cuidado, porque alteran el significado sustantivo del modelo. Otra opción, en lugar de transformar, s elegir **otro tipo de regresión** que se adapte mejor al tipo de variable o a la forma de la relación.
+Una de las primeras cosas que suele fallar en la regresión clásica es la **suposición de linealidad**. No siempre el cambio en la variable respuesta es proporcional al cambio en la variable explicativa. Y aunque en muchos casos podemos “forzar” linealidad con transformaciones (como logaritmos o raíces cuadradas), esto tiene un costo interpretativo. Por ejemplo, si modelamos `log(ingreso)` en lugar de ingreso, la pendiente ya no se interpreta como un cambio absoluto, sino como **un cambio en la variable respuesta ante un cambio porcentual en ingreso**. Las transformaciones son útiles y necesarias, pero deben ser manejadas con cuidado, porque alteran el significado sustantivo del modelo. Otra opción, en lugar de transformar, es elegir **otro tipo de regresión** que se adapte mejor al tipo de variable o a la forma de la relación.
 
 **Regresión logística (cuando la respuesta es binaria)**
 
@@ -1127,7 +1127,7 @@ En muchos casos, los datos no vienen en observaciones individuales sueltas, sino
 
 ### Modelos lineales generalizados
 
-Puede ser que, en principio, todos estos modelos (logística, Poisson, ordinal, multinomial) pueden parecer distintas herramientas. Pero en realidad, forman parte de una misma familia: **los modelos lineales generalizados**, o **GLM** por sus siglas en inglés (*Generalized Linear Models*). Todo siguen una misma lógica: todos estos modelos parten de la misma idea básica de la regresión lineal, pero **relajan o adaptan dos cosas** fundamentales:
+Puede ser que, en principio, todos estos modelos (logística, Poisson, ordinal, multinomial) pueden parecer distintas herramientas. Pero en realidad, forman parte de una misma familia: **los modelos lineales generalizados**, o **GLM** por sus siglas en inglés (*Generalized Linear Models*). Todos siguen una misma lógica: todos estos modelos parten de la misma idea básica de la regresión lineal, pero **relajan o adaptan dos cosas** fundamentales:
 
 1.  El tipo de **distribución** que tiene la variable respuesta.
 2.  La **función** que conecta esa variable respuesta con la combinación lineal de predictores.
@@ -1155,7 +1155,7 @@ glm(participa ~ edad + educacion, data = encuesta, family = binomial)
 # Regresión de Poisson 
 glm(n_conflictos ~ pobreza + desempleo, data = regiones, family = poisson)
 
-# Regresión lineal clásica (
+# Regresión lineal clásica
 glm(satisfaccion ~ ingreso + zona, data = datos, family = gaussian)
 
 # Regresión ordinal (la respuesta debe ser un factor ordenado)
@@ -1175,7 +1175,7 @@ El coeficiente $\beta$ representa el cambio promedio en $y$ ante un cambio de un
 
 La inferencia sobre los coeficientes se realiza mediante pruebas $t$, intervalos de confianza y valores p. Se parte de la hipótesis nula de que $\beta = 0$, es decir, que no hay relación lineal en la población. Para interpretar correctamente estos resultados, el modelo debe cumplir con ciertos supuestos: linealidad, independencia, homocedasticidad y normalidad de los errores. Estas condiciones se verifican mediante el análisis gráfico de residuos.
 
-La regresión múltiple extiende el modelo lineal para incluir varias variables explicativas. Cada coeficiente estimado representa el efecto de una variable, manteniendo constante el resto. Se introdujo el uso de VIF para evaluar colinealidad entre predictores, y el $R^2$ ajustado como medida más precisa del ajuste cuando se incluyen múltiples variables. Se explicó también cómo interpretar variables categóricas mediante codificación por referencia y cómo controlar por variables para evitar sesgos por omisión. Rcordar además a los modelos con interacción, donde el efecto de una variable puede depender del valor de otra. Estos modelos incluyen un término multiplicativo que modifica la pendiente, permitiendo estimar relaciones diferenciadas según grupos.
+La regresión múltiple extiende el modelo lineal para incluir varias variables explicativas. Cada coeficiente estimado representa el efecto de una variable, manteniendo constante el resto. Se introdujo el uso de VIF para evaluar colinealidad entre predictores, y el $R^2$ ajustado como medida más precisa del ajuste cuando se incluyen múltiples variables. Se explicó también cómo interpretar variables categóricas mediante codificación por referencia y cómo controlar por variables para evitar sesgos por omisión. Recordar además los modelos con interacción, donde el efecto de una variable puede depender del valor de otra. Estos modelos incluyen un término multiplicativo que modifica la pendiente, permitiendo estimar relaciones diferenciadas según grupos.
 
 Hay una visión general de otros modelos de regresión más allá de la lineal: regresión logística para variables binarias, ordinal para escalas tipo Likert, multinomial para respuestas sin orden, Poisson para conteos, polinómica para relaciones curvas, y modelos multinivel para datos jerárquicos. Varios de ellos se agrupan dentro de la familia de los Modelos Lineales Generalizados (GLM), que permiten adaptar la regresión a diferentes tipos de distribución y estructura de datos. La elección del modelo debe hacerse en función del tipo de variable respuesta y de los supuestos que se puedan sostener en el análisis.
 
@@ -1188,7 +1188,7 @@ B)  Es el valor esperado de $y$ cuando $x = 0$.\
 C)  Es el cambio promedio en $y$ por cada unidad adicional en $x$.\
 D)  Es el punto donde la recta cruza el eje $x$.
 
-**2.** En R, ¿cuál de estas fórmulas se utiliza para ajustar un modelo de regresión lineal múltiple? sin interación?
+**2.** En R, ¿cuál de estas fórmulas se utiliza para ajustar un modelo de regresión lineal múltiple sin interacción?
 
 A)  `lm(y = x1 + x2, data = df)`\
 B)  `lm(y ~ x1 + x2, data = df)`\

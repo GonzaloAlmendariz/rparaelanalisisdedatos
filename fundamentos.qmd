@@ -12,7 +12,7 @@ Y es que la base de la estadística es la capacidad de recolectar, organizar, an
 
 Como investigador social, te enfrentas al desafío de comprender la realidad social, un reto que involucra la interacción de las personas, las instituciones y los sistemas que las estructuran. Nuestro objeto de estudio no son solo los números, sino las experiencias humanas, los comportamientos y las estructuras que dan forma a nuestras sociedades.
 
-En este proceso, la estadística nos permite organizar y describir los datos de manera clara y estructurada, así como poder aplicar las herramientas necesarias para inferir conclusiones válidas a partir de la información disponible. A través de métodos estadísticos, podemos identificar tendencias, asociaciones y relaciones entre variables que puede que no estén a simple vista o deseemos poder tener un una forma objetiva de probarlo. La estadística intenta ser un puente entre la complejidad de los fenómenos sociales y la capacidad de generar conocimiento preciso y fundamentado. Nos ayuda a transformar datos dispersos en información útil y a construir modelos que nos permitan hacer predicciones y recomendaciones basadas en nuestros datos.
+En este proceso, la estadística nos permite organizar y describir los datos de manera clara y estructurada, así como poder aplicar las herramientas necesarias para inferir conclusiones válidas a partir de la información disponible. A través de métodos estadísticos, podemos identificar tendencias, asociaciones y relaciones entre variables que puede que no estén a simple vista o deseemos poder tener una forma objetiva de probarlo. La estadística intenta ser un puente entre la complejidad de los fenómenos sociales y la capacidad de generar conocimiento preciso y fundamentado. Nos ayuda a transformar datos dispersos en información útil y a construir modelos que nos permitan hacer predicciones y recomendaciones basadas en nuestros datos.
 
 Para hacer el viaje más ameno, en los primeros capítulos nos aventuraremos junto a ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor será nuestra compañera, mostrando, a través de sus propias experiencias y aprendizajes, los desafíos, dudas y obstáculos que surgen al aplicar la estadística en la investigación social.
 
@@ -63,13 +63,13 @@ Es importante también tener en cuenta que no todas las características son med
 
 Los datos numéricos se refieren a cualquier tipo de información que puede ser medida y expresada en números. Estos datos pueden ser manipulados matemáticamente y se dividen en dos subcategorías:
 
-1.  **Varibles Continuas:** Pueden tomar cualquier valor dentro de un rango continuo. Estos datos no están restringidos a valores enteros y pueden incluir fracciones y decimales. Por ejemplo:
+1.  **Variables Continuas:** Pueden tomar cualquier valor dentro de un rango continuo. Estos datos no están restringidos a valores enteros y pueden incluir fracciones y decimales. Por ejemplo:
 
     -   **Ingreso mensual de un hogar**: El ingreso puede variar desde cero hasta cualquier cantidad máxima, sin limitaciones específicas. Puede ser 2000.50, 3000.75, etc.
 
     -   **Tiempo dedicado a ver televisión por semana**: Este tiempo puede ser fraccionado en minutos y segundos, variando de forma continua. Por ejemplo, 5.5 horas, 10.25 horas, etc.
 
-2.  **Varibles Discretas:** Toman valores específicos y separados. Estos datos son contables y no pueden ser fraccionados. Por ejemplo:
+2.  **Variables Discretas:** Toman valores específicos y separados. Estos datos son contables y no pueden ser fraccionados. Por ejemplo:
 
     -   **Número de votantes en una elección**: Se cuenta en números enteros (1000, 2000, etc.).
 
@@ -77,17 +77,17 @@ Los datos numéricos se refieren a cualquier tipo de información que puede ser 
 
 <!-- -->
 
-1.  **Varibles Categóricas**
+1.  **Variables Categóricas**
 
 Los datos categóricos se refieren a información que puede ser dividida en grupos distintos, cada uno de los cuales representa una categoría o una cualidad diferente. Estos datos no tienen un valor numérico intrínseco y se dividen en tres subcategorías:
 
-1.  **Varibles Nominales:** No tienen un orden intrínseco. Estos datos representan categorías sin un orden específico. Por ejemplo:
+1.  **Variables Nominales:** No tienen un orden intrínseco. Estos datos representan categorías sin un orden específico. Por ejemplo:
 
     -   **Nacionalidad**: Perú, Colombia, Venezuela.
 
     -   **Preferencias políticas**: Liberal, conservador, independiente.
 
-2.  **Varibles Binaria:** Estos datos pueden ser tratados como casos especiales de las variables nominales. Solo pueden tomar uno de dos valores posibles. También llamados variables dicotómicas, representando una de dos categorías opuestas. Por ejemplo:
+2.  **Variables Binarias:** Estos datos pueden ser tratados como casos especiales de las variables nominales. Solo pueden tomar uno de dos valores posibles. También llamados variables dicotómicas, representando una de dos categorías opuestas. Por ejemplo:
 
     -   **0/1**: Presencia o ausencia de una característica.
 
@@ -95,7 +95,7 @@ Los datos categóricos se refieren a información que puede ser dividida en grup
 
     -   **Verdadero/Falso**: Estado de una condición.
 
-3.  **Varibles Ordinales:** Tienen un orden o jerarquía implícita. Aunque las categorías son ordenadas, la diferencia entre ellas no necesariamente es igual. Por ejemplo:
+3.  **Variables Ordinales:** Tienen un orden o jerarquía implícita. Aunque las categorías son ordenadas, la diferencia entre ellas no necesariamente es igual. Por ejemplo:
 
     -   **Escala de satisfacción con el gobierno**: Muy insatisfecho, insatisfecho, neutral, satisfecho, muy satisfecho.
 
@@ -107,7 +107,7 @@ Es muy importante tener un conocimiento claro de las variables presentes en el e
 
 Cuando investigamos fenómenos sociales, una de las primeras preguntas que surge es cómo recolectar datos de una población amplia sin la necesidad de entrevistar a cada uno de sus miembros. Esta tarea puede ser especialmente compleja en ciudades grandes o regiones extensas, donde abarcar a toda la población es prácticamente imposible debido a las limitaciones de tiempo, recursos y logística. Por ello, el **muestreo** es una herramienta indispensable.
 
-El muestreo permite estudiar a una parte de la población en lugar de examinarla por completo, logrando así simplificar el proceso de recolección de datos. La idea principal es seleccionar un grupo más pequeño, llamado muestra, que refleje las características de la población total. Y, aunque el muestreo tengas ciertas limitaciones que aclararemos en los próximos capítulos, nos ayuda a responder nuestras preguntas sobre la sociedad de manera más rápida, económica y eficiente.
+El muestreo permite estudiar a una parte de la población en lugar de examinarla por completo, logrando así simplificar el proceso de recolección de datos. La idea principal es seleccionar un grupo más pequeño, llamado muestra, que refleje las características de la población total. Y, aunque el muestreo tenga ciertas limitaciones que aclararemos en los próximos capítulos, nos ayuda a responder nuestras preguntas sobre la sociedad de manera más rápida, económica y eficiente.
 
 Al hablar de muestreo, es inevitable considerar la **representatividad**. La representatividad asegura que la muestra refleje las características clave de la población total, como edad, género, nivel socioeconómico y región geográfica. Sin representatividad, las conclusiones obtenidas pueden estar sesgadas y no ser aplicables a toda la población. Si no logramos que la muestra sea representativa, es probable que nuestras conclusiones estén **sesgadas**. Por ejemplo, si en una encuesta sobre transporte público solo incluimos a personas que viven cerca de estaciones principales, no podremos entender las dificultades que enfrentan quienes viven fuera de la periferia. En este caso, los resultados obtenidos no reflejarían la realidad del sistema de transporte para toda la población.
 
@@ -115,7 +115,7 @@ Para asegurar la representatividad, nuestra selección para la muestra debe ser 
 
 ### Tipos de muestreo
 
-Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo. Para acercarnos a eso, cada sujeto de la población debe tener una probabilidad conocida de ser seleccionado (puede ser distinta entre grupos, si después se corrige con ponderadores) y la muestra debe tener un tamaño suficiente para reflejar la distribución de las variables estudiadas. @otzen2017muestreo establecen una clara disntinción:
+Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo. Para acercarnos a eso, cada sujeto de la población debe tener una probabilidad conocida de ser seleccionado (puede ser distinta entre grupos, si después se corrige con ponderadores) y la muestra debe tener un tamaño suficiente para reflejar la distribución de las variables estudiadas. @otzen2017muestreo establecen una clara distinción:
 
 **Técnicas de muestreo probabilístico**
 
@@ -141,7 +141,7 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
 
 En el muestreo no probabilístico, la selección de participantes no sigue un principio de aleatoriedad, lo que limita su representatividad. Sin embargo, estas técnicas son útiles en estudios exploratorios o cualitativos.
 
--   **Por conveniencia:** Se seleccionan participantes accesibles y disponibles. Por ejemplo, se realiza un estudio sobre los efectos del alza de precios de los alimentos se realiza entrevistando a las personas que asisten a un mercado local durante un fin de semana. Los participantes son seleccionados por su proximidad al encuestador, lo que permite recolectar datos rápidamente, aunque con un sesgo hacia personas que frecuentan ese mercado en particular o a esa hora en específico.
+-   **Por conveniencia:** Se seleccionan participantes accesibles y disponibles. Por ejemplo, un estudio sobre los efectos del alza de precios de los alimentos se realiza entrevistando a las personas que asisten a un mercado local durante un fin de semana. Los participantes son seleccionados por su proximidad al encuestador, lo que permite recolectar datos rápidamente, aunque con un sesgo hacia personas que frecuentan ese mercado en particular o a esa hora en específico.
 
 -   **Intencional o de juicio:** Los investigadores seleccionan a participantes que consideran relevantes para el estudio. Por ejemplo, en un estudio sobre líderes comunitarios, se entrevistaría solo a líderes reconocidos en la comunidad.
 

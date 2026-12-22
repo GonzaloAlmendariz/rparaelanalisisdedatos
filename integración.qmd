@@ -57,7 +57,7 @@ El resultado es una tabla que muestra la edad, el género y medio de comunicaci�
 encuesta
 ```
 
-Además, peudes seleccionar una columna de `data.frame` de forma individual utilizando el signo `$`
+Además, puedes seleccionar una columna de `data.frame` de forma individual utilizando el signo `$`
 
 ```{r}
 encuesta$Medio_de_comunicación_preferido
@@ -309,7 +309,7 @@ encuesta_sin_na
 
 Aunque eliminar valores faltantes puede ser un enfoque válido en algunos casos, no siempre es ideal. Si eliminamos demasiadas filas, podemos perder una cantidad significativa de información, lo que podría alterar los resultados de nuestro análisis. Por eso, en lugar de eliminar, muchas veces es preferible **imputar** los valores faltantes, es decir, reemplazarlos con un valor estimado. Por ejemplo, algunas estrategias comunes para imputar valores incluyen **reemplazar por el promedio** en el caso de variables numéricas o **reemplazar por la moda** en variables categóricas donde los valores faltantes pueden ser reemplazados por el valor más frecuente (la moda).
 
-Para las siguentes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.
+Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.
 
 ```{r}
 datos_problema = read.csv('encuesta_problematica.csv')
@@ -363,7 +363,7 @@ Mostramos
 datos_problema
 ```
 
-Para lo siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjuto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años.
+Para los siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjunto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años.
 
 Puedes descargar el conjunto de datos de datos desde la Datáfora o en el siguiente enlace y guardarla en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
 
@@ -471,7 +471,7 @@ gapminder %>%
          country == 'Peru')
 ```
 
-O los países que al año 2007 tenían mas de 100 millones de habitantes.
+O los países que al año 2007 tenían más de 100 millones de habitantes.
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -650,9 +650,9 @@ gapminder %>%
   summarize(espvida_media = mean(lifeExp), popTotal = sum(pop))
 ```
 
-Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto sería bastante tedioso y quereriría muchas líneas de código, sin contar con que el resultado estará en dataframes separados. Para esto la función `group_by()` entra en acción.
+Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto sería bastante tedioso y requeriría muchas líneas de código, sin contar con que el resultado estará en dataframes separados. Para esto la función `group_by()` entra en acción.
 
-La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el datset a la vez.
+La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el dataset a la vez.
 
 ![](images/clipboard-3380744810.png)
 
@@ -891,7 +891,7 @@ grafico = ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) 
           color = "Continente")
 ```
 
-Ahora solo basta con llamarlo por su recien adquirido nombre
+Ahora solo basta con llamarlo por su recién adquirido nombre
 
 ```{r}
 grafico
@@ -1053,7 +1053,7 @@ gapminder %>%
 
 **Boxplot**
 
-Un boxplot es útil para visualizar la distribución de una variable y comparar distribuciones entre diferentes categorías. Hablaremos de él de forma mas rigurosa en el siguiente capítulo
+Un boxplot es útil para visualizar la distribución de una variable y comparar distribuciones entre diferentes categorías. Hablaremos de él de forma más rigurosa en el siguiente capítulo
 
 Para crear el boxplot de la esperanza de vida por continente, usamos `geom_boxplot()`:
 
@@ -1134,10 +1134,10 @@ ingreso_por_region = bienestar %>%
 ingreso_por_region
 ```
 
-Flor notó que algunas regiones tenían ingresos más altos. Esto la llevó a preguntarse si el acceso a servicios básicos podría explicar parte de estas diferencias.Flor creó una tabla que mostraba el ingreso promedio y el acceso promedio a servicios básicos por región.
+Flor notó que algunas regiones tenían ingresos más altos. Esto la llevó a preguntarse si el acceso a servicios básicos podría explicar parte de estas diferencias. Flor creó una tabla que mostraba el ingreso promedio y el acceso promedio a servicios básicos por región.
 
 ```{r}
-# Agrupam por región y calcula el ingreso promedio y acceso promedio
+# Agrupa por región y calcula el ingreso promedio y acceso promedio
 bienestar_region = bienestar %>%
   group_by(region) %>%
   summarise(
@@ -1170,9 +1170,9 @@ bienestar = bienestar %>%
 head(bienestar, 10)
 ```
 
-![Manipular datos es parte esencial de un análisis bien estrcuturado](images/Ilustración_sin_título%201.png){fig-align="center" width="453"}
+![Manipular datos es parte esencial de un análisis bien estructurado](images/Ilustración_sin_título%201.png){fig-align="center" width="453"}
 
-Flor era consciente de que podía interpretar mejor sus resultados visualmente asi que decidió usar ggplot2 para crear VISUALIZACIONES.
+Flor era consciente de que podía interpretar mejor sus resultados visualmente, así que decidió usar ggplot2 para crear VISUALIZACIONES.
 
 ```{r}
 library(ggplot2)
