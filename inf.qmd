@@ -10,9 +10,9 @@ execute:
 library(tidyverse)
 ```
 
-Ya hemos visto cómo el **Teorema del Límite Central** nos ayuda a entender el comportamiento de las medias de múltiples muestras aleatorias. En otras palabras, si extraemos muchas muestras de una población y calculamos sus medias, los valores obtenidos formarán una nueva distribución, conocida como **distribución muestral de la media**. A medida que aumentamos el número de muestras, esta distribución tenderá a parecerse cada vez más a una **distribución normal**, sin importar la forma de la distribución original de los datos.
+Ya hemos visto cómo el **Teorema del Límite Central** nos ayuda a entender el comportamiento de las medias de múltiples muestras aleatorias. En otras palabras, si extraemos muchas muestras de una población y calculamos sus medias, los valores obtenidos formarán una nueva distribución, conocida como **distribución muestral de la media**. A medida que aumenta el tamaño de cada muestra, esta distribución tenderá a parecerse cada vez más a una **distribución normal**, sin importar la forma de la distribución original de los datos.
 
-Si bien en el capítulo anterior utilizamos la **media muestral** como ejemplo, este mismo principio se extiende a otros estadísticos. Por ejemplo, si en lugar de calcular la media de cada muestra calculamos la **proporción de individuos con una determinada característica**, obtendremos una **distribución muestral de proporciones**, que también se aproxima a una distribución normal cuando el tamaño de la muestra es suficientemente grande. Del mismo modo, si calculamos la **varianza**
+Si bien en el capítulo anterior utilizamos la **media muestral** como ejemplo, este mismo principio se extiende a otros estadísticos. Por ejemplo, si en lugar de calcular la media de cada muestra calculamos la **proporción de individuos con una determinada característica**, obtendremos una **distribución muestral de proporciones**, que también se aproxima a una distribución normal cuando el tamaño de la muestra es suficientemente grande. Del mismo modo, si calculamos la **varianza** de cada muestra, obtendremos una **distribución muestral de la varianza**, que también se acerca a la normal, aunque necesita muestras más grandes.
 
 ```{r, echo=FALSE, warning=FALSE}
 # Cargar librerías necesarias
@@ -113,9 +113,9 @@ Observa como el tamaño de la muestra ($n$) aparece en el denominador de ambas f
 
 ### Nivel de Confianza y Alfa
 
-Cuando construimos un intervalo de confianza, elegimos un **nivel de confianza** para indicar cuánta certeza queremos tener de que el intervalo contiene el verdadero valor del parámetro poblacional. Por ejemplo, si elegimos un nivel de confianza del **95%**, estamos diciendo que, en el 95% de los casos, el intervalo construido incluirá el valor real de la población si repitiéramos el muestreo muchas veces. El **nivel de confianza** representa la probabilidad de que el intervalo contenga el verdadero valor.
+Cuando construimos un intervalo de confianza, elegimos un **nivel de confianza** para indicar cuánta certeza queremos tener de que el intervalo contiene el verdadero valor del parámetro poblacional. Por ejemplo, si elegimos un nivel de confianza del **95%**, estamos diciendo que, en el 95% de los casos, el intervalo construido incluirá el valor real de la población si repitiéramos el muestreo muchas veces. El **nivel de confianza** describe entonces qué tan seguido acierta el método, no un intervalo en particular.
 
-Al momento de seccionarlo tenemos que ser consciente que existe una relación inversa entre **precisión** y **certeza** en los intervalos de confianza. Cuanto mayor sea el nivel de confianza (y, por tanto, nuestra certeza de que el intervalo contiene el verdadero valor), más amplio será el intervalo y menor será la precisión. Esto se debe a que un nivel de confianza alto implica cubrir una mayor porción de la distribución, extendiendo el rango del intervalo para asegurar que se incluya el valor poblacional. Por el contrario, cuando optamos por un nivel de confianza menor (como el 90%), el intervalo se vuelve más estrecho, aumentando la precisión pero con menor certeza de que el intervalo incluya el verdadero valor poblacional.
+Al momento de seleccionarlo tenemos que ser conscientes de que existe una relación inversa entre **precisión** y **certeza** en los intervalos de confianza. Cuanto mayor sea el nivel de confianza (y, por tanto, nuestra certeza de que el intervalo contiene el verdadero valor), más amplio será el intervalo y menor será la precisión. Esto se debe a que un nivel de confianza alto implica cubrir una mayor porción de la distribución, extendiendo el rango del intervalo para asegurar que se incluya el valor poblacional. Por el contrario, cuando optamos por un nivel de confianza menor (como el 90%), el intervalo se vuelve más estrecho, aumentando la precisión pero con menor certeza de que el intervalo incluya el verdadero valor poblacional.
 
 Esta relación inversa nos obliga a elegir un nivel de confianza que equilibre nuestras necesidades de precisión y certeza según el contexto del análisis. Comúnmente usamos niveles de confianza de:
 
@@ -137,7 +137,7 @@ Por ejemplo:
 
 -   Si optamos por un nivel de confianza del **99%**, entonces $\alpha = 0.01$.
 
-En el caso de un intervalo de confianza del 95%, $\alpha = 0.05$, lo que significa que hay un 5% de probabilidad de que el intervalo calculado no contenga el verdadero valor poblacional. Este margen de error del 5% normalmente se reparte en ambos extremos de la distribución (2.5% a la izquierda y 2.5% a la derecha) pero en algunas pruebas también puede distribuirse a un solo lado.
+En el caso de un intervalo de confianza del 95%, $\alpha = 0.05$, lo que significa que, de cada 100 intervalos construidos con este método, unos 5 no contendrían el verdadero valor poblacional. El intervalo que ya calculamos lo contiene o no lo contiene; el porcentaje habla del método. Este margen de error del 5% normalmente se reparte en ambos extremos de la distribución (2.5% a la izquierda y 2.5% a la derecha) pero en algunas pruebas también puede distribuirse a un solo lado.
 
 Para construir un **intervalo de confianza** al estimar una proporción, debemos determinar **cuántos errores estándar** debemos desplazarnos a la izquierda y a la derecha de la media de la distribución muestral para capturar un área de la distribución que corresponda al nivel de confianza seleccionado. ¿Recuerdas el **valor z** en la distribución normal? (8.5). La distribución de las proporciones muestrales sigue aproximadamente una **distribución normal**, lo que nos permite utilizar los **valores críticos** $z$ para definir los límites del intervalo.
 
@@ -267,17 +267,17 @@ ggplot(data_t, aes(x = x, y = y, color = df)) +
 
 ```
 
-Cuando el número de **grados de libertad** ($df$) es pequeño, la estimación de la **desviación estándar poblacional** a partir de la muestra es menos precisa, lo que introduce una mayor variabilidad en la distribución de la media muestral. Para compensar esta incertidumbre, la distribución t tiene **colas más gruesas** y valores críticos ($t$) más grandes, lo que significa que, para un mismo nivel de confianza, los intervalos de confianza deben ser más amplios. A medida que el tamaño de la muestra aumenta, la estimación de la desviación estándar poblacional se vuelve más precisa, reduciendo la variabilidad en la distribución muestral y haciendo que la distribución t se asemeje cada vez más a la normal estándar. Esto a larga hace que los valores críticos $t$ se acerquen a los valores $z$ de la distribución normal al punto en el que la diferencia es mínima.
+Cuando el número de **grados de libertad** ($df$) es pequeño, la estimación de la **desviación estándar poblacional** a partir de la muestra es menos precisa, lo que introduce una mayor variabilidad en la distribución de la media muestral. Para compensar esta incertidumbre, la distribución t tiene **colas más gruesas** y valores críticos ($t$) más grandes, lo que significa que, para un mismo nivel de confianza, los intervalos de confianza deben ser más amplios. A medida que el tamaño de la muestra aumenta, la estimación de la desviación estándar poblacional se vuelve más precisa, reduciendo la variabilidad en la distribución muestral y haciendo que la distribución t se asemeje cada vez más a la normal estándar. Esto a la larga hace que los valores críticos $t$ se acerquen a los valores $z$ de la distribución normal al punto en el que la diferencia es mínima.
 
 Por ejemplo, calculemos los valores críticos $z$ y $t$ para un **nivel de confianza del 99%**, comparando la distribución normal con la distribución t cuando los **grados de libertad** son $df = 300$.
 
-Cuando calculamos los valores críticos para un **nivel de confianza del 99%**, normlamente dividimos la probabilidad restante ($\alpha$) entre dos, ya que los intervalos de confianza **van a ambos lados**. Dado que el nivel de confianza es del **99%**, la probabilidad total en las colas de la distribución es:
+Cuando calculamos los valores críticos para un **nivel de confianza del 99%**, normalmente dividimos la probabilidad restante ($\alpha$) entre dos, ya que los intervalos de confianza **van a ambos lados**. Dado que el nivel de confianza es del **99%**, la probabilidad total en las colas de la distribución es:
 
 $$
 \alpha = 1 - 0.99 = 0.01
 $$
 
-Como el intervalo es **simétrico**, la cola izquierda contiene $\alpha/2 = 0.005$ y la cola derecha también $alpha/2 = 0.005$.
+Como el intervalo es **simétrico**, la cola izquierda contiene $\alpha/2 = 0.005$ y la cola derecha también $\alpha/2 = 0.005$.
 
 ![Elaboración propia](images/Observación-11.png)
 
@@ -352,7 +352,7 @@ Define un nivel de confianza: Nivel de confianza = 95%
 
 **Paso 1: Determinar el valor t**
 
-Para un nivel de confianza del 95% (el 5% restante de divide en ambos lados). Por lo que el valor $t$ para cada lado será en el área que represente el 2.5%. En vez de usar `qnorm`, usa `qt` ya que hace uso de las distribución $t$, especificando los grados de libertad.
+Para un nivel de confianza del 95% (el 5% restante se divide en ambos lados), por lo que el valor $t$ para cada lado será en el área que represente el 2.5%. En vez de usar `qnorm`, usa `qt` ya que hace uso de la distribución $t$, especificando los grados de libertad.
 
 Define los grados de libertad ($n - 1$)
 
@@ -370,7 +370,7 @@ El valor $t$ correspondiente es aproximadamente **1.96** a cada lado. Este valor
 
 **Paso 2: Calcular el Error Estándar**
 
-El error estándar ($EE$) es la desviación estándar de la districuión muestral. Por ello nos indica cuánto esperaríamos que varíe la media muestral con respecto a la media poblacional. Es importante observar que el tamaño de la muestra ($n$) se encuentra en el denominador de la fracción. Esto nos indica que, cuanto mayor sea el tamaño de la muestra, menor será el error estándar, lo cual hace que el intervalo de confianza sea más preciso.
+El error estándar ($EE$) es la desviación estándar de la distribución muestral. Por ello nos indica cuánto esperaríamos que varíe la media muestral con respecto a la media poblacional. Es importante observar que el tamaño de la muestra ($n$) se encuentra en el denominador de la fracción. Esto nos indica que, cuanto mayor sea el tamaño de la muestra, menor será el error estándar, lo cual hace que el intervalo de confianza sea más preciso.
 
 La fórmula para calcular el error estándar de la media es:
 
@@ -558,7 +558,7 @@ donde:
 
 Sustituimos los valores en la fórmula para el cálculo del EE:
 
-$$\text{EE} = \sqrt{\frac{0.6 \times (1 - 0.6)}{350}} = \sqrt{\frac{0.6 \times 0.4}{350}} \approx 0.0252$$
+$$\text{EE} = \sqrt{\frac{0.6 \times (1 - 0.6)}{350}} = \sqrt{\frac{0.6 \times 0.4}{350}} \approx 0.02619$$
 
 **Paso 3: Calcular el Intervalo de Confianza**
 
@@ -568,25 +568,25 @@ $$\text{IC} = \hat{p} \pm z \times \text{EE}$$
 
 Sustituyendo los valores:
 
-$$\text{IC} = 0.6 \pm 1.96 \times 0.0252$$
+$$\text{IC} = 0.6 \pm 1.96 \times 0.02619$$
 
 Calculando el margen de error:
 
-$$1.96 \times 0.0252 \approx 0.0494$$
+$$1.96 \times 0.02619 \approx 0.0513$$
 
 Entonces, el intervalo de confianza es:
 
-$$\text{IC} = 0.6 \pm 0.0494 = [0.5506, 0.6494]$$
+$$\text{IC} = 0.6 \pm 0.0513 = [0.5487, 0.6513]$$
 
 es decir:
 
-$$\text{IC} = 0.5506 \text{ hasta } 0.6494$$
+$$\text{IC} = 0.5487 \text{ hasta } 0.6513$$
 
-Esto indica que, con un nivel de confianza del 95%, estimamos que la proporción de la población que votaría por el partido A se encuentra entre **55.06%** y **64.94%**.
+Esto indica que, con un nivel de confianza del 95%, estimamos que la proporción de la población que votaría por el partido A se encuentra entre **54.87%** y **65.13%**.
 
 **Interpretación del Resultado**
 
-Con un nivel de confianza del 95%, Flor estima que entre el **55.06% y el 64.94%** de la población votaría por el partido A.
+Con un nivel de confianza del 95%, Flor estima que entre el **54.87% y el 65.13%** de la población votaría por el partido A.
 
 Podemos calcular este intervalo de confianza en R directamente usando `prop.test()`, una función que facilita los cálculos de intervalos de confianza para proporciones.
 
@@ -595,6 +595,8 @@ prueba_prop = prop.test(210, 350, conf.level = 0.95)
 
 prueba_prop$conf.int
 ```
+
+Los límites difieren un poco de los que calculamos a mano porque `prop.test()` usa una fórmula algo distinta, con una corrección por continuidad.
 
 Gráficamente:
 
@@ -683,7 +685,7 @@ Dependiendo de la dirección en la que buscamos evidencia contra $H_0$ el análi
 
 **II. Establecimiento de la Distribución Nula**
 
-Incluso si $H_0$ es cierta, los resultados de una muestra pueden fluctuar debido a la variación aleatoria. Sin embargo, estas fluctuaciones siguen un patrón: la mayoría de los valores observados estarán cerca de la media de la distribución nula, y conforme nos alejamos de esta media, los valores se vuelven menos probables. Esto significa que, en cualquier prueba de hipótesis, necesitamos un criterio que nos ayude a determinar **cuándo un resultado es lo suficientemente diferente de lo esperado bajo** $H_0$ **como para considerarlo significativo**. . Para hacer esta comparación, necesitamos una **distribución de referencia** que nos muestre cómo se comportaría nuestro estadístico (como la media o la proporción) **si la hipótesis nula fuera verdadera**.
+Incluso si $H_0$ es cierta, los resultados de una muestra pueden fluctuar debido a la variación aleatoria. Sin embargo, estas fluctuaciones siguen un patrón: la mayoría de los valores observados estarán cerca de la media de la distribución nula, y conforme nos alejamos de esta media, los valores se vuelven menos probables. Esto significa que, en cualquier prueba de hipótesis, necesitamos un criterio que nos ayude a determinar **cuándo un resultado es lo suficientemente diferente de lo esperado bajo** $H_0$ **como para considerarlo significativo**. Para hacer esta comparación, necesitamos una **distribución de referencia** que nos muestre cómo se comportaría nuestro estadístico (como la media o la proporción) **si la hipótesis nula fuera verdadera**.
 
 Al igual que podemos construir una distribución de posibles valores para el estadístico observado, podemos construir una **distribución para la hipótesis nula**. Recordando el Teorema del Límite Central (TLC), sabemos que, si tomamos muchas muestras de una población y calculamos su estadístico (como la media), los resultados tienden a seguir una distribución aproximadamente normal alrededor del valor supuesto por la hipótesis nula. Esta distribución para la hipótesis nula nos indica **qué tan probable es obtener diferentes valores del estadístico bajo la suposición de que no hay efecto o diferencia real**.
 
@@ -723,7 +725,7 @@ $$ \text{Nivel de confianza} = 1 - \alpha $$
 
 El nivel de significancia $\alpha$ nos dice cuánto estamos dispuestos a aceptar el riesgo de cometer un **Error Tipo I** (rechazar $H_0$ cuando en realidad es cierta). Si elegimos $\alpha = 0.05$, estamos definiendo que solo el 5% de los valores más extremos de la distribución nula serán considerados "demasiado improbables" bajo $H_0$.
 
-Por ejemplo, si elegimos un nivel de confianza del **95%**, significa que queremos estar seguros en un **95%** de que la conclusión que tomemos será correcta y aceptamos un **5% de riesgo** de cometer un **Error Tipo I** (rechazar $H_0$ cuando en realidad es cierta). Esto implica que el **nivel de significancia** en este caso es:
+Por ejemplo, si elegimos un nivel de confianza del **95%**, significa que aceptamos un **5% de riesgo** de cometer un **Error Tipo I** (rechazar $H_0$ cuando en realidad es cierta). Esto implica que el **nivel de significancia** en este caso es:
 
 $$ \alpha = 0.05 $$
 
@@ -797,7 +799,7 @@ ggplot(grafico_normal, aes(x = x, y = y)) +
   # Facet wrap en una sola fila (disposición horizontal)
   facet_wrap(~alpha, labeller = label_bquote(alpha == .(alpha)), nrow = 3) +
   labs(
-    title = "Prueba unitaleral a la izquierda",
+    title = "Prueba unilateral a la izquierda",
     y = ""
   ) +
   theme_minimal()
@@ -850,7 +852,7 @@ ggplot(grafico_normal, aes(x = x, y = y)) +
   theme_minimal()
 ```
 
-Esto que significa que cualquier estadístico que caiga fuera de este rango se considera lo suficientemente improbable bajo $H_0$ como para rechazarla. Además, recuerda que si la muestra es pequeña o la varianza es desconocida, usamos la distribución $t$ de Student, en cuyo caso el $t$ crítico dependerá del tamaño muestral y los grados de libertad.
+Esto significa que cualquier estadístico que caiga fuera de este rango se considera lo suficientemente improbable bajo $H_0$ como para rechazarla. Además, recuerda que si la muestra es pequeña o la varianza es desconocida, usamos la distribución $t$ de Student, en cuyo caso el $t$ crítico dependerá del tamaño muestral y los grados de libertad.
 
 **IV. Comparación del Valor Observado con la Distribución Nula**
 
@@ -1035,7 +1037,7 @@ En este caso, la gráfica no muestra el intervalo de confianza de una estimació
 
 Las regiones sombreadas en rojo representan las **áreas de rechazo**, es decir, los valores extremos donde, si la media muestral cayera dentro de estos rangos, consideraríamos que hay suficiente evidencia para rechazar $H_0$. En nuestro ejemplo, los valores de corte para el rechazo están aproximadamente en **168.99 y 171.01 cm**.
 
-El **p-valor obtenido es 0.5604**, lo que indica que la media muestral observada **no es lo suficientemente extrema** para rechazar la hipótesis nula. En otras palabras, la diferencia entre la media muestral ($\bar{x} = 170.3$) y la media hipotética ($\mu_0 = 170$) no es suficientmente significativa para que Flor pueda afirmar que la media poblacional sea diferente de 170 cm.
+El **p-valor obtenido es 0.5604**, lo que indica que la media muestral observada **no es lo suficientemente extrema** para rechazar la hipótesis nula. En otras palabras, la diferencia entre la media muestral ($\bar{x} = 170.3$) y la media hipotética ($\mu_0 = 170$) no es suficientemente significativa para que Flor pueda afirmar que la media poblacional sea diferente de 170 cm.
 
 ### Contraste de Hipótesis para una Proporción
 
@@ -1043,9 +1045,9 @@ Ahora, supongamos que está investigando si la proporción de personas que votar
 
 **Planteamiento de Hipótesis:**
 
--   **Hipótesis nula** ($H_0$): La proporción de personas que votan por el partido A es igual a 60%. $$ H_0: p = 0.6 $$
+-   **Hipótesis nula** ($H_0$): La proporción de personas que votan por el partido A es igual a 50%. $$ H_0: p = 0.5 $$
 
--   **Hipótesis alternativa** ($H_1$): La proporción de personas que votan por el partido A es diferente de 60%. $$ H_1: p \neq 0.6 $$
+-   **Hipótesis alternativa** ($H_1$): La proporción de personas que votan por el partido A es diferente de 50%. $$ H_1: p \neq 0.5 $$
 
 ```{r}
 apoyo = read_csv('apoyo.csv')
@@ -1055,7 +1057,7 @@ apoyo = read_csv('apoyo.csv')
 glimpse(apoyo)
 ```
 
-Describe la variable `intencion` en su muestra.
+Describe la variable `apoyo` en su muestra.
 
 Tamaño de la muestra:
 
@@ -1064,8 +1066,6 @@ length(apoyo$apoyo)
 ```
 
 $n = 350$
-
-**(cambiar por 0.62)**
 
 Proporción de la muestra (porcentaje que votaría por el partido A):
 
@@ -1080,7 +1080,7 @@ Definimos un nivel de significancia: $\alpha = 0.05$
 
 **Realización de la Prueba en R**
 
-Para realizar el contraste de hipótesis para una proporción, usamos `prop.test()` en R especificando la hipótesis nula de que la proporción poblacional es 0.6.
+Para realizar el contraste de hipótesis para una proporción, usamos `prop.test()` en R especificando la hipótesis nula de que la proporción poblacional es 0.5.
 
 ```{r}
 prueba_prop = prop.test(210, 
@@ -1099,7 +1099,7 @@ El p-valor es 0.0002258415
 
 **Interpretación del Resultado**
 
-Si el p-valor es menor que $\alpha = 0.05$, rechazaría la hipótesis nula y llegaría a la conclusión que la proporción de personas que votarían por el partido A es significativamente diferente de 60%. Si el p-valor es mayor que 0.05, no tendría suficiente evidencia para rechazar la hipótesis nula, por lo que no podría afirmar que la proporción de votantes por el partido A difiera de 60%.
+Si el p-valor es menor que $\alpha = 0.05$, rechazaría la hipótesis nula y llegaría a la conclusión que la proporción de personas que votarían por el partido A es significativamente diferente de 50%. Si el p-valor es mayor que 0.05, no tendría suficiente evidencia para rechazar la hipótesis nula, por lo que no podría afirmar que la proporción de votantes por el partido A difiera de 50%.
 
 Gráficamente:
 
@@ -1191,7 +1191,7 @@ ggplot(grafico_nulo, aes(x, y)) +
   theme_minimal()
 ```
 
-Dado que la proporción muestral observada 0.6 está claramente fuera de esta región crítica, el p-valor es extremadamente pequeño (0.000226), lo que indica que es altamente improbable obtener una proporción muestral tan distante de 0.5 solo por azar.
+Dado que la proporción muestral observada (0.6) cae claramente dentro de la región de rechazo, por encima de 0.552, el p-valor es extremadamente pequeño (0.000226), lo que indica que es altamente improbable obtener una proporción muestral tan distante de 0.5 solo por azar. Por lo tanto, **rechazamos** $H_0$: la proporción de personas que votarían por el partido A es distinta de 50%.
 
 ### Tipos de error
 
@@ -1448,7 +1448,7 @@ ggplot(data, aes(x, y, color = distribution)) +
 
 **Parámetros en los tipos de error**
 
-La razón por la cual la desviación estándar, el tamaño de la muestra y el valor observado son tan importantes en un contraste de hipótesis es porque **determinan nuestra capacidad para detectar diferencias reales y afectan la probabilidad de cometer errores tipo I y II**. Estos factores influyen directamente en la forma en que las distribuciones de $H_0$ y $H_1$ se comportan.
+La razón por la cual la desviación estándar, el tamaño de la muestra y la diferencia real que queremos detectar son tan importantes en un contraste de hipótesis es porque **determinan nuestra capacidad para detectar diferencias reales y afectan la probabilidad de cometer errores tipo I y II**. Estos factores influyen directamente en la forma en que las distribuciones de $H_0$ y $H_1$ se comportan.
 
 Recuerda que, para inferir sobre una media, la **desviación estándar** ($s$) representa la variabilidad de los datos en la muestra y está directamente relacionada con el **error estándar** ($SE$), dado por la fórmula $SE = \frac{s}{\sqrt{n}}$. Si $\sigma$ es grande, el error estándar también será mayor, lo que implica que las medias muestrales estarán más dispersas, aumentando la superposición entre ambas distribuciones y, en consecuencia, incrementando la probabilidad de cometer un **error tipo II** ($\beta$). Por el contrario, si $s$ es pequeña, el error estándar se reduce, las medias muestrales estarán más concentradas, lo que facilita la detección de diferencias estadísticamente significativas y **aumenta el poder de la prueba** ($1 - \beta$).
 
@@ -1556,7 +1556,7 @@ ggplot(data_n, aes(x = x)) +
 
 ```
 
-El valor observado, que determina la posición de la media bajo la hipótesis alternativa ($H_1$) con respecto a la hipótesis nula ($H_0$) también influye en la probabilidad de cometer errores y en la capacidad de detectar un efecto real. Cuando la diferencia entre $H_0$ y $H_1$ es pequeña, las distribuciones se superponen significativamente, lo que dificulta distinguir entre ambas y **aumenta la probabilidad de cometer un error tipo II** ($\beta$), es decir, no rechazar $H_0$ cuando en realidad $H_1$ es verdadera. En este caso, el poder de la prueba ($1 - \beta$) es menor, lo que significa que la prueba tiene menos capacidad para detectar cambios reales. En contraste, cuando la media de $H_1$ está más alejada de $H_0$, la superposición entre las distribuciones disminuye, facilitando la detección de diferencias y **reduciendo la probabilidad de error tipo II**, aumentando así el poder de la prueba.
+La diferencia real que suponemos entre la media bajo la hipótesis alternativa ($H_1$) y la media bajo la hipótesis nula ($H_0$) también influye en la probabilidad de cometer errores y en la capacidad de detectar un efecto real. Cuando la diferencia entre $H_0$ y $H_1$ es pequeña, las distribuciones se superponen significativamente, lo que dificulta distinguir entre ambas y **aumenta la probabilidad de cometer un error tipo II** ($\beta$), es decir, no rechazar $H_0$ cuando en realidad $H_1$ es verdadera. En este caso, el poder de la prueba ($1 - \beta$) es menor, lo que significa que la prueba tiene menos capacidad para detectar cambios reales. En contraste, cuando la media de $H_1$ está más alejada de $H_0$, la superposición entre las distribuciones disminuye, facilitando la detección de diferencias y **reduciendo la probabilidad de error tipo II**, aumentando así el poder de la prueba.
 
 ```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
 # Cargar librerías
@@ -1626,11 +1626,11 @@ Todo esto suena muy bien, pero cuidado: **Hacer inferencia estadística implica 
 
 **Muestreo aleatorio e independencia de las observaciones**
 
-Cada individuo de la población tiene la misma probabilidad de ser seleccionado en la muestra y que las observaciones son independientes unas de otras, es decir, el valor de una observación no influye en el valor de las demás. La independencia es crucial porque garantiza que los resultados de la muestra sean representativos de la población. Si este supuesto se viola, los resultados pueden estar sesgados, y las inferencias serán poco confiables. Es importante revisar cuidadosamente cómo se recolectaron los datos y verificar que no existan patrones obvios de dependencia entre las observaciones.
+Cada individuo de la población tiene la misma probabilidad de ser seleccionado en la muestra y que las observaciones son independientes unas de otras, es decir, el valor de una observación no influye en el valor de las demás. Son dos cosas distintas: la selección al azar es la que evita el sesgo y nos acerca a una muestra representativa, mientras que la independencia es la que hace válidos los errores estándar. Si las observaciones dependen unas de otras, creeremos tener más información de la que tenemos, y las inferencias serán poco confiables. Es importante revisar cuidadosamente cómo se recolectaron los datos y verificar que no existan patrones obvios de dependencia entre las observaciones.
 
 **Tamaño suficiente de la muestra**
 
-Recordarás que una muestra pequeña puede introducir una alta variabilidad en las estimaciones, lo que dificulta obtener resultados confiables. El Teorema del Límite Central (TLC), que permite que la distribución muestral sea aproximadamente normal, pero esto es solo es válido cuando el tamaño de la muestra es suficientemente grande. En general, se recomienda que ($n > 30$) para confiabilidad en análisis basados en el TLC. Para proporciones, cada categoría debe tener al menos cinco observaciones para asegurar una buena aproximación. Si el tamaño de la muestra es insuficiente, los resultados pueden ser demasiado inestables.
+Recordarás que una muestra pequeña puede introducir una alta variabilidad en las estimaciones, lo que dificulta obtener resultados confiables. El Teorema del Límite Central (TLC) permite que la distribución muestral sea aproximadamente normal, pero esto solo es válido cuando el tamaño de la muestra es suficientemente grande. En general, se recomienda que ($n > 30$) para confiabilidad en análisis basados en el TLC. Para proporciones, cada categoría debe tener al menos cinco observaciones para asegurar una buena aproximación. Si el tamaño de la muestra es insuficiente, los resultados pueden ser demasiado inestables.
 
 **Normalidad de la Distribución**
 
@@ -1649,14 +1649,14 @@ Por ejemplo para los datos que recolectó de las alturas:
 shapiro.test(muestra$alturas)
 ```
 
-El p-valor es 0.07, por no se rechaza la hipótesis nula. Esto significa que no hay suficiente evidencia para concluir que los datos no son normales. Es decir, la prueba no detecta una desviación significativa de la normalidad, por lo que se puede asumir que la variable alturas sigue una distribución normal.
+El p-valor es 0.07, por lo que no se rechaza la hipótesis nula. Esto significa que no hay suficiente evidencia para concluir que los datos no son normales. Es decir, la prueba no detecta una desviación significativa de la normalidad, por lo que es razonable trabajar con ese supuesto, aunque eso no demuestra que la variable alturas sea normal.
 
-Ahora, en caso la prueba de Shapiro-Wilk indica que los datos no siguen una distribución normal, una alternativa es utilizar una prueba no parametrica. La pruebas no paramétricas no asumen normalidad en la distribución de tu muestra y cada prueba tiene una versión no paramétrica (7.6). En el caso de una prueba para una media, la **prueba de los rangos con signo de Wilcoxon** en lugar de la **prueba t**.
+Ahora, en caso de que la prueba de Shapiro-Wilk indique que los datos no siguen una distribución normal, una alternativa es utilizar una prueba no paramétrica. Las pruebas no paramétricas no asumen normalidad en la distribución de tu muestra y cada prueba tiene una versión no paramétrica (7.6). En el caso de una prueba para una media, la **prueba de los rangos con signo de Wilcoxon** en lugar de la **prueba t**.
 
 Lo que evalúa es lo mismo:
 
--   **Hipótesis nula** ($H_0$): La mediana de la población es igual a un valor específico ($mu_0$).\
--   **Hipótesis alternativa** ($H_1$)\*\*: La mediana de la población es diferente de ese valor.
+-   **Hipótesis nula** ($H_0$): La mediana de la población es igual a un valor específico ($\mu_0$).\
+-   **Hipótesis alternativa** ($H_1$): La mediana de la población es diferente de ese valor.
 
 ```{r}
 wilcox.test(muestra$alturas,
@@ -1667,7 +1667,7 @@ wilcox.test(muestra$alturas,
 
 El p-valor indica 0.9419, por lo que es mucho mayor que 0.05 y por tanto no se rechaza la hipótesis nula. Esto significa que no hay suficiente evidencia estadística para concluir que la mediana de las alturas es significativamente diferente de 170 cm.
 
-A diferencia de la prueba t, que evalúa diferencias en la media, la prueba de Wilcoxon analiza diferencias en la **mediana**, lo que la hace robusta a la presencia de valores atípicos o distribuciones sesgadas (recuerda las propiedad de la mediana el el capítulo 4)
+A diferencia de la prueba t, que evalúa diferencias en la media, la prueba de Wilcoxon analiza diferencias en la **mediana**, lo que la hace robusta a la presencia de valores atípicos o distribuciones sesgadas (recuerda las propiedades de la mediana en el capítulo 4)
 
 ## Resumen del capítulo
 
@@ -1679,7 +1679,7 @@ El contraste de hipótesis permite evaluar afirmaciones sobre una población al 
 
 El error tipo I se comete cuando se rechaza una hipótesis nula verdadera, mientras que el error tipo II ocurre cuando no se rechaza una hipótesis nula falsa. Existe una relación inversa entre ambos: reducir la probabilidad de cometer un error tipo I aumenta la probabilidad de cometer un error tipo II y viceversa. La capacidad de detectar un efecto real cuando este existe se conoce como poder de la prueba y depende del tamaño de la muestra, la variabilidad de los datos y la distancia entre $H_0$ y $H_1$. A medida que la muestra es mayor o la diferencia entre la media nula y la alternativa es más grande, el poder de la prueba aumenta y la probabilidad de error tipo II disminuye.
 
-La validez de estos métodos depende del cumplimiento de ciertos supuestos, como la aleatoriedad en el muestreo y la independencia de las observaciones. Además, la normalidad de los datos es esencial en pruebas paramétricas, por lo que se utiliza la prueba de Shapiro-Wilk para verificar este supuesto. Si los datos no siguen una distribución normal, se pueden emplear métodos no paramétricos, como la prueba de los rangos con signo de Wilcoxon, que no asumen una distribución específica.
+La validez de estos métodos depende del cumplimiento de ciertos supuestos, como la aleatoriedad en el muestreo y la independencia de las observaciones. Además, la normalidad de los datos importa sobre todo en muestras pequeñas, ya que en las grandes el Teorema del Límite Central cubre a la media. Para evaluarla se puede usar la prueba de Shapiro-Wilk. Si los datos no siguen una distribución normal, se pueden emplear métodos no paramétricos, como la prueba de los rangos con signo de Wilcoxon, que no asumen una distribución específica.
 
 ## Ejercicios
 

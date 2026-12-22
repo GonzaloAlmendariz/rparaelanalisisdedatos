@@ -6,13 +6,13 @@ execute:
 
 # Fundamentos de R
 
-En el capitulo anterior establecimos la importancia de la ciencia estadística para la investigación. Hacer análisis estadístico implica necesariamente realizar numerosos cálculos matemáticos, organizar los resultados y crear gráficos que representen adecuadamente los hallazgos de nuestra investigación. Para ello, han surgido numerosos programas de análisis estadístico, cada uno con enfoques y características particulares. Una de esas herramientas es **R**, el lenguaje de programación que utilizaremos en esta guía para explorar los fundamentos de la estadística.
+En el capítulo anterior establecimos la importancia de la ciencia estadística para la investigación. Hacer análisis estadístico implica necesariamente realizar numerosos cálculos matemáticos, organizar los resultados y crear gráficos que representen adecuadamente los hallazgos de nuestra investigación. Para ello, han surgido numerosos programas de análisis estadístico, cada uno con enfoques y características particulares. Una de esas herramientas es **R**, el lenguaje de programación que utilizaremos en esta guía para explorar los fundamentos de la estadística.
 
-R es un lenguaje de programación y un entorno de software **creado específicamente para el análisis estadístico y la representación gráfica**. Fue desarrollado en la década de 1990 por los estadísticos Ross Ihaka y Robert Gentleman [@datacampAllAboutR] . El lenguaje R fue desarrolado como un esfuerzo por diseñar una herramienta que facilite la aplicación de métodos estadísticos desde básicos hasta avanzados y que sea lo suficientemente flexible para adaptarse a diversas necesidades de investigación y análisis.
+R es un lenguaje de programación y un entorno de software **creado específicamente para el análisis estadístico y la representación gráfica**. Fue desarrollado en la década de 1990 por los estadísticos Ross Ihaka y Robert Gentleman [@datacampAllAboutR] . El lenguaje R fue desarrollado como un esfuerzo por diseñar una herramienta que facilite la aplicación de métodos estadísticos desde básicos hasta avanzados y que sea lo suficientemente flexible para adaptarse a diversas necesidades de investigación y análisis.
 
-La mayor ventaja de R radica en que es un software de código abierto y gratuito, lo que significa que no existen barreras económicas, cualquiera puede descargarlo y usarlo sin costo alguno. Esto ha asegurado que tenga una comunidad activa que continuamente expande sus capacidades inclso fuera del análsis estadístico.
+La mayor ventaja de R radica en que es un software de código abierto y gratuito, lo que significa que no existen barreras económicas, cualquiera puede descargarlo y usarlo sin costo alguno. Esto ha asegurado que tenga una comunidad activa que continuamente expande sus capacidades incluso fuera del análisis estadístico.
 
-Por lo tanto, R es una herramienta sumamente útil para realizar una gran conjuto de tareas, muchas de ellas necesarias para responder a las preguntas planteadas en nuestra investigación. Estas tareas incluyen:
+Por lo tanto, R es una herramienta sumamente útil para realizar un gran conjunto de tareas, muchas de ellas necesarias para responder a las preguntas planteadas en nuestra investigación. Estas tareas incluyen:
 
 -   **Manipulación y limpieza de datos:** Filtrar, transformar y limpiar conjuntos de datos para organizarlos y prepararlos de manera adecuada para el análisis posterior.
 
@@ -32,7 +32,7 @@ Llamamos "lenguaje" a estos sistemas porque tienen mucho en común con los idiom
 
 Piensa por un momento en cómo aprendes un nuevo idioma: primero necesitas familiarizarte con su vocabulario, entender las reglas gramaticales que rigen cómo se estructuran las oraciones y luego practicar combinándolos para expresar ideas más complejas. Aprender R no es muy diferente. El código es su vocabulario, compuesto por funciones, objetos y operadores que utilizamos para comunicar instrucciones a la computadora.
 
-Al igual que hay múltiples idiomas, también existen muchos lenguajes de programación, cada uno adaptado a propósitos específicos. Python, por ejemplo, es conocido por su uso en inteligencia artificial y desarrollo web, mientras que SQL se utiliza para gestionar bases de datos. Si bien esta guia no tocará otros lenguajes espero también te sirva sirve como una excelente introducción al mundo de la programación.
+Al igual que hay múltiples idiomas, también existen muchos lenguajes de programación, cada uno adaptado a propósitos específicos. Python, por ejemplo, es conocido por su uso en inteligencia artificial y desarrollo web, mientras que SQL se utiliza para gestionar bases de datos. Si bien esta guía no tocará otros lenguajes, espero también te sirva como una excelente introducción al mundo de la programación.
 
 ## Instalación de R y RStudio
 
@@ -41,7 +41,7 @@ Para utilizar R desde nuestras computadoras, debemos instalar R y RStudio, ya qu
 -   **R:** Es el lenguaje de programación y entorno de software en el que se realizan análisis estadísticos y se crean paquetes. R forma la base que necesitaremos para realizar cálculos, análisis y visualización de datos.
 -   **RStudio:** Un entorno de desarrollo integrado (IDE) para R, usado para escribir scripts y ejecutar análisis, así como para producir informes. RStudio proporciona una interfaz más fácil y amigable de navegar además de añadir otras herramientas útiles al momento de trabajar.
 
-> Un **IDE (Entorno de Desarrollo Integrado)** es un programa que ayuda de manera inteligente a escribir y ejecutar el código de manera organizada. Es una herramienta todo en uno que cuenta con un área para escribir el código, verificar errores, ejecutarlo y ver los resultados. También tiene características útiles, como resaltado de comandos e intentat predecir tu próximo código y darte sugerencias de opciones mientras se escribe.
+> Un **IDE (Entorno de Desarrollo Integrado)** es un programa que ayuda de manera inteligente a escribir y ejecutar el código de manera organizada. Es una herramienta todo en uno que cuenta con un área para escribir el código, verificar errores, ejecutarlo y ver los resultados. También tiene características útiles, como resaltado de comandos e intenta predecir tu próximo código y darte sugerencias de opciones mientras se escribe.
 
 **Pasos para instalar R:**
 
@@ -131,7 +131,7 @@ Este enfoque es primordial para que trabajes directamente desde tu carpeta de tr
 
 ### Flujo de trabajo
 
-Cuando trabajamos con un documento Quarto, seguimos un flujo estructurado que combina texto explicativo, bloques de código y los resultados generados en un único archivo. Este flujo de trabajo organiza y centraliza nuestro análisis, garantizando que sea reproducible y fácil de compartir. Para ello, debemos entener el rol de cada panel.
+Cuando trabajamos con un documento Quarto, seguimos un flujo estructurado que combina texto explicativo, bloques de código y los resultados generados en un único archivo. Este flujo de trabajo organiza y centraliza nuestro análisis, garantizando que sea reproducible y fácil de compartir. Para ello, debemos entender el rol de cada panel.
 
 **La consola** en RStudio es el núcleo donde se procesan las instrucciones que escribimos. Cada vez que ejecutas un bloque de código, este se envía a la consola, donde R lo interpreta y devuelve un resultado. Piensa en la consola como el "cerebro" que recibe tus órdenes, las ejecuta y genera una respuesta, ya sea un cálculo, un gráfico o una tabla. La consola de RStudio es la sección donde puedes escribir código directamente y ejecutarlo inmediatamente al presionar **Enter**.
 
@@ -139,7 +139,7 @@ Aunque puedes escribir directamente en la consola, las instrucciones que ingresa
 
 ![](images/clipboard-2228732215.png)
 
-**La fuente**, que en nuestor caso es un documento Quarto, actúa como un registro estructurado de tu análisis.
+**La fuente**, que en nuestro caso es un documento Quarto, actúa como un registro estructurado de tu análisis.
 
 ![](images/clipboard-2971498337.png)
 
@@ -157,7 +157,7 @@ Al ejecutar el *chunk*, todas las líneas dentro de él se enviarán a la conso
 
 ![](images/clipboard-2866205978.png)
 
-Estos *chunks* permiten escribir instrucciones que la consola ejecutará, pero al estar integrados en el documento, también puedes guardarlos y reproducirlos en el futuro. Esto hace que el documento Quarto sea una herramienta ideal para registrar tus pasos, explicar tus decisiones y presentar los resultados de forma clara. Los gasos generalmente son los siguentes:
+Estos *chunks* permiten escribir instrucciones que la consola ejecutará, pero al estar integrados en el documento, también puedes guardarlos y reproducirlos en el futuro. Esto hace que el documento Quarto sea una herramienta ideal para registrar tus pasos, explicar tus decisiones y presentar los resultados de forma clara. Los casos generalmente son los siguientes:
 
 ![](images/clipboard-3132245154.png)
 
@@ -197,7 +197,7 @@ Presiona este botón para ejecutar todo el código en la consola y también para
 
 ## Objetos
 
-En R, cualquier entidad que se cree y preserve en la memoria durante una sesión se llama objeto. Puede ser un número, un texto, un conjunto de datos, una función, un gráfico y así sucesivamente. Puedes almacenar datos en objetos y luego usarlos para cálculos o análisis. Para poder ah\\\\hacer ello, utilizamos el operador `=` o `<-` para asignar un valor a un objeto. Por ejemplo, podemos asignar el resultado de una operación a un objeto:
+En R, cualquier entidad que se cree y preserve en la memoria durante una sesión se llama objeto. Puede ser un número, un texto, un conjunto de datos, una función, un gráfico y así sucesivamente. Puedes almacenar datos en objetos y luego usarlos para cálculos o análisis. Para poder hacer ello, utilizamos el operador `=` o `<-` para asignar un valor a un objeto. Por ejemplo, podemos asignar el resultado de una operación a un objeto:
 
 ```{r}
 # Asignar el valor 10 al objeto 'a'
@@ -290,7 +290,7 @@ Por eso, aquí tienes una tabla con una clasificación que te ayudará a explora
 |  | `as.Date()` | Convierte datos en formato de fecha. |
 |  | `difftime()` | Calcula la diferencia entre dos fechas. |
 
-**Nota:** No te precupes, no debes conocerlas todas aún. A medida que avancemos en el libro, exploraremos muchas de estas funciones en detalle. Sin embargo, te animo a echar un vistazo a su diversidad para que te familiarices con las capacidades que R ofrece.
+**Nota:** No te preocupes, no debes conocerlas todas aún. A medida que avancemos en el libro, exploraremos muchas de estas funciones en detalle. Sin embargo, te animo a echar un vistazo a su diversidad para que te familiarices con las capacidades que R ofrece.
 
 ## Paquetes
 
@@ -701,7 +701,7 @@ any(mi_vector > 18)
 
 ### Selección de elementos en vectores
 
-Puedes extraer elementos específicos usando corchetes `[]`. Para acceder a un elemento en una posición específica, indica su **índice** dentro de los corchetes. Esto significa acceder a un valor según su posición dentro del vector. En R, las posiciones comienzan en **1**, no en 0 como en otros lenguajes de programación (como Python, por eejmplo).
+Puedes extraer elementos específicos usando corchetes `[]`. Para acceder a un elemento en una posición específica, indica su **índice** dentro de los corchetes. Esto significa acceder a un valor según su posición dentro del vector. En R, las posiciones comienzan en **1**, no en 0 como en otros lenguajes de programación (como Python, por ejemplo).
 
 ```{r}
 # Seleccionar el primer elemento del vector
@@ -813,7 +813,7 @@ mi_vector[c("b", "d")]
 
 Los nombres son especialmente útiles cuando los elementos tienen un significado asociado, ya que hacen que el código sea más fácil de leer y entender.
 
-Por último, debe saber también saber que puedes guardar los elementos seleccionados en un nuevo objeto para trabajar con ellos más adelante. Por ejemplo, si quisieras guardar todos los elementos mayores que 8 en un nuevo vector:
+Por último, debes saber también que puedes guardar los elementos seleccionados en un nuevo objeto para trabajar con ellos más adelante. Por ejemplo, si quisieras guardar todos los elementos mayores que 8 en un nuevo vector:
 
 ```{r}
 # Guardar elementos mayores que 8 en un nuevo objeto
@@ -936,11 +936,11 @@ R es un lenguaje de programación diseñado específicamente para el análisis e
 
 Las funciones son bloques de código que realizan tareas específicas, como cálculos, transformación de datos o visualización gráfica. Por ejemplo, `sum()` calcula la suma de valores. Los paquetes en R son colecciones de funciones especializadas que amplían las capacidades del lenguaje. Para usarlos, primero deben instalarse con `install.packages()` y luego cargarse con `library()`.
 
-Los elementos en R representan datos básicos y están asociados a tipos como **numéricos** (para valores continuos), **enteros** (para conteos), **lógicos** (TRUE o FALSE), y **caracteres** (texto). Estos tipos se relacionan con variables estadísticas, como valores continuos o categorías. Los elementos lógicos se usan para realizar comparaciones, y los numéricos permiten operaciones matemáticas básicas,.
+Los elementos en R representan datos básicos y están asociados a tipos como **numéricos** (para valores continuos), **enteros** (para conteos), **lógicos** (TRUE o FALSE), y **caracteres** (texto). Estos tipos se relacionan con variables estadísticas, como valores continuos o categorías. Los elementos lógicos se usan para realizar comparaciones, y los numéricos permiten operaciones matemáticas básicas.
 
 Los objetos en R son estructuras que almacenan datos y facilitan su organización. Los principales tipos son: **vectores** (secuencia de elementos del mismo tipo), **matrices** (estructuras tabulares del mismo tipo), **listas** (colecciones heterogéneas), **factores** (categorías), y **data frames** (estructuras tabulares donde cada columna puede almacenar diferentes tipos de elementos).
 
-Los vectores son el tipo de objeto más básico en R y contienen elementos del mismo tipo. Se pueden realizar operaciones matemáticas o estadísticas directamente sobre ellos.También es posible filtrar elementos con índices o condiciones lógicas,
+Los vectores son el tipo de objeto más básico en R y contienen elementos del mismo tipo. Se pueden realizar operaciones matemáticas o estadísticas directamente sobre ellos. También es posible filtrar elementos con índices o condiciones lógicas,
 
 ## Ejercicios
 
