@@ -726,8 +726,6 @@ encuesta %>%
   arrange(desc(SatisfaccionPromedio)) 
 ```
 
-Sí, hay varias funciones interesantes en **`dplyr`** que podrías agregar a tu apartado para ampliar las capacidades de manipulación de datos. Aquí te dejo algunas funciones adicionales que pueden mejorar el análisis y limpieza de datos:
-
 6.  `rename()`: Renombrar columnas
 
     Si necesitas cambiar el nombre de una columna, puedes usar `rename()`.\

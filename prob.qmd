@@ -1308,8 +1308,6 @@ Gracias al **Teorema del Límite Central**, podemos aplicar métodos de inferenc
 
 Sabemos que la distribución normal está definida por dos parámetros fundamentales: la **media** y la **desviación estándar**, representadas como $\mu$ y $\sigma$, respectivamente. La media $\mu$ indica el centro de la distribución, mientras que la desviación estándar $\sigma$ mide la dispersión de los datos alrededor de esa media. Cuando realizamos múltiples simulaciones de muestras y calculamos sus estadísticas (como la media muestral $\bar{x}$), observamos que estas estadísticas siguen una **distribución muestral**.
 
-Aquí tienes una versión mejorada y más clara del párrafo, con un tono más explicativo y fluido:
-
 En este contexto, es importante comprender la diferencia entre la **media de la población** ($\mu$) y la **media muestral** ($\bar{x}$). La media poblacional $\mu$ es un valor fijo y desconocido que queremos estimar, mientras que la media muestral $\bar{x}$ es el promedio de los datos en una muestra y puede variar de una muestra a otra. Sin embargo, gracias al **Teorema del Límite Central**, sabemos que si tomamos muchas muestras y calculamos sus medias, estas medias muestrales ($\bar{x}$) seguirán una distribución en torno a $\mu$. En otras palabras, aunque cada muestra pueda producir una media ligeramente diferente, **en promedio, la media muestral estará muy cerca de la media poblacional**.
 
 Pero, ¿qué tan cerca está realmente $\bar{x}$ de $\mu$ en cada caso? Para responder a eso usamos el concepto de **error estándar**. El error estándar no es más que la **desviación estándar** de la distribución de $\bar{x}$, y nos dice **qué tan dispersas están las medias muestrales** alrededor de la media poblacional. Se calcula así:

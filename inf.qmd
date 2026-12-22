@@ -1065,8 +1065,6 @@ length(apoyo$apoyo)
 
 $n = 350$
 
-**(cambiar por 0.62)**
-
 Proporción de la muestra (porcentaje que votaría por el partido A):
 
 ```{r}

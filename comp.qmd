@@ -1172,8 +1172,6 @@ $$
 
 donde $s_d$ es la desviación estándar de las diferencias y $n$ es el número de pares de observaciones.
 
-Aquí tienes el resto del código con la notación LaTeX correctamente aplicada:
-
 Por lo que
 
 $$
