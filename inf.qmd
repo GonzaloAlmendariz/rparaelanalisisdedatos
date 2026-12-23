@@ -279,7 +279,7 @@ $$
 
 Como el intervalo es **simétrico**, la cola izquierda contiene $\alpha/2 = 0.005$ y la cola derecha también $\alpha/2 = 0.005$.
 
-![Elaboración propia](images/Observación-11.png)
+![Elaboración propia](images/Observación-11.png)
 
 Por ello, para asegurarnos de que el intervalo de confianza abarque **el 99% central de la distribución simétrica**, debemos establecer un **0.5% en cada cola**.
 
@@ -1618,7 +1618,7 @@ O usa el QR:
 
 ![Dirígete a la pestaña Correlación](images/QR_Code_1745519927.png){fig-align="center" width="85"}
 
-![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/Ilustración_sin_título-2.png){fig-align="center" width="526"}
+![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/Ilustración_sin_título-2.png){fig-align="center" width="526"}
 
 ## Supuestos en la inferencia
 
