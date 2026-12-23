@@ -26,7 +26,7 @@ Este capítulo es extenso, ya que cubre una amplia gama de conceptos fundamental
 
 Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
 
-![Elaboración propia](images/Observación-01.png)
+![Elaboración propia](images/Observación-01.png)
 
 Recuerda que, en el capítulo anterior, cuando exploramos los tipos de objetos en R, vimos que, a diferencia de una matriz (que también tiene una forma tabular pero almacena datos de un solo tipo), un `data.frame` permite que cada columna contenga datos de diferentes tipos. Esto significa que podemos trabajar simultáneamente con variables numéricas, categóricas o lógicas dentro de una misma estructura.
 
@@ -65,7 +65,7 @@ encuesta$Medio_de_comunicación_preferido
 
 Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel "Entorno" (Environment) y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
 
-![](images/Observación-6.png)
+![](images/Observación-6.png)
 
 Otra forma, desde la consola, es usar la función `View()`. Por ejemplo, si tu **data.frame** se llama `encuesta`, simplemente escribe el siguiente código en la consola:
 
@@ -1170,7 +1170,7 @@ bienestar = bienestar %>%
 head(bienestar, 10)
 ```
 
-![Manipular datos es parte esencial de un análisis bien estructurado](images/Ilustración_sin_título%201.png){fig-align="center" width="453"}
+![Manipular datos es parte esencial de un análisis bien estructurado](images/Ilustración_sin_título%201.png){fig-align="center" width="453"}
 
 Flor era consciente de que podía interpretar mejor sus resultados visualmente, así que decidió usar ggplot2 para crear VISUALIZACIONES.
 
@@ -1231,7 +1231,7 @@ ggplot(bienestar, aes(x = nivel_educativo,
   theme(legend.position = "none")
 ```
 
-![Los gráficos nos ayudan a representar el comportamiento de nuestras variables y la relación entre ellas](images/Ilustración_sin_título%202.png){fig-align="center" width="444"}
+![Los gráficos nos ayudan a representar el comportamiento de nuestras variables y la relación entre ellas](images/Ilustración_sin_título%202.png){fig-align="center" width="444"}
 
 ## Resumen del capítulo
 

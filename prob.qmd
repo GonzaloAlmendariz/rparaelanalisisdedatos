@@ -1500,7 +1500,7 @@ dist_muestral %>%
 
 El histograma resultante muestra una **distribución normal** centrada en $21.75$ horas con una dispersión reducida ($0.13$ horas).
 
-![La probabilidad representa la base fundamental de la estadística inferencial](images/Ilustración_sin_título%205.png){fig-align="center" width="472"}
+![La probabilidad representa la base fundamental de la estadística inferencial](images/Ilustración_sin_título%205.png){fig-align="center" width="472"}
 
 ## Resumen del capítulo
 

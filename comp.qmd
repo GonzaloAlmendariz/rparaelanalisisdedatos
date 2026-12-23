@@ -1505,7 +1505,7 @@ $$\
 
 El **p-valor de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo **difícilmente se explica solo por el azar**. En el análisis descriptivo observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la proporción de personas con empleo formal**.
 
-![Comparar múltiples grupos requiere atención al detalle](images/Ilustración_sin_título.png){fig-align="center" width="488"}
+![Comparar múltiples grupos requiere atención al detalle](images/Ilustración_sin_título.png){fig-align="center" width="488"}
 
 ## Supuestos
 

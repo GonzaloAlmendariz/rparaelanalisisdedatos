@@ -1123,7 +1123,7 @@ Hay veces en que las categorías de la variable respuesta no tienen un orden inh
 
 En muchos casos, los datos no vienen en observaciones individuales sueltas, sino **agrupadas por contextos**: estudiantes dentro de escuelas, personas dentro de distritos, ciudadanos dentro de países. Aquí usamos modelos **multinivel o mixtos**, que permiten modelar tanto los efectos individuales como los contextuales, y estimar la variabilidad entre niveles.
 
-![No todo se ajusta a un modelo lineal](images/Ilustración_sin_título%203.png){fig-align="center" width="471"}
+![No todo se ajusta a un modelo lineal](images/Ilustración_sin_título%203.png){fig-align="center" width="471"}
 
 ### Modelos lineales generalizados
 
