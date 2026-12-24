@@ -297,7 +297,7 @@ Las medidas de forma de la distribución nos permiten describir la simetría y e
 
 La asimetría mide la simetría de la distribución de los datos. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de manera uniforme a ambos lados de la media.
 
-![Elaboración propia](images/Observación-8.png)
+![Elaboración propia](images/Observación-8.png)
 
 La asimetría describe si la cola de la distribución se inclina más hacia la derecha o hacia la izquierda, lo cual nos indica qué tan equilibrada está la distribución respecto a su centro.
 
@@ -1020,7 +1020,7 @@ Ahora que hemos explorado cada variable por separado, llega el momento de analiz
 
 En los análisis multivariados, el objetivo principal es estudiar las relaciones entre variables para comprender patrones y tendencias en los datos. Se dice que existe una **asociación** entre dos variables cuando los cambios en una están relacionados con los cambios en la otra. El análisis de la relación entre dos variables se conoce como **análisis bivariado**. En principio, la asociación es **simétrica**, ya que si X está asociada con Y, entonces Y también lo está con X. Sin embargo, en muchos enfoques analíticos, se asigna un rol específico a cada variable para facilitar la interpretación. En este caso, se distingue entre la **variable respuesta**, que representa el fenómeno que se desea estudiar, y la **variable explicativa**, que ayuda a entender cómo este resultado varía en función de sus valores, ya sea a través de categorías (si es categórica) o a lo largo de un rango (si es numérica). En este capítulo veremos como métodos descriptivos como la **correlación** ambas variables se tratan de manera equivalente mientras que en modelos inferenciales como la **regresión** se asume direccionalidad (8.1.4).
 
-![Elaboración propia](images/Observación-9.png)
+![Elaboración propia](images/Observación-9.png)
 
 El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
 
@@ -1096,7 +1096,7 @@ gapminder_2007 %>%
 
 Es común encontrar estudios o titulares que afirman que "X causa Y", cuando en realidad lo único que muestran es que ambas variables están correlacionadas. Sin embargo, es fundamental comprender que la **correlación, por sí sola, no implica causalidad**. Por poner un ejemplo absurdo, imaginemos que analizamos los datos de una ciudad y notamos una correlación fuerte entre dos variables, a medida que aumenta la venta de helado, también se incrementan los accidentes en la playa. ¿Significa esto que comer más helado aumenta el riesgo de sufrir un accidente en la playa? **Por supuesto que no**. Lo que realmente ocurre es que hay una **variable oculta (lurking variable)** detrás de esta relación: el verano. Cuando las temperaturas suben, más personas compran helado y, al mismo tiempo, más gente acude a la playa, lo que naturalmente incrementa el número de accidentes. Sin considerar esta tercera variable, podríamos llegar a una conclusión errónea. Y aunque este ejemplo pueda parecer exagerado, este tipo de relaciones engañosas son muy comunes y se conocen como **correlaciones espurias**. De hecho, muchas de ellas han sido documentadas de manera entretenida en la página [**Spurious Correlations**](https://www.tylervigen.com/spurious-correlations), donde se encuentran ejemplos llamativos, como la aparente relación entre el consumo de queso y las muertes por enredarse en sábanas.
 
-La correlación es una herramienta muy útil para identificar **asociaciones entre variables**, lo que puede ser clave para formular hipótesis o detectar patrones en los datos. La correlación nos permite entender cómo dos variables se relacionan entre sí, lo que en sí mismo tiene un gran valor analítico. **El problema surge cuando la correlación se interpreta como evidencia de causalidad sin una evaluación adecuada**. Confundir correlación con causalidad puede tener consecuencias serias cuando se reportan resultados sin el debido análisis. Este tipo de errores pueden influir en decisiones políticas, económicas o de salud pública, generando interpretaciones equivocadas de la realidad y como científicos sociales, debemos ser cautelosos al interpretar los datos. En el **capítulo 9**, exploraremos este tema en mayor profundidad.
+La correlación es una herramienta muy útil para identificar **asociaciones entre variables**, lo que puede ser clave para formular hipótesis o detectar patrones en los datos. La correlación nos permite entender cómo dos variables se relacionan entre sí, lo que en sí mismo tiene un gran valor analítico. **El problema surge cuando la correlación se interpreta como evidencia de causalidad sin una evaluación adecuada**. Confundir correlación con causalidad puede tener consecuencias serias cuando se reportan resultados sin el debido análisis. Este tipo de errores pueden influir en decisiones políticas, económicas o de salud pública, generando interpretaciones equivocadas de la realidad y como científicos sociales, debemos ser cautelosos al interpretar los datos. En el **capítulo 8**, exploraremos este tema en mayor profundidad.
 
 **Bivariado categórico: Tablas de contingencia**
 
@@ -1417,7 +1417,7 @@ ggplot(confianza, aes(x = as.factor(confianza_congreso),
 
 Cada barra muestra cómo ven la economía las personas de un mismo nivel de confianza. Entre quienes no confían en el Congreso (nivel 4), seis de cada diez consideran que la situación económica es mala o muy mala, mientras que entre quienes confían algo (nivel 2) lo piensa menos de un tercio.
 
-![La estadística descriptiva nos permite entender el comportamiento de nuestras variables](images/Ilustración_sin_título%204.png){fig-align="center" width="594"}
+![La estadística descriptiva nos permite entender el comportamiento de nuestras variables](images/Ilustración_sin_título%204.png){fig-align="center" width="594"}
 
 ## Resumen del capítulo
 

@@ -139,7 +139,7 @@ Por ejemplo:
 
 En el caso de un intervalo de confianza del 95%, $\alpha = 0.05$, lo que significa que, de cada 100 intervalos construidos con este método, unos 5 no contendrían el verdadero valor poblacional. El intervalo que ya calculamos lo contiene o no lo contiene; el porcentaje habla del método. Este margen de error del 5% normalmente se reparte en ambos extremos de la distribución (2.5% a la izquierda y 2.5% a la derecha) pero en algunas pruebas también puede distribuirse a un solo lado.
 
-Para construir un **intervalo de confianza** al estimar una proporción, debemos determinar **cuántos errores estándar** debemos desplazarnos a la izquierda y a la derecha de la media de la distribución muestral para capturar un área de la distribución que corresponda al nivel de confianza seleccionado. ¿Recuerdas el **valor z** en la distribución normal? (8.5). La distribución de las proporciones muestrales sigue aproximadamente una **distribución normal**, lo que nos permite utilizar los **valores críticos** $z$ para definir los límites del intervalo.
+Para construir un **intervalo de confianza** al estimar una proporción, debemos determinar **cuántos errores estándar** debemos desplazarnos a la izquierda y a la derecha de la media de la distribución muestral para capturar un área de la distribución que corresponda al nivel de confianza seleccionado. ¿Recuerdas el **valor z** en la distribución normal? (5.5). La distribución de las proporciones muestrales sigue aproximadamente una **distribución normal**, lo que nos permite utilizar los **valores críticos** $z$ para definir los límites del intervalo.
 
 El valor $z$ representa **cuántos errores estándar debemos alejarnos de la media** a ambos lados para capturar la fracción deseada de la distribución. Es decir, nos permite establecer un rango dentro del cual se encuentra la verdadera proporción poblacional. Este valor crítico depende del **nivel de confianza elegido**, ya que cuanto mayor sea el nivel de confianza, más lejos debemos extender el intervalo para asegurarnos de que incluya el parámetro poblacional en la mayoría de los casos.
 
@@ -279,7 +279,7 @@ $$
 
 Como el intervalo es **simétrico**, la cola izquierda contiene $\alpha/2 = 0.005$ y la cola derecha también $\alpha/2 = 0.005$.
 
-![Elaboración propia](images/Observación-11.png)
+![Elaboración propia](images/Observación-11.png)
 
 Por ello, para asegurarnos de que el intervalo de confianza abarque **el 99% central de la distribución simétrica**, debemos establecer un **0.5% en cada cola**.
 
@@ -1618,7 +1618,7 @@ O usa el QR:
 
 ![Dirígete a la pestaña Correlación](images/QR_Code_1745519927.png){fig-align="center" width="85"}
 
-![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/Ilustración_sin_título-2.png){fig-align="center" width="526"}
+![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/Ilustración_sin_título-2.png){fig-align="center" width="526"}
 
 ## Supuestos en la inferencia
 

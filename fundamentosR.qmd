@@ -220,13 +220,13 @@ Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe ten
 
 Las objetos se almacenan en el entorno (environment) de R y lo puedes apreciar en la ventana superior derecha del entorno de RStudio.
 
-![Elaboración propia](images/Observación-3.png)
+![Elaboración propia](images/Observación-3.png)
 
 ## Funciones
 
 Anteriormente mencionamos que R es un lenguaje de programación que nos permite comunicarnos con la computadora para que esta realice tareas utilizando nuestros datos (input) y nos devuelva un resultado (output). Para que estas tareas se lleven a cabo, primero debemos indicarle a la computadora cómo hacerlo, y estas indicaciones se dan a través de **funciones**. Las funciones son instrucciones representadas por palabras seguidas de paréntesis, que le dicen a R que ejecute una acción específica.
 
-![Elaboración propia](images/Observación-4.png)
+![Elaboración propia](images/Observación-4.png)
 
 Las funciones en R pueden recibir **argumentos** (los valores que se colocan dentro del paréntesis). Estos argumentos pueden ser tanto los datos a procesar como instrucciones adicionales que le indican a la función cómo debe realizar la tarea.
 
@@ -294,7 +294,7 @@ Por eso, aquí tienes una tabla con una clasificación que te ayudará a explora
 
 ## Paquetes
 
-En R, muchas de las cosas que queremos hacer se pueden realizar con "paquetes". En R, un paquete es generalmente un conjunto de herramientas con funciones específicas para realizar tareas específicas. Existen paquetes para prácticamente todo. Por ejemplo, el paquete `dplyr` (6.5) es un paquete ampliamente utilizado para la manipulación de datos como filtrar valores o crear nuevas columnas. Pero antes, necesitamos entender la diferencia entre instalar un paquete y cargar un paquete en R.
+En R, muchas de las cosas que queremos hacer se pueden realizar con "paquetes". En R, un paquete es generalmente un conjunto de herramientas con funciones específicas para realizar tareas específicas. Existen paquetes para prácticamente todo. Por ejemplo, el paquete `dplyr` (3.5) es un paquete ampliamente utilizado para la manipulación de datos como filtrar valores o crear nuevas columnas. Pero antes, necesitamos entender la diferencia entre instalar un paquete y cargar un paquete en R.
 
 ### Instalar un paquete
 
@@ -325,7 +325,7 @@ Por ejemplo, el paquete `psych` tiene una función `describe` que produce un
 psych::describe(iris)
 ```
 
-Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas antes, no te asustes, vamos a usar `psych` en la sección de Estadística Descriptiva (7.0) para calcular e interpretar estadísticas descriptivas para nuestros datos.
+Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas antes, no te asustes, vamos a usar `psych` en la sección de Estadística Descriptiva (capítulo 4) para calcular e interpretar estadísticas descriptivas para nuestros datos.
 
 **Recuerda:**
 
@@ -538,7 +538,7 @@ mi_lista = list(numeros, letras, matriz_numerica)
 mi_lista
 ```
 
-![Una lista es capaz de almacenar elementos e incluso objetos de todo tipo, incluso otras listas. Elaboración propia](images/Observación-5.png)
+![Una lista es capaz de almacenar elementos e incluso objetos de todo tipo, incluso otras listas. Elaboración propia](images/Observación-5.png)
 
 4.  **Factores:**
     -   Son una forma de sistematizar datos categóricos, puedes utilizarlos para ordenar tus variables ordinales o nominales.
@@ -928,7 +928,7 @@ psych::describe(participacion)
 
 Hablaremos con mayor detalle sobre `describe` y como podemos interpretar sus resultados en el capítulo 4.
 
-![Saber R te da poder](images/Ilustración_sin_título%201-2.png){fig-align="center" width="443"}
+![Saber R te da poder](images/Ilustración_sin_título%201-2.png){fig-align="center" width="443"}
 
 ## Resumen del capítulo
 
