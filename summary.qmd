@@ -10,7 +10,7 @@ Este capítulo marca el inicio formal del recorrido. Se abordan conceptos centra
 
 **Capítulo 2: Fundamentos en R**
 
-El lenguaje R será nuestra herramienta principal a lo largo del libro. En este capítulo se parte de cero: guiamos paso a paso por la instalación de R y RStudio, exploramos su interfaz y aprendemos a organizar un entorno de trabajo estructurado y reproducible. Se introducen conceptos esenciales como objetos, vectores, funciones, paquetes y operaciones básicas, todo explicado de forma accesible pero rigurosa. El enfoque es práctico: se asume que el lector no tiene experiencia previa programando, pero que sí posee el interés genuino por desarrollar habilidades reales para analizar datos con R.
+El lenguaje R será nuestra herramienta principal a lo largo del libro. En este capítulo se parte de cero: guiamos paso a paso por la instalación de R y de un entorno para usarlo, RStudio o Positron, exploramos la interfaz de ambos y aprendemos a organizar un entorno de trabajo estructurado y reproducible. Se introducen conceptos esenciales como objetos, vectores, funciones, paquetes y operaciones básicas, todo explicado de forma accesible pero rigurosa. El enfoque es práctico: se asume que el lector no tiene experiencia previa programando, pero que sí posee el interés genuino por desarrollar habilidades reales para analizar datos con R.
 
 **Capítulo 3: Integración**
 

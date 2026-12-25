@@ -72,9 +72,9 @@ Además, puedes seleccionar una columna de `data.frame` de forma individual util
 encuesta$Medio_de_comunicación_preferido
 ```
 
-Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel "Entorno" (Environment) y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
+Para observar el data.frame de manera visual, podemos localizar su nombre en el panel de objetos (**Environment** en RStudio, **Variables** en Positron) y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos. En Positron, esta vista se llama **Data Explorer** e incluye un resumen de cada variable.
 
-![](images/capturas/environment-abrir-dataframe.png)
+![Vista de un data.frame en RStudio. Elaboración propia](images/capturas/environment-abrir-dataframe.png)
 
 Otra forma, desde la consola, es usar la función `View()`. Por ejemplo, si tu **data.frame** se llama `encuesta`, simplemente escribe el siguiente código en la consola:
 
@@ -479,6 +479,8 @@ El atajo del teclado para el pipe operator (`%>%`) es:
 -   Ctrl + Shift + M (Windows)
 
 -   Cmd + Shift + M (Mac)
+
+El atajo es el mismo en RStudio y en Positron, pero cada programa puede insertar `%>%` o `|>`, según su configuración. El operador `|>` viene incluido en R y cumple la misma función en los ejemplos de este capítulo. En este libro usamos `%>%`. Para que el atajo lo inserte en Positron, abre la configuración con **Ctrl + ,** (**Cmd + ,** en Mac), busca `positron.r.pipe` y elige `%>%`. En RStudio, desmarca **Use native pipe operator** en **Tools \> Global Options \> Code**.
 
 **Un sistema de tuberías**
 
