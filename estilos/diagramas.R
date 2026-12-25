@@ -156,14 +156,14 @@ boton <- function(x, y, texto, ancho, resaltado = FALSE) {
 }
 
 # Bloque de código dentro de un documento Quarto
-bloque <- function(x, y, ancho, lineas, resultado = NULL, play = FALSE) {
+bloque <- function(x, y, ancho, lineas, resultado = NULL, run = FALSE) {
   n <- length(lineas)
   alto <- 0.215 * (n + 2) + 0.2
   piezas <- list(
     annotate("rect", xmin = x, xmax = x + ancho, ymin = y - alto, ymax = y, fill = "#F6F2F0"),
     mono(x + 0.12, y - 0.1, paste(c("```{r}", lineas, "```"), collapse = "\n")),
     annotate("polygon", x = x + ancho - c(0.32, 0.32, 0.12), y = y - c(0.12, 0.34, 0.23),
-             fill = if (play) magenta else verde)
+             fill = if (run) magenta else verde)
   )
   if (!is.null(resultado)) {
     piezas <- c(piezas, list(mono(x + 0.12, y - alto - 0.1, resultado)))

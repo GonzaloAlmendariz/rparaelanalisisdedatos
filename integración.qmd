@@ -1428,6 +1428,7 @@ ggplot(bienestar, aes(x = ingreso_mensual,
                       y = nivel_educativo)) +
   geom_boxplot(fill = "#D5DAFA", outlier.size = 0.8) +
   facet_wrap(~ region) +
+  scale_x_continuous(breaks = c(1000, 3000, 5000)) +
   labs(x = "Ingreso mensual",
        y = "Nivel educativo")
 ```

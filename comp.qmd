@@ -712,7 +712,7 @@ $$
 Dado que los datos son los siguientes:
 
 | **Zona** | **Sí ($x$)** | **No ($n - x$)** | **Total ($n$)** |
-|--------|----------|--------------|-------------|
+|-----------------------|-----------------------|-----------------------|-----------------------|
 | Urbana | 141      | 59           | 200         |
 | Rural  | 70       | 80           | 150         |
 
@@ -1004,7 +1004,7 @@ Imagina que Flor está investigando si existe una **diferencia en la satisfacci�
 Para medir la satisfacción, cada empleado calificó su experiencia laboral en una escala de **0 a 10**, donde:
 
 | **Puntuación** | **Nivel de Satisfacción** |
-|----------------|---------------------------|
+|--------------------------------------------|--------------------------------------------|
 | 0 - 2          | Muy insatisfecho          |
 | 3 - 4          | Insatisfecho              |
 | 5 - 6          | Neutral                   |
