@@ -208,6 +208,19 @@ fig_entorno <- function(datos = list(), valores = list(), detalle = character(),
               family = "mono")
 }
 
+# Opciones de un menú, una debajo de otra, con la elegida señalada
+#   traduccion   nombre en español de la opción elegida
+opciones_menu <- function(x, y, ancho, opciones, elegida, traduccion = "") {
+  y <- y - 0.42 * seq_along(opciones) + 0.21
+  i <- which(opciones == elegida)
+  list(
+    annotate("rect", xmin = x, xmax = x + ancho, ymin = y[i] - 0.2, ymax = y[i] + 0.2,
+             fill = tono_rosa, colour = magenta, linewidth = 0.7),
+    rotulo(x + 0.15, y, opciones, h = 0, tam = 2.5),
+    rotulo(x + ancho - 0.15, y[i], traduccion, h = 1, negrita = TRUE, tam = 2.5)
+  )
+}
+
 # Panel Files con un menú abierto
 #   boton_activo   "New Blank File", "More" o NULL
 #   opciones       opciones del menú y elegida, la que se señala
