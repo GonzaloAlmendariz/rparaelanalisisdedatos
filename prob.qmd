@@ -569,13 +569,16 @@ curvas <- do.call(rbind, lapply(1:3, function(i) {
              y = dnorm(x, normales$media[i], normales$de[i]))
 }))
 
+colores_curvas <- c(magenta, azul, ocre)
 ggplot(curvas, aes(x = x, y = y, colour = nombre, fill = nombre)) +
   geom_area(alpha = 0.25, position = "identity", colour = NA) +
   geom_line(linewidth = 0.8) +
   annotate("text", x = c(1.1, 5, 14.5), y = c(0.34, 0.15, 0.065),
            label = levels(normales$nombre), hjust = 0, size = 3,
-           family = letra, colour = tinta) +
+           family = letra, colour = colores_curvas, fontface = "bold") +
   labs(x = "Valores", y = "Densidad") +
+  scale_colour_manual(values = colores_curvas) +
+  scale_fill_manual(values = colores_curvas) +
   theme(legend.position = "none")
 ```
 
