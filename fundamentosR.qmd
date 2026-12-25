@@ -4,6 +4,11 @@ execute:
   message: false
 ---
 
+```{r}
+#| include: false
+source("estilos/configurar.R")
+```
+
 # Fundamentos de R
 
 Flor ya tiene la pregunta y la muestra de su estudio. En la documentación del Latinobarómetro 2023 encuentra cuántos peruanos respondieron cada opción sobre su confianza en el Congreso: 13 dijeron "mucha", 47 "algo", 292 "poca" y 842 "ninguna". Quiere convertir esos conteos en porcentajes y dejar escrito cómo los calculó. En este capítulo aprenderemos las bases de R, y al final Flor hará sus primeros cálculos.
@@ -59,9 +64,46 @@ Para utilizar R desde nuestras computadoras, debemos instalar R y RStudio, ya qu
 
 ## Interfaz
 
-Para empezar, vamos a utilizar RStudio. Lo primero que debemos hacer es familiarizarnos con la interfaz. Al abrirlo, probablemente lo primero que veas es lo siguiente.
+Para empezar, vamos a utilizar RStudio. Lo primero que debemos hacer es familiarizarnos con la interfaz. Al abrirlo, verás una ventana dividida en paneles, como en el siguiente esquema.
 
-![Extraído de RStudio User Guide](images/capturas/rstudio-paneles.png)
+```{r}
+#| label: fig-rstudio-paneles
+#| fig-cap: "Paneles de RStudio"
+#| fig-asp: 0.68
+#| echo: false
+codigo <- function(x, y, texto) {
+  annotate("text", x = x, y = y, label = texto, hjust = 0, vjust = 1, size = 2.2,
+           family = "mono", colour = tinta, lineheight = 1.15)
+}
+panel <- function(x, y, ancho, alto, numero, titulo, detalle) {
+  list(
+    annotate("rect", xmin = x, xmax = x + ancho, ymin = y - alto, ymax = y,
+             fill = "white", colour = gris, linewidth = 0.4),
+    annotate("rect", xmin = x, xmax = x + ancho, ymin = y - 0.75, ymax = y,
+             fill = "#D5DAFA", colour = gris, linewidth = 0.4),
+    annotate("point", x = x + 0.36, y = y - 0.375, size = 5.4, colour = magenta),
+    annotate("text", x = x + 0.36, y = y - 0.375, label = numero, size = 2.9,
+             colour = "white", family = letra, fontface = "bold"),
+    rotulo(x + 0.72, y - 0.24, titulo, h = 0, negrita = TRUE, tam = 2.7),
+    rotulo(x + 0.72, y - 0.53, detalle, h = 0, tam = 2.3)
+  )
+}
+puntos <- data.frame(x = 6.6 + 2.3 * scales::rescale(mtcars$wt),
+                     y = 0.75 + 1.4 * scales::rescale(mtcars$mpg))
+lienzo(6.8) +
+  panel(0.05, 6.75, 5.2, 3.7, "1", "Source", "Código que se escribe y se guarda") +
+  panel(0.05, 2.95, 5.2, 2.9, "2", "Console", "Ejecución y resultados") +
+  panel(5.35, 6.75, 4.6, 3, "3", "Environment", "Objetos creados") +
+  panel(5.35, 3.65, 4.6, 3.6, "4", "Files, Plots, Packages, Help",
+        "Archivos, gráficos, paquetes y ayuda") +
+  codigo(0.3, 5.75, paste0("1  library(ggplot2)\n2\n3  autos = mtcars\n4  mean(autos$mpg)\n",
+                           "5  ggplot(autos, aes(wt, mpg)) +\n6    geom_point()")) +
+  codigo(0.3, 1.95, paste0("> autos = mtcars\n> mean(autos$mpg)\n[1] 20.09062\n>")) +
+  codigo(5.6, 5.75, "Data\nautos   32 obs. of 11 variables") +
+  annotate("segment", x = 6.4, xend = 9.2, y = 0.55, yend = 0.55, colour = gris) +
+  annotate("segment", x = 6.4, xend = 6.4, y = 0.55, yend = 2.4, colour = gris) +
+  geom_point(data = puntos, aes(x, y), colour = azul, size = 1.1)
+```
 
 Hay cuatro paneles, cada uno indispensable y con un conjunto de funcionalidades:
 

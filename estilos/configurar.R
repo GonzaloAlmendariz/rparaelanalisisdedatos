@@ -204,3 +204,44 @@ fig_errores <- function(casos, alfa = 0.05, lim = c(0.36, 0.98), con_poder = TRU
     labs(x = "Proporción estimada en la encuesta", fill = NULL) +
     if (nrow(casos) > 1) facet_wrap(~panel, ncol = 1)
 }
+
+# Familia de curvas con distintos grados de libertad, de menor a mayor
+#   funciones   lista de densidades, con nombres para la leyenda
+fig_familia <- function(funciones, lim, alto, eje_x, leyenda = "Grados de libertad") {
+  tonos <- c("#DDA3BA", "#C4608A", "#A0134F", "#4A0A27")
+  x <- seq(lim[1], lim[2], length.out = 1201)
+  datos <- do.call(rbind, lapply(names(funciones), function(n) {
+    data.frame(x = x, y = funciones[[n]](x), curva = n)
+  }))
+  datos$curva <- factor(datos$curva, levels = names(funciones))
+  ggplot(datos[is.finite(datos$y), ], aes(x, y, colour = curva)) +
+    geom_line(linewidth = 0.8) +
+    coord_cartesian(ylim = c(0, alto), xlim = lim, expand = FALSE) +
+    scale_colour_manual(values = tail(tonos, length(funciones))) +
+    labs(x = eje_x, y = "Densidad", colour = leyenda)
+}
+
+# Diagramas ---------------------------------------------------------------
+
+# Lienzo sin ejes. Las unidades son décimas del ancho del gráfico: el eje
+# horizontal va de 0 a 10 y el vertical, de 0 a la altura indicada.
+lienzo <- function(alto) {
+  ggplot() +
+    coord_fixed(xlim = c(0, 10), ylim = c(0, alto), expand = FALSE, clip = "off") +
+    theme_void(base_family = letra)
+}
+
+# Caja con un título y un detalle opcional, ubicada por su centro
+caja <- function(x, y, ancho, alto, titulo = "", detalle = NULL,
+                 relleno = "#D5DAFA", borde = NA) {
+  c(list(annotate("rect", xmin = x - ancho / 2, xmax = x + ancho / 2,
+                  ymin = y - alto / 2, ymax = y + alto / 2,
+                  fill = relleno, colour = borde, linewidth = 0.4),
+         rotulo(x, if (is.null(detalle)) y else y + 0.2, titulo, negrita = TRUE)),
+    if (!is.null(detalle)) list(rotulo(x, y - 0.2, detalle, tam = 2.6)))
+}
+
+flecha <- function(x, y, xend, yend, color = tinta) {
+  annotate("segment", x = x, y = y, xend = xend, yend = yend, colour = color,
+           linewidth = 0.5, arrow = grid::arrow(length = grid::unit(5, "pt"), type = "closed"))
+}

@@ -100,9 +100,29 @@ Algunas características del tidyverse:
 
 -   La sintaxis y las funciones están diseñadas para ser fáciles de entender y usar.
 
-[![Extraído de teachdatascience.com](images/figuras/flujo-tidyverse.png){width="95%"}](https://teachdatascience.com/)
+```{r}
+#| label: fig-flujo-tidyverse
+#| fig-cap: "Flujo de trabajo con los paquetes del tidyverse"
+#| fig-asp: 0.52
+#| echo: false
+lienzo(5.2) +
+  annotate("rect", xmin = 3.75, xmax = 8, ymin = 0.1, ymax = 5.1, fill = "#F4F1F2") +
+  rotulo(5.87, 4.8, "Análisis") +
+  caja(0.85, 2.4, 1.6, 1.1, "Importación", "readr, readxl") +
+  caja(2.8, 2.4, 1.6, 1.1, "Limpieza", "tidyr, janitor") +
+  caja(5, 2.4, 1.9, 1.1, "Transformación", "dplyr") +
+  caja(6.85, 3.95, 1.9, 1.1, "Visualización", "ggplot2") +
+  caja(6.85, 0.85, 1.9, 1.1, "Modelado", "lm(), broom") +
+  caja(9.07, 2.4, 1.82, 1.1, "Comunicación", "Quarto", relleno = "#E3B9CA") +
+  flecha(1.67, 2.4, 1.98, 2.4) +
+  flecha(3.62, 2.4, 4.03, 2.4) +
+  flecha(5.1, 2.98, 5.86, 3.75) +
+  flecha(7.1, 3.38, 7.1, 1.42) +
+  flecha(5.86, 1.05, 5.1, 1.82) +
+  flecha(7.8, 2.4, 8.14, 2.4)
+```
 
-La imagen ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
+El esquema ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
 
 El flujo de trabajo incluye las siguientes etapas principales:
 
@@ -261,7 +281,57 @@ colnames(encuesta_csv)
 
 Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listo para ser transformado o analizado.
 
-![Extraído de: https://www.teraflow.ai/3-big-benefits-of-data-cleansing/](images/figuras/limpieza-de-datos.png){width="80%"}
+```{r}
+#| label: fig-limpieza
+#| fig-cap: "Problemas frecuentes en una base y su corrección"
+#| fig-asp: 0.72
+#| echo: false
+# Tabla dibujada celda por celda. Las celdas con problemas van en color.
+tabla <- function(celdas, izquierda, arriba, anchos, resaltadas = NULL, color = NULL) {
+  bordes <- izquierda + c(0, cumsum(anchos))
+  d <- expand.grid(fila = seq_len(nrow(celdas)), col = seq_len(ncol(celdas)))
+  d$texto <- celdas[cbind(d$fila, d$col)]
+  d$x0 <- bordes[d$col]
+  d$x1 <- bordes[d$col + 1]
+  d$y1 <- arriba - (d$fila - 1) * 0.5
+  d$fondo <- ifelse(d$fila == 1, "#D5DAFA", "white")
+  clave <- paste(d$fila, d$col)
+  d$fondo[clave %in% resaltadas] <- color
+  list(
+    geom_rect(data = d, aes(xmin = x0, xmax = x1, ymin = y1 - 0.5, ymax = y1),
+              fill = d$fondo, colour = gris, linewidth = 0.3),
+    geom_text(data = d, aes(x = (x0 + x1) / 2, y = y1 - 0.25, label = texto),
+              size = 2.5, fontface = ifelse(d$fila == 1, "bold", "plain"))
+  )
+}
+antes <- rbind(c("ID", "Edad ", "INGRESO mensual"),
+               c("1", "25", "1500"),
+               c("2", "30", "dos mil"),
+               c("2", "30", "dos mil"),
+               c("3", "", "2500"))
+despues <- rbind(c("id", "edad", "ingreso_mensual"),
+                 c("1", "25", "1500"),
+                 c("2", "30", "2000"),
+                 c("3", "NA", "2500"))
+lienzo(7.2) +
+  rotulo(0.1, 6.95, "Base original", h = 0, negrita = TRUE) +
+  tabla(antes, 0.1, 6.65, c(0.7, 1.1, 2.4),
+        c("1 1", "1 2", "1 3", "3 3", "4 1", "4 2", "4 3", "5 2"), "#E3B9CA") +
+  rotulo(4.9, 6.4, "Nombres de columnas inconsistentes", h = 0) +
+  rotulo(4.9, 5.4, "Tipo de dato incorrecto: texto en vez de número", h = 0) +
+  rotulo(4.9, 4.9, "Fila duplicada", h = 0) +
+  rotulo(4.9, 4.4, "Valor faltante en la edad", h = 0) +
+  guia(4.35, 6.4, 4.8, 6.4) + guia(4.35, 5.4, 4.8, 5.4) +
+  guia(4.35, 4.9, 4.8, 4.9) + guia(4.35, 4.4, 4.8, 4.4) +
+  flecha(2.2, 3.95, 2.2, 3.15) +
+  rotulo(0.1, 2.85, "Base limpia", h = 0, negrita = TRUE) +
+  tabla(despues, 0.1, 2.55, c(0.7, 1.1, 2.4),
+        c("1 1", "1 2", "1 3", "3 3", "4 2"), "#CBE3D5") +
+  rotulo(4.9, 2.3, "Nombres uniformes", h = 0) +
+  rotulo(4.9, 1.3, "Ingreso convertido en número", h = 0) +
+  rotulo(4.9, 0.8, "Valor faltante registrado como NA", h = 0) +
+  guia(4.35, 2.3, 4.8, 2.3) + guia(4.35, 1.3, 4.8, 1.3) + guia(4.35, 0.8, 4.8, 0.8)
+```
 
 **Manejo de valores faltantes**
 
@@ -788,7 +858,30 @@ La creación de gráficos con `ggplot2` se basa en la gramática de los gráfico
 
 Piensa en cada uno de ellos como una capa que va encima. Para construir un gráfico en `ggplot2`, concatenamos diferentes capas usando el operador `+`. Cada capa añade un nuevo componente al gráfico.
 
-![Extraído de: https://cristoichkov.github.io](images/figuras/ggplot2-capas.png)
+```{r}
+#| label: fig-capas-ggplot
+#| fig-cap: "Capas de un gráfico de ggplot2"
+#| fig-asp: 0.8
+#| echo: false
+capas <- data.frame(
+  nivel = 1:7,
+  nombre = c("Datos", "Estética", "Geometría", "Facetas", "Estadísticas",
+             "Coordenadas", "Tema"),
+  codigo = c("ggplot(datos)", "aes()", "geom_*()", "facet_*()", "stat_*()",
+             "coord_*()", "theme()")
+)
+rombos <- do.call(rbind, lapply(capas$nivel, function(i) {
+  data.frame(nivel = i, x = c(3, 5, 7, 5), y = i + c(0, -0.62, 0, 0.62))
+}))
+lienzo(8) +
+  geom_polygon(data = rombos, aes(x, y, group = nivel, fill = nivel),
+               alpha = 0.85, colour = "white", linewidth = 0.5) +
+  geom_text(data = capas, aes(x = 2.75, y = nivel, label = nombre),
+            hjust = 1, size = 3.1, fontface = "bold") +
+  geom_text(data = capas, aes(x = 7.25, y = nivel, label = codigo),
+            hjust = 0, size = 2.8, family = "mono") +
+  scale_fill_gradient(low = magenta, high = "#D5DAFA", guide = "none")
+```
 
 Vamos a empezar con un gráfico de dispersión básico utilizando el conjunto de datos `gapminder`. Este conjunto contiene datos sobre el Producto Interno Bruto (PIB) per cápita, la esperanza de vida y otros indicadores para varios países a lo largo del tiempo.
 

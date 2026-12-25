@@ -1025,7 +1025,15 @@ La distribución F tiene características particulares que la hacen adecuada par
 
 Otra propiedad importante es que la forma de la distribución F **cambia según los grados de libertad**. En cada prueba ANOVA, hay dos conjuntos de grados de libertad: uno asociado a la variabilidad entre los grupos y otro a la variabilidad dentro de los grupos. A medida que aumentan los grados de libertad, la distribución F se va pareciendo más a una distribución normal, pero sigue siendo asimétrica.
 
-![Extraído de: https://es.wikipedia.org/wiki/Distribución_F](images/figuras/distribucion-f.png)
+```{r}
+#| label: fig-distribucion-f
+#| fig-cap: "Distribución F según los grados de libertad entre grupos y dentro de los grupos"
+#| fig-asp: 0.58
+#| echo: false
+fig_familia(list("2 y 20" = function(x) df(x, 2, 20), "5 y 20" = function(x) df(x, 5, 20),
+                 "10 y 50" = function(x) df(x, 10, 50), "50 y 200" = function(x) df(x, 50, 200)),
+            c(0, 4), 1.95, "Valor de F")
+```
 
 La distribución F nos permite determinar qué tan extremo debe ser un valor F para rechazar la hipótesis nula. Valores bajos de F indican que las diferencias entre los grupos no son mayores que las diferencias dentro de ellos, mientras que valores altos sugieren que al menos un grupo es significativamente distinto. Por eso, en las pruebas ANOVA, cuando obtenemos un F suficientemente grande, podemos concluir que hay diferencias estadísticamente significativas entre los grupos analizados.
 
@@ -1222,7 +1230,15 @@ Al igual que ANOVA utiliza la **distribución F** para comparar **varianzas entr
 
 En la prueba de Chi-cuadrado para tablas de contingencia, el estadístico $\chi^2$ mide **qué tan grandes son las diferencias entre las frecuencias observadas y las frecuencias esperadas bajo la hipótesis nula**. Si las diferencias son pequeñas, el estadístico $\chi^2$ tomará valores bajos, lo que sugiere que los grupos tienen distribuciones similares. Pero si las diferencias son grandes, el valor de $\chi^2$ será alto, lo que indica que al menos una de las categorías se aleja de lo esperado. La región de rechazo se encuentra en la **cola derecha de la distribución**, ya que valores altos de $\chi^2$ implican una mayor discrepancia entre lo observado y lo esperado.
 
-![Extraído de: https://en.wikipedia.org/wiki/Chi-squared_distribution](images/figuras/distribucion-chi-cuadrado.png)
+```{r}
+#| label: fig-chi-cuadrado
+#| fig-cap: "Distribución chi-cuadrado según los grados de libertad"
+#| fig-asp: 0.58
+#| echo: false
+fig_familia(list("1" = function(x) dchisq(x, 1), "3" = function(x) dchisq(x, 3),
+                 "6" = function(x) dchisq(x, 6), "10" = function(x) dchisq(x, 10)),
+            c(0, 22), 0.4, expression("Valor de" ~ chi^2))
+```
 
 En R, realizamos la prueba con `chisq.test()` volviendo los datos una tabla primero:
 
