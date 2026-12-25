@@ -847,7 +847,7 @@ source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 
 Hay algunos argumentos generales que pueden usarse en la mayoría de gráficos
 
-| **Argumento** | **Descripción**                                   |
+| **Argumento** | **Descripción** |
 |---------------|---------------------------------------------------|
 | `color`       | Color del borde de elementos gráficos             |
 | `fill`        | Color de relleno en elementos como barras o áreas |
@@ -857,6 +857,8 @@ Hay algunos argumentos generales que pueden usarse en la mayoría de gráficos
 | `shape`       | Forma de los puntos (en `geom_point()`)           |
 | `linetype`    | Tipo de línea (continua, punteada, etc.)          |
 | `stroke`      | Grosor del borde en puntos                        |
+
+: Argumentos visuales de ggplot2 {#tbl-argumentos}
 
 1.  Gráfico de Dispersión (`geom_point()`)
 

@@ -35,7 +35,13 @@ Este capítulo es extenso, ya que cubre una amplia gama de conceptos fundamental
 
 Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
 
-![Elaboración propia](images/figuras/observacion-y-variable-ciudades.png)
+```{r}
+#| label: fig-observacion-ciudades
+#| fig-cap: "Observación y variable en un conjunto de datos de tres ciudades"
+#| fig-asp: 0.46
+#| echo: false
+fig_observacion("Ciudad", c("Lima", "Bogotá", "Lima", "Santiago", "Bogotá", "Lima"))
+```
 
 Recuerda que, en el capítulo anterior, cuando exploramos los tipos de objetos en R, vimos que, a diferencia de una matriz (que también tiene una forma tabular pero almacena datos de un solo tipo), un `data.frame` permite que cada columna contenga datos de diferentes tipos. Esto significa que podemos trabajar simultáneamente con variables numéricas, categóricas o lógicas dentro de una misma estructura.
 
@@ -74,7 +80,24 @@ encuesta$Medio_de_comunicación_preferido
 
 Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel "Entorno" (Environment) y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
 
-![](images/capturas/environment-abrir-dataframe.png)
+```{r}
+#| label: fig-abrir-dataframe
+#| fig-cap: "Ícono de tabla del panel Environment y vista del data frame"
+#| fig-asp: 0.47
+#| echo: false
+celdas <- encuesta
+names(celdas)[3] <- "Medio_de_comunicación_preferido"
+lienzo(4.7) +
+  ventana(0.05, 4.67, 9.9, 1.25, "Environment") +
+  mono(0.25, 3.95, "encuesta     5 obs. of 3 variables", tam = 2.8) +
+  annotate("rect", xmin = 9.2, xmax = 9.6, ymin = 3.65, ymax = 3.95, fill = "white",
+           colour = tinta, linewidth = 0.4) +
+  annotate("segment", x = c(9.2, 9.2, 9.4), xend = c(9.6, 9.6, 9.4), y = c(3.85, 3.75, 3.65),
+           yend = c(3.85, 3.75, 3.95), linewidth = 0.3) +
+  annotate("point", x = 9.4, y = 3.8, shape = 21, size = 9, colour = magenta, stroke = 0.8) +
+  flecha(9.1, 3.55, 7.9, 3.1, magenta) +
+  dibujar_tabla(celdas, 1.2, 3.05, c(1.1, 1.6, 5.1), alto = 0.49)
+```
 
 Otra forma, desde la consola, es usar la función `View()`. Por ejemplo, si tu **data.frame** se llama `encuesta`, simplemente escribe el siguiente código en la consola:
 
@@ -98,9 +121,29 @@ Algunas características del tidyverse:
 
 -   La sintaxis y las funciones están diseñadas para ser fáciles de entender y usar.
 
-[![Extraído de teachdatascience.com](images/figuras/flujo-tidyverse.png){width="95%"}](https://teachdatascience.com/)
+```{r}
+#| label: fig-flujo-tidyverse
+#| fig-cap: "Flujo de trabajo con los paquetes del tidyverse"
+#| fig-asp: 0.52
+#| echo: false
+lienzo(5.2) +
+  annotate("rect", xmin = 3.75, xmax = 8, ymin = 0.1, ymax = 5.1, fill = "#F4F1F2") +
+  rotulo(5.87, 4.8, "Análisis") +
+  caja(0.85, 2.4, 1.6, 1.1, "Importación", "readr, readxl") +
+  caja(2.8, 2.4, 1.6, 1.1, "Limpieza", "tidyr, janitor") +
+  caja(5, 2.4, 1.9, 1.1, "Transformación", "dplyr") +
+  caja(6.85, 3.95, 1.9, 1.1, "Visualización", "ggplot2") +
+  caja(6.85, 0.85, 1.9, 1.1, "Modelado", "lm(), broom") +
+  caja(9.07, 2.4, 1.82, 1.1, "Comunicación", "Quarto", relleno = "#E3B9CA") +
+  flecha(1.67, 2.4, 1.98, 2.4) +
+  flecha(3.62, 2.4, 4.03, 2.4) +
+  flecha(5.1, 2.98, 5.86, 3.75) +
+  flecha(7.1, 3.38, 7.1, 1.42) +
+  flecha(5.86, 1.05, 5.1, 1.82) +
+  flecha(7.8, 2.4, 8.14, 2.4)
+```
 
-La imagen ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
+El esquema ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
 
 El flujo de trabajo incluye las siguientes etapas principales:
 
@@ -261,7 +304,34 @@ Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listo para ser transformado o analizado.
 
-![Extraído de: https://www.teraflow.ai/3-big-benefits-of-data-cleansing/](images/figuras/limpieza-de-datos.png){width="80%"}
+```{r}
+#| label: fig-limpieza
+#| fig-cap: "Problemas frecuentes en una base y su corrección"
+#| fig-asp: 0.6
+#| echo: false
+# Las celdas con problemas van en rosa y las corregidas, en verde
+antes <- data.frame(ID = c(1, 2, 2, 3), "Edad " = c("25", "30", "30", ""),
+                    "INGRESO mensual" = c("1500", "dos mil", "dos mil", "2500"), check.names = FALSE)
+despues <- data.frame(id = 1:3, edad = c(25, 30, NA), ingreso_mensual = c(1500, 2000, 2500))
+problemas <- matrix(NA, 4, 3)
+problemas[3, ] <- problemas[2, 3] <- problemas[4, 2] <- tono_rosa
+corregidas <- matrix(NA, 3, 3)
+corregidas[2, 3] <- corregidas[3, 2] <- tono_verde
+nota <- function(y, texto) list(guia(4.35, y, 4.8, y), rotulo(4.9, y, texto, h = 0))
+lienzo(6) +
+  rotulo(0.1, 5.8, "Base original", h = 0, negrita = TRUE) +
+  dibujar_tabla(antes, 0.1, 5.55, c(0.7, 1.1, 2.4), problemas, encabezado = tono_rosa) +
+  nota(5.3, "Nombres de columnas inconsistentes") +
+  nota(4.3, "Tipo de dato incorrecto: texto en vez de número") +
+  nota(3.8, "Fila duplicada") +
+  nota(3.3, "Valor faltante en la edad") +
+  flecha(2.2, 2.95, 2.2, 2.5) +
+  rotulo(0.1, 2.35, "Base limpia", h = 0, negrita = TRUE) +
+  dibujar_tabla(despues, 0.1, 2.1, c(0.7, 1.1, 2.4), corregidas, encabezado = tono_verde) +
+  nota(1.85, "Nombres uniformes") +
+  nota(0.85, "Ingreso convertido en número") +
+  nota(0.35, "Valor faltante registrado como NA")
+```
 
 **Manejo de valores faltantes**
 
@@ -414,7 +484,21 @@ El atajo del teclado para el pipe operator (`%>%`) es:
 
 Para poder realizar múltiples acciones en secuencia conectando cada acción con la siguiente a través de "tuberías" debemos utilizar lo que se llama el *pipe operator* (`%>%`).
 
-![](images/figuras/operador-pipe.png)
+```{r}
+#| label: fig-pipe
+#| fig-cap: "Paso de los datos de una función a la siguiente con el operador pipe"
+#| fig-asp: 0.3
+#| echo: false
+lienzo(3) +
+  caja(1.35, 1.7, 2.5, 1.2, "gapminder", "1704 filas") +
+  flecha(2.7, 1.7, 3.55, 1.7, magenta) +
+  caja(5, 1.7, 2.8, 1.2, "filter()", "142 filas del año 2007") +
+  flecha(6.5, 1.7, 7.35, 1.7, magenta) +
+  caja(8.65, 1.7, 2.5, 1.2, "arrange()", "142 filas ordenadas") +
+  mono(3.12, 2.1, "%>%", h = 0.5, v = 0.5, negrita = TRUE, color = magenta) +
+  mono(6.92, 2.1, "%>%", h = 0.5, v = 0.5, negrita = TRUE, color = magenta) +
+  mono(5, 0.5, "gapminder %>% filter(year == 2007) %>% arrange(pop)", h = 0.5, v = 0.5, tam = 2.9)
+```
 
 Lo iremos viendo, de momento tienes que conocer algunas de las principales funciones de dplyr:
 
@@ -443,7 +527,24 @@ A continuación, verás que muchas de las funciones terminan con un comando `hea
 
 La función `filter()` nos ayuda a filtrar filas bajo una condición.
 
-![Elaboración propia](images/figuras/dplyr-filter.png)
+```{r}
+#| label: fig-filter
+#| fig-cap: "Filas que conserva filter()"
+#| fig-asp: 0.33
+#| echo: false
+# Cuatro filas de gapminder para ilustrar los verbos de dplyr
+mini <- subset(as.data.frame(gapminder::gapminder), country %in% c("Peru", "Chile") & year >= 2002,
+               select = c(country, year, lifeExp))
+mini$country <- as.character(mini$country)
+mini$lifeExp <- sprintf("%.1f", mini$lifeExp)
+rownames(mini) <- NULL
+anchos_mini <- c(1.3, 0.95, 1.25)
+del_2007 <- mini$year == 2007
+fig_verbo("filter(year == 2007)", mini, mini[del_2007, ], anchos_mini, anchos_mini,
+          fondos_antes = por_filas(ifelse(del_2007, tono_azul, NA), 3),
+          fondos_despues = por_filas(rep(tono_azul, 2), 3),
+          apagadas = por_filas(!del_2007, 3))
+```
 
 Utilizando el pipe operator (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
 
@@ -495,7 +596,16 @@ gapminder %>%
 
 Utilizamos la función `select()` para filtrar por las columnas que son de nuestro interés. Muchas veces vamos a querer seleccionar solo algunas para nuestro análisis.
 
-![](images/figuras/dplyr-select.png)
+```{r}
+#| label: fig-select
+#| fig-cap: "Columnas que conserva select()"
+#| fig-asp: 0.33
+#| echo: false
+fig_verbo("select(country, lifeExp)", mini, mini[c("country", "lifeExp")], anchos_mini, anchos_mini[c(1, 3)],
+          fondos_antes = por_columnas(c(tono_azul, NA, tono_azul), 4),
+          fondos_despues = por_columnas(rep(tono_azul, 2), 4),
+          apagadas = por_columnas(c(FALSE, TRUE, FALSE), 4))
+```
 
 Como argumentos `select()` solo necesita el nombre de la columna de interés.
 
@@ -512,7 +622,17 @@ gapminder %>%
 
 Utilizamos la función `arrange()` para poder ordenar las observaciones (filas) que tengamos.
 
-![](images/figuras/dplyr-arrange.png)
+```{r}
+#| label: fig-arrange
+#| fig-cap: "Filas ordenadas con arrange(), de menor a mayor esperanza de vida"
+#| fig-asp: 0.33
+#| echo: false
+tonos <- c("#F6E7ED", "#E9C3D1", "#D797B0", "#C4708F")
+orden <- order(as.numeric(mini$lifeExp))
+fig_verbo("arrange(lifeExp)", mini, mini[orden, ], anchos_mini, anchos_mini,
+          fondos_antes = por_filas(tonos[rank(as.numeric(mini$lifeExp))], 3),
+          fondos_despues = por_filas(tonos, 3))
+```
 
 Imagina que queremos ordenarlo por quien tenga la menor esperanza de vida.
 
@@ -552,7 +672,16 @@ gapminder %>%
 
 Usamos la función `mutate()` para modificar columna existentes o crear nuevas.
 
-![](images/figuras/dplyr-mutate.png)
+```{r}
+#| label: fig-mutate
+#| fig-cap: "Columna nueva creada con mutate()"
+#| fig-asp: 0.33
+#| echo: false
+nueva <- transform(mini, meses = round(as.numeric(lifeExp) * 12))
+fig_verbo("mutate(meses = lifeExp * 12)", mini, nueva, anchos_mini, c(anchos_mini, 1.1),
+          fondos_antes = por_columnas(c(NA, NA, tono_azul), 4),
+          fondos_despues = por_columnas(c(NA, NA, tono_azul, tono_rosa), 4))
+```
 
 Crear una nueva columna con el Producto Interno Bruto (PIB)
 
@@ -607,7 +736,16 @@ gapminder %>%
 
 Cuando queremos obtener estadísticas resumidas de una o más variables (por ejemplo, calcular promedios, totales o conteos) usamos funciones como `summarise()`. Esta nos permite condensar la información y obtener un nuevo dataframe con solo los valores que nos interesan. En las versiones recientes de dplyr también existe `reframe()`, que no la reemplaza sino que la complementa. Lo esencial es lo siguiente: usa `summarise()` si quieres un resumen con una sola fila por grupo, y `reframe()` si necesitas que el resultado tenga más de una fila por grupo.
 
-![](images/figuras/dplyr-summarise.png)
+```{r}
+#| label: fig-summarise
+#| fig-cap: "Varias filas resumidas en una con summarise()"
+#| fig-asp: 0.33
+#| echo: false
+fig_verbo("summarise(media = mean(lifeExp))", mini,
+          data.frame(media = sprintf("%.1f", mean(as.numeric(mini$lifeExp)))), anchos_mini, 1.4,
+          fondos_antes = por_columnas(c(NA, NA, tono_azul), 4),
+          fondos_despues = matrix(tono_azul))
+```
 
 Supongamos que queremos conocer la esperanza de vida media.
 
@@ -656,7 +794,20 @@ Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto 
 
 La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el dataset a la vez.
 
-![](images/figuras/dplyr-group-by.png)
+```{r}
+#| label: fig-group-by
+#| fig-cap: "Un resumen por cada año con group_by() y summarise()"
+#| fig-asp: 0.33
+#| echo: false
+por_anio <- aggregate(as.numeric(lifeExp) ~ year, mini, mean)
+names(por_anio)[2] <- "media"
+por_anio$media <- sprintf("%.1f", por_anio$media)
+tono_anio <- c("2002" = tono_azul, "2007" = tono_ocre)
+fig_verbo("group_by(year) %>% summarise(media = mean(lifeExp))", mini, por_anio,
+          anchos_mini, c(0.95, 1.2),
+          fondos_antes = por_filas(tono_anio[as.character(mini$year)], 3),
+          fondos_despues = por_filas(tono_anio, 2))
+```
 
 Para ello simplemente tenemos que especificar la variable a agrupar, en este caso, los años.
 
@@ -786,7 +937,30 @@ La creación de gráficos con `ggplot2` se basa en la gramática de los gráfico
 
 Piensa en cada uno de ellos como una capa que va encima. Para construir un gráfico en `ggplot2`, concatenamos diferentes capas usando el operador `+`. Cada capa añade un nuevo componente al gráfico.
 
-![Extraído de: https://cristoichkov.github.io](images/figuras/ggplot2-capas.png)
+```{r}
+#| label: fig-capas-ggplot
+#| fig-cap: "Capas de un gráfico de ggplot2"
+#| fig-asp: 0.8
+#| echo: false
+capas <- data.frame(
+  nivel = 1:7,
+  nombre = c("Datos", "Estética", "Geometría", "Facetas", "Estadísticas",
+             "Coordenadas", "Tema"),
+  codigo = c("ggplot(datos)", "aes()", "geom_*()", "facet_*()", "stat_*()",
+             "coord_*()", "theme()")
+)
+rombos <- do.call(rbind, lapply(capas$nivel, function(i) {
+  data.frame(nivel = i, x = c(3, 5, 7, 5), y = i + c(0, -0.62, 0, 0.62))
+}))
+lienzo(8) +
+  geom_polygon(data = rombos, aes(x, y, group = nivel, fill = nivel),
+               alpha = 0.85, colour = "white", linewidth = 0.5) +
+  geom_text(data = capas, aes(x = 2.75, y = nivel, label = nombre),
+            hjust = 1, size = 3.1, fontface = "bold") +
+  geom_text(data = capas, aes(x = 7.25, y = nivel, label = codigo),
+            hjust = 0, size = 2.8, family = "mono") +
+  scale_fill_gradient(low = magenta, high = "#D5DAFA", guide = "none")
+```
 
 Vamos a empezar con un gráfico de dispersión básico utilizando el conjunto de datos `gapminder`. Este conjunto contiene datos sobre el Producto Interno Bruto (PIB) per cápita, la esperanza de vida y otros indicadores para varios países a lo largo del tiempo.
 

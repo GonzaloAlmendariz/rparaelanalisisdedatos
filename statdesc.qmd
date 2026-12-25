@@ -154,9 +154,35 @@ histo_vida +
                           "la media hacia la izquierda"), h = 0)
 ```
 
-El portal Datatab tiene una representación gráfica bastante clara de ello:
+El siguiente ejemplo lo muestra con siete personas. Cuando el ingreso más alto pasa de 2200 a 9000 soles, la mediana se mantiene en 1600 y la media sube a 2571:
 
-[![Extraído de: https://datatab.net/](images/figuras/media-mediana-atipicos.png)](https://datatab.net/tutorial/location-parameter)
+```{r}
+#| label: fig-atipico
+#| fig-cap: "Efecto de un valor atípico en la media y la mediana del ingreso de siete personas (datos de ejemplo)"
+#| fig-asp: 0.62
+#| echo: false
+sin <- c(1000, 1200, 1400, 1600, 1800, 2000, 2200)
+con <- c(sin[-7], 9000)
+paneles <- c("Sin valor atípico", "Con un valor atípico")
+personas <- data.frame(panel = factor(rep(paneles, each = 7), levels = paneles),
+                       orden = rep(1:7, 2), ingreso = c(sin, con))
+personas$atipico <- personas$ingreso == 9000
+lineas <- data.frame(panel = factor(paneles[c(1, 2, 2)], levels = paneles),
+                     y = c(mean(sin), median(con), mean(con)),
+                     medida = c("Media y mediana: 1600", "Mediana: 1600",
+                                sprintf("Media: %.0f", mean(con))),
+                     color = c(tinta, azul, magenta))
+ggplot(personas, aes(orden, ingreso)) +
+  geom_col(aes(fill = atipico), width = 0.6) +
+  geom_hline(data = lineas, aes(yintercept = y), colour = lineas$color, linewidth = 0.8) +
+  geom_text(data = lineas, aes(x = 0.5, y = y, label = medida), hjust = 0,
+            vjust = c(-2.4, -0.6, -0.6), size = 2.9, fontface = "bold") +
+  facet_wrap(~panel) +
+  scale_fill_manual(values = c("#C9BFC4", ocre), guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  scale_x_continuous(breaks = NULL) +
+  labs(x = "Personas, de menor a mayor ingreso", y = "Ingreso mensual (soles)")
+```
 
 La **media** busca el punto central de los datos considerando la magnitud de cada valor y las distancias entre ellos. A diferencia de la **mediana**, que divide los datos en dos grupos con igual número de observaciones, la media no garantiza que haya la misma cantidad de datos a cada lado, pero sí identifica un punto en el que los valores más grandes y más pequeños se compensan en conjunto. En este sentido, la media actúa como un punto medio que equilibra las distancias de todos los valores, tomando en cuenta tanto cuántos datos hay como cuán grandes o pequeños son en relación con el resto del conjunto.
 
@@ -232,7 +258,37 @@ Estas diferencias son importantes porque nos permiten ver la variabilidad en los
 
 Sin embargo, si simplemente sumáramos estas diferencias, las positivas y las negativas se cancelarían entre sí, resultando en una suma de cero. ¿Por qué? Si recuerdas la definición de media, es precisamente lo que hace la media: equilibrar las diferencias por encima y por debajo del valor central. Este cero no nos proporcionaría ninguna información útil sobre la variabilidad de los datos. Para evitar este problema, elevamos cada diferencia al cuadrado, lo que convierte todas las diferencias en valores positivos y da más peso a las desviaciones más grandes.
 
-![Elaboración propia](images/figuras/desviaciones-respecto-a-la-media.png)
+```{r}
+#| label: fig-desviaciones-cuadrado
+#| fig-cap: "Desviación respecto a la media y su cuadrado en cuatro países, 2007"
+#| fig-asp: 0.86
+#| echo: false
+paises <- data.frame(en = c("Chile", "Haiti", "Peru", "Bolivia"),
+                     es = c("Chile", "Haití", "Perú", "Bolivia"))
+paises$vida <- gapminder_2007$lifeExp[match(paises$en, gapminder_2007$country)]
+paises$d <- paises$vida - media_mundial
+paises$lado <- abs(paises$d)
+# Cada cuadrado se apoya en la media y su lado mide lo mismo que la desviación
+paises$y0 <- rev(cumsum(rev(paises$lado + 2))) - paises$lado - 2
+paises$x0 <- pmin(media_mundial, paises$vida)
+paises$x1 <- pmax(media_mundial, paises$vida)
+paises$texto <- sprintf("%s: %s\nCuadrado: %.1f", paises$es,
+                        sub("-", "\u2212", sprintf("%.1f", paises$d)), paises$d^2)
+ggplot(paises) +
+  geom_rect(aes(xmin = x0, xmax = x1, ymin = y0, ymax = y0 + lado),
+            fill = "#D5DAFA") +
+  geom_vline(xintercept = media_mundial, linewidth = 0.7) +
+  geom_segment(aes(x = media_mundial, xend = vida, y = y0, yend = y0),
+               colour = magenta, linewidth = 0.9) +
+  geom_point(aes(vida, y0), colour = magenta, size = 2.2) +
+  geom_text(aes(x = ifelse(d > 0, x1 + 0.6, x0 - 0.6), y = y0 + lado / 2, label = texto,
+                hjust = ifelse(d > 0, 0, 1)), size = 2.9, lineheight = 1) +
+  rotulo(media_mundial - 0.4, max(paises$y0 + paises$lado), 
+         sprintf("Media mundial: %.1f", media_mundial), h = 1, v = 1, negrita = TRUE) +
+  coord_fixed(xlim = c(54, 87)) +
+  scale_y_continuous(breaks = NULL, expand = expansion(add = c(1, 1))) +
+  labs(x = "Esperanza de vida (años)", y = NULL)
+```
 
 Luego, sumamos todas esas diferencias al cuadrado y las dividimos entre el número de datos, es decir, calculamos su promedio. Eso nos da la **varianza**. La varianza mide cuánto se dispersan los datos en relación con la media. Se define como:
 
@@ -279,7 +335,33 @@ Las medidas de posición son estadísticas que nos permiten describir dónde se 
 
 Los cuartiles dividen el conjunto de datos en cuatro grupos iguales. Los tres cuartiles son los siguientes:
 
-[![Extraído de: https://www.investopedia.com/terms/q/quartile.asp](images/figuras/cuartiles.png)](https://www.investopedia.com/terms/q/quartile.asp)
+```{r}
+#| label: fig-cuartiles
+#| fig-cap: "División de 20 datos ordenados en cuatro grupos iguales"
+#| fig-asp: 0.36
+#| echo: false
+valores <- c(1, 2.2, 3, 3.6, 4.1, 4.6, 4.9, 5.2, 5.5, 5.7,
+             6, 6.2, 6.5, 6.9, 7.4, 8, 8.9, 10, 11.6, 13.4)
+grupo <- rep(1:4, each = 5)
+cortes <- quantile(valores, c(0.25, 0.5, 0.75))
+centros <- tapply(valores, grupo, function(v) mean(range(v)))
+centros[c(2, 3)] <- c(mean(cortes[1:2]), mean(cortes[2:3]))
+ggplot() +
+  annotate("rect", xmin = cortes[1], xmax = cortes[3], ymin = -0.45, ymax = 0.45,
+           fill = "#D5DAFA") +
+  annotate("segment", x = 0.4, xend = 14, y = 0, yend = 0, colour = gris) +
+  annotate("segment", x = cortes, xend = cortes, y = -0.6, yend = 0.6,
+           colour = tinta, linewidth = 0.8) +
+  geom_point(aes(valores, 0), colour = azul, size = 2.4) +
+  rotulo(centros, 0.95, "25 %", tam = 2.7) +
+  rotulo(cortes + c(-0.15, 0, 0.15), -1, c("Q1", "Q2", "Q3"), h = c(1, 0.5, 0), negrita = TRUE, tam = 3.2) +
+  rotulo(cortes + c(-0.15, 0, 0.15), -1.5, c("Percentil 25", "Mediana", "Percentil 75"), h = c(1, 0.5, 0)) +
+  annotate("segment", x = cortes[1], xend = cortes[3], y = 1.45, yend = 1.45) +
+  annotate("segment", x = cortes[c(1, 3)], xend = cortes[c(1, 3)], y = 1.3, yend = 1.45) +
+  rotulo(mean(cortes[c(1, 3)]), 1.8, "50 % central de los datos") +
+  coord_cartesian(ylim = c(-1.8, 2.05), xlim = c(0.4, 14)) +
+  theme_void()
+```
 
 -   El primer cuartil (Q1), que es el percentil 25, es el valor en el cual el 25% de los datos se encuentra por debajo.
 
@@ -325,11 +407,61 @@ Las medidas de forma de la distribución nos permiten describir la simetría y e
 
 La asimetría mide la simetría de la distribución de los datos. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de manera uniforme a ambos lados de la media.
 
-![Elaboración propia](images/figuras/colas-de-la-distribucion.png)
+```{r}
+#| label: fig-colas
+#| fig-cap: "Colas de una distribución simétrica"
+#| fig-asp: 0.42
+#| echo: false
+curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, -1.8), "#A0134F" = c(1.8, Inf))) +
+  marca(0, 1.04, tipo = "22") +
+  rotulo(0.1, 1.06, "Media", h = 0) +
+  rotulo(-2.9, 0.42, "Cola izquierda", negrita = TRUE) +
+  rotulo(2.9, 0.42, "Cola derecha", negrita = TRUE) +
+  guia(-2.75, 0.35, -2.3, 0.05) +
+  guia(2.75, 0.35, 2.3, 0.05) +
+  scale_x_continuous(breaks = NULL) +
+  labs(x = "Valores de la variable")
+```
 
 La asimetría describe si la cola de la distribución se inclina más hacia la derecha o hacia la izquierda, lo cual nos indica qué tan equilibrada está la distribución respecto a su centro.
 
-[![Extraído de: https://www.biologyforlife.com/skew.html](images/figuras/tipos-de-asimetria.png)](https://www.biologyforlife.com/skew.html)
+```{r}
+#| label: fig-asimetria
+#| fig-cap: "Posición de la media, la mediana y la moda según la asimetría"
+#| fig-asp: 0.46
+#| echo: false
+# Una distribución gamma, su reflejo y una normal
+tipos <- c("Asimetría negativa", "Asimetría nula", "Asimetría positiva")
+x <- seq(0, 8, length.out = 600)
+formas <- list(function(v) dgamma(8 - v, 2.2), function(v) dnorm(v, 4, 1.4),
+               function(v) dgamma(v, 2.2))
+centro <- c(media = 2.2, mediana = qgamma(0.5, 2.2), moda = 1.2)
+posiciones <- list(8 - centro, rep(4, 3), centro)
+medidas <- c("Media", "Mediana", "Moda")
+curvas <- do.call(rbind, lapply(1:3, function(i) {
+  data.frame(tipo = tipos[i], x = x, y = formas[[i]](x) / max(formas[[i]](x)))
+}))
+lineas <- do.call(rbind, lapply(1:3, function(i) {
+  p <- posiciones[[i]]
+  data.frame(tipo = tipos[i], medida = medidas, x = p, y = formas[[i]](p) / max(formas[[i]](x)))
+}))
+curvas$tipo <- factor(curvas$tipo, levels = tipos)
+lineas$tipo <- factor(lineas$tipo, levels = tipos)
+# En la distribución simétrica las tres medidas coinciden
+juntas <- data.frame(tipo = factor(tipos[2], levels = tipos), x = 4, y = 1.13)
+ggplot(curvas, aes(x, y)) +
+  geom_area(fill = "#ECE7E9") +
+  geom_segment(data = subset(lineas, tipo != tipos[2]),
+               aes(xend = x, y = 0, yend = y, colour = medida), linewidth = 1) +
+  geom_segment(data = juntas, aes(xend = x, y = 0, yend = 1), linewidth = 1, colour = tinta) +
+  geom_text(data = juntas, label = "Las tres coinciden", size = 2.7) +
+  geom_line(colour = tinta, linewidth = 0.7) +
+  facet_wrap(~tipo) +
+  scale_colour_manual(values = c(Media = magenta, Mediana = azul, Moda = ocre)) +
+  sin_eje_y(1.25) +
+  scale_x_continuous(breaks = NULL) +
+  labs(x = "Valores de la variable", colour = NULL)
+```
 
 -   **Asimetría positiva (o hacia la derecha)**: La cola de la distribución es más larga a la derecha. Esto significa que hay más valores pequeños concentrados cerca de la media y algunos pocos valores grandes que están mucho más alejados, extendiendo la cola derecha. En este escenario, la media suele ser mayor que la mediana, ya que los valores extremos tiran la media hacia la derecha.
 
@@ -362,7 +494,31 @@ gapminder_2007 %>%
 
 La **curtosis** mide el apuntamiento de la distribución, es decir, qué tan concentrados o dispersos están los datos en torno a la media. Se utiliza para describir la forma de la distribución, en particular, la presencia de valores extremos en las colas. La curtosis estándar de una distribución normal es 3, lo que se considera "curtosis mesocúrtica". Las distribuciones pueden tener mayor o menor curtosis, lo que sugiere diferencias en la concentración de los datos y en la presencia de valores extremos.
 
-![](images/figuras/tipos-de-curtosis.png)
+```{r}
+#| label: fig-curtosis
+#| fig-cap: "Tres distribuciones con la misma media y desviación estándar, y distinta curtosis"
+#| fig-asp: 0.55
+#| echo: false
+# Laplace (6), normal (3) y beta(2, 2) (2.14), todas con desviación estándar 1
+beta_std <- function(x) {
+  s <- sqrt(1 / 20)
+  dbeta(x * s + 0.5, 2, 2) * s
+}
+laplace <- function(x) exp(-abs(x) * sqrt(2)) / sqrt(2)
+x <- seq(-4, 4, length.out = 1601)
+nombres <- c("Alta (leptocúrtica): 6", "Normal (mesocúrtica): 3", "Baja (platicúrtica): 2.1")
+datos <- data.frame(x = rep(x, 3), y = c(laplace(x), dnorm(x), beta_std(x)),
+                    curtosis = factor(rep(nombres, each = length(x)), levels = nombres))
+ggplot(datos, aes(x, y, colour = curtosis)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c(magenta, tinta, azul)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  scale_x_continuous(breaks = -4:4) +
+  labs(x = "Desviaciones estándar respecto a la media", y = "Densidad", colour = "Curtosis") +
+  guides(colour = guide_legend(ncol = 1, title.position = "top")) +
+  theme(legend.position = "inside", legend.position.inside = c(1, 1),
+        legend.justification = c(1, 1), legend.direction = "vertical")
+```
 
 -   **Curtosis alta (leptocúrtica)**: En una distribución con alta curtosis, los datos están muy concentrados alrededor de la media, lo que genera un pico más alto y colas más largas. Esto sugiere que hay una mayor probabilidad de que los datos contengan valores extremos, tanto bajos como altos. Por ejemplo, en una distribución de ingresos, si observamos una alta curtosis, significa que hay muchas personas con ingresos muy similares, pero también existen algunos individuos con ingresos extremadamente altos o bajos.
 
@@ -496,7 +652,33 @@ gapminder_2007 %>%
 
 El boxplot es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
 
-[![Extraído de: https://www.kdnuggets.com/2019/11/understanding-boxplots.html](images/figuras/partes-del-boxplot.png)](https://www.kdnuggets.com/2019/11/understanding-boxplots.html)
+```{r}
+#| label: fig-partes-caja
+#| fig-cap: "Partes de un diagrama de caja"
+#| fig-asp: 0.44
+#| echo: false
+ggplot() +
+  annotate("segment", x = c(2, 6.5), xend = c(4, 9.2), y = 0, yend = 0) +
+  annotate("segment", x = c(2, 9.2), xend = c(2, 9.2), y = -0.18, yend = 0.18) +
+  annotate("rect", xmin = 4, xmax = 6.5, ymin = -0.45, ymax = 0.45,
+           fill = "#D5DAFA", colour = tinta) +
+  annotate("segment", x = 5, xend = 5, y = -0.45, yend = 0.45, linewidth = 1.2, colour = tinta) +
+  annotate("point", x = c(11.2, 11.9), y = 0, colour = magenta, size = 2.2) +
+  annotate("segment", x = 4, xend = 6.5, y = 0.75, yend = 0.75) +
+  annotate("segment", x = c(4, 6.5), xend = c(4, 6.5), y = 0.62, yend = 0.75) +
+  rotulo(5.25, 1.22, "Rango intercuartílico (IQR)\n50 % central de los datos", v = 0.5) +
+  rotulo(3.95, -0.75, "Q1\nPercentil 25", h = 1, v = 1) +
+  rotulo(5, -0.75, "Mediana", v = 1, negrita = TRUE) +
+  rotulo(6.1, -0.75, "Q3\nPercentil 75", h = 0, v = 1) +
+  rotulo(0.45, 0.95, "Bigote: dato más lejano\nhasta Q1 \u2212 1.5 × IQR", h = 0) +
+  guia(1.9, 0.6, 2, 0.24) +
+  rotulo(7.75, 0.95, "Bigote: dato más lejano\nhasta Q3 + 1.5 × IQR", h = 0) +
+  guia(9.1, 0.6, 9.2, 0.24) +
+  rotulo(11.55, -0.75, "Valores\natípicos", v = 1) +
+  guia(11.55, -0.68, 11.55, -0.2) +
+  coord_cartesian(xlim = c(0.4, 12.3), ylim = c(-1.45, 1.55), expand = FALSE) +
+  theme_void()
+```
 
 -   La caja en el boxplot representa el rango intercuartílico (IQR), la distancia entre el primer cuartil (Q1) y el tercer cuartil (Q3). Es decir, la caja contiene el 50% central de los datos.
 
@@ -504,7 +686,7 @@ El boxplot es útil para resumir la distribución de los datos mostrando los cua
 
 -   Q3 (Tercer cuartil): Marca el 25% de los datos más altos. Es el límite superior de la caja.
 
--   Línea dentro de la Caja (Mediana): La línea horizontal dentro de la caja representa la mediana del conjunto de datos. La mediana es el valor que divide el conjunto de datos en dos partes iguales: el 50% de los datos está por debajo de la mediana y el otro 50% por encima. Si la mediana está más cerca de Q1 o de Q3, esto indica que la distribución de los datos es asimétrica (sesgada).
+-   Línea dentro de la Caja (Mediana): La línea dentro de la caja representa la mediana del conjunto de datos. La mediana es el valor que divide el conjunto de datos en dos partes iguales: el 50% de los datos está por debajo de la mediana y el otro 50% por encima. Si la mediana está más cerca de Q1 o de Q3, esto indica que la distribución de los datos es asimétrica (sesgada).
 
 -   Bigotes (Whiskers): Los bigotes se extienden desde los bordes de la caja hasta los valores más lejanos que aún están dentro de 1.5 veces el rango intercuartílico (1.5 \* IQR) desde Q1 y Q3. Los puntos más cercanos a Q1 y Q3 que están dentro de este rango son los extremos de los bigotes. Estos bigotes ayudan a visualizar la dispersión de los datos fuera de la caja.
 
@@ -861,7 +1043,52 @@ Así como los gráficos de torta pueden no ser la mejor decisión al momento de 
 
 Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo dificultan la interpretación de los datos. Las distorsiones del espacio 3D y la perspectiva pueden hacer que las relaciones entre los puntos no sean claras, y la profundidad añadida puede confundir al espectador.
 
-![Extraído de: https://peltiertech.com/excel-3d-charts-charts-with-no-value/](images/figuras/graficos-3d.png)
+```{r}
+#| label: fig-evitar-3d
+#| fig-cap: "Esperanza de vida promedio por continente en un gráfico 3D (evitar) y en uno plano"
+#| fig-asp: 1.12
+#| echo: false
+vida <- aggregate(lifeExp ~ continent + year, data = gapminder,
+                  subset = year %in% c(1967, 1987, 2007) & continent != "Oceania", FUN = mean)
+vida$continente <- factor(c(Africa = "África", Americas = "América", Asia = "Asia",
+                            Europe = "Europa")[as.character(vida$continent)])
+vida$year <- factor(vida$year)
+colores <- c("1967" = gris, "1987" = azul, "2007" = magenta)
+
+# Cada barra 3D son tres caras: frente, techo y costado. El año más reciente
+# va adelante y se dibuja al final.
+caras <- do.call(rbind, lapply(order(as.integer(vida$year)), function(i) {
+  fondo <- 3 - as.integer(vida$year[i])
+  x <- as.integer(vida$continente[i]) * 1.6 + fondo * 0.42
+  y <- fondo * 9
+  h <- vida$lifeExp[i]
+  a <- 0.55; px <- 0.3; py <- 6.4
+  data.frame(barra = i, year = vida$year[i],
+             cara = rep(c("frente", "techo", "costado"), each = 4),
+             x = c(x, x + a, x + a, x,  x, x + a, x + a + px, x + px,
+                   x + a, x + a + px, x + a + px, x + a),
+             y = c(y, y, y + h, y + h,  y + h, y + h, y + h + py, y + h + py,
+                   y, y + py, y + h + py, y + h))
+}))
+caras$orden <- factor(paste(caras$barra, caras$cara), levels = unique(paste(caras$barra, caras$cara)))
+tono <- mapply(function(col, cara) {
+  mezcla <- switch(cara, frente = 0, techo = 0.35, costado = -0.3)
+  v <- grDevices::col2rgb(col) / 255
+  v <- if (mezcla >= 0) v + (1 - v) * mezcla else v * (1 + mezcla)
+  grDevices::rgb(v[1], v[2], v[3])
+}, colores[as.character(caras$year)], caras$cara)
+g_3d <- ggplot(caras, aes(x, y, group = orden)) +
+  geom_polygon(fill = tono, colour = "white", linewidth = 0.15) +
+  scale_x_continuous(breaks = 1:4 * 1.6 + 0.28, labels = levels(vida$continente)) +
+  scale_y_continuous(breaks = seq(0, 80, 20), expand = expansion(mult = c(0, 0.03))) +
+  labs(x = NULL, y = "Años", title = "En tres dimensiones")
+g_plano <- ggplot(vida, aes(continente, lifeExp, fill = year)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  scale_fill_manual(values = colores) +
+  scale_y_continuous(breaks = seq(0, 80, 20), expand = expansion(mult = c(0, 0.05))) +
+  labs(x = NULL, y = "Años", fill = "Año", title = "En dos dimensiones")
+patchwork::wrap_plots(g_3d, g_plano, ncol = 1)
+```
 
 Los colores similares o brillantes pueden dificultar la lectura, donde se necesitan contrastes claros entre categorías.
 
@@ -941,22 +1168,25 @@ colnames(describe(gapminder_2007))
 Utilizando la selección, podemos ser más específicos con lo que queremos mostrar con describe.
 
 ```{r}
-describe(gapminder_2007)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
 Podemos especificar las variables que queremos describir introduciendo el nombre del dataset como primer argumento y las variables de interés luego.
 
 ```{r}
-describe(gapminder_2007, lifeExp)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007, lifeExp)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
 Puede ser que queramos que no tome en cuenta una variable, por ejemplo aquí el año no es muy útil para el análisis ya que esta filtrado al 2007. La podemos excluir con un signo `-`
 
 ```{r}
-describe(gapminder_2007, -year)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007, -year)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
 Otra forma alternativa es haciendo uso del paquete `dplyr` y `select()`.
@@ -1009,7 +1239,17 @@ Ahora que hemos explorado cada variable por separado, llega el momento de analiz
 
 En los análisis multivariados, el objetivo principal es estudiar las relaciones entre variables para comprender patrones y tendencias en los datos. Se dice que existe una **asociación** entre dos variables cuando los cambios en una están relacionados con los cambios en la otra. El análisis de la relación entre dos variables se conoce como **análisis bivariado**. En principio, la asociación es **simétrica**, ya que si X está asociada con Y, entonces Y también lo está con X. Sin embargo, en muchos enfoques analíticos, se asigna un rol específico a cada variable para facilitar la interpretación. En este caso, se distingue entre la **variable respuesta**, que representa el fenómeno que se desea estudiar, y la **variable explicativa**, que ayuda a entender cómo este resultado varía en función de sus valores, ya sea a través de categorías (si es categórica) o a lo largo de un rango (si es numérica). En este capítulo veremos como métodos descriptivos como la **correlación** ambas variables se tratan de manera equivalente mientras que en modelos inferenciales como la **regresión** se asume direccionalidad (8.1.4).
 
-![Elaboración propia](images/figuras/variable-explicativa-y-respuesta.png)
+```{r}
+#| label: fig-explicativa-respuesta
+#| fig-cap: "Variable explicativa y variable de respuesta"
+#| fig-asp: 0.2
+#| echo: false
+lienzo(2) +
+  caja(1.9, 1, 3.4, 1.4, "Variable explicativa (X)", "PIB per cápita") +
+  caja(8.1, 1, 3.4, 1.4, "Variable de respuesta (Y)", "Esperanza de vida", relleno = "#E3B9CA") +
+  flecha(3.7, 1, 6.3, 1) +
+  rotulo(5, 1.25, "Asociación")
+```
 
 El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
 
@@ -1019,7 +1259,31 @@ Para ilustrar métodos útiles cuando ambas variables son cuantitativas, uno de 
 
 El coeficiente de correlación de Pearson es el más comúnmente utilizado y su valor puede oscilar entre -1 y 1. Un valor de 1 indica una correlación perfectamente positiva, lo que significa que a medida que una variable aumenta, la otra también lo hace de manera proporcional. Un valor de -1 indica una correlación perfectamente negativa, donde un aumento en una variable está asociado con una disminución proporcional en la otra. Un valor de 0 sugiere que no hay una relación lineal discernible entre las dos variables.
 
-[![Extraído de: https://www.simplypsychology.org/correlation.html](images/figuras/niveles-de-correlacion.png)](https://www.simplypsychology.org/correlation.html)
+```{r}
+#| label: fig-niveles-correlacion
+#| fig-cap: "Nubes de puntos según el coeficiente de correlación (datos simulados)"
+#| fig-asp: 0.62
+#| echo: false
+niveles <- c(1, 0.9, 0.5, 0, -1, -0.9, -0.5)
+nombres <- c("1\nPositiva perfecta", "0.9\nPositiva fuerte", "0.5\nPositiva moderada",
+             "0\nSin relación lineal", "\u22121\nNegativa perfecta",
+             "\u22120.9\nNegativa fuerte", "\u22120.5\nNegativa moderada")
+# La correlación de cada panel es exactamente la indicada
+nubes <- withr::with_seed(12, do.call(rbind, lapply(seq_along(niveles), function(i) {
+  x <- as.numeric(scale(rnorm(45)))
+  e <- as.numeric(scale(resid(lm(rnorm(45) ~ x))))
+  data.frame(panel = nombres[i], x = x, y = niveles[i] * x + sqrt(1 - niveles[i]^2) * e)
+})))
+nubes$panel <- factor(nubes$panel, levels = nombres)
+ggplot(nubes, aes(x, y)) +
+  geom_point(colour = azul, size = 0.9, alpha = 0.8) +
+  facet_wrap(~panel, nrow = 2) +
+  scale_x_continuous(breaks = NULL) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Variable X", y = "Variable Y") +
+  theme(strip.text = element_text(size = 7),
+        panel.border = element_rect(fill = NA, colour = gris, linewidth = 0.4))
+```
 
 Puedes interactuar con la correlación en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
 

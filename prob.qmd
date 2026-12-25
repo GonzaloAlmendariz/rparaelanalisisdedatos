@@ -266,7 +266,26 @@ La **función principal de la probabilidad experimental** es **aproximar la prob
 
 La probabilidad experimental te da una **estimación** basada en la observación de lo que ocurre en el mundo real. **Cuantas más veces repitas el experimento**, más precisa será la aproximación de la probabilidad teórica verdadera. Este proceso se guía por la **Ley de los Grandes Números**, que establece que mientras más veces realizas un experimento, más cerca estarán los resultados observados de las probabilidades verdaderas.
 
-[![Extraído de: https://www.statology.org/law-of-large-numbers/](images/figuras/ley-grandes-numeros.png)](https://www.statology.org/law-of-large-numbers/)
+```{r}
+#| label: fig-grandes-numeros
+#| fig-cap: "Proporción de veces que sale un 3 en cinco series de lanzamientos de un dado justo (simulación)"
+#| fig-asp: 0.52
+#| echo: false
+series <- withr::with_seed(2024, do.call(rbind, lapply(1:5, function(i) {
+  salio_3 <- sample(1:6, 3000, replace = TRUE) == 3
+  data.frame(serie = i, lanzamiento = 1:3000, proporcion = cumsum(salio_3) / 1:3000)
+})))
+ggplot(subset(series, lanzamiento >= 5), aes(lanzamiento, proporcion, group = serie)) +
+  geom_line(data = ~ subset(.x, serie != 1), colour = gris, linewidth = 0.5) +
+  geom_line(data = ~ subset(.x, serie == 1), colour = magenta, linewidth = 0.7) +
+  geom_hline(yintercept = 1 / 6, colour = tinta, linewidth = 0.6, linetype = "22") +
+  guia(1000, 0.29, 1000, 0.172) +
+  annotate("text", x = 3000, y = 0.31, label = "Probabilidad teórica: 16.7 %",
+           hjust = 1, size = 2.9, family = letra, colour = tinta) +
+  scale_x_log10(breaks = c(5, 10, 30, 100, 300, 1000, 3000)) +
+  scale_y_continuous(labels = function(v) paste(100 * v, "%")) +
+  labs(x = "Número de lanzamientos (escala logarítmica)", y = "Proporción de 3")
+```
 
 En otras palabras, **la precisión de la estimación depende del tamaño de la muestra** (el número de lanzamientos). A medida que el tamaño de la muestra aumenta, es decir, lanzamos el dado más veces, la probabilidad experimental se acerca más a la probabilidad teórica. Esto no solo mejora la precisión de nuestra estimación, sino que también aumenta nuestra confianza en que la probabilidad observada es cercana a la real. Un tamaño de muestra mayor reduce la variabilidad y nos permite hacer inferencias más seguras sobre la probabilidad verdadera, ya que la incertidumbre disminuye con más datos. Comprender esto es fundamental para aventurarnos al núcleo de los siguientes capítulos sobre la estadística inferencial, donde usamos una muestra para estimar parámetros desconocidos de una población más grande.
 
@@ -301,7 +320,35 @@ Sin embargo, no todos los fenómenos que observamos en la realidad presentan res
 
 Dependiendo de lo que estemos midiendo, las distribuciones pueden adoptar distintas formas. En algunos casos, los valores tienden a agruparse en torno a un punto central (como en la distribución **normal**), mientras que en otros interesa contar la frecuencia de eventos dentro de intervalos (como ocurre con la **distribución de Poisson**) o calcular probabilidades de éxito en ensayos repetidos (como en la **binomial**).
 
-![Extraído de: https://www.geeksforgeeks.org/probability-distribution/](images/figuras/distribuciones-de-probabilidad.png)
+```{r}
+#| label: fig-distribuciones
+#| fig-cap: "Seis distribuciones de probabilidad"
+#| fig-asp: 0.68
+#| echo: false
+nombres <- c("Binomial", "Poisson", "Geométrica", "Uniforme", "Exponencial", "Normal")
+discretas <- data.frame(
+  panel = rep(nombres[1:3], times = c(11, 11, 11)), x = rep(0:10, 3),
+  y = c(dbinom(0:10, 10, 0.5), dpois(0:10, 3), dgeom(0:10, 0.3))
+)
+continua <- function(nombre, x, y) data.frame(panel = nombre, x = x, y = y / max(y))
+continuas <- rbind(
+  continua("Uniforme", c(0, 2, 2, 8, 8, 10), c(0, 0, 1, 1, 0, 0)),
+  continua("Exponencial", seq(0, 10, 0.05), dexp(seq(0, 10, 0.05), 0.5)),
+  continua("Normal", seq(0, 10, 0.05), dnorm(seq(0, 10, 0.05), 5, 1.6))
+)
+discretas$y <- discretas$y / ave(discretas$y, discretas$panel, FUN = max)
+titulos <- paste0(nombres, rep(c(" (discreta)", " (continua)"), each = 3))
+discretas$panel <- factor(discretas$panel, nombres, titulos)
+continuas$panel <- factor(continuas$panel, nombres, titulos)
+ggplot(discretas, aes(x, y)) +
+  geom_col(fill = azul, width = 0.7) +
+  geom_area(data = continuas, fill = azul, alpha = 0.45) +
+  geom_line(data = continuas, colour = tinta, linewidth = 0.7) +
+  facet_wrap(~panel, nrow = 2, drop = FALSE) +
+  sin_eje_y(1.1) +
+  scale_x_continuous(breaks = seq(0, 10, 5)) +
+  labs(x = "Valores de la variable")
+```
 
 Cada una de estas distribuciones posee propiedades que las hacen adecuadas para representar distintos tipos de fenómenos reales. Una diferencia clave que se refleja también en sus gráficos es si la variable aleatoria es discreta o continua.
 
@@ -595,7 +642,42 @@ Cuando realizamos análisis estadístico, es común trabajar con estas distribuc
 -   **`qxxx`**: Encuentra el valor (cuantil) asociado a una probabilidad acumulada.
 -   **`rxxx`**: Genera números aleatorios que siguen una distribución específica.
 
-![Extraído de: https://diggingdeeperwithstats.wordpress.com/2021/05/21/visual-guide-to-pnorm-dnorm-qnorm-and-rnorm-functions-in-r/](images/figuras/funciones-dnorm-pnorm-qnorm-rnorm.png)
+```{r}
+#| label: fig-cuatro-funciones
+#| fig-cap: "Las cuatro funciones en una distribución normal estándar"
+#| fig-asp: 0.8
+#| echo: false
+nombres <- c("dnorm(0): densidad", "pnorm(0): probabilidad acumulada",
+             "qnorm(0.25): cuantil", "rnorm(5): valores aleatorios")
+en <- function(i) factor(nombres[i], levels = nombres)
+base <- expand.grid(x = seq(-3.5, 3.5, length.out = 701), panel = en(1:4))
+base$y <- dnorm(base$x)
+azar <- data.frame(panel = en(4), x = withr::with_seed(8, rnorm(5)))
+textos <- data.frame(
+  panel = en(1:4), x = c(-0.75, -0.62, -1.35, 0), y = c(0.37, 0.13, 0.27, 0.06),
+  texto = c("Altura de\nla curva: 0.40", "Área:\n0.50", "Valor:\n\u22120.67", "Cinco valores"),
+  h = c(1, 0.5, 1, 0.5)
+)
+ggplot(base, aes(x, y)) +
+  geom_area(data = subset(base, panel == nombres[2] & x <= 0), fill = azul, alpha = 0.45) +
+  geom_area(data = subset(base, panel == nombres[3] & x <= qnorm(0.25)), fill = azul, alpha = 0.45) +
+  geom_line(colour = tinta, linewidth = 0.7) +
+  geom_segment(data = data.frame(panel = en(1), x = 0, y = 0), aes(xend = x, yend = dnorm(0)),
+               colour = magenta, linewidth = 1) +
+  geom_point(data = data.frame(panel = en(1), x = 0, y = dnorm(0)), colour = magenta, size = 2.2) +
+  geom_segment(data = data.frame(panel = en(3), x = qnorm(0.25), y = 0),
+               aes(xend = x, yend = dnorm(x)), colour = magenta, linewidth = 1) +
+  geom_point(data = data.frame(panel = en(3), x = qnorm(0.25), y = 0), colour = magenta, size = 2.2) +
+  geom_point(data = azar, aes(y = 0.008), colour = magenta, size = 2.2) +
+  geom_text(data = textos, aes(label = texto, hjust = h), size = 2.8, lineheight = 1) +
+  geom_text(data = data.frame(panel = en(3), x = -1.95, y = 0.13), label = "Área:\n0.25",
+            hjust = 1, size = 2.8, lineheight = 1) +
+  facet_wrap(~panel) +
+  scale_x_continuous(breaks = -3:3) +
+  scale_y_continuous(limits = c(0, 0.45), expand = c(0, 0)) +
+  coord_cartesian(clip = "off") +
+  labs(x = "Desviaciones estándar respecto a la media (z)", y = "Densidad")
+```
 
 No te preocupes si esto resulta particularmente complejo, lo es. Pero intenta entender y poner en práctica los siguientes ejemplos.
 
@@ -712,11 +794,13 @@ Aunque nos estamos centrando en la distribución normal, las funciones dxxx, pxx
 Para sintetizar:
 
 | **Función** | **Descripción** | **Pregunta que Responde** | **Argumentos en R** |
-|----|----|----|----|
-| **`dnorm`** | Calcula la densidad de probabilidad en un valor dado. | ¿Qué tan común es observar este valor específico? | `dnorm(x, mean, sd)`<br>`x`: valor<br>`mean`: media<br>`sd`: desviación estándar |
-| **`pnorm`** | Calcula la probabilidad acumulada hasta un valor específico. | ¿Qué porcentaje de la población está por debajo de este valor? | `pnorm(q, mean, sd)`<br>`q`: valor cuantil<br>`mean`: media<br>`sd`: desviación estándar |
-| **`qnorm`** | Devuelve el valor asociado a una probabilidad acumulada dada. | ¿Qué valor corresponde a este percentil o probabilidad acumulada? | `qnorm(p, mean, sd)`<br>`p`: probabilidad acumulada<br>`mean`: media<br>`sd`: desviación estándar |
-| **`rnorm`** | Genera números aleatorios que siguen una distribución normal con parámetros definidos. | ¿Cómo puedo simular datos que sigan esta distribución? | `rnorm(n, mean, sd)`<br>`n`: número de valores<br>`mean`: media<br>`sd`: desviación estándar |
+|-----------|-------------------------|----------------------------|------------------------------------|
+| **`dnorm`** | Calcula la densidad de probabilidad en un valor dado. | ¿Qué tan común es observar este valor específico? | `dnorm(x, mean, sd)` |
+| **`pnorm`** | Calcula la probabilidad acumulada hasta un valor específico. | ¿Qué porcentaje de la población está por debajo de este valor? | `pnorm(q, mean, sd)` |
+| **`qnorm`** | Devuelve el valor asociado a una probabilidad acumulada dada. | ¿Qué valor corresponde a este percentil o probabilidad acumulada? | `qnorm(p, mean, sd)` |
+| **`rnorm`** | Genera números aleatorios que siguen una distribución normal con parámetros definidos. | ¿Cómo puedo simular datos que sigan esta distribución? | `rnorm(n, mean, sd)` |
+
+: Funciones de la distribución normal en R {#tbl-funciones-normal}
 
 ## Probabilidades y valor z
 
@@ -940,7 +1024,14 @@ Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribució
 
 Recuerdas que vimos en el capítulo anterior que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
 
-![](images/figuras/parametros-y-estadisticos.png)
+| **Medida** | **Parámetro (población)** | **Estadístico (muestra)** |
+|:--------------------|:---------------------:|:---------------------:|
+| Proporción          | $p$                   | $\hat{p}$             |
+| Media               | $\mu$                 | $\bar{x}$             |
+| Desviación estándar | $\sigma$              | $s$                   |
+| Tamaño              | $N$                   | $n$                   |
+
+: Símbolos de los parámetros y los estadísticos {#tbl-simbolos}
 
 El propósito de una distribución muestral es comprender cómo varía un estadístico (como la media) cuando repetimos el proceso de muestreo múltiples veces. En estadística, pocas veces tenemos acceso a toda la población, por lo que, en la práctica, trabajamos con muestras para hacer inferencias sobre esa población completa. Sin embargo, al tomar solo una muestra, no tenemos la certeza de que su media sea exactamente la media de la población, ya que siempre existirá cierta variación entre diferentes muestras. Aquí es donde la **Ley de los Grandes Números** nos recuerda que, a medida que aumenta el tamaño de la muestra, la media muestral tenderá a acercarse a la media poblacional.
 
@@ -1097,7 +1188,35 @@ La Ley de los Grandes Números nos da la seguridad de que, **con una muestra suf
 
 Así, aunque en este ejercicio hicimos simulaciones para observar el proceso y entender cómo se construye la distribución muestral, el Teorema del Límite Central nos permite saber cómo se comporta la media muestral y, con ello, hacer inferencias sobre la media de la población usando solo una muestra.
 
-[![Extraído de: https://www.allmath.com/central-limit-theorem-calculator.php](images/figuras/teorema-limite-central.png)](https://www.allmath.com/central-limit-theorem-calculator.php)
+```{r}
+#| label: fig-limite-central
+#| fig-cap: "Distribución de una población asimétrica y de las medias de sus muestras"
+#| fig-asp: 0.85
+#| echo: false
+# Población gamma con media 2000. La media de n casos también sigue una gamma,
+# por eso las curvas son exactas y no una simulación.
+forma <- 1.6
+nombres <- c("Población: ingresos de las personas", "Medias de muestras de 5 personas",
+             "Medias de muestras de 30 personas")
+x <- seq(0, 6500, length.out = 1000)
+curvas <- do.call(rbind, lapply(1:3, function(i) {
+  n <- c(1, 5, 30)[i]
+  y <- dgamma(x, forma * n, scale = 2000 / forma / n)
+  data.frame(panel = nombres[i], x = x, y = y / max(y))
+}))
+curvas$panel <- factor(curvas$panel, levels = nombres)
+ggplot(curvas, aes(x, y)) +
+  geom_area(aes(fill = panel == nombres[1]), alpha = 0.5) +
+  geom_line(colour = tinta, linewidth = 0.7) +
+  geom_segment(data = data.frame(panel = factor(nombres, levels = nombres)),
+               aes(x = 2000, xend = 2000, y = 0, yend = 1.08), linetype = "22") +
+  geom_text(data = data.frame(panel = factor(nombres[1], levels = nombres)),
+            aes(x = 2080, y = 1), label = "Media poblacional", hjust = 0, size = 2.9) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_fill_manual(values = c(verde, azul), guide = "none") +
+  sin_eje_y(1.15) +
+  labs(x = "Ingreso mensual (soles)")
+```
 
 Este conocimiento abre la puerta a una serie de herramientas estadísticas que se basan en la suposición de que la distribución de nuestras estimaciones (como la media muestral) tiende a una forma normal cuando el tamaño de la muestra es suficientemente grande.
 

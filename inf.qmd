@@ -158,7 +158,20 @@ La forma de la distribución t está determinada por un parámetro llamado **gra
 
 Cuando el número de grados de libertad es bajo, la distribución t tiene colas más gruesas que la normal, reflejando la mayor incertidumbre en la estimación de la variabilidad. A medida que los grados de libertad aumentan, la distribución t se estrecha y se parece más a la normal.
 
-[![Extraído de: https://www.scribbr.com/statistics/t-distribution/](images/figuras/distribucion-t.png)](https://www.scribbr.com/statistics/t-distribution/)
+```{r}
+#| label: fig-t-normal
+#| fig-cap: "Distribución t según los grados de libertad, comparada con la normal"
+#| fig-asp: 0.58
+#| echo: false
+fig_familia(list("1" = function(x) dt(x, 1), "3" = function(x) dt(x, 3),
+                 "30" = function(x) dt(x, 30)),
+            c(-4.5, 4.5), 0.42, "Valor de t") +
+  geom_line(data = data.frame(x = seq(-4.5, 4.5, 0.02)), aes(x, dnorm(x), linetype = "Normal"),
+            colour = tinta, linewidth = 0.6, inherit.aes = FALSE) +
+  scale_linetype_manual(values = "22") +
+  scale_x_continuous(breaks = -4:4) +
+  labs(linetype = NULL)
+```
 
 ### Construcción del Intervalo de Confianza
 
@@ -237,7 +250,25 @@ $$
 
 Como el intervalo es **simétrico**, la cola izquierda contiene $\alpha/2 = 0.005$ y la cola derecha también $\alpha/2 = 0.005$.
 
-![Elaboración propia](images/figuras/nivel-de-confianza-99.png)
+```{r}
+#| label: fig-confianza-99
+#| fig-cap: "Nivel de confianza del 99 % y reparto de α en las dos colas"
+#| fig-asp: 0.45
+#| echo: false
+z <- qnorm(0.995)
+curva(dnorm, c(-4, 4), list("#7486EE" = c(-z, z), "#A0134F" = c(-Inf, -z),
+                            "#A0134F" = c(z, Inf))) +
+  marca(-z, 0.2, tipo = "22") +
+  marca(z, 0.2, tipo = "22") +
+  rotulo(0, 0.42, "99 %", negrita = TRUE, tam = 3.6) +
+  rotulo(-3.3, 0.36, "0.5 %", negrita = TRUE) +
+  rotulo(3.3, 0.36, "0.5 %", negrita = TRUE) +
+  guia(-3.2, 0.29, -2.8, 0.03) +
+  guia(3.2, 0.29, 2.8, 0.03) +
+  scale_x_continuous(breaks = c(-4, -z, 0, z, 4),
+                     labels = c("\u22124", "\u22122.58", "0", "2.58", "4")) +
+  labs(x = "Valor z (errores estándar)")
+```
 
 Por ello, para asegurarnos de que el intervalo de confianza abarque **el 99% central de la distribución simétrica**, debemos establecer un **0.5% en cada cola**.
 
@@ -903,10 +934,12 @@ Imagina que estamos ante un juicio sobre la culpabilidad de una persona. En este
 
 Ahora, piensa en las **cuatro posibles situaciones** en las que se puede dar su veredicto:
 
-| **Decisión tomada** | **El acusado es realmente inocente (**$H_0$ es verdadera) | **El acusado es realmente culpable (**$H_1$ es verdadera) |
-|------------------------|------------------------|------------------------|
+| **Decisión tomada** | **El acusado es realmente inocente ($H_0$ es verdadera)** | **El acusado es realmente culpable ($H_1$ es verdadera)** |
+|--------------------------|-------------------------------------|-------------------------------------|
 | **Declararlo culpable** (rechazar $H_0$) | **Error Tipo I** ($\alpha$): Se condena a un inocente. | **Correcto positivo**: Se condena a un culpable. También llamado **Poder** ($1 - \beta$). |
 | **Declararlo inocente (no rechazar** $H_0$) | **Correcto negativo**: Se absuelve a un inocente. | **Error Tipo II** ($\beta$): Se absuelve a un culpable. |
+
+: Decisiones posibles en un juicio {#tbl-juicio}
 
 Para desglosar la tabla. En el veredicto pueden suceder **cuatro situaciones distintas**, dependiendo de la decisión tomada y la realidad sobre la culpabilidad del acusado. Estos escenarios tienen su equivalente en estadística cuando realizamos una prueba de hipótesis.
 
