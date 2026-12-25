@@ -325,7 +325,7 @@ Por ejemplo, el paquete `psych` tiene una función `describe` que produce un
 psych::describe(iris)
 ```
 
-Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas antes, no te asustes, vamos a usar `psych` en la sección de Estadística Descriptiva (capítulo 4) para calcular e interpretar estadísticas descriptivas para nuestros datos.
+Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas antes, no te asustes, en el capítulo 4 (Estadística descriptiva) veremos cómo calcular e interpretar estas estadísticas con un paquete similar, `dlookr`, y volveremos a usar `psych` más adelante.
 
 **Recuerda:**
 
@@ -549,6 +549,7 @@ mi_lista
 preferencias_politicas = c("Liberal", "Conservador", "Progresista", 
                            "Liberal", "Conservador", "Progresista", 
                            "Liberal", "Conservador")
+preferencias_politicas = factor(preferencias_politicas)
 
 # Ejemplo de factor ordenado
 temperaturas = c("Alta", "Baja", "Alta", "Media", "Baja")

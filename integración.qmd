@@ -201,7 +201,7 @@ library(tibble)
 glimpse(encuesta_csv)
 ```
 
-**`summary()`** proporciona estadísticas descriptivas básicas para cada columna, como mínimos, máximos, medias, medianas y conteos de valores para variables categóricas. De especial utilidad para el próximo capítulo.
+**`summary()`** proporciona estadísticas descriptivas básicas para cada columna, como mínimos, máximos, medias y medianas. En las columnas de texto solo indica cuántos valores hay y su tipo. Para que cuente cuántas veces aparece cada categoría, la columna debe ser un factor. De especial utilidad para el próximo capítulo.
 
 ```{r}
 # Resumen estadístico de las variables
@@ -567,7 +567,7 @@ gapminder %>%
   head(5)
 ```
 
-También podemos utilizar `mutate()` para modificar una variable existente, sobreescribiéndola. Supongamos que queremos aumentar en un 10% el PIB per cápita de todos los países.
+También podemos utilizar `mutate()` para modificar una variable existente, si usamos su mismo nombre. Ten en cuenta que el cambio solo se ve en el resultado: para conservarlo habría que asignarlo a un objeto con `=`. Supongamos que queremos aumentar en un 10% el PIB per cápita de todos los países.
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
