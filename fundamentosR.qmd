@@ -1088,7 +1088,7 @@ Hablaremos con mayor detalle sobre `describe` y como podemos interpretar sus res
 
 ## Resumen del capítulo
 
-R es un lenguaje de programación diseñado específicamente para el análisis estadístico y la creación de gráficos. Es gratuito, de código abierto, y cuenta con una comunidad activa que amplía continuamente sus capacidades. RStudio es el entorno donde se trabaja con R, organizando el código, los resultados y las herramientas en paneles funcionales: la **Fuente** para escribir y editar scripts, la **Consola** para ejecutar comandos, el **Entorno** para explorar objetos, y un panel adicional para gestionar gráficos, archivos y paquetes.
+R es un lenguaje de programación diseñado específicamente para el análisis estadístico y la creación de gráficos. Es gratuito, de código abierto, y cuenta con una comunidad activa que amplía continuamente sus capacidades. RStudio y Positron son entornos donde se trabaja con R. Ambos organizan el código, los resultados y las herramientas en paneles: uno para escribir y editar el código (**Source** en RStudio, **Editor** en Positron), la **Consola** para ejecutar comandos, uno para explorar los objetos (**Environment** en RStudio, **Variables** en Positron) y otros para los gráficos, los archivos y la ayuda.
 
 Las funciones son bloques de código que realizan tareas específicas, como cálculos, transformación de datos o visualización gráfica. Por ejemplo, `sum()` calcula la suma de valores. Los paquetes en R son colecciones de funciones especializadas que amplían las capacidades del lenguaje. Para usarlos, primero deben instalarse con `install.packages()` y luego cargarse con `library()`.
 
