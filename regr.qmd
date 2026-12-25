@@ -118,7 +118,19 @@ Esto permite verla de forma analítica explorando cómo $y$ responde a diferente
 
 3.  **Hace que la relación sea predecible:** Una vez que tenemos la línea, podemos usarla para calcular aproximadamente qué valor de $y$ esperaríamos para un determinado valor de $x$.
 
-![](images/figuras/regresion-lineal.png)
+```{r}
+#| label: fig-relacion-lineal
+#| fig-cap: "Relación lineal con su ecuación de regresión (datos simulados)"
+#| fig-asp: 0.6
+#| echo: false
+simulados <- withr::with_seed(123, data.frame(x = 1:100, y = 5 + 1.5 * (1:100) + rnorm(100, 0, 13)))
+b <- coef(lm(y ~ x, data = simulados))
+ggplot(simulados, aes(x, y)) +
+  geom_point(colour = azul, alpha = 0.7, size = 1.6) +
+  geom_abline(intercept = b[1], slope = b[2], colour = magenta, linewidth = 1) +
+  rotulo(98, 28, sprintf("y = %.2f + %.2fx", b[1], b[2]), h = 1, negrita = TRUE, tam = 3.4) +
+  labs(x = "Variable explicativa (x)", y = "Variable de respuesta (y)")
+```
 
 Ahora bien, si fórmula que describe esta línea es:
 
@@ -133,11 +145,41 @@ En el modelo, la ecuación de regresión toma estos dos elementos como los **par
 
 El **intercepto**, representado como ($\alpha$) en la ecuación de la línea recta ($y = \alpha + \beta x$), es el punto donde la línea cruza el eje ($y$). Es decir, nos indica el nivel inicial de la variable dependiente ($y$) cuando la variable independiente ($x$) es igual a cero. En otras palabras, el intercepto nos da una idea del estado de ($y$) en ausencia de cualquier influencia de ($x$). En algunos casos, este valor tiene un significado práctico claro, pero en otros puede ser más abstracto, especialmente si ($x = 0$) no tiene sentido en el contexto del problema.
 
-![](images/figuras/regresion-interceptos.png)
+```{r}
+#| label: fig-interceptos
+#| fig-cap: "Cuatro rectas con distinto intercepto"
+#| fig-asp: 0.6
+#| echo: false
+rectas <- data.frame(a = c(1756, 800, 210, 26), b = c(-16, 0, 25, 8),
+                     color = c(magenta, tinta, azul, ocre))
+g_rectas <- ggplot(rectas) +
+  geom_segment(aes(x = 0, xend = 100, y = a, yend = a + 100 * b), colour = rectas$color,
+               linewidth = 0.9) +
+  scale_y_continuous(limits = c(0, 2750)) +
+  labs(x = "x", y = "y")
+g_rectas +
+  geom_vline(xintercept = 0, colour = tinta, linewidth = 0.4) +
+  geom_point(aes(x = 0, y = a), colour = rectas$color, size = 2.8) +
+  geom_text(aes(x = -2.5, y = a, label = paste("\u03b1 =", a)), hjust = 1, size = 3,
+            fontface = "bold") +
+  scale_x_continuous(limits = c(-19, 100), breaks = seq(0, 100, 25))
+```
 
 La **pendiente**, representada como ($\beta$) en la misma ecuación, describe cómo cambia la variable dependiente ($y$) por cada unidad adicional de la variable independiente ($x$). Dicho de otra manera, la pendiente nos indica la tasa de cambio de ($y$) con respecto a ($x$). Una pendiente positiva ($\beta > 0$) significa que ($y$) aumenta a medida que ($x$) lo hace, mostrando una relación directa entre las dos variables. Por el contrario, una pendiente negativa ($\beta < 0$) implica que ($y$) disminuye a medida que ($x$) aumenta, lo que refleja una relación inversa. Si la pendiente es igual a cero ($\beta = 0$), significa que ($y$) no cambia en absoluto con ($x$), lo que indica que las dos variables no están relacionadas.
 
-![](images/figuras/regresion-pendientes.png)
+```{r}
+#| label: fig-pendientes
+#| fig-cap: "Las mismas rectas según el signo de su pendiente"
+#| fig-asp: 0.6
+#| echo: false
+rectas$texto <- c("y = 1756 \u2212 16x\n\u03b2 < 0", "y = 800\n\u03b2 = 0",
+                  "y = 210 + 25x\n\u03b2 > 0", "y = 26 + 8x\n\u03b2 > 0")
+rectas$y_texto <- c(156, 640, 2710, 1010)
+g_rectas +
+  geom_text(data = rectas, aes(x = 102, y = y_texto, label = texto), hjust = 0, size = 3,
+            lineheight = 1) +
+  scale_x_continuous(limits = c(0, 131), breaks = seq(0, 100, 25))
+```
 
 Mientras el intercepto determina el punto de inicio de la línea en el eje ($y$), la pendiente define su inclinación. El hecho de que podamos asignarle una ecuación a la relación nos permite cuantificarla y hacer predicciones. Por ejemplo, sabiendo el intercepto y la pendiente, podemos calcular el valor esperado de ($y$) para cualquier valor de ($x$).
 
@@ -203,7 +245,23 @@ Por ejemplo, si un modelo muestra que un mayor **PIB per cápita** se asocia con
 
 Otro elemento importante a considerar es que **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
 
-![](images/figuras/relaciones-no-lineales.png)
+```{r}
+#| label: fig-no-lineales
+#| fig-cap: "Recta de regresión en dos relaciones no lineales (datos simulados)"
+#| fig-asp: 0.52
+#| echo: false
+curvos <- withr::with_seed(7, rbind(
+  data.frame(tipo = "Relación cuadrática", x = seq(-10, 10, 0.5),
+             y = seq(-10, 10, 0.5)^2 + rnorm(41, 0, 6)),
+  data.frame(tipo = "Relación exponencial", x = seq(0, 5, 0.08),
+             y = exp(seq(0, 5, 0.08)) + rnorm(63, 0, 8))
+))
+ggplot(curvos, aes(x, y)) +
+  geom_point(colour = azul, size = 1.2, alpha = 0.8) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = magenta, linewidth = 1) +
+  facet_wrap(~tipo, scales = "free") +
+  labs(x = "Variable X", y = "Variable Y")
+```
 
 Por ejemplo, en ambos casos, aunque es posible ajustar una línea recta para describir la relación, se observa claramente que esta **no captura correctamente el patrón de los datos** para el primer caso. En consecuencia, una regresión lineal no sería el modelo más adecuado, y sería necesario explorar alternativas que reflejen mejor la estructura de la relación entre las variables.
 
@@ -238,7 +296,26 @@ Ahora que entendemos la utilidad de una línea recta para modelar relaciones ent
 
 Pero, ¿qué significa "mejor ajuste"? Intuitivamente, queremos que la línea esté lo más cerca posible de todos los puntos del gráfico. Para lograr esto, el OLS minimiza la suma de los **errores al cuadrado**. El "error" en este contexto se refiere a la distancia vertical entre un punto observado ($y_i$) y el valor predicho por la línea ($\hat{y}_i$). Representa cuánto se desvía el modelo de los datos reales en cada punto.
 
-![](images/figuras/minimos-cuadrados.png)
+```{r}
+#| label: fig-minimos-cuadrados
+#| fig-cap: "Errores entre los valores observados y la recta (datos de ejemplo)"
+#| fig-asp: 0.62
+#| echo: false
+puntos <- data.frame(x = 1:10, y = c(2.2, 2.9, 4.3, 4.05, 4.6, 5.9, 5.75, 5.4, 6.2, 6.8))
+ajuste <- lm(y ~ x, data = puntos)
+puntos$ajustado <- fitted(ajuste)
+ggplot(puntos, aes(x, y)) +
+  geom_segment(aes(xend = x, yend = ajustado), colour = ocre, linewidth = 1) +
+  geom_abline(intercept = coef(ajuste)[1], slope = coef(ajuste)[2], colour = magenta, linewidth = 1) +
+  geom_point(colour = azul, size = 2.4) +
+  rotulo(5.8, 6.25, "Valor observado", h = 1) +
+  guia(5.5, 6.12, 5.9, 5.95) +
+  rotulo(6.2, 4.6, "Valor predicho por la recta", h = 0) +
+  guia(6.5, 4.72, 6.08, 4.95) +
+  rotulo(6.15, 5.6, "Error", h = 0, negrita = TRUE) +
+  scale_x_continuous(breaks = 1:10) +
+  labs(x = "Variable independiente (x)", y = "Variable dependiente (y)")
+```
 
 Si un punto está exactamente sobre la línea, el error es cero, si está por encima o por debajo, el error indica cuánto el modelo subestimó o sobreestimó el valor real. El error captura las imperfecciones del modelo. Es decir:
 
@@ -271,7 +348,29 @@ Cuando usamos una línea de regresión para describir la relación entre dos var
 
 Para capturar esta dispersión, el modelo introduce un parámetro adicional, ($\sigma$), que representa la **desviación estándar condicional**. Este parámetro mide, en promedio, cuánto varían los valores de ($y$) respecto a la línea de regresión para un valor dado de ($x$). Si ($\sigma$) es pequeño, significa que los puntos están más cerca de la línea y que el modelo describe mejor la relación entre las variables. Por el contrario, si ($\sigma$) es grande, la dispersión alrededor de la línea es mayor, lo que indica que el modelo es menos preciso en su descripción.
 
-![](images/figuras/desviacion-estandar-condicional.png)
+```{r}
+#| label: fig-sigma-condicional
+#| fig-cap: "Distribución de y alrededor de la recta para tres valores de x"
+#| fig-asp: 0.62
+#| echo: false
+recta <- function(x) 5000 * x
+sigma <- 9000
+campanas <- do.call(rbind, lapply(c(8, 12, 16), function(x0) {
+  y <- recta(x0) + seq(-3.2, 3.2, length.out = 300) * sigma
+  data.frame(x0 = x0, y = y, x = x0 + 2.4 * dnorm(y, recta(x0), sigma) * sigma * sqrt(2 * pi))
+}))
+ggplot(campanas) +
+  geom_polygon(aes(x, y, group = x0), fill = azul, alpha = 0.45) +
+  geom_segment(aes(x = x0, xend = x0, y = recta(x0) - 3.2 * sigma, yend = recta(x0) + 3.2 * sigma),
+               data = data.frame(x0 = c(8, 12, 16)), colour = tinta, linewidth = 0.3) +
+  annotate("segment", x = 0, xend = 20, y = 0, yend = recta(20), colour = magenta, linewidth = 1) +
+  annotate("point", x = c(8, 12, 16), y = recta(c(8, 12, 16)), colour = tinta, size = 2.4) +
+  annotate("segment", x = 7.6, xend = 7.6, y = recta(8), yend = recta(8) + sigma, linewidth = 0.6,
+           arrow = grid::arrow(length = grid::unit(4, "pt"), ends = "both"), colour = tinta) +
+  rotulo(7.3, recta(8) + sigma / 2, "\u03c3", h = 1, tam = 4) +
+  scale_y_continuous(breaks = seq(0, 90000, 30000)) +
+  labs(x = "x", y = "y")
+```
 
 Es importante resaltar que en este modelo estamos asumiendo que la **desviación estándar condicional**, representada por $\sigma$, es la misma para todos los valores de $x$. Esto significa que la cantidad de variación de los valores de $y$ alrededor de la línea de regresión es **constante en todo el rango de** $x$, una condición conocida como **homocedasticidad**. En otras palabras, independientemente del valor de $x$, se espera que la dispersión de los puntos alrededor de la línea siga siendo similar.
 
