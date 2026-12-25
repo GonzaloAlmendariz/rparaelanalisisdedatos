@@ -78,17 +78,17 @@ Además, puedes seleccionar una columna de `data.frame` de forma individual util
 encuesta$Medio_de_comunicación_preferido
 ```
 
-Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel "Entorno" (Environment) y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
+Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel **Entorno (Environment)** y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
 
 ```{r}
 #| label: fig-abrir-dataframe
-#| fig-cap: "Ícono de tabla del panel Environment y vista del data frame"
+#| fig-cap: "Ícono de tabla del panel Entorno (Environment) y vista del data frame"
 #| fig-asp: 0.47
 #| echo: false
 celdas <- encuesta
 names(celdas)[3] <- "Medio_de_comunicación_preferido"
 lienzo(4.7) +
-  ventana(0.05, 4.67, 9.9, 1.25, "Environment") +
+  ventana(0.05, 4.67, 9.9, 1.25, "Entorno (Environment)") +
   mono(0.25, 3.95, "encuesta     5 obs. of 3 variables", tam = 2.8) +
   annotate("rect", xmin = 9.2, xmax = 9.6, ymin = 3.65, ymax = 3.95, fill = "white",
            colour = tinta, linewidth = 0.4) +
@@ -472,9 +472,9 @@ head(gapminder)
 
 Una vez limpios nuestros datos pasamos al tercer paso: la manipulación de datos. La manipulación de datos consiste en transformar y preparar los datos para su análisis, lo que puede incluir la creación de nuevas variables, el filtrado de observaciones o la omisión de alguna variable. Para ello, usaremos el paquete `dplyr` [@dplyr] del tidyverse.
 
-`dplyr` es un paquete del tidyverse diseñado específicamente para la manipulación de datos. Proporciona un conjunto de funciones que permiten seleccionar, filtrar, ordenar, resumir y transformar datos en data.frames. Una de las características más importantes de dplyr es su uso del "pipe operator" (`%>%`), que permite encadenar múltiples operaciones de manera secuencial, pasando el resultado de una función directamente como entrada a la siguiente. Esto hace que el código sea más fácil de leer y mantener.
+`dplyr` es un paquete del tidyverse diseñado específicamente para la manipulación de datos. Proporciona un conjunto de funciones que permiten seleccionar, filtrar, ordenar, resumir y transformar datos en data.frames. Una de las características más importantes de dplyr es su uso del operador de encadenamiento, llamado *pipe* (`%>%`), que permite encadenar múltiples operaciones de manera secuencial, pasando el resultado de una función directamente como entrada a la siguiente. Esto hace que el código sea más fácil de leer y mantener.
 
-El atajo del teclado para el pipe operator (`%>%`) es:
+El atajo del teclado para el operador pipe (`%>%`) es:
 
 -   Ctrl + Shift + M (Windows)
 
@@ -482,7 +482,7 @@ El atajo del teclado para el pipe operator (`%>%`) es:
 
 **Un sistema de tuberías**
 
-Para poder realizar múltiples acciones en secuencia conectando cada acción con la siguiente a través de "tuberías" debemos utilizar lo que se llama el *pipe operator* (`%>%`).
+Para poder realizar múltiples acciones en secuencia conectando cada acción con la siguiente a través de "tuberías" debemos utilizar lo que se llama el *operador pipe* (`%>%`).
 
 ```{r}
 #| label: fig-pipe
@@ -502,12 +502,12 @@ lienzo(3) +
 
 Lo iremos viendo, de momento tienes que conocer algunas de las principales funciones de dplyr:
 
--   `filter()`: Filtra filas de un dataframe según una condición específica.
--   `select()`: Selecciona columnas específicas de un dataframe.
--   `mutate()`: Crea nuevas columnas o modifica las existentes en un dataframe.
--   `summarize()`: Resumen estadístico de las columnas de un dataframe.
--   `arrange()`: Ordena las filas de un dataframe según una o más variables.
--   `group_by()`: Agrupa un dataframe por una o más variables, preparándolo para operaciones de resumen.
+-   `filter()`: Filtra filas de un data frame según una condición específica.
+-   `select()`: Selecciona columnas específicas de un data frame.
+-   `mutate()`: Crea nuevas columnas o modifica las existentes en un data frame.
+-   `summarize()`: Resumen estadístico de las columnas de un data frame.
+-   `arrange()`: Ordena las filas de un data frame según una o más variables.
+-   `group_by()`: Agrupa un data frame por una o más variables, preparándolo para operaciones de resumen.
 
 Para empezar a trabajar con `dplyr` recuerda primero cargarlo:
 
@@ -546,7 +546,7 @@ fig_verbo("filter(year == 2007)", mini, mini[del_2007, ], anchos_mini, anchos_mi
           apagadas = por_filas(!del_2007, 3))
 ```
 
-Utilizando el pipe operator (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
+Utilizando el operador pipe (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -655,7 +655,7 @@ gapminder %>%
 
 ```
 
-Esto es fenomenal, pero si tomamos a todos los países en cualquier momento no tenemos una fotografía muy clara de los hechos. Quizás convendría mejor analizar los datos únicamente centrándonos en un año. Podemos filtrar los valores solo para el año 2007 con `filter()` y luego conectarlo con `arrange()` y `desc()` para ordenarlo de mayor a menor. Para concatenar acciones solo debemos conectarlas con el pipe operator (`%>%`)
+Esto es fenomenal, pero si tomamos a todos los países en cualquier momento no tenemos una fotografía muy clara de los hechos. Quizás convendría mejor analizar los datos únicamente centrándonos en un año. Podemos filtrar los valores solo para el año 2007 con `filter()` y luego conectarlo con `arrange()` y `desc()` para ordenarlo de mayor a menor. Para concatenar acciones solo debemos conectarlas con el operador pipe (`%>%`)
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -734,7 +734,7 @@ gapminder %>%
 
 **Summarise() / Reframe()**
 
-Cuando queremos obtener estadísticas resumidas de una o más variables (por ejemplo, calcular promedios, totales o conteos) usamos funciones como `summarise()`. Esta nos permite condensar la información y obtener un nuevo dataframe con solo los valores que nos interesan. En las versiones recientes de dplyr también existe `reframe()`, que no la reemplaza sino que la complementa. Lo esencial es lo siguiente: usa `summarise()` si quieres un resumen con una sola fila por grupo, y `reframe()` si necesitas que el resultado tenga más de una fila por grupo.
+Cuando queremos obtener estadísticas resumidas de una o más variables (por ejemplo, calcular promedios, totales o conteos) usamos funciones como `summarise()`. Esta nos permite condensar la información y obtener un nuevo data frame con solo los valores que nos interesan. En las versiones recientes de dplyr también existe `reframe()`, que no la reemplaza sino que la complementa. Lo esencial es lo siguiente: usa `summarise()` si quieres un resumen con una sola fila por grupo, y `reframe()` si necesitas que el resultado tenga más de una fila por grupo.
 
 ```{r}
 #| label: fig-summarise
@@ -790,9 +790,9 @@ gapminder %>%
   summarize(espvida_media = mean(lifeExp), popTotal = sum(pop))
 ```
 
-Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto sería bastante tedioso y requeriría muchas líneas de código, sin contar con que el resultado estará en dataframes separados. Para esto la función `group_by()` entra en acción.
+Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto sería bastante tedioso y requeriría muchas líneas de código, sin contar con que el resultado estará en data frames separados. Para esto la función `group_by()` entra en acción.
 
-La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el dataset a la vez.
+La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el conjunto de datos a la vez.
 
 ```{r}
 #| label: fig-group-by
@@ -1059,7 +1059,7 @@ ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   theme(legend.position = "none")
 ```
 
-Tenemos la última capa, los themes. La capa de themes tiene una multitud de funciones que permiten modificar de forma precisa el tamaño, posición o forma de casi todos los elementos del gráfico. Por ejemplo, en el gráfico anterior eliminamos la leyenda usando un theme. Los themes permiten personalizar la apariencia del gráfico de manera detallada. Esta guía no tiene como objetivo explorar la complejidad de los themes en profundidad, así que nos centraremos en los themes predeterminados.
+Tenemos la última capa, los temas (*themes*). La capa de temas tiene una multitud de funciones que permiten modificar de forma precisa el tamaño, posición o forma de casi todos los elementos del gráfico. Por ejemplo, en el gráfico anterior eliminamos la leyenda usando un tema. Los temas permiten personalizar la apariencia del gráfico de manera detallada. Esta guía no tiene como objetivo explorar la complejidad de los temas en profundidad, así que nos centraremos en los temas predeterminados.
 
 ¿Recuerdas el gráfico que generamos antes de los facets? Vamos a volver a utilizarlo para ejemplificar los diversos temas en ggplot.
 
@@ -1084,7 +1084,7 @@ Ahora solo basta con llamarlo por su recién adquirido nombre
 grafico
 ```
 
-Como decíamos, existen varios themes predeterminados en ggplot2. Los themes en `ggplot2` permiten personalizar la apariencia de los gráficos de manera detallada. Existen varios themes predeterminados que se pueden usar para cambiar el aspecto de los gráficos sin necesidad de realizar configuraciones complejas.
+Como decíamos, existen varios temas predeterminados en ggplot2. Los temas en `ggplot2` permiten personalizar la apariencia de los gráficos de manera detallada. Existen varios temas predeterminados que se pueden usar para cambiar el aspecto de los gráficos sin necesidad de realizar configuraciones complejas.
 
 Ya que nombramos al objeto gráfico, podemos añadir una capa fácilmente con el signo `+`
 
@@ -1107,7 +1107,7 @@ El `theme_dark` utiliza un fondo oscuro con líneas de cuadrícula claras.
 
 ```{r}
 #| label: fig-themes
-#| fig-cap: "El mismo gráfico con seis themes predeterminados"
+#| fig-cap: "El mismo gráfico con seis temas predeterminados"
 #| fig-subcap:
 #|   - "theme_minimal()"
 #|   - "theme_gray()"
@@ -1126,7 +1126,7 @@ grafico + theme_void()
 grafico + theme_dark()
 ```
 
-Cada uno de estos themes puede ser modificado y combinado con otros elementos para crear gráficos personalizados según las necesidades específicas del análisis. En particular, utilizaré el `theme_minimal` por preferencia personal. Pero recuerda que puedes utilizar el que se adapte mejor a tus necesidades.
+Cada uno de estos temas puede ser modificado y combinado con otros elementos para crear gráficos personalizados según las necesidades específicas del análisis. En particular, utilizaré el `theme_minimal` por preferencia personal. Pero recuerda que puedes utilizar el que se adapte mejor a tus necesidades.
 
 **Estilo de los gráficos del libro**
 
@@ -1136,7 +1136,7 @@ A partir de aquí, los gráficos del libro usan `theme_minimal()` con algunos aj
 source("estilos/tema_libro.R")
 ```
 
-El archivo usa `theme_set()`, que define el theme de todos los gráficos siguientes. Si no lo cargas, el código funciona igual, pero verás el fondo gris predeterminado y otros colores.
+El archivo usa `theme_set()`, que define el tema de todos los gráficos siguientes. Si no lo cargas, el código funciona igual, pero verás el fondo gris predeterminado y otros colores.
 
 ### Tipos de gráficos
 
@@ -1240,7 +1240,7 @@ gapminder %>%
   summarise(lifeExp_mean = mean(lifeExp))
 ```
 
-Otra ventaja de usar `dplyr` y `ggplot` juntos es que podemos unir ambos códigos con un pipe operator. Usamos `geom_line()` para crear el gráfico de líneas y `geom_point()` para marcar los años con datos:
+Otra ventaja de usar `dplyr` y `ggplot` juntos es que podemos unir ambos códigos con un operador pipe. Usamos `geom_line()` para crear el gráfico de líneas y `geom_point()` para marcar los años con datos:
 
 ```{r}
 #| label: fig-lineas
@@ -1256,11 +1256,11 @@ gapminder %>%
        y = "Esperanza de vida media (años)")
 ```
 
-**Boxplot**
+**Diagrama de caja (boxplot)**
 
-Un boxplot es útil para visualizar la distribución de una variable y comparar distribuciones entre diferentes categorías. Hablaremos de él de forma más rigurosa en el siguiente capítulo
+Un diagrama de caja es útil para visualizar la distribución de una variable y comparar distribuciones entre diferentes categorías. Hablaremos de él de forma más rigurosa en el siguiente capítulo
 
-Para crear el boxplot de la esperanza de vida por continente, usamos `geom_boxplot()`:
+Para crear el diagrama de caja de la esperanza de vida por continente, usamos `geom_boxplot()`:
 
 ```{r}
 #| label: fig-boxplot-continente

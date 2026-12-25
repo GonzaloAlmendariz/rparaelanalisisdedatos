@@ -134,7 +134,7 @@ La mediana es el punto medio que garantiza que la mitad de los datos está por e
 
 **Mediana vs. media**
 
-La media, aunque es una medida ampliamente utilizada para representar el centro de un conjunto de datos, puede enfrentar ciertos problemas, especialmente en distribuciones que no son simétricas. Esto es debido a su sensibilidad a los valores extremos o outliers. En presencia de estos valores atípicos, la media puede desplazarse de forma significativa, lo que podría dar una impresión errónea del centro "típico" de los datos.
+La media, aunque es una medida ampliamente utilizada para representar el centro de un conjunto de datos, puede enfrentar ciertos problemas, especialmente en distribuciones que no son simétricas. Esto es debido a su sensibilidad a los valores atípicos (*outliers*). En presencia de estos valores atípicos, la media puede desplazarse de forma significativa, lo que podría dar una impresión errónea del centro "típico" de los datos.
 
 La **mediana**, al dividir los datos en dos mitades iguales, es una medida **robusta**, lo que significa que no se ve fácilmente afectada por valores extremos o atípicos que podrían distorsionar la media. No importa cuán grandes o pequeños sean los valores individuales, la mediana siempre asegura una división equitativa en términos de la cantidad de datos a cada lado, lo que la convierte en una opción confiable para resumir el punto medio de distribuciones no simétricas.
 
@@ -186,7 +186,7 @@ ggplot(personas, aes(orden, ingreso)) +
 
 La **media** busca el punto central de los datos considerando la magnitud de cada valor y las distancias entre ellos. A diferencia de la **mediana**, que divide los datos en dos grupos con igual número de observaciones, la media no garantiza que haya la misma cantidad de datos a cada lado, pero sí identifica un punto en el que los valores más grandes y más pequeños se compensan en conjunto. En este sentido, la media actúa como un punto medio que equilibra las distancias de todos los valores, tomando en cuenta tanto cuántos datos hay como cuán grandes o pequeños son en relación con el resto del conjunto.
 
-Aunque la **mediana** es especialmente útil en la presencia de valores extremos (outliers) o distribuciones asimétricas, la **media** sigue siendo una herramienta fundamental debido a su capacidad para incorporar la influencia de todos los datos del conjunto. Esto la hace más sensible a cualquier cambio dentro de la distribución, lo que resulta valioso cuando se busca que la medida central refleje el impacto de todos los valores, incluso los más extremos o inusuales.
+Aunque la **mediana** es especialmente útil en la presencia de valores atípicos o distribuciones asimétricas, la **media** sigue siendo una herramienta fundamental debido a su capacidad para incorporar la influencia de todos los datos del conjunto. Esto la hace más sensible a cualquier cambio dentro de la distribución, lo que resulta valioso cuando se busca que la medida central refleje el impacto de todos los valores, incluso los más extremos o inusuales.
 
 Sin embargo, la **mediana** también tiene sus propias limitaciones. Su cálculo solo considera la posición central del conjunto de datos y, en consecuencia, ignora la información sobre los valores individuales. Por ejemplo, si evaluamos la satisfacción ciudadana hacia los servicios públicos en una escala de 1 a 4 (donde 1 es "muy insatisfecho" y 4 es "muy satisfecho") y encontramos que 600 de los 1000 encuestados seleccionaron 1, la mediana será 1. Esto indica una mayoría insatisfecha, pero no refleja la diversidad de opiniones del grupo, donde una parte considerable eligió valores como 2, 3 o 4. En contraste, la **media**, que podría ser 1.65 en este caso, captura mejor esa variabilidad al considerar todos los datos en el cálculo.
 
@@ -650,7 +650,7 @@ gapminder_2007 %>%
 
 **Diagramas de caja (Boxplots):**
 
-El boxplot es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
+El diagrama de caja es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
 
 ```{r}
 #| label: fig-partes-caja
@@ -680,7 +680,7 @@ ggplot() +
   theme_void()
 ```
 
--   La caja en el boxplot representa el rango intercuartílico (IQR), la distancia entre el primer cuartil (Q1) y el tercer cuartil (Q3). Es decir, la caja contiene el 50% central de los datos.
+-   La caja representa el rango intercuartílico (IQR), la distancia entre el primer cuartil (Q1) y el tercer cuartil (Q3). Es decir, la caja contiene el 50% central de los datos.
 
 -   Q1 (Primer cuartil): Marca el 25% de los datos más bajos. Es el límite inferior de la caja.
 
@@ -690,7 +690,7 @@ ggplot() +
 
 -   Bigotes (Whiskers): Los bigotes se extienden desde los bordes de la caja hasta los valores más lejanos que aún están dentro de 1.5 veces el rango intercuartílico (1.5 \* IQR) desde Q1 y Q3. Los puntos más cercanos a Q1 y Q3 que están dentro de este rango son los extremos de los bigotes. Estos bigotes ayudan a visualizar la dispersión de los datos fuera de la caja.
 
--   Puntos Atípicos (Outliers): Cualquier dato que se encuentra fuera del rango cubierto por los bigotes (más allá de 1.5 veces el IQR desde Q1 o Q3) se representa como un punto individual. Estos puntos se consideran outliers o valores atípicos. Los outliers pueden ser importantes para identificar observaciones inusuales que podrían requerir una atención especial o que podrían influir de manera significativa en los resultados del análisis.
+-   Valores atípicos (*outliers*): Cualquier dato que se encuentra fuera del rango cubierto por los bigotes (más allá de 1.5 veces el IQR desde Q1 o Q3) se representa como un punto individual. Estos puntos se consideran valores atípicos. Estos valores pueden ser importantes para identificar observaciones inusuales que podrían requerir una atención especial o que podrían influir de manera significativa en los resultados del análisis.
 
 Podemos realizarlo para la variable a nivel mundial:
 
@@ -1125,7 +1125,7 @@ ggplot(mtcars, aes(x = mpg,
 
 El **EDA** (*Exploratory Data Analysis*) es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: el univariado y el bivariado.
 
-Vamos a recordar la estructura del dataset `gapminder_2007`
+Vamos a recordar la estructura del conjunto de datos `gapminder_2007`
 
 ```{r}
 str(gapminder_2007)
@@ -1173,7 +1173,7 @@ describe(gapminder_2007)[
 ]
 ```
 
-Podemos especificar las variables que queremos describir introduciendo el nombre del dataset como primer argumento y las variables de interés luego.
+Podemos especificar las variables que queremos describir introduciendo el nombre del conjunto de datos como primer argumento y las variables de interés luego.
 
 ```{r}
 describe(gapminder_2007, lifeExp)[
@@ -1217,7 +1217,7 @@ Hasta ahora, hemos estado enfocados en variables numéricas, pero ¿qué pasa co
 univar_category(gapminder_2007)
 ```
 
-Finalmente, podemos utilizar otra herramienta útil para un resumen general del dataset: `skimr`. Este paquete nos da una visión rápida de todas las variables, tanto numéricas como categóricas:
+Finalmente, podemos utilizar otra herramienta útil para un resumen general del conjunto de datos: `skimr`. Este paquete nos da una visión rápida de todas las variables, tanto numéricas como categóricas:
 
 ```{r}
 #install.packages('skimr')
@@ -1710,7 +1710,7 @@ El análisis comienza con la identificación de los **tipos de variables**, ya s
 
 Las variables categóricas se resumen a través de **frecuencias absolutas** (`table()`) y **proporciones relativas** (`prop.table()`), identificando la **moda** como la categoría más frecuente. La visualización se apoya en gráficos de barras, torta y mosaico para reflejar la distribución y la asociación entre categorías.
 
-En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del dataset. La función `describe()` del paquete `dlookr` permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con `skim()` para descripciones simultáneas de variables numéricas y categóricas.
+En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del conjunto de datos. La función `describe()` del paquete `dlookr` permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con `skim()` para descripciones simultáneas de variables numéricas y categóricas.
 
 En el análisis **univariado**, se describe cada variable por separado. En el **bivariado**, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la **correlación de Pearson**, reportada con `correlate()` y visualizada mediante `plot_correlate()` o gráficos de dispersión con línea de tendencia (`geom_smooth(method = "lm")`). Es sumamente importante recordar que la correlación no implica causalidad. Para variables categóricas, se construyen **tablas de contingencia** que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.
 
