@@ -15,7 +15,7 @@ En este capítulo seguiremos haciendo uso de los paquetes del `tidyverse` y el c
 ```{r}
 library(tidyverse)
 
-gapminder = read_csv('gapminder.csv')
+gapminder = read_csv('datos/gapminder.csv')
 
 gapminder_2007 = gapminder %>% 
   filter(year == 2007) %>%
@@ -141,7 +141,7 @@ gapminder_2007 %>%
 
 El portal Datatab tiene una representación gráfica bastante clara de ello:
 
-[![Extraído de: https://datatab.net/](images/clipboard-1054534539.png)](https://datatab.net/tutorial/location-parameter)
+[![Extraído de: https://datatab.net/](images/figuras/media-mediana-atipicos.png)](https://datatab.net/tutorial/location-parameter)
 
 La **media** busca el punto central de los datos considerando la magnitud de cada valor y las distancias entre ellos. A diferencia de la **mediana**, que divide los datos en dos grupos con igual número de observaciones, la media no garantiza que haya la misma cantidad de datos a cada lado, pero sí identifica un punto en el que los valores más grandes y más pequeños se compensan en conjunto. En este sentido, la media actúa como un punto medio que equilibra las distancias de todos los valores, tomando en cuenta tanto cuántos datos hay como cuán grandes o pequeños son en relación con el resto del conjunto.
 
@@ -209,7 +209,7 @@ Estas diferencias son importantes porque nos permiten ver la variabilidad en los
 
 Sin embargo, si simplemente sumáramos estas diferencias, las positivas y las negativas se cancelarían entre sí, resultando en una suma de cero. ¿Por qué? Si recuerdas la definición de media, es precisamente lo que hace la media: equilibrar las diferencias por encima y por debajo del valor central. Este cero no nos proporcionaría ninguna información útil sobre la variabilidad de los datos. Para evitar este problema, elevamos cada diferencia al cuadrado, lo que convierte todas las diferencias en valores positivos y da más peso a las desviaciones más grandes.
 
-![Elaboración propia](images/Untitled%20design.png)
+![Elaboración propia](images/figuras/desviaciones-respecto-a-la-media.png)
 
 Luego, sumamos todas esas diferencias al cuadrado y las dividimos entre el número de datos, es decir, calculamos su promedio. Eso nos da la **varianza**. La varianza mide cuánto se dispersan los datos en relación con la media. Se define como:
 
@@ -253,7 +253,7 @@ Las medidas de posición son estadísticas que nos permiten describir dónde se 
 
 Los cuartiles dividen el conjunto de datos en cuatro grupos iguales. Los tres cuartiles son los siguientes:
 
-[![Extraído de: https://www.investopedia.com/terms/q/quartile.asp](images/clipboard-402400180.png)](https://www.investopedia.com/terms/q/quartile.asp)
+[![Extraído de: https://www.investopedia.com/terms/q/quartile.asp](images/figuras/cuartiles.png)](https://www.investopedia.com/terms/q/quartile.asp)
 
 -   El primer cuartil (Q1), que es el percentil 25, es el valor en el cual el 25% de los datos se encuentra por debajo.
 
@@ -299,11 +299,11 @@ Las medidas de forma de la distribución nos permiten describir la simetría y e
 
 La asimetría mide la simetría de la distribución de los datos. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de manera uniforme a ambos lados de la media.
 
-![Elaboración propia](images/Observación-8.png)
+![Elaboración propia](images/figuras/colas-de-la-distribucion.png)
 
 La asimetría describe si la cola de la distribución se inclina más hacia la derecha o hacia la izquierda, lo cual nos indica qué tan equilibrada está la distribución respecto a su centro.
 
-[![Extraído de: https://www.biologyforlife.com/skew.html](images/clipboard-1551515960.png)](https://www.biologyforlife.com/skew.html)
+[![Extraído de: https://www.biologyforlife.com/skew.html](images/figuras/tipos-de-asimetria.png)](https://www.biologyforlife.com/skew.html)
 
 -   **Asimetría positiva (o hacia la derecha)**: La cola de la distribución es más larga a la derecha. Esto significa que hay más valores pequeños concentrados cerca de la media y algunos pocos valores grandes que están mucho más alejados, extendiendo la cola derecha. En este escenario, la media suele ser mayor que la mediana, ya que los valores extremos tiran la media hacia la derecha.
 
@@ -332,7 +332,7 @@ gapminder_2007 %>%
 
 La **curtosis** mide el apuntamiento de la distribución, es decir, qué tan concentrados o dispersos están los datos en torno a la media. Se utiliza para describir la forma de la distribución, en particular, la presencia de valores extremos en las colas. La curtosis estándar de una distribución normal es 3, lo que se considera "curtosis mesocúrtica". Las distribuciones pueden tener mayor o menor curtosis, lo que sugiere diferencias en la concentración de los datos y en la presencia de valores extremos.
 
-![](images/clipboard-1211324554.png)
+![](images/figuras/tipos-de-curtosis.png)
 
 -   **Curtosis alta (leptocúrtica)**: En una distribución con alta curtosis, los datos están muy concentrados alrededor de la media, lo que genera un pico más alto y colas más largas. Esto sugiere que hay una mayor probabilidad de que los datos contengan valores extremos, tanto bajos como altos. Por ejemplo, en una distribución de ingresos, si observamos una alta curtosis, significa que hay muchas personas con ingresos muy similares, pero también existen algunos individuos con ingresos extremadamente altos o bajos.
 
@@ -472,7 +472,7 @@ gapminder_2007 %>%
 
 El boxplot es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
 
-[![Extraído de: https://www.kdnuggets.com/2019/11/understanding-boxplots.html](images/clipboard-1303475039.png)](https://www.kdnuggets.com/2019/11/understanding-boxplots.html)
+[![Extraído de: https://www.kdnuggets.com/2019/11/understanding-boxplots.html](images/figuras/partes-del-boxplot.png)](https://www.kdnuggets.com/2019/11/understanding-boxplots.html)
 
 -   La caja en el boxplot representa el rango intercuartílico (IQR), la distancia entre el primer cuartil (Q1) y el tercer cuartil (Q3). Es decir, la caja contiene el 50% central de los datos.
 
@@ -883,7 +883,7 @@ Así como los gráficos de torta pueden no ser la mejor decisión al momento de 
 
 Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo dificultan la interpretación de los datos. Las distorsiones del espacio 3D y la perspectiva pueden hacer que las relaciones entre los puntos no sean claras, y la profundidad añadida puede confundir al espectador.
 
-![Extraído de: https://peltiertech.com/excel-3d-charts-charts-with-no-value/](images/clipboard-2271837377.png)
+![Extraído de: https://peltiertech.com/excel-3d-charts-charts-with-no-value/](images/figuras/graficos-3d.png)
 
 Los colores similares o brillantes pueden dificultar la lectura, donde se necesitan contrastes claros entre categorías.
 
@@ -1022,7 +1022,7 @@ Ahora que hemos explorado cada variable por separado, llega el momento de analiz
 
 En los análisis multivariados, el objetivo principal es estudiar las relaciones entre variables para comprender patrones y tendencias en los datos. Se dice que existe una **asociación** entre dos variables cuando los cambios en una están relacionados con los cambios en la otra. El análisis de la relación entre dos variables se conoce como **análisis bivariado**. En principio, la asociación es **simétrica**, ya que si X está asociada con Y, entonces Y también lo está con X. Sin embargo, en muchos enfoques analíticos, se asigna un rol específico a cada variable para facilitar la interpretación. En este caso, se distingue entre la **variable respuesta**, que representa el fenómeno que se desea estudiar, y la **variable explicativa**, que ayuda a entender cómo este resultado varía en función de sus valores, ya sea a través de categorías (si es categórica) o a lo largo de un rango (si es numérica). En este capítulo veremos como métodos descriptivos como la **correlación** ambas variables se tratan de manera equivalente mientras que en modelos inferenciales como la **regresión** se asume direccionalidad (8.1.4).
 
-![Elaboración propia](images/Observación-9.png)
+![Elaboración propia](images/figuras/variable-explicativa-y-respuesta.png)
 
 El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
 
@@ -1032,13 +1032,13 @@ Para ilustrar métodos útiles cuando ambas variables son cuantitativas, uno de 
 
 El coeficiente de correlación de Pearson es el más comúnmente utilizado y su valor puede oscilar entre -1 y 1. Un valor de 1 indica una correlación perfectamente positiva, lo que significa que a medida que una variable aumenta, la otra también lo hace de manera proporcional. Un valor de -1 indica una correlación perfectamente negativa, donde un aumento en una variable está asociado con una disminución proporcional en la otra. Un valor de 0 sugiere que no hay una relación lineal discernible entre las dos variables.
 
-[![Extraído de: https://www.simplypsychology.org/correlation.html](images/clipboard-1893247036.png)](https://www.simplypsychology.org/correlation.html)
+[![Extraído de: https://www.simplypsychology.org/correlation.html](images/figuras/niveles-de-correlacion.png)](https://www.simplypsychology.org/correlation.html)
 
 Puedes interactuar con la correlación en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
 
 O usa el QR:
 
-![Dirígete a la pestaña Correlación](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña Correlación](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
 Debes ser consciente de que la correlación solo captura relaciones lineales. Si la relación entre dos variables es no lineal, la correlación podría no reflejarla adecuadamente.
 
@@ -1190,7 +1190,7 @@ Luego, importa el conjunto de datos
 
 ```{r}
 # Importa la base de datos 
-latb2023 = read_csv("latb2023.csv")
+latb2023 = read_csv("datos/latb2023.csv")
 ```
 
 Flor selecciona las variables seleccionadas para analizar la confianza en instituciones.
@@ -1427,7 +1427,7 @@ ggplot(confianza, aes(x = as.factor(confianza_congreso),
 
 Cada barra muestra cómo ven la economía las personas de un mismo nivel de confianza. Entre quienes no confían en el Congreso (nivel 4), seis de cada diez consideran que la situación económica es mala o muy mala, mientras que entre quienes confían algo (nivel 2) lo piensa menos de un tercio.
 
-![La estadística descriptiva nos permite entender el comportamiento de nuestras variables](images/Ilustración_sin_título%204.png){fig-align="center" width="594"}
+![La estadística descriptiva nos permite entender el comportamiento de nuestras variables](images/flor/flor-estadistica-descriptiva.png){fig-align="center" width="594"}
 
 ## Resumen del capítulo
 

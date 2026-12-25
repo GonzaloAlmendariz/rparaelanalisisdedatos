@@ -41,7 +41,7 @@ Recuerda que en estadística inferencial, cuando tomamos una muestra, no estamos
 Flor está investigando si existen diferencias en el tiempo de ocio semanal entre hombres y mujeres. Para ello, ha recolectado información sobre la cantidad de horas que cada persona dedica al ocio en una semana y desea comparar las medias de ambos grupos.
 
 ```{r}
-ocio = read_csv('horas_ocio.csv')
+ocio = read_csv('datos/horas_ocio.csv')
 ```
 
 ```{r}
@@ -592,7 +592,7 @@ Si $\Delta p$ es **cercano a cero**, indicaría que ambos grupos tienen un nivel
 Para explorar estos datos, primero carga el conjunto de datos y examina su estructura:
 
 ```{r}
-votantes = read_csv("votantes.csv")
+votantes = read_csv("datos/votantes.csv")
 ```
 
 ```{r}
@@ -1110,7 +1110,7 @@ Este enfoque permite analizar si el rendimiento de los estudiantes cambió despu
 Carga los datos y observa su estructura:
 
 ```{r}
-rendimiento = read_csv('rendimiento.csv')
+rendimiento = read_csv('datos/rendimiento.csv')
 ```
 
 ```{r}
@@ -1278,7 +1278,7 @@ La distribución F tiene características particulares que la hacen adecuada par
 
 Otra propiedad importante es que la forma de la distribución F **cambia según los grados de libertad**. En cada prueba ANOVA, hay dos conjuntos de grados de libertad: uno asociado a la variabilidad entre los grupos y otro a la variabilidad dentro de los grupos. A medida que aumentan los grados de libertad, la distribución F se va pareciendo más a una distribución normal, pero sigue siendo asimétrica.
 
-![Extraído de: https://es.wikipedia.org/wiki/Distribución_F](images/F-distribution_pdf.svg.png)
+![Extraído de: https://es.wikipedia.org/wiki/Distribución_F](images/figuras/distribucion-f.png)
 
 La distribución F nos permite determinar qué tan extremo debe ser un valor F para rechazar la hipótesis nula. Valores bajos de F indican que las diferencias entre los grupos no son mayores que las diferencias dentro de ellos, mientras que valores altos sugieren que al menos un grupo es significativamente distinto. Por eso, en las pruebas ANOVA, cuando obtenemos un F suficientemente grande, podemos concluir que hay diferencias estadísticamente significativas entre los grupos analizados.
 
@@ -1301,7 +1301,7 @@ Bajo ($H_0$), los niveles de satisfacción en los distintos sectores son iguales
 Cargamos los datos de la encuesta
 
 ```{r}
-satisfaccion = read_csv('base_satisfaccion.csv')
+satisfaccion = read_csv('datos/base_satisfaccion.csv')
 ```
 
 ```{r}
@@ -1436,7 +1436,7 @@ Si rechazamos $H_0$, significa que el nivel educativo y el tipo de empleo están
 Importa los datos
 
 ```{r}
-edu_emp = read_csv("educacion_emp.csv")
+edu_emp = read_csv("datos/educacion_emp.csv")
 ```
 
 ```{r}
@@ -1473,7 +1473,7 @@ Al igual que ANOVA utiliza la **distribución F** para comparar **varianzas entr
 
 En la prueba de Chi-cuadrado para tablas de contingencia, el estadístico $\chi^2$ mide **qué tan grandes son las diferencias entre las frecuencias observadas y las frecuencias esperadas bajo la hipótesis nula**. Si las diferencias son pequeñas, el estadístico $\chi^2$ tomará valores bajos, lo que sugiere que los grupos tienen distribuciones similares. Pero si las diferencias son grandes, el valor de $\chi^2$ será alto, lo que indica que al menos una de las categorías se aleja de lo esperado. La región de rechazo se encuentra en la **cola derecha de la distribución**, ya que valores altos de $\chi^2$ implican una mayor discrepancia entre lo observado y lo esperado.
 
-![Extraído de: https://en.wikipedia.org/wiki/Chi-squared_distribution](images/Chi-square_pdf.svg.png)
+![Extraído de: https://en.wikipedia.org/wiki/Chi-squared_distribution](images/figuras/distribucion-chi-cuadrado.png)
 
 En R, realizamos la prueba con `chisq.test()` volviendo los datos una tabla primero:
 
@@ -1507,7 +1507,7 @@ $$\
 
 El **p-valor de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo **difícilmente se explica solo por el azar**. En el análisis descriptivo observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la proporción de personas con empleo formal**.
 
-![Comparar múltiples grupos requiere atención al detalle](images/Ilustración_sin_título.png){fig-align="center" width="488"}
+![Comparar múltiples grupos requiere atención al detalle](images/flor/flor-compara-grupos.png){fig-align="center" width="488"}
 
 ## Supuestos
 
@@ -1556,7 +1556,7 @@ Aquí las principales **alternativas no paramétricas** para el análisis de **m
 La prueba de Wilcoxon Signed-Rank se usa como alternativa a la prueba $t$-test para una muestra cuando no se cumple la normalidad.
 
 ```{r}
-muestra = read_csv('alturas.csv')
+muestra = read_csv('datos/alturas.csv')
 ```
 
 ```{r}
@@ -1597,7 +1597,7 @@ dunnTest(nivel_satisfaccion ~ sector, data = satisfaccion, method = "bonferroni"
 Cuando analizamos una proporción en una muestra, la prueba binomial se usa como alternativa al $z$-test de proporciones.
 
 ```{r}
-apoyo = read_csv('apoyo.csv')
+apoyo = read_csv('datos/apoyo.csv')
 ```
 
 ```{r}
@@ -1680,7 +1680,7 @@ set.seed(123)
 ### Estimación y contraste de hipótesis para una media
 
 ```{r}
-muestra = read_csv('alturas.csv')
+muestra = read_csv('datos/alturas.csv')
 ```
 
 Para estimar un **intervalo de confianza del 95%** para la media de la población, utilizamos la técnica de **bootstrap**
@@ -1873,7 +1873,7 @@ g_dist_nula_rechazo
 ### Estimación y contraste de hipótesis para una proporción
 
 ```{r}
-apoyo = read_csv('apoyo.csv')
+apoyo = read_csv('datos/apoyo.csv')
 ```
 
 Queremos estimar un **intervalo de confianza del 95%** para la proporción de apoyo al **Partido A** en la población. Para ello, utilizamos la técnica de bootstrap, generando múltiples muestras a partir de los datos observados.

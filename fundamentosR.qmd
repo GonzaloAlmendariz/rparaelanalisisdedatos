@@ -26,7 +26,7 @@ Por lo tanto, R es una herramienta sumamente útil para realizar un gran conjunt
 
 Para dar un poco de contexto, cuando decimos que R es un **"lenguaje de programación"**, nos referimos a que, en este sistema, los usuarios **escribimos código**, y es la máquina la que se encarga de ejecutar las instrucciones, llevando a cabo las tareas que queramos realizar. A diferencia de otros programas que utilizan botones o menús predefinidos, en R el código es el protagonista: aquí especificamos, paso a paso, las operaciones que queremos ejecutar.
 
-![Ejemplo de código en r. Elaboración propia](images/carbon-2.png){fig-align="center"}
+![Ejemplo de código en r. Elaboración propia](images/capturas/ejemplo-codigo-r.png){fig-align="center"}
 
 Llamamos "lenguaje" a estos sistemas porque tienen mucho en común con los idiomas humanos. Así como en español necesitamos un vocabulario para expresar ideas, en R contamos con funciones, objetos y operadores que nos permiten comunicarnos con la computadora. De manera similar, la gramática en un idioma dicta cómo organizar las palabras para construir frases coherentes, y en R la sintaxis define cómo estructurar el código para que sea comprensible y funcional.
 
@@ -59,7 +59,7 @@ Para utilizar R desde nuestras computadoras, debemos instalar R y RStudio, ya qu
 
 Para empezar, vamos a utilizar RStudio. Lo primero que debemos hacer es familiarizarnos con la interfaz. Al abrirlo, probablemente lo primero que veas es lo siguiente.
 
-![Extraído de RStudio User Guide](images/clipboard-2730531706.png)
+![Extraído de RStudio User Guide](images/capturas/rstudio-paneles.png)
 
 Hay cuatro paneles, cada uno indispensable y con un conjunto de funcionalidades:
 
@@ -83,13 +83,13 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
 2.  **Establece la carpeta como directorio de trabajo**:
     -   En RStudio, ve al panel **Files**, ubicado generalmente en la parte inferior derecha.
 
-        ![](images/7.png)
+        ![](images/capturas/rstudio-panel-files.png)
 
     -   Puedes usar el botón **New Folder** para crear una nueva carpeta si aún no lo has hecho.
 
     -   Navega hasta la carpeta que creaste y selecciona **More \> Set As Working Directory**. Esto le dice a RStudio que todos los archivos guardados o abiertos estarán relacionados con esta carpeta.
 
-        ![](images/8.png)
+        ![](images/capturas/rstudio-set-working-directory.png)
 
     -   Verás en la consola un mensaje como:
 
@@ -109,7 +109,7 @@ En cambio, un **documento Quarto** va más allá al permitir combinar texto expl
     -   En RStudio, localiza el panel **Files**. Este panel muestra el contenido de la carpeta de trabajo que configuraste previamente.
 2.  **Crea un nuevo documento Quarto**:
     -   En el panel **Files**, haz clic en el botón **New File** y selecciona **Quarto Document**.\
-        ![](images/9.png)
+        ![](images/capturas/rstudio-nuevo-documento-quarto.png)
     -   Aparecerá un cuadro de diálogo donde puedes configurar el título del documento, tu nombre y el formato de salida inicial (HTML es una buena opción para empezar). Haz clic en **Create**.
 3.  **Guarda automáticamente en la carpeta de trabajo**:
     -   Cuando crees el documento desde la ventana **Files**, este se guardará automáticamente en tu carpeta de trabajo configurada. No necesitas realizar pasos adicionales para seleccionar la ubicación.
@@ -137,11 +137,11 @@ Cuando trabajamos con un documento Quarto, seguimos un flujo estructurado que co
 
 Aunque puedes escribir directamente en la consola, las instrucciones que ingresas allí no se guardan automáticamente, por lo que no es ideal para documentar o reproducir tu trabajo.
 
-![](images/clipboard-2228732215.png)
+![](images/capturas/rstudio-consola.png)
 
 **La fuente**, que en nuestro caso es un documento Quarto, actúa como un registro estructurado de tu análisis.
 
-![](images/clipboard-2971498337.png)
+![](images/capturas/quarto-documento-vacio.png)
 
 Dentro de él, puedes combinar texto explicativo con bloques de código llamados *chunks*. Para ejecutar un *chunk* completo:
 
@@ -155,11 +155,11 @@ Dentro de él, puedes combinar texto explicativo con bloques de código llamados
 
 Al ejecutar el *chunk*, todas las líneas dentro de él se enviarán a la consola para ser procesadas.
 
-![](images/clipboard-2866205978.png)
+![](images/capturas/quarto-bloque-de-codigo.png)
 
 Estos *chunks* permiten escribir instrucciones que la consola ejecutará, pero al estar integrados en el documento, también puedes guardarlos y reproducirlos en el futuro. Esto hace que el documento Quarto sea una herramienta ideal para registrar tus pasos, explicar tus decisiones y presentar los resultados de forma clara. Los casos generalmente son los siguientes:
 
-![](images/clipboard-3132245154.png)
+![](images/figuras/rstudio-paneles-explicados.png)
 
 Esta lógica nos permite:
 
@@ -181,7 +181,7 @@ Esta lógica nos permite:
 
 3.  **Texto explicativo**: Una de las ventajas de Quarto es que permite intercalar texto explicativo con los *chunks* de código. Esto facilita documentar el análisis y explicar los resultados, haciendo que el trabajo sea más comprensible y presentable.
 
-    ![](images/clipboard-243096251.png)
+    ![](images/capturas/quarto-codigo-en-linea.png)
 
 > **Consola vs. documento Quarto: ¿cuándo usar cada uno?**
 >
@@ -191,7 +191,7 @@ Esta lógica nos permite:
 
 Cuando completes tu análisis, haz clic en el botón **Render** en la parte superior del archivo Quarto.
 
-![](images/clipboard-278275421.png)
+![](images/capturas/quarto-barra-render.png)
 
 Presiona este botón para ejecutar todo el código en la consola y también para producir el documento final con el formato seleccionado HTML (con más extensiones incluso puede exportar a PDF o Word). Garantiza que tu trabajo esté organizado, documentado y listo para ser publicado.
 
@@ -220,13 +220,13 @@ Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe ten
 
 Los objetos se almacenan en el entorno (environment) de R y lo puedes apreciar en la ventana superior derecha del entorno de RStudio.
 
-![Elaboración propia](images/Observación-3.png)
+![Elaboración propia](images/capturas/rstudio-flujo-de-objetos.png)
 
 ## Funciones
 
 Anteriormente mencionamos que R es un lenguaje de programación que nos permite comunicarnos con la computadora para que esta realice tareas utilizando nuestros datos (input) y nos devuelva un resultado (output). Para que estas tareas se lleven a cabo, primero debemos indicarle a la computadora cómo hacerlo, y estas indicaciones se dan a través de **funciones**. Las funciones son instrucciones representadas por palabras seguidas de paréntesis, que le dicen a R que ejecute una acción específica.
 
-![Elaboración propia](images/Observación-4.png)
+![Elaboración propia](images/figuras/funcion-input-output.png)
 
 Las funciones en R pueden recibir **argumentos** (los valores que se colocan dentro del paréntesis). Estos argumentos pueden ser tanto los datos a procesar como instrucciones adicionales que le indican a la función cómo debe realizar la tarea.
 
@@ -507,7 +507,7 @@ numeros
 letras
 ```
 
-![El tipo de vector depende del tipo de elementos que contenga. Elaboración propia](images/clipboard-872070375.png)
+![El tipo de vector depende del tipo de elementos que contenga. Elaboración propia](images/capturas/environment-vectores.png)
 
 2.  **Matrices:**
     -   Son una colección de elementos del mismo tipo, organizada en filas y columnas.
@@ -525,7 +525,7 @@ matriz_numerica
 matriz_caracteres
 ```
 
-![El tipo de matriz también depende del tipo de elementos que contenga. Elaboración propia](images/clipboard-1049817961.png)
+![El tipo de matriz también depende del tipo de elementos que contenga. Elaboración propia](images/capturas/environment-matrices.png)
 
 3.  **Listas:**
     -   Son una colección de objetos en un orden determinado que pueden ser de distintos tipos
@@ -538,7 +538,7 @@ mi_lista = list(numeros, letras, matriz_numerica)
 mi_lista
 ```
 
-![Una lista es capaz de almacenar elementos e incluso objetos de todo tipo, incluso otras listas. Elaboración propia](images/Observación-5.png)
+![Una lista es capaz de almacenar elementos e incluso objetos de todo tipo, incluso otras listas. Elaboración propia](images/capturas/environment-listas.png)
 
 4.  **Factores:**
     -   Son una forma de sistematizar datos categóricos, puedes utilizarlos para ordenar tus variables ordinales o nominales.
@@ -558,7 +558,7 @@ temperaturas = factor(temperaturas,
                       ordered = TRUE)
 ```
 
-![Elaboración propia](images/clipboard-3012874766.png)
+![Elaboración propia](images/capturas/environment-factores.png)
 
 5.  **DataFrames:**
     -   Son estructuras de datos tabulares similares a las tablas de una base de datos u hoja de cálculo.
@@ -572,7 +572,7 @@ datos = data.frame(numeros, letras, temperaturas)
 datos
 ```
 
-![Los data.frames son uno de los objetos más comunes para almacenar conjuntos de datos. Elaboración propia](images/clipboard-2310458056.png)
+![Los data.frames son uno de los objetos más comunes para almacenar conjuntos de datos. Elaboración propia](images/capturas/environment-dataframe.png)
 
 Nos detendremos en este capítulo en los vectores, pues son el tipo de objeto que, junto con el data.frame, encontraremos más frecuentemente en nuestro trabajo diario analizando datos. El resto de ellos los veremos con mayor detalle en el transcurso de la guía.
 
@@ -929,7 +929,7 @@ psych::describe(participacion)
 
 Hablaremos con mayor detalle sobre `describe` y como podemos interpretar sus resultados en el capítulo 4.
 
-![Saber R te da poder](images/Ilustración_sin_título%201-2.png){fig-align="center" width="443"}
+![Saber R te da poder](images/flor/flor-poder-de-r.png){fig-align="center" width="443"}
 
 ## Resumen del capítulo
 

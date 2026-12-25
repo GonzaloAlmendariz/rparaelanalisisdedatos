@@ -16,7 +16,7 @@ En este proceso, la estadística nos permite organizar y describir los datos de 
 
 Para hacer el viaje más ameno, en los primeros capítulos nos aventuraremos junto a ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor será nuestra compañera, mostrando, a través de sus propias experiencias y aprendizajes, los desafíos, dudas y obstáculos que surgen al aplicar la estadística en la investigación social.
 
-![Flor te da la bienvenida](images/Ilustración_sin_título%202-2.png){fig-align="center" width="494"}
+![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="494"}
 
 La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. Pero, ¿a qué herramientas nos referimos? @agresti2018 divide los métodos en tres categorías: diseño, descripción e inferencia.
 
@@ -49,7 +49,7 @@ Para poder sistematizar la información debemos tener claro la diferencia entre 
 
 Un **conjunto de datos** es una colección organizada de todas las observaciones recolectadas. Por lo general, se presenta en formato tabular, donde las filas representan las observaciones y las columnas representan las variables.
 
-![Elaboración propia](images/Observación-2.png)
+![Elaboración propia](images/figuras/observacion-y-variable-lima.png)
 
 ## Variables y variabilidad
 
@@ -123,19 +123,19 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
 
 -   **Aleatorio simple:** Cada miembro de la población tiene la misma probabilidad de ser seleccionado. Por ejemplo, en un estudio sobre la percepción de los servicios municipales en una ciudad, se obtiene una lista de los residentes inscritos en el padrón electoral. Luego, asigna un número a cada residente y selecciona al azar a 300 personas. Este enfoque asegura que cada persona de la ciudad tenga la misma probabilidad de ser seleccionada.
 
-    ![Elaboración propia](images/2.png)
+    ![Elaboración propia](images/figuras/muestreo-aleatorio-simple.png)
 
 -   **Estratificado:** Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.
 
-    ![Elaboración propia](images/3.png)
+    ![Elaboración propia](images/figuras/muestreo-estratificado.png)
 
 -   **Sistemático:** Se selecciona cada "k-ésimo" individuo de una lista organizada. Por ejemplo, en una encuesta sobre hábitos de consumo en mercados locales, se obtiene una lista de 1,000 comerciantes registrados. Se decide seleccionar a cada décimo comerciante de la lista (k=10), comenzando por un número inicial que se elige al azar. Este método es práctico, especialmente cuando se trabaja con grandes poblaciones.
 
-    ![Elaboración propia](images/5.png)
+    ![Elaboración propia](images/figuras/muestreo-sistematico.png)
 
 -   **Por conglomerados:** Se divide la población en grupos naturales, como barrios o comunidades, y se seleccionan algunos de estos conglomerados para estudiar a todos sus miembros. Por ejemplo, en un estudio sobre acceso a educación en comunidades rurales, se seleccionan tres provincias al azar dentro de una región. Luego, en cada provincia, se eligen dos distritos y se encuestan a todas las familias de estos distritos. Este método reduce los costos y el tiempo necesario para cubrir grandes áreas geográficas.
 
-    ![Elaboración propia](images/4.png)
+    ![Elaboración propia](images/figuras/muestreo-conglomerados.png)
 
 **Técnicas de muestreo no probabilístico**
 

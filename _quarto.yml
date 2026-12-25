@@ -45,8 +45,8 @@ format:
     toc-expand: true
 
     # Estilo propio y toggle para TOC móvil
-    css: styles.css
-    include-after-body: toc-toggle.html
+    css: estilos/styles.css
+    include-after-body: estilos/toc-toggle.html
 
   pdf:
     documentclass: scrreprt
@@ -54,12 +54,12 @@ format:
     number-sections: true
     classoption: ["twoside"]
     geometry: inner=3.2cm, outer=2.5cm, top=2.5cm, bottom=2.8cm, includeheadfoot
-    include-in-header: include.tex
+    include-in-header: estilos/include.tex
     pdf-engine: pdflatex
 
   epub:
     toc: true
     number-sections: true
-    cover-image: portada.jpg
+    cover-image: edicion/portada.jpg
 
 editor: visual

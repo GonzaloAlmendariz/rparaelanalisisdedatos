@@ -26,7 +26,7 @@ Este capítulo es extenso, ya que cubre una amplia gama de conceptos fundamental
 
 Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
 
-![Elaboración propia](images/Observación-01.png)
+![Elaboración propia](images/figuras/observacion-y-variable-ciudades.png)
 
 Recuerda que, en el capítulo anterior, cuando exploramos los tipos de objetos en R, vimos que, a diferencia de una matriz (que también tiene una forma tabular pero almacena datos de un solo tipo), un `data.frame` permite que cada columna contenga datos de diferentes tipos. Esto significa que podemos trabajar simultáneamente con variables numéricas, categóricas o lógicas dentro de una misma estructura.
 
@@ -65,7 +65,7 @@ encuesta$Medio_de_comunicación_preferido
 
 Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel "Entorno" (Environment) y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
 
-![](images/Observación-6.png)
+![](images/capturas/environment-abrir-dataframe.png)
 
 Otra forma, desde la consola, es usar la función `View()`. Por ejemplo, si tu **data.frame** se llama `encuesta`, simplemente escribe el siguiente código en la consola:
 
@@ -89,7 +89,7 @@ Algunas características del tidyverse:
 
 -   La sintaxis y las funciones están diseñadas para ser fáciles de entender y usar.
 
-[![Extraído de teachdatascience.com](images/clipboard-3030342419.png){width="560"}](https://teachdatascience.com/)
+[![Extraído de teachdatascience.com](images/figuras/flujo-tidyverse.png){width="560"}](https://teachdatascience.com/)
 
 La imagen ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
 
@@ -103,7 +103,7 @@ Un ejemplo interesante es el caso de la **Encuesta Nacional de Hogares (Enaho)*
 
 ### Importación
 
-Los archivos que utilizaremos a lo largo de este libro están disponibles en la **carpeta de archivos del libro**, la cual se recomienda descargar y guardar en una **carpeta de trabajo** en tu computadora. Para seguir los ejemplos en este capítulo, asegúrate de tener los archivos en tu carpeta de trabajo y configurar tu directorio de trabajo en RStudio.
+Los archivos que utilizaremos a lo largo de este libro están disponibles en la **carpeta de archivos del libro**, la cual se recomienda descargar y guardar en una **carpeta de trabajo** en tu computadora. Para seguir los ejemplos en este capítulo, asegúrate de tener los archivos en tu carpeta de trabajo y configurar tu directorio de trabajo en RStudio. Los datos están dentro de una subcarpeta llamada `datos`, por eso verás rutas como `"datos/encuesta.csv"`.
 
 El formato **CSV** (Comma-Separated Values) es uno de los más utilizados debido a su simplicidad y compatibilidad. Cada fila en un archivo CSV representa una observación, y los valores dentro de cada fila están separados por comas.
 
@@ -127,7 +127,7 @@ Al importar un conjunto de datos debemos nombrarlo.
 
 ```{r}
 # Importamos el archivo CSV y lo asignamos a un objeto
-encuesta_csv = read_csv("encuesta.csv")
+encuesta_csv = read_csv("datos/encuesta.csv")
 
 # Mostramos
 encuesta_csv
@@ -142,7 +142,7 @@ library(readxl)
 
 ```{r}
 # Importamos los datos desde un archivo Excel
-encuesta_excel = read_excel("encuesta.xlsx")
+encuesta_excel = read_excel("datos/encuesta.xlsx")
 
 # Mostramos 
 encuesta_excel
@@ -152,7 +152,7 @@ Si el archivo contiene múltiples hojas, podemos especificar cuál importar util
 
 ```{r}
 # Importamos una hoja específica del archivo Excel
-# encuesta_excel_hoja = read_excel("encuesta.xlsx", 
+# encuesta_excel_hoja = read_excel("datos/encuesta.xlsx", 
 #                                  sheet = "Resultados")
 ```
 
@@ -166,7 +166,7 @@ library(haven)
 Importamos un archivo Stata y lo asignamos a un objeto
 
 ```{r}
-encuesta_stata = read_dta("encuesta.dta")
+encuesta_stata = read_dta("datos/encuesta.dta")
 
 # Mostramos 
 encuesta_stata
@@ -175,7 +175,7 @@ encuesta_stata
 O un archivo SPSS
 
 ```{r}
-encuesta_spss = read_sav("encuesta.sav")
+encuesta_spss = read_sav("datos/encuesta.sav")
 
 # Mostramos
 encuesta_spss
@@ -252,7 +252,7 @@ Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listo para ser transformado o analizado.
 
-![Extraído de: https://www.teraflow.ai/3-big-benefits-of-data-cleansing/](images/clipboard-3973043610.png){width="455"}
+![Extraído de: https://www.teraflow.ai/3-big-benefits-of-data-cleansing/](images/figuras/limpieza-de-datos.png){width="455"}
 
 **Manejo de valores faltantes**
 
@@ -312,7 +312,7 @@ Aunque eliminar valores faltantes puede ser un enfoque válido en algunos casos,
 Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.
 
 ```{r}
-datos_problema = read.csv('encuesta_problematica.csv')
+datos_problema = read.csv('datos/encuesta_problematica.csv')
 
 datos_problema
 ```
@@ -373,7 +373,7 @@ Dado que el archivo está en formato `.csv` (valores separados por comas), utili
 library(readr)
 
 # Importamos el archivo CSV
-gapminder = read_csv('gapminder.csv')
+gapminder = read_csv('datos/gapminder.csv')
 
 # Mostramos las primeras filas del dataset
 head(gapminder)
@@ -405,7 +405,7 @@ El atajo del teclado para el pipe operator (`%>%`) es:
 
 Para poder realizar múltiples acciones en secuencia conectando cada acción con la siguiente a través de "tuberías" debemos utilizar lo que se llama el *pipe operator* (`%>%`).
 
-![](images/clipboard-3784925606.png)
+![](images/figuras/operador-pipe.png)
 
 Lo iremos viendo, de momento tienes que conocer algunas de las principales funciones de dplyr:
 
@@ -434,7 +434,7 @@ A continuación, verás que muchas de las funciones terminan con un comando `hea
 
 La función `filter()` nos ayuda a filtrar filas bajo una condición.
 
-![Elaboración propia](images/clipboard-1638975480.png)
+![Elaboración propia](images/figuras/dplyr-filter.png)
 
 Utilizando el pipe operator (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
 
@@ -486,7 +486,7 @@ gapminder %>%
 
 Utilizamos la función `select()` para filtrar por las columnas que son de nuestro interés. Muchas veces vamos a querer seleccionar solo algunas para nuestro análisis.
 
-![](images/clipboard-4017595068.png)
+![](images/figuras/dplyr-select.png)
 
 Como argumentos `select()` solo necesita el nombre de la columna de interés.
 
@@ -503,7 +503,7 @@ gapminder %>%
 
 Utilizamos la función `arrange()` para poder ordenar las observaciones (filas) que tengamos.
 
-![](images/clipboard-3710368930.png)
+![](images/figuras/dplyr-arrange.png)
 
 Imagina que queremos ordenarlo por quien tenga la menor esperanza de vida.
 
@@ -543,7 +543,7 @@ gapminder %>%
 
 Usamos la función `mutate()` para modificar columna existentes o crear nuevas.
 
-![](images/clipboard-1384461819.png)
+![](images/figuras/dplyr-mutate.png)
 
 Crear una nueva columna con el Producto Interno Bruto (PIB)
 
@@ -598,7 +598,7 @@ gapminder %>%
 
 Cuando queremos obtener estadísticas resumidas de una o más variables (por ejemplo, calcular promedios, totales o conteos) usamos funciones como `summarise()`. Esta nos permite condensar la información y obtener un nuevo dataframe con solo los valores que nos interesan. En las versiones recientes de dplyr también existe `reframe()`, que no la reemplaza sino que la complementa. Lo esencial es lo siguiente: usa `summarise()` si quieres un resumen con una sola fila por grupo, y `reframe()` si necesitas que el resultado tenga más de una fila por grupo.
 
-![](images/clipboard-4262009664.png)
+![](images/figuras/dplyr-summarise.png)
 
 Supongamos que queremos conocer la esperanza de vida media.
 
@@ -647,7 +647,7 @@ Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto 
 
 La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el dataset a la vez.
 
-![](images/clipboard-3380744810.png)
+![](images/figuras/dplyr-group-by.png)
 
 Para ello simplemente tenemos que especificar la variable a agrupar, en este caso, los años.
 
@@ -777,7 +777,7 @@ La creación de gráficos con `ggplot2` se basa en la gramática de los gráfico
 
 Piensa en cada uno de ellos como una capa que va encima. Para construir un gráfico en `ggplot2`, concatenamos diferentes capas usando el operador `+`. Cada capa añade un nuevo componente al gráfico.
 
-![Extraído de: https://cristoichkov.github.io](images/clipboard-1644515835.png)
+![Extraído de: https://cristoichkov.github.io](images/figuras/ggplot2-capas.png)
 
 Vamos a empezar con un gráfico de dispersión básico utilizando el conjunto de datos `gapminder`. Este conjunto contiene datos sobre el Producto Interno Bruto (PIB) per cápita, la esperanza de vida y otros indicadores para varios países a lo largo del tiempo.
 
@@ -1072,7 +1072,7 @@ Flor descargó un archivo CSV y lo IMPORTÓ a R.
 
 ```{r}
 library(readr)
-bienestar = read_csv("datos_bienestar.csv")
+bienestar = read_csv("datos/datos_bienestar.csv")
 ```
 
 Analiza la estructura de los datos
@@ -1167,7 +1167,7 @@ bienestar = bienestar %>%
 head(bienestar, 10)
 ```
 
-![Manipular datos es parte esencial de un análisis bien estructurado](images/Ilustración_sin_título%201.png){fig-align="center" width="453"}
+![Manipular datos es parte esencial de un análisis bien estructurado](images/flor/flor-manipula-datos.png){fig-align="center" width="453"}
 
 Flor era consciente de que podía interpretar mejor sus resultados visualmente, así que decidió usar ggplot2 para crear VISUALIZACIONES.
 
@@ -1228,7 +1228,7 @@ ggplot(bienestar, aes(x = nivel_educativo,
   theme(legend.position = "none")
 ```
 
-![Los gráficos nos ayudan a representar el comportamiento de nuestras variables y la relación entre ellas](images/Ilustración_sin_título%202.png){fig-align="center" width="444"}
+![Los gráficos nos ayudan a representar el comportamiento de nuestras variables y la relación entre ellas](images/flor/flor-pinta-graficos.png){fig-align="center" width="444"}
 
 ## Resumen del capítulo
 
