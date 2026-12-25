@@ -14,9 +14,3 @@ No poseo, aún, estudios de posgrado ni una trayectoria académica consolidada, 
 
 **Atentamente,**\
 **Gonzalo Almendariz Villanueva**
-
-## Uso de inteligencia artificial {.unnumbered}
-
-Este libro nació de mis clases y de mi propio aprendizaje. Las ideas, la estructura y las explicaciones que lo sostienen son mías, y yo escribí el texto de origen. Para esta segunda edición utilicé herramientas de inteligencia artificial como apoyo: me ayudaron a revisar el contenido y el código, a sintetizar algunas explicaciones, a rehacer gráficos y a redactar o reescribir ciertos pasajes, entre ellos los casos de Flor, las aperturas de los capítulos, parte de los ejercicios y la prosa del capítulo de regresión. Revisé cada propuesta antes de incorporarla, y la responsabilidad por lo que aquí se afirma es enteramente mía.
-
-Lo cuento porque quien aprende a trabajar con datos merece saber cómo se elaboró el material que tiene en sus manos. No busco obtener ingresos con este libro. Lo escribí para que la comunidad hispanohablante cuente con un material propio, claro y de libre acceso para aprender estadística con R.
