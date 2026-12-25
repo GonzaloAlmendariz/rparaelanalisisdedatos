@@ -4,6 +4,15 @@ execute:
   message: false
 ---
 
+```{r}
+#| include: false
+source("estilos/configurar.R")
+
+# Hasta la sección de themes se muestran los valores predeterminados de ggplot2
+theme_set(theme_gray(base_size = 9.5, base_family = letra))
+options(ggplot2.discrete.colour = NULL, ggplot2.discrete.fill = NULL)
+```
+
 # Integración
 
 ¿Cómo podemos usar R para analizar datos? En este capítulo, exploraremos los conceptos fundamentales que forman la base del análisis de datos en R, con un enfoque práctico en herramientas y procesos esenciales. Nuestro objetivo este capítulo será explicar la **importancia del manejo de datos** y cómo trabajar de manera eficiente con **`data.frames`** y **`tibbles`**.
@@ -89,7 +98,7 @@ Algunas características del tidyverse:
 
 -   La sintaxis y las funciones están diseñadas para ser fáciles de entender y usar.
 
-[![Extraído de teachdatascience.com](images/figuras/flujo-tidyverse.png){width="560"}](https://teachdatascience.com/)
+[![Extraído de teachdatascience.com](images/figuras/flujo-tidyverse.png){width="95%"}](https://teachdatascience.com/)
 
 La imagen ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
 
@@ -252,7 +261,7 @@ Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listo para ser transformado o analizado.
 
-![Extraído de: https://www.teraflow.ai/3-big-benefits-of-data-cleansing/](images/figuras/limpieza-de-datos.png){width="455"}
+![Extraído de: https://www.teraflow.ai/3-big-benefits-of-data-cleansing/](images/figuras/limpieza-de-datos.png){width="80%"}
 
 **Manejo de valores faltantes**
 
@@ -784,18 +793,27 @@ Vamos a empezar con un gráfico de dispersión básico utilizando el conjunto de
 Empezamos agregando la primera capa, los datos. Para comenzar, creamos la base del gráfico con la función `ggplot()`, y como argumento el conjunto de datos `gapminder`.
 
 ```{r}
+#| label: fig-capa-datos
+#| fig-cap: "Primera capa: los datos"
+#| fig-asp: 0.3
 ggplot(gapminder)
 ```
 
 Como ves, los datos por si solos únicamente nos dan un recuadro blanco, debemos añadir el resto de capas. Definimos las estéticas del gráfico con la función `aes()`, asignando el PIB per cápita al eje x (`gdpPercap`) y la esperanza de vida al eje y (`lifeExp`).
 
 ```{r}
+#| label: fig-capa-aes
+#| fig-cap: "Segunda capa: la asignación de variables a los ejes"
+#| fig-asp: 0.45
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp))
 ```
 
 Ahora que R sabe qué datos vamos a utilizar y qué variables tomar como coordenadas, necesitamos especificar qué tipo de gráfico queremos crear. En `ggplot2`, hay muchas `geoms` (geometrías), y cada una proporciona un tipo de gráfico diferente. Por ejemplo, `geom_bar` crea un gráfico de barras y `geom_line` crea un gráfico de líneas. En este caso, como ambas variables (PIB per cápita y esperanza de vida) son numéricas, usaremos un gráfico de dispersión (puntos) para visualizar la relación entre ellas. Para ello, usamos `geom_point()`.
 
 ```{r}
+#| label: fig-capa-geom
+#| fig-cap: "Tercera capa: un punto por cada país y año"
+#| fig-asp: 0.5
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp)) +
   geom_point()
 ```
@@ -807,6 +825,9 @@ Algo que podemos notar es que el gráfico se ve un poco apretado al principio. P
 Usamos `scale_x_log10()` para transformar el eje x a una escala logarítmica.
 
 ```{r}
+#| label: fig-capa-escala
+#| fig-cap: "Eje horizontal en escala logarítmica"
+#| fig-asp: 0.5
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp)) +
   geom_point() +
   scale_x_log10()
@@ -817,6 +838,8 @@ En este caso, hemos añadido `scale_x_log10()` para aplicar la escala logarítmi
 También podemos añadir otros elementos estéticos para mejorar la visualización, como el color de los puntos basado en el continente. Para ello, modificamos `aes()` para incluir `color = continent`, lo que añade color a los puntos según el continente. Recuerda que `continent` es una variable categórica del conjunto de datos.
 
 ```{r}
+#| label: fig-capa-color
+#| fig-cap: "Color de los puntos según el continente"
 ggplot(gapminder, aes(x = gdpPercap, 
                       y = lifeExp, 
                       color = continent)) +
@@ -831,13 +854,15 @@ Este gráfico ya es de por si sumamente útil pero si deseamos poder comunicarlo
 Usamos `labs()` para añadir un título y etiquetas a los ejes.
 
 ```{r}
+#| label: fig-capa-labs
+#| fig-cap: "Título y etiquetas de los ejes y de la leyenda"
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   geom_point() +
   scale_x_log10() +
-  labs(title = "Relación entre PIB per cápita y Esperanza de Vida",
-          x = "PIB per cápita (escala logarítmica)",
-          y = "Esperanza de Vida",
-          color = "Continente")
+  labs(title = "PIB per cápita y esperanza de vida",
+       x = "PIB per cápita (dólares, escala logarítmica)",
+       y = "Esperanza de vida (años)",
+       color = "Continente")
 ```
 
 Otra capa opcional que también podemos agregar es el `facet`. El facetado permite dividir el gráfico en múltiples paneles basados en una o más variables. Por ejemplo, podemos crear un gráfico separado para cada continente.
@@ -845,48 +870,43 @@ Otra capa opcional que también podemos agregar es el `facet`. El facetado permi
 Usamos `facet_wrap(~ continent)` para dividir el gráfico en múltiples paneles, uno para cada continente.
 
 ```{r}
+#| label: fig-capa-facet
+#| fig-cap: "Un panel para cada continente"
+#| fig-asp: 0.68
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   geom_point() +
   scale_x_log10() +
-  labs(title = "Relación entre PIB per cápita y Esperanza de Vida",
-      x = "PIB per cápita (escala logarítmica)",
-      y = "Esperanza de Vida",
-      color = "Continente") +
+  labs(title = "PIB per cápita y esperanza de vida",
+       x = "PIB per cápita (dólares, escala logarítmica)",
+       y = "Esperanza de vida (años)",
+       color = "Continente") +
   facet_wrap(~ continent) +
 # Puedes quitar la leyenda con esta capa adicional
   theme(legend.position = "none")
-
 ```
 
 Tenemos la última capa, los themes. La capa de themes tiene una multitud de funciones que permiten modificar de forma precisa el tamaño, posición o forma de casi todos los elementos del gráfico. Por ejemplo, en el gráfico anterior eliminamos la leyenda usando un theme. Los themes permiten personalizar la apariencia del gráfico de manera detallada. Esta guía no tiene como objetivo explorar la complejidad de los themes en profundidad, así que nos centraremos en los themes predeterminados.
 
 ¿Recuerdas el gráfico que generamos antes de los facets? Vamos a volver a utilizarlo para ejemplificar los diversos temas en ggplot.
 
-```{r}
-ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
-  geom_point() +
-  scale_x_log10() +
-  labs(title = "Relación entre PIB per cápita y Esperanza de Vida",
-          x = "PIB per cápita (escala logarítmica)",
-          y = "Esperanza de Vida",
-          color = "Continente")
-```
 
-Pero no tenemos que volver a escribirlo. Verás, los gráficos también son un tipo de objeto en R así que puedes almacenarlos en forma de una variable. De esta forma:
+No tenemos que volver a escribirlo cada vez. Verás, los gráficos también son un tipo de objeto en R así que puedes almacenarlos en forma de una variable. De esta forma:
 
 ```{r}
 grafico = ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   geom_point() +
   scale_x_log10() +
-  labs(title = "Relación entre PIB per cápita y Esperanza de Vida",
-          x = "PIB per cápita (escala logarítmica)",
-          y = "Esperanza de Vida",
-          color = "Continente")
+  labs(title = "PIB per cápita y esperanza de vida",
+       x = "PIB per cápita (dólares, escala logarítmica)",
+       y = "Esperanza de vida (años)",
+       color = "Continente")
 ```
 
 Ahora solo basta con llamarlo por su recién adquirido nombre
 
 ```{r}
+#| label: fig-grafico-objeto
+#| fig-cap: "Gráfico guardado como objeto"
 grafico
 ```
 
@@ -896,41 +916,53 @@ Ya que nombramos al objeto gráfico, podemos añadir una capa fácilmente con el
 
 El `theme_minimal` es un tema limpio y sencillo, con un fondo blanco y líneas de cuadrícula ligeras.
 
-```{r}
-grafico + theme_minimal()
-```
 
 El `theme_gray` es el tema predeterminado en `ggplot2`, con un fondo gris claro y líneas de cuadrícula blancas.
 
-```{r}
-grafico + theme_gray()
-```
 
 El `theme_bw` es similar al `theme_gray`, pero utiliza un fondo blanco y es útil para presentaciones en blanco y negro.
 
-```{r}
-grafico + theme_bw()
-```
 
 El `theme_classic` se asemeja los gráficos clásicos de R base, con un fondo blanco y ejes negros.
 
-```{r}
-grafico + theme_classic()
-```
 
 El `theme_void` elimina todos los elementos no esenciales del gráfico, dejando solo los datos. Es útil para gráficos personalizados donde se desea agregar y tener control de cada cosa de forma manual.
 
-```{r}
-grafico + theme_void()
-```
 
 El `theme_dark` utiliza un fondo oscuro con líneas de cuadrícula claras.
 
 ```{r}
+#| label: fig-themes
+#| fig-cap: "El mismo gráfico con seis themes predeterminados"
+#| fig-subcap:
+#|   - "theme_minimal()"
+#|   - "theme_gray()"
+#|   - "theme_bw()"
+#|   - "theme_classic()"
+#|   - "theme_void()"
+#|   - "theme_dark()"
+#| layout-ncol: 2
+#| fig-width: 4
+#| fig-asp: 0.7
+grafico + theme_minimal()
+grafico + theme_gray()
+grafico + theme_bw()
+grafico + theme_classic()
+grafico + theme_void()
 grafico + theme_dark()
 ```
 
-Cada uno de estos themes puede ser modificado y combinado con otros elementos para crear gráficos personalizados según las necesidades específicas del análisis. En particular, utilizaré el theme_minimal por preferencia personal. Pero recuerda que puedes utilizar el que se adapte mejor a tus necesidades.
+Cada uno de estos themes puede ser modificado y combinado con otros elementos para crear gráficos personalizados según las necesidades específicas del análisis. En particular, utilizaré el `theme_minimal` por preferencia personal. Pero recuerda que puedes utilizar el que se adapte mejor a tus necesidades.
+
+**Estilo de los gráficos del libro**
+
+A partir de aquí, los gráficos del libro usan `theme_minimal()` con algunos ajustes y una paleta de cinco colores. Para no repetir esas capas en cada gráfico, están guardadas en el archivo `tema_libro.R`, que puedes descargar de la carpeta `estilos` del [repositorio del libro](https://github.com/gonzaloalmendariz/rparaelanalisisdedatos). Se carga una sola vez, después de `ggplot2`:
+
+```{r}
+source("estilos/tema_libro.R")
+```
+
+El archivo usa `theme_set()`, que define el theme de todos los gráficos siguientes. Si no lo cargas, el código funciona igual, pero verás el fondo gris predeterminado y otros colores.
 
 ### Tipos de gráficos
 
@@ -943,17 +975,18 @@ Un gráfico de barras es útil para visualizar la frecuencia de categorías o la
 Para crear un gráfico de barras en R, podemos usar la función `geom_bar()`. Si solo queremos contar las observaciones en una sola variable, podemos usar `geom_bar()` sin especificar ambos ejes:
 
 ```{r}
+#| label: fig-barras-continente
+#| fig-cap: "Número de países por continente, 2007"
+#| fig-asp: 0.48
 # Cuenta simple: nos quedamos con un solo año para que cada país aparezca una vez
 gapminder %>% 
   filter(year == 2007) %>% 
   ggplot(aes(x = continent, fill = continent)) +
   geom_bar() +
-  labs(
-    title = "Número de países por continente (2007)",
-    x = "Continente",
-    y = "Frecuencia"
-  ) +
-  theme_minimal()
+  labs(x = "Continente",
+       y = "Número de países") +
+  # El eje ya nombra cada continente, por eso quitamos la leyenda
+  theme(legend.position = "none")
 ```
 
 En este caso, el argumento `fill` se utiliza para rellenar las barras con colores diferentes según la categoría (en este caso, el continente). La diferencia entre `fill` y `color` es que `fill` se utiliza para rellenar el interior de las formas (como barras o áreas), mientras que `color` se usa para definir el color de los bordes de las formas.
@@ -982,26 +1015,26 @@ datos
 Luego, creamos el gráfico de barras especificando ambas coordenadas con `geom_col()`:
 
 ```{r}
-# Podemos usar la función reorder() para ordenar de mayor a menor en el gráfico
-ggplot(datos, aes(x = reorder(continent, n), y = n, fill = continent)) +
-  geom_col() +
-  labs(title = "Países con esperanza de vida mayor a 75 años en 2007",
-       x = "Continente",
-       y = "Número de Países",
-       fill = "Continente") +
-  theme_minimal()
+#| label: fig-barras-reorder
+#| fig-cap: "Países con esperanza de vida mayor a 75 años por continente, 2007"
+#| fig-asp: 0.48
+# Podemos usar la función reorder() para ordenar de menor a mayor en el gráfico
+ggplot(datos, aes(x = reorder(continent, n), y = n)) +
+  geom_col(fill = "#A0134F") +
+  labs(x = "Continente",
+       y = "Número de países")
 ```
 
 Podemos invertir fácilmente el gráfico usando `coord_flip()`:
 
 ```{r}
-ggplot(datos, aes(x = reorder(continent, n), y = n, fill = continent)) +
-  geom_col() +
-  labs(title = "Países con esperanza de vida mayor a 75 años en 2007",
-       x = "Continente",
-       y = "Número de Países",
-       fill = "Continente") +
-  theme_minimal() +
+#| label: fig-barras-horizontales
+#| fig-cap: "Barras horizontales con `coord_flip()`"
+#| fig-asp: 0.42
+ggplot(datos, aes(x = reorder(continent, n), y = n)) +
+  geom_col(fill = "#A0134F") +
+  labs(x = "Continente",
+       y = "Número de países") +
   coord_flip()
 ```
 
@@ -1012,12 +1045,13 @@ Un histograma es útil para visualizar la distribución de una variable numéric
 Para crear un histograma en R, usamos la función `geom_histogram()`:
 
 ```{r}
+#| label: fig-histograma
+#| fig-cap: "Distribución de la esperanza de vida, 1952 a 2007"
+#| fig-asp: 0.48
 ggplot(gapminder, aes(x = lifeExp)) +
-  geom_histogram(binwidth = 5, fill = "blue", color = "black") +
-  labs(title = "Distribución de la esperanza de vida",
-       x = "Esperanza de vida",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 5, fill = "#7486EE", color = "white") +
+  labs(x = "Esperanza de vida (años)",
+       y = "Frecuencia")
 ```
 
 **Gráfico de líneas**
@@ -1032,18 +1066,20 @@ gapminder %>%
   summarise(lifeExp_mean = mean(lifeExp))
 ```
 
-Otra ventaja de usar `dplyr` y `ggplot` juntos es que podemos unir ambos códigos con un pipe operator. Usamos `geom_line(color = "blue")` para crear el gráfico de líneas:
+Otra ventaja de usar `dplyr` y `ggplot` juntos es que podemos unir ambos códigos con un pipe operator. Usamos `geom_line()` para crear el gráfico de líneas y `geom_point()` para marcar los años con datos:
 
 ```{r}
+#| label: fig-lineas
+#| fig-cap: "Promedio de la esperanza de vida de los países, 1952 a 2007"
+#| fig-asp: 0.48
 gapminder %>%
   group_by(year) %>%
   summarise(lifeExp_mean = mean(lifeExp)) %>%
   ggplot(aes(x = year, y = lifeExp_mean)) +
-      geom_line(color = "blue") +
-  labs(title = "Tendencia de la esperanza de vida media a lo largo del tiempo",
-       x = "Año",
-       y = "Esperanza de vida media") +
-  theme_minimal()
+  geom_line(color = "#A0134F", linewidth = 1) +
+  geom_point(color = "#A0134F", size = 2) +
+  labs(x = "Año",
+       y = "Esperanza de vida media (años)")
 ```
 
 **Boxplot**
@@ -1053,13 +1089,13 @@ Un boxplot es útil para visualizar la distribución de una variable y comparar 
 Para crear el boxplot de la esperanza de vida por continente, usamos `geom_boxplot()`:
 
 ```{r}
-ggplot(gapminder, aes(x = continent, y = lifeExp, fill = continent)) +
-  geom_boxplot() +
-  labs(title = "Distribución de la esperanza de vida por continente",
-       x = "Continente",
-       y = "Esperanza de vida") +
-  theme_minimal() +
-  theme(legend.position = "none")
+#| label: fig-boxplot-continente
+#| fig-cap: "Distribución de la esperanza de vida por continente, 1952 a 2007"
+#| fig-asp: 0.5
+ggplot(gapminder, aes(x = continent, y = lifeExp)) +
+  geom_boxplot(fill = "#D5DAFA") +
+  labs(x = "Continente",
+       y = "Esperanza de vida (años)")
 ```
 
 Estos son algunos de los tipos de gráficos que utilizaremos para analizar datos en los próximos capítulos. Cada uno tiene su utilidad específica y pueden añadirse más detalles en función del objetivo que se tenga para la investigación.
@@ -1167,7 +1203,7 @@ bienestar = bienestar %>%
 head(bienestar, 10)
 ```
 
-![Manipular datos es parte esencial de un análisis bien estructurado](images/flor/flor-manipula-datos.png){fig-align="center" width="453"}
+![Manipular datos es parte esencial de un análisis bien estructurado](images/flor/flor-manipula-datos.png){fig-align="center" width="80%"}
 
 Flor era consciente de que podía interpretar mejor sus resultados visualmente, así que decidió usar ggplot2 para crear VISUALIZACIONES.
 
@@ -1178,57 +1214,51 @@ library(ggplot2)
 Quería mostrar cómo variaba el ingreso promedio entre regiones. Usó `geom_col()` para crear un gráfico de barras.
 
 ```{r}
+#| label: fig-flor-ingreso-region
+#| fig-cap: "Ingreso mensual promedio por región"
+#| fig-asp: 0.36
 # Gráfico de barras del ingreso promedio por región
 ggplot(ingreso_por_region, aes(x = reorder(region, ingreso_promedio), 
-                               y = ingreso_promedio, 
-                               fill = region)) +
-  geom_col() +
-  labs(
-    title = "Ingreso Promedio por Región",
-    x = "Región",
-    y = "Ingreso Promedio"
-  ) +
-  coord_flip() +
-  theme_minimal()
+                               y = ingreso_promedio)) +
+  geom_col(fill = "#A0134F", width = 0.7) +
+  labs(x = "Región",
+       y = "Ingreso promedio") +
+  coord_flip()
 ```
 
 Luego, quería explorar la relación entre el ingreso y el acceso a servicios básicos.
 
 ```{r}
+#| label: fig-flor-ingreso-servicios
+#| fig-cap: "Acceso a servicios básicos e ingreso mensual por localidad"
+#| fig-asp: 0.65
 # Gráfico de dispersión por localidad
 ggplot(bienestar, aes(x = acceso_a_servicios, 
                       y = ingreso_mensual, 
                       color = region)) +
  # Le puso puntos con transparencia para mejor visualización
-   geom_point(size = 3, alpha = 0.7) +  
-  labs(
-    title = "Relación entre Acceso a Servicios Básicos e Ingreso por Localidad",
-    x = "Acceso a Servicios Básicos (%)",
-    y = "Ingreso Mensual",
-    color = "Región"
-  ) +
-  theme_minimal()
+  geom_point(size = 1.5, alpha = 0.6) +  
+  labs(x = "Acceso a servicios básicos (%)",
+       y = "Ingreso mensual",
+       color = "Región")
 ```
 
 Finalmente, Flor decidió analizar cómo variaba el ingreso por nivel educativo, usando facetas para separar cada región.
 
 ```{r}
+#| label: fig-flor-ingreso-educacion
+#| fig-cap: "Ingreso mensual por nivel educativo y región"
+#| fig-asp: 0.6
 # Gráfico de facetas
-ggplot(bienestar, aes(x = nivel_educativo, 
-                      y = ingreso_mensual, 
-                      fill = nivel_educativo)) +
-  geom_boxplot() +
+ggplot(bienestar, aes(x = ingreso_mensual, 
+                      y = nivel_educativo)) +
+  geom_boxplot(fill = "#D5DAFA", outlier.size = 0.8) +
   facet_wrap(~ region) +
-  labs(
-    title = "Ingreso Mensual por Nivel Educativo y Región",
-    x = "Nivel Educativo",
-    y = "Ingreso Mensual"
-  ) +
-  theme_minimal() +
-  theme(legend.position = "none")
+  labs(x = "Ingreso mensual",
+       y = "Nivel educativo")
 ```
 
-![Los gráficos nos ayudan a representar el comportamiento de nuestras variables y la relación entre ellas](images/flor/flor-pinta-graficos.png){fig-align="center" width="444"}
+![Los gráficos nos ayudan a representar el comportamiento de nuestras variables y la relación entre ellas](images/flor/flor-pinta-graficos.png){fig-align="center" width="80%"}
 
 ## Resumen del capítulo
 

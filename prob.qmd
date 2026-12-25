@@ -4,9 +4,9 @@ execute:
   message: false
 ---
 
-```{r, echo=FALSE, warning=FALSE}
-library(ggplot2)
-library(latex2exp)
+```{r}
+#| include: false
+source("estilos/configurar.R")
 ```
 
 # Probabilidad
@@ -39,20 +39,21 @@ Sin embargo, en un texto introductorio como este, lo más valioso es adoptar una
 
 Podemos visualizar la probabilidad de este evento como una **barra** que representa el resultado de la moneda que nos interesa, en relación con el total de resultados posibles.
 
-```{r, echo=FALSE, warning=FALSE}
-# Crear un data frame con los posibles resultados de una moneda y sus probabilidades
+```{r}
+#| label: fig-moneda
+#| fig-cap: "Probabilidad de cada resultado al lanzar una moneda"
+#| fig-asp: 0.4
+#| echo: false
 moneda <- data.frame(
-  resultado = factor(c("Cara", "Sello")),
-  probabilidad = c(0.5, 0.5)  # Cada resultado tiene la misma probabilidad
+  resultado = c("Cara", "Sello"),
+  probabilidad = c(0.5, 0.5)
 )
 
-# Gráfico de barras para las probabilidades de una moneda (Cara o Sello)
 ggplot(moneda, aes(x = resultado, y = probabilidad)) +
-  geom_col(fill = "darkgreen") +
-  labs(title = "",
-       x = "Resultado",
-       y = "Probabilidad") +
-  theme_minimal()
+  geom_col(fill = magenta, width = 0.55) +
+  geom_text(aes(label = "1/2"), vjust = -0.6, size = 3.2) +
+  ylim(0, 0.6) +
+  labs(x = NULL, y = "Probabilidad")
 ```
 
 Ambas barras representan la **proporción** del total de posibles resultados. En términos gráficos, la **altura de la barra** muestra la probabilidad de que ocurra cada resultado.
@@ -65,24 +66,15 @@ En estos casos, la probabilidad la representamos con una **curva**. Al igual que
 
 Por ejemplo, si estamos interesados en la probabilidad de que una altura esté entre 160 cm y 170 cm, esa probabilidad sería el área bajo la curva entre esos dos puntos. Mientras que en el caso de las barras sabíamos exactamente cuántos resultados posibles había, en el caso de la curva no tenemos un número fijo de resultados, sino un rango, y el área debajo de ese rango nos da la probabilidad de que el valor caiga ahí.
 
-```{r, echo=FALSE, warning=FALSE}
-# Simulamos datos continuos con una distribución normal (ejemplo: alturas de personas)
-set.seed(123)
-x_values <- seq(155, 175, length.out = 1000)  # Generamos un rango de valores
-y_values <- dnorm(x_values, mean = 165, sd = 2.2)  # Calculamos la densidad de una distribución normal estándar
-
-# Creamos el data frame para visualizar
-data_continua <- data.frame(x = x_values, y = y_values)
-
-# Graficamos la curva de densidad
-ggplot(data_continua, aes(x = x, y = y)) +
-  geom_line(color = "blue", linewidth = 1) +
-  geom_area(data = subset(data_continua, x > 160 & x < 170), aes(y = y), fill = "darkgreen", alpha = 0.4) +  # Área bajo la curva entre -1 y 1
-  labs(title = "Probabilidad como área bajo la curva",
-       x = "Valores",
-       y = "") +
-  theme_minimal()
-
+```{r}
+#| label: fig-area-alturas
+#| fig-cap: "La probabilidad de un rango de alturas es el área bajo la curva"
+#| fig-asp: 0.45
+#| echo: false
+curva(function(x) dnorm(x, 165, 2.2), c(155, 175),
+      list("#A0134F" = c(160, 170))) +
+  rotulo(165, 0.35, "Probabilidad de medir\nentre 160 y 170 cm", negrita = TRUE) +
+  labs(x = "Altura (cm)")
 ```
 
 ### La probabilidad como frecuencia relativa a largo plazo
@@ -143,13 +135,18 @@ Esto nos da la proporción de veces que apareció el 3, que es nuestra **probabi
 Incluso podemos graficar los resultados en un gráfico de barras usando `ggplot2`.
 
 ```{r}
-# Convertimos los resultados a un data frame
-df_10 = as.data.frame(table(lanzamientos_10))
+#| label: fig-dado-10
+#| fig-cap: "Resultados de 10 lanzamientos de un dado. La línea marca la frecuencia esperada"
+#| fig-asp: 0.42
+# Convertimos los resultados a un data frame. Con factor() conservamos las seis
+# caras, incluso las que no salieron
+df_10 = as.data.frame(table(cara = factor(lanzamientos_10, levels = 1:6)))
 
-ggplot(df_10, aes(x = lanzamientos_10, y = Freq)) +
-  geom_col(fill = "darkgreen") +
-  labs(x = "Número del dado", y = "Frecuencia") +
-  theme_minimal()
+ggplot(df_10, aes(x = cara, y = Freq)) +
+  geom_col(fill = "#A0134F", width = 0.7) +
+  # Frecuencia esperada: número de lanzamientos entre 6 caras
+  geom_hline(yintercept = 10 / 6, linetype = "dashed") +
+  labs(x = "Número del dado", y = "Frecuencia")
 ```
 
 Si el dado no estuviese trucado, esperaríamos que todas las barras fueran más o menos del mismo tamaño, lo que significaría que todos los números del dado tienen la misma probabilidad de salir. Sin embargo, con solo 10 lanzamientos, es probable que algunas barras sean más altas que otras debido a la variabilidad que puede surgir con pocas muestras.
@@ -167,14 +164,17 @@ sum(lanzamientos_100 == 3) / 100
 Podemos observar que la probabilidad experimental se empieza a acercar a la teórica. Vamos a graficar estos resultados:
 
 ```{r}
+#| label: fig-dado-100
+#| fig-cap: "Resultados de 100 lanzamientos de un dado"
+#| fig-asp: 0.42
 # Convertimos los resultados a un data frame
 df_100 = as.data.frame(table(lanzamientos_100))
 
 # Graficamos los resultados
 ggplot(df_100, aes(x = lanzamientos_100, y = Freq)) +
-  geom_col(fill = "darkgreen") +
-  labs(x = "Número del dado", y = "Frecuencia") +
-  theme_minimal()
+  geom_col(fill = "#A0134F", width = 0.7) +
+  geom_hline(yintercept = 100 / 6, linetype = "dashed") +
+  labs(x = "Número del dado", y = "Frecuencia")
 ```
 
 Con 100 lanzamientos, los resultados son más consistentes. Aunque todavía puede haber algo de variación, la frecuencia de aparición de cada número tiende a ser más uniforme y la probabilidad experimental de obtener un 3 debería aproximarse más $0.1667$, la probabilidad teórica.
@@ -192,14 +192,17 @@ sum(lanzamientos_10000 == 3) / 10000
 En este punto, la probabilidad experimental de obtener un 3 debería estar cerca de $\frac{1}{6}$ o aproximadamente $0.1667$ y las barras más uniformes. Graficamos nuevamente los resultados:
 
 ```{r}
+#| label: fig-dado-10000
+#| fig-cap: "Resultados de 10 000 lanzamientos de un dado"
+#| fig-asp: 0.42
 # Convertimos los resultados a un data frame
 df_10000 = as.data.frame(table(lanzamientos_10000))
 
 # Graficamos los resultados
 ggplot(df_10000, aes(x = lanzamientos_10000, y = Freq)) +
-  geom_col(fill = "darkgreen") +
-  labs(x = "Número del dado", y = "Frecuencia") +
-  theme_minimal()
+  geom_col(fill = "#A0134F", width = 0.7) +
+  geom_hline(yintercept = 10000 / 6, linetype = "dashed") +
+  labs(x = "Número del dado", y = "Frecuencia")
 ```
 
 Con 10,000 lanzamientos, la variabilidad aleatoria debería haberse reducido considerablemente, y las frecuencias de aparición de cada número deberían estar bastante equilibradas. La probabilidad experimental de obtener un 3 ahora debería acercarse mucho a la probabilidad teórica de $\frac{1}{6}$.
@@ -208,97 +211,55 @@ Con 10,000 lanzamientos, la variabilidad aleatoria debería haberse reducido con
 
 -   **Pocos lanzamientos (10)**: La probabilidad experimental puede variar bastante debido a que el número de lanzamientos es pequeño y el azar tiene un mayor impacto. En este caso, podríamos ver que algunos números aparecen con más frecuencia de lo esperado simplemente por casualidad.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=8}
-library(gridExtra)
-
-# Fijamos la semilla para asegurar la reproducibilidad
-set.seed(123)
-
-# Crear una lista vacía para almacenar los gráficos
-graficos_lista = list()
-
-# Simulamos 10 conjuntos de 10 lanzamientos
-for (i in 1:10) {
-  lanzamientos = sample(1:6, 10, replace = TRUE)
-  
-  # Convertimos los resultados a un data frame
-  df = as.data.frame(table(lanzamientos))
-  
-  # Creamos un gráfico de barras para cada simulación
-  grafico = ggplot(df, aes(x = lanzamientos, y = Freq)) +
-    geom_col(fill = "darkgreen") +
-    labs(title = paste("Simulación", i),
-         x = "Número del dado", y = "Frecuencia") +
-    theme_minimal()
-  
-  # Añadimos el gráfico a la lista
-  graficos_lista[[i]] = grafico
+```{r}
+#| label: fig-dado-repetido-10
+#| fig-cap: "Diez simulaciones de 10 lanzamientos. La línea marca la probabilidad teórica, 1/6"
+#| fig-asp: 0.5
+#| echo: false
+# Diez simulaciones del dado con el mismo número de lanzamientos
+simular_dado <- function(lanzamientos) {
+  set.seed(123)
+  do.call(rbind, lapply(1:10, function(i) {
+    cara <- factor(sample(1:6, lanzamientos, replace = TRUE), levels = 1:6)
+    data.frame(simulacion = factor(paste("Simulación", i), 
+                                   levels = paste("Simulación", 1:10)),
+               cara = levels(cara),
+               proporcion = as.numeric(table(cara)) / lanzamientos)
+  }))
 }
 
-# Usamos gridExtra para organizar los gráficos en una cuadrícula
-grid.arrange(grobs = graficos_lista, ncol = 2)
+# El eje vertical es el mismo en las tres figuras para poder compararlas
+fig_dado <- function(lanzamientos) {
+  ggplot(simular_dado(lanzamientos), aes(x = cara, y = proporcion)) +
+    geom_col(fill = magenta, width = 0.75) +
+    geom_hline(yintercept = 1 / 6, linetype = "22", colour = tinta, linewidth = 0.4) +
+    facet_wrap(~simulacion, ncol = 5) +
+    scale_y_continuous(limits = c(0, 0.6), breaks = c(0, 0.2, 0.4, 0.6)) +
+    labs(x = "Número del dado", y = "Proporción de lanzamientos") +
+    theme(panel.grid.major.x = element_blank())
+}
+
+fig_dado(10)
 ```
 
 -   **Lanzamientos moderados (100)**: Con más lanzamientos, la probabilidad experimental comienza a estabilizarse y se acerca más a la probabilidad teórica, aunque todavía puede haber cierta variación.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=8}
-# Fijamos la semilla para asegurar la reproducibilidad
-set.seed(123)
-
-# Crear una lista vacía para almacenar los gráficos
-graficos_lista = list()
-
-# Simulamos 10 conjuntos de 10 lanzamientos
-for (i in 1:10) {
-  lanzamientos = sample(1:6, 100, replace = TRUE)
-  
-  # Convertimos los resultados a un data frame
-  df = as.data.frame(table(lanzamientos))
-  
-  # Creamos un gráfico de barras para cada simulación
-  grafico = ggplot(df, aes(x = lanzamientos, y = Freq)) +
-    geom_col(fill = "darkgreen") +
-    labs(title = paste("Simulación", i),
-         x = "Número del dado", y = "Frecuencia") +
-    theme_minimal()
-  
-  # Añadimos el gráfico a la lista
-  graficos_lista[[i]] = grafico
-}
-
-# Usamos gridExtra para organizar los gráficos en una cuadrícula
-grid.arrange(grobs = graficos_lista, ncol = 2)
+```{r}
+#| label: fig-dado-repetido-100
+#| fig-cap: "Diez simulaciones de 100 lanzamientos"
+#| fig-asp: 0.5
+#| echo: false
+fig_dado(100)
 ```
 
 -   **Muchos lanzamientos (10,000)**: Con un gran número de lanzamientos, la probabilidad experimental tiende a estabilizarse muy cerca de la probabilidad teórica de $\frac{1}{6}$.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=8}
-# Fijamos la semilla para asegurar la reproducibilidad
-set.seed(123)
-
-# Crear una lista vacía para almacenar los gráficos
-graficos_lista = list()
-
-# Simulamos 10 conjuntos de 10 lanzamientos
-for (i in 1:10) {
-  lanzamientos = sample(1:6, 10000, replace = TRUE)
-  
-  # Convertimos los resultados a un data frame
-  df = as.data.frame(table(lanzamientos))
-  
-  # Creamos un gráfico de barras para cada simulación
-  grafico = ggplot(df, aes(x = lanzamientos, y = Freq)) +
-    geom_col(fill = "darkgreen") +
-    labs(title = paste("Simulación", i),
-         x = "Número del dado", y = "Frecuencia") +
-    theme_minimal()
-  
-  # Añadimos el gráfico a la lista
-  graficos_lista[[i]] = grafico
-}
-
-# Usamos gridExtra para organizar los gráficos en una cuadrícula
-grid.arrange(grobs = graficos_lista, ncol = 2)
+```{r}
+#| label: fig-dado-repetido-10000
+#| fig-cap: "Diez simulaciones de 10 000 lanzamientos"
+#| fig-asp: 0.5
+#| echo: false
+fig_dado(10000)
 ```
 
 La **función principal de la probabilidad experimental** es **aproximar la probabilidad teórica** cuando no estamos seguros de cuál es, o cuando no podemos asumir que todos los resultados son igualmente probables. En este ejemplo, como no estábamos seguros de si el dado estaba trucado o no, usamos los resultados de las simulaciones (los lanzamientos del dado) para aproximar la probabilidad real de obtener un 3.
@@ -322,15 +283,16 @@ A medida que realizamos estos lanzamientos del dado y analizamos los resultados,
 Podemos visualizar una **distribución uniforme** en R con el siguiente código:
 
 ```{r}
+#| label: fig-uniforme
+#| fig-cap: "Distribución uniforme: lanzamiento de un dado"
+#| fig-asp: 0.42
 df_uniforme = data.frame(x = factor(1:6), 
                          y = rep(1/6, 6))
 
 ggplot(df_uniforme, aes(x = x, y = y)) +
-  geom_bar(stat = "identity", fill = "darkgreen") +
-  labs(title = "Distribución uniforme: lanzamiento de un dado",
-       x = "Resultados del dado",
-       y = "Probabilidad teórica") +
-  theme_minimal()
+  geom_col(fill = "#A0134F", width = 0.7) +
+  labs(x = "Número del dado",
+       y = "Probabilidad teórica")
 ```
 
 Esta gráfica nos muestra cómo, en un dado justo, cada cara tiene una probabilidad del 16.67% de aparecer.
@@ -377,55 +339,44 @@ Aquí $\binom{n}{k}$ es el **coeficiente binomial**, que representa el número d
 
 En R, podemos simular la distribución binomial de la siguiente manera:
 
-```{r, warning=FALSE}
+```{r}
+#| label: fig-binomial
+#| fig-cap: "Distribución binomial con 10 intentos y probabilidad de éxito 0.5"
+#| fig-asp: 0.45
 # Simulamos una distribución binomial con 10 intentos y probabilidad de éxito 0.5
 binomial_data = rbinom(1000, size = 10, 
                         prob = 0.5)
 
 # Graficamos la distribución binomial
 ggplot(data.frame(x = binomial_data), aes(x = factor(x))) +
-  geom_bar(fill = "darkblue") +
-  labs(title = "Distribución Binomial (10 intentos, p = 0.5)", x = "Número de éxitos", y = "Frecuencia") +
-  theme_minimal()
+  geom_bar(fill = "#A0134F", width = 0.75) +
+  labs(x = "Número de éxitos", y = "Frecuencia")
 ```
 
 Cada barra muestra la frecuencia con la que se obtuvo un número específico de éxitos (de 0 a 10) en 1,000 simulaciones de una distribución binomial con 10 intentos y probabilidad de éxito 0.5.
 
 Podemos observar cómo cambia la forma de la distribución en función de la probabilidad de éxito:
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=8}
-# Fijamos la semilla para asegurar la reproducibilidad
+```{r}
+#| label: fig-binomial-p
+#| fig-cap: "Distribución binomial con 10 intentos según la probabilidad de éxito"
+#| fig-asp: 0.52
+#| echo: false
 set.seed(123)
+probabilidades <- c(seq(0.1, 0.9, by = 0.1), 0.95)
 
-# Crear una lista vacía para almacenar los gráficos
-graficos_lista = list()
+binomiales <- do.call(rbind, lapply(probabilidades, function(p) {
+  exitos <- factor(rbinom(10000, size = 10, prob = p), levels = 0:10)
+  data.frame(p = paste("p =", p), exitos = 0:10,
+             proporcion = as.numeric(table(exitos)) / 10000)
+}))
 
-# Definimos diferentes valores de probabilidad de éxito
-probabilidades = c(seq(0.1, 0.9, by = 0.1), 0.95)
-
-# Simulamos distribuciones binomiales para diferentes probabilidades
-for (i in 1:length(probabilidades)) {
-  # Simulamos 10,000 observaciones de una distribución binomial con 10 intentos y probabilidad variable
-  binom_data = rbinom(10000, size = 10, prob = probabilidades[i])
-  
-  # Convertimos los resultados a un data frame
-  df = as.data.frame(table(binom_data))
-  
-  # Creamos un gráfico de barras para cada probabilidad
-  grafico = ggplot(df, aes(x = binom_data, y = Freq)) +
-    geom_col(fill = "darkblue") +
-    labs(title = paste("p =", probabilidades[i]),
-         x = "Número de éxitos",
-         y = "Frecuencia") +
-    theme_minimal()
-  
-  # Añadimos el gráfico a la lista
-  graficos_lista[[i]] = grafico
-}
-
-# Usamos gridExtra para organizar los gráficos en una cuadrícula
-library(gridExtra)
-grid.arrange(grobs = graficos_lista, ncol = 2)
+ggplot(binomiales, aes(x = exitos, y = proporcion)) +
+  geom_col(fill = magenta, width = 0.8) +
+  facet_wrap(~p, ncol = 5) +
+  scale_x_continuous(breaks = c(0, 5, 10)) +
+  labs(x = "Número de éxitos", y = "Proporción de simulaciones") +
+  theme(panel.grid.major.x = element_blank())
 ```
 
 Podemos ver claramente cómo la forma de la distribución cambia con la probabilidad de éxito $p$. Con valores bajos de $p$ (cercanos a 0.1), la mayor parte de los ensayos tienen pocos éxitos, lo que genera una distribución sesgada hacia la derecha (la cola larga queda de ese lado). A medida que $p$ aumenta, la distribución se vuelve más simétrica, y con valores altos (cercanos a 0.9), la distribución se concentra en el extremo de mayores éxitos.
@@ -450,82 +401,48 @@ Donde:
 
 En R, podemos simular la distribución de Poisson de la siguiente manera:
 
-```{r, warning=FALSE}
+```{r}
+#| label: fig-poisson
+#| fig-cap: 'Distribución de Poisson con $\lambda = 3$'
+#| fig-asp: 0.45
 # Simulamos una distribución de Poisson con lambda = 3
 poisson_data = rpois(1000, lambda = 3)
 
 # Graficamos la distribución de Poisson 
-ggplot(data.frame(x = poisson_data), aes(x = factor(x))) +
-  geom_bar(fill = "darkred") +
-  labs(title = TeX("Distribución de Poisson con $\\lambda = 3$"), 
-       x = "Número de eventos", 
-       y = "Frecuencia") +
-  theme_minimal()
-
+ggplot(data.frame(x = poisson_data), aes(x = x)) +
+  geom_bar(fill = "#A0134F", width = 0.75) +
+  scale_x_continuous(breaks = 0:12) +
+  labs(x = "Número de eventos", 
+       y = "Frecuencia")
 ```
 
 Cada barra representa la frecuencia de ocurrencia de un número específico de eventos (cuántas veces ocurrió) en 1,000 simulaciones de una distribución de Poisson con un valor promedio de lambda = 3.
 
-```{r, echo=FALSE, warning=FALSE}
-# Simulamos una distribución de Poisson con lambda = 7
-poisson_data = rpois(1000, lambda = 7)
-
-# Graficamos la distribución de Poisson 
-ggplot(data.frame(x = poisson_data), aes(x = factor(x))) +
-  geom_bar(fill = "darkred") +
-  labs(title = TeX("Distribución de Poisson con $\\lambda = 7$"), 
-       x = "Número de eventos", 
-       y = "Frecuencia") +
-  theme_minimal()
-```
-
-```{r, echo=FALSE, warning=FALSE}
-# Simulamos una distribución de Poisson con lambda = 1
-poisson_data = rpois(1000, lambda = 1)
-
-# Graficamos la distribución de Poisson 
-ggplot(data.frame(x = poisson_data), aes(x = factor(x))) +
-  geom_bar(fill = "darkred") +
-  labs(title = TeX("Distribución de Poisson con $\\lambda = 1$"), 
-       x = "Número de eventos", 
-       y = "Frecuencia") +
-  theme_minimal()
-```
 
 Podemos realizar la comparación de la forma de la distribución de Poisson según diferentes valores de $\lambda$
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=8}
-# Fijamos la semilla para asegurar la reproducibilidad
+```{r}
+#| label: fig-poisson-lambda
+#| fig-cap: 'Distribución de Poisson según el valor de $\lambda$'
+#| fig-asp: 0.6
+#| echo: false
 set.seed(123)
+lambdas <- c(1, 2, 4, 6, 8, 10)
 
-# Crear una lista vacía para almacenar los gráficos
-graficos_lista = list()
+poissons <- do.call(rbind, lapply(lambdas, function(l) {
+  eventos <- factor(rpois(10000, lambda = l), levels = 0:24)
+  data.frame(lambda = l, eventos = 0:24,
+             proporcion = as.numeric(table(eventos)) / 10000)
+}))
 
-# Definimos diferentes valores de lambda
-lambdas = c(1, 2, 4, 6, 8, 10)
-
-# Simulamos distribuciones de Poisson para diferentes lambdas
-for (i in 1:length(lambdas)) {
-  # Simulamos 10,000 observaciones de una distribución de Poisson
-  poisson_data = rpois(10000, lambda = lambdas[i])
-  
-  # Convertimos los resultados a un data frame
-  df = as.data.frame(table(poisson_data))
-  
-  # Creamos un gráfico de barras para cada lambda
-  grafico = ggplot(df, aes(x = poisson_data, y = Freq)) +
-    geom_col(fill = "darkred") +
-    labs(title = TeX(paste("Distribución de Poisson con $\\lambda =", lambdas[i], "$")),
-         x = TeX("Número de eventos ($k$)"),
-         y = "Frecuencia") +
-    theme_minimal()
-  
-  # Añadimos el gráfico a la lista
-  graficos_lista[[i]] = grafico
-}
-
-# Usamos gridExtra para organizar los gráficos en una cuadrícula
-grid.arrange(grobs = graficos_lista, ncol = 2)
+ggplot(poissons, aes(x = eventos, y = proporcion)) +
+  geom_col(fill = magenta, width = 0.8) +
+  # El promedio de eventos coincide con lambda
+  geom_vline(aes(xintercept = lambda), colour = tinta, linetype = "22", linewidth = 0.4) +
+  facet_wrap(~lambda, ncol = 3, 
+             labeller = as_labeller(function(l) paste("\u03bb =", l))) +
+  labs(x = "Número de eventos", y = "Proporción de simulaciones") +
+  theme(panel.grid.major.x = element_blank())
 ```
 
 Podemos ver cómo la **distribución de Poisson** cambia según el valor de $\lambda$. Para valores pequeños de $\lambda$, la mayor parte de los eventos ocurren en el rango de pocos sucesos (por ejemplo, entre 0 y 2). A medida que $\lambda$ aumenta, la distribución se desplaza hacia valores mayores, reflejando que ocurren más eventos en ese intervalo.
@@ -560,107 +477,59 @@ Hay varias situaciones que suelen describirse bajo una distribución normal, deb
 
 Podemos representarla de forma gráfica:
 
-```{r, echo=FALSE, warning=FALSE}
-# Simulamos datos con una distribución normal, con media 0 y desviación estándar 1
-normal_data = rnorm(1000, mean = 0, sd = 1)
+```{r}
+#| label: fig-normal-simulada
+#| fig-cap: "Mil valores simulados de tres distribuciones normales, con su curva teórica"
+#| fig-asp: 0.42
+#| echo: false
+parametros <- data.frame(media = c(0, 3, 5), de = c(1, 5, 20))
+parametros$panel <- sprintf("Media = %d, DE = %d", parametros$media, parametros$de)
+parametros$panel <- factor(parametros$panel, levels = parametros$panel)
 
-# Graficamos la distribución normal
-ggplot(data.frame(x = normal_data), aes(x = x)) +
-  geom_histogram(aes(y = ..density..), 
-                 bins = 30, fill = "darkgreen", 
-                 color = "black") +
-  stat_function(fun = dnorm, args = list(mean = 0, sd = 1), 
-                color = "blue", 
-                size = 1.5) +
-  labs(title = "Distribución Normal (media = 0, sd = 1)", 
-       x = "Valores", 
-       y = "Densidad") +
-  theme_minimal()
+simulados <- do.call(rbind, lapply(1:3, function(i) {
+  data.frame(panel = parametros$panel[i], 
+             x = rnorm(1000, parametros$media[i], parametros$de[i]))
+}))
+teoricos <- do.call(rbind, lapply(1:3, function(i) {
+  x <- parametros$media[i] + seq(-3.8, 3.8, length.out = 300) * parametros$de[i]
+  data.frame(panel = parametros$panel[i], x = x, 
+             y = dnorm(x, parametros$media[i], parametros$de[i]))
+}))
+
+ggplot(simulados, aes(x = x)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 25, 
+                 fill = azul, color = "white", linewidth = 0.2) +
+  geom_line(data = teoricos, aes(y = y), colour = magenta, linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free") +
+  labs(x = "Valores", y = "Densidad")
 ```
 
-```{r, echo=FALSE, warning=FALSE}
-# Simulamos datos con una distribución normal, con media 3 y desviación estándar 5
-normal_data = rnorm(1000, mean = 3, sd = 5)
-
-# Graficamos la distribución normal
-ggplot(data.frame(x = normal_data), aes(x = x)) +
-  geom_histogram(aes(y = ..density..), 
-                 bins = 30, 
-                 fill = "darkgreen", color = "black") +
-  stat_function(fun = dnorm, args = list(mean = 3, sd = 5), 
-                color = "blue", 
-                size = 1.5) +
-  labs(title = "Distribución Normal (media = 3, sd = 5)", 
-       x = "Valores", 
-       y = "Densidad") +
-  theme_minimal()
-```
-
-```{r, echo=FALSE, warning=FALSE}
-# Simulamos datos con una distribución normal, con media 5 y desviación estándar 20
-normal_data = rnorm(1000, mean = 5, sd = 20)
-
-# Graficamos la distribución normal
-ggplot(data.frame(x = normal_data), aes(x = x)) +
-  geom_histogram(aes(y = ..density..), 
-                 bins = 30, fill = "darkgreen", 
-                 color = "black") +
-  stat_function(fun = dnorm, args = list(mean = 5, sd = 20), 
-                color = "blue", 
-                size = 1.5) +
-  labs(title = "Distribución Normal (media = 5, sd = 20)", 
-       x = "Valores", 
-       y = "Densidad") +
-  theme_minimal()
-```
 
 Comparación de la forma de la distribución normal según diferentes medias y desviaciones estándar:
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=8}
-# Fijamos la semilla para asegurar la reproducibilidad
-set.seed(123)
+```{r}
+#| label: fig-normal-parametros
+#| fig-cap: "Efecto de la media y de la desviación estándar (DE) sobre la curva normal"
+#| fig-asp: 0.5
+#| echo: false
+normales <- data.frame(media = c(0, 3, 10), de = c(1, 2, 5))
+normales$nombre <- sprintf("Media = %d, DE = %d", normales$media, normales$de)
+normales$nombre <- factor(normales$nombre, levels = normales$nombre)
 
-# Cargar las librerías necesarias
-library(ggplot2)
-library(gridExtra)
+curvas <- do.call(rbind, lapply(1:3, function(i) {
+  x <- seq(-6, 26, length.out = 800)
+  data.frame(nombre = normales$nombre[i], x = x, 
+             y = dnorm(x, normales$media[i], normales$de[i]))
+}))
 
-# Crear una lista vacía para almacenar los gráficos
-graficos_lista = list()
-
-# Definimos diferentes medias y desviaciones estándar
-medias = c(0, 3, 10)
-desv_std = c(1, 2, 5)
-
-# Definimos el rango común de los ejes para hacer comparaciones consistentes
-lim_x = c(-10, 30)  # Ajustar el rango del eje X para mostrar los valores más relevantes
-lim_y = c(0, 0.4)   # Aumentar el rango del eje Y para mayor claridad
-
-# Aumentamos el número de observaciones para obtener una mejor aproximación
-observaciones = 50000
-
-# Simulamos distribuciones normales para diferentes combinaciones
-for (i in 1:length(medias)) {
-  # Simulamos 50,000 observaciones de una distribución normal
-  normal_data = rnorm(observaciones, mean = medias[i], sd = desv_std[i])
-  
-  # Creamos un gráfico de histograma para cada combinación
-  grafico = ggplot(data.frame(x = normal_data), aes(x = x)) +
-    geom_histogram(aes(y = ..density..), bins = 100, fill = "darkgreen", color = "black") +  # Más bins para mayor detalle
-    stat_function(fun = dnorm, args = list(mean = medias[i], sd = desv_std[i]), color = "blue", size = 1.5) +
-    labs(title = paste("Media =", medias[i], "y SD =", desv_std[i]),
-         x = "Valores",
-         y = "Densidad") +
-    xlim(lim_x) +  # Mantener el mismo rango en el eje X
-    ylim(lim_y) +  # Mantener el mismo rango en el eje Y
-    theme_minimal()
-  
-  # Añadimos el gráfico a la lista
-  graficos_lista[[i]] = grafico
-}
-
-# Usamos gridExtra para organizar los gráficos en una cuadrícula
-grid.arrange(grobs = graficos_lista, ncol = 1)
-
+ggplot(curvas, aes(x = x, y = y, colour = nombre, fill = nombre)) +
+  geom_area(alpha = 0.25, position = "identity", colour = NA) +
+  geom_line(linewidth = 0.8) +
+  annotate("text", x = c(1.1, 5, 14.5), y = c(0.34, 0.15, 0.065),
+           label = levels(normales$nombre), hjust = 0, size = 3,
+           family = letra, colour = tinta) +
+  labs(x = "Valores", y = "Densidad") +
+  theme(legend.position = "none")
 ```
 
 A medida que observamos las tres distribuciones normales, podemos notar cómo la media y la desviación estándar afectan su forma. La media determina el centro de la curva, es decir, el valor alrededor del cual se agrupan los datos. En los gráficos, vemos cómo la media se desplaza de 0 a 10, moviendo el pico de la distribución hacia la derecha.
@@ -687,53 +556,28 @@ Lo característico de la **regla empírica** es que se cumple consistentemente e
 
 -   **99.7%** dentro de 3 desviaciones estándar.
 
-```{r, echo= FALSE, warning = FALSE, fig.width = 6, fig.height = 8}
-library(patchwork)
-library(latex2exp)  # Para usar expresiones LaTeX
+```{r}
+#| label: fig-regla-empirica
+#| fig-cap: "Porcentaje de los datos a 1, 2 y 3 desviaciones estándar de la media"
+#| fig-asp: 0.6
+#| echo: false
+franja <- function(k, y, texto) {
+  punta <- grid::arrow(length = grid::unit(4, "pt"), type = "closed")
+  list(
+    annotate("segment", x = c(-0.4, 0.4), xend = c(-k, k), y = y, yend = y,
+             colour = tinta, linewidth = 0.4, arrow = punta),
+    rotulo(0, y, texto, negrita = TRUE, tam = 3)
+  )
+}
 
-# Generar datos de la distribución normal
-mean <- 0
-sd <- 1
-x <- seq(-4, 4, length=1000)
-y <- dnorm(x, mean, sd)
-data <- data.frame(x, y)
-
-# Gráfico para el 68% dentro de 1 desviación estándar
-g1 <- ggplot(data, aes(x=x, y=y)) + 
-  geom_line(linewidth=1) + 
-  geom_area(data=subset(data, x >= -1 & x <= 1), aes(x=x, y=y), fill="skyblue", alpha=0.5) +
-  labs(title=TeX("68\\% dentro de $1\\sigma$ desviación estándar"), 
-       x=TeX("Desviaciones estándar ($\\sigma$)"), 
-       y="Densidad") +
-  scale_x_continuous(breaks = c(-3, -2, -1, 0, 1, 2, 3), 
-                     labels = TeX(c("-3\\sigma", "-2\\sigma", "-1\\sigma", "\\mu", "1\\sigma", "2\\sigma", "3\\sigma"))) +
-  theme_minimal()
-
-# Gráfico para el 95% dentro de 2 desviaciones estándar
-g2 <- ggplot(data, aes(x=x, y=y)) + 
-  geom_line(linewidth=1) + 
-  geom_area(data=subset(data, x >= -2 & x <= 2), aes(x=x, y=y), fill="lightgreen", alpha=0.5) +
-  labs(title=TeX("95\\% dentro de $2\\sigma$ desviaciones estándar"), 
-       x=TeX("Desviaciones estándar ($\\sigma$)"), 
-       y="Densidad") +
-  scale_x_continuous(breaks = c(-3, -2, -1, 0, 1, 2, 3), 
-                     labels = TeX(c("-3\\sigma", "-2\\sigma", "-1\\sigma", "\\mu", "1\\sigma", "2\\sigma", "3\\sigma"))) +
-  theme_minimal()
-
-# Gráfico para el 99.7% dentro de 3 desviaciones estándar
-g3 <- ggplot(data, aes(x=x, y=y)) + 
-  geom_line(linewidth=1) + 
-  geom_area(data=subset(data, x >= -3 & x <= 3), aes(x=x, y=y), fill="lightcoral", alpha=0.5) +
-  labs(title=TeX("99.7\\% dentro de $3\\sigma$ desviaciones estándar"), 
-       x=TeX("Desviaciones estándar ($\\sigma$)"), 
-       y="Densidad") +
-  scale_x_continuous(breaks = c(-3, -2, -1, 0, 1, 2, 3), 
-                     labels = TeX(c("-3\\sigma", "-2\\sigma", "-1\\sigma", "\\mu", "1\\sigma", "2\\sigma", "3\\sigma"))) +
-  theme_minimal()
-
-# Combinar los tres gráficos uno debajo del otro
-g1 / g2 / g3
-
+curva(dnorm, c(-4, 4), 
+      list("#E3B9CA" = c(-3, 3), "#C4608A" = c(-2, 2), "#A0134F" = c(-1, 1)), 
+      alto = 1.5) +
+  franja(1, 1.12, "68 %") +
+  franja(2, 1.26, "95 %") +
+  franja(3, 1.40, "99.7 %") +
+  eje_sigma() +
+  labs(x = "Desviaciones estándar respecto a la media")
 ```
 
 Puedes interactuar con la distribución normal en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
@@ -776,26 +620,25 @@ dnorm(x, mean = media, sd = desviacion)
 
 El valor es 0.035. Ojo, esto no quiere decir que haya un 3.5% de probabilidad de medir 180 cm: en una variable continua, la probabilidad de un valor exacto es cero. La densidad nos sirve para comparar. En la media (175 cm) es 0.040, así que es menos común encontrar alturas cercanas a 180 cm que cercanas a 175 cm.
 
-```{r, echo=FALSE, warning=FALSE}
-library(ggplot2)
-
-# Generar datos para la distribución
+```{r}
+#| label: fig-dnorm
+#| fig-cap: "Densidad en 180 cm y en la media"
+#| fig-asp: 0.5
+#| echo: false
 x_vals <- seq(140, 210, by = 0.1)
-densidades <- dnorm(x_vals, mean = media, sd = desviacion)
-df <- data.frame(x = x_vals, y = densidades)
+df <- data.frame(x = x_vals, y = dnorm(x_vals, mean = media, sd = desviacion))
+puntos <- data.frame(x = c(media, x), y = dnorm(c(media, x), media, desviacion))
 
-# Graficar la densidad
 ggplot(df, aes(x, y)) +
-  geom_line(color = "blue", linewidth = 1) +
-  geom_vline(xintercept = x, linetype = "dashed", color = "red") +
-  annotate("text", x = x, y = dnorm(x, media, desviacion) + 0.005, 
-           label = paste("Densidad en", x, "cm:\n", round(dnorm(x, media, desviacion), 4)), color = "red", vjust = -0.5) +
-  labs(title = "",
-       x = "Altura (cm)",
-       y = "Densidad de Probabilidad") +
-  ylim(0, 0.055) +
-  theme_minimal()
-
+  geom_line(linewidth = 0.7, colour = tinta) +
+  geom_segment(data = puntos, aes(xend = x, yend = 0), 
+               colour = c(gris, magenta), linewidth = 0.8) +
+  geom_point(data = puntos, colour = c(gris, magenta), size = 2.4) +
+  rotulo(x + 1.5, puntos$y[2] + 0.001, sprintf("180 cm: %.3f", puntos$y[2]), 
+         h = 0, negrita = TRUE) +
+  rotulo(media - 1.5, puntos$y[1] + 0.0015, sprintf("Media, 175 cm: %.3f", puntos$y[1]), h = 1) +
+  ylim(0, 0.044) +
+  labs(x = "Altura (cm)", y = "Densidad de probabilidad")
 ```
 
 2.  **¿Qué porcentaje de hombres miden menos de 180 cm? (`pnorm`)**
@@ -807,22 +650,21 @@ pnorm(x, mean = media, sd = desviacion)
 
 La probabilidad acumulada hasta $x = 180$ es, aproximadamente, 69.15%. Esto significa que aproximadamente el 69.15% de los hombres tienen una altura menor o igual a 180 cm.
 
-```{r, echo=FALSE, warning=FALSE}
-# Graficar la distribución acumulada
-acumulada <- pnorm(x_vals, mean = media, sd = desviacion)
-df_acumulada <- data.frame(x = x_vals, y = acumulada)
+```{r}
+#| label: fig-pnorm
+#| fig-cap: "Probabilidad acumulada hasta 180 cm"
+#| fig-asp: 0.5
+#| echo: false
+acumulada <- pnorm(x, mean = media, sd = desviacion)
 
-ggplot(df_acumulada, aes(x, y)) +
-  geom_line(color = "darkgreen", linewidth = 1) +
-  geom_vline(xintercept = x, linetype = "dashed", color = "red") +
-  annotate("text", x = x + 13, y = pnorm(x, media, desviacion) - 0.1, 
-           label = paste("Área acumulada hasta", x, "cm:\n", round(pnorm(x, media, desviacion) * 100, 2), "%"),
-           color = "red", vjust = 1.5) +
-  labs(title = "Probabilidad Acumulada para Alturas Menores a 180 cm",
-       x = "Altura (cm)",
-       y = "Probabilidad Acumulada") +
-  theme_minimal()
-
+ggplot(data.frame(x = x_vals, y = pnorm(x_vals, media, desviacion)), aes(x, y)) +
+  annotate("segment", x = c(140, x), xend = c(x, x), y = c(acumulada, 0), 
+           yend = c(acumulada, acumulada), colour = magenta, linetype = "22") +
+  geom_line(linewidth = 0.8, colour = tinta) +
+  annotate("point", x = x, y = acumulada, colour = magenta, size = 2.6) +
+  rotulo(x + 1.8, acumulada - 0.03, "El 69.15 % mide\n180 cm o menos", h = 0, negrita = TRUE) +
+  scale_y_continuous(labels = function(p) paste0(100 * p, " %")) +
+  labs(x = "Altura (cm)", y = "Probabilidad acumulada")
 ```
 
 Este porcentaje se calcula sumando todas las probabilidades desde el extremo más bajo de la distribución (por ejemplo, 140 cm o menos) hasta los 180 cm. Es importante entender que esto no es una probabilidad puntual como la que obtendríamos con dnorm, sino una acumulación de probabilidades. El gráfico muestra cómo las probabilidades se acumulan a medida que aumentamos la altura. En el eje horizontal tenemos los valores de altura (en cm), y en el eje vertical, las probabilidades acumuladas. A medida que las alturas aumentan, la probabilidad acumulada también crece, lo que refleja que estamos "acumulando" más población bajo ese umbral. En 180 cm, el punto destacado en el gráfico, la probabilidad acumulada es aproximadamente 69.15%, lo que significa que el 69.15% de las personas mide 180 cm o menos.
@@ -837,19 +679,21 @@ qnorm(probabilidad, mean = media, sd = desviacion)
 
 El percentil 90 corresponde a una altura, por ejemplo, de 187.81 cm. Esto significa que el 90% de los hombres en esta muestra mide menos de 187.81 cm, y solo el 10% mide más.
 
-```{r, echo=FALSE, warning=FALSE}
-altura_percentil = qnorm(probabilidad, mean = media, sd = desviacion)
-# Graficar la densidad con la marca del percentil 90
-ggplot(df, aes(x, y)) +
-  geom_line(color = "blue", linewidth = 1) +
-  geom_vline(xintercept = altura_percentil, linetype = "dashed", color = "red") +
-  annotate("text", x = altura_percentil + 7, y = dnorm(altura_percentil, media, desviacion) + 0.005, 
-           label = paste("Percentil 90:\n", round(altura_percentil, 2), "cm"), color = "red", vjust = -0.5) +
-  labs(title = "Percentil 90 en la Distribución de Alturas",
-       x = "Altura (cm)",
-       y = "Densidad de Probabilidad") +
-  theme_minimal()
+```{r}
+#| label: fig-qnorm
+#| fig-cap: "Altura que corresponde al percentil 90"
+#| fig-asp: 0.45
+#| echo: false
+altura_percentil <- qnorm(probabilidad, mean = media, sd = desviacion)
 
+curva(function(v) dnorm(v, media, desviacion), c(140, 210),
+      list("#A0134F" = c(-Inf, altura_percentil))) +
+  marca(altura_percentil, 0.6) +
+  rotulo(altura_percentil + 1, 0.58, 
+         sprintf("Percentil 90:\n%.1f cm", altura_percentil), h = 0, negrita = TRUE) +
+  rotulo(media, 0.35, "90 % de\nlos hombres") +
+  rotulo(197, 0.24, "10 %") +
+  labs(x = "Altura (cm)")
 ```
 
 4.  **¿Cómo generar una muestra simulada de 100 alturas? (`rnorm`)**
@@ -878,23 +722,15 @@ Para sintetizar:
 
 En una **distribución normal**, la probabilidad de que un valor caiga en un cierto rango está representada por el **área bajo la curva**. Por ejemplo, la probabilidad de que un valor esté por debajo de la media es del **50%**, ya que la curva normal es simétrica alrededor de la media.
 
-```{r, echo=FALSE, warning=FALSE}
-# Crear datos para la distribución normal
-x <- seq(-4, 4, length=1000)  # Valores de -4 a 4 desviaciones estándar
-y <- dnorm(x)  # Densidad de la distribución normal
-
-# Crear un data frame con los datos
-data <- data.frame(x=x, y=y)
-
-# Graficar usando ggplot2
-ggplot(data, aes(x=x, y=y)) +
-  geom_line(color="blue") +  # Línea de la distribución
-  geom_area(data=subset(data, x <= 0), aes(x=x, y=y), fill="blue", alpha=0.3) +  # Colorear la mitad izquierda
-  labs(title="50% de Probabilidad a la Izquierda", 
-       x="Desviaciones Estándar", 
-       y="Densidad de Probabilidad") +
-  theme_minimal() +
-  geom_vline(xintercept=0, linetype="dashed")  # Línea vertical en la media
+```{r}
+#| label: fig-normal-mitad
+#| fig-cap: "La mitad de los datos está por debajo de la media"
+#| fig-asp: 0.4
+#| echo: false
+curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, 0))) +
+  marca(0, 1, tipo = "22") +
+  rotulo(-0.75, 0.3, "50 %", negrita = TRUE, tam = 3.4) +
+  labs(x = "Desviaciones estándar")
 ```
 
 Ahora bien, en estadística, muchas veces necesitamos medir **cuán lejos está un valor de la media** en términos de **desviaciones estándar**. A esto lo llamamos **valor z**. El valor z nos indica cuántas desviaciones estándar por encima o por debajo de la media se encuentra un dato específico en la distribución normal sin importar la media o la desviación estándar que tengan.
@@ -924,23 +760,16 @@ qnorm(0.95)
 
 El resultado será un valor z positivo (aproximadamente 1.645), que indica que el 95% de los datos están por debajo de aproximadamente 1.645 desviaciones estándar por encima de la media.
 
-```{r, echo=FALSE, warning=FALSE}
-# Crear datos para la distribución normal
-x <- seq(-4, 4, length=1000)  # Valores de -4 a 4 desviaciones estándar
-y <- dnorm(x)  # Densidad de la distribución normal
-
-# Crear un data frame con los datos
-data <- data.frame(x=x, y=y)
-
-# Graficar usando ggplot2
-ggplot(data, aes(x=x, y=y)) +
-  geom_line(color="blue") +  # Línea de la distribución
-  geom_area(data=subset(data, x <= 1.644854), aes(x=x, y=y), fill="blue", alpha=0.3) +  # Colorear la mitad izquierda
-  labs(title="95% de los datos | z = 1.645", 
-       x="Desviaciones Estándar", 
-       y="Densidad de Probabilidad") +
-  theme_minimal() +
-  geom_vline(xintercept=0, linetype="dashed")  # Línea vertical en la media
+```{r}
+#| label: fig-z-95
+#| fig-cap: "Valor z que deja el 95 % de los datos a la izquierda"
+#| fig-asp: 0.4
+#| echo: false
+curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, qnorm(0.95)))) +
+  marca(qnorm(0.95), 0.5) +
+  rotulo(0, 0.35, "95 %", negrita = TRUE, tam = 3.4) +
+  rotulo(qnorm(0.95) + 0.1, 0.46, "z = 1.645", h = 0) +
+  labs(x = "Desviaciones estándar")
 ```
 
 Ahora, supongamos que queremos el valor z para una probabilidad del 5%, es decir, queremos saber cuántas desviaciones estándar hay entre la media y un punto que deja el 5% de los datos a la izquierda (en la cola izquierda de la distribución). Para esto usamos:
@@ -951,23 +780,16 @@ qnorm(0.05)
 
 Este valor z será negativo (aproximadamente -1.645), lo que indica que este punto está a 1.645 desviaciones estándar **por debajo de la media**.
 
-```{r, echo=FALSE, warning=FALSE}
-# Crear datos para la distribución normal
-x <- seq(-4, 4, length=1000)  # Valores de -4 a 4 desviaciones estándar
-y <- dnorm(x)  # Densidad de la distribución normal
-
-# Crear un data frame con los datos
-data <- data.frame(x=x, y=y)
-
-# Graficar usando ggplot2
-ggplot(data, aes(x=x, y=y)) +
-  geom_line(color="blue") +  # Línea de la distribución
-  geom_area(data=subset(data, x <= -1.644854), aes(x=x, y=y), fill="blue", alpha=0.3) +  # Colorear la mitad izquierda
-  labs(title="5% de los datos | z = -1.645", 
-       x="Desviaciones Estándar", 
-       y="Densidad de Probabilidad") +
-  theme_minimal() +
-  geom_vline(xintercept=0, linetype="dashed")  # Línea vertical en la media
+```{r}
+#| label: fig-z-5
+#| fig-cap: "Valor z que deja el 5 % de los datos a la izquierda"
+#| fig-asp: 0.4
+#| echo: false
+curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, qnorm(0.05)))) +
+  marca(qnorm(0.05), 0.5) +
+  rotulo(qnorm(0.05) - 0.1, 0.46, "z = \u22121.645", h = 1) +
+  rotulo(-2.75, 0.22, "5 %", negrita = TRUE, tam = 3.4) +
+  labs(x = "Desviaciones estándar")
 ```
 
 Recordemos que la curva normal es simétrica. Entonces, si queremos encontrar los valores z que dejan un **95% de los datos en el centro** de la distribución, dejamos un 2.5% en cada cola (5% dividido entre 2). Calculamos ambos extremos:
@@ -979,46 +801,41 @@ qnorm(0.975)  # Para el límite superior
 
 Los resultados serán aproximadamente -1.96 y 1.96, lo que significa que el 95% de los datos se encuentran entre -1.96 y 1.96 desviaciones estándar de la media.
 
-```{r, echo=FALSE, warning=FALSE}
-# Crear datos para la distribución normal
-x <- seq(-4, 4, length=1000)  # Valores de -4 a 4 desviaciones estándar
-y <- dnorm(x)  # Densidad de la distribución normal
-
-# Crear un data frame con los datos
-data <- data.frame(x=x, y=y)
-
-# Graficar usando ggplot2
-ggplot(data, aes(x=x, y=y)) +
-  geom_line(color="blue") +  # Línea de la distribución
-  geom_area(data=subset(data, x >= 1.959964), aes(x=x, y=y), fill="blue", alpha=0.3) +
-  geom_area(data=subset(data, x <= -1.959964), aes(x=x, y=y), fill="blue", alpha=0.3) +
-  labs(title="5% de los datos | z = -1.96 y z = 1.96", 
-       x="Desviaciones Estándar", 
-       y="Densidad de Probabilidad") +
-  theme_minimal() +
-  geom_vline(xintercept=0, linetype="dashed")  # Línea vertical en la media
+```{r}
+#| label: fig-z-dos-colas
+#| fig-cap: "Valores z que dejan el 95 % de los datos en el centro"
+#| fig-asp: 0.4
+#| echo: false
+curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, qnorm(0.025)), 
+                            "#A0134F" = c(qnorm(0.975), Inf))) +
+  marca(qnorm(0.025), 0.4) +
+  marca(qnorm(0.975), 0.4) +
+  rotulo(0, 0.35, "95 %", negrita = TRUE, tam = 3.4) +
+  rotulo(qnorm(0.025) - 0.1, 0.36, "z = \u22121.96", h = 1) +
+  rotulo(qnorm(0.975) + 0.1, 0.36, "z = 1.96", h = 0) +
+  rotulo(c(-2.85, 2.85), 0.17, "2.5 %", negrita = TRUE) +
+  labs(x = "Desviaciones estándar")
 ```
 
 El valor $z$ es una medida que nos dice cuántas desviaciones estándar está un dato de la media en una distribución normal. Para encontrar un valor z que corresponda a una probabilidad específica (o área bajo la curva). Usando esta lógica también podemos dar un valor e identificar la probabilidad de encontrarnos un mayor o menor valor.
 
 Imagina que estamos trabajando con las alturas de personas y sabemos que las alturas siguen una distribución normal con una **media** ($\mu$) de 170 cm y una **desviación estándar** ($\sigma$) de 10 cm.
 
-```{r, echo=FALSE, warning=FALSE}
-# Crear datos para la distribución normal con media = 170 y desviación estándar = 10
-x <- seq(130, 210, length=1000)  # Rango de alturas
-y <- dnorm(x, mean=170, sd=10)   # Densidad de la distribución normal con media y desviación estándar
+```{r}
+#| label: fig-alturas-170
+#| fig-cap: "Distribución de alturas con media de 170 cm y desviación estándar de 10 cm"
+#| fig-asp: 0.4
+#| echo: false
+alturas_170 <- function(x) dnorm(x, mean = 170, sd = 10)
 
-# Crear un data frame con los datos
-data <- data.frame(x=x, y=y)
-
-# Graficar usando ggplot2
-ggplot(data, aes(x=x, y=y)) +
-  geom_line(color="blue") +  # Línea de la distribución
-  labs(title="Alturas", 
-       x="Altura (cm)", 
-       y="Densidad de Probabilidad") +
-  theme_minimal() +
-  geom_vline(xintercept=170, linetype="dashed")
+curva(alturas_170, c(130, 210)) +
+  marca(170, 1, tipo = "22") +
+  annotate("segment", x = 170, xend = 180, y = dnorm(1) / dnorm(0), yend = dnorm(1) / dnorm(0),
+           colour = magenta, linewidth = 0.9) +
+  rotulo(182, 0.68, "Una desviación estándar: 10 cm", h = 0) +
+  rotulo(168.5, 0.12, "Media: 170 cm", h = 1) +
+  scale_x_continuous(breaks = seq(130, 210, 10)) +
+  labs(x = "Altura (cm)")
 ```
 
 En este caso, queremos saber la probabilidad de que una persona mida menos de 180 cm. Lo que necesitamos es calcular el área bajo la curva normal desde la izquierda hasta 180 cm.
@@ -1037,21 +854,16 @@ Entonces:
 
 $$z = \frac{180 - 170}{10}$$ $$z = 1$$
 
-```{r,  echo=FALSE, warning=FALSE}
-mean <- 0
-sd <- 1
-x <- seq(-4, 4, length=1000)
-y <- dnorm(x, mean, sd)
-data <- data.frame(x, y)
-ggplot(data, aes(x=x, y=y)) + 
-  geom_line(linewidth=1) + 
-  geom_area(data=subset(data, x <= 1), aes(x=x, y=y), fill="blue", alpha=0.5) +
-  labs(title=TeX("Probabilidad acumulada hasta \\z = 1"), 
-       y="Densidad") +
-  scale_x_continuous(breaks = c(-3, -2, -1, 0, 1, 2, 3), 
-                     labels = TeX(c("-3\\sigma", "-2\\sigma", "-1\\sigma", "\\mu", "1\\sigma", "2\\sigma", "3\\sigma"))) +
-  theme_minimal() +
-  geom_vline(xintercept=0, linetype="dashed")
+```{r}
+#| label: fig-z-1
+#| fig-cap: "Probabilidad acumulada hasta z = 1"
+#| fig-asp: 0.4
+#| echo: false
+curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, 1))) +
+  marca(1, dnorm(1) / dnorm(0)) +
+  rotulo(1.15, 0.68, "z = 1", h = 0, negrita = TRUE) +
+  eje_sigma() +
+  labs(x = "Desviaciones estándar respecto a la media")
 ```
 
 Al ser $z = 1$. En R, puedes hacer todo el cálculo con la función `pnorm()` , que directamente te da la **probabilidad acumulada** para un valor $x$.
@@ -1068,22 +880,17 @@ pnorm(180, mean=170, sd=10)
 
 Es decir, una probabilidad del 84.13%
 
-```{r, echo=FALSE, warning=FALSE}
-x <- seq(130, 210, length=1000)  # Rango de alturas
-y <- dnorm(x, mean=170, sd=10)   # Densidad de la distribución normal con media y desviación estándar
-
-# Crear un data frame con los datos
-data <- data.frame(x=x, y=y)
-
-# Graficar usando ggplot2
-ggplot(data, aes(x=x, y=y)) +
-  geom_line(color="blue") +
-  geom_area(data=subset(data, x <= 180), aes(x=x, y=y), fill="blue", alpha=0.3) + 
-  labs(title="Probabilidad de medir menos de 1.80", 
-       x="Altura (cm)", 
-       y="Densidad de Probabilidad") +
-  theme_minimal() +
-  geom_vline(xintercept=170, linetype="dashed")
+```{r}
+#| label: fig-menos-180
+#| fig-cap: "Probabilidad de medir menos de 180 cm"
+#| fig-asp: 0.4
+#| echo: false
+curva(alturas_170, c(130, 210), list("#A0134F" = c(-Inf, 180))) +
+  marca(180, alturas_170(180) / alturas_170(170)) +
+  rotulo(168, 0.35, "84.13 %", negrita = TRUE, tam = 3.4) +
+  rotulo(181.5, 0.64, "180 cm", h = 0) +
+  scale_x_continuous(breaks = seq(130, 210, 10)) +
+  labs(x = "Altura (cm)")
 ```
 
 Si ahora queremos saber la probabilidad de que alguien mida **más de 190 cm**, hacemos lo siguiente:
@@ -1094,22 +901,16 @@ Si ahora queremos saber la probabilidad de que alguien mida **más de 190 cm**, 
 
 Aquí restamos de 1 porque `pnorm()` nos da la probabilidad de estar **por debajo** de 190 cm, pero queremos saber la probabilidad de estar **por encima**.
 
-```{r, echo=FALSE, warning=FALSE}
-x <- seq(130, 210, length=1000)  # Rango de alturas
-y <- dnorm(x, mean=170, sd=10)   # Densidad de la distribución normal con media y desviación estándar
-
-# Crear un data frame con los datos
-data <- data.frame(x=x, y=y)
-
-# Graficar usando ggplot2
-ggplot(data, aes(x=x, y=y)) +
-  geom_line(color="blue") +
-  geom_area(data=subset(data, x >= 190), aes(x=x, y=y), fill="blue", alpha=0.3) + 
-  labs(title="Probabilidad de medir más de 1.90", 
-       x="Altura (cm)", 
-       y="Densidad de Probabilidad") +
-  theme_minimal() +
-  geom_vline(xintercept=170, linetype="dashed")
+```{r}
+#| label: fig-mas-190
+#| fig-cap: "Probabilidad de medir más de 190 cm"
+#| fig-asp: 0.4
+#| echo: false
+curva(alturas_170, c(130, 210), list("#A0134F" = c(190, Inf))) +
+  marca(190, alturas_170(190) / alturas_170(170)) +
+  rotulo(191, 0.24, "2.28 %", h = 0, negrita = TRUE, tam = 3.4) +
+  scale_x_continuous(breaks = seq(130, 210, 10)) +
+  labs(x = "Altura (cm)")
 ```
 
 Para calcular la probabilidad de que alguien esté dentro de un rango, en este caso entre 160 cm y 180 cm, necesitamos calcular la probabilidad acumulada hasta 180 cm y restarle la probabilidad acumulada hasta 160 cm:
@@ -1120,22 +921,17 @@ pnorm(180, mean=170, sd=10) - pnorm(160, mean=170, sd=10)
 
 Esto nos dará la **probabilidad de que una persona mida entre 160 cm y 180 cm**.
 
-```{r, echo=FALSE, warning=FALSE}
-x <- seq(130, 210, length=1000)  # Rango de alturas
-y <- dnorm(x, mean=170, sd=10)   # Densidad de la distribución normal con media y desviación estándar
-
-# Crear un data frame con los datos
-data <- data.frame(x=x, y=y)
-
-# Graficar usando ggplot2
-ggplot(data, aes(x=x, y=y)) +
-  geom_line(color="blue") +
-  geom_area(data=subset(data, x >= 160 & x <= 180), aes(x=x, y=y), fill="blue", alpha=0.3) + 
-  labs(title="Más de 1.60 y menos de 1.80", 
-       x="Altura (cm)", 
-       y="Densidad de Probabilidad") +
-  theme_minimal() +
-  geom_vline(xintercept=170, linetype="dashed")
+```{r}
+#| label: fig-entre-160-180
+#| fig-cap: "Probabilidad de medir entre 160 y 180 cm"
+#| fig-asp: 0.4
+#| echo: false
+curva(alturas_170, c(130, 210), list("#A0134F" = c(160, 180))) +
+  marca(160, alturas_170(160) / alturas_170(170)) +
+  marca(180, alturas_170(180) / alturas_170(170)) +
+  rotulo(170, 0.35, "68.27 %", negrita = TRUE, tam = 3.4) +
+  scale_x_continuous(breaks = seq(130, 210, 10)) +
+  labs(x = "Altura (cm)")
 ```
 
 ## Distribución muestral
@@ -1168,11 +964,13 @@ head(muestra1)
 ```
 
 ```{r}
+#| label: fig-muestra-1
+#| fig-cap: "Alturas de la muestra 1"
+#| fig-asp: 0.42
 muestra1 %>% 
 ggplot(aes(x = alturas)) +
-  geom_histogram(color = "black", fill = "lightblue") +
-  labs(title = "Muestra 1", x = "Altura (cm)", y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 4, fill = "#7486EE", color = "white") +
+  labs(x = "Altura (cm)", y = "Número de personas")
 ```
 
 Podemos extraer la media de esta muestra:
@@ -1197,11 +995,13 @@ head(muestra2)
 ```
 
 ```{r}
+#| label: fig-muestra-2
+#| fig-cap: "Alturas de la muestra 2"
+#| fig-asp: 0.42
 muestra2 %>% 
 ggplot(aes(x = alturas)) +
-  geom_histogram(color = "black", fill = "lightblue") +
-  labs(title = "Muestra 2", x = "Altura (cm)", y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 4, fill = "#7486EE", color = "white") +
+  labs(x = "Altura (cm)", y = "Número de personas")
 ```
 
 Podemos extraer la media de esta muestra:
@@ -1238,19 +1038,24 @@ medias_muestrales
 
 Finalmente, lo podemos graficar.
 
-```{r, echo=FALSE, warning=FALSE}
-# Crear un data frame a partir de las medias muestrales
-medias_df = data.frame(media_muestral = medias_muestrales)
+```{r}
+#| label: fig-medias-50
+#| fig-cap: "Distribución muestral de la media con 50 muestras"
+#| fig-asp: 0.45
+#| echo: false
+# Las dos figuras comparten el eje horizontal para poder compararlas
+fig_medias <- function(medias, ancho) {
+  ggplot(data.frame(media_muestral = medias), aes(x = media_muestral)) +
+    geom_histogram(binwidth = ancho, boundary = 170, fill = verde, color = "white") +
+    geom_vline(xintercept = 170, colour = tinta, linewidth = 0.6) +
+    annotate("text", x = 170.1, y = Inf, label = "Media poblacional: 170 cm", 
+             hjust = 0, vjust = 1.2, size = 2.9, family = letra, colour = tinta) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.16))) +
+    coord_cartesian(xlim = c(166.8, 173.2)) +
+    labs(x = "Media de cada muestra (cm)", y = "Número de muestras")
+}
 
-# Graficar la distribución muestral de las medias
-ggplot(medias_df, aes(x = media_muestral)) +
-  geom_histogram(bins = 10, 
-                 color = "black", 
-                 fill = "lightgreen") +
-  labs(title = "Distribución Muestral de la Media (50 muestras)", 
-       x = "Media Muestral (cm)", 
-       y = "Frecuencia") +
-  theme_minimal()
+fig_medias(medias_muestrales, 0.4)
 ```
 
 Este gráfico muestra la distribución muestral de la media, es decir, cómo se distribuyen las medias de las 50 muestras alrededor de la media de la población (170 cm). Es importante no confundir este histograma con uno que representa la distribución de la variable original (las alturas individuales). En este caso, el histograma no representa las alturas de cada persona, sino las medias de diferentes muestras de 120 personas cada una.
@@ -1259,31 +1064,23 @@ Este gráfico muestra la distribución muestral de la media, es decir, cómo se 
 
 Ahora con 1000 muestras.
 
-```{r, echo=FALSE, warning=FALSE}
+```{r}
+#| label: fig-medias-1000
+#| fig-cap: "Distribución muestral de la media con 1000 muestras"
+#| fig-asp: 0.45
+#| echo: false
 # Parámetros de la población
 set.seed(123)
 numero_muestras <- 1000
-tamaño_muestra <- 120
-media_poblacion <- 170
-sd_poblacion <- 10
-
-# Almacenaremos las medias de cada muestra
-medias_muestrales <- numeric(numero_muestras)
 
 # Generación de las 1000 muestras y cálculo de medias
+medias_muestrales <- numeric(numero_muestras)
 for (i in 1:numero_muestras) {
   alturas <- rnorm(tamaño_muestra, mean = media_poblacion, sd = sd_poblacion)
   medias_muestrales[i] <- mean(alturas)
 }
 
-# Crear un data frame a partir de las medias muestrales
-medias_df <- data.frame(media_muestral = medias_muestrales)
-
-# Graficar la distribución muestral de las medias
-ggplot(medias_df, aes(x = media_muestral)) +
-  geom_histogram(bins = 30, color = "black", fill = "lightgreen") +
-  labs(title = "Distribución Muestral de la Media (1000 muestras)", x = "Media Muestral (cm)", y = "Frecuencia") +
-  theme_minimal()
+fig_medias(medias_muestrales, 0.2)
 ```
 
 ¿No te recuerda a una distribución normal?
@@ -1326,48 +1123,24 @@ $$
 
 Por tanto, el error estándar nos ayuda a entender **qué tanta variabilidad hay en las medias muestrales** y, por lo tanto, **qué tan confiable es nuestra estimación de** $\mu$ usando $\bar{x}$. Un error estándar más pequeño significa que nuestras medias muestrales están más agrupadas alrededor de $\mu$, lo que nos da mayor confianza en nuestra estimación.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
-library(grid)  # para unit()
-
-# Parámetros
+```{r}
+#| label: fig-error-estandar
+#| fig-cap: "El error estándar es la desviación estándar de la distribución muestral"
+#| fig-asp: 0.5
+#| echo: false
 mu <- 50
-sigma <- 10
-n <- 30
-se <- sigma / sqrt(n)
+ee <- 10 / sqrt(30)
+flecha <- grid::arrow(ends = "both", length = grid::unit(4, "pt"), type = "closed")
 
-# Datos de la distribución muestral, centrada en la media poblacional
-x <- seq(mu - 4 * se, mu + 4 * se, length.out = 1000)
-y <- dnorm(x, mean = mu, sd = se)
-df <- data.frame(x, y)
-
-ggplot(df, aes(x, y)) +
-  geom_line(linewidth = 1) +                                   # curva
-  geom_vline(xintercept = mu, linetype = "dashed",
-             color = "darkred", linewidth = 1) +               # media poblacional
-  geom_vline(xintercept = mu - se, linetype = "dotted",
-             color = "darkgreen", linewidth = 1) +             # mu - EE
-  geom_vline(xintercept = mu + se, linetype = "dotted",
-             color = "darkgreen", linewidth = 1) +             # mu + EE
-  annotate("segment",
-           x = mu, xend = mu + se,
-           y = 0.02,  yend = 0.02,
-           colour = "darkgreen", linewidth = 1,
-           arrow = arrow(length = unit(0.2, "cm"))) +
-  annotate("text",
-           x = mu - 0.15, y = max(y) * 0.6, hjust = 1,
-           label = "'Media poblacional'~~mu",  # <- texto + plotmath
-           parse = TRUE, colour = "darkred", vjust = -0.5, size = 4) +
-  annotate("text",
-           x = mu + se + 0.15, y = 0.02, hjust = 0,
-           label = "'Error estándar'~~sigma/sqrt(n)",
-           parse = TRUE, colour = "darkgreen", size = 4) +
-  labs(
-  title = "Distribución muestral de medias",
-  subtitle = bquote("Centrada en la media poblacional" ~ mu),
-  x = "Media muestral",
-  y = NULL
-) +
-  theme_minimal()
+curva(function(x) dnorm(x, mu, ee), c(mu - 4 * ee, mu + 4 * ee), 
+      list("#4FA070" = c(mu - ee, mu + ee)), alto = 1.2) +
+  marca(mu, 1.03) +
+  annotate("segment", x = mu, xend = mu + ee, y = dnorm(1) / dnorm(0), 
+           yend = dnorm(1) / dnorm(0), colour = magenta, linewidth = 0.7, arrow = flecha) +
+  rotulo(mu, 1.11, "'Media poblacional'~~mu", formula = TRUE, tam = 3.1) +
+  rotulo(mu + ee + 0.25, 0.66, "'Error estándar'~~sigma/sqrt(n)", h = 0, 
+         formula = TRUE, tam = 3.1) +
+  labs(x = "Media de cada muestra")
 ```
 
 En los próximos capítulos, exploraremos cómo aplicar estas herramientas estadísticas en diferentes contextos.
@@ -1413,14 +1186,13 @@ Los resultados muestran lo siguiente:
 Flor utiliza un histograma para comprender mejor la distribución de las horas dedicadas a redes sociales:
 
 ```{r}
+#| label: fig-internet
+#| fig-cap: "Horas por semana en redes sociales"
+#| fig-asp: 0.45
 ggplot(internet, aes(x = tiempo)) +
-  geom_histogram(bins = 30, fill="skyblue", color="black") +
-  labs(
-    title = "Distribución de horas/semana en el uso de redes sociales",
-    x     = "Horas a la semana",
-    y     = "Frecuencia"
-  ) +
-  theme_minimal()
+  geom_histogram(binwidth = 1, fill = "#7486EE", color = "white") +
+  labs(x = "Horas a la semana",
+       y = "Número de personas")
 ```
 
 El histograma revela que la distribución es **asimétrica hacia la derecha**, con más personas concentradas en valores cercanos al promedio, pero con algunos valores altos que extienden la cola hacia la derecha.
@@ -1428,20 +1200,27 @@ El histograma revela que la distribución es **asimétrica hacia la derecha**, c
 Para enfatizar esta asimetría, Flor añade líneas que marcan el promedio y la mediana:
 
 ```{r}
+#| label: fig-internet-media
+#| fig-cap: "Media y mediana de las horas por semana en redes sociales"
+#| fig-asp: 0.5
+# Una tabla con las dos medidas nos da la leyenda de las líneas
+medidas = data.frame(medida = c("Promedio", "Mediana"),
+                     valor = c(mean(internet$tiempo), 
+                               median(internet$tiempo)))
+
 ggplot(internet, aes(x = tiempo)) +
-  geom_histogram(bins=30, fill="skyblue", color="black") +
-  geom_vline(xintercept = mean(internet$tiempo), 
-             color = "red", 
-             linetype = "dashed", 
+  geom_histogram(binwidth = 1, fill = "#BDB4B8", color = "white") +
+  geom_vline(data = medidas, 
+             aes(xintercept = valor, color = medida), 
              linewidth = 1) +
-  geom_vline(xintercept = median(internet$tiempo), 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  theme_minimal()
+  scale_color_manual(values = c("Promedio" = "#A0134F", 
+                                "Mediana" = "#7486EE")) +
+  labs(x = "Horas a la semana",
+       y = "Número de personas",
+       color = NULL)
 ```
 
-La línea roja (promedio) está ligeramente por encima de la línea púrpura (mediana), confirmando la **asimetría positiva**.
+La línea magenta (promedio) está ligeramente por encima de la línea azul (mediana), confirmando la **asimetría positiva**.
 
 Flor sabe que, según el Teorema del Límite Central, si se toman muchas muestras de un tamaño lo suficientemente alto (aquí, $n = 2000$), las medias de esas muestras seguirán una distribución aproximadamente normal, incluso si los datos originales (en este caso, las horas semanales dedicadas a redes sociales) no tienen una distribución normal. Es decir, aunque las respuestas individuales puedan variar y estar distribuidas de forma asimétrica, las medias de múltiples muestras tenderán a concentrarse cerca de un valor central.
 
@@ -1483,20 +1262,19 @@ Para ello, utiliza rnorm, en el cual: - `n = 10000`: Genera 10,000 valores simul
 Flor luego visualiza esta distribución de medias muestrales:
 
 ```{r}
+#| label: fig-internet-muestral
+#| fig-cap: "Distribución muestral aproximada de la media de horas por semana"
+#| fig-asp: 0.45
 dist_muestral %>% 
   ggplot(aes(x = medias)) + 
-  geom_histogram(bins=30, fill="lightgreen", color="black") +
-  labs(
-    title = "Distribución muestral (aprox.) de la media",
-    x     = "Media (horas/sem)",
-    y     = "Frecuencia"
-  ) +
-  theme_minimal()
+  geom_histogram(bins = 30, fill = "#4FA070", color = "white") +
+  labs(x = "Media (horas a la semana)",
+       y = "Frecuencia")
 ```
 
 El histograma resultante muestra una **distribución normal** centrada en $21.75$ horas con una desviación estándar de $0.13$ horas, que es justamente el error estándar.
 
-![La probabilidad representa la base fundamental de la estadística inferencial](images/flor/flor-probabilidad.png){fig-align="center" width="472"}
+![La probabilidad representa la base fundamental de la estadística inferencial](images/flor/flor-probabilidad.png){fig-align="center" width="80%"}
 
 ## Resumen del capítulo
 

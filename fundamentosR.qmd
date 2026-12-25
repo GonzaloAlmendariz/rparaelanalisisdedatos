@@ -929,7 +929,7 @@ psych::describe(participacion)
 
 Hablaremos con mayor detalle sobre `describe` y como podemos interpretar sus resultados en el capítulo 4.
 
-![Saber R te da poder](images/flor/flor-poder-de-r.png){fig-align="center" width="443"}
+![Saber R te da poder](images/flor/flor-poder-de-r.png){fig-align="center" width="80%"}
 
 ## Resumen del capítulo
 

@@ -4,6 +4,11 @@ execute:
   message: false
 ---
 
+```{r}
+#| include: false
+source("estilos/configurar.R")
+```
+
 # Regresión
 
 En los capítulos anteriores, vimos cómo realizar estimaciones y pruebas de significancia en variables tanto numéricas como categóricas. En este capítulo, nos enfocaremos en analizar la relación entre una variable respuesta numérica y una o más variables explicativas. Este tipo de análisis se conoce como **análisis de regresión**, uno de los métodos más utilizados en las ciencias sociales para interpretar y modelar situaciones de la realidad social.
@@ -15,6 +20,7 @@ En los capítulos anteriores, vimos cómo realizar estimaciones y pruebas de sig
 ```{r}
 library(gapminder)
 library(tidyverse)
+source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 ```
 
 Filtramos al 2007
@@ -27,13 +33,16 @@ gp2007 = gapminder::gapminder %>%
 En el eje X colocamos la **variable explicativa**, el PIB per cápita (`gdpPercap`), mientras que en el eje Y situamos la **variable respuesta**, la esperanza de vida (`lifeExp`).
 
 ```{r}
+#| label: fig-regr-pib
+#| fig-cap: "PIB per cápita y esperanza de vida, 2007"
 g_gp2007 = gp2007 %>% 
   ggplot(aes(x = log10(gdpPercap), 
              y = lifeExp)) +
-  geom_point(color = 'darkgreen') +
-  theme_minimal()
+  geom_point(color = '#A0134F', alpha = 0.6) +
+  labs(x = 'PIB per cápita (logaritmo en base 10)',
+       y = 'Esperanza de vida (años)')
   
-  g_gp2007
+g_gp2007
 ```
 
 Podemos apreciar visualmente como a medida que avanzamos por el eje $x$ (mayor PIB per cápita), las observaciones **tienden** a subir por el eje $y$ (mayor esperanza de vida).
@@ -53,16 +62,16 @@ glimpse(casas)
 Utilizamos `geom_point`. Dado que hay una gran superposición entre los puntos, es recomendable ajustar el parámetro `alpha` para controlar la transparencia y así mejorar la visualización, permitiendo distinguir mejor la densidad de los datos.
 
 ```{r}
+#| label: fig-regr-casas
+#| fig-cap: "Distancia al metro y precio de la vivienda"
 g_casa = casas %>%
   ggplot(aes(x = dist_to_mrt_m, y = price_twd_msq)) +
-  geom_point(alpha = 0.6, # Útil para distinguir mejor la aglomeración
-             color = "darkblue") +  # Puntos semitransparentes en azul
+  geom_point(alpha = 0.5, # Útil para distinguir mejor la aglomeración
+             color = "#7486EE") +  # Puntos semitransparentes en azul
   labs(
-    title = "Relación entre distancia al Metro y precio por metro cuadrado",
     x = "Distancia al metro (metros)",
     y = "Precio (10 000 TWD/m²)"
-  ) +
-  theme_minimal()  
+  )
 
 g_casa
 ```
@@ -74,19 +83,22 @@ Podemos notar una tendencia negativa conforme la distancia de la vivienda a una 
 De hecho, podemos representar la línea recta que mejor represente esta relación entre las variables utilizando `geom_smooth` y definiendo un **modelo lineal** o linear model (lm).
 
 ```{r}
+#| label: fig-regr-pib-lm
+#| fig-cap: "Recta de regresión entre el PIB per cápita y la esperanza de vida"
 g_gp2007 +
-  labs(title = 'Relación PIB per cápita y esperanza de vida') +
   geom_smooth(method = 'lm',
-              color = 'red',
+              color = '#331723',
               se = F # Vamos a omitir el error 
                      # estándar por el momento
               )
 ```
 
 ```{r}
+#| label: fig-regr-casas-lm
+#| fig-cap: "Recta de regresión entre la distancia al metro y el precio de la vivienda"
 g_casa +
   geom_smooth(method = 'lm', 
-              color = 'red',
+              color = '#A0134F',
               se = F)
 ```
 
@@ -132,10 +144,31 @@ Mientras el intercepto determina el punto de inicio de la línea en el eje ($y$)
 Para el caso de las viviendas:
 
 ```{r}
-g_casa +
-  geom_smooth(method = 'lm', 
-              color = 'red',
-              se = F)
+#| label: fig-regr-casas-ecuacion
+#| fig-cap: "Intercepto y pendiente en el caso de las viviendas"
+#| fig-asp: 0.6
+#| echo: false
+recta <- coef(lm(price_twd_msq ~ dist_to_mrt_m, data = casas))
+en_recta <- function(x) unname(recta[1] + recta[2] * x)
+
+ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
+  geom_point(alpha = 0.6, colour = gris) +
+  geom_smooth(method = "lm", se = FALSE, colour = magenta) +
+  # Intercepto
+  annotate("point", x = 0, y = en_recta(0), colour = magenta, size = 3) +
+  annotate("segment", x = 850, xend = 90, y = 24.5, yend = en_recta(0) + 0.6, 
+           colour = tinta, linewidth = 0.3) +
+  rotulo(900, 25.5, "Intercepto\nPrecio esperado cuando la distancia es 0", h = 0) +
+  # Pendiente entre 2000 y 4000 metros
+  annotate("segment", x = 2000, xend = 4000, y = en_recta(2000), yend = en_recta(2000),
+           colour = tinta, linewidth = 0.4) +
+  annotate("segment", x = 4000, xend = 4000, y = en_recta(2000), yend = en_recta(4000),
+           colour = tinta, linewidth = 0.4, 
+           arrow = arrow(length = unit(0.07, "in"), type = "closed")) +
+  rotulo(3000, en_recta(2000) + 1.2, "2000 metros más") +
+  rotulo(4100, (en_recta(2000) + en_recta(4000)) / 2 + 0.4, 
+         sprintf("Pendiente\nEl precio esperado baja %.1f", -2000 * recta[2]), h = 0) +
+  labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 ```
 
 Puedes interactuar con los parámetros de la ecuación lineal en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
@@ -177,18 +210,21 @@ Por ejemplo, en ambos casos, aunque es posible ajustar una línea recta para des
 De hecho, podemos recurrir a otros métodos para construir modelos (aproximaciones de la realidad) que no dependan de una fórmula lineal. **LOESS (Local Regression Smoothing)**, por ejemplo, es un enfoque no paramétrico que permite suavizar los datos y detectar tendencias en relaciones no lineales entre variables. A diferencia de la regresión lineal tradicional, que impone una relación global fija en todo el conjunto de datos, LOESS realiza múltiples ajustes locales sobre subconjuntos, asignando mayor peso a los puntos cercanos.
 
 ```{r}
+#| label: fig-loess-pib
+#| fig-cap: "Curva LOESS entre el PIB per cápita y la esperanza de vida"
 g_gp2007 +
-  labs(title = 'Relación PIB per cápita y esperanza de vida') +
   geom_smooth(method = 'loess', # Método loess en vez de lm
-              color = 'red',
+              color = '#331723',
               se = F 
               )
 ```
 
 ```{r}
+#| label: fig-loess-casas
+#| fig-cap: "Curva LOESS entre la distancia al metro y el precio de la vivienda"
 g_casa +
   geom_smooth(method = 'loess', 
-              color = 'red', 
+              color = '#A0134F', 
               se = FALSE)
 ```
 
@@ -303,53 +339,29 @@ $$
 SSE = \sum (y - \hat{y})^2
 $$
 
-```{r, echo=FALSE, warning=FALSE}
-library(patchwork)
-library(latex2exp)
-
-# Generar datos
+```{r}
+#| label: fig-tss-sse
+#| fig-cap: "Errores al predecir con la media y con la recta de regresión"
+#| fig-asp: 0.55
+#| echo: false
 set.seed(42)
 x <- seq(0, 10, length.out = 50)
-y <- 2.5 * x + rnorm(50, mean = 0, sd = 5) # Relación lineal con ruido
+y <- 2.5 * x + rnorm(50, mean = 0, sd = 5)
+ajuste <- lm(y ~ x)
+paneles <- c("Predicción con la media (TSS)", "Predicción con la recta (SSE)")
 
-# Crear un data frame con los datos
-data <- data.frame(x = x, y = y)
+errores <- rbind(
+  data.frame(x, y, prediccion = mean(y), panel = paneles[1]),
+  data.frame(x, y, prediccion = fitted(ajuste), panel = paneles[2])
+)
+errores$panel <- factor(errores$panel, levels = paneles)
 
-# Agregar predicciones
-data <- data %>%
-  mutate(y_pred = predict(lm(y ~ x)),   # Predicciones con la recta estimada
-         y_mean = mean(y))   # Media de y
-
-# Gráfico 1: TSS (Errores respecto a la media)
-grafico1 <- ggplot(data, aes(x = x, y = y)) +
-  geom_point(color = "blue", size = 2) +
-  geom_hline(aes(yintercept = y_mean), color = "orange", linetype = "solid") +
-  geom_segment(aes(x = x, xend = x, y = y, yend = y_mean), 
-               linetype = "dotted", color = "red") +
-  labs(
-    title = "Errores respecto a la media (TSS)",
-    subtitle = TeX("Fórmula: $TSS = \\sum (y - \\bar{y})^2$"),
-    x = "x",
-    y = "y"
-  ) +
-  theme_minimal()
-
-# Gráfico 2: SSE (Errores respecto a la regresión)
-grafico2 <- ggplot(data, aes(x = x, y = y)) +
-  geom_point(color = "blue", size = 2) +
-  geom_line(aes(y = y_pred), color = "green", linetype = "solid") +
-  geom_segment(aes(x = x, xend = x, y = y, yend = y_pred), 
-               linetype = "dotted", color = "red") +
-  labs(
-    title = "Errores respecto a la regresión (SSE)",
-    subtitle = TeX("Fórmula: $SSE = \\sum (y - \\hat{y})^2$"),
-    x = "x",
-    y = "y"
-  ) +
-  theme_minimal()
-
-# Mostrar gráficos uno al lado del otro
-grafico1 + grafico2
+ggplot(errores, aes(x, y)) +
+  # Cada línea vertical es un error de predicción
+  geom_segment(aes(xend = x, yend = prediccion), colour = magenta, alpha = 0.6, linewidth = 0.5) +
+  geom_line(aes(y = prediccion), colour = tinta, linewidth = 0.8) +
+  geom_point(colour = azul, size = 1.4) +
+  facet_wrap(~panel)
 ```
 
 La reducción relativa del error se calcula como:
@@ -542,16 +554,24 @@ Por eso, **el análisis de residuos es una herramienta clave de diagnóstico**, 
 1.  **Residuals vs Fitted**\
     Este gráfico nos permite evaluar la **validez del supuesto de linealidad**. Si el modelo es adecuado, deberíamos observar una **nube de puntos dispersa alrededor de la línea horizontal en cero**, sin patrones definidos. Ondas, curvas o estructuras indican que el modelo lineal no está capturando adecuadamente la forma real de la relación entre $x$ e $y$.
 
-```{r, fig.width=4, fig.height=6}
+```{r}
+#| label: fig-diagnostico-1
+#| fig-cap: "Residuos frente a valores ajustados"
+#| fig-asp: 0.65
+#| r_base: true
 plot(modelo, which = 1)
 ```
 
-Podemos ver que, en el caso de nuestro modelo para las viviendas, aunque la nube de puntos en el gráfico **Residuals vs Fitted** se distribuye de forma más o menos horizontal, la línea de suavizado roja muestra una **ligera curvatura**, especialmente en los extremos. Esto sugiere que la relación entre la distancia al metro y el precio por metro cuadrado **no es perfectamente lineal**, y que el modelo tiende a **ajustarse peor conforme aumentan los valores de** $x$.
+Podemos ver que, en el caso de nuestro modelo para las viviendas, aunque la nube de puntos en el gráfico **Residuals vs Fitted** se distribuye de forma más o menos horizontal, la línea de suavizado muestra una **ligera curvatura**, especialmente en los extremos. Esto sugiere que la relación entre la distancia al metro y el precio por metro cuadrado **no es perfectamente lineal**, y que el modelo tiende a **ajustarse peor conforme aumentan los valores de** $x$.
 
 2.  **Normal Q-Q Plot**\
     Aquí examinamos si los residuos siguen una distribución aproximadamente normal, como lo requiere la inferencia basada en mínimos cuadrados. Si los residuos **se alinean con la línea diagonal**, el supuesto de normalidad es razonable. Desviaciones sistemáticas (especialmente en los extremos) pueden señalar asimetría, colas pesadas o valores atípicos. El eje $y$ representa ambos extremos de la distribución en desviaciones estándar.
 
-```{r, fig.width=4, fig.height=6}
+```{r}
+#| label: fig-diagnostico-2
+#| fig-cap: "Gráfico Q-Q de los residuos"
+#| fig-asp: 0.65
+#| r_base: true
 plot(modelo, which = 2)
 ```
 
@@ -560,7 +580,11 @@ Para nuestro modelo, la mayor parte de los puntos siguen bien la línea diagonal
 3.  **Scale-Location (Spread-Location)**\
     Este gráfico nos ayuda a verificar el supuesto de **homocedasticidad**, es decir, que la varianza de los errores sea constante para todos los valores ajustados. En un modelo bien especificado, deberíamos ver los puntos **distribuidos de forma pareja** a lo largo de la línea horizontal. Si en cambio se observa una forma de embudo (estrecho al inicio y abierto al final o viceversa), es una señal clara de **heterocedasticidad**.
 
-```{r, fig.width=4, fig.height=6}
+```{r}
+#| label: fig-diagnostico-3
+#| fig-cap: "Dispersión de los residuos según los valores ajustados"
+#| fig-asp: 0.65
+#| r_base: true
 plot(modelo, which = 3)
 ```
 
@@ -569,7 +593,11 @@ Para nuestro modelo, la dispersión de los puntos aumenta ligeramente con los va
 4.  **Residuals vs Leverage**\
     El gráfico **Residuals vs Leverage** nos permite identificar **observaciones que podrían estar influyendo desproporcionadamente en el ajuste del modelo**, es decir, puntos que no solo están alejados del centro de los datos en el eje $x$ (alto *leverage*), sino que además presentan residuos grandes. Estos casos son importantes porque, por su ubicación y comportamiento, **tienen mayor capacidad de "empujar" o inclinar la recta de regresión hacia sí mismos** en detrimento de las demás observaciones, afectando la estimación de los coeficientes. No todo punto con alto *leverage* es problemático, pero cuando se combina con un residuo elevado, conviene prestar atención: **puede estar distorsionando el modelo más de lo que parece**. En este gráfico, las líneas punteadas indican valores de referencia según la *Cook’s distance*, que ayuda a identificar esos puntos influyentes. Si alguna observación cae cerca o por encima de esas curvas, es recomendable revisarla con más detalle, no necesariamente para eliminarla, sino para entender **por qué se comporta de forma tan distinta al resto** y qué impacto tiene sobre el modelo.
 
-```{r, fig.width=4, fig.height=6}
+```{r}
+#| label: fig-diagnostico-5
+#| fig-cap: "Residuos frente a leverage"
+#| fig-asp: 0.65
+#| r_base: true
 plot(modelo, which = 5)
 ```
 
@@ -590,28 +618,33 @@ casas_cook %>%
 
 Podemos verlo visualmente
 
-```{r, echo=FALSE, warning=FALSE}
-library(ggtext)
-
-# Añadimos Cook's distance y marcamos los 5 más influyentes
+```{r}
+#| label: fig-cook
+#| fig-cap: "Las cinco viviendas con mayor distancia de Cook"
+#| echo: false
 casas_cook <- casas %>%
   mutate(cooks_distance = cooks.distance(modelo),
-         caso_influente = rank(-cooks_distance) <= 5)
+         fila = row_number(),
+         influyente = rank(-cooks_distance) <= 5)
 
-# Gráfico con "CD" en rojo en el título
 ggplot(casas_cook, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
-  geom_point(aes(color = caso_influente), alpha = 0.7) +
-  geom_smooth(method = "lm", se = FALSE, color = "green") +
-  scale_color_manual(values = c("FALSE" = "black", "TRUE" = "red")) +
-  guides(color = "none") +
-  labs(title = "Las 5 observaciones con mayor <span style='color:red;'>Cooks Distance</span>") +
-  theme_minimal() +
-  theme(plot.title = element_markdown())
+  geom_point(data = ~filter(.x, !influyente), colour = gris, alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE, colour = tinta, linewidth = 0.7) +
+  geom_point(data = ~filter(.x, influyente), colour = magenta, size = 2.4) +
+  ggrepel::geom_text_repel(data = ~filter(.x, influyente), aes(label = fila), 
+                           size = 3, family = letra, colour = tinta, seed = 1,
+                           nudge_y = 3, segment.colour = gris) +
+  labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 ```
 
 Normalmente vemos las cuatro en conjunto para poder hacernos una idea general del desempeño del ajuste:
 
-```{r, fig.width=8, fig.height=8}
+```{r}
+#| label: fig-diagnostico-todos
+#| fig-cap: "Los cuatro gráficos de diagnóstico del modelo"
+#| fig-width: 7
+#| fig-asp: 0.9
+#| r_base: true
 # Ajusta los gráficos 2x2
 par(mfrow = c(2, 2)) 
 
@@ -630,42 +663,39 @@ Cuando establecemos un modelo de regresión con más de una variable explicativa
 
 La representación gráfica del modelo múltiple no es tan directa. Más allá de tres variables, no podemos visualizar de forma intuitiva el espacio geométrico del modelo, por lo que el análisis visual se vuelve más abstracto y la atención se centra en la interpretación de sus coeficientes.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
+```{r}
+#| label: fig-plano
+#| fig-cap: "Plano de regresión con dos variables explicativas"
+#| fig-asp: 0.75
+#| r_base: true
+#| echo: false
 library(scatterplot3d)
-
 # Datos
 x1 <- c(1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 4.6, 1.6, 5.5, 3.4)
 x2 <- c(66, 62, 64, 61, 63, 70, 68, 62, 68, 66)
 y  <- c(0.7, -1.0, -0.2, -1.2, -0.1, 3.4, 0.0, 0.8, 3.7, 2.0)
-dataset <- data.frame(x1, x2, y)
+puntos <- data.frame(x1, x2, y)
 
-# Ajuste del modelo
-modelo3d <- lm(y ~ x1 + x2, data = dataset)
-dataset$y_hat <- predict(modelo3d)
+modelo3d <- lm(y ~ x1 + x2, data = puntos)
+puntos$ajustado <- predict(modelo3d)
 
-# Gráfico 3D (con eje vertical = y)
-grafico <- scatterplot3d(dataset$x1, dataset$x2, dataset$y,
-                         pch = 16, color = "black",
-                         xlab = "Variable explicativa (x1)",
-                         ylab = "Variable explicativa (x2)",
-                         zlab = "Variable respuesta (y)",
-                         angle = 60,
-                         highlight.3d = TRUE,
-                         type = "p",
-                         main = "Plano de regresión con 3 variables")
-
-# Plano de regresión
-grafico$plane3d(modelo3d, draw_polygon = TRUE,
-                polygon_args = list(col = rgb(0.1, 0.5, 0.8, 0.3)))
-
-# Líneas verticales desde y real a y ajustado (residuos)
-for (i in 1:nrow(dataset)) {
-  grafico$points3d(x = rep(dataset$x1[i], 2),
-                   y = rep(dataset$x2[i], 2),
-                   z = c(dataset$y[i], dataset$y_hat[i]),
-                   type = "l",
-                   col = "gray")
+grafico <- scatterplot3d(puntos$x1, puntos$x2, puntos$y,
+                         type = "n", angle = 60, box = FALSE,
+                         col.grid = suave, col.axis = gris,
+                         mar = c(3, 3, 0.5, 2),
+                         xlab = "Variable explicativa x1",
+                         ylab = "Variable explicativa x2",
+                         zlab = "Variable respuesta y")
+grafico$plane3d(modelo3d, draw_polygon = TRUE, draw_lines = TRUE, 
+                col = adjustcolor(azul, 0.6), lty = "solid",
+                polygon_args = list(col = adjustcolor(azul, 0.22), border = NA))
+# Residuos: distancia vertical de cada punto al plano
+for (i in seq_len(nrow(puntos))) {
+  grafico$points3d(x = rep(puntos$x1[i], 2), y = rep(puntos$x2[i], 2),
+                   z = c(puntos$y[i], puntos$ajustado[i]),
+                   type = "l", col = magenta, lwd = 1.2)
 }
+grafico$points3d(puntos$x1, puntos$x2, puntos$y, pch = 16, col = magenta)
 ```
 
 Sabemos que en muchos fenómenos del mundo real, y con aún mayor énfasis en las ciencias sociales, una sola variable rara vez es suficiente para capturar la complejidad de un fenómeno. Por ejemplo, el precio de una vivienda puede depender de su cercanía al metro, pero también del tamaño, el número de habitaciones, el estado de conservación, la ubicación, entre otros factores. Un caso similar se da en estudios sobre rendimiento educativo, donde no basta con analizar solo el nivel socioeconómico del estudiante. También influyen variables como el tipo de colegio, el capital cultural del hogar, la calidad de los docentes, la carga horaria y el acceso a recursos extracurriculares.
@@ -758,16 +788,16 @@ Desde el punto de vista matemático, el control ocurre automáticamente al inclu
 Para ilustrar esto gráficamente, regresemos a lo más básico: el ajuste de una **regresión lineal simple** que modela el precio por metro cuadrado en función únicamente de la distancia a la estación de metro. Este gráfico nos permite ver la relación promedio entre ambas variables, y cómo el modelo intenta sintetizar esa relación mediante una línea recta.
 
 ```{r}
+#| label: fig-casas-simple
+#| fig-cap: "Modelo simple: precio según la distancia al metro"
 casas %>%
   ggplot(aes(x = dist_to_mrt_m, y = price_twd_msq)) +
-  geom_point(alpha = 0.6, color = 'darkblue') +
-  geom_smooth(method = 'lm', se = F, color = 'gray20') +
+  geom_point(alpha = 0.5, color = '#7486EE') +
+  geom_smooth(method = 'lm', se = F, color = '#A0134F') +
   labs(
-    title = "Relación entre distancia al Metro y precio por metro cuadrado",
-    x = "Distancia a la estación de metro (m)",
-    y = "Precio por m² (10 000 TWD)"
-  ) +
-  theme_minimal()  
+    x = "Distancia al metro (metros)",
+    y = "Precio (10 000 TWD/m²)"
+  )
 ```
 
 Esta visualización nos ofrece un primer vistazo a cómo varía el precio en función de la cercanía al metro. Sin embargo, como ya mencionamos, **este modelo está capturando no solo el efecto de la distancia**, sino también todo lo que no hemos incluido en el análisis: características del vecindario, servicios, edad del inmueble, etc. Una de esas variables potencialmente importantes es el número de tiendas de conveniencia cercanas, que podría estar asociada tanto a la distancia como al precio.
@@ -775,20 +805,20 @@ Esta visualización nos ofrece un primer vistazo a cómo varía el precio en fun
 Para comenzar a **visualizar el efecto conjunto de ambas variables**, podemos mantener el mismo gráfico base, pero ahora **coloreando los puntos según el número de tiendas cercanas**.
 
 ```{r}
+#| label: fig-casas-tiendas
+#| fig-cap: "Precio según la distancia al metro y el número de tiendas cercanas"
+#| fig-asp: 0.65
 casas %>% 
   ggplot(aes(x = dist_to_mrt_m, y = price_twd_msq, 
                   color = n_convenience)) +
-  geom_point(alpha = 0.7) +
-  geom_smooth(method = "lm", se = FALSE, color = "gray20") +
-  scale_color_viridis_c(option = "D", direction = 1) +
-  labs(title = "Controlando por número de tiendas cercanas",
-       x = "Distancia a la estación de metro (m)",
-       y = "Precio por m² (10 000 TWD)",
+  geom_point(alpha = 0.8) +
+  geom_smooth(method = "lm", se = FALSE, color = "#331723") +
+  # De claro a oscuro según el número de tiendas
+  scale_color_gradient(low = "#E3B9CA", high = "#A0134F") +
+  labs(x = "Distancia al metro (metros)",
+       y = "Precio (10 000 TWD/m²)",
        color = "Tiendas cercanas") +
-  theme_minimal() +
-  theme(legend.position = "bottom",
-        legend.title = element_text(size = 10, face = "bold"),
-        legend.text = element_text(size = 9))
+  theme(legend.key.width = unit(1, "cm"))
 ```
 
 Una observación importante que surge al visualizar nuestros datos es que **la distancia a la estación de metro y el número de tiendas cercanas no son independientes entre sí**. Más bien, van en sentido contrario: a menor distancia al metro, mayor cantidad de tiendas de conveniencia alrededor de las viviendas. Comprender esta lógica es fundamental para interpretar correctamente los resultados y para diseñar modelos sólidos. No controlar por ciertas variables puede llevarnos a **sobreestimar o subestimar efectos**, o incluso a encontrar relaciones que se revierten cuando se incorpora más información.
@@ -817,8 +847,12 @@ Aunque esta herramienta no capta relaciones multivariadas, sí ofrece un primer 
 
 Podemos visualizarlo en un mapa de calor con `dlookr`.
 
-```{r, warning=FALSE}
+```{r}
+#| label: fig-casas-correlacion
+#| fig-cap: "Correlación entre la distancia al metro y las tiendas cercanas"
+#| fig-asp: 0.55
 library(dlookr)
+
 casas %>% 
   select(dist_to_mrt_m, n_convenience) %>% 
   plot_correlate()
@@ -976,33 +1010,33 @@ Antes de modelar, conviene graficar los datos para ver si hay alguna pista de in
 Primero la relación global:
 
 ```{r}
+#| label: fig-ingreso-satisfaccion
+#| fig-cap: "Ingreso y satisfacción con el gobierno local"
 stf %>% 
 ggplot(aes(x = ingreso, y = satisfaccion)) +
-  geom_point(alpha = 0.6) +
+  geom_point(alpha = 0.6, color = "#7486EE") +
+  scale_y_continuous(breaks = seq(2, 10, 2)) +
   labs(
-    title = "Relación entre ingreso y satisfacción",
-    x = "Ingreso mensual (S/.)",
-    y = "Satisfacción con el gobierno local (1–10)"
-  ) +
-  theme_minimal()
+    x = "Ingreso mensual (S/)",
+    y = "Satisfacción (1 a 10)"
+  )
 ```
 
 Ahora podemos añadir la variable `zona` diferenciando por color:
 
 ```{r}
+#| label: fig-ingreso-satisfaccion-zona
+#| fig-cap: "Ingreso y satisfacción con el gobierno local por zona"
+#| fig-asp: 0.62
 stf %>% 
 ggplot(aes(x = ingreso, y = satisfaccion, color = zona)) +
   geom_point(alpha = 0.6) +
+  scale_y_continuous(breaks = seq(2, 10, 2)) +
   labs(
-    title = "Relación entre ingreso y satisfacción por zona",
-    x = "Ingreso mensual (S/.)",
-    y = "Satisfacción con el gobierno local (1–10)",
+    x = "Ingreso mensual (S/)",
+    y = "Satisfacción (1 a 10)",
     color = "Zona de residencia"
-  ) +
-  theme_minimal() +
-   theme(legend.position = "bottom",
-        legend.title = element_text(size = 10, face = "bold"),
-        legend.text = element_text(size = 9))
+  )
 ```
 
 A primera vista, **parece haber una relación positiva entre ingreso y satisfacción en ambos contextos**. Es decir, a medida que el ingreso aumenta, también lo hace, en promedio, la satisfacción con el gobierno local. Sin embargo, **esa relación no es idéntica entre zonas**. En el caso de las zonas rurales, la pendiente de la relación parece **más empinada**, lo que sugiere que **los aumentos en ingreso tienen un mayor impacto en la percepción ciudadana**. En cambio, en zonas urbanas, la relación también es positiva, pero **menos pronunciada**.
@@ -1025,24 +1059,23 @@ En términos más concretos: si el coeficiente de ingreso en el modelo aditivo e
 Aquí le estamos diciendo a R: "ajusta una recta que relacione ingreso y satisfacción, diferenciando entre zonas solo en el punto de partida (intercepto), pero manteniendo la misma pendiente para ambos grupos".
 
 ```{r}
+#| label: fig-modelo-aditivo
+#| fig-cap: "Modelo aditivo: misma pendiente, distinto intercepto"
+#| fig-asp: 0.62
 # Generamos los valores ajustados del modelo aditivo
 stf = stf %>%
   mutate(pred_aditivo = predict(modelo_aditivo))
 
 stf %>% 
   ggplot(aes(x = ingreso, y = satisfaccion, color = zona)) +
-  geom_point(alpha = 0.5) +
+  geom_point(alpha = 0.3) +
   geom_line(aes(y = pred_aditivo), linewidth = 1) +
+  scale_y_continuous(breaks = seq(2, 10, 2)) +
   labs(
-    title = "Modelo aditivo: misma pendiente, distinto intercepto",
-    x = "Ingreso mensual (S/.)",
-    y = "Satisfacción con el gobierno local",
+    x = "Ingreso mensual (S/)",
+    y = "Satisfacción (1 a 10)",
     color = "Zona"
-  ) +
-  theme_minimal() +
-  theme(legend.position = "bottom",
-        legend.title = element_text(size = 10, face = "bold"),
-        legend.text = element_text(size = 9))
+  )
 ```
 
 El segundo modelo es más flexible. Le decimos a R que permita que **la pendiente también cambie según la zona**, es decir, que la relación entre ingreso y satisfacción **pueda tener una forma diferente en zonas urbanas y rurales**. Esto se conoce como un **modelo con interacción**, y se escribe añadiendo un asterisco (`*`) entre las dos variables.
@@ -1079,19 +1112,18 @@ Y esto no es menor. Ambos coeficientes son estadísticamente significativos, lo 
 Aquí **permitimos que cada grupo tenga su propia recta**, es decir, su propia relación entre ingreso y satisfacción.
 
 ```{r}
+#| label: fig-modelo-interaccion
+#| fig-cap: "Modelo con interacción: pendiente distinta en cada zona"
+#| fig-asp: 0.62
 ggplot(stf, aes(x = ingreso, y = satisfaccion, color = zona)) +
-  geom_point(alpha = 0.5) +
+  geom_point(alpha = 0.3) +
   geom_smooth(method = "lm", se = FALSE, formula = y ~ x) +
+  scale_y_continuous(breaks = seq(2, 10, 2)) +
   labs(
-    title = "Modelo con interacción: pendiente diferenciada por zona",
-    x = "Ingreso mensual (S/.)",
-    y = "Satisfacción con el gobierno local",
+    x = "Ingreso mensual (S/)",
+    y = "Satisfacción (1 a 10)",
     color = "Zona"
-  ) +
-  theme_minimal() +
-  theme(legend.position = "bottom",
-        legend.title = element_text(size = 10, face = "bold"),
-        legend.text = element_text(size = 9))
+  )
 ```
 
 Esta diferencia no es solo visual, tiene una implicancia estadística importante: en el modelo aditivo estamos **forzando una media** entre dos relaciones distintas, lo que puede resultar algo simplista. En cambio, el modelo con interacción **permite que cada grupo siga su propia relación**. No siempre es necesario usar interacciones, pero cuando las diferencias entre grupos son significativas, incluirlas **mejora la interpretación y la precisión del análisis**.
@@ -1130,7 +1162,7 @@ Hay veces en que las categorías de la variable respuesta no tienen un orden inh
 
 En muchos casos, los datos no vienen en observaciones individuales sueltas, sino **agrupadas por contextos**: estudiantes dentro de escuelas, personas dentro de distritos, ciudadanos dentro de países. Aquí usamos modelos **multinivel o mixtos**, que permiten modelar tanto los efectos individuales como los contextuales, y estimar la variabilidad entre niveles.
 
-![No todo se ajusta a un modelo lineal](images/flor/flor-regresion.png){fig-align="center" width="471"}
+![No todo se ajusta a un modelo lineal](images/flor/flor-regresion.png){fig-align="center" width="80%"}
 
 ### Modelos lineales generalizados
 

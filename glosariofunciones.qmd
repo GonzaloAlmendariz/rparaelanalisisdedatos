@@ -4,6 +4,11 @@ execute:
   message: false
 ---
 
+```{r}
+#| include: false
+source("estilos/configurar.R")
+```
+
 # Glosario de funciones y operaciones útiles en R
 
 ## Vectores
@@ -512,13 +517,21 @@ library(naniar)
 Una forma rápida de visualizar cuántos `NA` hay por variable es:
 
 ```{r}
-gg_miss_var(df)
+#| label: fig-na-variables
+#| fig-cap: "Valores perdidos por variable"
+#| fig-asp: 0.4
+gg_miss_var(df) +
+  labs(x = "Variable", y = "Valores perdidos")
 ```
 
 Y si deseamos identificar observaciones con múltiples valores perdidos, usamos:
 
 ```{r}
-gg_miss_case(df)
+#| label: fig-na-casos
+#| fig-cap: "Valores perdidos por observación"
+#| fig-asp: 0.45
+gg_miss_case(df) +
+  labs(x = "Observaciones", y = "Valores perdidos")
 ```
 
 Esto nos ayuda a decidir si queremos eliminar observaciones o columnas con muchos datos ausentes o proceder a imputarlos. A veces basta con eliminar observaciones incompletas si son pocas o si el análisis requiere datos completos. `tidyr` ofrece funciones útiles como `drop_na()`:
@@ -567,7 +580,12 @@ df = complete(imputado)
 Con esto, se preservan todas las observaciones, pero con los valores faltantes sustituidos por predicciones consistentes con la estructura de los datos. Este método es especialmente útil cuando hay varias variables correlacionadas o cuando perder datos no es una opción que podamos costear.
 
 ```{r}
-gg_miss_var(df)
+#| label: fig-na-imputados
+#| fig-cap: "Valores perdidos por variable después de la imputación"
+#| fig-asp: 0.4
+gg_miss_var(df) +
+  ylim(0, 25) +
+  labs(x = "Variable", y = "Valores perdidos")
 ```
 
 ```{r}
@@ -824,6 +842,7 @@ El paquete **`ggplot2`** es una herramienta poderosa para la visualización de d
 
 ```{r}
 library(ggplot2)
+source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 ```
 
 Hay algunos argumentos generales que pueden usarse en la mayoría de gráficos
@@ -842,59 +861,57 @@ Hay algunos argumentos generales que pueden usarse en la mayoría de gráficos
 1.  Gráfico de Dispersión (`geom_point()`)
 
 ```{r}
+#| label: fig-glos-puntos
+#| fig-cap: "Gráfico de dispersión con `geom_point()`"
 ggplot(encuesta, aes(x = Edad, y = Ingreso)) +
-  geom_point(size = 3, 
+  geom_point(size = 2, 
              shape = 16, 
-             color = "blue", 
-             alpha = 0.7, 
-             stroke = 1) +
-  labs(title = "Gráfico de Dispersión", 
-       x = "Edad", 
-       y = "Ingreso") +
-  theme_minimal()
+             color = "#A0134F", 
+             alpha = 0.5) +
+  labs(x = "Edad (años)", 
+       y = "Ingreso")
 ```
 
 2.  Histograma (`geom_histogram()`)
 
 ```{r}
+#| label: fig-glos-histograma
+#| fig-cap: "Histograma con `geom_histogram()`"
+#| fig-asp: 0.45
 ggplot(encuesta, aes(x = Ingreso)) +
   geom_histogram(bins = 10, 
-                 fill = "steelblue", 
-                 color = "black", 
-                 alpha = 0.7, 
+                 fill = "#7486EE", 
+                 color = "white", 
                  boundary = 0) +
-  labs(title = "Histograma de Ingresos", 
-       x = "Ingreso", 
-       y = "Frecuencia") +
-  theme_minimal()
+  labs(x = "Ingreso", 
+       y = "Frecuencia")
 ```
 
 3.  Boxplot (`geom_boxplot()`)
 
 ```{r}
+#| label: fig-glos-caja
+#| fig-cap: "Boxplot con `geom_boxplot()`"
+#| fig-asp: 0.45
 ggplot(encuesta, aes(x = Genero, 
-               y = Ingreso, 
-               fill = Genero)) +
-  geom_boxplot(outlier.color = "darkgreen") +
-  labs(title = "Boxplot de Ingreso por Género", 
-       x = "Género", 
-       y = "Ingreso") +
-  theme_minimal()
+               y = Ingreso)) +
+  geom_boxplot(fill = "#D5DAFA", 
+               outlier.color = "#A0134F") +
+  labs(x = "Género", 
+       y = "Ingreso")
 ```
 
 4.  Gráfico de Barras (`geom_bar()`)
 
 ```{r}
-ggplot(encuesta, aes(x = Educacion, 
-               fill = Educacion)) +
+#| label: fig-glos-barras
+#| fig-cap: "Gráfico de barras con `geom_bar()`"
+#| fig-asp: 0.45
+ggplot(encuesta, aes(x = Educacion)) +
   geom_bar(width = 0.7, 
-           alpha = 0.8, 
-           color = "black") +
-  labs(title = "Frecuencia de Nivel Educativo", 
-       x = "Nivel Educativo", 
-       y = "Cantidad",
-       fill = "Niv. Ed.") +
-  theme_minimal()
+           fill = "#A0134F") +
+  labs(x = "Nivel educativo", 
+       y = "Número de personas")
 ```
 
 5.  Gráfico de Líneas (`geom_line()`)
@@ -902,26 +919,31 @@ ggplot(encuesta, aes(x = Educacion,
 Una línea une valores que siguen un orden, como los años o los meses. Por eso no conviene unir a personas distintas: aquí calculamos primero el ingreso promedio de cada edad.
 
 ```{r}
+#| label: fig-glos-lineas
+#| fig-cap: "Gráfico de líneas con `geom_line()`"
+#| fig-asp: 0.45
 encuesta %>% 
   group_by(Edad) %>% 
   summarise(Ingreso = mean(Ingreso, na.rm = TRUE)) %>% 
 ggplot(aes(x = Edad, y = Ingreso)) +
-  geom_line(color = "blue", linewidth = 1, linetype = "dashed") +
-  geom_point(size = 3, color = "red") +
-  labs(title = "Ingreso promedio por edad", x = "Edad", y = "Ingreso promedio") +
+  geom_line(color = "#7486EE", linewidth = 0.8, linetype = "solid") +
+  geom_point(size = 1.5, color = "#A0134F") +
+  labs(x = "Edad (años)", y = "Ingreso promedio") +
   theme_light()
 ```
 
 6.  Gráfico de Densidad (`geom_density()`)
 
 ```{r}
+#| label: fig-glos-densidad
+#| fig-cap: "Curva de densidad con `geom_density()`"
+#| fig-asp: 0.45
 ggplot(encuesta, aes(x = Ingreso)) +
-  geom_density(fill = "lightblue", 
-               alpha = 0.7, 
+  geom_density(fill = "#7486EE", 
+               alpha = 0.4, 
                adjust = 1.5, 
                linetype = "solid") +
-  labs(title = "Densidad de Ingresos", 
-       x = "Ingreso", 
+  labs(x = "Ingreso", 
        y = "Densidad") +
   theme_classic()
 ```
@@ -929,17 +951,18 @@ ggplot(encuesta, aes(x = Ingreso)) +
 7.  Gráfico de Área (`geom_area()`)
 
 ```{r}
+#| label: fig-glos-area
+#| fig-cap: "Gráfico de área con `geom_area()`"
+#| fig-asp: 0.45
 encuesta %>% 
   group_by(Edad) %>% 
   summarise(Ingreso = mean(Ingreso, na.rm = TRUE)) %>% 
 ggplot(aes(x = Edad, 
            y = Ingreso)) +
-  geom_area(fill = "darkgreen", 
-            alpha = 0.5, 
-            linetype = "dotted", 
-            color = "black") +
-  labs(title = "Ingreso promedio por edad", 
-       x = "Edad", 
+  geom_area(fill = "#4FA070", 
+            alpha = 0.4, 
+            color = "#4FA070") +
+  labs(x = "Edad (años)", 
        y = "Ingreso promedio") +
   theme_classic()
 ```
@@ -947,36 +970,46 @@ ggplot(aes(x = Edad,
 8.  Facetas con `facet_wrap()`
 
 ```{r}
-ggplot(encuesta, aes(x = Ingreso, 
-                     fill = Genero)) +
+#| label: fig-glos-facetas
+#| fig-cap: "Un panel por género con `facet_wrap()`"
+#| fig-asp: 0.45
+ggplot(encuesta, aes(x = Ingreso)) +
   geom_histogram(bins = 10, 
-                 alpha = 0.7, 
-                 color = 'black') +
+                 fill = "#7486EE", 
+                 color = "white") +
   facet_wrap(~Genero) +
-  labs(title = "Histograma de Ingresos por Género") +
-  theme_minimal()
+  labs(x = "Ingreso", 
+       y = "Frecuencia")
 ```
 
 9.  Gráfico de Barras Apilado (`position = "stack"`)
 
 ```{r}
+#| label: fig-glos-apiladas
+#| fig-cap: "Barras apiladas con `position = \"stack\"`"
+#| fig-asp: 0.5
 ggplot(encuesta, aes(x = Educacion, 
                      fill = Genero)) +
   geom_bar(position = "stack", 
-           alpha = 0.8, 
            width = 0.7) +
-  labs(title = "Distribución de Género por Nivel Educativo") +
-  theme_minimal()
+  labs(x = "Nivel educativo", 
+       y = "Número de personas", 
+       fill = "Género")
 ```
 
 10. Gráfico de Barras Apilado Proporcional (`position = "fill"`)
 
 ```{r}
+#| label: fig-glos-proporcion
+#| fig-cap: "Barras proporcionales con `position = \"fill\"`"
+#| fig-asp: 0.5
 ggplot(encuesta, aes(x = Educacion, 
                      fill = Genero)) +
-  geom_bar(position = "fill") +
-  labs(title = "Proporción de Género por Nivel Educativo", 
-       y = "Proporción") +
+  geom_bar(position = "fill", 
+           width = 0.7) +
+  labs(x = "Nivel educativo", 
+       y = "Proporción", 
+       fill = "Género") +
   theme_light()
 ```
 
@@ -985,15 +1018,16 @@ ggplot(encuesta, aes(x = Educacion,
 Un gráfico de violín combina un boxplot y una curva de densidad, mostrando la distribución de una variable numérica a lo largo de una categórica. Permite visualizar la mediana, la dispersión y la forma de la distribución.
 
 ```{r}
+#| label: fig-glos-violin
+#| fig-cap: "Gráfico de violín con `geom_violin()`"
+#| fig-asp: 0.5
 ggplot(encuesta, aes(x = Genero, 
-                     y = Ingreso, 
-                     fill = Genero)) +
-  geom_violin(trim = FALSE, 
+                     y = Ingreso)) +
+  geom_violin(fill = "#D5DAFA", 
+              trim = FALSE, 
               draw_quantiles = c(0.25, 0.5, 0.75)) +
-  labs(title = "Distribución del Ingreso por Género", 
-       x = "Género", 
-       y = "Ingreso") +
-  theme_minimal()
+  labs(x = "Género", 
+       y = "Ingreso")
 ```
 
 12. Gráfico de Dispersión con Regresión (`geom_smooth()`)
@@ -1002,14 +1036,16 @@ ggplot(encuesta, aes(x = Genero,
 -   `se = TRUE`: Muestra el intervalo de confianza.
 
 ```{r}
+#| label: fig-glos-regresion
+#| fig-cap: "Recta de regresión y su intervalo de confianza con `geom_smooth()`"
 set.seed(123)
 encuesta %>% 
   sample_n(50) %>% 
 ggplot(aes(x = Edad, y = Ingreso)) +
-  geom_point(size = 3, color = "blue") +
-  geom_smooth(method = "lm", se = TRUE, color = "red", linetype = "dashed") +
-  labs(title = "Regresión Lineal de Edad vs Ingreso") +
-  theme_minimal()
+  geom_point(size = 2, color = "#7486EE") +
+  geom_smooth(method = "lm", se = TRUE, color = "#A0134F") +
+  labs(x = "Edad (años)", 
+       y = "Ingreso")
 ```
 
 ## Complementos de ggplot2
@@ -1035,38 +1071,50 @@ library(ggsci)
 
 NEJM:
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-ggsci-nejm
+#| fig-cap: "Paleta NEJM"
+#| fig-asp: 0.45
 ggplot(gm_07, aes(x = continent, 
                   y = lifeExp, 
                   fill = continent)) +
   geom_boxplot() +
   scale_fill_nejm() +
-  theme_minimal() +
-  ggtitle("Boxplot con paleta NEJM")
+  labs(x = "Continente", 
+       y = "Esperanza de vida (años)") +
+  theme(legend.position = "none")
 ```
 
 Lancet:
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-ggsci-lancet
+#| fig-cap: "Paleta Lancet"
+#| fig-asp: 0.45
 ggplot(gm_07, aes(x = continent, 
                   y = lifeExp, 
                   fill = continent)) +
   geom_boxplot() +
   scale_fill_lancet() +
-  theme_minimal() +
-  ggtitle("Boxplot con paleta Lancet")
+  labs(x = "Continente", 
+       y = "Esperanza de vida (años)") +
+  theme(legend.position = "none")
 ```
 
 JAMA:
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-ggsci-jama
+#| fig-cap: "Paleta JAMA"
+#| fig-asp: 0.45
 ggplot(gm_07, aes(x = continent, 
                   y = lifeExp, 
                   fill = continent)) +
   geom_boxplot() +
   scale_fill_jama() +
-  theme_minimal() +
-  ggtitle("Boxplot con paleta JAMA")
+  labs(x = "Continente", 
+       y = "Esperanza de vida (años)") +
+  theme(legend.position = "none")
 ```
 
 2.  `viridis`
@@ -1085,32 +1133,36 @@ library(viridis)
 
 Tema 'plasma':
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-viridis-plasma
+#| fig-cap: "Paleta plasma"
+#| fig-asp: 0.62
 ggplot(gm_07, aes(x = lifeExp, 
                   fill = continent)) +
   geom_histogram(binwidth = 3, 
-                 color = "black", 
-                 alpha = 0.8) +
+                 color = "white") +
   scale_fill_viridis_d(guide = 'none', 
                        option = 'C') +
   facet_wrap(~ continent) +
-  theme_minimal() +
-  ggtitle("Histograma de esperanza de vida por continente")
+  labs(x = "Esperanza de vida (años)", 
+       y = "Número de países")
 ```
 
 Tema 'cividis':
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-viridis-cividis
+#| fig-cap: "Paleta cividis"
+#| fig-asp: 0.62
 ggplot(gm_07, aes(x = lifeExp, 
                   fill = continent)) +
   geom_histogram(binwidth = 3, 
-                 color = "black", 
-                 alpha = 0.8) +
+                 color = "white") +
   scale_fill_viridis_d(guide = 'none', 
                        option = 'E') +
   facet_wrap(~ continent) +
-  theme_minimal() +
-  ggtitle("Histograma de esperanza de vida por continente")
+  labs(x = "Esperanza de vida (años)", 
+       y = "Número de países")
 ```
 
 Puede consultar las paletas usando `?scale_fill_viridis`
@@ -1126,39 +1178,39 @@ Este paquete permite combinar múltiples gráficos generados con `ggplot2` de fo
 library(patchwork)
 ```
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-patchwork
+#| fig-cap: "Tres gráficos de la misma variable combinados con `patchwork`"
+#| fig-asp: 0.95
 # Boxplot de lifeExp 
 p1 = ggplot(gm_07, aes(x = lifeExp, 
                        y = '')) +
-  geom_boxplot(fill = "darkgreen", 
-               width = 0.4) +
-  theme_minimal() +
-  labs(title = "Boxplot de esperanza de vida", 
+  geom_boxplot(fill = "#D5DAFA", 
+               width = 0.5) +
+  labs(title = "Boxplot", 
        x = NULL, 
-       y = "lifeExp")
+       y = NULL)
 
 # Densidad de lifeExp
 p2 = ggplot(gm_07, aes(x = lifeExp)) +
-  geom_density(fill = "darkgreen", 
-               alpha = 0.6) +
-  theme_minimal() +
-  labs(title = "Densidad de esperanza de vida", 
-       x = "lifeExp", 
+  geom_density(fill = "#7486EE", 
+               alpha = 0.4) +
+  labs(title = "Densidad", 
+       x = NULL, 
        y = "Densidad")
 
 # Histograma de lifeExp
 p3 = ggplot(gm_07, aes(x = lifeExp)) +
   geom_histogram(binwidth = 3, 
-                 fill = "darkgreen", 
-                 color = "black", 
-                 alpha = 0.7) +
-  theme_minimal() +
-  labs(title = "Histograma de esperanza de vida", 
-       x = "lifeExp", 
+                 fill = "#7486EE", 
+                 color = "white") +
+  labs(title = "Histograma", 
+       x = "Esperanza de vida (años)", 
        y = "Frecuencia")
 
-# Gráficos apilados verticalmente
-(p1 / p2 / p3)
+# Gráficos apilados verticalmente. La primera fila es más baja
+p1 / p2 / p3 + 
+  plot_layout(heights = c(1, 2, 2))
 ```
 
 4.  `ggthemes` [@ggthemes]
@@ -1171,28 +1223,34 @@ library(ggthemes)
 
 The Economist:
 
-```{r, fig.width=7, fig.height=4}
+```{r}
+#| label: fig-theme-economist
+#| fig-cap: "Estilo de The Economist"
+#| fig-asp: 0.6
 ggplot(gm_07, aes(x = continent, 
                   y = lifeExp, 
                   fill = continent)) +
   geom_boxplot() +
-  theme_economist() +
+  theme_economist(base_size = 9) +
   scale_fill_economist() +
-  labs(fill = 'Continente') +
-  ggtitle("Estilo The Economist")
+  labs(x = NULL, y = 'Años', fill = 'Continente') +
+  ggtitle("Esperanza de vida por continente")
 ```
 
 Wall Street Journal:
 
-```{r, fig.width=7, fig.height=4}
+```{r}
+#| label: fig-theme-wsj
+#| fig-cap: "Estilo de The Wall Street Journal"
+#| fig-asp: 0.6
 ggplot(gm_07, aes(x = continent, 
                   y = lifeExp, 
                   fill = continent)) +
   geom_boxplot() +
-  theme_wsj() +
+  theme_wsj(base_size = 7) +
   scale_fill_economist() +
-  labs(fill = 'Continente') +
-  ggtitle("Estilo Wall Street Journal")
+  labs(x = NULL, y = 'Años', fill = 'Continente') +
+  ggtitle("Esperanza de vida por continente")
 ```
 
 5.  `ggtext` [@ggtext]
@@ -1212,11 +1270,11 @@ Establecemos la relación entre color y continente:
 ```{r, fig.width=6, fig.height=4}
 # Colores personalizados para cada continente
 colores_continente = c(
-  Africa = "#E63946",
-  Americas = "#457B9D",
-  Asia = "#2A9D8F",
-  Europe = "#F4A261",
-  Oceania = "#A17DB2"
+  Africa = "#A0134F",
+  Americas = "#7486EE",
+  Asia = "#D99A2B",
+  Europe = "#4FA070",
+  Oceania = "#0B5E90"
 )
 
 # Creamos el título con etiquetas coloreadas en HTML
@@ -1233,19 +1291,21 @@ titulo_color = glue::glue(
 Graficamos:
 
 ```{r}
+#| label: fig-ggtext
+#| fig-cap: "Título con los colores de cada continente en lugar de una leyenda"
 # Gráfico final
 ggplot(gm_07, aes(x = continent, 
                   y = lifeExp, 
                   fill = continent)) +
   geom_boxplot() +
   scale_fill_manual(values = colores_continente) +
-  labs(y = 'Esperanza de vida') +
-  theme_minimal() +
+  labs(y = 'Esperanza de vida (años)') +
   theme(
     axis.title.x = element_blank(),
     axis.text.x = element_blank(),
     axis.ticks.x = element_blank(),
-    plot.title = element_markdown(size = 14, 
+    plot.title = element_markdown(size = 11, 
+                                  face = "plain",
                                   lineheight = 1.2),
     legend.position = "none"
   ) +
@@ -1265,23 +1325,26 @@ library(scales)
 
 Podemos utilizarlo para monedas:
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-scales-dolares
+#| fig-cap: "Eje en dólares con `dollar_format()`"
 ggplot(gm_07, aes(x = gdpPercap,
                   y = lifeExp)) +
-  geom_point(color = "steelblue", 
-             size = 3, 
-             alpha = 0.8) +
-  scale_x_continuous(labels = dollar_format(prefix = "US$")) +
-  theme_minimal() +
-  ggtitle("Relación entre PIB per cápita y esperanza de vida (USD, 2007)") +
-  labs(x = "PIB per cápita (US$)", 
+  geom_point(color = "#A0134F", 
+             size = 2, 
+             alpha = 0.6) +
+  scale_x_continuous(labels = dollar_format(prefix = "US$"),
+                     limits = c(0, 54000)) +
+  labs(x = "PIB per cápita", 
        y = "Esperanza de vida (años)")
-
 ```
 
 O para porcentajes:
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-scales-porcentaje
+#| fig-cap: "Eje en porcentajes con `percent_format()`"
+#| fig-asp: 0.5
 # Clasificamos esperanza de vida
 gm_07 = gm_07 %>%
   mutate(nivel = cut(lifeExp, breaks = c(0, 60, 75, Inf), 
@@ -1290,15 +1353,14 @@ gm_07 = gm_07 %>%
 # Gráfico de barra horizontal dividida por proporción y continente
 ggplot(gm_07, aes(y = continent, 
                   fill = nivel)) +
-  geom_bar(position = "fill", 
-           color = "black") +
-  scale_x_continuous(labels = percent_format(accuracy = 1), 
-                     trans = "reverse") +
-  labs(title = "Distribución proporcional de esperanza de vida por continente (2007)",
-       x = "Porcentaje",
+  # reverse = TRUE ordena los niveles de izquierda a derecha
+  geom_bar(position = position_fill(reverse = TRUE), 
+           width = 0.7) +
+  scale_x_continuous(labels = percent_format(accuracy = 1)) +
+  scale_fill_manual(values = c("#E3B9CA", "#C4608A", "#A0134F")) +
+  labs(x = "Porcentaje de países",
        y = NULL,
-       fill = "Esperanza de vida") +
-  theme_minimal()
+       fill = "Esperanza de vida")
 ```
 
 7.  `gghighlight` [@gghighlight]
@@ -1313,17 +1375,18 @@ Facilita la tarea de destacar subconjuntos de datos directamente en los gráfico
 library(gghighlight)
 ```
 
-```{r, fig.width=6, fig.height=4}
+```{r}
+#| label: fig-gghighlight
+#| fig-cap: "Países con esperanza de vida mayor a 82 años, 2007"
 ggplot(gm_07, aes(x = log(gdpPercap), 
                   y = lifeExp, 
                   label = country)) +
-  geom_point(size = 3, 
-             alpha = 0.8) +
+  geom_point(size = 2, 
+             color = "#A0134F") +
   gghighlight(lifeExp > 82, 
               label_key = country) +
-  theme_minimal() +
-  ggtitle("Países con esperanza de vida mayor a 82 en 2007")
-
+  labs(x = "PIB per cápita (logaritmo)", 
+       y = "Esperanza de vida (años)")
 ```
 
 ## Dlookr para análisis exploratorio
@@ -1405,12 +1468,20 @@ diagnose_outlier(encuesta)
 Podemos graficar la **distribución de nuestras variables numéricas** con `plot_hist_numeric()`.
 
 ```{r}
+#| label: fig-dlookr-hist
+#| fig-cap: "Distribución de las variables numéricas"
+#| fig-width: 7.5
+#| fig-asp: 0.65
 plot_hist_numeric(encuesta)
 ```
 
 Podemos usar también `plot_box_numeric()` para ver **valores atípicos** y la distribución de la variables numéricas.
 
 ```{r}
+#| label: fig-dlookr-caja
+#| fig-cap: "Valores atípicos de las variables numéricas"
+#| fig-width: 7.5
+#| fig-asp: 0.65
 
 plot_box_numeric(encuesta)
 ```
@@ -1418,12 +1489,20 @@ plot_box_numeric(encuesta)
 Podemos usar también `plot_normality` para evaluar la normalidad de cada variable numérica y sus transformaciones.
 
 ```{r}
+#| label: fig-dlookr-normalidad
+#| fig-cap: "Normalidad de las variables numéricas y sus transformaciones"
+#| fig-width: 7.5
+#| fig-asp: 0.65
 plot_normality(encuesta)
 ```
 
 Podemos visualizar la frecuencia de las variables categóricas con `plot_bar_category()`.
 
 ```{r}
+#| label: fig-dlookr-barras
+#| fig-cap: "Frecuencia de las variables categóricas"
+#| fig-width: 7.5
+#| fig-asp: 0.65
 plot_bar_category(encuesta)
 ```
 
@@ -1440,7 +1519,10 @@ encuesta %>%
 
 Para visualizar las correlaciones, utilizamos `plot_correlate()`:
 
-```{r, warning=FALSE}
+```{r}
+#| label: fig-dlookr-correlacion
+#| fig-cap: "Correlaciones entre las variables numéricas"
+#| fig-asp: 0.6
 # Gráfico de correlaciones
 encuesta %>% 
   select(Edad, Ingreso, Satisfaccion) %>% 

@@ -16,7 +16,7 @@ En este proceso, la estadística nos permite organizar y describir los datos de 
 
 Para hacer el viaje más ameno, en los primeros capítulos nos aventuraremos junto a ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor será nuestra compañera, mostrando, a través de sus propias experiencias y aprendizajes, los desafíos, dudas y obstáculos que surgen al aplicar la estadística en la investigación social.
 
-![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="494"}
+![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="80%"}
 
 La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. Pero, ¿a qué herramientas nos referimos? @agresti2018 divide los métodos en tres categorías: diseño, descripción e inferencia.
 
