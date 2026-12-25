@@ -443,9 +443,30 @@ La función `summary()` reúne en una sola salida los elementos que hemos visto:
 summary(modelo)
 ```
 
-![Elaboración propia](images/capturas/resumen-lm.png)
+```{r}
+#| label: fig-resumen-modelo
+#| fig-cap: "Partes del resumen de un modelo de regresión"
+#| fig-asp: 0.56
+#| echo: false
+resumen <- capture.output(summary(modelo))
+resumen <- resumen[seq(grep("^Residuals", resumen), length(resumen) - 1)]
+fila <- function(patron) grep(patron, resumen)[1]
+coeficientes <- c(fila("^\\(Intercept"), fila("^dist_to"))
+estimado <- function(i) regmatches(resumen[i], regexpr("-?[0-9]+\\.[0-9]+", resumen[i]))
+marcas <- data.frame(
+  fila = c(coeficientes, fila("Residual standard"), fila("Multiple R"), fila("Estimate Std")),
+  texto = c(estimado(coeficientes[1]), estimado(coeficientes[2]),
+            estimado(fila("Residual standard")), estimado(fila("Multiple R")),
+            "Std. Error t value Pr(>|t|)"),
+  color = c(rep(magenta, 4), azul)
+)
+notas <- data.frame(fila = c(marcas$fila[1:2], fila("Residual standard"), fila("Multiple R") , marcas$fila[5]),
+                    columna = c(61, 61, 61, 61, 61),
+                    texto = c("Intercepto", "Pendiente", "Desviación condicional", "r cuadrado", "Inferencia"))
+fig_salida(resumen, marcas, notas, tam = 2.4)
+```
 
-La tabla de coeficientes muestra el intercepto y la pendiente. Junto a cada uno aparecen el error estándar (`Std. Error`), el valor t (`t value`) y el valor p (`Pr(>|t|)`), que usaremos en la siguiente sección para hacer inferencia.
+La figura señala los valores que ya conocemos. La tabla de coeficientes muestra el intercepto y la pendiente. Junto a cada uno aparecen el error estándar (`Std. Error`), el valor t (`t value`) y el valor p (`Pr(>|t|)`), que usaremos en la siguiente sección para hacer inferencia.
 
 En la parte inferior están la desviación estándar condicional (`Residual standard error`) y el coeficiente de determinación (`Multiple R-squared`).
 
@@ -483,7 +504,15 @@ $$
 
 El error estándar $\text{EE}(b)$ mide la incertidumbre de la estimación. Cuanto menor sea, más estrecho será el intervalo. Su fórmula es más extensa que las anteriores, pero R lo calcula al ajustar el modelo y lo muestra en la columna `Std. Error`:
 
-![](images/capturas/resumen-lm-error-estandar.png)
+```{r}
+#| label: fig-resumen-ee
+#| fig-cap: "Error estándar de la pendiente en el resumen del modelo"
+#| fig-asp: 0.17
+#| echo: false
+coefs <- resumen[seq(fila("^Coefficients"), fila("^dist_to"))]
+valores <- strsplit(coefs[4], " +")[[1]]
+fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("Std. Error", valores[3]), color = magenta))
+```
 
 En nuestro modelo, $b = -0.0021973$ y $\text{EE}(b) = 0.0001188$. Se ajustó con 414 viviendas, así que los grados de libertad son:
 
@@ -535,7 +564,13 @@ $$
 
 En el resumen del modelo aparece en la columna `t value`:
 
-![](images/capturas/resumen-lm-valor-t.png)
+```{r}
+#| label: fig-resumen-t
+#| fig-cap: "Valor t de la pendiente en el resumen del modelo"
+#| fig-asp: 0.17
+#| echo: false
+fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("t value", valores[4]), color = magenta))
+```
 
 El valor es -18.5. Calculamos la probabilidad de obtener un valor tan extremo o más si $H_0$ fuera cierta, con la distribución t y 412 grados de libertad:
 
@@ -546,7 +581,13 @@ El valor es -18.5. Calculamos la probabilidad de obtener un valor tan extremo o 
 
 R muestra este valor p en la última columna de la tabla, acompañado de asteriscos. Cuantos más asteriscos, menor es el valor p.
 
-![](images/capturas/resumen-lm-valor-p.png)
+```{r}
+#| label: fig-resumen-p
+#| fig-cap: "Valor p de la pendiente en el resumen del modelo"
+#| fig-asp: 0.17
+#| echo: false
+fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("Pr(>|t|)", paste(valores[5:6], collapse = " ")), color = magenta))
+```
 
 El valor p es mucho menor que 0.05, así que rechazamos la hipótesis nula: la distancia al metro y el precio están asociados en la población. El intervalo de confianza lleva a la misma conclusión, porque no incluye el 0 y todos sus valores son negativos.
 
@@ -898,6 +939,8 @@ summary(modelo_completo)$adj.r.squared
 | Distancia y tiendas | 49.7% | 49.4% |
 | Distancia, tiendas y antigüedad | 53.7% | 53.2% |
 
+: $R^2$ y $R^2$ ajustado de cada modelo {#tbl-r2-ajustado}
+
 Con cada variable aumentan los dos coeficientes, por lo que las tres aportan información sobre el precio. El modelo completo explica algo más de la mitad de la variabilidad. La decisión de incluir una variable depende de este resultado y también de la teoría: cada una debe tener una razón para estar en el modelo.
 
 ### Inferencia de coeficientes
@@ -1169,13 +1212,15 @@ Los modelos lineal, logístico y de Poisson pertenecen a una misma familia, los 
 2.  Un **predictor lineal**, la combinación de las variables explicativas: $\eta = \alpha + \beta_1 x_1 + \beta_2 x_2 + \dots$
 3.  Una **función de enlace** (*link function*), que conecta el valor esperado de $Y$ con el predictor lineal.
 
-| Tipo de regresión | Distribución de $Y$ | Enlace (link) | Contexto común en ciencias sociales |
-|----|----|----|----|
+| **Tipo de regresión** | **Distribución de $Y$** | **Enlace (link)** | **Contexto común en ciencias sociales** |
+|-------------------|------------------|----------------------------|-----------------------------------|
 | Lineal | Normal | Identidad $\mu = \eta$ | Predicción de ingresos, satisfacción, etc. |
 | Logística | Binomial | Logit $\log(\mu / (1-\mu)) = \eta$ | Participación, afiliación, apoyo político |
 | Poisson | Poisson | Log $\log(\mu) = \eta$ | Conteo de eventos: marchas, reuniones, crímenes |
 | Ordinal logit | Categórica ordinal | Logit acumulado | Opiniones, niveles de confianza o satisfacción |
 | Multinomial logit | Categórica nominal | Multilogit | Preferencias electorales, elección de vivienda |
+
+: Tipos de regresión según la variable de respuesta {#tbl-tipos-regresion}
 
 En R, los tres primeros se ajustan con la función `glm()` y se distinguen por el argumento `family`. Los modelos ordinal y multinomial necesitan otras funciones, como `polr()` del paquete `MASS` y `multinom()` del paquete `nnet`. Si usas `glm()` con `family = binomial` y una respuesta de tres categorías, R junta dos de ellas sin avisar.
 

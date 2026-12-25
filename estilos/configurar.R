@@ -245,3 +245,9 @@ flecha <- function(x, y, xend, yend, color = tinta) {
   annotate("segment", x = x, y = y, xend = xend, yend = yend, colour = color,
            linewidth = 0.5, arrow = grid::arrow(length = grid::unit(5, "pt"), type = "closed"))
 }
+
+# Diagramas de tablas, personas, RStudio y resultados de R
+source("estilos/diagramas.R")
+
+# Tablas para los data.frames y tibbles que devuelve el código
+source("estilos/resultados.R")
