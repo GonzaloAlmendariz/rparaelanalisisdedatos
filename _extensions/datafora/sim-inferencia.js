@@ -200,7 +200,7 @@
         ["1", (e, a) => a.sumar("total", 1, TOPE_ENCUESTAS), "Simular 1 encuesta"],
         ["100", (e, a) => a.sumar("total", 100, TOPE_ENCUESTAS), "Simular 100 encuestas"],
         ["1000", (e, a) => a.sumar("total", 1000, TOPE_ENCUESTAS), "Simular 1000 encuestas"]],
-        reiniciar: ["Borrar", (e) => { e.total = 0; e.semilla++; }] },
+        reiniciar: ["Borrar simulaciones", (e) => { e.total = 0; e.semilla++; }] },
     ],
     calcular(e) {
       if (!this.memoria || this.memoria.semilla !== e.semilla || this.memoria.u.length > e.total) {

@@ -151,7 +151,7 @@
       return { filas, grupos, ordenados, res };
     },
     dibujar(e, d, W) {
-      const lineas = lineasDplyr(e), lado = W >= 660, hoy = Math.round(e.av), alto1 = 21, letra = P(Math.min(12, (W - 24) / 25.5));
+      const lineas = lineasDplyr(e), lado = W >= 660, hoy = Math.round(e.av), alto1 = 21, letra = P(Math.min(12, (W - 24) / 25));
       let s = "";
       // Código, con la función que se está aplicando
       if (!e.soloTabla) lineas.forEach((t, i) => {
@@ -231,7 +231,7 @@
       { tipo: "lista", k: "caso", nombre: "Persona", grupos: [[null, CASOS.map((i) => [String(i), `Persona ${i}`])]] },
       ...CASOS.map((i) => ({ tipo: "rango", k: `x${i}`, nombre: "Ingreso mensual (soles)", min: 0, max: 10000, paso: 100, si: (e) => e.caso === String(i) })),
       { tipo: "acciones", ops: [
-        ["Ingreso de 9000", (e, a) => { e.caso = "7"; a.llevar({ x7: 9000 }); }]] },
+        ["Subir el ingreso a 9000", (e, a) => { e.caso = "7"; a.llevar({ x7: 9000 }); }]] },
     ],
     calcular(e) {
       const v = CASOS.map((i) => e[`x${i}`]);

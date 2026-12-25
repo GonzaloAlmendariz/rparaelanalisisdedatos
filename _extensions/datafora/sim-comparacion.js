@@ -15,7 +15,7 @@
       { tipo: "rango", k: "dif", nombre: "Diferencia entre las medias (horas)", min: 0, max: 5, paso: 0.1, fmt: (v) => num(v, 1) },
       { tipo: "rango", k: "de", nombre: "Desviación estándar de cada grupo", min: 1, max: 5, paso: 0.1, fmt: (v) => num(v, 1) },
       { tipo: "rango", k: "n", nombre: "Personas por grupo (<i>n</i>)", min: 5, max: 100, paso: 5 },
-      { tipo: "acciones", ops: [["Resultados del capítulo", (e, a) => a.llevar({ dif: 3.6, de: 2.4, n: 100 })]] },
+      { tipo: "acciones", ops: [["Usar datos del capítulo", (e, a) => a.llevar({ dif: 3.6, de: 2.4, n: 100 })]] },
     ],
     calcular(e) {
       // Las muestras tienen exactamente la media y la desviación elegidas
@@ -64,7 +64,7 @@
         : `No se rechaza H\u2080: el azar del muestreo da diferencias como esta con frecuencia. ${ic} e incluye el 0.`;
     },
     codigo: (e, d) => `# Dos muestras con la media y la desviación elegidas\nz1 = scale(rnorm(${d.n}))[, 1]\nz2 = scale(rnorm(${d.n}))[, 1]\nmujeres = 12 + ${num(e.de, 1)} * z1\nhombres = ${num(12 + e.dif, 1)} + ${num(e.de, 1)} * z2\n\nt.test(hombres, mujeres)`,
-    pie: "Los datos son simulados. El botón Resultados del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
+    pie: "Los datos son simulados. El botón Usar datos del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
   };
 
   // ANOVA ------------------------------------------------------------------------------------------
@@ -135,7 +135,7 @@
     estado: { a: 58.5, b: 47.5, c: 40.5, n: 500 },
     controles: [
       ...["a", "b", "c"].map((k, i) => ({ tipo: "rango", k, nombre: NIVELES[i][0], ...(i ? {} : { grupo: "Empleo informal según educación" }), min: 10, max: 90, paso: 0.5, fmt: (v) => `${num(v, 1)}\u00a0%` })),
-      { tipo: "acciones", ops: [["Porcentajes iguales", (e, a) => a.llevar({ a: 49, b: 49, c: 49 })]] },
+      { tipo: "acciones", ops: [["Igualar porcentajes", (e, a) => a.llevar({ a: 49, b: 49, c: 49 })]] },
       { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas encuestadas", min: 100, max: 1000, paso: 100, fmt: (v) => num(v) },
     ],
     calcular(e) {
@@ -222,7 +222,7 @@
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
-      const x0 = 16, x1 = W - 16, sx = escala(145, 205, x0, x1), r = { 12: 6, 50: 3.6, 350: 1.7 }[e.n], ancho = 2 * r / (sx(1) - sx(0));
+      const x0 = 20, x1 = W - 20, sx = escala(145, 205, x0, x1), r = { 12: 6, 50: 3.6, 350: 1.7 }[e.n], ancho = 2 * r / (sx(1) - sx(0));
       const h = e.n === 12 ? 62 : 72, ya = 24 + h, yb = ya + h + 36, color = (i) => (d.veces[i] ? C.azul : C.gris);
       const n1 = apilar(d.original, ancho), copia = d.ultima.map((i) => d.original[i]), n2 = apilar(copia, ancho);
       let s = texto(x0, 14, `Muestra original: ${e.n} personas`, "start", 'class="df-eje"') + linea(x0, ya, x1, ya, C.tinta);

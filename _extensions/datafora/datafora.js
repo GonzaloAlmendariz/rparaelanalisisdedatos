@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   // Montaje --------------------------------------------------------------------------------------------------------------
-  const { SIMS, RETOS, num } = window.Datafora;
+  const { SIMS, RETOS, num, recorrido } = window.Datafora;
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ORIGEN = (document.currentScript && document.currentScript.src) || document.baseURI; // las ilustraciones están junto a este archivo
   let contador = 0;
@@ -26,6 +26,9 @@
     return el;
   }
 
+  // Cambia la dirección sin agregar un paso al historial
+  const ponerDireccion = (d) => { try { history.replaceState(null, "", d); } catch { /* la página no permite cambiarla */ } };
+
   // "valor p" no se corta al final de una línea
   const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ");
   const sinEtiquetas = (t) => crear("p", "", t).textContent;
@@ -35,6 +38,9 @@
     if (!base || caja.dataset.lista) return;
     caja.dataset.lista = "1";
     const sim = Object.create(base), estado = { ...base.estado }, id = `df${++contador}`;
+    // En la página de la Datáfora, recargar conserva los valores y la pestaña
+    const enPagina = caja.dataset.nivel === "2", guardado = `datafora-${caja.dataset.sim}`;
+    if (enPagina) try { Object.assign(estado, JSON.parse(sessionStorage.getItem(guardado))); } catch { /* sin almacenamiento se usan los iniciales */ }
     const valor = (v) => (typeof v === "function" ? v(estado) : v);
 
     caja.textContent = "";
@@ -68,10 +74,12 @@
     hoja.append(guia, retos, mandos);
     panel.append(pestanas, hoja);
     cuerpo.append(vista, apoyo, panel, lectura);
+    for (const [el, k] of [[vista, "resultado"], [pestanas, "pestanas"], [hoja, "controles"]]) el.dataset.ayuda = k;
     const codigo = crear("details", "df-codigo", "<summary>Código en R</summary>");
     const pre = crear("pre"), copiar = crear("button", "df-boton", "Copiar");
     copiar.type = "button";
     codigo.append(pre, copiar);
+    codigo.dataset.ayuda = "codigo";
     caja.append(cabeza, cuerpo, aviso);
     if (sim.pie) lectura.after(crear("p", "df-pie", sim.pie));
     caja.append(codigo);
@@ -90,8 +98,23 @@
     // Controles
     let cuadro = 0;
     const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; };
-    let voz, paso = -1, avance = 0, tocado = false;
-    const cambiar = (k, v) => { cortar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); pintar(); };
+    let guardar, voz, paso = -1, avance = 0, tocado = false;
+    // Lo que borra valores se puede deshacer con el mismo botón, hasta el cambio siguiente
+    let deshacer = null;
+    const olvidar = () => { if (deshacer) { deshacer.boton.textContent = deshacer.nombre; deshacer = null; } };
+    function reversible(boton, hacer) {
+      const nombre = boton.textContent;
+      boton.type = "button";
+      boton.addEventListener("click", () => {
+        cortar();
+        const volver = deshacer && deshacer.boton === boton ? deshacer.antes : null, antes = { ...estado };
+        olvidar();
+        if (volver) Object.assign(estado, volver);
+        else { hacer(); deshacer = { boton, nombre, antes }; boton.textContent = "Deshacer"; }
+        pintar();
+      });
+    }
+    const cambiar = (k, v) => { cortar(); olvidar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); pintar(); };
     function animar(duracion, paso) {
       cortar();
       if (quieto.matches) { paso(1); pintar(); return; }
@@ -106,6 +129,7 @@
     }
     // Pestañas: explorar con los controles, seguir la explicación o resolver los retos
     let modo = "";
+    const direccionActual = () => `#${SIM}${modo === "explorar" ? "" : `/${modo}`}`;
     function abrirModo(nuevo, enfocar) {
       if (nuevo === modo) return;
       cortar();
@@ -122,6 +146,7 @@
       retos.hidden = modo !== "retos";
       mandos.hidden = modo === "pasos";
       lectura.hidden = modo === "pasos"; // el texto del paso ocupa su lugar
+      if (enPagina && location.hash.slice(1).split("/")[0] === SIM) ponerDireccion(direccionActual());
       if (modo === "pasos") irAlPaso(0); else pintar();
     }
     pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) abrirModo(b.dataset.modo); });
@@ -162,9 +187,9 @@
       const lugares = lista.map((_, i) => `<button type="button" data-ver="${i}" aria-label="Reto ${i + 1}${hechos.includes(i) ? ", resuelto" : ""}"${i === actual ? ' aria-current="true"' : ""}>${hechos.includes(i) ? marcaLogro : i + 1}</button>`).join("");
       const alternativas = reto.ops ? `<div class="df-alternativas" role="group" aria-label="Respuestas">${reto.ops.map((t, j) => {
         const vista = hecho && j === reto.correcta ? "df-correcta" : resp === j ? "df-incorrecta" : "";
-        return `<button type="button" class="df-boton ${vista}" data-opcion="${j}" ${hecho ? "disabled" : ""}>${t}</button>`;
+        return `<button type="button" class="df-boton ${vista}" data-opcion="${j}" ${hecho ? `disabled aria-describedby="${id}-porque"` : ""}>${t}</button>`;
       }).join("")}</div>` : "";
-      const estadoReto = hecho ? `<p class="df-reto-nota"><b class="df-hecho">Resuelto.</b> ${reto.porque}</p>`
+      const estadoReto = hecho ? `<p class="df-reto-nota" id="${id}-porque"><b class="df-hecho">Resuelto.</b> ${reto.porque}</p>`
         : resp !== undefined ? '<p class="df-reto-nota">Esa no es la respuesta. Compruébalo en la simulación y vuelve a intentarlo.</p>'
           : reto.ops ? "" : '<p class="df-reto-nota">Se resuelve con los controles.</p>';
       const sigue = hecho ? lista.findIndex((_, i) => !hechos.includes(i)) : -1;
@@ -251,8 +276,7 @@
         const rotulo = crear("div", "df-rotulo", `<span class="df-nombre">${c.nombre}</span>`);
         if (c.reiniciar) {
           const b = crear("button", "df-discreto", c.reiniciar[0]);
-          b.type = "button";
-          b.addEventListener("click", () => { cortar(); tocado = true; c.reiniciar[1](estado); pintar(); });
+          reversible(b, () => { tocado = true; c.reiniciar[1](estado); });
           rotulo.append(b);
         }
         el.append(rotulo);
@@ -265,6 +289,7 @@
         b.type = "button";
         if (completo) { b.setAttribute("aria-label", completo); if (!c.reiniciar) b.title = completo; }
         b.addEventListener("click", () => {
+          olvidar();
           tocado = true;
           if (hacer.length < 2) { cortar(); hacer(estado); pintar(); } else hacer(estado, acciones);
         });
@@ -281,9 +306,8 @@
       }
       seccion.append(p.el);
     }
-    const inicial = crear("button", "df-discreto df-inicial", "Valores iniciales");
-    inicial.type = "button";
-    inicial.addEventListener("click", () => { cortar(); tocado = false; Object.assign(estado, base.estado); pintar(); pestanas.querySelector('[aria-selected="true"]').focus({ preventScroll: true }); });
+    const inicial = crear("button", "df-discreto df-inicial", "Restablecer valores");
+    reversible(inicial, () => { tocado = false; Object.assign(estado, base.estado); });
     mandos.append(inicial);
 
     // Dibujo
@@ -303,12 +327,12 @@
       const d = sim.calcular(e), { alto, svg: dibujo } = sim.dibujar(e, d, ancho, guiado ? avance : undefined);
       if (guiado) {
         const t = sim.pasos[paso].texto;
-        guia.querySelector(".df-guia-detalle").innerHTML = juntar(typeof t === "function" ? t(e, d) : t);
+        guia.querySelector(".df-guia-detalle").innerHTML = cuadro ? "" : juntar(typeof t === "function" ? t(e, d) : t);
       }
       svg.setAttribute("viewBox", `0 0 ${ancho} ${alto}`);
       svg.style.height = `${alto * reduccion}px`;
       svg.innerHTML = dibujo.replaceAll("df-recorte", `${id}-recorte`);
-      inicial.hidden = !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
+      inicial.hidden = !(deshacer && deshacer.boton === inicial) && !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
       for (const p of piezas) { p.el.hidden = Boolean(p.c.si && !p.c.si(estado)); if (!p.el.hidden) p.poner(); }
       cifras.innerHTML = sim.cifras(e, d).map(([n, v, color]) =>
         `<div><dt>${color ? `<b class="df-color" style="background:${color}"></b>` : ""}<span>${n}</span></dt><dd>${v}</dd></div>`).join("");
@@ -320,6 +344,10 @@
       comprobarRetos(d);
       svg.setAttribute("aria-label", `Gráfico. ${lectura.textContent}`);
       caja.classList.toggle("df-moviendo", cuadro !== 0);
+      if (enPagina && !guiado) {
+        clearTimeout(guardar);
+        guardar = setTimeout(() => { try { sessionStorage.setItem(guardado, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }, 250);
+      }
       clearTimeout(voz);
       // Los lectores de pantalla anuncian el resultado cuando el control se detiene
       voz = setTimeout(() => { if (!guiado && caja.contains(document.activeElement)) aviso.textContent = lectura.textContent; }, 700);
@@ -332,7 +360,7 @@
       const puede = (ev) => { if (paso >= 0) return false; const guardado = sim.g && sim.g.cual, si = sim.arrastre.empieza(estado, sim.g, ...lugar(ev)); if (sim.g && !si) sim.g.cual = guardado; return si; };
       svg.addEventListener("pointerdown", (ev) => {
         if (!puede(ev)) return;
-        cortar(); tocado = true; activo = true; svg.setPointerCapture(ev.pointerId); svg.classList.add("df-arrastrando"); ev.preventDefault();
+        cortar(); olvidar(); tocado = true; activo = true; svg.setPointerCapture(ev.pointerId); svg.classList.add("df-arrastrando"); ev.preventDefault();
       });
       svg.addEventListener("pointermove", (ev) => {
         if (!activo) { svg.style.cursor = puede(ev) ? "grab" : ""; return; }
@@ -351,8 +379,8 @@
 
     new ResizeObserver(() => { if (medir()) pintar(); }).observe(svg);
     medir();
-    abrirModo("explorar");
-    caja.datafora = { estado, pintar, sim };
+    abrirModo(modos.some(([k]) => k === caja.dataset.modo) ? caja.dataset.modo : "explorar");
+    caja.datafora = { estado, pintar, sim, abrirModo, direccion: direccionActual };
   }
 
   // Página de la Datáfora: una portada y una simulación a la vez, cada una con su dirección -------------------
@@ -392,16 +420,46 @@
     const barraPagina = crear("nav", "df-barra"), lugar = crear("div", "df-lugar");
     barraPagina.setAttribute("aria-label", "Simulaciones");
     const grupos = [...new Set(lista.map((s) => s.capitulo))];
-    barraPagina.innerHTML = `<a href="#inicio">Todas las simulaciones</a><div class="df-campo"><label class="df-oculto" for="df-elegir">Simulación</label><select id="df-elegir">${grupos.map((g) =>
-      `<optgroup label="${g}">${lista.filter((s) => s.capitulo === g).map((s) => `<option value="${s.id}">${s.titulo}</option>`).join("")}</optgroup>`).join("")}</select></div>`;
+    const retosDe = (s) => (RETOS[s.id] || []).length;
+    barraPagina.innerHTML = `<a class="df-volver" href="#inicio">Todas las simulaciones</a>
+      <button type="button" class="df-ayuda" data-recorrido="simulacion" data-pasos="${recorrido.pasos}"><b aria-hidden="true">?</b><span>Ver cómo funciona</span></button>
+      <div class="df-elegir"><button type="button" class="df-elegir-boton" data-ayuda="lista" aria-expanded="false" aria-controls="df-menu"><span><small></small><b></b></span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="df-menu" id="df-menu" hidden><div>${grupos.map((g) => { const del = lista.filter((s) => s.capitulo === g); return `<section><p><img src="${imagenes}${del[0].imagen}.webp" alt="">${g}</p><ul>${del.map((s) =>
+        `<li><a href="#${s.id}"><span>${s.titulo}</span><small></small></a></li>`).join("")}</ul></section>`; }).join("")}</div></div></div>`;
+    barraPagina.querySelector(".df-ayuda").addEventListener("click", recorrido.iniciar);
+    const abridor = barraPagina.querySelector(".df-elegir-boton"), menu = barraPagina.querySelector(".df-menu"), opciones = [...menu.querySelectorAll("a")];
+    const desplegar = (si) => {
+      if (si === !menu.hidden) return;
+      menu.hidden = !si;
+      abridor.setAttribute("aria-expanded", si);
+      if (!si) return;
+      lista.forEach((s, i) => {
+        const h = Math.min(retosDe(s), cuantos(s.id)), t = opciones[i].querySelector("small");
+        t.innerHTML = h ? `<span class="df-oculto">Retos resueltos: </span>${h}/${retosDe(s)}` : "";
+      });
+      // La simulación abierta queda a la vista dentro de la lista
+      const actual = menu.querySelector("[aria-current]");
+      if (actual) menu.scrollTop = actual.getBoundingClientRect().top - menu.getBoundingClientRect().top - menu.clientHeight / 2;
+    };
+    abridor.addEventListener("click", () => desplegar(menu.hidden));
+    menu.addEventListener("click", (ev) => { if (ev.target.closest("a")) { desplegar(false); abridor.focus({ preventScroll: true }); } });
+    barraPagina.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !menu.hidden) { desplegar(false); abridor.focus(); return; }
+      const salto = { ArrowDown: 1, ArrowUp: -1 }[ev.key], i = opciones.indexOf(document.activeElement);
+      if (!salto || (i < 0 && document.activeElement !== abridor)) return;
+      ev.preventDefault();
+      const actual = opciones.findIndex((a) => a.hasAttribute("aria-current"));
+      desplegar(true);
+      opciones[i < 0 ? Math.max(0, actual) : Math.max(0, Math.min(opciones.length - 1, i + salto))].focus();
+    });
+    document.addEventListener("pointerdown", (ev) => { if (!abridor.parentElement.contains(ev.target)) desplegar(false); });
+    abridor.parentElement.addEventListener("focusout", (ev) => { if (ev.relatedTarget && !abridor.parentElement.contains(ev.relatedTarget)) desplegar(false); });
     const portada = montarPortada(lista, grupos, imagenes);
     panel.append(barraPagina, lugar, portada);
-    const select = barraPagina.querySelector("select");
-    select.addEventListener("change", () => { location.hash = select.value; });
     const cajas = {};
     let primera = true, altura = 0;
     function abrir() {
-      const id = decodeURIComponent(location.hash.slice(1)), i = lista.findIndex((x) => x.id === id), s = lista[i];
+      const [id, modo] = decodeURIComponent(location.hash.slice(1)).split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
       if (s && !portada.hidden) altura = window.scrollY;
       panel.classList.toggle("df-en-portada", !s);
       portada.hidden = Boolean(s);
@@ -413,19 +471,27 @@
       } else {
         if (!cajas[s.id]) {
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
-          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
+          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", ...(modo ? { modo } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
           bloque.append(caja, pie);
           cajas[s.id] = bloque;
           lugar.append(bloque);
           montar(caja);
+        } else {
+          const { abrirModo, direccion } = cajas[s.id].querySelector(".datafora").datafora;
+          if (["pasos", "retos"].includes(modo)) abrirModo(modo);
+          ponerDireccion(direccion());
         }
         document.title = `${s.titulo}. ${titulo}`;
         // Al pasar de una simulación a otra se vuelve al comienzo
         const y = panel.getBoundingClientRect().top + window.scrollY - 90;
         if (!primera && window.scrollY > y) window.scrollTo(0, y);
       }
-      if (s) select.value = s.id;
+      if (s) {
+        abridor.querySelector("small").textContent = s.capitulo;
+        abridor.querySelector("b").textContent = s.titulo;
+        opciones.forEach((a, k) => { if (k === i) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      }
       primera = false;
     }
     window.addEventListener("hashchange", abrir);
