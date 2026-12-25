@@ -890,17 +890,17 @@ Dado que los datos son los siguientes:
 
 | Zona   | Sí ($x$) | No ($n - x$) | Total ($n$) |
 |--------|----------|--------------|-------------|
-| Rural  | 70       | 80           | 150         |
 | Urbana | 141      | 59           | 200         |
+| Rural  | 70       | 80           | 150         |
 
--   Éxitos en zonas rurales: $x_1 = 70$.
--   Éxitos en zonas urbanas: $x_2 = 141$.
--   Tamaño total de la muestra: $n_1 + n_2 = 150 + 200 = 350$.
+-   Éxitos en zonas urbanas: $x_1 = 141$.
+-   Éxitos en zonas rurales: $x_2 = 70$.
+-   Tamaño total de la muestra: $n_1 + n_2 = 200 + 150 = 350$.
 
 Sustituyendo en la fórmula:
 
 $$
-\hat{\pi} = \frac{x_1 + x_2}{n_1 + n_2} = \frac{70 + 141}{150 + 200} = \frac{211}{350} \approx 0.603.
+\hat{\pi} = \frac{x_1 + x_2}{n_1 + n_2} = \frac{141 + 70}{200 + 150} = \frac{211}{350} \approx 0.603.
 $$
 
 La proporción combinada ($\hat{\pi}$) indica que, bajo la hipótesis nula, el apoyo total se distribuye igualmente entre las dos zonas.
