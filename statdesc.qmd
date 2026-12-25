@@ -1460,7 +1460,7 @@ ggplot(promedios,
   labs(x = "Promedio de la escala", y = NULL)
 ```
 
-La barra más larga es la del Congreso, y Flor escribe: "El Congreso es la institución en la que más confían los peruanos". Reconoce el mismo problema del capítulo 3. En la escala original, un valor alto indica menos confianza, de modo que la barra más larga corresponde a la institución con **menor** confianza. El cálculo es correcto, pero el gráfico invita a leerlo al revés.
+La barra más larga es la del Congreso. A primera vista parece la institución en la que más confían los peruanos, pero Flor ya conoce esta escala desde el capítulo 3: un valor alto indica menos confianza. La barra más larga corresponde entonces a la institución con **menor** confianza. El cálculo es correcto, pero el gráfico invita a leerlo al revés.
 
 Para que un valor más alto indique más confianza, Flor invierte la escala. Al restar cada respuesta de 5, el 1 se convierte en 4, el 2 en 3, el 3 en 2 y el 4 en 1. La función `across()` aplica la misma operación a todas las columnas que empiezan con `confianza_`:
 

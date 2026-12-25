@@ -11,7 +11,7 @@ source("estilos/configurar.R")
 
 # Probabilidad
 
-Flor encontró que 60 de las 1194 personas que respondieron (5.0%) confían en el Congreso. Una compañera le pregunta qué habría pasado si la encuesta hubiera entrevistado a otras 1200 personas. "Lo mismo, 5%", responde Flor. Luego piensa en una moneda: si la lanza cien veces, no siempre obtiene cincuenta caras. En este capítulo aprenderemos a describir ese tipo de variación, y al final Flor simulará mil encuestas para revisar su respuesta.
+Flor encontró que 60 de las 1194 personas que respondieron (5.0%) confían en el Congreso. Una compañera le pregunta qué habría pasado si la encuesta hubiera entrevistado a otras 1200 personas. ¿Habría salido otra vez 5%? Flor piensa en una moneda: si la lanza cien veces, no siempre obtiene cincuenta caras. Con las encuestas debería ocurrir algo parecido, aunque todavía no sabe cuánto pueden variar. En este capítulo aprenderemos a describir ese tipo de variación, y al final Flor simulará mil encuestas para responderle.
 
 Luego de abordar los elementos descriptivos del análisis de datos, el siguiente paso es introducir la inferencia estadística. Este enfoque permite extender los resultados obtenidos en una muestra hacia afirmaciones más generales sobre una población.
 
@@ -592,7 +592,7 @@ Por otro lado, la desviación estándar controla la dispersión de los datos: un
 
 ## Propiedades de la distribución normal
 
-La distribución normal es la más importante para la inferencia estadística, por lo que conviene describir sus características con más detalle.
+Si nos vamos a embarcar en la inferencia, la distribución más importante es la distribución normal, y por ello merece su propio apartado.
 
 Su forma es simétrica y tiene apariencia de campana. Esta distribución se define por dos parámetros clave: la media ($\mu$) y la desviación estándar ($\sigma$). La media es el valor central donde la mayor parte de los datos se agrupan, mientras que la desviación estándar mide qué tan dispersos están los datos alrededor de la media.
 
@@ -686,7 +686,7 @@ ggplot(base, aes(x, y)) +
   labs(x = "Desviaciones estándar respecto a la media (z)", y = "Densidad")
 ```
 
-Los siguientes ejemplos muestran cómo se usa cada una.
+No te preocupes si esto resulta particularmente complejo, lo es. Intenta entender y poner en práctica los siguientes ejemplos.
 
 Como ya sabes, la distribución normal describe fenómenos continuos simétricos. En la vida real, puede modelar características como la **altura de las personas**.
 
@@ -1027,9 +1027,9 @@ curva(alturas_170, c(130, 210), list("#A0134F" = c(160, 180))) +
 
 ## Distribución muestral
 
-Con las bases de la probabilidad y la distribución normal podemos dar el siguiente paso hacia la inferencia.
+Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribución normal, es momento de ponernos manos a la obra y ver cómo podemos integrarlas en la inferencia.
 
-En el capítulo anterior vimos que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
+¿Recuerdas el capítulo anterior? Vimos que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
 
 | **Medida** | **Parámetro (población)** | **Estadístico (muestra)** |
 |:-----------------------------|:----------------------------:|:----------------------------:|
@@ -1426,7 +1426,7 @@ mil_encuestas = data.frame(
 sum(mil_encuestas$confian == 60)
 ```
 
-Solo 50 de las mil encuestas repiten el resultado de 60 personas. Al responder "lo mismo, 5%", Flor confundió el porcentaje de la población, que en esta simulación es fijo, con el porcentaje de cada muestra, que cambia según a quiénes se entrevista.
+Solo 50 de las mil encuestas repiten el resultado de 60 personas. El porcentaje de la población es fijo en esta simulación. El de cada muestra cambia según a quiénes se entrevista.
 
 ```{r}
 #| label: fig-flor-encuestas
@@ -1456,7 +1456,7 @@ Los dos valores son casi iguales, cerca de 0.63 puntos porcentuales. La fórmula
 quantile(mil_encuestas$porcentaje, c(0.025, 0.975))
 ```
 
-La respuesta corregida es: "Si en la población confiara el 5%, la mayoría de las encuestas de este tamaño daría un resultado entre 3.8% y 6.3%". Pero Flor no conoce el porcentaje de la población, porque eso es lo que quiere averiguar. Solo tiene el 5.0% de una muestra. En el siguiente capítulo recorrerá el camino inverso: partirá de su muestra para estimar el valor de la población.
+Flor ya tiene una respuesta para su compañera: "Si en la población confiara el 5%, la mayoría de las encuestas de este tamaño daría un resultado entre 3.8% y 6.3%". Pero Flor no conoce el porcentaje de la población, porque eso es lo que quiere averiguar. Solo tiene el 5.0% de una muestra. En el siguiente capítulo recorrerá el camino inverso: partirá de su muestra para estimar el valor de la población.
 
 ## Resumen del capítulo
 

@@ -486,7 +486,7 @@ Por eso, aquí tienes una tabla con una clasificación que te ayudará a explora
 
 : Funciones de R según su uso {#tbl-funciones}
 
-**Nota:** No hace falta que las conozcas todas ahora. La tabla sirve como referencia, y veremos muchas de estas funciones en detalle a medida que avancemos en el libro.
+**Nota:** No te preocupes, no hace falta que las conozcas todas aún. La tabla sirve como referencia, y veremos muchas de estas funciones en detalle a medida que avancemos en el libro.
 
 ## Paquetes
 
@@ -521,7 +521,7 @@ Por ejemplo, el paquete `psych` tiene una función `describe` que produce un
 psych::describe(iris)
 ```
 
-Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. En el capítulo 4 (Estadística descriptiva) veremos cómo calcular e interpretar estas estadísticas con un paquete similar, `dlookr`, y volveremos a usar `psych` más adelante.
+Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas, no te asustes: en el capítulo 4 (Estadística descriptiva) veremos cómo calcular e interpretar estas estadísticas con un paquete similar, `dlookr`, y volveremos a usar `psych` más adelante.
 
 **Recuerda:**
 
@@ -1123,7 +1123,14 @@ round(porcentajes, 1)
 
 El porcentaje de "Ninguna" pasa de 70.2% a 70.5%. El cambio es pequeño porque solo seis personas no respondieron, pero puede ser grande en preguntas que muchas personas dejan sin contestar. Desde ahora, Flor anotará junto a cada porcentaje cuántas personas respondieron, es decir, su **base**.
 
-Flor considera que una persona confía en el Congreso si respondió "mucha" o "algo". Selecciona esos dos elementos por su nombre y los suma:
+Flor considera que una persona confía en el Congreso si respondió "mucha" o "algo". Intenta seleccionar esos dos elementos por su nombre:
+
+```{r}
+#| error: true
+sum(conteos[c(Mucha, Algo)])
+```
+
+R responde con un error: no encuentra ningún objeto llamado `Mucha`. A todos nos pasa. Sin comillas, R busca un objeto con ese nombre, y Flor quería referirse a un texto. Añade las comillas y repite la suma:
 
 ```{r}
 sum(conteos[c("Mucha", "Algo")])

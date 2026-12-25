@@ -21,11 +21,11 @@ En este proceso, la estadística nos permite organizar y describir los datos de 
 
 En este libro nos acompaña ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor tiene una pregunta sobre el Perú: ¿quiénes confían en el Congreso y qué factores se asocian con esa confianza? Para responderla usará las respuestas peruanas del **Latinobarómetro 2023**, una encuesta de opinión pública que se aplica en varios países de América Latina.
 
-Su estudio avanza con el libro. En cada capítulo, Flor da un paso más con lo que acabas de aprender, comete un error frecuente y lo corrige. En el último tendrá una respuesta para su pregunta y sabrá qué puede afirmar a partir de sus datos.
+Su estudio avanza con el libro. Flor irá incorporando los contenidos que vayamos abordando en cada capítulo. Como todos nosotros, puede que cometa errores, pero esos errores le servirán para entender mejor sus datos y llegar, al final del libro, a una respuesta para su pregunta.
 
 ![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="80%"}
 
-La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. @agresti2018 divide sus métodos en tres categorías: diseño, descripción e inferencia.
+La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. Pero, ¿a qué herramientas nos referimos? @agresti2018 divide sus métodos en tres categorías: diseño, descripción e inferencia.
 
 El **diseño** es generalmente el primer paso en la investigación. Se refiere a planificar un estudio para recopilar y analizar pruebas empíricas de manera que el investigador pueda responder a las preguntas planteadas [@ragin2007construccion]. Por ejemplo, en una encuesta, el diseño determina cómo seleccionar a las personas que se entrevistarán y cómo elaborar el cuestionario que se administrará.
 
@@ -246,7 +246,7 @@ Elegir el método de muestreo adecuado depende de los objetivos del estudio, las
 
 ## Estadística descriptiva e inferencial
 
-Ya hemos definido qué son los datos, las variables y el muestreo. Una vez seleccionada la muestra y recopilada la información, contamos con una base de datos lista para analizar. El siguiente paso es conocer las dos grandes ramas de la estadística: la **estadística descriptiva** y la **estadística inferencial**.
+Perfecto, ya hemos definido qué son los datos, las variables y el muestreo. Una vez seleccionada la muestra y recopilada la información, contamos con una base de datos lista para analizar. Pero, ¿por dónde empezamos? El siguiente paso es explorar las dos grandes ramas de la estadística: la **estadística descriptiva** y la **estadística inferencial**.
 
 A lo largo de los próximos capítulos, este libro se centrará en explicar y aplicar estas herramientas en investigaciones sociales. La estadística descriptiva y la inferencial son los pilares que sostendrán gran parte del análisis que realizaremos. Mientras que la descriptiva nos ayudará a organizar y entender los datos que recolectamos, la inferencial nos permitirá extraer conclusiones significativas que trasciendan nuestra muestra.
 

@@ -19,7 +19,7 @@ En los capítulos anteriores vimos cómo hacer estimaciones y pruebas de signifi
 
 ## Regresión lineal simple
 
-En el capítulo 4 usamos un gráfico de dispersión para observar la relación entre el PIB per cápita y la esperanza de vida de los países en 2007, con los datos de Gapminder. Partiremos del mismo ejemplo.
+¿Recuerdas nuestro ejemplo sobre la relación entre el PIB per cápita y la esperanza de vida de los países en 2007? En el capítulo 4 la observamos con un gráfico de dispersión. Partiremos del mismo ejemplo.
 
 ```{r}
 library(gapminder)
@@ -281,9 +281,9 @@ La curva se adapta mejor a los datos, pero no produce una ecuación que podamos 
 
 ### Mínimos cuadrados ordinarios (OLS)
 
-La recta de regresión se obtiene con un método llamado **mínimos cuadrados ordinarios** (OLS, por sus siglas en inglés), que elige el intercepto y la pendiente que mejor se ajustan a los datos.
+Ya sabemos para qué sirve la recta. Pero, ¿de dónde sale, y cómo sabemos cuál representa mejor los datos? La recta de regresión se obtiene con un método llamado **mínimos cuadrados ordinarios** (OLS, por sus siglas en inglés), que elige el intercepto y la pendiente que mejor se ajustan a los datos.
 
-Para medir el ajuste usamos el **error**, la distancia vertical entre un valor observado ($y_i$) y el valor que predice la recta para ese punto ($\hat{y}_i$):
+¿Y qué significa "mejor ajuste"? Queremos que la recta esté lo más cerca posible de todos los puntos. Para medirlo usamos el **error**, la distancia vertical entre un valor observado ($y_i$) y el valor que predice la recta para ese punto ($\hat{y}_i$):
 
 $$
 \text{Error} = y_i - \hat{y}_i
@@ -316,14 +316,14 @@ $$
 \text{Suma de errores al cuadrado} = \sum (y_i - \hat{y}_i)^2
 $$
 
-De todas las rectas posibles, OLS elige la que tiene la menor suma. Los errores se elevan al cuadrado por dos razones:
+De todas las rectas posibles, OLS elige la que tiene la menor suma. Pero, ¿por qué el cuadrado de los errores y no simplemente los errores? Por dos razones:
 
 1.  Todos los valores se vuelven positivos, así que los errores por encima y por debajo de la recta no se anulan entre sí.
 2.  Los errores grandes pesan más, lo que evita que la recta quede muy lejos de algunos puntos.
 
 ### Desviación estándar condicional
 
-La recta representa el valor promedio de $y$ para cada valor de $x$. Las viviendas ubicadas a la misma distancia del metro tienen precios distintos, que se dispersan alrededor de ese promedio.
+¿Quiere decir la recta que todas las viviendas a una misma distancia cuestan lo mismo? No. La recta representa el valor promedio de $y$ para cada valor de $x$. Las viviendas ubicadas a la misma distancia del metro tienen precios distintos, que se dispersan alrededor de ese promedio.
 
 El modelo mide esa dispersión con un tercer parámetro, la **desviación estándar condicional** ($\sigma$). Si $\sigma$ es pequeña, los puntos están cerca de la recta. Si es grande, el modelo describe la relación con menos precisión.
 
@@ -479,7 +479,7 @@ En la parte inferior están la desviación estándar condicional (`Residual stan
 
 ## Inferencia de coeficientes para el modelo lineal
 
-El modelo se ajustó con una muestra de viviendas. Con otra muestra habríamos obtenido una recta algo distinta. Igual que con las medias y las proporciones, queremos saber qué podemos afirmar sobre la población.
+Hasta aquí hemos descrito nuestras viviendas. ¿Podemos decir algo más allá de ellas? El modelo se ajustó con una muestra, y con otra muestra habríamos obtenido una recta algo distinta. Igual que con las medias y las proporciones, queremos saber qué podemos afirmar sobre la población.
 
 En la población, la relación se expresa así:
 
@@ -810,7 +810,7 @@ El coeficiente de `n_convenience` es 0.36. Entre viviendas ubicadas a la misma d
 
 ### Control de variables
 
-Cuando interpretamos un coeficiente manteniendo constantes las demás variables, decimos que **controlamos** por ellas. La pregunta del modelo simple es qué relación hay entre $x_1$ e $y$. La del modelo múltiple es qué relación queda entre $x_1$ e $y$ después de tomar en cuenta a $x_2$, $x_3$ y las demás.
+Pero, ¿qué significa exactamente "controlar por" una variable? Cuando interpretamos un coeficiente manteniendo constantes las demás variables, decimos que **controlamos** por ellas. La pregunta del modelo simple es qué relación hay entre $x_1$ e $y$. La del modelo múltiple es qué relación queda entre $x_1$ e $y$ después de tomar en cuenta a $x_2$, $x_3$ y las demás.
 
 El control importa cuando las variables explicativas están relacionadas entre sí. En un estudio sobre participación electoral podríamos encontrar que las personas mayores votan más que las jóvenes. Si las personas mayores también tienen más interés en la política, una parte de la diferencia que atribuimos a la edad se debe a ese interés. Al incluir ambas variables podemos ver qué parte se mantiene.
 
@@ -893,11 +893,11 @@ vif(modelo_multiple)
 
 Un VIF de 1 indica que la variable no está relacionada con las demás. Como referencia, se suele revisar el modelo cuando supera 5, y con más razón cuando supera 10. Los valores de nuestro modelo están muy por debajo. Son iguales porque solo hay dos variables explicativas, y la relación de la primera con la segunda es la misma que la de la segunda con la primera.
 
-La distancia y las tiendas están relacionadas, pero no tanto como para impedir que el modelo separe sus aportes.
+Entonces, ¿qué nos dice este resultado? Que la distancia y las tiendas están relacionadas, pero no tanto como para impedir que el modelo separe sus aportes.
 
 ### R² en la regresión múltiple
 
-En la regresión múltiple, $R^2$ indica qué proporción de la variabilidad de $y$ explican todas las variables juntas. Tiene una limitación: nunca disminuye al añadir una variable, aunque esa variable no tenga ninguna relación con $y$. Si solo miramos $R^2$, el modelo con más variables siempre parecerá mejor.
+¿Vale la pena añadir una variable más? ¿Estamos explicando mejor el fenómeno o solo estamos complicando el modelo? En la regresión múltiple, $R^2$ indica qué proporción de la variabilidad de $y$ explican todas las variables juntas. Tiene una limitación: nunca disminuye al añadir una variable, aunque esa variable no tenga ninguna relación con $y$. Si solo miramos $R^2$, el modelo con más variables siempre parecerá mejor.
 
 El **R² ajustado** corrige este problema con una penalización por cada variable incluida. Aumenta solo cuando la nueva variable aporta más de lo que se esperaría por azar.
 
@@ -974,6 +974,8 @@ Todos los valores p son menores que 0.05, así que rechazamos la hipótesis nula
 ### Modelos múltiples con interacción
 
 En los modelos anteriores, cada variable tiene la misma pendiente en todos los casos y los aportes se suman. Se llaman **modelos aditivos**. A veces la relación entre dos variables cambia según el valor de una tercera. Esa situación se llama **interacción**.
+
+Entonces, ¿cómo sabemos si necesitamos modelar una interacción? A veces es una hipótesis teórica, pero muchas veces podemos verlo en un gráfico.
 
 Veamos un ejemplo con datos simulados de 200 personas. La variable respuesta es la satisfacción con el gobierno local, de 1 a 10. Las variables explicativas son el ingreso mensual, entre 1000 y 5000 soles, y la zona de residencia, urbana o rural.
 
@@ -1189,7 +1191,7 @@ Su estudio empezó con un cuestionario para sus compañeros y termina con una re
 
 ## Otros modelos de regresión
 
-El modelo lineal es adecuado cuando la variable respuesta es numérica y su relación con las variables explicativas es aproximadamente lineal. Muchas variables de las ciencias sociales no cumplen esas condiciones. La respuesta de Flor sobre el Congreso, por ejemplo, tiene cuatro categorías ordenadas. Esta sección presenta otros modelos y los casos en los que se usan, como punto de partida para que los estudies por tu cuenta.
+El mundo de las regresiones es más amplio que la línea recta. El modelo lineal es adecuado cuando la variable respuesta es numérica y su relación con las variables explicativas es aproximadamente lineal. Muchas variables de las ciencias sociales no cumplen esas condiciones. La respuesta de Flor sobre el Congreso, por ejemplo, tiene cuatro categorías ordenadas. En este apartado no voy a mostrar en detalle cada técnica, porque el capítulo ya es más largo de lo que esperaba, pero sí voy a trazar un mapa que te sirva para investigar con mayor profundidad.
 
 ### Relaciones no lineales
 

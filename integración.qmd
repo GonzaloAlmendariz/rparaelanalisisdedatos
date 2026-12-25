@@ -17,7 +17,7 @@ options(ggplot2.discrete.colour = NULL, ggplot2.discrete.fill = NULL)
 
 Hasta ahora Flor ha trabajado con cuatro conteos que copió de la documentación. Con ellos sabe cuántas personas confían en el Congreso, pero no quiénes son ni qué opinan sobre otros temas. Para averiguarlo necesita la base completa del Latinobarómetro 2023, que reúne a 19 205 personas de 17 países y tiene 274 columnas con nombres como `P13ST.D`.
 
-En este capítulo aprenderemos a importar una base de datos, limpiarla, transformarla y representarla en gráficos. Trabajaremos con **`data.frames`** y **`tibbles`**, y al final Flor preparará la base que usará en el resto de su estudio.
+¿Cómo podemos usar R para analizar datos como estos? En este capítulo aprenderemos a importar una base de datos, limpiarla, transformarla y representarla en gráficos. Trabajaremos con **`data.frames`** y **`tibbles`**, y al final Flor preparará la base que usará en el resto de su estudio.
 
 A lo largo del capítulo, nos centraremos en varios aspectos clave que forman parte del flujo de trabajo en el análisis de datos utilizando herramientas del tidyverse:
 
@@ -299,6 +299,8 @@ dim(encuesta_csv)
 # Consultamos los nombres de las columnas
 colnames(encuesta_csv)
 ```
+
+Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 ## Limpieza
 
@@ -655,7 +657,7 @@ gapminder %>%
 
 ```
 
-Este resultado mezcla a todos los países en todos los años, por lo que no describe ningún momento en particular. Conviene centrar el análisis en un solo año. Podemos filtrar los valores solo para el año 2007 con `filter()` y luego conectarlo con `arrange()` y `desc()` para ordenarlo de mayor a menor. Para concatenar acciones solo debemos conectarlas con el operador pipe (`%>%`)
+Esto es fenomenal, pero si tomamos a todos los países en cualquier momento no tenemos una fotografía muy clara de los hechos. Quizás convendría centrarnos en un solo año. Podemos filtrar los valores solo para el año 2007 con `filter()` y luego conectarlo con `arrange()` y `desc()` para ordenarlo de mayor a menor. Para concatenar acciones solo debemos conectarlas con el operador pipe (`%>%`)
 
 ```{r}
 # Tomamos el conjunto de datos gapminder

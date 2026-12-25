@@ -997,7 +997,7 @@ Esto no basta para decir que el programa causó la mejora. Como no tenemos un gr
 
 ## Comparación de múltiples grupos
 
-Para comparar las medias de dos grupos usamos la prueba t. Cuando hay más de dos grupos necesitamos otras pruebas, que veremos en esta sección.
+Perfecto, ya sabemos que para comparar las medias de **dos grupos** usamos la **prueba t**. Pero, ¿qué sucede cuando tenemos **más de dos grupos**?
 
 ![Comparar varios grupos requiere mirar cada par](images/flor/flor-compara-grupos.png){fig-align="center" width="80%"}
 
@@ -1125,7 +1125,7 @@ tidy(anova_resultado)
 
 El **valor p de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo está asociado al nivel de satisfacción.
 
-El resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
+Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
 Para profundizar en estos resultados, necesitamos una **prueba posterior** (*post hoc*), como la **prueba de Tukey**, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
 
@@ -1156,7 +1156,7 @@ tidy(anova_sin_manufactura)
 
 El nuevo ANOVA sin **Manufactura** da un **valor p de 0.0511**, apenas por encima del umbral de 0.05. En sentido estricto, **ya no hay diferencias significativas** entre los sectores restantes (**Tecnología, Finanzas, Educación y Salud**): no tenemos suficiente evidencia para decir que sus niveles de satisfacción son distintos. Pero el resultado quedó en el borde, así que tampoco podemos afirmar que sean iguales. De hecho, la prueba de Tukey ya nos había mostrado una diferencia entre Salud y Finanzas.
 
-Este ejemplo muestra por qué conviene complementar un ANOVA con otras pruebas. Si solo nos hubiéramos quedado con el primer resultado, podríamos haber pensado que **todos los sectores** tenían diferencias significativas en la satisfacción laboral. Sin embargo, al hacer la prueba sin Manufactura, la evidencia es mucho más débil: **las diferencias son menores**. Esto indica que **buena parte de la variabilidad detectada en el primer ANOVA se debía a Manufactura**, que tenía niveles de satisfacción claramente más bajos.
+¿Ves lo importante que es complementar un ANOVA con otras pruebas? Si solo nos hubiéramos quedado con el primer resultado, podríamos haber pensado que **todos los sectores** tenían diferencias significativas en la satisfacción laboral. Sin embargo, al hacer la prueba sin Manufactura, la evidencia es mucho más débil: **las diferencias son menores**. Esto indica que **buena parte de la variabilidad detectada en el primer ANOVA se debía a Manufactura**, que tenía niveles de satisfacción claramente más bajos.
 
 Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado las diferencias entre sectores. Aquí es donde las pruebas posteriores como la de Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
 
@@ -1164,7 +1164,7 @@ El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se ut
 
 ### Chi-cuadrado
 
-La prueba ANOVA compara medias entre tres o más grupos cuando los datos son numéricos. Para comparar proporciones entre varios grupos usamos la prueba de chi-cuadrado.
+De acuerdo, si la prueba ANOVA nos permite comparar medias entre tres o más grupos cuando los datos son numéricos, ¿qué ocurre cuando queremos analizar proporciones en grupos diferentes? En estos casos usamos la prueba de chi-cuadrado.
 
 Como ejemplo, analizaremos si el **nivel educativo** de una persona está relacionado con su **tipo de empleo**. Tenemos datos de 500 personas, con la educación clasificada en tres categorías:
 
