@@ -1750,10 +1750,10 @@ d)  Envejecer causa una reducción del 72% en el uso de redes sociales.
 
 **5.** Un informe presenta la distribución del voto según el género:
 
-| Género  | Candidato A | Candidato B | Candidato C |
-|---------|-------------|-------------|-------------|
-| Hombres | 45%         | 30%         | 25%         |
-| Mujeres | 35%         | 50%         | 15%         |
+| Género             | Candidato A        | Candidato B        | Candidato C        |
+|--------------------|--------------------|--------------------|--------------------|
+| Hombres            | 45%                | 30%                | 25%                |
+| Mujeres            | 35%                | 50%                | 15%                |
 
 ¿Qué gráfico es el más adecuado para comparar estas distribuciones?
 

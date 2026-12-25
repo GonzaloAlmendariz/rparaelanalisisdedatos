@@ -95,7 +95,7 @@ Comprueba tres puntos en tu respuesta: que la unidad de observación coincida co
 
 ### Código {.unnumbered .unlisted}
 
-**6.**
+**6.** Cada línea devuelve lo siguiente:
 
 ```{r}
 numeros = c(2, 4, 6, 8)
@@ -126,7 +126,7 @@ factor(respuestas,
        ordered = TRUE)
 ```
 
-**9.**
+**9.** Cada columna es un vector con cuatro elementos:
 
 ```{r}
 encuesta = data.frame(
@@ -143,7 +143,7 @@ La edad promedio es de 32 años y tres de las cuatro personas votarán. Si R mue
 
 ### Caso {.unnumbered .unlisted}
 
-**10.**
+**10.** El promedio y las comparaciones se obtienen con operaciones sobre el vector:
 
 ```{r}
 participacion = c(67.5, 74.6, 65.8, 78.3, 68.3, 66.7)
@@ -212,7 +212,7 @@ gapminder %>%
 
 La diferencia es considerable: sin el filtro, el resultado para África es de 48.9 años, y en 2007 fue de 54.8. Un código que se ejecuta sin errores puede responder una pregunta distinta de la que se planteó.
 
-**9.**
+**9.** Primero se crea la columna y después se calcula el porcentaje por región:
 
 ```{r}
 bienestar %>% 
@@ -228,7 +228,7 @@ El Oeste tiene la mayor proporción de localidades con acceso alto (91.3%) y el 
 
 ### Caso {.unnumbered .unlisted}
 
-**10.**
+**10.** Se seleccionan los países y se comparan los dos años:
 
 ```{r}
 andinos = gapminder %>% 
@@ -274,7 +274,7 @@ El país con el mayor aumento y el país con el nivel más alto son distintos, y
 
 ### Código {.unnumbered .unlisted}
 
-**6.**
+**6.** Se calculan ambas medidas antes y después del cambio:
 
 ```{r}
 ingresos = c(1100, 1200, 1250, 1300, 1400, 1500, 1650)
@@ -314,7 +314,7 @@ round(prop.table(tabla, margin = 2) * 100, 1)
 
 El 59.4% de las personas con educación superior tiene un empleo formal. La segunda tabla, con `margin = 2`, muestra la composición de cada tipo de empleo: el 33.5% de las personas con empleo formal tiene educación superior. Ambos porcentajes usan los mismos 85 casos, divididos entre bases distintas (143 y 254).
 
-**9.**
+**9.** Ambas medias se pueden calcular en un mismo `summarise()`:
 
 ```{r}
 gapminder %>% 
@@ -327,7 +327,7 @@ La media simple (70.7 años) responde cuál es la esperanza de vida promedio de 
 
 ### Caso {.unnumbered .unlisted}
 
-**10.**
+**10.** Se comparan primero las medidas de los dos años y después la dispersión de cada continente:
 
 ```{r}
 dos_periodos = gapminder %>% 
@@ -376,7 +376,7 @@ Un aumento de la media no informa sobre la dispersión, por lo que ambas medidas
 
 ### Código {.unnumbered .unlisted}
 
-**6.**
+**6.** Se resta la probabilidad acumulada hasta 185 cm:
 
 ```{r}
 1 - pnorm(185, mean = 175, sd = 10)
@@ -392,7 +392,7 @@ qnorm(0.95, mean = 175, sd = 10)
 
 El 95% de los hombres de la región mide 191.4 cm o menos.
 
-**8.**
+**8.** El prefijo `d` se usa para un valor exacto y el prefijo `p`, para un acumulado:
 
 ```{r}
 dpois(3, lambda = 5)       # Exactamente 3
@@ -402,7 +402,7 @@ ppois(3, lambda = 5)       # 3 o menos
 
 Las probabilidades son 14.0%, 26.5% y 6.8%. En el tercer caso se resta `ppois(8, ...)` porque "más de 8" comienza en 9. En una variable discreta es importante precisar si el valor límite está incluido.
 
-**9.**
+**9.** La simulación se repite con los dos tamaños de muestra:
 
 ```{r}
 internet = read_csv("datos/internet.csv")
@@ -423,7 +423,7 @@ La dispersión simulada (1.06) es muy cercana a la que indica la fórmula del er
 
 ### Caso {.unnumbered .unlisted}
 
-**10.**
+**10.** Se calcula el valor esperado y la probabilidad de un resultado igual o mayor al observado:
 
 ```{r}
 # Votantes a favor esperados con un apoyo del 50%
@@ -470,7 +470,7 @@ prop.test(210, 350)$conf.int
 
 Si solo conoces el porcentaje, el conteo se obtiene con `0.6 * 350`.
 
-**8.**
+**8.** El error estándar divide la desviación estándar entre la raíz cuadrada del número de casos:
 
 ```{r}
 bienestar_completo = bienestar %>% 
@@ -548,7 +548,7 @@ t.test(rendimiento$después, rendimiento$antes,
 
 La diferencia promedio es la misma en ambos casos (9.3 puntos), pero el intervalo pareado es más estrecho: de 7.1 a 11.5 puntos, frente a uno de 4.2 a 14.4. La prueba pareada analiza el cambio de cada estudiante y descarta las diferencias de nivel que ya existían entre ellos.
 
-**7.**
+**7.** La tabla contiene la proporción de cada tipo de empleo dentro de cada nivel educativo:
 
 ```{r}
 tabla = table(edu_emp$nivel_educativo, edu_emp$tipo_empleo)
@@ -570,7 +570,7 @@ summary(anova_region)
 
 El p-valor es de 0.595, por lo que no hay evidencia de que el ingreso promedio difiera entre las regiones. No corresponde aplicar la prueba de Tukey, que sirve para identificar qué grupos difieren cuando el ANOVA es significativo. Hacer diez pruebas t, una por cada par de regiones, aumentaría la probabilidad de cometer un error tipo I.
 
-**9.**
+**9.** Los espacios se completan con `zona`, `bootstrap` y `diff in means`:
 
 ```{r}
 set.seed(123)
@@ -587,7 +587,7 @@ El intervalo del 95% va de -156 a 508 soles. Como incluye el cero, no hay eviden
 
 ### Caso {.unnumbered .unlisted}
 
-**10.**
+**10.** Un boxplot muestra las dos distribuciones:
 
 ```{r}
 #| fig-asp: 0.45
@@ -640,7 +640,7 @@ coef(modelo)
 
 También funciona `casas %>% lm(price_twd_msq ~ n_convenience, data = .)`, donde el punto indica el lugar que ocupan los datos.
 
-**7.**
+**7.** Las predicciones se comparan con el rango de los datos:
 
 ```{r}
 predict(modelo, data.frame(n_convenience = 5))
@@ -650,7 +650,7 @@ range(casas$n_convenience)
 
 El modelo estima un precio de 12.2 decenas de miles de dólares taiwaneses por metro cuadrado para una vivienda con 5 tiendas cercanas, y de 40.1 para una con 40. Las viviendas de la base tienen entre 0 y 10 tiendas. La segunda predicción es una extrapolación: supone que la relación lineal continúa fuera del rango observado, sin datos que lo respalden. R no muestra ninguna advertencia, así que la revisión del rango queda a cargo de quien analiza.
 
-**8.**
+**8.** El efecto de 500 metros se obtiene al multiplicar el coeficiente por 500:
 
 ```{r}
 modelo_multiple = lm(price_twd_msq ~ dist_to_mrt_m + n_convenience, 
@@ -663,7 +663,7 @@ coef(modelo_multiple)["dist_to_mrt_m"] * 500
 
 La vivienda más alejada cuesta, en promedio, 0.84 unidades menos por metro cuadrado, es decir, unos 8400 dólares taiwaneses. El coeficiente parece pequeño (-0.0017) porque corresponde a un solo metro. Multiplicarlo por una distancia con sentido práctico facilita su lectura.
 
-**9.**
+**9.** La pendiente urbana es la suma de dos coeficientes:
 
 ```{r}
 modelo_interaccion = lm(satisfaccion ~ ingreso * zona, 
@@ -679,7 +679,7 @@ En la zona rural, que es el grupo de referencia, 1000 soles más de ingreso se a
 
 ### Caso {.unnumbered .unlisted}
 
-**10.**
+**10.** Primero se observa la relación y después se ajusta el modelo:
 
 ```{r}
 #| fig-asp: 0.6

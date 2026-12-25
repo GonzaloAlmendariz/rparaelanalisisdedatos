@@ -1492,43 +1492,35 @@ d)  `bienestar %>% filter(region = "Norte")`
 
 **5.** Quieres un gráfico de dispersión con el acceso a servicios en el eje horizontal, el ingreso mensual en el vertical y un color de punto para cada región. ¿Qué código es correcto?
 
-a)  
+a)  ``` r
+    ggplot(bienestar, 
+           aes(x = acceso_a_servicios, 
+               y = ingreso_mensual, 
+               color = region)) +
+      geom_point()
+    ```
 
-``` r
-ggplot(bienestar, 
-       aes(x = acceso_a_servicios, 
-           y = ingreso_mensual, 
-           color = region)) +
-  geom_point()
-```
+b)  ``` r
+    ggplot(bienestar, 
+           aes(x = ingreso_mensual, 
+               y = acceso_a_servicios, 
+               fill = region)) +
+      geom_point()
+    ```
 
-b)  
+c)  ``` r
+    ggplot(bienestar, 
+           aes(x = acceso_a_servicios, 
+               y = ingreso_mensual)) +
+      geom_point(color = region)
+    ```
 
-``` r
-ggplot(bienestar, 
-       aes(x = ingreso_mensual, 
-           y = acceso_a_servicios, 
-           fill = region)) +
-  geom_point()
-```
-
-c)  
-
-``` r
-ggplot(bienestar, 
-       aes(x = acceso_a_servicios, 
-           y = ingreso_mensual)) +
-  geom_point(color = region)
-```
-
-d)  
-
-``` r
-ggplot(bienestar, 
-       aes(x = acceso_a_servicios, 
-           y = ingreso_mensual)) +
-  geom_point(aes(color = "region"))
-```
+d)  ``` r
+    ggplot(bienestar, 
+           aes(x = acceso_a_servicios, 
+               y = ingreso_mensual)) +
+      geom_point(aes(color = "region"))
+    ```
 
 ### Código {.unnumbered .unlisted}
 
