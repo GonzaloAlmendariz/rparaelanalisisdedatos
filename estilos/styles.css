@@ -167,6 +167,23 @@ pre code { background: none; border: 0; padding: 0; }
    Tablas y fórmulas anchas: se desplazan dentro de su espacio
    ============================================================ */
 main.content table { font-size: .95rem; }
+main.content table td, main.content table th { text-align: left; }
+main.content table:not(.resultado table) thead { background: #e4e8fc; }
+
+/* Data frames que devuelve el código (estilos/resultados.R) */
+.resultado { margin: .4rem 0 1.4rem 1rem; overflow-x: auto; }
+main.content .resultado table { width: auto; font-size: .85rem; border-collapse: collapse; margin: 0; }
+.resultado th, .resultado td {
+  padding: .2rem .9rem .2rem 0;
+  text-align: left;
+  vertical-align: top;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.resultado thead tr { border-bottom: 2px solid var(--accent2); }
+.resultado th span { display: block; font-weight: 400; font-size: .75rem; color: #75686d; }
+.resultado .num { text-align: right; }
+.resultado p { font-size: .75rem; color: #75686d; margin: .3rem 0 0; text-align: left; }
 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
 
 @media (max-width: 767.98px){

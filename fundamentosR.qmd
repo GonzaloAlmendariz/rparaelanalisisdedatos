@@ -31,7 +31,19 @@ Por lo tanto, R es una herramienta sumamente útil para realizar un gran conjunt
 
 Para dar un poco de contexto, cuando decimos que R es un **"lenguaje de programación"**, nos referimos a que, en este sistema, los usuarios **escribimos código**, y es la máquina la que se encarga de ejecutar las instrucciones, llevando a cabo las tareas que queramos realizar. A diferencia de otros programas que utilizan botones o menús predefinidos, en R el código es el protagonista: aquí especificamos, paso a paso, las operaciones que queremos ejecutar.
 
-![Ejemplo de código en r. Elaboración propia](images/capturas/ejemplo-codigo-r.png){fig-align="center"}
+El siguiente es un ejemplo de código en R:
+
+```{r}
+#| eval: false
+muestra %>%
+  ggplot(aes(x = alturas)) +
+  geom_histogram(binwidth = 2,
+                 fill = "#7486EE",
+                 color = "white") +
+  labs(x = "Altura (cm)",
+       y = "Frecuencia") +
+  theme_minimal()
+```
 
 Llamamos "lenguaje" a estos sistemas porque tienen mucho en común con los idiomas humanos. Así como en español necesitamos un vocabulario para expresar ideas, en R contamos con funciones, objetos y operadores que nos permiten comunicarnos con la computadora. De manera similar, la gramática en un idioma dicta cómo organizar las palabras para construir frases coherentes, y en R la sintaxis define cómo estructurar el código para que sea comprensible y funcional.
 
@@ -68,6 +80,7 @@ Para empezar, vamos a utilizar RStudio. Lo primero que debemos hacer es familiar
 #| label: fig-rstudio-paneles
 #| fig-cap: "Paneles de RStudio"
 #| fig-asp: 0.68
+#| fig-pos: "H"
 #| echo: false
 codigo <- function(x, y, texto) {
   annotate("text", x = x, y = y, label = texto, hjust = 0, vjust = 1, size = 2.2,
@@ -125,13 +138,29 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
 2.  **Establece la carpeta como directorio de trabajo**:
     -   En RStudio, ve al panel **Files**, ubicado generalmente en la parte inferior derecha.
 
-        ![](images/capturas/rstudio-panel-files.png)
+        ```{r}
+        #| label: fig-panel-files
+        #| fig-cap: "Panel Files, con la carpeta del proyecto y sus botones"
+        #| fig-asp: 0.28
+        #| fig-pos: "H"
+        #| echo: false
+        fig_files()
+        ```
 
     -   Puedes usar el botón **New Folder** para crear una nueva carpeta si aún no lo has hecho.
 
     -   Navega hasta la carpeta que creaste y selecciona **More \> Set As Working Directory**. Esto le dice a RStudio que todos los archivos guardados o abiertos estarán relacionados con esta carpeta.
 
-        ![](images/capturas/rstudio-set-working-directory.png)
+        ```{r}
+        #| label: fig-directorio
+        #| fig-cap: "Menú More del panel Files, con la opción que fija el directorio de trabajo"
+        #| fig-asp: 0.4
+        #| fig-pos: "H"
+        #| echo: false
+        fig_files("More", c("Copy...", "Copy To...", "Move...", "Copy Folder Path to Clipboard",
+                            "Set As Working Directory", "Go To Working Directory"),
+                  "Set As Working Directory")
+        ```
 
     -   Verás en la consola un mensaje como:
 
@@ -150,8 +179,17 @@ En cambio, un **documento Quarto** va más allá al permitir combinar texto expl
 1.  **Accede a la ventana Files**:
     -   En RStudio, localiza el panel **Files**. Este panel muestra el contenido de la carpeta de trabajo que configuraste previamente.
 2.  **Crea un nuevo documento Quarto**:
-    -   En el panel **Files**, haz clic en el botón **New File** y selecciona **Quarto Document**.\
-        ![](images/capturas/rstudio-nuevo-documento-quarto.png)
+    -   En el panel **Files**, haz clic en el botón **New Blank File** y selecciona **Quarto Doc...**.
+
+        ```{r}
+        #| label: fig-nuevo-quarto
+        #| fig-cap: "Menú New Blank File del panel Files, con la opción para crear un documento Quarto"
+        #| fig-asp: 0.36
+        #| fig-pos: "H"
+        #| echo: false
+        fig_files("New Blank File", c("R Script", "R Markdown...", "Quarto Doc...",
+                                      "Shiny Web App...", "Text File"), "Quarto Doc...")
+        ```
     -   Aparecerá un cuadro de diálogo donde puedes configurar el título del documento, tu nombre y el formato de salida inicial (HTML es una buena opción para empezar). Haz clic en **Create**.
 3.  **Guarda automáticamente en la carpeta de trabajo**:
     -   Cuando crees el documento desde la ventana **Files**, este se guardará automáticamente en tu carpeta de trabajo configurada. No necesitas realizar pasos adicionales para seleccionar la ubicación.
@@ -179,11 +217,35 @@ Cuando trabajamos con un documento Quarto, seguimos un flujo estructurado que co
 
 Aunque puedes escribir directamente en la consola, las instrucciones que ingresas allí no se guardan automáticamente, por lo que no es ideal para documentar o reproducir tu trabajo.
 
-![](images/capturas/rstudio-consola.png)
+```{r}
+#| label: fig-consola
+#| fig-cap: "Una suma escrita directamente en la consola"
+#| fig-asp: 0.2
+#| fig-pos: "H"
+#| echo: false
+lienzo(2) +
+  ventana(0.05, 1.97, 9.9, 1.92, "Console") +
+  mono(0.25, 1.3, "> 5 + 5\n[1] 10\n>", tam = 2.8)
+```
 
 **La fuente**, que en nuestro caso es un documento Quarto, actúa como un registro estructurado de tu análisis.
 
-![](images/capturas/quarto-documento-vacio.png)
+```{r}
+#| label: fig-documento-quarto
+#| fig-cap: "Partes de un documento Quarto"
+#| fig-asp: 0.43
+#| fig-pos: "tbp"
+#| echo: false
+lienzo(4.3) +
+  ventana(0.05, 4.27, 6.9, 4.22, "analisis.qmd") +
+  mono(0.25, 3.62, "---\ntitle: \"Mi análisis\"\nformat: html\n---") +
+  rotulo(0.25, 2.12, "A continuación, una suma.", h = 0) +
+  bloque(0.25, 1.85, 6.5, "5 + 5", "[1] 10") +
+  rotulo(7.4, 3.1, "Datos del documento", h = 0, negrita = TRUE) + guia(6.6, 3.1, 7.3, 3.1) +
+  rotulo(7.4, 2.12, "Texto", h = 0, negrita = TRUE) + guia(6.6, 2.12, 7.3, 2.12) +
+  rotulo(7.4, 1.43, "Bloque de código", h = 0, negrita = TRUE) + guia(6.85, 1.43, 7.3, 1.43) +
+  rotulo(7.4, 0.8, "Resultado", h = 0, negrita = TRUE) + guia(6.6, 0.8, 7.3, 0.8)
+```
 
 Dentro de él, puedes combinar texto explicativo con bloques de código llamados *chunks*. Para ejecutar un *chunk* completo:
 
@@ -197,11 +259,44 @@ Dentro de él, puedes combinar texto explicativo con bloques de código llamados
 
 Al ejecutar el *chunk*, todas las líneas dentro de él se enviarán a la consola para ser procesadas.
 
-![](images/capturas/quarto-bloque-de-codigo.png)
+```{r}
+#| label: fig-boton-play
+#| fig-cap: "Bloque de código con su botón de ejecución"
+#| fig-asp: 0.16
+#| fig-pos: "H"
+#| echo: false
+lienzo(1.6) +
+  bloque(0.05, 1.55, 7, "5 + 5", "[1] 10", play = TRUE) +
+  annotate("point", x = 6.86, y = 1.32, shape = 21, size = 7, colour = magenta, stroke = 0.8) +
+  guia(7.15, 1.32, 7.5, 1.32) +
+  rotulo(7.6, 1.32, "Botón Play", h = 0, negrita = TRUE) +
+  guia(1.2, 0.5, 7.5, 0.5) +
+  rotulo(7.6, 0.5, "Resultado", h = 0, negrita = TRUE)
+```
 
 Estos *chunks* permiten escribir instrucciones que la consola ejecutará, pero al estar integrados en el documento, también puedes guardarlos y reproducirlos en el futuro. Esto hace que el documento Quarto sea una herramienta ideal para registrar tus pasos, explicar tus decisiones y presentar los resultados de forma clara. Los casos generalmente son los siguientes:
 
-![](images/figuras/rstudio-paneles-explicados.png)
+```{r}
+#| label: fig-recorrido-codigo
+#| fig-cap: "Recorrido del código entre los paneles de RStudio"
+#| fig-asp: 0.6
+#| fig-pos: "H"
+#| echo: false
+nube <- data.frame(x = 6.3 + 2.6 * scales::rescale(mtcars$wt),
+                   y = 0.55 + 1.1 * scales::rescale(mtcars$mpg))
+lienzo(6) +
+  ventana(0.05, 5.97, 4.4, 2.6, "Source", "1", "Se escribe el código") +
+  ventana(0.05, 2.6, 4.4, 2.55, "Console", "2", "R lo ejecuta y responde") +
+  ventana(5.55, 5.97, 4.4, 2.6, "Environment", "3", "Se guardan los objetos") +
+  ventana(5.55, 2.6, 4.4, 2.55, "Plots", "3", "Se muestran los gráficos") +
+  mono(0.3, 4.95, "a = 10\nb = 4 + 7\na + b\nplot(mtcars$wt, mtcars$mpg)") +
+  mono(0.3, 1.6, "> a = 10\n> b = 4 + 7\n> a + b\n[1] 21") +
+  mono(5.8, 4.95, "Values\na    10\nb    11") +
+  geom_point(data = nube, aes(x, y), colour = azul, size = 0.9) +
+  flecha(2.25, 3.3, 2.25, 2.68, magenta) +
+  flecha(4.53, 2.1, 5.45, 4.1, magenta) +
+  flecha(4.53, 1.3, 5.45, 1.3, magenta)
+```
 
 Esta lógica nos permite:
 
@@ -223,7 +318,25 @@ Esta lógica nos permite:
 
 3.  **Texto explicativo**: Una de las ventajas de Quarto es que permite intercalar texto explicativo con los *chunks* de código. Esto facilita documentar el análisis y explicar los resultados, haciendo que el trabajo sea más comprensible y presentable.
 
-    ![](images/capturas/quarto-codigo-en-linea.png)
+    ```{r}
+    #| label: fig-documento-generado
+    #| fig-cap: "Documento Quarto y el archivo HTML que se genera"
+    #| fig-asp: 0.3
+    #| fig-pos: "H"
+    #| echo: false
+    lienzo(3) +
+      ventana(0.05, 2.97, 4.5, 2.92, "analisis.qmd") +
+      rotulo(0.25, 2.2, "A continuación, una suma.", h = 0) +
+      bloque(0.25, 1.95, 4.1, c("# Sumamos 5 más 5", "5 + 5")) +
+      rotulo(0.25, 0.45, "El resultado es un número par.", h = 0) +
+      flecha(4.7, 1.45, 5.3, 1.45, magenta) +
+      ventana(5.45, 2.97, 4.5, 2.92, "analisis.html", relleno = tono_rosa) +
+      rotulo(5.65, 2.2, "A continuación, una suma.", h = 0) +
+      annotate("rect", xmin = 5.65, xmax = 9.75, ymin = 1.31, ymax = 1.95, fill = "#F6F2F0") +
+      mono(5.77, 1.85, "# Sumamos 5 más 5\n5 + 5") +
+      mono(5.77, 1.13, "[1] 10") +
+      rotulo(5.65, 0.45, "El resultado es un número par.", h = 0)
+    ```
 
 > **Consola vs. documento Quarto: ¿cuándo usar cada uno?**
 >
@@ -233,7 +346,18 @@ Esta lógica nos permite:
 
 Cuando completes tu análisis, haz clic en el botón **Render** en la parte superior del archivo Quarto.
 
-![](images/capturas/quarto-barra-render.png)
+```{r}
+#| label: fig-boton-render
+#| fig-cap: "Barra del documento Quarto, con el botón Render"
+#| fig-asp: 0.12
+#| fig-pos: "H"
+#| echo: false
+lienzo(1.2) +
+  ventana(0.05, 1.17, 9.9, 1.12, "analisis.qmd") +
+  boton(0.2, 0.36, "Source", 1) + boton(1.3, 0.36, "Visual", 1) +
+  boton(3, 0.36, "Render on Save", 1.9) + boton(5.1, 0.36, "Render", 1.2, TRUE) +
+  boton(8.6, 0.36, "Run", 0.9)
+```
 
 Presiona este botón para ejecutar todo el código en la consola y también para producir el documento final con el formato seleccionado HTML (con más extensiones incluso puede exportar a PDF o Word). Garantiza que tu trabajo esté organizado, documentado y listo para ser publicado.
 
@@ -262,13 +386,37 @@ Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe ten
 
 Los objetos se almacenan en el entorno (environment) de R y lo puedes apreciar en la ventana superior derecha del entorno de RStudio.
 
-![Elaboración propia](images/capturas/rstudio-flujo-de-objetos.png)
+```{r}
+#| label: fig-objetos-entorno
+#| fig-cap: "Objetos creados en el código y guardados en el entorno"
+#| fig-asp: 0.21
+#| fig-pos: "H"
+#| echo: false
+lienzo(2.1) +
+  ventana(0.05, 2.07, 4.4, 2.02, "Source") +
+  mono(0.3, 1.42, "a = 10\nb <- 4 + 7\nsuma = a + b", tam = 2.8) +
+  flecha(4.6, 1, 5.4, 1, magenta) +
+  ventana(5.55, 2.07, 4.4, 2.02, "Environment") +
+  mono(5.8, 1.42, "Values\na      10\nb      11\nsuma   21", tam = 2.8)
+```
 
 ## Funciones
 
 Anteriormente mencionamos que R es un lenguaje de programación que nos permite comunicarnos con la computadora para que esta realice tareas utilizando nuestros datos (input) y nos devuelva un resultado (output). Para que estas tareas se lleven a cabo, primero debemos indicarle a la computadora cómo hacerlo, y estas indicaciones se dan a través de **funciones**. Las funciones son instrucciones representadas por palabras seguidas de paréntesis, que le dicen a R que ejecute una acción específica.
 
-![Elaboración propia](images/figuras/funcion-input-output.png)
+```{r}
+#| label: fig-funcion
+#| fig-cap: "Partes del uso de una función"
+#| fig-asp: 0.2
+#| fig-pos: "H"
+#| echo: false
+lienzo(2) +
+  caja(1.4, 1, 2.6, 1.3, "Entrada (input)", "10, 20, 30") +
+  flecha(2.8, 1, 3.6, 1) +
+  caja(5, 1, 2.6, 1.3, "Función", "sum()", relleno = "#E3B9CA") +
+  flecha(6.4, 1, 7.2, 1) +
+  caja(8.6, 1, 2.6, 1.3, "Resultado (output)", "60")
+```
 
 Las funciones en R pueden recibir **argumentos** (los valores que se colocan dentro del paréntesis). Estos argumentos pueden ser tanto los datos a procesar como instrucciones adicionales que le indican a la función cómo debe realizar la tarea.
 
@@ -289,48 +437,50 @@ Las funciones son fundamentales para trabajar en R, son la columna vertebral del
 
 Por eso, aquí tienes una tabla con una clasificación que te ayudará a explorarlas:
 
-| **Categoría** | **Función** | **Descripción** |
-|----|----|----|
-| **Matemáticas y Estadísticas** |  |  |
-| Realizan cálculos matemáticos o análisis estadísticos sobre los datos. | `sum()` | Suma todos los valores proporcionados. |
-|  | `mean()` | Calcula el promedio de un conjunto de datos. |
-|  | `sd()` | Calcula la desviación estándar de un conjunto de datos. |
-|  | `round()` | Redondea un número al número de decimales especificado. |
-|  | `log()` | Calcula el logaritmo de un número en la base especificada (por defecto, base e). |
-| **Manipulación de Datos** |  |  |
-| Estas funciones permiten estructurar, transformar y filtrar conjuntos de datos para su análisis. | `length()` | Devuelve la longitud de un vector o lista. |
-|  | `head()` | Muestra las primeras filas de un conjunto de datos. |
-|  | `tail()` | Muestra las últimas filas de un conjunto de datos. |
-|  | `subset()` | Extrae subconjuntos de datos según una condición especificada. |
-|  | `merge()` | Combina dos conjuntos de datos en función de una clave común. |
-| **Visualización** |  |  |
-| Ayudan a crear gráficos y representaciones visuales de los datos para facilitar su interpretación. | `plot()` | Crea gráficos básicos a partir de datos. |
-|  | `hist()` | Genera un histograma para datos continuos. |
-|  | `boxplot()` | Crea un diagrama de caja para representar la dispersión de los datos. |
-|  | `barplot()` | Genera un gráfico de barras. |
-| **Control de Flujo** |  |  |
-| Permiten estructurar el código para que se ejecute en función de condiciones específicas. | `if()` | Ejecuta una acción si se cumple una condición. |
-|  | `else` | Proporciona una alternativa cuando la condición de `if` no se cumple. |
-|  | `for()` | Itera a través de una secuencia y ejecuta una acción para cada elemento. |
-|  | `while()` | Repite una acción mientras se cumpla una condición. |
-| **Entrada/Salida** |  |  |
-| Facilitan leer datos de archivos y guardar los resultados en diversos formatos. | `read.csv()` | Lee datos desde un archivo CSV y los convierte en un marco de datos. |
-|  | `write.csv()` | Guarda un marco de datos en un archivo CSV. |
-|  | `readRDS()` | Carga datos guardados en formato RDS. |
-|  | `saveRDS()` | Guarda datos en formato RDS. |
-| **Modelado Estadístico** |  |  |
-| Permiten ajustar modelos y realizar análisis estadísticos avanzados. | `lm()` | Ajusta modelos lineales simples o múltiples. |
-|  | `glm()` | Ajusta modelos lineales generalizados. |
-|  | `summary()` | Proporciona un resumen estadístico de un modelo o conjunto de datos. |
-| **Transformación de Texto** |  |  |
-| Ayudan a operar sobre cadenas de texto, como combinarlas, dividirlas o cambiar su formato. | `paste()` | Combina varias cadenas de texto en una sola. |
-|  | `strsplit()` | Divide una cadena en partes según un separador. |
-|  | `toupper()` | Convierte texto a mayúsculas. |
-|  | `tolower()` | Convierte texto a minúsculas. |
-| **Trabajo con Fechas** |  |  |
-| Facilitan trabajar con datos que incluyen fechas y horas. | `Sys.Date()` | Devuelve la fecha actual del sistema. |
-|  | `as.Date()` | Convierte datos en formato de fecha. |
-|  | `difftime()` | Calcula la diferencia entre dos fechas. |
+| **Función** | **Descripción** |
+|--------------------------------|--------------------------------------------------------------------|
+| **Matemáticas y estadísticas** | *Realizan cálculos matemáticos o análisis estadísticos sobre los datos.* |
+| `sum()` | Suma todos los valores proporcionados. |
+| `mean()` | Calcula el promedio de un conjunto de datos. |
+| `sd()` | Calcula la desviación estándar de un conjunto de datos. |
+| `round()` | Redondea un número al número de decimales especificado. |
+| `log()` | Calcula el logaritmo de un número en la base especificada (por defecto, base e). |
+| **Manipulación de datos** | *Estas funciones permiten estructurar, transformar y filtrar conjuntos de datos para su análisis.* |
+| `length()` | Devuelve la longitud de un vector o lista. |
+| `head()` | Muestra las primeras filas de un conjunto de datos. |
+| `tail()` | Muestra las últimas filas de un conjunto de datos. |
+| `subset()` | Extrae subconjuntos de datos según una condición especificada. |
+| `merge()` | Combina dos conjuntos de datos en función de una clave común. |
+| **Visualización** | *Ayudan a crear gráficos y representaciones visuales de los datos para facilitar su interpretación.* |
+| `plot()` | Crea gráficos básicos a partir de datos. |
+| `hist()` | Genera un histograma para datos continuos. |
+| `boxplot()` | Crea un diagrama de caja para representar la dispersión de los datos. |
+| `barplot()` | Genera un gráfico de barras. |
+| **Control de flujo** | *Permiten estructurar el código para que se ejecute en función de condiciones específicas.* |
+| `if()` | Ejecuta una acción si se cumple una condición. |
+| `else` | Proporciona una alternativa cuando la condición de `if` no se cumple. |
+| `for()` | Itera a través de una secuencia y ejecuta una acción para cada elemento. |
+| `while()` | Repite una acción mientras se cumpla una condición. |
+| **Entrada/salida** | *Facilitan leer datos de archivos y guardar los resultados en diversos formatos.* |
+| `read.csv()` | Lee datos desde un archivo CSV y los convierte en un marco de datos. |
+| `write.csv()` | Guarda un marco de datos en un archivo CSV. |
+| `readRDS()` | Carga datos guardados en formato RDS. |
+| `saveRDS()` | Guarda datos en formato RDS. |
+| **Modelado estadístico** | *Permiten ajustar modelos y realizar análisis estadísticos avanzados.* |
+| `lm()` | Ajusta modelos lineales simples o múltiples. |
+| `glm()` | Ajusta modelos lineales generalizados. |
+| `summary()` | Proporciona un resumen estadístico de un modelo o conjunto de datos. |
+| **Transformación de texto** | *Ayudan a operar sobre cadenas de texto, como combinarlas, dividirlas o cambiar su formato.* |
+| `paste()` | Combina varias cadenas de texto en una sola. |
+| `strsplit()` | Divide una cadena en partes según un separador. |
+| `toupper()` | Convierte texto a mayúsculas. |
+| `tolower()` | Convierte texto a minúsculas. |
+| **Trabajo con fechas** | *Facilitan trabajar con datos que incluyen fechas y horas.* |
+| `Sys.Date()` | Devuelve la fecha actual del sistema. |
+| `as.Date()` | Convierte datos en formato de fecha. |
+| `difftime()` | Calcula la diferencia entre dos fechas. |
+
+: Funciones de R según su uso {#tbl-funciones}
 
 **Nota:** No te preocupes, no debes conocerlas todas aún. A medida que avancemos en el libro, exploraremos muchas de estas funciones en detalle. Sin embargo, te animo a echar un vistazo a su diversidad para que te familiarices con las capacidades que R ofrece.
 
@@ -430,12 +580,14 @@ y <- "Colombia"
 ```
 
 | **Tipo de Variable** | **Definición** | **En R** |
-|----|----|----|
+|------------------------|--------------------------------------|--------------------------------------|
 | **Numéricas Continuas** | Valores dentro de un rango continuo, como altura, peso, temperatura. | **Numeric**: Representa decimales o reales. |
 | **Numéricas Discretas** | Valores enteros que representan conteos, como número de personas o hijos. | **Integer**: Representa números enteros, sin decimales. |
 | **Categóricas Nominales** | Categorías sin un orden inherente, como colores o géneros. | **Character**: Representa texto (e.g., "rojo", "azul"). |
 | **Categóricas Ordinales** | Categorías con un orden lógico, como niveles educativos (bajo, medio, alto). | **Character o Factor**: Puede usarse texto, aunque los **factores** facilitan el orden. |
 | **Variables Lógicas (Binarias)** | Solo dos valores posibles, como `sí` o `no`, `aprobado` o `reprobado`. | **Logical**: Representa valores `TRUE` o `FALSE`. |
+
+: Tipos de variables y su equivalente en R {#tbl-tipos-variables}
 
 Por ejemplo:
 
@@ -549,7 +701,14 @@ numeros
 letras
 ```
 
-![El tipo de vector depende del tipo de elementos que contenga. Elaboración propia](images/capturas/environment-vectores.png)
+```{r}
+#| label: fig-entorno-vectores
+#| fig-cap: "Vectores en el entorno, con el tipo de sus elementos"
+#| fig-asp: 0.195
+#| fig-pos: "H"
+#| echo: false
+fig_entorno(valores = list(letras = letras, numeros = numeros))
+```
 
 2.  **Matrices:**
     -   Son una colección de elementos del mismo tipo, organizada en filas y columnas.
@@ -567,7 +726,15 @@ matriz_numerica
 matriz_caracteres
 ```
 
-![El tipo de matriz también depende del tipo de elementos que contenga. Elaboración propia](images/capturas/environment-matrices.png)
+```{r}
+#| label: fig-entorno-matrices
+#| fig-cap: "Matrices en el entorno, con el tipo de sus elementos"
+#| fig-asp: 0.195
+#| fig-pos: "H"
+#| echo: false
+fig_entorno(datos = list(matriz_caracteres = matriz_caracteres,
+                         matriz_numerica = matriz_numerica))
+```
 
 3.  **Listas:**
     -   Son una colección de objetos en un orden determinado que pueden ser de distintos tipos
@@ -580,7 +747,15 @@ mi_lista = list(numeros, letras, matriz_numerica)
 mi_lista
 ```
 
-![Una lista es capaz de almacenar elementos e incluso objetos de todo tipo, incluso otras listas. Elaboración propia](images/capturas/environment-listas.png)
+```{r}
+#| label: fig-entorno-lista
+#| fig-cap: "Lista en el entorno, con un vector numérico, uno de texto y una matriz"
+#| fig-asp: 0.275
+#| fig-pos: "H"
+#| echo: false
+fig_entorno(datos = list(mi_lista = mi_lista),
+            detalle = trimws(capture.output(str(mi_lista))[-1]))
+```
 
 4.  **Factores:**
     -   Son una forma de sistematizar datos categóricos, puedes utilizarlos para ordenar tus variables ordinales o nominales.
@@ -600,7 +775,15 @@ temperaturas = factor(temperaturas,
                       ordered = TRUE)
 ```
 
-![Elaboración propia](images/capturas/environment-factores.png)
+```{r}
+#| label: fig-entorno-factores
+#| fig-cap: "Factores en el entorno, con sus niveles"
+#| fig-asp: 0.195
+#| fig-pos: "H"
+#| echo: false
+fig_entorno(valores = list(preferencias_politicas = preferencias_politicas,
+                           temperaturas = temperaturas))
+```
 
 5.  **DataFrames:**
     -   Son estructuras de datos tabulares similares a las tablas de una base de datos u hoja de cálculo.
@@ -614,7 +797,17 @@ datos = data.frame(numeros, letras, temperaturas)
 datos
 ```
 
-![Los data.frames son uno de los objetos más comunes para almacenar conjuntos de datos. Elaboración propia](images/capturas/environment-dataframe.png)
+Este libro muestra los data frames como tablas. Debajo del nombre de cada columna aparece su tipo: `<dbl>` para números, `<chr>` para texto, `<fct>` para factores y `<ord>` para factores ordenados. En la consola verás los mismos datos en texto simple.
+
+```{r}
+#| label: fig-entorno-dataframe
+#| fig-cap: "Data frame en el entorno, con el tipo de cada columna"
+#| fig-asp: 0.275
+#| fig-pos: "H"
+#| echo: false
+fig_entorno(datos = list(datos = datos),
+            detalle = trimws(capture.output(str(datos))[-1]))
+```
 
 Nos detendremos en este capítulo en los vectores, pues son el tipo de objeto que, junto con el data.frame, encontraremos más frecuentemente en nuestro trabajo diario analizando datos. El resto de ellos los veremos con mayor detalle en el transcurso de la guía.
 

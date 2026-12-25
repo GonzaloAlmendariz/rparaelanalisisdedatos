@@ -487,9 +487,30 @@ En R podemos ajustar el modelo con `lm()`, y una vez que le asignamos un nombre,
 summary(modelo)
 ```
 
-![Elaboración propia](images/capturas/resumen-lm.png)
+```{r}
+#| label: fig-resumen-modelo
+#| fig-cap: "Partes del resumen de un modelo de regresión"
+#| fig-asp: 0.56
+#| echo: false
+resumen <- capture.output(summary(modelo))
+resumen <- resumen[seq(grep("^Residuals", resumen), length(resumen) - 1)]
+fila <- function(patron) grep(patron, resumen)[1]
+coeficientes <- c(fila("^\\(Intercept"), fila("^dist_to"))
+estimado <- function(i) regmatches(resumen[i], regexpr("-?[0-9]+\\.[0-9]+", resumen[i]))
+marcas <- data.frame(
+  fila = c(coeficientes, fila("Residual standard"), fila("Multiple R"), fila("Estimate Std")),
+  texto = c(estimado(coeficientes[1]), estimado(coeficientes[2]),
+            estimado(fila("Residual standard")), estimado(fila("Multiple R")),
+            "Std. Error t value Pr(>|t|)"),
+  color = c(rep(magenta, 4), azul)
+)
+notas <- data.frame(fila = c(marcas$fila[1:2], fila("Residual standard"), fila("Multiple R") , marcas$fila[5]),
+                    columna = c(61, 61, 61, 61, 61),
+                    texto = c("Intercepto", "Pendiente", "Desviación condicional", "r cuadrado", "Inferencia"))
+fig_salida(resumen, marcas, notas, tam = 2.4)
+```
 
-En la imagen podemos observar claramente los valores estimados para los parámetros del modelo: el **intercepto** y la **pendiente**, que se encuentran en la parte superior de la tabla. Justo al costado de cada uno, también aparecen otras columnas con información adicional como el **error estándar (Std. Error)**, el **valor t (t value)** y el **valor p (Pr(\>\|t\|))**, que nos permiten hacer inferencias estadísticas sobre estos coeficientes. Por ahora, dejaremos esos elementos para la siguiente sección del capítulo, donde los abordaremos con más detalle.
+La figura señala los valores estimados para los parámetros del modelo: el **intercepto** y la **pendiente**, que se encuentran en la parte superior de la tabla. Justo al costado de cada uno, también aparecen otras columnas con información adicional como el **error estándar (Std. Error)**, el **valor t (t value)** y el **valor p (Pr(\>\|t\|))**, que nos permiten hacer inferencias estadísticas sobre estos coeficientes. Por ahora, dejaremos esos elementos para la siguiente sección del capítulo, donde los abordaremos con más detalle.
 
 En la parte inferior del resumen, se presentan dos indicadores importantes que ya hemos discutido: la **desviación estándar condicional** (Residual standard error), que nos dice cuánto tienden a desviarse los valores reales de los valores estimados por el modelo, y el **coeficiente de determinación** $r^2$, que mide qué proporción de la variabilidad total en el precio por metro cuadrado es explicada por la distancia a la estación de metro.
 
@@ -539,7 +560,15 @@ Este intervalo nos da un rango plausible de valores para el verdadero $\beta$ en
 
 Para nuestro modelo de viviendas podemos ver que para nuestra variable `dist_to_mrt_m` la columna `Std. Error` nos indica el EE
 
-![](images/capturas/resumen-lm-error-estandar.png)
+```{r}
+#| label: fig-resumen-ee
+#| fig-cap: "Error estándar de la pendiente en el resumen del modelo"
+#| fig-asp: 0.17
+#| echo: false
+coefs <- resumen[seq(fila("^Coefficients"), fila("^dist_to"))]
+valores <- strsplit(coefs[4], " +")[[1]]
+fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("Std. Error", valores[3]), color = magenta))
+```
 
 Con el valor estimado de la pendiente $b = -0.0021973$ y su error estándar $\text{EE}(b) = 0.0001188$, podemos construir manualmente un **intervalo de confianza al 95%** para el parámetro poblacional $\beta$.
 
@@ -609,7 +638,13 @@ $$
 
 Este valor nos indica **cuántas desviaciones estándar se encuentra** $b$ por encima o por debajo de 0, y se conoce como **estadístico t**. Lo comparamos con una **distribución t de Student** con $n - 2$ grados de libertad, ya que en regresión lineal simple estimamos dos parámetros: el intercepto y la pendiente. En el resumen del modelo, este valor aparece en la columna `t value`.
 
-![](images/capturas/resumen-lm-valor-t.png)
+```{r}
+#| label: fig-resumen-t
+#| fig-cap: "Valor t de la pendiente en el resumen del modelo"
+#| fig-asp: 0.17
+#| echo: false
+fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("t value", valores[4]), color = magenta))
+```
 
 Al tener un $t$-valor de -18.5, podemos observar que la probabilidad de obtener una pendiente tan alejada de 0 como la de nuestra muestra, si $H_0$ fuera cierta, es extremadamente baja. Podemos calcularlo para ser más exactos:
 
@@ -624,7 +659,13 @@ Siguiendo la lógica de pruebas anteriores, el **valor p** asociado a ese estad�
 
 La función `summary()` en R indica visualmente el nivel de significancia con asteriscos al costado de cada coeficiente: mientras más asteriscos aparecen, más pequeño es el valor p.
 
-![](images/capturas/resumen-lm-valor-p.png)
+```{r}
+#| label: fig-resumen-p
+#| fig-cap: "Valor p de la pendiente en el resumen del modelo"
+#| fig-asp: 0.17
+#| echo: false
+fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("Pr(>|t|)", paste(valores[5:6], collapse = " ")), color = magenta))
+```
 
 Cabe resaltar que esta misma conclusión también **podría haberse alcanzado a partir del intervalo de confianza para** $\beta$. Como vimos anteriormente, el intervalo al 95% no incluye el valor 0, lo cual **implica que los valores plausibles para la pendiente poblacional son todos negativos**. En otras palabras, incluso considerando la variabilidad muestral, **el efecto negativo de la distancia sobre el precio se mantiene dentro de todo el rango de valores posibles** definidos por el intervalo. Por eso, tanto el contraste de hipótesis como el intervalo de confianza **apuntan en la misma dirección**: la relación negativa observada entre la distancia a la estación de metro y el precio por metro cuadrado **es suficientemente consistente como para no atribuirla únicamente al azar**.
 
@@ -1276,13 +1317,15 @@ Esta estructura común tiene tres componentes clave:
 2.  **Un predictor lineal**: la parte en común $\eta = \alpha + \beta_1 x_1 + \beta_2 x_2 + \dots$
 3.  **Una función de enlace** (*link function*): que conecta el valor esperado de $Y$ con el predictor lineal.
 
-| Tipo de regresión | Distribución de $Y$ | Enlace (link) | Contexto común en ciencias sociales |
-|----|----|----|----|
+| **Tipo de regresión** | **Distribución de $Y$** | **Enlace (link)** | **Contexto común en ciencias sociales** |
+|-------------------|------------------|----------------------------|-----------------------------------|
 | Lineal | Normal | Identidad $\mu = \eta$ | Predicción de ingresos, satisfacción, etc. |
 | Logística | Binomial | Logit $\log(\mu / (1-\mu)) = \eta$ | Participación, afiliación, apoyo político |
 | Poisson | Poisson | Log $\log(\mu) = \eta$ | Conteo de eventos: marchas, reuniones, crímenes |
 | Ordinal logit | Categórica ordinal | Logit acumulado | Opiniones, niveles de confianza o satisfacción |
 | Multinomial logit | Categórica nominal | Multilogit | Preferencias electorales, elección de vivienda |
+
+: Tipos de regresión según la variable de respuesta {#tbl-tipos-regresion}
 
 R nos permite ajustar los tres primeros usando la misma función: `glm()`. Lo único que cambia es la **familia** que indicamos en el argumento `family =`. Los modelos ordinal y multinomial necesitan otras funciones, como `polr()` del paquete `MASS` y `multinom()` del paquete `nnet`. Ojo con esto: si usas `glm()` con `family = binomial` y una respuesta de tres categorías, R no avisa y junta dos de ellas.
 
