@@ -67,7 +67,7 @@ g_casa = casas %>%
 g_casa
 ```
 
-Podemos notar un tendencia negativa conforma la distancia de la vivienda es mayor a una estación de metro. Si nuestro objetivo es analizar cómo los valores de la variable respuesta ($y$) cambian en función de la variable explicativa ($x$). Al observar los gráficos de dispersión, podemos identificar un patrón: parece que hay una relación entre las variables, y esta relación muestra un comportamiento que, a simple vista, podríamos **aproximar como lineal**. Basándonos en esta observación, proponemos que la relación entre $x$ e $y$ sea **lineal**, es decir, que los cambios en la variable explicativa ($x$) produzcan **cambios proporcionales** (constantes) en la variable respuesta ($y$).
+Podemos notar una tendencia negativa conforme la distancia de la vivienda a una estación de metro es mayor. Nuestro objetivo es analizar cómo los valores de la variable respuesta ($y$) cambian en función de la variable explicativa ($x$). Al observar los gráficos de dispersión, podemos identificar un patrón: parece que hay una relación entre las variables, y esta relación muestra un comportamiento que, a simple vista, podríamos **aproximar como lineal**. Basándonos en esta observación, proponemos que la relación entre $x$ e $y$ sea **lineal**, es decir, que los cambios en la variable explicativa ($x$) se asocian con **cambios constantes** en la variable respuesta ($y$).
 
 ### Ecuación de regresión lineal
 
@@ -75,7 +75,7 @@ De hecho, podemos representar la línea recta que mejor represente esta relació
 
 ```{r}
 g_gp2007 +
-  labs(title = 'Relación PBI per cápita y esperanza de vida') +
+  labs(title = 'Relación PIB per cápita y esperanza de vida') +
   geom_smooth(method = 'lm',
               color = 'red',
               se = F # Vamos a omitir el error 
@@ -127,7 +127,7 @@ La **pendiente**, representada como ($\beta$) en la misma ecuación, describe c�
 
 ![](images/clipboard-3572669114.png)
 
-Mientras el intercepto determina el punto de inicio de la línea en el eje ($y$), la pendiente define su inclinación. El hecho de que podamos asignarle una ecuación a la relación cuantificarla y hacer predicciones. Por ejemplo, sabiendo el intercepto y la pendiente, podemos calcular el valor esperado de ($y$) para cualquier valor de ($x$).
+Mientras el intercepto determina el punto de inicio de la línea en el eje ($y$), la pendiente define su inclinación. El hecho de que podamos asignarle una ecuación a la relación nos permite cuantificarla y hacer predicciones. Por ejemplo, sabiendo el intercepto y la pendiente, podemos calcular el valor esperado de ($y$) para cualquier valor de ($x$).
 
 Para el caso de las viviendas:
 
@@ -168,7 +168,7 @@ Sin embargo, es fundamental destacar que este tipo de modelos **no pretende capt
 
 Por ejemplo, si un modelo muestra que un mayor **PIB per cápita** se asocia con una mayor **esperanza de vida**, esto no significa que un país pueda simplemente aumentar su PIB per cápita y, como resultado directo, su población vivirá más tiempo. Lo que el modelo realmente indica es que, según los datos disponibles, al comparar dos países, aquel con un PIB per cápita más alto **tiende** a presentar una mayor esperanza de vida. Sin embargo, esto **no implica que el PIB sea el único elemento asociado** a esta diferencia, sino que señala una relación observada en los datos, la cual puede estar influenciada por múltiples factores adicionales (debemos ser muy cautos al interpretar estos modelos como asociaciones, no causas)
 
-Otro elementos importante a considerar es que, **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
+Otro elemento importante a considerar es que **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
 
 ![](images/clipboard-3431157632.png)
 
@@ -178,7 +178,7 @@ De hecho, podemos recurrir a otros métodos para construir modelos (aproximacion
 
 ```{r}
 g_gp2007 +
-  labs(title = 'Relación PBI per cápita y esperanza de vida') +
+  labs(title = 'Relación PIB per cápita y esperanza de vida') +
   geom_smooth(method = 'loess', # Método loess en vez de lm
               color = 'red',
               se = F 
@@ -261,7 +261,7 @@ $$
 \hat{y} = -0.86 + 0.58x
 $$
 
-Aquí, la pendiente ($\beta = 0.58$) significa que, por cada incremento de (1%) en la pobreza ($x$), se espera un aumento de 0.58 homicidios por cada 100,000 habitantes en la tasa de homicidios ($y$). Sin embargo, si cambiamos las unidades de medición de ($y$) para expresar la tasa de homicidios por cada 1,000,000 habitantes, el valor de la pendiente también cambia. Como ($1,000,000$) es 10 veces ($100,000$), la pendiente se multiplicará por 10, resultando en:
+Aquí, la pendiente ($\beta = 0.58$) significa que, por cada punto porcentual adicional de pobreza ($x$), se espera un aumento de 0.58 homicidios por cada 100,000 habitantes en la tasa de homicidios ($y$). Sin embargo, si cambiamos las unidades de medición de ($y$) para expresar la tasa de homicidios por cada 1,000,000 habitantes, el valor de la pendiente también cambia. Como ($1,000,000$) es 10 veces ($100,000$), la pendiente se multiplicará por 10, resultando en:
 
 $$
 \beta = 5.8
@@ -310,14 +310,14 @@ library(latex2exp)
 # Generar datos
 set.seed(42)
 x <- seq(0, 10, length.out = 50)
-y <- 2.5 * x + rnorm(16, mean = 0, sd = 5) # Relación lineal con ruido
+y <- 2.5 * x + rnorm(50, mean = 0, sd = 5) # Relación lineal con ruido
 
 # Crear un data frame con los datos
 data <- data.frame(x = x, y = y)
 
 # Agregar predicciones
 data <- data %>%
-  mutate(y_pred = 2.5 * x,   # Predicciones con regresión
+  mutate(y_pred = predict(lm(y ~ x)),   # Predicciones con la recta estimada
          y_mean = mean(y))   # Media de y
 
 # Gráfico 1: TSS (Errores respecto a la media)
@@ -430,7 +430,7 @@ Para nuestro modelo de viviendas podemos ver que para nuestra variable `dist_to_
 
 ![](images/Intercepto-2.png)
 
-Con el valor estimado de la pendiente $b = -0.0021973$ y su error estándar $\text{SE}(b) = 0.0001188$, podemos construir manualmente un **intervalo de confianza al 95%** para el parámetro poblacional $\beta$.
+Con el valor estimado de la pendiente $b = -0.0021973$ y su error estándar $\text{EE}(b) = 0.0001188$, podemos construir manualmente un **intervalo de confianza al 95%** para el parámetro poblacional $\beta$.
 
 Recordemos que al usar un nivel de confianza del 95%, estamos dejando un **2.5% de probabilidad en cada extremo de la distribución t**, por lo que buscamos el **cuantil** $t_{(1 - \alpha/2)} = t_{0.975}$, considerando los **grados de libertad** $df = n - 2$ (en regresión lineal simple, siempre restamos 2: uno por la pendiente y otro por el intercepto).
 
@@ -483,7 +483,7 @@ Por lo tanto, planteamos las hipótesis de la siguiente forma:
 -   Hipótesis nula:\
     $$
     H_0: \beta = 0
-    $$ No hay relación lineal en la población; $x$ e $y$ son independientes.
+    $$ No hay relación lineal entre $x$ e $y$ en la población.
 
 -   Hipótesis alternativa:\
     $$
@@ -500,7 +500,7 @@ Este valor nos indica **cuántas desviaciones estándar se encuentra** $b$ por e
 
 ![](images/Intercepto-3.png)
 
-Al tener un $t$-valor de -18.5, podemos observar que la probabilidad de tener un $\beta$ como el de nuestra muestra bajo $H_0$ es extremamente bajo. Podemos calcularlo para ser más exactos:
+Al tener un $t$-valor de -18.5, podemos observar que la probabilidad de obtener una pendiente tan alejada de 0 como la de nuestra muestra, si $H_0$ fuera cierta, es extremadamente baja. Podemos calcularlo para ser más exactos:
 
 ```{r}
 # Multiplicamos por 2 porque la prueba es bilateral
@@ -684,7 +684,13 @@ $$
 y_i = \alpha + \beta_1 x_{1i} + \beta_2 x_{2i} + \dots + \beta_p x_{pi} + \varepsilon_i
 $$
 
-donde: - $y_i$ es el valor observado de la variable respuesta para la observación $i$, - $x_{1i}, x_{2i}, \dots, x_{pi}$ son los valores de las $p$ variables explicativas en esa observación, - $\alpha$ es el intercepto, que representa el valor esperado de $y$ cuando todas las variables explicativas valen cero, - $\varepsilon_i$ es el término de error, lo que el modelo no explica.
+donde:
+
+-   $y_i$ es el valor observado de la variable respuesta para la observación $i$.
+-   $x_{1i}, x_{2i}, \dots, x_{pi}$ son los valores de las $p$ variables explicativas en esa observación.
+-   $\alpha$ es el intercepto, que representa el valor esperado de $y$ cuando todas las variables explicativas valen cero.
+-   $\beta_1, \beta_2, \dots, \beta_p$ son los coeficientes de cada variable explicativa.
+-   $\varepsilon_i$ es el término de error, lo que el modelo no explica.
 
 Ahora bien, lo interesante de esta versión del modelo no es solo que agregamos más variables, sino que **los parámetros adquieren un nuevo sentido**. En la regresión simple, la pendiente $\beta$ representaba el efecto total de $x$ sobre $y$. Pero en este caso, **cada** $\beta_j$ representa un efecto parcial, es decir, el **cambio promedio en** $y$ cuando $x_j$ varía una unidad, manteniendo constantes todas las demás variables del modelo.
 
@@ -807,7 +813,7 @@ casas %>%
   correlate() 
 ```
 
-Aunque esta herramienta no capta relaciones multivariadas, sí ofrece un primer vistazo útil. Si la correlación es moderada o alta (por ejemplo, mayor a 0.6). Por ejemplo, en nuestro caso obtenemos un coeficiente de **–0.60 entre la distancia al metro y el número de tiendas cercanas**. Este valor nos dice dos cosas importantes. Primero, que **la relación es inversa**: a medida que una vivienda se ubica más lejos del metro, **tiende a tener menos tiendas en sus alrededores**. Segundo, que **esa relación no es débil**: un valor de –0.60 en términos de correlación lineal ya indica una conexión estructural relativamente fuerte entre ambas variables.
+Aunque esta herramienta no capta relaciones multivariadas, sí ofrece un primer vistazo útil. Si la correlación es moderada o alta (en valor absoluto, alrededor de 0.6 o más), conviene prestarle atención. En nuestro caso obtenemos un coeficiente de **–0.60 entre la distancia al metro y el número de tiendas cercanas**. Este valor nos dice dos cosas importantes. Primero, que **la relación es inversa**: a medida que una vivienda se ubica más lejos del metro, **tiende a tener menos tiendas en sus alrededores**. Segundo, que **esa relación no es débil**: un valor de –0.60 en términos de correlación lineal ya indica una conexión estructural relativamente fuerte entre ambas variables.
 
 Podemos visualizarlo en un mapa de calor con `dlookr`.
 
@@ -945,7 +951,7 @@ La lógica aquí es exactamente la misma: esta estimación representa la diferen
 
 Lo que este modelo nos está mostrando, entonces, es **una curva de depreciación parcial del precio de la vivienda por edad**, dentro de un contexto urbano en el que el acceso al metro y a tiendas permanece constante. Es decir, el valor no depende solo de dónde estás o qué servicios tienes cerca, **sino también de cuán nuevo o viejo es el inmueble mismo**.
 
-Todos los valores $p$ están muy por debajo del umbral convencional de 0.05 (los asteriscos también te informan aquello), lo que significa que **todos estos efectos son estadísticamente significativos**. Pero, como ya hemos discutido antes, eso no quiere decir que sean “grandes” o “decisivos” por sí solos, sino que **tenemos evidencia suficiente en esta muestra como para afirmar que su efecto es significativo y, por tanto, no es producto del azar**.
+Todos los valores $p$ están muy por debajo del umbral convencional de 0.05 (los asteriscos también te informan aquello), lo que significa que **todos estos efectos son estadísticamente significativos**. Pero, como ya hemos discutido antes, eso no quiere decir que sean “grandes” o “decisivos” por sí solos, sino que **tenemos evidencia suficiente en esta muestra como para afirmar que su efecto es distinto de cero en la población**.
 
 ### Modelos múltiples con interacción
 
@@ -974,10 +980,9 @@ stf %>%
 ggplot(aes(x = ingreso, y = satisfaccion)) +
   geom_point(alpha = 0.6) +
   labs(
-    title = "Relación entre ingreso y satisfacción por zona",
+    title = "Relación entre ingreso y satisfacción",
     x = "Ingreso mensual (S/.)",
-    y = "Satisfacción con el gobierno local (1–10)",
-    color = "Zona de residencia"
+    y = "Satisfacción con el gobierno local (1–10)"
   ) +
   theme_minimal()
 ```
@@ -1027,7 +1032,7 @@ stf = stf %>%
 stf %>% 
   ggplot(aes(x = ingreso, y = satisfaccion, color = zona)) +
   geom_point(alpha = 0.5) +
-  geom_line(aes(y = pred_aditivo), size = 1) +
+  geom_line(aes(y = pred_aditivo), linewidth = 1) +
   labs(
     title = "Modelo aditivo: misma pendiente, distinto intercepto",
     x = "Ingreso mensual (S/.)",
@@ -1058,6 +1063,8 @@ En este modelo con interacción, lo que nos interesa principalmente es cómo cam
 El coeficiente de `ingreso` nos da la pendiente para el grupo de referencia, que en este caso es la zona rural. Su valor es aproximadamente **0.001085**, lo que significa que **por cada 1000 soles adicionales de ingreso**, la satisfacción promedio con el gobierno local **aumenta en 1.085 puntos** en zonas rurales. Este efecto es estadísticamente significativo, con un valor p menor a 0.001, lo cual nos indica que **la relación positiva entre ingreso y satisfacción en zonas rurales es fuerte y robusta**.
 
 El término `ingreso:zonaurbana`, en cambio, **no es una pendiente directa**, sino una **corrección** a la pendiente anterior. Su valor es **-0.000688**, también estadísticamente significativo. Esto quiere decir que, en zonas urbanas, la pendiente ya no es la misma que en zonas rurales, sino que **se reduce en 0.000688**.
+
+Fíjate también en `zonaurbana`: en este modelo su coeficiente es 0.31 y ya no es significativo (p = 0.487), cuando en el modelo aditivo era -1.73. No es un error. Al incluir la interacción, este coeficiente pasó a representar la diferencia entre zonas **cuando el ingreso es 0**, un valor que no existe en nuestros datos. Por eso, en un modelo con interacción no conviene interpretar los efectos principales por separado.
 
 Para conocer la pendiente en zonas urbanas, basta con **sumar ambos coeficientes**:
 
@@ -1101,7 +1108,7 @@ Una de las primeras cosas que suele fallar en la regresión clásica es la **sup
 
 **Regresión logística (cuando la respuesta es binaria)**
 
-Cuando la variable que queremos explicar **no es continua, sino dicotómica** (sí/no, participa/no participa, vota/no vota), la regresión lineal no es útil. Usamos la **regresión logística**, que modela la **probabilidad** de que ocurra el evento de interés a partir de una función que representa los cambios de la probabilidad. Aquí ya no hablamos de cambios en la media, sino de **efectos sobre la razón de probabilidades** (odds). El coeficiente de una variable está en escala logarítmica, así que primero le aplicamos `exp()`. El resultado nos dice cuánto se multiplican las odds de que ocurra el evento cuando esa variable aumenta una unidad, manteniendo constantes las demás. Un ejemplo clásico en ciencias sociales podría ser: ¿cuáles son las características que aumentan la probabilidad de participar de votar en elecciones municipales?
+Cuando la variable que queremos explicar **no es continua, sino dicotómica** (sí/no, participa/no participa, vota/no vota), la regresión lineal no es útil. Usamos la **regresión logística**, que modela la **probabilidad** de que ocurra el evento de interés a partir de una función que representa los cambios de la probabilidad. Aquí ya no hablamos de cambios en la media, sino de **efectos sobre la razón de probabilidades** (odds). El coeficiente de una variable está en escala logarítmica, así que primero le aplicamos `exp()`. El resultado nos dice cuánto se multiplican las odds de que ocurra el evento cuando esa variable aumenta una unidad, manteniendo constantes las demás. Un ejemplo clásico en ciencias sociales podría ser: ¿cuáles son las características que aumentan la probabilidad de votar en elecciones municipales?
 
 **Regresión polinómica (cuando la relación es curva)**
 
@@ -1127,7 +1134,7 @@ En muchos casos, los datos no vienen en observaciones individuales sueltas, sino
 
 ### Modelos lineales generalizados
 
-Puede ser que, en principio, todos estos modelos (logística, Poisson, ordinal, multinomial) pueden parecer distintas herramientas. Pero en realidad, forman parte de una misma familia: **los modelos lineales generalizados**, o **GLM** por sus siglas en inglés (*Generalized Linear Models*). Todos siguen una misma lógica: todos estos modelos parten de la misma idea básica de la regresión lineal, pero **relajan o adaptan dos cosas** fundamentales:
+En principio, todos estos modelos (logística, Poisson, ordinal, multinomial) pueden parecer distintas herramientas. Pero en realidad, forman parte de una misma familia: **los modelos lineales generalizados**, o **GLM** por sus siglas en inglés (*Generalized Linear Models*). Todos siguen una misma lógica: parten de la misma idea básica de la regresión lineal, pero **relajan o adaptan dos cosas** fundamentales:
 
 1.  El tipo de **distribución** que tiene la variable respuesta.
 2.  La **función** que conecta esa variable respuesta con la combinación lineal de predictores.
@@ -1225,8 +1232,8 @@ D)  Que $R^2$ sea mayor a 0.5.
 
 **7.** ¿Qué observación es correcta sobre el uso del gráfico Residuals vs Fitted en regresión?
 
-A)  Permite verificar si los residuos tienen varianza constante.\
-B)  Permite detectar si hay outliers que afectan el modelo.\
+A)  Permite verificar si los residuos siguen una distribución normal.\
+B)  Permite medir la correlación entre las variables explicativas.\
 C)  Permite evaluar si la relación entre $x$ e $y$ es aproximadamente lineal.\
 D)  Permite identificar si el modelo cumple con la distribución binomial.
 
