@@ -78,11 +78,11 @@ Además, puedes seleccionar una columna de `data.frame` de forma individual util
 encuesta$Medio_de_comunicación_preferido
 ```
 
-Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel **Entorno (Environment)** y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
+Para observar el data.frame de manera visual, podemos localizar su nombre en el panel **Entorno (Environment)** de RStudio o en el panel **Variables** de Positron y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos. En Positron, esta vista se llama **Explorador de datos (Data Explorer)** e incluye un resumen de cada variable.
 
 ```{r}
 #| label: fig-abrir-dataframe
-#| fig-cap: "Ícono de tabla del panel Entorno (Environment) y vista del data frame"
+#| fig-cap: "Ícono de tabla del panel Entorno (Environment) de RStudio y vista del data frame"
 #| fig-asp: 0.47
 #| echo: false
 celdas <- encuesta
@@ -155,7 +155,7 @@ Un ejemplo interesante es el caso de la **Encuesta Nacional de Hogares (Enaho)*
 
 ### Importación
 
-Los archivos que utilizaremos a lo largo de este libro están disponibles en la **carpeta de archivos del libro**, la cual se recomienda descargar y guardar en una **carpeta de trabajo** en tu computadora. Para seguir los ejemplos en este capítulo, asegúrate de tener los archivos en tu carpeta de trabajo y configurar tu directorio de trabajo en RStudio. Los datos están dentro de una subcarpeta llamada `datos`, por eso verás rutas como `"datos/encuesta.csv"`.
+Los archivos que utilizaremos a lo largo de este libro están disponibles en la **carpeta de archivos del libro**, la cual se recomienda descargar y guardar en una **carpeta de trabajo** en tu computadora. Para seguir los ejemplos en este capítulo, asegúrate de tener los archivos en tu carpeta de trabajo y configurar tu directorio de trabajo, como vimos en el capítulo 2. Los datos están dentro de una subcarpeta llamada `datos`, por eso verás rutas como `"datos/encuesta.csv"`.
 
 El formato **CSV** (Comma-Separated Values) es uno de los más utilizados debido a su simplicidad y compatibilidad. Cada fila en un archivo CSV representa una observación, y los valores dentro de cada fila están separados por comas.
 
@@ -479,6 +479,8 @@ El atajo del teclado para el operador pipe (`%>%`) es:
 -   Ctrl + Shift + M (Windows)
 
 -   Cmd + Shift + M (Mac)
+
+El atajo es el mismo en RStudio y en Positron, pero cada programa puede insertar `%>%` o `|>`, según su configuración. El operador `|>` viene incluido en R y cumple la misma función en los ejemplos de este capítulo. En este libro usamos `%>%`. Para que el atajo lo inserte en Positron, abre la configuración con **Ctrl + ,** (**Cmd + ,** en Mac), busca `positron.r.pipe` y elige `%>%`. En RStudio, desmarca **Use native pipe operator** en **Tools \> Global Options \> Code**.
 
 **Un sistema de tuberías**
 
