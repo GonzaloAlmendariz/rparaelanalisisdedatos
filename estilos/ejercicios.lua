@@ -143,7 +143,7 @@ local function ejercicio(n, letra, bloques, nivel, solucion)
   if es_html then
     if con_letra then
       cuerpo[1].content:insert(1, pandoc.Space())
-      cuerpo[1].content:insert(1, pandoc.Span({ pandoc.Str("Respuesta " .. letra) },
+      cuerpo[1].content:insert(1, pandoc.Span({ pandoc.Str("Respuesta "), pandoc.Strong({ pandoc.Str(letra) }) },
         pandoc.Attr("", { "respuesta-letra" })))
     end
     local clases = { "ejercicio", "nivel-" .. nivel }

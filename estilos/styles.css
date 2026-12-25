@@ -198,29 +198,36 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
 /* ============================================================
    Ejercicios y solucionario (estilos/ejercicios.lua)
    ============================================================ */
+.nivel-comprension { --nivel: #3d4eb0; --nivel-fondo: #eceefa; }
+.nivel-codigo      { --nivel: #2f7049; --nivel-fondo: #e6f0ea; }
+.nivel-caso        { --nivel: #a0134f; --nivel-fondo: #fbf1f5; }
+
 .nivel {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
   margin: 3.2rem 0 1.6rem;
-  padding-bottom: .35rem;
-  border-bottom: 1px solid var(--accent);
-  color: var(--text);
+  padding: .6rem 1rem .5rem;
+  border-top: 2px solid var(--nivel);
+  background: var(--nivel-fondo);
+  color: var(--nivel);
   font-family: "Literata", "Georgia", serif;
-  font-size: 1.45rem;
+  font-size: 1.3rem;
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
 .nivel-rango {
-  color: #6f6468;
   font-family: "Inter", system-ui, sans-serif;
   font-size: .8rem;
   letter-spacing: 0;
 }
 .nivel-solucion {
   margin: 2.2rem 0 1.2rem;
-  border-color: var(--border);
+  padding: 0 0 .3rem;
+  border-top: 0;
+  border-bottom: 1px solid var(--nivel);
+  background: none;
   font-size: 1.2rem;
 }
 
@@ -231,23 +238,28 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
   margin-bottom: 1.9rem;
 }
 .ejercicio-numero {
-  color: var(--accent);
-  font-family: "Literata", "Georgia", serif;
-  font-size: 1.5rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 4px;
+  background: var(--nivel);
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 700;
   line-height: 1.7rem;
+  text-align: center;
 }
 .ejercicio-cuerpo > :last-child { margin-bottom: 0; }
 main.content .ejercicio p, .section .ejercicio p { text-align: left; hyphens: manual; }
-.ejercicio div.sourceCode, .ejercicio pre.sourceCode { border-left-width: 1px; border-left-color: #b9adb1; }
+.ejercicio div.sourceCode, .ejercicio pre.sourceCode { border-left-width: 2px; border-left-color: var(--nivel); }
 main.content .ejercicio table:not(.resultado table) { margin-bottom: 1.2rem; }
-main.content .ejercicio table:not(.resultado table) thead { background: none; }
+main.content .ejercicio table:not(.resultado table) thead { background: var(--nivel-fondo); }
 
-/* El caso va sobre un fondo tenue, sin número, con la línea de su título encima */
-.nivel-caso.nivel:not(.nivel-solucion) { margin-bottom: 0; }
+/* El caso va en un recuadro, sin número, con su título en la parte superior */
+.nivel-caso.nivel:not(.nivel-solucion) { margin-bottom: 0; background: var(--nivel); color: #fff; }
 .ejercicio.nivel-caso:not(.solucion) {
   display: block;
   padding: 1.4rem 1.6rem 1.5rem;
-  background: #fff;
+  background: var(--nivel-fondo);
 }
 .ejercicio.nivel-caso:not(.solucion) .ejercicio-numero { display: none; }
 
@@ -257,43 +269,65 @@ main.content .ejercicio table:not(.resultado table) thead { background: none; }
 .opciones li {
   counter-increment: opcion;
   position: relative;
-  margin: 0 0 .45rem;
-  padding-left: 1.6rem;
+  min-height: 1.6rem;
+  margin: 0 0 .55rem;
+  padding-left: 2.2rem;
   break-inside: avoid;
 }
 .opciones li::before {
   content: counter(opcion, lower-alpha);
   position: absolute;
   left: 0;
-  color: var(--accent);
-  font-size: .95em;
+  top: .1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--nivel);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--nivel);
+  font-size: .8rem;
+  line-height: 1.4rem;
+  text-align: center;
 }
 .opciones li > div.sourceCode { margin: 0 0 .9rem; }
 .incisos ol { padding-left: 1.6rem; }
 .incisos li { margin-bottom: .45rem; padding-left: .2rem; }
-.incisos li::marker { color: var(--accent); font-family: "Literata", "Georgia", serif; }
+.incisos li::marker { color: var(--nivel); font-family: "Literata", "Georgia", serif; }
 
 /* Solucionario */
 .respuesta-letra {
-  margin-right: .25rem;
-  color: var(--accent);
+  margin-right: .4rem;
+  color: var(--nivel);
   font-family: "Literata", "Georgia", serif;
 }
-.respuesta-letra::after { content: "."; }
+.respuesta-letra strong {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: .15rem;
+  border-radius: 50%;
+  background: var(--nivel);
+  color: #fff;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: .8rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
 .respuesta-ejemplo {
   margin: 1.4rem 0;
-  padding: 0 1.3rem;
-  border-left: 1px solid var(--accent);
+  padding: 1rem 1.3rem;
+  border-left: 2px solid var(--nivel);
+  background: var(--nivel-fondo);
 }
 .respuesta-ejemplo > :last-child { margin-bottom: 0; }
 .respuesta-titulo {
   margin-bottom: .35rem;
-  color: var(--accent);
+  color: var(--nivel);
   font-family: "Literata", "Georgia", serif;
 }
 
 @media (max-width: 575.98px) {
-  .ejercicio { grid-template-columns: 1.3rem minmax(0, 1fr); column-gap: .6rem; }
+  .ejercicio { column-gap: .7rem; }
   .ejercicio.nivel-caso:not(.solucion) { padding: 1.1rem 1.1rem 1.2rem; }
   .opciones-cortas ol { columns: 1; }
 }
