@@ -1,0 +1,202 @@
+// Funciones estadísticas de la Datáfora interactiva.
+// No dependen de la página: pruebas/datafora.R las compara con las de R.
+(function (global) {
+  "use strict";
+
+  // Azar con semilla -------------------------------------------------------
+  // La misma semilla produce la misma secuencia de números entre 0 y 1.
+  function azar(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Función gamma y sus integrales ------------------------------------------
+  const LANCZOS = [676.5203681218851, -1259.1392167224028, 771.32342877765313,
+    -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+    9.9843695780195716e-6, 1.5056327351493116e-7];
+
+  function lnGamma(z) {
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lnGamma(1 - z);
+    z -= 1;
+    let s = 0.99999999999980993;
+    for (let i = 0; i < 8; i++) s += LANCZOS[i] / (z + i + 1);
+    const t = z + 7.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(s);
+  }
+
+  // Gamma incompleta regularizada, P(a, x)
+  function gammaP(a, x) {
+    if (x <= 0) return 0;
+    const inicio = Math.exp(-x + a * Math.log(x) - lnGamma(a));
+    if (x < a + 1) {
+      let suma = 1 / a, termino = suma;
+      for (let n = 1; n < 1000; n++) {
+        termino *= x / (a + n);
+        suma += termino;
+        if (termino < suma * 1e-15) break;
+      }
+      return suma * inicio;
+    }
+    let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;
+    for (let i = 1; i < 1000; i++) {
+      const an = -i * (i - a);
+      b += 2;
+      d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+      c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+      d = 1 / d;
+      const paso = d * c;
+      h *= paso;
+      if (Math.abs(paso - 1) < 1e-15) break;
+    }
+    return 1 - inicio * h;
+  }
+
+  // Beta incompleta regularizada, I_x(a, b)
+  function betaI(x, a, b) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    if (x > (a + 1) / (a + b + 2)) return 1 - betaI(1 - x, b, a);
+    const inicio = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) +
+      a * Math.log(x) + b * Math.log(1 - x));
+    let c = 1, d = 1 - (a + b) * x / (a + 1);
+    if (Math.abs(d) < 1e-300) d = 1e-300;
+    d = 1 / d;
+    let h = d;
+    for (let m = 1; m < 1000; m++) {
+      const m2 = 2 * m;
+      let k = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
+      d = 1 + k * d; if (Math.abs(d) < 1e-300) d = 1e-300;
+      c = 1 + k / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+      d = 1 / d; h *= d * c;
+      k = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
+      d = 1 + k * d; if (Math.abs(d) < 1e-300) d = 1e-300;
+      c = 1 + k / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+      d = 1 / d;
+      const paso = d * c;
+      h *= paso;
+      if (Math.abs(paso - 1) < 1e-15) break;
+    }
+    return inicio * h / a;
+  }
+
+  // Normal ------------------------------------------------------------------
+  const dnorm = (x, m = 0, s = 1) =>
+    Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+
+  function pnorm(x, m = 0, s = 1) {
+    const z = (x - m) / s;
+    const mitad = gammaP(0.5, z * z / 2) / 2;
+    return z < 0 ? 0.5 - mitad : 0.5 + mitad;
+  }
+
+  // Bisección sobre la función de distribución
+  function inversa(p, f, desde, hasta) {
+    for (let i = 0; i < 80; i++) {
+      const medio = (desde + hasta) / 2;
+      if (f(medio) < p) desde = medio; else hasta = medio;
+    }
+    return (desde + hasta) / 2;
+  }
+  const qnorm = (p, m = 0, s = 1) => m + s * inversa(p, (z) => pnorm(z), -9, 9);
+
+  // Valor normal a partir de dos números uniformes (Box-Muller)
+  const rnorm = (u) => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
+
+  // Otras continuas ----------------------------------------------------------
+  const dunif = (x, a, b) => (x >= a && x <= b ? 1 / (b - a) : 0);
+  const punif = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  const dexp = (x, l) => (x < 0 ? 0 : l * Math.exp(-l * x));
+  const pexp = (x, l) => (x < 0 ? 0 : 1 - Math.exp(-l * x));
+
+  const dt = (x, v) => Math.exp(lnGamma((v + 1) / 2) - lnGamma(v / 2)) /
+    Math.sqrt(v * Math.PI) * (1 + x * x / v) ** (-(v + 1) / 2);
+  function pt(x, v) {
+    const cola = betaI(v / (v + x * x), v / 2, 0.5) / 2;
+    return x > 0 ? 1 - cola : cola;
+  }
+
+  function dchisq(x, k) {
+    if (x < 0) return 0;
+    if (x === 0) return k < 2 ? Infinity : k === 2 ? 0.5 : 0;
+    return Math.exp((k / 2 - 1) * Math.log(x) - x / 2 - (k / 2) * Math.LN2 - lnGamma(k / 2));
+  }
+  const pchisq = (x, k) => gammaP(k / 2, x / 2);
+
+  function df(x, a, b) {
+    if (x < 0) return 0;
+    if (x === 0) return a < 2 ? Infinity : a === 2 ? 1 : 0;
+    return Math.exp(lnGamma((a + b) / 2) - lnGamma(a / 2) - lnGamma(b / 2) +
+      (a / 2) * Math.log(a / b) + (a / 2 - 1) * Math.log(x) -
+      ((a + b) / 2) * Math.log(1 + a * x / b));
+  }
+  const pf = (x, a, b) => (x <= 0 ? 0 : betaI(a * x / (a * x + b), a / 2, b / 2));
+
+  // Discretas ----------------------------------------------------------------
+  function dbinom(k, n, p) {
+    if (k < 0 || k > n) return 0;
+    if (p === 0) return k === 0 ? 1 : 0;
+    if (p === 1) return k === n ? 1 : 0;
+    return Math.exp(lnGamma(n + 1) - lnGamma(k + 1) - lnGamma(n - k + 1) +
+      k * Math.log(p) + (n - k) * Math.log(1 - p));
+  }
+  const dpois = (k, l) => (k < 0 ? 0 : Math.exp(k * Math.log(l) - l - lnGamma(k + 1)));
+  const dgeom = (k, p) => (k < 0 ? 0 : p * (1 - p) ** k);
+
+  // Convierte números uniformes en valores binomiales. El mismo número uniforme
+  // da valores que cambian poco a poco cuando cambian n o p.
+  function binomialInversa(n, p) {
+    const acumulada = new Float64Array(n + 1);
+    let suma = 0;
+    for (let k = 0; k <= n; k++) { suma += dbinom(k, n, p); acumulada[k] = suma; }
+    return function (u) {
+      let a = 0, b = n;
+      while (a < b) {
+        const m = (a + b) >> 1;
+        if (acumulada[m] < u) a = m + 1; else b = m;
+      }
+      return a;
+    };
+  }
+
+  // Resúmenes ------------------------------------------------------------------
+  const media = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+  function desviacion(v) {
+    if (v.length < 2) return NaN;
+    const m = media(v);
+    return Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - 1));
+  }
+
+  // Recta de mínimos cuadrados, correlación y suma de cuadrados de los residuos
+  function regresion(x, y) {
+    const mx = media(x), my = media(y);
+    let sxx = 0, syy = 0, sxy = 0;
+    for (let i = 0; i < x.length; i++) {
+      sxx += (x[i] - mx) ** 2;
+      syy += (y[i] - my) ** 2;
+      sxy += (x[i] - mx) * (y[i] - my);
+    }
+    const pendiente = sxy / sxx;
+    return { pendiente, intercepto: my - pendiente * mx, r: sxy / Math.sqrt(sxx * syy),
+      sce: syy - sxy * sxy / sxx };
+  }
+
+  // Probabilidades de error de una prueba a la derecha para una proporción
+  function erroresTipo(h0, h1, n, alfa) {
+    const ee0 = Math.sqrt(h0 * (1 - h0) / n), ee1 = Math.sqrt(h1 * (1 - h1) / n);
+    const critico = h0 + qnorm(1 - alfa) * ee0;
+    const beta = pnorm(critico, h1, ee1);
+    return { ee0, ee1, critico, alfa, beta, poder: 1 - beta };
+  }
+
+  const api = { azar, lnGamma, dnorm, pnorm, qnorm, rnorm, dunif, punif, dexp, pexp, dt, pt,
+    dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, media, desviacion,
+    regresion, erroresTipo };
+  global.DataforaEstadistica = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);

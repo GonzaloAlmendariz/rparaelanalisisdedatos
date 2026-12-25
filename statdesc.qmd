@@ -1034,11 +1034,7 @@ El coeficiente de correlación de Pearson es el más comúnmente utilizado y su 
 
 [![Extraído de: https://www.simplypsychology.org/correlation.html](images/figuras/niveles-de-correlacion.png)](https://www.simplypsychology.org/correlation.html)
 
-Puedes interactuar con la correlación en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Correlación](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora correlacion >}}
 
 Debes ser consciente de que la correlación solo captura relaciones lineales. Si la relación entre dos variables es no lineal, la correlación podría no reflejarla adecuadamente.
 

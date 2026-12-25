@@ -55,11 +55,7 @@ ggplot(data, aes(x = valor, fill = estadístico)) +
 
 Entender este concepto es clave para la estadística inferencial, la cual va a ser el tema central de este y los próximos capítulos. En base a lo que conocemos sobre la distribución muestral, podemos aplicar una serie de herramientas que nos ayuden a estimar características de la población.
 
-Puedes interactuar con este concepto en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Teorema del límite central](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora limite-central >}}
 
 Entre los métodos inferenciales que utilizamos están:
 
@@ -654,11 +650,7 @@ ggplot(grafico_prop, aes(x, y)) +
   theme_minimal()
 ```
 
-Puedes interactuar con el concepto de intervalo de confianza en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Intervalos de confianza](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora intervalos-confianza >}}
 
 ## Contraste de hipótesis
 
@@ -1614,11 +1606,7 @@ ggplot(data, aes(x = x)) +
 
 ```
 
-Puedes interactuar con los tipos de error en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña de tipos de error](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora tipos-error >}}
 
 ![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/flor/flor-tipos-de-error.png){fig-align="center" width="526"}
 
