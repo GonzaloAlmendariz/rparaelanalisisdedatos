@@ -56,7 +56,7 @@ Al igual que hay múltiples idiomas, también existen muchos lenguajes de progra
 Para trabajar con R necesitamos dos programas: R y un entorno de desarrollo desde el cual usarlo. En este libro explicamos dos entornos, RStudio y Positron. Ambos son gratuitos y los desarrolla la misma empresa, Posit.
 
 -   **R:** Es el lenguaje de programación y entorno de software en el que se realizan análisis estadísticos y se crean paquetes. R forma la base que necesitaremos para realizar cálculos, análisis y visualización de datos.
--   **RStudio:** Un entorno de desarrollo integrado (IDE) pensado para R, usado para escribir scripts y ejecutar análisis, así como para producir informes. Existe desde 2011 y es habitual encontrarlo en cursos y manuales de R.
+-   **RStudio:** Un entorno de desarrollo integrado (IDE) pensado para R, usado para escribir archivos de código y ejecutar análisis, así como para producir informes. Existe desde 2011 y es habitual encontrarlo en cursos y manuales de R.
 -   **Positron:** Un entorno de desarrollo integrado más reciente, pensado para R y Python. Permite explorar los datos con filtros y resúmenes de cada variable, y es el entorno en el que Posit concentra las funciones nuevas.
 
 > Un **IDE (Entorno de Desarrollo Integrado)** es un programa que ayuda de manera inteligente a escribir y ejecutar el código de manera organizada. Es una herramienta todo en uno que cuenta con un área para escribir el código, verificar errores, ejecutarlo y ver los resultados. También tiene características útiles, como resaltado de comandos e intenta predecir tu próximo código y darte sugerencias de opciones mientras se escribe.
@@ -118,11 +118,11 @@ panel <- function(x, y, ancho, alto, numero, titulo, detalle) {
 puntos <- data.frame(x = 6.6 + 2.3 * scales::rescale(mtcars$wt),
                      y = 0.75 + 1.4 * scales::rescale(mtcars$mpg))
 lienzo(6.8) +
-  panel(0.05, 6.75, 5.2, 3.7, "1", "Source", "Código que se escribe y se guarda") +
-  panel(0.05, 2.95, 5.2, 2.9, "2", "Console", "Ejecución y resultados") +
-  panel(5.35, 6.75, 4.6, 3, "3", "Environment", "Objetos creados") +
-  panel(5.35, 3.65, 4.6, 3.6, "4", "Files, Plots, Packages, Help",
-        "Archivos, gráficos, paquetes y ayuda") +
+  panel(0.05, 6.75, 5.2, 3.7, "1", "Código (Source)", "Código que se escribe y se guarda") +
+  panel(0.05, 2.95, 5.2, 2.9, "2", "Consola (Console)", "Ejecución y resultados") +
+  panel(5.35, 6.75, 4.6, 3, "3", "Entorno (Environment)", "Objetos creados") +
+  panel(5.35, 3.65, 4.6, 3.6, "4", "Archivos, gráficos y ayuda",
+        "Files, Plots, Help") +
   codigo(0.3, 5.75, paste0("1  library(ggplot2)\n2\n3  autos = mtcars\n4  mean(autos$mpg)\n",
                            "5  ggplot(autos, aes(wt, mpg)) +\n6    geom_point()")) +
   codigo(0.3, 1.95, paste0("> autos = mtcars\n> mean(autos$mpg)\n[1] 20.09062\n>")) +
@@ -134,14 +134,14 @@ lienzo(6.8) +
 
 Hay cuatro paneles, cada uno indispensable y con un conjunto de funcionalidades:
 
-1.  **Source**: Todo el código que escribes en R se realiza en el panel Source. El código R es simplemente tu conjunto de instrucciones en el lenguaje R para que la computadora complete las tareas dadas.
-2.  **Consola**: La consola es la consola interactiva R. Aquí es donde la mayoría de las funciones se ejecutan al instante. Aquí es donde aparecen los resultados de los cálculos y procedimientos que hemos solicitado al programa. Se utiliza principalmente para una verificación rápida y también para ver el resultado de tus scripts.
-3.  **Entorno**: La pestaña Entorno es la lista de todos los objetos que has creado en tu trabajo. Algunos ejemplos de objetos son vectores, matrices, marcos de datos, listas, gráficos y funciones.
-4.  **Archivos/Gráficos/Paquetes/Ayuda**:
-    -   **Archivos**: Son para navegar por el sistema de archivos de tu computadora directamente desde RStudio.
-    -   **Gráficos**: Después de ejecutar el código R, puedes ver las imágenes creadas por el código R.
-    -   **Paquetes**: La herramienta gestiona los paquetes que has instalado.
-    -   **Ayuda**: El equivalente de Google para R. Puedes buscar cualquier información sobre las funciones e incluso encontrar el tutorial necesario.
+1.  **Código (Source)**: Todo el código que escribes en R se realiza en este panel. El código R es simplemente tu conjunto de instrucciones en el lenguaje R para que la computadora complete las tareas dadas.
+2.  **Consola (Console)**: La consola es la consola interactiva R. Aquí es donde la mayoría de las funciones se ejecutan al instante. Aquí es donde aparecen los resultados de los cálculos y procedimientos que hemos solicitado al programa. Se utiliza principalmente para una verificación rápida y también para ver el resultado de tus archivos de código.
+3.  **Entorno (Environment)**: La pestaña Entorno es la lista de todos los objetos que has creado en tu trabajo. Algunos ejemplos de objetos son vectores, matrices, marcos de datos, listas, gráficos y funciones.
+4.  **Archivos, gráficos, paquetes y ayuda**:
+    -   **Archivos (Files)**: Son para navegar por el sistema de archivos de tu computadora directamente desde RStudio.
+    -   **Gráficos (Plots)**: Después de ejecutar el código R, puedes ver las imágenes creadas por el código R.
+    -   **Paquetes (Packages)**: La herramienta gestiona los paquetes que has instalado.
+    -   **Ayuda (Help)**: El equivalente de Google para R. Puedes buscar cualquier información sobre las funciones e incluso encontrar el tutorial necesario.
 
 ### Paneles de Positron
 
@@ -153,11 +153,11 @@ La @fig-positron-paneles muestra la distribución inicial de Positron, llamada *
 #| fig-asp: 0.68
 #| echo: false
 lienzo(6.8) +
-  panel(0.05, 6.75, 2.35, 6.7, "1", "Explorer", "Archivos") +
-  panel(2.5, 6.75, 4.1, 3.7, "2", "Editor", "Código que se escribe y se guarda") +
-  panel(2.5, 2.95, 4.1, 2.9, "3", "Console", "Ejecución y resultados") +
+  panel(0.05, 6.75, 2.35, 6.7, "1", "Archivos", "Explorer") +
+  panel(2.5, 6.75, 4.1, 3.7, "2", "Código (Editor)", "Código que se escribe y se guarda") +
+  panel(2.5, 2.95, 4.1, 2.9, "3", "Consola (Console)", "Ejecución y resultados") +
   panel(6.7, 6.75, 3.25, 3, "4", "Variables", "Objetos creados") +
-  panel(6.7, 3.65, 3.25, 3.6, "5", "Plots, Viewer, Help", "Gráficos y ayuda") +
+  panel(6.7, 3.65, 3.25, 3.6, "5", "Gráficos y ayuda", "Plots, Viewer, Help") +
   codigo(0.25, 5.75, "MiProyectoR\n  datos.csv\n  analisis.qmd") +
   codigo(2.65, 5.75, paste0("1  library(ggplot2)\n2\n3  autos = mtcars\n4  mean(autos$mpg)\n",
                             "5  ggplot(autos,\n6    aes(wt, mpg)) +\n7    geom_point()")) +
@@ -169,24 +169,24 @@ lienzo(6.8) +
              colour = azul, size = 1.1)
 ```
 
-1.  **Explorer**: Muestra los archivos de la carpeta que tienes abierta. En el borde izquierdo de la ventana, una barra de íconos permite cambiar este panel por otros, como el buscador.
-2.  **Editor**: Es donde se escribe y se guarda el código. Equivale al panel Source de RStudio.
-3.  **Consola**: Ejecuta el código y muestra los resultados, igual que en RStudio.
-4.  **Variables**: Es la lista de los objetos que has creado. Equivale al panel Environment de RStudio.
-5.  **Gráficos/Vista previa/Ayuda**: Plots muestra los gráficos, Viewer muestra los documentos generados y Help contiene la ayuda de las funciones.
+1.  **Archivos (Explorer)**: Muestra los archivos de la carpeta que tienes abierta. En el borde izquierdo de la ventana, una barra de íconos permite cambiar este panel por otros, como el buscador.
+2.  **Código (Editor)**: Es donde se escribe y se guarda el código. Equivale al panel Código (Source) de RStudio.
+3.  **Consola (Console)**: Ejecuta el código y muestra los resultados, igual que en RStudio.
+4.  **Variables**: Es la lista de los objetos que has creado. Equivale al panel Entorno (Environment) de RStudio.
+5.  **Gráficos (Plots), visor (Viewer) y ayuda (Help)**: Muestran los gráficos, los documentos generados y la ayuda de las funciones, respectivamente.
 
 Si los paneles aparecen en otro orden, abre la paleta de comandos con **Ctrl + Shift + P** (**Cmd + Shift + P** en Mac), escribe "Stacked Layout" y presiona **Enter**.
 
 ### Equivalencias entre RStudio y Positron
 
-La @tbl-equivalencias reúne las diferencias que encontrarás al seguir este libro. En Mac, la tecla **Cmd** reemplaza a **Ctrl** y la tecla **Option** reemplaza a **Alt**.
+La @tbl-equivalencias reúne las diferencias que encontrarás al seguir este libro, con los nombres que se ven en pantalla. En Mac, la tecla **Cmd** reemplaza a **Ctrl** y la tecla **Option** reemplaza a **Alt**.
 
 | Acción o elemento | RStudio | Positron |
 |:------------------|:------------------|:------------------|
-| Código que se guarda | Source | Editor |
-| Objetos creados | Environment | Variables |
-| Archivos | Files | Explorer |
-| Definir la carpeta de trabajo | More \> Set As Working Directory | File \> Open Folder |
+| Panel de código | Source | Editor |
+| Panel de objetos creados | Environment | Variables |
+| Panel de archivos | Files | Explorer |
+| Fijar el directorio de trabajo | More \> Set As Working Directory | File \> Open Folder |
 | Insertar un bloque de código | Ctrl + Alt + I | Ctrl + Shift + I |
 | Ejecutar una línea | Ctrl + Enter | Ctrl + Enter |
 | Ejecutar un bloque | Ctrl + Shift + Enter | Ctrl + Shift + Enter |
@@ -196,9 +196,9 @@ La @tbl-equivalencias reúne las diferencias que encontrarás al seguir este lib
 
 ### Organización del trabajo
 
-La ventaja original de escribir el código en el panel **Source** o en el **Editor** es la **capacidad de editar rápidamente tu código**, el cual puedes volver a ejecutar. Este aspecto incluye tanto la reproductividad como la eficiencia; por ejemplo, podemos ajustar nuestro código sin rehacerlo desde cero. Además, podemos guardar nuestro trabajo como un archivo, podemos almacenar nuestros scripts en un editor de computadora, podemos distribuirlo, podemos editarlo o publicar este archivo nuevamente. Pero para trabajar de manera organizada, también es importante tener una buena estructura para almacenar todo lo relacionado con el proyecto.
+La ventaja original del panel de código es la **capacidad de editar rápidamente tu código**, el cual puedes volver a ejecutar. Este aspecto incluye tanto la reproductividad como la eficiencia; por ejemplo, podemos ajustar nuestro código sin rehacerlo desde cero. Además, podemos guardar nuestro trabajo como un archivo, podemos almacenar nuestros archivos de código en la computadora, podemos distribuirlo, podemos editarlo o publicar este archivo nuevamente. Pero para trabajar de manera organizada, también es importante tener una buena estructura para almacenar todo lo relacionado con el proyecto.
 
-Cuando trabajamos en proyectos de análisis de datos, es común manejar varios archivos relacionados: tus scripts (donde escribirás el código), los datos que analizarás y los resultados generados. Tener una carpeta específica para cada proyecto te ayuda a mantener todo organizado en un solo lugar. Además, R necesita saber dónde buscar y guardar los archivos, y eso se define mediante el **directorio de trabajo**, que es simplemente la carpeta donde R guardará y buscará archivos automáticamente.
+Cuando trabajamos en proyectos de análisis de datos, es común manejar varios archivos relacionados: tus archivos de código, los datos que analizarás y los resultados generados. Tener una carpeta específica para cada proyecto te ayuda a mantener todo organizado en un solo lugar. Además, R necesita saber dónde buscar y guardar los archivos, y eso se define mediante el **directorio de trabajo**, que es simplemente la carpeta donde R guardará y buscará archivos automáticamente.
 
 ### Carpeta de trabajo
 
@@ -208,48 +208,48 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
 
 **En RStudio**
 
-1.  Ve al panel **Files**, ubicado generalmente en la parte inferior derecha.
+1.  Ve al panel **Archivos (Files)**, ubicado generalmente en la parte inferior derecha.
 
     ```{r}
     #| label: fig-panel-files
-    #| fig-cap: "Panel Files de RStudio, con la carpeta del proyecto y sus botones"
+    #| fig-cap: "Panel Archivos (Files) de RStudio, con la carpeta del proyecto y sus botones"
     #| fig-asp: 0.28
     #| fig-pos: "H"
     #| echo: false
     fig_files()
     ```
 
-2.  Puedes usar el botón **New Folder** para crear una nueva carpeta si aún no lo has hecho.
+2.  Puedes usar el botón **Carpeta nueva (New Folder)** para crear una si aún no lo has hecho.
 
-3.  Navega hasta la carpeta que creaste y selecciona **More \> Set As Working Directory**. Desde ese momento, R buscará y guardará los archivos en esa carpeta.
+3.  Navega hasta la carpeta que creaste, abre el menú **Más (More)** y selecciona **Fijar como directorio de trabajo (Set As Working Directory)**. Desde ese momento, R buscará y guardará los archivos en esa carpeta.
 
     ```{r}
     #| label: fig-directorio
-    #| fig-cap: "Menú More del panel Files de RStudio, con la opción que fija el directorio de trabajo"
+    #| fig-cap: "Menú Más (More) de RStudio, con la opción que fija el directorio de trabajo"
     #| fig-asp: 0.4
     #| fig-pos: "H"
     #| echo: false
     fig_files("More", c("Copy...", "Copy To...", "Move...", "Copy Folder Path to Clipboard",
                         "Set As Working Directory", "Go To Working Directory"),
-              "Set As Working Directory")
+              "Set As Working Directory", "Fijar como directorio\nde trabajo")
     ```
 
 **En Positron**
 
-1.  Selecciona **File \> Open Folder** y elige la carpeta que creaste.
-2.  La ventana se abrirá de nuevo con esa carpeta. Sus archivos aparecerán en el panel **Explorer**, y R la usará como directorio de trabajo.
+1.  Abre el menú **Archivo (File)**, selecciona **Abrir carpeta (Open Folder)** y elige la carpeta que creaste.
+2.  La ventana se abrirá de nuevo con esa carpeta. Sus archivos aparecerán en el panel **Archivos (Explorer)**, y R la usará como directorio de trabajo.
 
     ```{r}
     #| label: fig-positron-carpeta
-    #| fig-cap: "Opción Open Folder del menú File de Positron y carpeta abierta en el panel Explorer"
+    #| fig-cap: "Menú Archivo (File) de Positron, con la opción para abrir una carpeta, y panel Archivos (Explorer)"
     #| fig-asp: 0.24
     #| fig-pos: "H"
     #| echo: false
     lienzo(2.4) +
-      ventana(0.05, 2.37, 4.4, 2.32, "File") +
-      opciones_menu(0.25, 1.85, 4, c("New File...", "Open Folder..."), "Open Folder...") +
+      ventana(0.05, 2.37, 4.4, 2.32, "Archivo (File)") +
+      opciones_menu(0.25, 1.85, 4, c("New File...", "Open Folder..."), "Open Folder...", "Abrir carpeta") +
       flecha(4.6, 1.2, 5.4, 1.2, magenta) +
-      ventana(5.55, 2.37, 4.4, 2.32, "Explorer") +
+      ventana(5.55, 2.37, 4.4, 2.32, "Archivos (Explorer)") +
       rotulo(5.8, 1.55, "MiProyectoR", h = 0, tam = 2.5, negrita = TRUE) +
       rotulo(6, c(1.15, 0.75), c("datos", "analisis.qmd"), h = 0, tam = 2.5)
     ```
@@ -268,62 +268,63 @@ El botón de RStudio ejecuta en la consola la función `setwd()` con la ruta de 
 
 ### Archivos de código
 
-Cuando trabajamos en R, utilizamos diferentes tipos de archivos para organizar y guardar nuestro trabajo. Dos formatos comunes son el **archivo R Script** y el **documento Quarto**. Ambos se utilizan para escribir código, pero cumplen propósitos diferentes que es importante entender.
+Cuando trabajamos en R, utilizamos diferentes tipos de archivos para organizar y guardar nuestro trabajo. Dos formatos comunes son el **archivo de código (R Script)** y el **documento Quarto**. Ambos se utilizan para escribir código, pero cumplen propósitos diferentes que es importante entender.
 
-Un **archivo R Script** es un archivo simple donde escribimos y guardamos nuestras instrucciones de código. Sirve como un registro de los comandos que ejecutamos, permitiendo reutilizarlos o ajustarlos más adelante. Sin embargo, este tipo de archivo no incluye espacio para explicaciones extensas ni muestra los resultados directamente junto al código.
+Un **archivo de código (R Script)** es un archivo simple donde escribimos y guardamos nuestras instrucciones de código. Sirve como un registro de los comandos que ejecutamos, permitiendo reutilizarlos o ajustarlos más adelante. Sin embargo, este tipo de archivo no incluye espacio para explicaciones extensas ni muestra los resultados directamente junto al código.
 
 En cambio, un **documento Quarto** va más allá al permitir combinar texto explicativo, bloques de código y los resultados generados (como tablas y gráficos) en un solo archivo. Además, es posible exportar el archivo final en formatos como HTML, PDF o Word, haciéndolo ideal para documentar y compartir análisis de manera profesional (de hecho, este libro esta hecho en Quarto). Esta capacidad de integrar explicación, análisis y presentación en un mismo lugar hace que Quarto sea particularmente útil para aprender y comunicar análisis de datos. En este libro, vamos a utilizar **documentos Quarto**.
 
 **En RStudio**
 
-1.  En el panel **Files**, haz clic en el botón **New Blank File** y selecciona **Quarto Doc...**.
+1.  En el panel **Archivos (Files)**, haz clic en el botón **Archivo nuevo (New Blank File)** y selecciona **Documento Quarto (Quarto Doc...)**.
 
     ```{r}
     #| label: fig-nuevo-quarto
-    #| fig-cap: "Menú New Blank File de RStudio, con la opción para crear un documento Quarto"
+    #| fig-cap: "Menú Archivo nuevo (New Blank File) de RStudio, con la opción para crear un documento Quarto"
     #| fig-asp: 0.36
     #| fig-pos: "H"
     #| echo: false
     fig_files("New Blank File", c("R Script", "R Markdown...", "Quarto Doc...",
-                                  "Shiny Web App...", "Text File"), "Quarto Doc...")
+                                  "Shiny Web App...", "Text File"), "Quarto Doc...",
+              "Documento Quarto")
     ```
 
-2.  Aparecerá un cuadro de diálogo donde puedes configurar el título del documento, tu nombre y el formato de salida inicial (HTML es una buena opción para empezar). Haz clic en **Create**.
-3.  El documento creado desde el panel **Files** se guarda en la carpeta que ese panel muestra, que es tu carpeta de trabajo.
+2.  Aparecerá un cuadro de diálogo donde puedes configurar el título del documento, tu nombre y el formato de salida inicial (HTML es una buena opción para empezar). Haz clic en **Crear (Create)**.
+3.  El documento creado desde el panel **Archivos (Files)** se guarda en la carpeta que ese panel muestra, que es tu carpeta de trabajo.
 
 **En Positron**
 
-1.  Selecciona **File \> New File** y elige **Quarto Document**.
+1.  Abre el menú **Archivo (File)**, selecciona **Archivo nuevo (New File)** y elige **Documento Quarto (Quarto Document)**.
 
     ```{r}
     #| label: fig-positron-nuevo-quarto
-    #| fig-cap: "Opción New File del menú File de Positron y tipo de archivo que se elige"
+    #| fig-cap: "Menú Archivo (File) de Positron, con la opción para crear un documento Quarto"
     #| fig-asp: 0.2
     #| fig-pos: "H"
     #| echo: false
     lienzo(2) +
-      ventana(0.05, 1.97, 4.4, 1.92, "File") +
-      opciones_menu(0.25, 1.4, 4, c("New File...", "Open Folder..."), "New File...") +
+      ventana(0.05, 1.97, 4.4, 1.92, "Archivo (File)") +
+      opciones_menu(0.25, 1.4, 4, c("New File...", "Open Folder..."), "New File...", "Archivo nuevo") +
       flecha(4.6, 1, 5.4, 1, magenta) +
-      ventana(5.55, 1.97, 4.4, 1.92, "New File...") +
-      opciones_menu(5.75, 1.4, 4, c("R File", "Quarto Document"), "Quarto Document")
+      ventana(5.55, 1.97, 4.4, 1.92, "Archivo nuevo (New File...)") +
+      opciones_menu(5.75, 1.4, 4, c("R File", "Quarto Document"), "Quarto Document", "Documento Quarto")
     ```
 
 2.  Se abrirá un documento nuevo en el editor, con un encabezado delimitado por tres guiones (`---`). Allí puedes escribir el título, tu nombre y el formato de salida.
-3.  Guarda el documento con **Ctrl + S** (**Cmd + S** en Mac) dentro de tu carpeta de trabajo. Aparecerá en el panel **Explorer**.
+3.  Guarda el documento con **Ctrl + S** (**Cmd + S** en Mac) dentro de tu carpeta de trabajo. Aparecerá en el panel **Archivos (Explorer)**.
 
-En un archivo Quarto puedes combinar texto explicativo (en formato Markdown) con bloques (chunks) de código en R. Los bloques de código son las secciones donde escribirás las instrucciones que deseas ejecutar, y están delimitados por tres backticks (\`\`\`) seguidos del lenguaje que estás utilizando (en este caso, `r`). Para agregar un bloque de código de manera rápida, puedes utilizar el atajo de teclado:
+En un archivo Quarto puedes combinar texto explicativo (en formato Markdown) con bloques de código en R, que en inglés se llaman *chunks*. Los bloques de código son las secciones donde escribirás las instrucciones que deseas ejecutar, y están delimitados por tres acentos graves (```` ``` ````) seguidos del lenguaje que estás utilizando (en este caso, `r`). Para agregar un bloque de código de manera rápida, puedes utilizar el atajo de teclado:
 
 -   **En RStudio:** Ctrl + Alt + I en Windows y Linux, o Cmd + Option + I en Mac.
 -   **En Positron:** Ctrl + Shift + I en Windows y Linux, o Cmd + Shift + I en Mac.
 
-Este atajo insertará automáticamente un nuevo chunk en tu documento, con la estructura básica para que puedas empezar a escribir tu código. Un chunk de código tiene este formato:
+Este atajo insertará automáticamente un nuevo bloque en tu documento, con la estructura básica para que puedas empezar a escribir tu código. Un bloque de código tiene este formato:
 
 ```{{r}}
 # Aquí escribes tu código en R
 ```
 
-Dentro del chunk, puedes incluir cualquier instrucción que se ejecutará cuando proceses el documento. Esto permite mantener el texto explicativo y el código separados pero integrados en el mismo archivo, lo que facilita la organización y presentación del análisis.
+Dentro del bloque, puedes incluir cualquier instrucción que se ejecutará cuando proceses el documento. Esto permite mantener el texto explicativo y el código separados pero integrados en el mismo archivo, lo que facilita la organización y presentación del análisis.
 
 Este enfoque es primordial para que trabajes directamente desde tu carpeta de trabajo, asegurando que todos los archivos relacionados con el proyecto estén organizados y listos para reproducir o compartir.
 
@@ -342,11 +343,11 @@ Aunque puedes escribir directamente en la consola, las instrucciones que ingresa
 #| fig-pos: "H"
 #| echo: false
 lienzo(2) +
-  ventana(0.05, 1.97, 9.9, 1.92, "Console") +
+  ventana(0.05, 1.97, 9.9, 1.92, "Consola (Console)") +
   mono(0.25, 1.3, "> 5 + 5\n[1] 10\n>", tam = 2.8)
 ```
 
-**La fuente**, que en nuestro caso es un documento Quarto, actúa como un registro estructurado de tu análisis.
+**El panel de código**, que en nuestro caso muestra un documento Quarto, actúa como un registro estructurado de tu análisis.
 
 ```{r}
 #| label: fig-documento-quarto
@@ -365,34 +366,34 @@ lienzo(4.3) +
   rotulo(7.4, 0.8, "Resultado", h = 0, negrita = TRUE) + guia(6.6, 0.8, 7.3, 0.8)
 ```
 
-Dentro de él, puedes combinar texto explicativo con bloques de código llamados *chunks*. Para ejecutar un *chunk* completo:
+Dentro de él, puedes combinar texto explicativo con bloques de código. Para ejecutar un bloque completo:
 
--   En RStudio, haz clic en el botón **Play** que aparece en la esquina superior derecha del *chunk*. En Positron, usa el botón para ejecutar que acompaña a cada *chunk*.
+-   En RStudio, haz clic en el botón **Ejecutar (Run)** que aparece en la esquina superior derecha del bloque. En Positron, usa el botón del mismo nombre que acompaña a cada bloque.
 
--   En ambos programas, también puedes colocar el cursor dentro del *chunk* y presionar:
+-   En ambos programas, también puedes colocar el cursor dentro del bloque y presionar:
 
     -   **Ctrl + Shift + Enter** en Windows y Linux.
 
     -   **Cmd + Shift + Enter** en Mac.
 
-Al ejecutar el *chunk*, R procesará todas las líneas que contiene. RStudio muestra el resultado debajo del *chunk*. Positron lo muestra en la consola o debajo del *chunk*, según la opción `quarto.inlineOutput.enabled` de su configuración.
+Al ejecutar el bloque, R procesará todas las líneas que contiene. RStudio muestra el resultado debajo del bloque. Positron lo muestra en la consola o debajo del bloque, según la opción `quarto.inlineOutput.enabled` de su configuración.
 
 ```{r}
-#| label: fig-boton-play
+#| label: fig-boton-run
 #| fig-cap: "Bloque de código con su botón de ejecución"
 #| fig-asp: 0.16
 #| fig-pos: "H"
 #| echo: false
 lienzo(1.6) +
-  bloque(0.05, 1.55, 7, "5 + 5", "[1] 10", play = TRUE) +
+  bloque(0.05, 1.55, 7, "5 + 5", "[1] 10", run = TRUE) +
   annotate("point", x = 6.86, y = 1.32, shape = 21, size = 7, colour = magenta, stroke = 0.8) +
   guia(7.15, 1.32, 7.5, 1.32) +
-  rotulo(7.6, 1.32, "Botón Play", h = 0, negrita = TRUE) +
+  rotulo(7.6, 1.32, "Ejecutar (Run)", h = 0, negrita = TRUE) +
   guia(1.2, 0.5, 7.5, 0.5) +
   rotulo(7.6, 0.5, "Resultado", h = 0, negrita = TRUE)
 ```
 
-Estos *chunks* permiten escribir instrucciones que la consola ejecutará, pero al estar integrados en el documento, también puedes guardarlos y reproducirlos en el futuro. Esto hace que el documento Quarto sea una herramienta ideal para registrar tus pasos, explicar tus decisiones y presentar los resultados de forma clara. Los casos generalmente son los siguientes:
+Estos bloques permiten escribir instrucciones que la consola ejecutará, pero al estar integrados en el documento, también puedes guardarlos y reproducirlos en el futuro. Esto hace que el documento Quarto sea una herramienta ideal para registrar tus pasos, explicar tus decisiones y presentar los resultados de forma clara. Los casos generalmente son los siguientes:
 
 ```{r}
 #| label: fig-recorrido-codigo
@@ -403,10 +404,10 @@ Estos *chunks* permiten escribir instrucciones que la consola ejecutará, pero
 nube <- data.frame(x = 6.3 + 2.6 * scales::rescale(mtcars$wt),
                    y = 0.55 + 1.1 * scales::rescale(mtcars$mpg))
 lienzo(6) +
-  ventana(0.05, 5.97, 4.4, 2.6, "Source / Editor", "1", "Se escribe el código") +
-  ventana(0.05, 2.6, 4.4, 2.55, "Console", "2", "R lo ejecuta y responde") +
-  ventana(5.55, 5.97, 4.4, 2.6, "Environment / Variables", "3", "Se guardan los objetos") +
-  ventana(5.55, 2.6, 4.4, 2.55, "Plots", "3", "Se muestran los gráficos") +
+  ventana(0.05, 5.97, 4.4, 2.6, "Código (Source / Editor)", "1", "Se escribe el código") +
+  ventana(0.05, 2.6, 4.4, 2.55, "Consola (Console)", "2", "R lo ejecuta y responde") +
+  ventana(5.55, 5.97, 4.4, 2.6, "Entorno (Environment / Variables)", "3", "Se guardan los objetos") +
+  ventana(5.55, 2.6, 4.4, 2.55, "Gráficos (Plots)", "3", "Se muestran los gráficos") +
   mono(0.3, 4.95, "a = 10\nb = 4 + 7\na + b\nplot(mtcars$wt, mtcars$mpg)") +
   mono(0.3, 1.6, "> a = 10\n> b = 4 + 7\n> a + b\n[1] 21") +
   mono(5.8, 4.95, "Values\na    10\nb    11") +
@@ -418,7 +419,7 @@ lienzo(6) +
 
 Esta lógica nos permite:
 
-1.  **Escribir el código en un chunk**: Cada *chunk* de código se delimita por tres backticks (```` ``` ````) y se utiliza para dar instrucciones específicas a R. Por ejemplo:
+1.  **Escribir el código en un bloque**: Cada bloque de código se delimita por tres acentos graves (```` ``` ````) y se utiliza para dar instrucciones específicas a R. Por ejemplo:
 
     ```{r}
     5 + 5
@@ -434,7 +435,7 @@ Esta lógica nos permite:
 
     Aquí, el comentario sirve para explicar lo que hace esta línea.
 
-3.  **Texto explicativo**: Una de las ventajas de Quarto es que permite intercalar texto explicativo con los *chunks* de código. Esto facilita documentar el análisis y explicar los resultados, haciendo que el trabajo sea más comprensible y presentable.
+3.  **Texto explicativo**: Una de las ventajas de Quarto es que permite intercalar texto explicativo con los bloques de código. Esto facilita documentar el análisis y explicar los resultados, haciendo que el trabajo sea más comprensible y presentable.
 
     ```{r}
     #| label: fig-documento-generado
@@ -460,9 +461,9 @@ Esta lógica nos permite:
 >
 > **Escribir directamente en la consola**: Es útil para pruebas rápidas o cálculos sencillos que no necesitas guardar. Devuelve el resultado inmediatamente, pero no queda registrado.
 >
-> **Escribir en el documento Quarto**: Es ideal para cualquier análisis que quieras documentar, reproducir o compartir. Al escribir en un *chunk*, puedes ejecutar el código igual que en la consola, pero además quedará registrado junto con tus explicaciones y los resultados obtenidos.
+> **Escribir en el documento Quarto**: Es ideal para cualquier análisis que quieras documentar, reproducir o compartir. Al escribir en un bloque, puedes ejecutar el código igual que en la consola, pero además quedará registrado junto con tus explicaciones y los resultados obtenidos.
 
-Cuando completes tu análisis, genera el documento final con el botón que está en la parte superior del archivo Quarto: **Render** en RStudio y **Preview** en Positron.
+Cuando completes tu análisis, genera el documento final con el botón que está en la parte superior del archivo Quarto: **Generar (Render)** en RStudio y **Vista previa (Preview)** en Positron.
 
 ```{r}
 #| label: fig-boton-render
@@ -474,12 +475,14 @@ lienzo(2.6) +
   ventana(0.05, 2.57, 9.9, 1.12, "RStudio") +
   boton(0.2, 1.76, "Source", 1) + boton(1.3, 1.76, "Visual", 1) +
   boton(3, 1.76, "Render on Save", 1.9) + boton(5.1, 1.76, "Render", 1.2, TRUE) +
+  guia(6.38, 1.76, 6.7, 1.76) + rotulo(6.8, 1.76, "Generar", h = 0, negrita = TRUE) +
   boton(8.6, 1.76, "Run", 0.9) +
   ventana(0.05, 1.17, 9.9, 1.12, "Positron") +
-  boton(3, 0.36, "Render on Save", 1.9) + boton(5.1, 0.36, "Preview", 1.2, TRUE)
+  boton(3, 0.36, "Render on Save", 1.9) + boton(5.1, 0.36, "Preview", 1.2, TRUE) +
+  guia(6.38, 0.36, 6.7, 0.36) + rotulo(6.8, 0.36, "Vista previa", h = 0, negrita = TRUE)
 ```
 
-Este botón ejecuta todo el código y produce el documento final con el formato seleccionado, que en nuestro caso es HTML (con más extensiones incluso puede exportar a PDF o Word). En Positron, el resultado se abre en el panel **Viewer**. Garantiza que tu trabajo esté organizado, documentado y listo para ser publicado.
+Este botón ejecuta todo el código y produce el documento final con el formato seleccionado, que en nuestro caso es HTML (con más extensiones incluso puede exportar a PDF o Word). En Positron, el resultado se abre en el panel **Visor (Viewer)**. Garantiza que tu trabajo esté organizado, documentado y listo para ser publicado.
 
 ## Objetos
 
@@ -504,7 +507,7 @@ a + b
 
 Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe tener espacios. Por eso, a veces usamos guiones bajos (`_`) para conectar dos palabras, por ejemplo, `mi_objeto` o `resultado_final`.
 
-Los objetos se almacenan en el entorno (environment) de R y los puedes ver en el panel **Environment** de RStudio o en el panel **Variables** de Positron. En adelante, las figuras usan el nombre Environment.
+Los objetos se almacenan en el entorno (Environment) de R y los puedes ver en el panel **Entorno (Environment)** de RStudio o en el panel **Variables** de Positron. En adelante, las figuras muestran el nombre que usa RStudio.
 
 ```{r}
 #| label: fig-objetos-entorno
@@ -513,16 +516,16 @@ Los objetos se almacenan en el entorno (environment) de R y los puedes ver en el
 #| fig-pos: "H"
 #| echo: false
 lienzo(2.1) +
-  ventana(0.05, 2.07, 4.4, 2.02, "Source / Editor") +
+  ventana(0.05, 2.07, 4.4, 2.02, "Código (Source / Editor)") +
   mono(0.3, 1.42, "a = 10\nb <- 4 + 7\nsuma = a + b", tam = 2.8) +
   flecha(4.6, 1, 5.4, 1, magenta) +
-  ventana(5.55, 2.07, 4.4, 2.02, "Environment / Variables") +
+  ventana(5.55, 2.07, 4.4, 2.02, "Entorno (Environment / Variables)") +
   mono(5.8, 1.42, "Values\na      10\nb      11\nsuma   21", tam = 2.8)
 ```
 
 ## Funciones
 
-Anteriormente mencionamos que R es un lenguaje de programación que nos permite comunicarnos con la computadora para que esta realice tareas utilizando nuestros datos (input) y nos devuelva un resultado (output). Para que estas tareas se lleven a cabo, primero debemos indicarle a la computadora cómo hacerlo, y estas indicaciones se dan a través de **funciones**. Las funciones son instrucciones representadas por palabras seguidas de paréntesis, que le dicen a R que ejecute una acción específica.
+Anteriormente mencionamos que R es un lenguaje de programación que nos permite comunicarnos con la computadora para que esta realice tareas utilizando nuestros datos de entrada y nos devuelva un resultado. Para que estas tareas se lleven a cabo, primero debemos indicarle a la computadora cómo hacerlo, y estas indicaciones se dan a través de **funciones**. Las funciones son instrucciones representadas por palabras seguidas de paréntesis, que le dicen a R que ejecute una acción específica.
 
 ```{r}
 #| label: fig-funcion
@@ -531,11 +534,11 @@ Anteriormente mencionamos que R es un lenguaje de programación que nos permite 
 #| fig-pos: "H"
 #| echo: false
 lienzo(2) +
-  caja(1.4, 1, 2.6, 1.3, "Entrada (input)", "10, 20, 30") +
+  caja(1.4, 1, 2.6, 1.3, "Datos de entrada", "10, 20, 30") +
   flecha(2.8, 1, 3.6, 1) +
   caja(5, 1, 2.6, 1.3, "Función", "sum()", relleno = "#E3B9CA") +
   flecha(6.4, 1, 7.2, 1) +
-  caja(8.6, 1, 2.6, 1.3, "Resultado (output)", "60")
+  caja(8.6, 1, 2.6, 1.3, "Resultado", "60")
 ```
 
 Las funciones en R pueden recibir **argumentos** (los valores que se colocan dentro del paréntesis). Estos argumentos pueden ser tanto los datos a procesar como instrucciones adicionales que le indican a la función cómo debe realizar la tarea.
@@ -802,7 +805,7 @@ paste0(texto1, texto2)
 
 ## Tipos de objetos
 
-Una vez establecido que un **elemento** se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres). Ahora nos centraremos en los objetos. Un **objeto** es una estructura de datos que **puede contener uno o más elementos**. Los tipos de objetos principales incluyen **vectores**, **matrices**, **listas**, **dataframes** y **factores**.
+Una vez establecido que un **elemento** se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres). Ahora nos centraremos en los objetos. Un **objeto** es una estructura de datos que **puede contener uno o más elementos**. Los tipos de objetos principales incluyen **vectores**, **matrices**, **listas**, **data frames** y **factores**.
 
 1.  **Vectores:**
     -   Son una secuencia de elementos del mismo tipo.
@@ -905,7 +908,7 @@ fig_entorno(valores = list(preferencias_politicas = preferencias_politicas,
                            temperaturas = temperaturas))
 ```
 
-5.  **DataFrames:**
+5.  **Data frames:**
     -   Son estructuras de datos tabulares similares a las tablas de una base de datos u hoja de cálculo.
     -   Las columnas pueden tener diferentes tipos de datos.
     -   Se pueden crear utilizando la función `data.frame()`.
@@ -1197,7 +1200,7 @@ valores_bajos
 
 Flor decidió analizar los patrones de participación electoral en su región. Había encontrado un archivo con los porcentajes de participación de las últimas elecciones, que allí se realizan cada dos años, y comenzó organizando su trabajo.
 
-Lo primero que hizo Flor fue crear una carpeta en su computadora llamada "Proyecto_Electoral" y establecerla como su DIRECTORIO DE TRABAJO en RStudio. Esto aseguraba que todos los archivos y scripts se gestionaran de manera ordenada:
+Lo primero que hizo Flor fue crear una carpeta en su computadora llamada "Proyecto_Electoral" y establecerla como su DIRECTORIO DE TRABAJO en RStudio. Esto aseguraba que todos los archivos se gestionaran de manera ordenada:
 
 ```{r}
 # setwd("C:/Usuarios/Flor/Documentos/Proyecto_Electoral")
@@ -1288,7 +1291,7 @@ Hablaremos con mayor detalle sobre `describe` y como podemos interpretar sus res
 
 ## Resumen del capítulo
 
-R es un lenguaje de programación diseñado específicamente para el análisis estadístico y la creación de gráficos. Es gratuito, de código abierto, y cuenta con una comunidad activa que amplía continuamente sus capacidades. RStudio y Positron son entornos donde se trabaja con R. Ambos organizan el código, los resultados y las herramientas en paneles: uno para escribir y editar el código (**Source** en RStudio, **Editor** en Positron), la **Consola** para ejecutar comandos, uno para explorar los objetos (**Environment** en RStudio, **Variables** en Positron) y otros para los gráficos, los archivos y la ayuda.
+R es un lenguaje de programación diseñado específicamente para el análisis estadístico y la creación de gráficos. Es gratuito, de código abierto, y cuenta con una comunidad activa que amplía continuamente sus capacidades. RStudio y Positron son entornos donde se trabaja con R. Ambos organizan el código, los resultados y las herramientas en paneles: el **Código** para escribir y editar archivos de código, la **Consola** para ejecutar comandos, el **Entorno** (llamado Variables en Positron) para explorar los objetos y otros para los gráficos, los archivos y la ayuda.
 
 Las funciones son bloques de código que realizan tareas específicas, como cálculos, transformación de datos o visualización gráfica. Por ejemplo, `sum()` calcula la suma de valores. Los paquetes en R son colecciones de funciones especializadas que amplían las capacidades del lenguaje. Para usarlos, primero deben instalarse con `install.packages()` y luego cargarse con `library()`.
 
