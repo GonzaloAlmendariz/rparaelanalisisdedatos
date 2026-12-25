@@ -186,7 +186,7 @@ local function procesar(bloques)
       if b.level == 2 and titulo == "Ejercicios" then modo = "ejercicios" end
       if b.level == 2 and titulo:match("^Capítulo %d+: ") then modo = "solucionario" end
       if modo == "ejercicios" and es_latex then salida:insert(latex("\\clearpage")) end
-      if modo == "solucionario" and es_latex then salida:insert(latex("\\Needspace{170pt}")) end
+      if modo == "solucionario" and es_latex then salida:insert(latex("\\Needspace{235pt}")) end
       salida:insert(b)
       i = i + 1
     elseif modo and b.t == "Header" and b.level == 3 and NIVELES[texto_de(b)] then

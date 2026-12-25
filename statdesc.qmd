@@ -1760,7 +1760,7 @@ d)  Envejecer causa una reducción del 72% en el uso de redes sociales.
 a)  Un histograma
 b)  Un gráfico de barras apiladas al 100%
 c)  Un gráfico de dispersión
-d)  Un boxplot
+d)  Un diagrama de caja
 
 ### Código {.unnumbered .unlisted}
 

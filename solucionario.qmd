@@ -587,7 +587,7 @@ El intervalo del 95% va de -156 a 508 soles. Como incluye el cero, no hay eviden
 
 ### Caso {.unnumbered .unlisted}
 
-**10.** Un boxplot muestra las dos distribuciones:
+**10.** Un diagrama de caja muestra las dos distribuciones:
 
 ```{r}
 #| fig-asp: 0.45

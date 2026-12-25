@@ -214,7 +214,7 @@
     \sffamily\color{white}\textbf{#2}\hfill\footnotesize #3%
   \end{tcolorbox}\nopagebreak}
 \newcommand{\nivelsolucion}[2]{%
-  \par\Needspace{120pt}\addvspace{12pt}%
+  \par\Needspace{165pt}\addvspace{12pt}%
   {\noindent\sffamily\small\bfseries\color{#1}#2\enspace
    \leaders\hbox{\rule[0.32em]{1pt}{0.5pt}}\hfill\kern0pt\par}\nopagebreak\addvspace{5pt}}
 
@@ -235,7 +235,7 @@
    \noindent\begin{minipage}{\linewidth}\setlength{\parskip}{\parskiplibro}}
   {\end{minipage}\par\addvspace{13pt plus 4pt}}
 \newenvironment{solucion}[1]
-  {\par\Needspace{120pt}\colorlet{colornivel}{#1}}
+  {\par\ifstrequal{#1}{comprension}{\Needspace{50pt}}{\Needspace{120pt}}\colorlet{colornivel}{#1}}
   {\par\addvspace{10pt plus 3pt}}
 
 % El caso va dentro de un recuadro con fondo, unido a la franja de su nivel
@@ -274,7 +274,7 @@
 % Solucionario: letra correcta y respuesta de ejemplo
 \newcommand{\respuestaletra}[1]{%
   {\sffamily\bfseries\small\color{colornivel}Respuesta #1.}\enspace}
-\newtcolorbox{respuestaejemplo}{enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+\newtcolorbox{respuestaejemplo}{enhanced, unbreakable, sharp corners, boxrule=0pt, frame hidden,
   colback=azulclaro!45, borderline west={2pt}{0pt}{comprension},
   left=12pt, right=10pt, top=7pt, bottom=7pt, before skip=9pt plus 2pt, after skip=9pt plus 2pt,
   before upper={\setlength{\parskip}{5pt plus 1pt}%

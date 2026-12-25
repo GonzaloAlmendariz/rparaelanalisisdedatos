@@ -358,3 +358,9 @@ main.content .ejercicio p, .section .ejercicio p { text-align: left; hyphens: ma
     gap: 6px;
   }
 }
+
+/* El código dentro de una línea se parte si no cabe en la pantalla */
+.ejercicio :not(pre) > code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
