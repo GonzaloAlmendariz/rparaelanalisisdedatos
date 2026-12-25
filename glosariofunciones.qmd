@@ -1525,6 +1525,7 @@ Para visualizar las correlaciones, utilizamos `plot_correlate()`:
 #| label: fig-dlookr-correlacion
 #| fig-cap: "Correlaciones entre las variables numéricas"
 #| fig-asp: 0.6
+#| fig-width: 7
 # Gráfico de correlaciones
 encuesta %>% 
   select(Edad, Ingreso, Satisfaccion) %>% 

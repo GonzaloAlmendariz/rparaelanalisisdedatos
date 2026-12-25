@@ -281,3 +281,12 @@ caracteres <- function(lineas, y, ancho) {
                   y = rep(y, lengths(partes)))
   d[d$letra_i != " ", ]
 }
+
+# Resultado de R arriba y su interpretación en un gráfico debajo
+#   tabla   lo que devuelve fig_salida()
+#   lineas  cantidad de líneas del resultado, para calcular su altura
+con_interpretacion <- function(tabla, grafico, lineas) {
+  alto <- (0.36 * lineas + 0.2) / 10 * ancho_texto
+  patchwork::wrap_plots(patchwork::wrap_elements(full = tabla), grafico, ncol = 1) +
+    patchwork::plot_layout(heights = grid::unit(c(alto, 1), c("in", "null")))
+}

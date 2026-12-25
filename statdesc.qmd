@@ -1316,6 +1316,7 @@ Para interpretar mejor los resultados, puedes utilizar la función `plot_correla
 #| label: fig-correlaciones
 #| fig-cap: "Correlaciones entre las variables numéricas de `gapminder`, 2007"
 #| fig-asp: 0.65
+#| fig-width: 7
 plot_correlate(gapminder_2007)
 ```
 
