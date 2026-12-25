@@ -195,7 +195,7 @@ En cambio, un **documento Quarto** va más allá al permitir combinar texto expl
 3.  **Guarda automáticamente en la carpeta de trabajo**:
     -   Cuando crees el documento desde el panel **Archivos (Files)**, este se guardará automáticamente en tu carpeta de trabajo configurada. No necesitas realizar pasos adicionales para seleccionar la ubicación.
 
-En un archivo Quarto puedes combinar texto explicativo (en formato Markdown) con bloques de código en R, que en inglés se llaman *chunks*. Los bloques de código son las secciones donde escribirás las instrucciones que deseas ejecutar, y están delimitados por tres acentos graves (\`\`\`) seguidos del lenguaje que estás utilizando (en este caso, `r`). Para agregar un bloque de código de manera rápida, puedes utilizar el atajo de teclado:
+En un archivo Quarto puedes combinar texto explicativo (en formato Markdown) con bloques de código en R, que en inglés se llaman *chunks*. Los bloques de código son las secciones donde escribirás las instrucciones que deseas ejecutar, y están delimitados por tres acentos graves (```` ``` ````) seguidos del lenguaje que estás utilizando (en este caso, `r`). Para agregar un bloque de código de manera rápida, puedes utilizar el atajo de teclado:
 
 -   **Ctrl + Alt + I** en Windows y Linux.\
 -   **Cmd + Option + I** en Mac.
