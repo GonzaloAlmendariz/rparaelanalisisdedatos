@@ -249,7 +249,7 @@ lienzo(4.3) +
 
 Dentro de él, puedes combinar texto explicativo con bloques de código llamados *chunks*. Para ejecutar un *chunk* completo:
 
--   Haz clic en el botón **Play** que aparece en la esquina superior derecha del *chunk*.
+-   Haz clic en el botón **Run** que aparece en la esquina superior derecha del *chunk*.
 
 -   Alternativamente, coloca el cursor dentro del *chunk* y presiona:
 
@@ -260,16 +260,16 @@ Dentro de él, puedes combinar texto explicativo con bloques de código llamados
 Al ejecutar el *chunk*, todas las líneas dentro de él se enviarán a la consola para ser procesadas.
 
 ```{r}
-#| label: fig-boton-play
+#| label: fig-boton-run
 #| fig-cap: "Bloque de código con su botón de ejecución"
 #| fig-asp: 0.16
 #| fig-pos: "H"
 #| echo: false
 lienzo(1.6) +
-  bloque(0.05, 1.55, 7, "5 + 5", "[1] 10", play = TRUE) +
+  bloque(0.05, 1.55, 7, "5 + 5", "[1] 10", run = TRUE) +
   annotate("point", x = 6.86, y = 1.32, shape = 21, size = 7, colour = magenta, stroke = 0.8) +
   guia(7.15, 1.32, 7.5, 1.32) +
-  rotulo(7.6, 1.32, "Botón Play", h = 0, negrita = TRUE) +
+  rotulo(7.6, 1.32, "Botón Run", h = 0, negrita = TRUE) +
   guia(1.2, 0.5, 7.5, 0.5) +
   rotulo(7.6, 0.5, "Resultado", h = 0, negrita = TRUE)
 ```
