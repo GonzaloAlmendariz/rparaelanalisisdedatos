@@ -46,7 +46,9 @@ format:
 
     # Estilo propio y toggle para TOC móvil
     css: estilos/styles.css
-    include-after-body: estilos/toc-toggle.html
+    include-after-body:
+      - estilos/toc-toggle.html
+      - estilos/tablas-celular.html
 
   pdf:
     documentclass: scrreprt
