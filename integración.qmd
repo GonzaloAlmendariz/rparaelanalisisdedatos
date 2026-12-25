@@ -444,7 +444,7 @@ datos_problema
 
 Para los siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjunto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años.
 
-Puedes descargar el conjunto de datos de datos desde la Datáfora o en el siguiente enlace y guardarla en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
+Puedes descargar el conjunto de datos desde la Datáfora o en el siguiente enlace y guardarlo en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
 
 Dado que el archivo está en formato `.csv` (valores separados por comas), utilizaremos la función `read_csv()` del paquete `readr`, que forma parte del tidyverse, para leer los datos:
 
@@ -454,7 +454,7 @@ library(readr)
 # Importamos el archivo CSV
 gapminder = read_csv('datos/gapminder.csv')
 
-# Mostramos las primeras filas del dataset
+# Mostramos las primeras filas del conjunto de datos
 head(gapminder)
 ```
 
@@ -464,7 +464,7 @@ Otra opción es instalar y cargar el paquete llamado `gapminder` [@gapminder], q
 # Cargar el paquete
 library(gapminder)
 
-# Mostramos las primeras filas del dataset
+# Mostramos las primeras filas del conjunto de datos
 head(gapminder)
 ```
 

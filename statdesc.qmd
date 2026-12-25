@@ -705,7 +705,7 @@ Podemos realizarlo para la variable a nivel mundial:
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp, y = '')) +  
   geom_boxplot(
-    # Color de relleno del boxplot 
+    # Color de relleno de las cajas
     fill = '#D5DAFA',  
     # Color de los valores atípicos
     outlier.color = '#A0134F') +  
