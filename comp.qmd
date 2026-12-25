@@ -716,7 +716,7 @@ $$
 Dado que los datos son los siguientes:
 
 | **Zona** | **Sí ($x$)** | **No ($n - x$)** | **Total ($n$)** |
-|--------|----------|--------------|-------------|
+|-----------------------|-----------------------|-----------------------|-----------------------|
 | Urbana | 141      | 59           | 200         |
 | Rural  | 70       | 80           | 150         |
 
@@ -1010,7 +1010,7 @@ Como ejemplo, analizaremos la **satisfacción laboral** de personas empleadas en
 Para medir la satisfacción, cada empleado calificó su experiencia laboral en una escala de **0 a 10**, donde:
 
 | **Puntuación** | **Nivel de Satisfacción** |
-|----------------|---------------------------|
+|--------------------------------------------|--------------------------------------------|
 | 0 - 2          | Muy insatisfecho          |
 | 3 - 4          | Insatisfecho              |
 | 5 - 6          | Neutral                   |
@@ -1127,7 +1127,7 @@ El **valor p de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir,
 
 El resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
-Para profundizar en estos resultados, necesitamos una **prueba post-hoc**, como la **prueba de Tukey**, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
+Para profundizar en estos resultados, necesitamos una **prueba posterior** (*post hoc*), como la **prueba de Tukey**, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
 
 ```{r}
 tukey = TukeyHSD(anova_resultado)
@@ -1158,7 +1158,7 @@ El nuevo ANOVA sin **Manufactura** da un **valor p de 0.0511**, apenas por encim
 
 Este ejemplo muestra por qué conviene complementar un ANOVA con otras pruebas. Si solo nos hubiéramos quedado con el primer resultado, podríamos haber pensado que **todos los sectores** tenían diferencias significativas en la satisfacción laboral. Sin embargo, al hacer la prueba sin Manufactura, la evidencia es mucho más débil: **las diferencias son menores**. Esto indica que **buena parte de la variabilidad detectada en el primer ANOVA se debía a Manufactura**, que tenía niveles de satisfacción claramente más bajos.
 
-Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado las diferencias entre sectores. Aquí es donde las pruebas post-hoc como Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
+Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado las diferencias entre sectores. Aquí es donde las pruebas posteriores como la de Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
 
 El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se utiliza para comparar las medias de tres o más grupos basados en un solo factor. Este tipo de ANOVA permite determinar si existe una diferencia significativa entre las medias de los grupos. Existen otros tipos de ANOVA, como la **ANOVA de dos factores**, que evalúa la interacción entre dos factores, y la **ANOVA de medidas repetidas**, que se usa cuando se mide la misma variable en los mismos sujetos en diferentes condiciones. Conviene conocerlos cuando el diseño del estudio es más complejo.
 
@@ -1325,8 +1325,8 @@ Las pruebas no paramétricas **no requieren que los datos sigan una distribució
 
 Aquí las principales **alternativas no paramétricas** para el análisis de **medias y proporciones**, incluyendo una alternativa para **ANOVA**, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos. Ten en cuenta que estas pruebas no comparan las medias directamente. Al trabajar con rangos, lo que evalúan es si los valores de un grupo tienden a ser mayores que los de otro.
 
-**1. Una Muestra: Prueba de Wilcoxon Signed-Rank**\
-La prueba de Wilcoxon Signed-Rank se usa como alternativa a la prueba $t$-test para una muestra cuando no se cumple la normalidad.
+**1. Una muestra: prueba de Wilcoxon de rangos con signo** (*signed-rank*)\
+Esta prueba se usa como alternativa a la prueba t para una muestra cuando no se cumple la normalidad.
 
 ```{r}
 muestra = read_csv('datos/alturas.csv')
@@ -1340,8 +1340,8 @@ wilcoxon = wilcox.test(muestra$alturas,
 tidy(wilcoxon)
 ```
 
-**2. Comparación entre Dos Grupos: Prueba de Mann-Whitney U (Wilcoxon Rank-Sum Test)**\
-La prueba de Mann-Whitney U se usa como alternativa al $t$-test para muestras independientes cuando no se cumple la normalidad o la homogeneidad de varianzas.
+**2. Comparación entre dos grupos: prueba U de Mann-Whitney**, también llamada prueba de Wilcoxon de suma de rangos (*rank-sum*)\
+La prueba U de Mann-Whitney se usa como alternativa a la prueba t para muestras independientes cuando no se cumple la normalidad o la homogeneidad de varianzas.
 
 ```{r}
 wilcoxon_2 = wilcox.test(horas_ocio ~ genero, 
@@ -1359,7 +1359,7 @@ kruskal = kruskal.test(nivel_satisfaccion ~ sector, data = satisfaccion)
 tidy(kruskal)
 ```
 
-Al igual que el ANOVA, Kruskal-Wallis solo nos dice si hay diferencias entre los grupos, pero no nos indica cuáles son diferentes entre sí. Para ello, realizamos una **comparación post-hoc**, como la **prueba de Dunn**, que es equivalente a la prueba de Tukey en ANOVA.
+Al igual que el ANOVA, Kruskal-Wallis solo nos dice si hay diferencias entre los grupos, pero no nos indica cuáles son diferentes entre sí. Para ello, realizamos una **comparación posterior**, como la **prueba de Dunn**, que es equivalente a la prueba de Tukey en ANOVA.
 
 ```{r, warning=FALSE}
 library(FSA)  # Para la prueba de Dunn
@@ -1367,7 +1367,7 @@ dunnTest(nivel_satisfaccion ~ sector, data = satisfaccion, method = "bonferroni"
 ```
 
 **4. Proporción en una Muestra: Prueba Binomial**\
-Cuando analizamos una proporción en una muestra, la prueba binomial se usa como alternativa al $z$-test de proporciones.
+Cuando analizamos una proporción en una muestra, la prueba binomial se usa como alternativa a la prueba z de proporciones.
 
 ```{r}
 apoyo = read_csv('datos/apoyo.csv')
@@ -1383,7 +1383,7 @@ tidy(binom)
 ```
 
 **5. Comparación de Proporciones entre Dos Grupos: Prueba de Fisher o Chi-Cuadrado**\
-Cuando se comparan proporciones en dos grupos, las pruebas de Fisher o Chi-cuadrado son alternativas al $z$-test de proporciones.
+Cuando se comparan proporciones en dos grupos, las pruebas de Fisher o Chi-cuadrado son alternativas a la prueba z de proporciones.
 
 Queremos comparar la proporción de apoyo entre zonas urbanas y rurales.
 
@@ -1401,10 +1401,10 @@ tidy(
 
 | **Situación** | **Prueba Paramétrica** | **Alternativa No Paramétrica** |
 |------------------------------|---------------------------------|-------------------------------------|
-| Media en una muestra | prueba t para una muestra | Wilcoxon Signed-Rank Test |
+| Media en una muestra | prueba t para una muestra | Wilcoxon de rangos con signo |
 | Medias entre dos grupos | prueba t para muestras independientes | U de Mann-Whitney |
-| Medias en muestras relacionadas | prueba t pareada | Wilcoxon Signed-Rank Test (`paired = TRUE`) |
-| Medias entre más de dos grupos | ANOVA | Kruskal-Wallis Test + Prueba de Dunn |
+| Medias en muestras relacionadas | prueba t pareada | Wilcoxon de rangos con signo (`paired = TRUE`) |
+| Medias entre más de dos grupos | ANOVA | Kruskal-Wallis y prueba de Dunn |
 | Proporción en una muestra | prueba z de proporciones | Prueba Binomial |
 | Proporciones entre grupos | prueba z de diferencia de proporciones | Fisher o Chi-Cuadrado |
 
@@ -1420,7 +1420,7 @@ En lugar de suponer una forma específica para la distribución de los datos, es
 
 **Bootstrap: Estimación sin supuestos de normalidad**
 
-El **método bootstrap** nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas **con reemplazo** de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.
+El ***bootstrap***, o remuestreo con reemplazo, nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas **con reemplazo** de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.
 
 El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
 
@@ -2115,7 +2115,7 @@ Para **comparaciones de proporciones**, se emplean pruebas z, intervalos de conf
 
 Cuando se analizan **grupos relacionados** (como mediciones antes y después en los mismos individuos), se utilizan pruebas pareadas como la **prueba t para muestras dependientes**, que permite evaluar si un cambio dentro del mismo grupo es estadísticamente significativo.
 
-Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza si existen diferencias entre tres o más grupos en términos de medias. Si el resultado es significativo, se recurre a pruebas post-hoc como **Tukey** para identificar cuáles grupos difieren. En el caso de variables cualitativas con múltiples categorías, la **prueba de Chi-cuadrado** evalúa la independencia entre dos variables, permitiendo determinar si la distribución de una variable depende de la otra.
+Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza si existen diferencias entre tres o más grupos en términos de medias. Si el resultado es significativo, se recurre a pruebas posteriores como la de **Tukey** para identificar cuáles grupos difieren. En el caso de variables cualitativas con múltiples categorías, la **prueba de Chi-cuadrado** evalúa la independencia entre dos variables, permitiendo determinar si la distribución de una variable depende de la otra.
 
 Si no se cumplen los supuestos de normalidad o homogeneidad de varianzas, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
 

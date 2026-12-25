@@ -339,7 +339,7 @@ library(tidyverse)
 
 La limpieza de datos es un paso fundamental en todo análisis cuantitativo, ya que garantiza la calidad, consistencia y fiabilidad de los resultados. Errores como nombres mal escritos, valores faltantes, codificaciones inconsistentes o estructuras duplicadas pueden distorsionar el análisis y generar conclusiones erróneas.
 
-Tomaremos como punto de referencia un dataset con múltiples problemas intencionados, el cual servirá como ejemplo para aplicar herramientas como `janitor`, `stringr`, `naniar` y `tidyr`, de gran ayuda para transformar datos sucios en insumos analíticos ordenados y listos para modelar o visualizar.
+Tomaremos como punto de referencia un conjunto de datos con múltiples problemas intencionados, el cual servirá como ejemplo para aplicar herramientas como `janitor`, `stringr`, `naniar` y `tidyr`, de gran ayuda para transformar datos sucios en insumos analíticos ordenados y listos para modelar o visualizar.
 
 ```{r}
 df = read_csv('datos/limpieza.csv')
@@ -368,7 +368,7 @@ df = df %>%
 colnames(df)
 ```
 
-2.  Limpieza de strings y numéricos
+2.  Limpieza de textos y números
 
 Los errores tipográficos, los formatos inconsistentes y las codificaciones irregulares son comunes en datos reales, especialmente en variables de texto como nombres o categorías como el sexo.
 
@@ -508,7 +508,7 @@ df %>%
 
 En el análisis de datos reales, lidiar con valores perdidos es inevitable. Ya sea por errores en la recolección, datos incompletos o fallas de ingreso, siempre es necesario diagnosticar y decidir cómo abordarlos.
 
-El paquete `naniar` facilita la visualización y exploración de patrones de `NA` en un dataset. Permite entender en qué columnas se concentran los valores faltantes y si hay patrones comunes entre ellos.
+El paquete `naniar` facilita la visualización y exploración de patrones de `NA` en un conjunto de datos. Permite entender en qué columnas se concentran los valores faltantes y si hay patrones comunes entre ellos.
 
 ```{r}
 library(naniar)
@@ -567,11 +567,11 @@ Este paquete nos permite aplicar un algoritmo de imputación. Por ejemplo, para 
 imputado = mice(df, m = 1, method = "pmm", seed = 123)
 ```
 
--   `m = 1`: número de datasets imputados. Se puede aumentar si se desea evaluar incertidumbre.
+-   `m = 1`: número de conjuntos de datos imputados. Se puede aumentar si se desea evaluar incertidumbre.
 -   `method = "pmm"`: *predictive mean matching*, útil para imputar variables numéricas.
 -   `seed`: asegura que los resultados sean reproducibles.
 
-Una vez realizado el proceso, se extrae el dataset completo con:
+Una vez realizado el proceso, se extrae el conjunto de datos completo con:
 
 ```{r}
 df = complete(imputado)
@@ -630,7 +630,7 @@ df = df %>%
 
 Ahora cada persona aparece tres veces (una por pregunta), lo cual permite comparar puntuaciones medias entre preguntas o agrupar por categorías ahora que tenemos la variable categórica `pregunta`.
 
-Así quedó nuestro dataset luego de la limpieza
+Así quedó nuestro conjunto de datos luego de la limpieza
 
 ```{r}
 head(df, 12)
@@ -889,11 +889,11 @@ ggplot(encuesta, aes(x = Ingreso)) +
        y = "Frecuencia")
 ```
 
-3.  Boxplot (`geom_boxplot()`)
+3.  Diagrama de caja (`geom_boxplot()`)
 
 ```{r}
 #| label: fig-glos-caja
-#| fig-cap: "Boxplot con `geom_boxplot()`"
+#| fig-cap: "Diagrama de caja con `geom_boxplot()`"
 #| fig-asp: 0.45
 ggplot(encuesta, aes(x = Genero, 
                y = Ingreso)) +
@@ -1017,7 +1017,7 @@ ggplot(encuesta, aes(x = Educacion,
 
 11. Gráfico de Violin (`geom_violin()`)
 
-Un gráfico de violín combina un boxplot y una curva de densidad, mostrando la distribución de una variable numérica a lo largo de una categórica. Permite visualizar la mediana, la dispersión y la forma de la distribución.
+Un gráfico de violín combina un diagrama de caja y una curva de densidad, mostrando la distribución de una variable numérica a lo largo de una categórica. Permite visualizar la mediana, la dispersión y la forma de la distribución.
 
 ```{r}
 #| label: fig-glos-violin

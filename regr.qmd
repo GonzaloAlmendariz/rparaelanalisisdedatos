@@ -601,9 +601,9 @@ Las conclusiones de la sección anterior dependen de varios supuestos:
 -   **Normalidad.** Los errores siguen una distribución normal alrededor de la recta. Importa sobre todo en muestras pequeñas. En muestras grandes, el Teorema del Límite Central reduce el problema.
 -   **Muestra representativa.** Como en cualquier inferencia, los datos deben provenir de una muestra aleatoria de la población. Un modelo bien ajustado con una muestra sesgada describe solo a esa muestra.
 
-Varios de estos supuestos se evalúan con los residuos, que contienen lo que el modelo no capturó. Si los residuos muestran un patrón, el modelo está dejando algo sin explicar. R ofrece cuatro gráficos de diagnóstico.
+Varios de estos supuestos se evalúan con los residuos, que contienen lo que el modelo no capturó. Si los residuos muestran un patrón, el modelo está dejando algo sin explicar. R ofrece cuatro gráficos de diagnóstico, con sus títulos en inglés. Junto a cada nombre indicamos el que verás en la figura.
 
-**1. Residuos frente a valores ajustados**
+**1. Residuos frente a valores ajustados** (*Residuals vs Fitted*)
 
 Sirve para evaluar la linealidad. Con un modelo adecuado, los puntos se reparten alrededor de la línea horizontal en cero sin formar curvas.
 
@@ -617,7 +617,7 @@ plot(modelo, which = 1)
 
 En el modelo de las viviendas, la línea de suavizado tiene una ligera curvatura, sobre todo en los extremos. La relación entre la distancia y el precio no es del todo lineal, y el modelo se ajusta peor en las viviendas más alejadas.
 
-**2. Gráfico Q-Q**
+**2. Gráfico Q-Q** (*Q-Q Residuals*)
 
 Sirve para evaluar la normalidad. Si los residuos son aproximadamente normales, los puntos siguen la línea diagonal.
 
@@ -631,7 +631,7 @@ plot(modelo, which = 2)
 
 La mayoría de los puntos sigue la diagonal. En los extremos hay desviaciones, en especial en los residuos más altos.
 
-**3. Escala y localización**
+**3. Escala y localización** (*Scale-Location*)
 
 Sirve para evaluar la homocedasticidad. Los puntos deberían tener una dispersión pareja a lo largo de la línea. Una forma de embudo indica que la varianza de los errores cambia, lo que se conoce como **heterocedasticidad**.
 
@@ -645,13 +645,13 @@ plot(modelo, which = 3)
 
 La dispersión aumenta un poco con los valores ajustados, lo que sugiere una heterocedasticidad leve.
 
-**4. Residuos frente a *leverage***
+**4. Residuos frente a apalancamiento** (*Residuals vs Leverage*)
 
-Sirve para detectar observaciones que influyen demasiado en la recta. El *leverage* mide cuánto se aleja una observación del centro de los valores de $x$. Un punto con *leverage* alto y un residuo grande puede inclinar la recta hacia sí. Las líneas punteadas son valores de referencia de la **distancia de Cook**, que combina ambas medidas. Si un punto está cerca de esas líneas o las supera, conviene revisarlo y entender por qué es distinto antes de decidir qué hacer con él.
+Sirve para detectar observaciones que influyen demasiado en la recta. El **apalancamiento** (*leverage*) mide cuánto se aleja una observación del centro de los valores de $x$. Un punto con apalancamiento alto y un residuo grande puede inclinar la recta hacia sí. Las líneas punteadas son valores de referencia de la **distancia de Cook**, que combina ambas medidas. Si un punto está cerca de esas líneas o las supera, conviene revisarlo y entender por qué es distinto antes de decidir qué hacer con él.
 
 ```{r}
 #| label: fig-diagnostico-5
-#| fig-cap: "Residuos frente a leverage"
+#| fig-cap: "Residuos frente a apalancamiento"
 #| fig-asp: 0.65
 #| r_base: true
 plot(modelo, which = 5)
@@ -660,7 +660,7 @@ plot(modelo, which = 5)
 Las observaciones 271, 149 y 250 destacan sobre las demás, aunque ninguna alcanza una distancia de Cook extrema. Podemos ver los valores más altos en una tabla:
 
 ```{r}
-# Calculamos Cook's Distance y lo añadimos al dataset
+# Calculamos la distancia de Cook y la añadimos al conjunto de datos
 casas_cook = casas %>%
   mutate(cooks_distance = cooks.distance(modelo))
 

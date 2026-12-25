@@ -1029,7 +1029,7 @@ Con las bases de la probabilidad y la distribución normal podemos dar el siguie
 En el capítulo anterior vimos que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
 
 | **Medida** | **Parámetro (población)** | **Estadístico (muestra)** |
-|:--------------------|:---------------------:|:---------------------:|
+|:-----------------------------|:----------------------------:|:----------------------------:|
 | Proporción          | $p$                   | $\hat{p}$             |
 | Media               | $\mu$                 | $\bar{x}$             |
 | Desviación estándar | $\sigma$              | $s$                   |
