@@ -1452,193 +1452,90 @@ En el análisis **univariado**, se describe cada variable por separado. En el **
 
 ## Ejercicios
 
-**1.Flor analiza la confianza en el Gobierno en Perú. La variable `confianza_gobierno` está codificada en una escala de 1 a 4, donde valores menores indican mayor confianza.**
+Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios de código usan `gapminder.csv` y `educacion_emp.csv`.
 
-```{r}
-confianza %>% 
-  select(confianza_gobierno) %>% 
-  describe() %>% 
-  select(described_variables, mean, p50, sd) 
-```
+### Comprensión {.unnumbered .unlisted}
 
-¿Cuál es la media de la variable `confianza_gobierno` y cuál es una correcta interpretación?
+**1.** Un estudio sobre los ingresos mensuales de una comunidad reporta una media de 2500 soles, una mediana de 1800 soles y una desviación estándar de 800 soles. ¿Qué indican estos valores sobre la distribución?
 
-a\) La media de la confianza en el Gobierno es 3.51, lo que indica que la percepción de confianza es alta, ya que los valores más altos en la escala representan mayor confianza y la mayoría de los encuestados se inclinó hacia ellos.
+a)  La media es mayor que la mediana, lo que sugiere una distribución sesgada a la derecha, con algunos ingresos altos.
+b)  La media es mayor que la mediana, lo que sugiere una distribución sesgada a la izquierda, con algunos ingresos bajos.
+c)  La desviación estándar es menor que la media, lo que indica que los ingresos son homogéneos.
+d)  La media y la mediana son similares, lo que sugiere una distribución simétrica.
 
-b\) La media de la confianza en el Gobierno es 4, lo que sugiere que las opiniones están divididas, pero con una tendencia hacia la confianza.
+**2.** En una encuesta sobre el uso de internet, el percentil 25 es de 5 horas semanales, la mediana es de 12 horas y el percentil 75 es de 20 horas. ¿Qué afirmación es correcta?
 
-c\) La media de la confianza en el Gobierno es 4, lo que implica que la percepción de confianza en el Gobierno es neutral, ya que el valor está cerca del punto medio de la escala.
+a)  Más de la mitad de las personas usa internet más de 20 horas a la semana.
+b)  Alrededor del 25% de las personas usa internet 5 horas a la semana o menos.
+c)  El 75% de las personas usa internet más de 20 horas a la semana.
+d)  Todas las personas usan internet entre 5 y 20 horas a la semana.
 
-d\) La media de la confianza en el Gobierno es 3.51, lo que indica que la percepción de confianza es baja, ya que los valores más altos en la escala representan mayor desconfianza y la mayoría de los encuestados se inclinó hacia ellos.
+**3.** En un estudio sobre la percepción de inseguridad, la variable `nivel_de_inseguridad` tiene una asimetría de -1.7 y una curtosis de 5.2, en una escala donde la distribución normal tiene curtosis 3. ¿Cómo se interpreta?
 
-**2.Un estudio sobre ingresos en una comunidad reporta los siguientes valores:**
+a)  La distribución es simétrica y tiene la misma curtosis que una normal.
+b)  La distribución tiene sesgo positivo y colas más pesadas que una normal.
+c)  La distribución tiene sesgo negativo y colas más ligeras que una normal.
+d)  La distribución tiene sesgo negativo y colas más pesadas que una normal.
 
--   **Media:** \$2,500\
--   **Mediana:** \$1,800\
--   **Desviación estándar:** \$800
+**4.** La correlación entre la edad y las horas de uso de redes sociales es de -0.72. ¿Qué afirmación es correcta?
 
-¿Qué se puede inferir sobre la distribución de los ingresos?
+a)  Las personas mayores tienden a pasar más tiempo en redes sociales.
+b)  La edad y el uso de redes sociales no están asociados.
+c)  Las personas mayores tienden a pasar menos tiempo en redes sociales.
+d)  Envejecer causa una reducción del 72% en el uso de redes sociales.
 
-a\) La media es mayor que la mediana, lo que sugiere una distribución sesgada a la derecha con valores extremos altos.\
-
-b\) La mediana es mayor que la media, lo que indica una distribución sesgada a la izquierda.\
-
-c\) La desviación estándar baja indica que los ingresos son homogéneos.\
-
-d\) La media y la mediana similares sugieren que la distribución es simétrica.
-
-**3.En una encuesta sobre el acceso a Internet, se encontró que el percentil 25 de horas semanales en línea es 5 horas, la mediana (percentil 50) es 12 horas, y el percentil 75 es 20 horas.**
-
-¿Qué se puede inferir sobre el comportamiento de la población encuestada?
-
-a\) La mayoría de las personas usa Internet más de 20 horas a la semana.\
-
-b\) El 25% de la población usa Internet menos de 5 horas a la semana.\
-
-c\) El 50% de los encuestados usa Internet más de 20 horas a la semana.\
-
-d\) Todos los encuestados pasan entre 5 y 20 horas en línea.
-
-**4.En un estudio sobre percepción de inseguridad en una ciudad, la asimetría de la variable `nivel_de_inseguridad` es de -1.7 y la curtosis es de 5.2.**
-
-¿Cómo se interpreta esta información?
-
-a\) La distribución es simétrica y mesocúrtica.\
-
-b\) La distribución tiene sesgo negativo y es más apuntada que una normal.\
-
-c\) La distribución es sesgada positivamente y con colas más pesadas.\
-
-d)La curtosis indica que la distribución es más plana que una normal.
-
-**5.En un análisis de satisfacción con el sistema de salud, se reportaron los siguientes resultados en una escala de 1 a 10:**
-
-| Nivel de ingresos | Promedio de satisfacción |
-|-------------------|--------------------------|
-| Bajo              | 5.2                      |
-| Medio             | 6.1                      |
-| Alto              | 7.3                      |
-
-¿Qué se puede concluir sobre la asociación entre ingresos y satisfacción con el sistema de salud?
-
-a\) Las personas con mayores ingresos tienden a reportar mayor satisfacción.\
-
-b)El nivel de ingresos no tiene relación con la satisfacción en salud.\
-
-c)Las personas con ingresos bajos son las más satisfechas con el sistema de salud.\
-
-d)Todos los niveles de ingresos tienen la misma percepción sobre el sistema de salud.
-
-**6.Flor quiere explorar la variable `edad` en el conjunto de datos de Latinobarómetro y obtener un resumen completo de sus estadísticas descriptivas.**
-
-¿Cuál de las siguientes líneas de código en **R** generaría correctamente un **resumen con `dlookr`** de esta variable?
-
-a\)
-
-``` r
-confianza %>% 
-  select(edad) %>% 
-  describe()
-```
-
-b\)
-
-``` r
-table(confianza$edad)
-```
-
-c\)
-
-``` r
-median(confianza$edad)
-```
-
-d\)
-
-``` r
-hist(confianza$edad)
-```
-
-**7.En un estudio sobre la cantidad de libros leídos por año, se obtuvo:**
-
--   **Media:** 8 libros\
--   **Desviación estándar:** 3 libros
-
-Si una persona reportó haber leído **14 libros**, ¿cuántas desviaciones estándar está por encima de la media?
-
-a\) 1 desviación estándar\
-
-b\) 1.5 desviaciones estándar\
-
-c\) 2 desviaciones estándar\
-
-d\) 3 desviaciones estándar
-
-**8.En un análisis de voto por género, se reportó la siguiente distribución entre tres candidatos:**
+**5.** Un informe presenta la distribución del voto según el género:
 
 | Género  | Candidato A | Candidato B | Candidato C |
 |---------|-------------|-------------|-------------|
 | Hombres | 45%         | 30%         | 25%         |
 | Mujeres | 35%         | 50%         | 15%         |
 
-¿Qué gráfico sería más adecuado para visualizar estos datos?
+¿Qué gráfico es el más adecuado para comparar estas distribuciones?
 
-a\) Histograma\
+a)  Un histograma
+b)  Un gráfico de barras apiladas al 100%
+c)  Un gráfico de dispersión
+d)  Un boxplot
 
-b\) Gráfico de barras apiladas\
+### Código {.unnumbered .unlisted}
 
-c\) Gráfico de dispersión\
+**6.** Este vector contiene los ingresos mensuales, en soles, de siete hogares:
 
-d\) Boxplot
+``` r
+ingresos = c(1100, 1200, 1250, 1300, 1400, 1500, 1650)
+```
 
-**9.En un estudio sobre la edad y el tiempo dedicado al uso de redes sociales, se obtuvo un coeficiente de correlación de -0.72.**
+Calcula la media y la mediana. Después reemplaza el último valor por 9000 y vuelve a calcularlas. ¿Cuál cambia y por qué?
 
-¿Qué se puede decir sobre la asociación entre edad y uso de redes sociales?
+**7.** Este código produce un error porque `describe()`, de `dlookr`, necesita un data frame y recibe un vector. Corrígelo.
 
-a\) Las personas mayores tienden a pasar más tiempo en redes sociales.\
+``` r
+library(dlookr)
+gapminder = read_csv("datos/gapminder.csv")
+gapminder_2007 = gapminder %>% 
+  filter(year == 2007)
 
-b\) No hay asociación entre la edad y el uso de redes sociales.\
+describe(gapminder_2007$lifeExp)
+```
 
-c\) Las personas mayores tienden a pasar menos tiempo en redes sociales.\
+**8.** La base `educacion_emp.csv` contiene el nivel educativo y el tipo de empleo de 500 personas. Quieres responder qué porcentaje de las personas con educación superior tiene un empleo formal. ¿Cuál de las dos tablas lo responde? ¿Qué muestra la otra?
 
-d\) La edad no es un factor que afecte el uso de redes sociales.
+``` r
+edu_emp = read_csv("datos/educacion_emp.csv")
+tabla = table(edu_emp$nivel_educativo, edu_emp$tipo_empleo)
 
-**10.Se analiza la correlación entre la participación política y otros factores en una comunidad:**
+prop.table(tabla, margin = 1)
+prop.table(tabla, margin = 2)
+```
 
-| Variable | Nivel educativo | Ingreso mensual | Frecuencia de consumo de noticias |
-|----|----|----|----|
-| Participación política | 0.65 | 0.48 | 0.72 |
+**9.** En `gapminder`, cada fila es un país, sin importar cuántos habitantes tenga. La función `weighted.mean(x, w)` calcula un promedio en el que cada valor de `x` pesa según `w`. Compara, para los países de Asia en 2007, la media simple de `lifeExp` con la media ponderada por la población (`pop`). ¿A qué pregunta responde cada una?
 
-¿Qué se puede concluir de estos datos?
+### Caso {.unnumbered .unlisted}
 
-a\) El nivel educativo no está asociado con la participación política.\
+**10.** Entre 1952 y 2007 la esperanza de vida aumentó en el mundo. ¿También se redujeron las diferencias entre países?
 
-b\) El consumo de noticias muestra la asociación más fuerte con la participación política.\
-
-c\) El ingreso mensual es la variable más fuertemente asociada con la participación política.\
-
-d\) No se puede determinar ninguna relación a partir de estos datos.
-
-**11.Se ha recolectado información sobre la distribución del tiempo que las personas dedican a actividades recreativas semanales. Se desea visualizar la distribución de esta variable.**
-
-¿Cuál de los siguientes gráficos sería el más adecuado para representar la distribución del tiempo dedicado a actividades recreativas?
-
-a\) Gráfico de dispersión\
-
-b\) Gráfico de barras\
-
-c\) Diagrama aluvial\
-
-d\) Histograma
-
-**12.** Se está analizando la relación entre el nivel educativo y la preferencia por distintos tipos de medios de comunicación. Se tiene una variable categórica `nivel_educativo` (bajo, medio, alto) y una variable categórica `medio_preferido` (TV, radio, redes sociales, prensa escrita).
-
-¿Cuál de los siguientes gráficos es el más adecuado para visualizar la relación entre ambas variables?
-
-a\) Gráfico de dispersión\
-
-b\) Boxplot\
-
-c\) Diagrama aluvial\
-
-d\) Histograma
+i)  Calcula la media, la mediana, la desviación estándar y el rango intercuartílico de `lifeExp` en 1952 y en 2007.
+ii) Repite el cálculo de la desviación estándar para cada continente.
+iii) Elige un gráfico que permita comparar ambos años por continente.
+iv) Escribe un párrafo de cuatro o cinco oraciones que responda la pregunta con los datos.

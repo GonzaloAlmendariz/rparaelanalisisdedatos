@@ -1220,72 +1220,93 @@ Hay una visión general de otros modelos de regresión más allá de la lineal: 
 
 ## Ejercicios
 
-**1.** En un modelo de regresión lineal simple, ¿cuál de las siguientes afirmaciones describe correctamente el significado de la pendiente ($\beta$)?
+Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios de código usan `taiwan_casas.csv`, `satisfaccion.csv` y `glosario.csv`.
 
-A)  Es el valor promedio de la variable respuesta.\
-B)  Es el valor esperado de $y$ cuando $x = 0$.\
-C)  Es el cambio promedio en $y$ por cada unidad adicional en $x$.\
-D)  Es el punto donde la recta cruza el eje $x$.
+### Comprensión {.unnumbered .unlisted}
 
-**2.** En R, ¿cuál de estas fórmulas se utiliza para ajustar un modelo de regresión lineal múltiple sin interacción?
+**1.** En una regresión lineal simple, ¿qué representa la pendiente $\beta$?
 
-A)  `lm(y = x1 + x2, data = df)`\
-B)  `lm(y ~ x1 + x2, data = df)`\
-C)  `lm(x1 + x2 ~ y, data = df)`\
-D)  `lm(y ~ x1 * x2 * x3, data = df)`
+a)  El valor promedio de la variable respuesta
+b)  El valor esperado de $y$ cuando $x = 0$
+c)  El cambio promedio en $y$ por cada unidad adicional de $x$
+d)  El punto donde la recta cruza el eje $x$
 
-**3.** ¿Qué significa el término $\hat{y}_i$ en un modelo de regresión?
+**2.** Un modelo tiene un coeficiente de determinación $R^2$ de 0.67. ¿Qué significa?
 
-A)  Es el error cuadrático medio del modelo.\
-B)  Es el valor observado de la variable dependiente.\
-C)  Es el valor predicho por el modelo para la observación $i$.\
-D)  Es el coeficiente estimado para la variable independiente $x_i$.
+a)  El modelo es significativo en el 67% de los casos.
+b)  El modelo explica el 67% de la variabilidad de $y$ en los datos.
+c)  El modelo acierta el 67% de sus predicciones.
+d)  La correlación entre $x$ e $y$ es de 0.67.
 
-**4.** ¿Qué indica un coeficiente de determinación $R^2$ igual a 0.67?
+**3.** En el modelo `lm(y ~ x * z)`, ¿qué representa el coeficiente de `x:z`?
 
-A)  El modelo es significativo en un 67% de los casos.\
-B)  El 67% de la varianza total de $y$ es explicada por el modelo.\
-C)  El modelo tiene un 67% de precisión para predecir nuevas observaciones.\
-D)  El valor predicho es 0.67 veces el valor observado.
+a)  La suma de los efectos de $x$ y de $z$
+b)  El valor esperado de $y$ cuando $x$ y $z$ valen cero
+c)  La correlación entre $x$ y $z$
+d)  El cambio en la pendiente de $x$ por cada unidad adicional de $z$
 
-**5.** En un modelo con interacción como `lm(y ~ x * z)`, ¿qué significa el término `x:z`?
+**4.** En el gráfico "Residuals vs Fitted", los residuos forman una curva en lugar de repartirse alrededor de cero. ¿Qué indica?
 
-A)  Es el efecto total combinado de $x$ y $z$.\
-B)  Es el valor promedio del modelo cuando $x = z = 0$.\
-C)  Representa el cambio en la pendiente de $x$ dependiendo del valor de $z$.\
-D)  Es el coeficiente de correlación entre $x$ y $z$.
+a)  Los residuos siguen una distribución normal.
+b)  Las variables explicativas están muy correlacionadas entre sí.
+c)  La relación no es lineal y el modelo no recoge su forma.
+d)  El modelo tiene un $R^2$ cercano a 1.
 
-**6.** ¿Cuál de los siguientes supuestos es necesario para que los valores p del modelo lineal clásico sean confiables?
+**5.** ¿Qué significa controlar por una variable en una regresión múltiple?
 
-A)  Que las variables independientes estén normalizadas.\
-B)  Que los residuos del modelo sigan una distribución normal.\
-C)  Que todas las variables tengan media cero.\
-D)  Que $R^2$ sea mayor a 0.5.
+a)  Estimar el efecto de una variable explicativa manteniendo constantes las demás
+b)  Conservar en el modelo solo la variable con el p-valor más pequeño
+c)  Eliminar los casos con valores atípicos en esa variable
+d)  Asignar al azar los valores de esa variable a las personas del estudio
 
-**7.** ¿Qué observación es correcta sobre el uso del gráfico Residuals vs Fitted en regresión?
+### Código {.unnumbered .unlisted}
 
-A)  Permite verificar si los residuos siguen una distribución normal.\
-B)  Permite medir la correlación entre las variables explicativas.\
-C)  Permite evaluar si la relación entre $x$ e $y$ es aproximadamente lineal.\
-D)  Permite identificar si el modelo cumple con la distribución binomial.
+**6.** Este código produce un error. Encuentra la causa y corrígelo.
 
-**8.** ¿Qué función usamos en R para evaluar la multicolinealidad entre variables explicativas?
+``` r
+casas = read_csv("datos/taiwan_casas.csv")
 
-A)  `summary()`\
-B)  `cor()`\
-C)  `vif()`\
-D)  `resid()`
+casas %>% 
+  lm(price_twd_msq ~ n_convenience)
+```
 
-**9.** Si el modelo lineal simple tiene un error estándar residual ($\sigma$) de 3.25, ¿qué interpretación es más adecuada?
+**7.** La función `predict()` calcula el valor que predice un modelo para casos nuevos, que se indican en un data frame:
 
-A)  El valor estimado del intercepto es 3.25.\
-B)  En promedio, los valores de $y$ se desvían 3.25 unidades de la recta ajustada.\
-C)  El valor de la pendiente tiene una significancia de 3.25.\
-D)  $R^2$ debe ser mayor a 0.325 para ser aceptable.
+``` r
+modelo = lm(price_twd_msq ~ n_convenience, data = casas)
 
-**10.** ¿Cuál de las siguientes afirmaciones representa mejor la lógica de "control estadístico" en regresión múltiple?
+predict(modelo, data.frame(n_convenience = 5))
+predict(modelo, data.frame(n_convenience = 40))
+```
 
-A)  Es usar una regresión para seleccionar solo la variable más significativa.\
-B)  Es estimar el efecto de una variable manteniendo constantes las demás.\
-C)  Es aplicar transformaciones logarítmicas para mejorar el modelo.\
-D)  Es usar solo variables independientes no correlacionadas.
+Interpreta las dos predicciones. La primera es razonable y la segunda no. Usa `range(casas$n_convenience)` para explicar por qué.
+
+**8.** Ajusta un modelo del precio por metro cuadrado (`price_twd_msq`) en función de la distancia al metro (`dist_to_mrt_m`) y del número de tiendas de conveniencia cercanas (`n_convenience`).
+
+``` r
+modelo_multiple = lm(price_twd_msq ~ dist_to_mrt_m + n_convenience, 
+                     data = casas)
+summary(modelo_multiple)
+```
+
+Dos viviendas tienen el mismo número de tiendas cercanas, pero una está 500 metros más lejos del metro. ¿Cuál es la diferencia de precio que estima el modelo? Recuerda que el precio está en decenas de miles de dólares taiwaneses.
+
+**9.** Con los datos de `satisfaccion.csv`, el capítulo ajustó este modelo con interacción:
+
+``` r
+satisfaccion = read_csv("datos/satisfaccion.csv")
+modelo_interaccion = lm(satisfaccion ~ ingreso * zona, 
+                        data = satisfaccion)
+coef(modelo_interaccion)
+```
+
+Calcula la pendiente del ingreso en la zona rural y en la zona urbana. ¿Cuántos puntos de satisfacción se asocian, en cada zona, con 1000 soles más de ingreso?
+
+### Caso {.unnumbered .unlisted}
+
+**10.** La base `glosario.csv` contiene la edad, el género, el ingreso y el nivel educativo de 500 personas. ¿Qué características se asocian con el ingreso?
+
+i)  Representa la relación entre `Edad` e `Ingreso`.
+ii) Ajusta un modelo de `Ingreso` en función de `Edad`, `Educacion` y `Genero`.
+iii) Revisa los residuos con `plot(modelo, which = 1)`.
+iv) Escribe un párrafo de cinco o seis oraciones con la respuesta. Interpreta el coeficiente de la edad, explica qué ocurre con la educación, indica el $R^2$ ajustado y aclara por qué estos resultados no demuestran causalidad.

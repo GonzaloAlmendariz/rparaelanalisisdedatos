@@ -1,133 +1,710 @@
+---
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+source("estilos/configurar.R")
+options(readr.show_col_types = FALSE)
+```
+
 # Solucionario {.unnumbered}
 
-**Capítulo 1**
+Cada respuesta incluye una explicación. En los ejercicios de código puede haber más de una solución válida: compara tu resultado con el del libro antes que la forma de escribirlo. En los casos se presenta un párrafo de ejemplo, y tu redacción puede ser distinta si responde la pregunta y usa los mismos datos.
 
-1.  a
-2.  b
-3.  d
-4.  b
-5.  a
-6.  a y b
-7.  b
-8.  c
+El código de esta sección utiliza los siguientes paquetes y archivos:
 
-**Capítulo 2**
+```{r}
+library(tidyverse)
+library(janitor)
+library(infer)
+source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 
-1.  a
-2.  a
-3.  b
-4.  a
-5.  a
-6.  d
-7.  b
-8.  d
-9.  b
-10. b
+gapminder = read_csv("datos/gapminder.csv")
+bienestar = read_csv("datos/datos_bienestar.csv") %>% 
+  clean_names()
+edu_emp = read_csv("datos/educacion_emp.csv")
+satisfaccion = read_csv("datos/satisfaccion.csv")
+```
 
-**Capítulo 3**
+## Capítulo 1: Fundamentos de la Estadística {.unnumbered}
 
-1.  c
-2.  b
-3.  c
-4.  b
-5.  c
-6.  c
-7.  b
-8.  a
-9.  b
+### Comprensión {.unnumbered .unlisted}
 
-**Capítulo 4**
+**1. a.** El tiempo puede tomar cualquier valor dentro de un rango, los tipos de transporte no tienen un orden y los niveles de satisfacción sí lo tienen. Un error frecuente es tratar el tiempo como variable discreta porque se anota en minutos enteros: el redondeo depende de la forma de registrarlo, y la variable sigue siendo continua.
 
-1.  d
-2.  a
-3.  b
-4.  b
-5.  a
-6.  a
-7.  c
-8.  b
-9.  c
-10. b
-11. d
-12. c
+**2. d.** Los datos se registran para cada estudiante, así que cada fila de la base corresponde a un estudiante. El grado y la asignatura son variables.
 
-**Capítulo 5**
+**3. b.** La población se divide en estratos y se seleccionan personas al azar dentro de todos ellos. En el muestreo por conglomerados, en cambio, solo se seleccionan algunos grupos.
 
-1.  b
-2.  c
-3.  b
-4.  a
-5.  b
-6.  d
-7.  b
-8.  b
-9.  a
-10.  a
-11. a
-12. a
-13. b
-14. d
-15. b
+**4. b.** Seleccionar a una de cada diez personas de una lista, desde un inicio elegido al azar, es un muestreo sistemático con $k = 10$.
 
-**Capítulo 6**
+**5. a.** La tabla resume los datos de las personas encuestadas. Sería inferencial si utilizara esos promedios para estimar los de toda la población.
 
-1\. c
+### Aplicación {.unnumbered .unlisted}
 
-2\. b
+**6.** La población son los 24000 estudiantes de la universidad y la muestra, las 600 personas seleccionadas. La unidad de observación es cada estudiante. Las variables son el distrito de residencia (nominal), los minutos que tarda en llegar (continua) y los días de asistencia por semana (discreta).
 
-3\. b
+**7.** La clasificación es la siguiente:
 
-4\. b
+| Variable | Tipo | Razón |
+|----------------|-----------------------|--------------------------------|
+| `ubigeo` | Categórica nominal | El número identifica a un distrito y no expresa cantidad. |
+| `minutos_viaje` | Numérica continua | Admite decimales. |
+| `viajes_semana` | Numérica discreta | Se cuenta en números enteros. |
+| `medio_pasaje` | Categórica binaria | Tiene dos valores posibles. |
+| `satisfaccion` | Categórica ordinal | Los valores tienen un orden. |
 
-5\. a
+El promedio de `ubigeo` no tiene sentido, porque sería el promedio de tres códigos. El de `satisfaccion` requiere cuidado: supone que la distancia entre 1 y 2 es igual a la distancia entre 4 y 5. Muchos estudios lo calculan, pero la mediana o los porcentajes de cada nivel no necesitan ese supuesto.
 
-6\. d
+**8.** Los tres diseños son distintos:
 
-7\. d
+i)  Por conveniencia, no probabilístico. Solo responden quienes siguen a la organización y tienen interés en contestar, por lo que los resultados no se pueden generalizar.
+ii) Por conglomerados, probabilístico. Los docentes de un mismo colegio suelen parecerse entre sí, lo que reduce la precisión.
+iii) Intencional, no probabilístico. Permite conocer con detalle la experiencia de esas personas, pero no representa a todos los exalcaldes.
 
-8\. b
+**9.** Los resultados i y iii son descriptivos, porque se refieren solo a las personas encuestadas. Los resultados ii y iv son inferenciales: el primero estima un rango para todo el electorado y el segundo contrasta una hipótesis sobre la población. Las palabras "electorado" y "personas encuestadas" indican a quién se refiere cada afirmación.
 
-9\. a
+### Caso {.unnumbered .unlisted}
 
-10\. b
+**10.** Este es un diseño posible:
 
-11\. b
+> La población son las personas mayores de 18 años que usan el transporte público de Lima Metropolitana al menos una vez por semana. La unidad de observación es cada persona usuaria. Se aplicará un muestreo estratificado por zona de la ciudad, porque los tiempos de viaje pueden variar mucho entre el centro y la periferia, y dentro de cada zona se seleccionarán viviendas al azar.
+>
+> Se registrarán el tiempo de viaje diario en minutos (continua), la satisfacción con el servicio en cinco niveles, de "muy insatisfecho" a "muy satisfecho" (ordinal), y el medio principal de transporte: bus, taxi colectivo o mototaxi (nominal).
+>
+> En el análisis descriptivo se comparará la mediana del tiempo de viaje en cada nivel de satisfacción. En el inferencial se evaluará, con una prueba de hipótesis, si la asociación observada en la muestra permite concluir que existe también en la población.
 
-12\. b
+Comprueba tres puntos en tu respuesta: que la unidad de observación coincida con lo que se mide, que la selección incluya algún mecanismo aleatorio si quieres generalizar y que los dos análisis utilicen las variables de la pregunta. Este diseño permite detectar una asociación, pero no demuestra que el tiempo de viaje cause la insatisfacción.
 
-13\. d
+## Capítulo 2: Fundamentos de R {.unnumbered}
 
-14\. a
+### Comprensión {.unnumbered .unlisted}
 
-15\. b
+**1. a.** El script es un archivo de texto con extensión `.R`. La consola ejecuta cada línea y muestra el resultado, pero lo que escribes en ella no pasa al script.
 
-**Capítulo 7**
+**2. a.** La instalación se hace una sola vez en cada computadora. `library()` se ejecuta en cada sesión nueva de R. Si falta este segundo paso, aparece el error `could not find function`.
 
-1.   c
-2.  a
-3.  b
-4.  d
-5.  a
-6.  b
-7.  a
-8.  c
-9.  b
-10. a
-11. d
-12. a
-13. b
-14. a
-15. d
+**3. a.** Las opciones b y d mezclan los tipos de elementos de R con los tipos de variables del capítulo 1. Ordinal, continuo y nominal describen variables, mientras que `class()` devuelve `logical`, `numeric` y `character`.
 
-**Capítulo 8**
+**4. d.** El argumento `ordered = TRUE` indica que los niveles tienen un orden, y `levels` lo define de menor a mayor. Sin ese argumento, el factor representaría una variable nominal.
 
-1.  c
-2.  b
-3.  c
-4.  b
-5.  c
-6.  b
-7.  c
-8.  c
-9.  b
-10. b
+**5. b.** El operador `&` exige que se cumplan las dos condiciones. Con `|` basta una, y como todo número es mayor a 5 o menor a 15, la opción a devuelve el vector completo. La opción d devuelve `TRUE` y `FALSE` en lugar de los valores.
+
+### Código {.unnumbered .unlisted}
+
+**6.**
+
+```{r}
+numeros = c(2, 4, 6, 8)
+
+numeros * 2 + 1
+numeros > 4
+sum(numeros > 4)
+numeros[2]
+```
+
+Las operaciones se aplican a cada elemento del vector. La comparación devuelve un valor lógico por elemento. Al sumarlos, R cuenta cada `TRUE` como 1 y cada `FALSE` como 0, de modo que `sum(numeros > 4)` indica cuántos elementos cumplen la condición. Los corchetes extraen el elemento que ocupa la segunda posición.
+
+**7.** Falta una coma entre `950` y `2100`. El texto `Comas` necesita comillas, porque sin ellas R busca un objeto con ese nombre. La función se escribe `mean()`: R distingue entre mayúsculas y minúsculas.
+
+```{r}
+ingresos = c(1200, 950, 2100)
+distritos = c("Ate", "Comas", "Lima")
+mean(ingresos)
+```
+
+**8.** R ordena los niveles alfabéticamente: Alto, Bajo, Medio. Ese orden aparecería también en tablas y gráficos. Para corregirlo se escriben los niveles:
+
+```{r}
+respuestas = c("Medio", "Alto", "Bajo", "Medio")
+
+factor(respuestas,
+       levels = c("Bajo", "Medio", "Alto"),
+       ordered = TRUE)
+```
+
+**9.**
+
+```{r}
+encuesta = data.frame(
+  edad = c(23, 35, 41, 29),
+  distrito = c("Ate", "Lima", "Comas", "Lima"),
+  votara = c(TRUE, FALSE, TRUE, TRUE)
+)
+
+mean(encuesta$edad)
+sum(encuesta$votara)
+```
+
+La edad promedio es de 32 años y tres de las cuatro personas votarán. Si R muestra el error `arguments imply differing number of rows`, alguna columna tiene menos elementos que las demás.
+
+### Caso {.unnumbered .unlisted}
+
+**10.**
+
+```{r}
+participacion = c(67.5, 74.6, 65.8, 78.3, 68.3, 66.7)
+names(participacion) = c("2012", "2014", "2016", 
+                         "2018", "2020", "2022")
+
+promedio = mean(participacion)
+promedio
+
+# Elecciones por encima del promedio
+names(participacion[participacion > promedio])
+
+# Distancia al promedio, en puntos porcentuales
+round(participacion - promedio, 1)
+```
+
+> Entre 2012 y 2022, la participación electoral promedio de la región fue de 70.2%. Solo dos de las seis elecciones, las de 2014 y 2018, superaron ese valor. La de 2018 tuvo la participación más alta, 8.1 puntos por encima del promedio, y la de 2016 la más baja, 4.4 puntos por debajo. Los datos no permiten saber por qué la participación aumentó en esos dos años.
+
+La diferencia entre dos porcentajes se expresa en puntos porcentuales. Escribir "8.1% más" indicaría otra cantidad: un aumento relativo respecto de 70.2.
+
+## Capítulo 3: Integración {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1. c.** `read_csv()`, con guion bajo, pertenece a `readr`. La opción a también lee el archivo, pero usa `read.csv()`, una función de R base. En la opción b falta escribir la ruta entre comillas y en la d se carga otro paquete.
+
+**2. b.** `clean_names()` convierte los nombres a minúsculas y reemplaza los espacios por guiones bajos. Así, `Ingreso Mensual` pasa a ser `ingreso_mensual`.
+
+**3. c.** `is.na()` devuelve `TRUE` en cada valor faltante y `sum()` los cuenta. La opción a devuelve `NA`, porque comparar cualquier valor con `NA` da como resultado `NA`.
+
+**4. b.** La igualdad se evalúa con `==`. La opción d, con un solo signo, es el error más común, y `filter()` avisa de él con un mensaje. En la opción a falta indicar el data frame.
+
+**5. a.** El color depende de una variable de los datos, por lo que va dentro de `aes()`. La opción b invierte los ejes. En la c, R busca un objeto llamado `region` fuera de los datos y produce un error. En la d, las comillas convierten a "region" en un texto fijo y todos los puntos reciben el mismo color.
+
+### Código {.unnumbered .unlisted}
+
+**6.** La columna `ingreso_mensual` tiene 51 valores faltantes y hay al menos uno en cada región. Si un solo valor es `NA`, `mean()` devuelve `NA`. Una solución es eliminar antes esas filas:
+
+```{r}
+bienestar %>% 
+  drop_na(ingreso_mensual) %>% 
+  group_by(region) %>% 
+  summarise(ingreso_promedio = mean(ingreso_mensual))
+```
+
+También se puede escribir `mean(ingreso_mensual, na.rm = TRUE)`, que ignora los valores faltantes sin quitar las filas. En ambos casos conviene informar cuántos datos se excluyeron.
+
+**7.** Las capas de `ggplot2` se unen con `+`, y el código usa `%>%` antes de `geom_boxplot()`. El operador `%>%` sirve para llevar los datos hasta `ggplot()`. A partir de allí se utiliza `+`.
+
+```{r}
+bienestar %>% 
+  ggplot(aes(x = nivel_educativo, y = acceso_a_servicios)) + 
+  geom_boxplot() +
+  labs(x = "Nivel educativo",
+       y = "Acceso a servicios básicos (%)")
+```
+
+**8.** La base tiene una fila por país para cada uno de los doce años registrados entre 1952 y 2007. El código promedia todos esos años. Hay que seleccionar primero el año:
+
+```{r}
+gapminder %>% 
+  filter(year == 2007) %>% 
+  group_by(continent) %>% 
+  summarise(espvida_media = mean(lifeExp))
+```
+
+La diferencia es considerable: sin el filtro, el resultado para África es de 48.9 años, y en 2007 fue de 54.8. Un código que se ejecuta sin errores puede responder una pregunta distinta de la que se planteó.
+
+**9.**
+
+```{r}
+bienestar %>% 
+  mutate(acceso_clasificado = ifelse(acceso_a_servicios > 70, 
+                                     "Alto", "Bajo")) %>% 
+  group_by(region) %>% 
+  summarise(porcentaje_alto = 
+              mean(acceso_clasificado == "Alto") * 100) %>% 
+  arrange(desc(porcentaje_alto))
+```
+
+El Oeste tiene la mayor proporción de localidades con acceso alto (91.3%) y el Este, la menor (83.4%). Los porcentajes cambian ligeramente si antes eliminas las filas con ingresos faltantes, como se hizo en el capítulo.
+
+### Caso {.unnumbered .unlisted}
+
+**10.**
+
+```{r}
+andinos = gapminder %>% 
+  filter(country %in% c("Bolivia", "Chile", "Colombia", 
+                        "Ecuador", "Peru"))
+
+andinos %>% 
+  filter(year %in% c(1952, 2007)) %>% 
+  group_by(country) %>% 
+  summarise(en_1952 = lifeExp[year == 1952],
+            en_2007 = lifeExp[year == 2007],
+            aumento = en_2007 - en_1952) %>% 
+  arrange(desc(aumento))
+```
+
+```{r}
+#| fig-asp: 0.6
+andinos %>% 
+  ggplot(aes(x = year, y = lifeExp, color = country)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Año",
+       y = "Esperanza de vida (años)",
+       color = "País")
+```
+
+> Entre 1952 y 2007, el Perú fue el país andino donde más aumentó la esperanza de vida: pasó de 43.9 a 71.4 años, un incremento de 27.5. Le siguieron Ecuador (26.6) y Bolivia (25.1). Los tres países que más avanzaron eran los que partían de los niveles más bajos en 1952. Aun así, en 2007 Bolivia seguía teniendo la esperanza de vida más baja del grupo (65.6 años) y Chile, la más alta (78.6 años).
+
+El país con el mayor aumento y el país con el nivel más alto son distintos, y el párrafo debe dejar claro de cuál se habla.
+
+## Capítulo 4: Estadística descriptiva {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1. a.** Unos pocos ingresos altos elevan la media, pero casi no modifican la mediana. Por eso la mediana suele describir mejor el ingreso habitual.
+
+**2. b.** El percentil 25 es el valor por debajo del cual se encuentra aproximadamente el 25% de los datos. Entre 5 y 20 horas está la mitad central de la muestra, no todas las personas. Por encima de 20 horas está alrededor del 25%.
+
+**3. d.** La asimetría negativa indica una cola más larga hacia los valores bajos. Una curtosis de 5.2, mayor que 3, indica colas más pesadas que las de una distribución normal. La opción b confunde el signo del sesgo: la dirección es la de la cola, y no la del lugar donde se concentran los datos.
+
+**4. c.** El signo negativo indica que, a mayor edad, el uso tiende a ser menor. Una correlación no es un porcentaje y tampoco demuestra una relación causal, por lo que la opción d tiene dos errores.
+
+**5. b.** El género y el candidato son variables categóricas. Las barras apiladas al 100% permiten comparar la distribución del voto aunque haya más encuestados de un género que del otro.
+
+### Código {.unnumbered .unlisted}
+
+**6.**
+
+```{r}
+ingresos = c(1100, 1200, 1250, 1300, 1400, 1500, 1650)
+mean(ingresos)
+median(ingresos)
+
+ingresos[7] = 9000
+mean(ingresos)
+median(ingresos)
+```
+
+La media sube de 1343 a 2393 soles, un valor superior al ingreso de seis de los siete hogares. La mediana sigue en 1300, porque depende de la posición central y no de la magnitud del valor más alto.
+
+**7.** Con `select()` se obtiene un data frame de una sola columna:
+
+```{r}
+library(dlookr)
+
+gapminder_2007 = gapminder %>% 
+  filter(year == 2007)
+
+gapminder_2007 %>% 
+  select(lifeExp) %>% 
+  describe() %>% 
+  select(described_variables, n, mean, sd, p50)
+```
+
+El último `select()` es opcional: limita la salida a las medidas que interesan. La expresión `gapminder_2007$lifeExp` funciona con `mean()` o `sd()`, que sí reciben vectores.
+
+**8.** La responde la primera tabla, porque `margin = 1` calcula los porcentajes dentro de cada fila, es decir, de cada nivel educativo:
+
+```{r}
+tabla = table(edu_emp$nivel_educativo, edu_emp$tipo_empleo)
+round(prop.table(tabla, margin = 1) * 100, 1)
+round(prop.table(tabla, margin = 2) * 100, 1)
+```
+
+El 59.4% de las personas con educación superior tiene un empleo formal. La segunda tabla, con `margin = 2`, muestra la composición de cada tipo de empleo: el 33.5% de las personas con empleo formal tiene educación superior. Ambos porcentajes usan los mismos 85 casos, divididos entre bases distintas (143 y 254).
+
+**9.**
+
+```{r}
+gapminder %>% 
+  filter(year == 2007, continent == "Asia") %>% 
+  summarise(media_simple = mean(lifeExp),
+            media_ponderada = weighted.mean(lifeExp, pop))
+```
+
+La media simple (70.7 años) responde cuál es la esperanza de vida promedio de los países asiáticos. La ponderada (69.4 años) da más peso a los países más poblados y se acerca a la esperanza de vida promedio de la población de Asia. La segunda es menor, en parte, porque la India, con 1110 millones de habitantes, tiene una esperanza de vida de 64.7 años.
+
+### Caso {.unnumbered .unlisted}
+
+**10.**
+
+```{r}
+dos_periodos = gapminder %>% 
+  filter(year %in% c(1952, 2007))
+
+dos_periodos %>% 
+  group_by(year) %>% 
+  summarise(media = mean(lifeExp),
+            mediana = median(lifeExp),
+            desviacion = sd(lifeExp),
+            rango_iq = IQR(lifeExp))
+
+dos_periodos %>% 
+  group_by(continent, year) %>% 
+  summarise(paises = n(), 
+            desviacion = sd(lifeExp))
+```
+
+```{r}
+#| fig-asp: 0.65
+dos_periodos %>% 
+  ggplot(aes(x = continent, y = lifeExp, fill = as.factor(year))) +
+  geom_boxplot(outlier.size = 0.8) +
+  labs(x = "Continente",
+       y = "Esperanza de vida (años)",
+       fill = "Año")
+```
+
+> Entre 1952 y 2007, la esperanza de vida promedio de 142 países pasó de 49.1 a 67.0 años. Las diferencias entre países, sin embargo, casi no se redujeron: la desviación estándar fue de 12.2 años en 1952 y de 12.1 en 2007, y el rango intercuartílico bajó de 20.7 a 19.3. El promedio mundial oculta evoluciones distintas. En América y Europa la desviación estándar se redujo a menos de la mitad, mientras que en África casi se duplicó, de 5.2 a 9.6 años.
+
+Un aumento de la media no informa sobre la dispersión, por lo que ambas medidas se reportan juntas. En Oceanía la base solo incluye dos países y su desviación estándar no permite sacar conclusiones.
+
+## Capítulo 5: Probabilidad {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1. c.** El 68% central se encuentra a una desviación estándar de la media: $170 - 10$ y $170 + 10$. La opción a corresponde a dos desviaciones, donde se encuentra aproximadamente el 95%.
+
+**2. a.** La opción b es la falacia del jugador: si los intentos son independientes, los resultados anteriores no modifican el siguiente. La opción c confunde los datos de una muestra con la distribución de sus medias.
+
+**3. a.** El puntaje de Ana equivale a $z = \frac{650 - 500}{100} = 1.5$ y el de Juan, a $z = \frac{85 - 75}{10} = 1$. Ana está más desviaciones estándar por encima de la media de su grupo.
+
+**4. b.** La desviación estándar de las medias muestrales es el error estándar, $\frac{\sigma}{\sqrt{n}}$. En la fórmula se usa el tamaño de cada muestra (30) y no el número de muestras (1000), que es la confusión de la opción c.
+
+**5. d.** Hay un número fijo de intentos, cada uno tiene dos resultados posibles y la probabilidad de acertar es siempre 0.5. La opción b se modela con una distribución de Poisson, porque el número de clientes no tiene un máximo definido.
+
+### Código {.unnumbered .unlisted}
+
+**6.**
+
+```{r}
+1 - pnorm(185, mean = 175, sd = 10)
+```
+
+La probabilidad es de 15.9%. `pnorm()` acumula desde el extremo izquierdo, por lo que `pnorm(185, 175, 10)` da la probabilidad de medir 185 cm o menos (84.1%), y al restarla de 1 se obtiene la cola derecha. `dnorm()` devuelve la altura de la curva en 185 cm, que no es una probabilidad. El resultado coincide con la regla empírica: fuera de una desviación estándar queda el 32%, la mitad en cada cola.
+
+**7.** El código calculó la probabilidad de medir 0.95 cm o menos. `pnorm()` recibe un valor y devuelve una probabilidad. Para el camino inverso se usa `qnorm()`:
+
+```{r}
+qnorm(0.95, mean = 175, sd = 10)
+```
+
+El 95% de los hombres de la región mide 191.4 cm o menos.
+
+**8.**
+
+```{r}
+dpois(3, lambda = 5)       # Exactamente 3
+ppois(3, lambda = 5)       # 3 o menos
+1 - ppois(8, lambda = 5)   # Más de 8
+```
+
+Las probabilidades son 14.0%, 26.5% y 6.8%. En el tercer caso se resta `ppois(8, ...)` porque "más de 8" comienza en 9. En una variable discreta es importante precisar si el valor límite está incluido.
+
+**9.**
+
+```{r}
+internet = read_csv("datos/internet.csv")
+
+set.seed(123)
+medias = replicate(1000, 
+                   mean(sample(internet$tiempo, size = 30)))
+sd(medias)
+sd(internet$tiempo) / sqrt(30)
+
+medias_120 = replicate(1000, 
+                       mean(sample(internet$tiempo, size = 120)))
+sd(medias_120)
+sd(internet$tiempo) / sqrt(120)
+```
+
+La dispersión simulada (1.06) es muy cercana a la que indica la fórmula del error estándar (1.07). Con muestras cuatro veces más grandes, la dispersión se reduce a la mitad, porque el error estándar depende de la raíz cuadrada de $n$. Tus resultados pueden variar ligeramente si no fijas la semilla.
+
+### Caso {.unnumbered .unlisted}
+
+**10.**
+
+```{r}
+# Votantes a favor esperados con un apoyo del 50%
+350 * 0.5
+
+# Probabilidad de 210 o más
+1 - pbinom(209, size = 350, prob = 0.5)
+```
+
+> Si la mitad del electorado apoyara al partido A, en una muestra de 350 votantes se esperarían alrededor de 175 a favor. La encuesta encontró 210, es decir, 35 más. La probabilidad de obtener 210 o más en ese escenario es de 0.0001, aproximadamente 1 de cada 10000 muestras. El azar del muestreo difícilmente explica el resultado, por lo que los datos no respaldan la opinión del analista.
+
+Se escribe 209 porque `pbinom()` incluye el valor indicado: al restar la probabilidad de 209 o menos queda la de 210 o más. El capítulo 6 convierte este razonamiento en un contraste de hipótesis.
+
+## Capítulo 6: Estadística inferencial {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1. b.** Un nivel de confianza mayor utiliza un valor crítico mayor, lo que aumenta el margen de error. Para ganar confianza sin perder precisión se necesita una muestra más grande.
+
+**2. d.** El p-valor se calcula suponiendo que $H_0$ es cierta. Por eso no puede ser la probabilidad de que $H_0$ sea verdadera, que es la interpretación errónea más extendida (opción a).
+
+**3. a.** El programa no tuvo efecto, así que $H_0$ era verdadera y el estudio la rechazó. La opción d es incorrecta porque un p-valor menor que $\alpha$ no garantiza que la decisión sea acertada: con $\alpha = 0.05$, el 5% de los contrastes en los que $H_0$ es cierta la rechaza.
+
+**4. b.** Con más datos disminuye el error estándar y es más fácil detectar un efecto real. La probabilidad que permanece en 0.05 es la del error tipo I, porque la fija el investigador.
+
+**5. a.** La pregunta tiene una dirección ("mayor al 40%"), y lo que se quiere evaluar se plantea en $H_1$. La igualdad siempre queda en $H_0$, lo que descarta la opción d. La opción c corresponde a una prueba bilateral.
+
+### Código {.unnumbered .unlisted}
+
+**6.** Ambas encuestas encuentran la misma proporción, pero la segunda tiene menos datos y su intervalo será más amplio.
+
+```{r}
+prop.test(210, 350, conf.level = 0.95)
+prop.test(30, 50, conf.level = 0.95)
+```
+
+En la primera, el intervalo va de 54.6% a 65.1% y no incluye el 50%, por lo que hay evidencia de que el apoyo es distinto de la mitad (p-valor de 0.0002). En la segunda va de 45.2% a 73.3%, incluye el 50% y el p-valor es de 0.203. Un mismo 60% puede bastar o no para rechazar $H_0$, según el tamaño de la muestra.
+
+**7.** `prop.test()` espera dos números: la cantidad de casos favorables y el total. R entendió que había 0.6 personas a favor de 350, lo que equivale a 0.0017. Hay que indicar el conteo:
+
+```{r}
+prop.test(210, 350)$conf.int
+```
+
+Si solo conoces el porcentaje, el conteo se obtiene con `0.6 * 350`.
+
+**8.**
+
+```{r}
+bienestar_completo = bienestar %>% 
+  drop_na(ingreso_mensual)
+
+n = nrow(bienestar_completo)
+media = mean(bienestar_completo$ingreso_mensual)
+error_estandar = sd(bienestar_completo$ingreso_mensual) / sqrt(n)
+valor_critico = qt(0.975, df = n - 1)
+
+media - valor_critico * error_estandar
+media + valor_critico * error_estandar
+
+# Comprobación
+t.test(bienestar_completo$ingreso_mensual)$conf.int
+```
+
+El error frecuente es escribir `qt(0.95, ...)`. En un intervalo del 95%, el 5% restante se reparte entre las dos colas, y el límite superior deja 97.5% a su izquierda.
+
+**9.** La conclusión es incorrecta. Un p-valor de 0.203 indica que no hay evidencia suficiente para rechazar que el apoyo sea del 50%, pero no demuestra que lo sea. El intervalo de confianza, de 45.2% a 73.3%, es compatible con valores muy distintos. Una versión adecuada:
+
+> En la muestra, 30 de 50 personas (60%) apoyan la ley. Con estos datos no se puede descartar que el apoyo en la población sea del 50% (p-valor de 0.203). El intervalo de confianza del 95% va de 45.2% a 73.3%, por lo que se necesita una muestra más grande para obtener una estimación precisa.
+
+### Caso {.unnumbered .unlisted}
+
+**10.** Las hipótesis son $H_0: \mu = 85$ y $H_1: \mu \neq 85$.
+
+```{r}
+t.test(bienestar$acceso_a_servicios, mu = 85)
+
+# Porcentaje de localidades por debajo de la meta
+mean(bienestar$acceso_a_servicios < 85) * 100
+```
+
+> En las 1020 localidades analizadas, el acceso promedio a servicios básicos es de 87.4%. Se rechaza la hipótesis de que el promedio poblacional sea igual a la meta de 85% (p-valor menor que 0.001). Con un 95% de confianza, el promedio se encuentra entre 86.7% y 88.2%, es decir, entre 1.7 y 3.2 puntos por encima de la meta. La diferencia es estadísticamente significativa, aunque moderada. Además, 368 localidades (36.1%) tienen un acceso menor a 85%, un dato que el promedio no muestra.
+
+Un p-valor muy pequeño indica que la diferencia difícilmente se debe al azar, pero no que sea grande. Con más de mil casos, incluso diferencias pequeñas pueden resultar significativas.
+
+## Capítulo 7: Comparando grupos {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1. b.** La hipótesis nula expresa la ausencia de diferencia y se refiere a las medias poblacionales. La opción c usa las medias muestrales, que ya se conocen y no necesitan una hipótesis.
+
+**2. a.** El intervalo incluye el cero, así que los datos son compatibles con que no haya diferencia. También son compatibles con una diferencia de hasta 10 puntos, por lo que no se puede afirmar que las proporciones sean iguales (opción b).
+
+**3. d.** El p-valor es menor que 0.05 y se rechaza la hipótesis nula. No informa el tamaño de la diferencia. Tampoco permite atribuirla a la modalidad, porque los estudiantes la eligieron y los grupos podían ser distintos desde el inicio.
+
+**4. a.** El remuestreo construye la distribución del estadístico a partir de los propios datos. Por esa misma razón, si la muestra está sesgada, los resultados también lo estarán.
+
+**5.** Las pruebas adecuadas son:
+
+i)  t para muestras pareadas, porque cada paciente se mide dos veces.
+ii) ANOVA, porque se comparan las medias de tres grupos.
+iii) Chi-cuadrado, porque las dos variables son categóricas.
+iv) t para muestras independientes, porque se comparan las medias de dos grupos distintos.
+v)  Mann-Whitney, porque los grupos son pequeños y la media es sensible a los valores atípicos.
+
+Dos preguntas orientan la elección: si la variable respuesta es numérica o categórica, y cuántos grupos hay y si sus casos están relacionados.
+
+### Código {.unnumbered .unlisted}
+
+**6.** El código supone que los puntajes de antes y de después provienen de personas distintas. En realidad, cada fila es un estudiante medido dos veces, por lo que corresponde una prueba pareada:
+
+```{r}
+rendimiento = read_csv("datos/rendimiento.csv")
+
+# Muestras independientes (incorrecto en este caso)
+t.test(rendimiento$después, rendimiento$antes)$conf.int
+
+# Muestras pareadas
+t.test(rendimiento$después, rendimiento$antes, 
+       paired = TRUE)$conf.int
+```
+
+La diferencia promedio es la misma en ambos casos (9.3 puntos), pero el intervalo pareado es más estrecho: de 7.1 a 11.5 puntos, frente a uno de 4.2 a 14.4. La prueba pareada analiza el cambio de cada estudiante y descarta las diferencias de nivel que ya existían entre ellos.
+
+**7.**
+
+```{r}
+tabla = table(edu_emp$nivel_educativo, edu_emp$tipo_empleo)
+
+prop.table(tabla, margin = 1)
+chisq.test(tabla)
+```
+
+> El empleo formal es más frecuente a mayor nivel educativo: lo tiene el 41.2% de las personas con educación básica, el 52.3% de las que tienen educación media y el 59.4% de las que tienen educación superior. La asociación entre ambas variables es estadísticamente significativa ($\chi^2 = 10.28$, 2 grados de libertad, p-valor de 0.006).
+
+La prueba indica que existe una asociación. Los porcentajes muestran su dirección y su tamaño, y por eso se reportan juntos.
+
+**8.** `t.test()` compara dos grupos y la variable `region` tiene cinco. Para comparar más de dos medias se usa ANOVA:
+
+```{r}
+anova_region = aov(ingreso_mensual ~ region, data = bienestar)
+summary(anova_region)
+```
+
+El p-valor es de 0.595, por lo que no hay evidencia de que el ingreso promedio difiera entre las regiones. No corresponde aplicar la prueba de Tukey, que sirve para identificar qué grupos difieren cuando el ANOVA es significativo. Hacer diez pruebas t, una por cada par de regiones, aumentaría la probabilidad de cometer un error tipo I.
+
+**9.**
+
+```{r}
+set.seed(123)
+bootstrap_ingreso = satisfaccion %>% 
+  specify(ingreso ~ zona) %>% 
+  generate(reps = 1000, type = "bootstrap") %>% 
+  calculate(stat = "diff in means", 
+            order = c("rural", "urbana"))
+
+quantile(bootstrap_ingreso$stat, c(0.025, 0.975))
+```
+
+El intervalo del 95% va de -156 a 508 soles. Como incluye el cero, no hay evidencia de que el ingreso promedio difiera entre las zonas. El argumento `order` define la resta: media rural menos media urbana.
+
+### Caso {.unnumbered .unlisted}
+
+**10.**
+
+```{r}
+#| fig-asp: 0.45
+satisfaccion %>% 
+  ggplot(aes(x = zona, y = satisfaccion)) +
+  geom_boxplot(fill = "#D5DAFA", width = 0.5) +
+  scale_y_continuous(breaks = seq(2, 10, 2)) +
+  coord_flip() +
+  labs(x = "Zona",
+       y = "Satisfacción con el gobierno local (1 a 10)")
+```
+
+```{r}
+satisfaccion %>% 
+  group_by(zona) %>% 
+  summarise(n = n(), 
+            media = mean(satisfaccion))
+
+t.test(satisfaccion ~ zona, data = satisfaccion)
+```
+
+> La satisfacción promedio con el gobierno local es de 5.5 puntos en las zonas rurales (97 personas) y de 3.7 en las urbanas (103 personas), en una escala de 1 a 10. La diferencia de 1.8 puntos es estadísticamente significativa (p-valor menor que 0.001), con un intervalo de confianza del 95% de 1.4 a 2.3 puntos. En el ejercicio 9 no se encontró evidencia de que los ingresos promedio difieran entre las zonas, por lo que el ingreso no parece explicar esta brecha por sí solo. Los datos no permiten atribuirla a la zona de residencia, porque no se consideraron otras características, como la edad o la calidad de los servicios.
+
+El capítulo 8 presenta la regresión múltiple, que permite analizar la zona y el ingreso en un mismo modelo.
+
+## Capítulo 8: Regresión {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1. c.** La opción b describe el intercepto. La interpretación de la pendiente siempre incluye las unidades de $x$ y de $y$.
+
+**2. b.** El $R^2$ es la proporción de la variabilidad de $y$ que explica el modelo. No indica el porcentaje de aciertos ni es la correlación. En una regresión simple, la correlación es la raíz cuadrada de $R^2$, con el signo de la pendiente: aquí, 0.82 o -0.82.
+
+**3. d.** La interacción indica cuánto cambia el efecto de una variable según el valor de la otra. Si $z$ es categórica, el coeficiente es la diferencia de pendientes entre ese grupo y el de referencia.
+
+**4. c.** Una curva en los residuos muestra un patrón que la recta no recogió. Para evaluar la normalidad se utiliza el gráfico Q-Q, y para la correlación entre variables explicativas, el VIF.
+
+**5. a.** El control compara casos que tienen el mismo valor en las demás variables del modelo. Solo alcanza a las variables incluidas: las que no se midieron pueden seguir influyendo en el resultado. La opción d describe un experimento.
+
+### Código {.unnumbered .unlisted}
+
+**6.** El operador `%>%` coloca los datos como primer argumento de la función, pero el primer argumento de `lm()` es la fórmula. Se corrige con el argumento `data`:
+
+```{r}
+casas = read_csv("datos/taiwan_casas.csv")
+
+modelo = lm(price_twd_msq ~ n_convenience, data = casas)
+coef(modelo)
+```
+
+También funciona `casas %>% lm(price_twd_msq ~ n_convenience, data = .)`, donde el punto indica el lugar que ocupan los datos.
+
+**7.**
+
+```{r}
+predict(modelo, data.frame(n_convenience = 5))
+predict(modelo, data.frame(n_convenience = 40))
+range(casas$n_convenience)
+```
+
+El modelo estima un precio de 12.2 decenas de miles de dólares taiwaneses por metro cuadrado para una vivienda con 5 tiendas cercanas, y de 40.1 para una con 40. Las viviendas de la base tienen entre 0 y 10 tiendas. La segunda predicción es una extrapolación: supone que la relación lineal continúa fuera del rango observado, sin datos que lo respalden. R no muestra ninguna advertencia, así que la revisión del rango queda a cargo de quien analiza.
+
+**8.**
+
+```{r}
+modelo_multiple = lm(price_twd_msq ~ dist_to_mrt_m + n_convenience, 
+                     data = casas)
+coef(modelo_multiple)
+
+# Diferencia por 500 metros adicionales
+coef(modelo_multiple)["dist_to_mrt_m"] * 500
+```
+
+La vivienda más alejada cuesta, en promedio, 0.84 unidades menos por metro cuadrado, es decir, unos 8400 dólares taiwaneses. El coeficiente parece pequeño (-0.0017) porque corresponde a un solo metro. Multiplicarlo por una distancia con sentido práctico facilita su lectura.
+
+**9.**
+
+```{r}
+modelo_interaccion = lm(satisfaccion ~ ingreso * zona, 
+                        data = satisfaccion)
+b = coef(modelo_interaccion)
+
+# Puntos de satisfacción por cada 1000 soles
+unname(b["ingreso"]) * 1000
+unname(b["ingreso"] + b["ingreso:zonaurbana"]) * 1000
+```
+
+En la zona rural, que es el grupo de referencia, 1000 soles más de ingreso se asocian con 1.08 puntos más de satisfacción. En la urbana, con 0.40 puntos. El error frecuente es leer `ingreso:zonaurbana` como la pendiente urbana: es la diferencia entre ambas pendientes, y por eso se suma a la de referencia.
+
+### Caso {.unnumbered .unlisted}
+
+**10.**
+
+```{r}
+#| fig-asp: 0.6
+personas = read_csv("datos/glosario.csv")
+
+personas %>% 
+  ggplot(aes(x = Edad, y = Ingreso)) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm", color = "#A0134F") +
+  labs(x = "Edad (años)", 
+       y = "Ingreso")
+```
+
+```{r}
+modelo_ingreso = lm(Ingreso ~ Edad + Educacion + Genero, 
+                    data = personas)
+summary(modelo_ingreso)
+```
+
+```{r}
+#| fig-asp: 0.7
+#| r_base: true
+plot(modelo_ingreso, which = 1)
+```
+
+> En una muestra de 500 personas, la edad es la única característica del modelo que se asocia de forma significativa con el ingreso. Por cada año adicional, el ingreso aumenta en promedio 50.1 unidades, con la educación y el género constantes (p-valor menor que 0.001). No hay evidencia de que el ingreso difiera entre los niveles educativos ni entre los géneros: sus p-valores son mayores que 0.7. El $R^2$ ajustado es de 0.462, es decir, el modelo explica cerca del 46% de la variabilidad del ingreso. Los datos son observacionales y pueden faltar variables relevantes, como la experiencia laboral o la ocupación, que suelen variar con la edad. Por esa razón, la asociación no demuestra que cumplir años cause un mayor ingreso.
+
+Los residuos se reparten alrededor de cero sin formar una curva marcada, lo que es compatible con una relación lineal. Que la educación no resulte significativa en estos datos no implica que carezca de relación con el ingreso en otras poblaciones.

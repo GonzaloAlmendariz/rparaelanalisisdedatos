@@ -1310,107 +1310,85 @@ En estudios aplicados, la inferencia estadística se basa en la distribución mu
 
 ## Ejercicios
 
-**1. Se lanza un dado justo de seis caras. Queremos calcular la probabilidad de obtener un número mayor a 4 en un solo lanzamiento. ¿Cuál es la probabilidad de este evento?**
+Las respuestas explicadas están en el solucionario, al final del libro.
 
-A)  $\frac{4}{6}$ (0.6667)\
-B)  $\frac{2}{6}$ (0.3333)\
-C)  $\frac{1}{6}$ (0.1667)\
-D)  $\frac{3}{6}$ (0.5000)
+### Comprensión {.unnumbered .unlisted}
 
-**2. En una población donde las alturas de los adultos siguen una distribución normal con media** $\mu = 170\text{ cm}$ **y desviación estándar** $\sigma = 10\text{ cm}$, **¿entre qué valores se encuentra aproximadamente el 68% de las alturas según la Regla Empírica?**
+**1.** Las alturas de los adultos de una población siguen una distribución normal con media $\mu = 170\text{ cm}$ y desviación estándar $\sigma = 10\text{ cm}$. Según la regla empírica, ¿entre qué valores se encuentra aproximadamente el 68% de las alturas?
 
-A)  150 cm y 190 cm
-B)  165 cm y 175 cm
-C)  160 cm y 180 cm\
-D)  155 cm y 185 cm
+a)  150 cm y 190 cm
+b)  165 cm y 175 cm
+c)  160 cm y 180 cm
+d)  155 cm y 185 cm
 
-**3. Si una distribución normal tiene media** $\mu = 150$ **y desviación estándar** $\sigma = 20$, **¿qué porcentaje de los datos se encuentra por debajo de** $x = 90$**? Usa la Regla Empírica y considera la acumulación de probabilidades a ambos lados.**
+**2.** ¿Cuál de las siguientes afirmaciones describe la ley de los grandes números?
 
-A)  0.3%\
-B)  0.15%\
-C)  2.5%\
-D)  5%
+a)  Al aumentar las repeticiones de un experimento aleatorio, la frecuencia relativa de un evento se aproxima a su probabilidad teórica.
+b)  Si un evento ocurre varias veces seguidas, la probabilidad de que ocurra en el siguiente intento disminuye.
+c)  Los datos de una muestra grande siempre siguen una distribución normal.
+d)  La probabilidad de un evento aumenta con el número de repeticiones.
 
-**4. Las alturas de los hombres adultos en una región siguen una distribución normal con media** $\mu = 175\text{ cm}$ **y desviación estándar** $\sigma = 10\text{ cm}$. **¿Cuál es la probabilidad de que un hombre seleccionado al azar mida menos de 165 cm?**
+**3.** Ana obtiene 650 puntos en un examen con media 500 y desviación estándar 100. Juan obtiene 85 puntos en otro examen, con media 75 y desviación estándar 10. ¿Quién tuvo un mejor desempeño en relación con su grupo? Usa la puntuación estandarizada $z = \frac{x - \mu}{\sigma}$.
 
-A)  0.1587 (15.87%)\
-B)  0.3413 (34.13%)\
-C)  0.5000 (50.00%)\
-D)  0.8413 (84.13%)
+a)  Ana
+b)  Juan
+c)  Ambos tuvieron el mismo desempeño relativo
+d)  No se puede determinar con esta información
 
-**5. En una distribución normal con media** $\mu = 175\text{ cm}$ **y desviación estándar** $\sigma = 10\text{ cm}$**, ¿qué altura corresponde al percentil 95, es decir, el valor por debajo del cual se encuentra el 95% de la población?**
+**4.** Se extraen 1000 muestras de tamaño $n = 30$ de una población con media $\mu = 50$ y desviación estándar $\sigma = 10$. ¿Cómo será la distribución de las medias muestrales?
 
-A)  185.25 cm\
-B)  191.45 cm\
-C)  195.30 cm\
-D)  200.75 cm
+a)  Con media 50 y desviación estándar 10
+b)  Con media 50 y desviación estándar $\frac{10}{\sqrt{30}}$
+c)  Con media 50 y desviación estándar $\frac{10}{\sqrt{1000}}$
+d)  Con media $\frac{50}{30}$ y desviación estándar 10
 
-**6. Flor realizó una encuesta a 2000 personas para medir el tiempo promedio que pasan en redes sociales. El promedio fue de 21.75 horas por semana, con una desviación estándar muestral de** $s = 5.84$ **horas. ¿Cuál es el error estándar de la media en esta encuesta? Recuerda que el error estándar de la media se calcula como** $\frac{s}{\sqrt{n}}$.
+**5.** ¿Cuál de las siguientes variables se modela mejor con una distribución binomial?
 
-A)  0.10 horas\
-B)  0.30 horas
-C)  0.25 horas\
-D)  0.13 horas
+a)  El tiempo de espera en la fila de un banco
+b)  El número de clientes que llegan a una tienda en una hora
+c)  La velocidad del viento a lo largo de un día
+d)  El número de aciertos al responder al azar 10 preguntas de verdadero o falso
 
-**7. Se simulan 1000 muestras de tamaño** $n = 30$**, provenientes de una población con media** $\mu = 50$ **y desviación estándar** $\sigma = 10$**. Según el Teorema del Límite Central, ¿cómo se comportará la distribución de las medias muestrales?**
+### Código {.unnumbered .unlisted}
 
-A)  Tendrá una media de 50 y una desviación estándar de 10.\
-B)  Tendrá una media de 50 y una desviación estándar de $\frac{10}{\sqrt{30}}$.\
-C)  Tendrá una media de 50 y una desviación estándar de $\sqrt{30}$.\
-D)  No se puede determinar sin más información.
+**6.** Las alturas de los hombres adultos de una región siguen una distribución normal con media 175 cm y desviación estándar 10 cm. ¿Cuál de estas líneas calcula la probabilidad de medir más de 185 cm? Indica qué calculan las otras dos.
 
-**8. Si las puntuaciones de un examen de matemáticas siguen una distribución normal con media** $\mu = 75$ **y desviación estándar** $\sigma = 8$**, ¿qué porcentaje de estudiantes obtienen una puntuación entre 67 y 83 puntos?**
+``` r
+dnorm(185, mean = 175, sd = 10)
+pnorm(185, mean = 175, sd = 10)
+1 - pnorm(185, mean = 175, sd = 10)
+```
 
-A)  34.13%\
-B)  68.26%\
-C)  84.13%\
-D)  95.44%
+**7.** Con la misma distribución, un estudiante busca la altura que corresponde al percentil 95 y escribe:
 
-**9. Dos estudiantes realizan pruebas en diferentes universidades. En la universidad de Ana, la media de los puntajes es 500 con una desviación estándar de 100, mientras que en la universidad de Juan, la media es 75 con una desviación estándar de 10. Si Ana obtiene 650 y Juan obtiene 85, ¿quién tuvo un desempeño relativamente mejor en su universidad? Recuerda usar la puntuación estandarizada:** $z = \frac{x - \mu}{\sigma}$.
+``` r
+pnorm(0.95, mean = 175, sd = 10)
+```
 
-A)  Ana\
-B)  Juan\
-C)  Ambos tuvieron el mismo desempeño relativo\
-D)  No se puede determinar sin más información
+R devuelve un número prácticamente igual a cero. ¿Qué calculó? Corrige el código.
 
-**10. ¿Cuál de las siguientes afirmaciones describe mejor el principio de la Ley de los Grandes Números?**
+**8.** A una oficina municipal llegan en promedio 5 personas por hora, según una distribución de Poisson. Como viste en el capítulo, el prefijo `d` calcula la probabilidad exacta y el prefijo `p`, la acumulada. Usa `dpois(x, lambda)` y `ppois(q, lambda)` para calcular la probabilidad de que en una hora lleguen:
 
-A)  A medida que aumenta el número de repeticiones de un experimento aleatorio, la frecuencia relativa de un evento se aproxima a su probabilidad teórica.\
-B)  Si un evento ocurre varias veces seguidas, su probabilidad de ocurrencia en el siguiente intento disminuye.\
-C)  Una muestra grande siempre sigue una distribución normal, sin importar la distribución original.\
-D)  La probabilidad de un evento se mantiene constante sin importar cuántas veces se repita el experimento.
+i)  Exactamente 3 personas
+ii) 3 personas o menos
+iii) Más de 8 personas
 
-**11. El número de autos que llegan a una estación de servicio en una hora sigue una distribución de Poisson con una media de 5 autos por hora. ¿Cuál es la probabilidad de que en la próxima hora lleguen exactamente 3 autos?**
+**9.** La función `replicate()` repite una operación el número de veces que se le indica. El siguiente código extrae 1000 muestras de 30 personas de la base `internet.csv` y calcula la media de cada una:
 
-A)  0.1404\
-B)  0.2650\
-C)  0.6159\
-D)  0.8571
+``` r
+internet = read_csv("datos/internet.csv")
 
-**12.¿Cuál de los siguientes ejemplos se modela mejor con una distribución discreta?**
+set.seed(123)
+medias = replicate(1000, 
+                   mean(sample(internet$tiempo, size = 30)))
+```
 
-A)  La cantidad de estudiantes que llegan tarde a clase en un día.\
-B)  La temperatura promedio diaria en una ciudad.\
-C)  La cantidad de lluvia caída en un mes en milímetros.\
-D)  La distancia recorrida por un atleta en una maratón.
+Calcula la desviación estándar de `medias` y compárala con `sd(internet$tiempo) / sqrt(30)`. Después repite la simulación con muestras de 120 personas. ¿Qué ocurre con la dispersión de las medias?
 
-**13. Un semáforo permanece en luz verde durante 40 segundos, luego cambia a rojo por otros 40 segundos. Si una persona llega a un semáforo en un momento aleatorio del ciclo, ¿cuál es la probabilidad de que deba esperar?**
+### Caso {.unnumbered .unlisted}
 
-A)  0.25\
-B)  0.50\
-C)  0.75\
-D)  1.00
+**10.** En una muestra aleatoria de 350 votantes, 210 (60%) declararon que votarán por el partido A. Un analista opina que el electorado está dividido por la mitad y que el resultado se debe al azar del muestreo.
 
-**14. ¿Cuál de los siguientes eventos se modela mejor con una distribución binomial?**
-
-A)  El tiempo de espera en una fila del banco.
-B)  La cantidad de clientes que llegan a una tienda en una hora.\
-C)  La variación en la velocidad del viento en un día.\
-D)  El número de respuestas correctas en un examen de opción múltiple con 10 preguntas.
-
-**15. Si un estudiante obtiene una calificación de 85 en un examen donde la media es 75 y la desviación estándar es 5, ¿cuál es su puntaje en valor z?**
-
-A)  1.00\
-B)  2.00\
-C)  -1.00\
-D)  -2.00
+i)  Si la mitad del electorado apoyara al partido A, ¿cuántos votantes a favor esperarías en una muestra de 350?
+ii) Usa `pbinom(q, size, prob)`, que da la probabilidad acumulada de una binomial, para calcular la probabilidad de obtener 210 votantes a favor o más si el apoyo real fuera del 50%.
+iii) Escribe un párrafo de tres o cuatro oraciones que responda al analista.
