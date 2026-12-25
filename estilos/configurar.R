@@ -138,6 +138,14 @@ fig_nula <- function(f, nula, observado, critico, ee,
   lim <- c(min(nula - 4.2 * ee, observado - ee), max(nula + 4.2 * ee, observado + 1.6 * ee))
   # Espacio a la izquierda para el rótulo cuando el eje es muy largo
   if (diff(lim) > 11 * ee) lim[1] <- lim[1] - 0.12 * diff(lim)
+  # Si el valor observado queda junto al límite inferior, el rótulo del
+  # rechazo pasa a su izquierda para que la línea no lo cruce
+  x_rechazo <- critico[1]
+  if (observado < critico[1] && observado > critico[1] - 2 * ee) {
+    x_rechazo <- observado
+    lim[1] <- min(lim[1], observado - 2.4 * ee)
+  }
+  lado <- if (observado < nula) 1 else -1
   num <- function(v) formatC(v, format = "f", digits = digitos)
   curva(f, lim, list("#A0134F" = c(-Inf, critico[1]),
                      "#A0134F" = c(critico[2], Inf)), alto = 1.2) +
@@ -145,9 +153,11 @@ fig_nula <- function(f, nula, observado, critico, ee,
     marca(observado, 1.04, azul, grosor = 1.1) +
     marca(critico[1], 0.42, tipo = "22") +
     marca(critico[2], 0.42, tipo = "22") +
-    rotulo(nula - 0.1 * ee, 1.11, nombre_nula, h = 1, formula = TRUE, tam = 3.2) +
+    # El rótulo de la nula va al lado opuesto del valor observado
+    rotulo(nula + 0.1 * lado * ee, 1.11, nombre_nula, h = (1 - lado) / 2, 
+           formula = TRUE, tam = 3.2) +
     rotulo(observado + 0.1 * ee, 1.11, nombre_obs, h = 0, formula = TRUE, tam = 3.2) +
-    rotulo(critico[1] - 0.12 * ee, 0.36,
+    rotulo(x_rechazo - 0.12 * ee, 0.36,
            paste0("Rechazo:\nmenos de ", num(critico[1])), h = 1) +
     rotulo(critico[2] + 0.12 * ee, 0.36,
            paste0("Rechazo:\nmás de ", num(critico[2])), h = 0) +

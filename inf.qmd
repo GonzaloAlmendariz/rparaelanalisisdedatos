@@ -12,6 +12,10 @@ library(tidyverse)
 source("estilos/configurar.R")
 ```
 
+Flor sigue trabajando con las respuestas peruanas del Latinobarómetro 2023, que exploró en el capítulo 4. Esta vez cuenta cuántas personas confían en el Congreso: de las 1194 que respondieron, 60 (5.0%) confían algo o mucho. En su cuaderno escribe: "El 5% de los peruanos confía en el Congreso".
+
+Al releer la frase, duda. La encuesta entrevistó a 1200 personas, y otra muestra del mismo tamaño habría dado un porcentaje algo distinto. Flor necesita saber entre qué valores puede estar el porcentaje de toda la población. En este capítulo aprenderemos a construir ese rango y a evaluar afirmaciones sobre una población, y al final Flor corregirá su frase.
+
 Ya hemos visto cómo el **Teorema del Límite Central** nos ayuda a entender el comportamiento de las medias de múltiples muestras aleatorias. En otras palabras, si extraemos muchas muestras de una población y calculamos sus medias, los valores obtenidos formarán una nueva distribución, conocida como **distribución muestral de la media**. A medida que aumenta el tamaño de cada muestra, esta distribución tenderá a parecerse cada vez más a una **distribución normal**, sin importar la forma de la distribución original de los datos.
 
 Si bien en el capítulo anterior utilizamos la **media muestral** como ejemplo, este mismo principio se extiende a otros estadísticos. Por ejemplo, si en lugar de calcular la media de cada muestra calculamos la **proporción de individuos con una determinada característica**, obtendremos una **distribución muestral de proporciones**, que también se aproxima a una distribución normal cuando el tamaño de la muestra es suficientemente grande. Del mismo modo, si calculamos la **varianza** de cada muestra, obtendremos una **distribución muestral de la varianza**, que también se acerca a la normal, aunque necesita muestras más grandes.
@@ -108,7 +112,7 @@ En ambos casos, el error estándar nos indica cuánto esperaríamos que varíe e
 
 Observa como el tamaño de la muestra ($n$) aparece en el denominador de ambas fórmula. Esto significa que **a medida que la muestra crece, el error estándar disminuye**. En términos intuitivos, cuanto más grande sea la muestra, más información tendremos sobre la población, lo que reduce la variabilidad entre las estimaciones obtenidas a partir de diferentes muestras.
 
-### Nivel de Confianza y Alfa
+### Nivel de confianza y alfa
 
 Cuando construimos un intervalo de confianza, elegimos un **nivel de confianza** para indicar cuánta certeza queremos tener de que el intervalo contiene el verdadero valor del parámetro poblacional. Por ejemplo, si elegimos un nivel de confianza del **95%**, estamos diciendo que, en el 95% de los casos, el intervalo construido incluirá el valor real de la población si repitiéramos el muestreo muchas veces. El **nivel de confianza** describe entonces qué tan seguido acierta el método, no un intervalo en particular.
 
@@ -160,7 +164,7 @@ Cuando el número de grados de libertad es bajo, la distribución t tiene colas 
 
 [![Extraído de: https://www.scribbr.com/statistics/t-distribution/](images/figuras/distribucion-t.png)](https://www.scribbr.com/statistics/t-distribution/)
 
-### Construcción del Intervalo de Confianza
+### Construcción del intervalo de confianza
 
 Con el valor $z$ o $t$ correspondiente al nivel de confianza deseado, el intervalo de confianza para la media poblacional $\mu$ se construye alrededor de la media muestral $\bar{x}$ y el error estándar ($\text{EE}$):
 
@@ -255,67 +259,77 @@ qt(0.005, df = 300)
 
 Como puedes ver, la diferencia con la distribución normal es mínima cuando los $df$ son mayores a 30.
 
-### Intervalo de Confianza para una Media
+### Intervalo de confianza para una media
 
-Flor está estudiando la altura promedio de un grupo de personas y solo tiene acceso a una muestra de 350 individuos. Quiere calcular un intervalo de confianza para estimar la altura promedio de la población a partir de esta muestra.
+Antes de volver al Congreso, Flor quiere un panorama más amplio: cuánto confían los peruanos en sus instituciones. Para resumirlo construye un **índice de confianza**. A cada respuesta le asigna un valor (1 para "ninguna", 2 para "poca", 3 para "algo" y 4 para "mucha") y promedia las nueve instituciones de la encuesta. Como en la base original el 1 significa "mucha" y el 4 significa "ninguna", primero invierte la escala. Un índice más alto indica entonces más confianza.
+
+El índice se puede calcular para las 1163 personas que respondieron por las nueve instituciones. En el siguiente código, `suma` contiene los resultados posibles al sumar las nueve respuestas, de 9 a 36, y `personas` indica cuántas obtuvieron cada resultado. La función `rep()` repite cada valor tantas veces como personas lo obtuvieron, de modo que cada fila representa a una persona.
 
 ```{r}
-muestra = read_csv('datos/alturas.csv')
+# Suma de las nueve respuestas y número de personas con cada suma
+suma = 9:36
+personas = c(53, 44, 57, 94, 88, 80, 92, 83, 86, 82, 66, 83, 62, 45,
+             40, 26, 28, 13, 9, 8, 5, 4, 3, 6, 4, 1, 0, 1)
+
+# Índice de confianza: promedio de las nueve respuestas
+confianza = data.frame(indice = rep(suma / 9, times = personas))
+```
+
+Los conteos provienen de la base peruana del Latinobarómetro 2023, que puedes descargar de [latinobarometro.org](https://www.latinobarometro.org/data).
+
+```{r}
+glimpse(confianza)
 ```
 
 ```{r}
-glimpse(muestra)
-```
-
-```{r}
-#| label: fig-alturas-muestra
-#| fig-cap: "Alturas de las 350 personas de la muestra"
+#| label: fig-indice-muestra
+#| fig-cap: "Índice de confianza en nueve instituciones. Base: 1163 personas"
 #| fig-asp: 0.45
-muestra %>% 
-  ggplot(aes(x = alturas)) +
-  geom_histogram(binwidth = 2, 
+confianza %>% 
+  ggplot(aes(x = indice)) +
+  geom_histogram(binwidth = 1/3, 
                  fill = "#7486EE", 
                  color = "white") +
-  labs(x = "Altura (cm)",
+  labs(x = "Índice de confianza (1 = ninguna, 4 = mucha)",
        y = "Número de personas")
 ```
 
-Describe la variable `altura` de nuestra muestra
+Flor describe el índice en su muestra.
 
 Tamaño de la muestra
 
 ```{r}
-length(muestra$alturas)
+length(confianza$indice)
 ```
 
-$n = 350$
+$n = 1163$
 
 Media de la muestra
 
 ```{r}
-mean(muestra$alturas)
+mean(confianza$indice)
 ```
 
-$\bar x \approx  170$
+$\bar x \approx 1.872$
 
 Desviación estándar de la muestra
 
 ```{r}
-sd(muestra$alturas)
+sd(confianza$indice)
 ```
 
-$s = 9.57$
+$s \approx 0.547$
 
-Define un nivel de confianza: Nivel de confianza = 95%
+Flor elige un nivel de confianza del 95%.
 
 **Paso 1: Determinar el valor t**
 
-Para un nivel de confianza del 95% (el 5% restante se divide en ambos lados), por lo que el valor $t$ para cada lado será en el área que represente el 2.5%. En vez de usar `qnorm`, usa `qt` ya que hace uso de la distribución $t$, especificando los grados de libertad.
+Con un nivel de confianza del 95%, el 5% restante se divide en ambos lados, por lo que buscamos los valores de $t$ que dejan un 2.5% en cada cola. En vez de `qnorm()` usamos `qt()`, que trabaja con la distribución $t$ y necesita los grados de libertad.
 
-Define los grados de libertad ($n - 1$)
+Definimos los grados de libertad ($n - 1$)
 
 ```{r}
-grad_lib = length(muestra$alturas) - 1
+grad_lib = length(confianza$indice) - 1
 grad_lib
 ```
 
@@ -324,64 +338,54 @@ qt(0.025, df = grad_lib)
 qt(0.975, df = grad_lib)
 ```
 
-El valor $t$ correspondiente es aproximadamente **1.96** a cada lado. Este valor indica cuántos errores estándar abarcan el 95% de la distribución normal alrededor de la media, que es lo que necesitamos para construir el intervalo.
+El valor $t$ correspondiente es aproximadamente **1.96** a cada lado. Este valor indica cuántos errores estándar debemos alejarnos de la media para abarcar el 95% central de la distribución.
 
-**Paso 2: Calcular el Error Estándar**
+**Paso 2: Calcular el error estándar**
 
-El error estándar ($EE$) es la desviación estándar de la distribución muestral. Por ello nos indica cuánto esperaríamos que varíe la media muestral con respecto a la media poblacional. Es importante observar que el tamaño de la muestra ($n$) se encuentra en el denominador de la fracción. Esto nos indica que, cuanto mayor sea el tamaño de la muestra, menor será el error estándar, lo cual hace que el intervalo de confianza sea más preciso.
+El error estándar ($EE$) es la desviación estándar de la distribución muestral. Nos indica cuánto esperaríamos que varíe la media muestral con respecto a la media poblacional.
 
 La fórmula para calcular el error estándar de la media es:
 
 $$ \text{EE} = \frac{s}{\sqrt{n}}$$ donde:
 
--   s es la desviación estándar de la muestra (9.57cm), y
+-   $s$ es la desviación estándar de la muestra (0.547), y
 
--   n es el tamaño de la muestra (350).
+-   $n$ es el tamaño de la muestra (1163).
 
-Sustituye los valores a la formula del cálculo del EE:
+Sustituimos los valores en la fórmula:
 
-$$\text{EE} = \frac{9.57}{\sqrt{350}} = \frac{9.57}{18.71} \approx 0.51$$
+$$\text{EE} = \frac{0.547}{\sqrt{1163}} = \frac{0.547}{34.10} \approx 0.016$$
 
-**Paso 3: Calcular el Intervalo de Confianza**
+**Paso 3: Calcular el intervalo de confianza**
 
-Con el error estándar ($EE$) y el valor $t$, es posible calcular el intervalo de confianza para la media poblacional. La fórmula general para el intervalo de confianza se expresa como:
+Con el error estándar ($EE$) y el valor $t$, podemos calcular el intervalo de confianza para la media poblacional:
 
 $$\text{IC} = \bar{x} \pm t \times \text{EE}$$
 
-El valor t indica cuántas desviaciones estándar (error estándar $EE$) debemos alejarnos de la media muestral ($\bar{x}$) hacia ambos lados para cubrir una proporción específica de la distribución, determinada por el nivel de confianza deseado. El término $t \times EE$ se denomina margen de error (**ME**) y determina la amplitud del intervalo.
+El término $t \times EE$ se denomina margen de error (**ME**) y determina la amplitud del intervalo.
 
-Sustituyendo los valores:
+Sustituimos los valores:
 
-$$\text{IC} = 170.29 \pm 1.96 \times 0.51$$ Entonces, el intervalo de confianza es:
-
-Si la media es 170.29, el intervalo de confianza se expresaría así:
-
-$$\text{IC} = 170.29 \pm 0.99 = [169.30, 171.28]$$
-
-es decir:
-
-$$\text{IC} = 169.30 \text{ hasta } 171.28$$
-
-Esto indica que, con un nivel de confianza del 95%, estimamos que la media poblacional se encuentra entre **169.30** y **171.28**.
+$$\text{IC} = 1.872 \pm 1.96 \times 0.016 = 1.872 \pm 0.031 = [1.84, 1.90]$$
 
 **Interpretación del resultado**
 
-Con un nivel de confianza del 95%, Flor estima que la altura promedio de la población está entre **169.30 cm y 171.28 cm**.
+Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población.
 
-La función `t.test()` en R realiza automáticamente el cálculo del intervalo de confianza para la media de una muestra, ajustándose según el tamaño de la muestra y asumiendo la **distribución t de Student**
+Flor corrige su borrador: "Con un nivel de confianza del 95%, estimamos que el índice medio de confianza de la población está entre **1.84 y 1.90**". En la escala, ese rango queda por debajo de 2, el valor que corresponde a "poca" confianza.
 
-Internamente, `t.test()` sigue los siguientes pasos para calcular el intervalo de confianza:
+La función `t.test()` calcula el intervalo de confianza directamente. Internamente sigue los mismos pasos:
 
-1\. **Calcula la media de la muestra** y la **desviación estándar muestral**.
+1\. **Calcula la media** y la **desviación estándar** de la muestra.
 
-2\. Determina el **error estándar**, que mide la variabilidad esperada de la media muestral con respecto a la media poblacional.
+2\. Determina el **error estándar**.
 
-3\. **Ajusta el valor** $t$ de acuerdo con el nivel de confianza especificado. En este caso, para un nivel de confianza del 95%.
+3\. **Busca el valor** $t$ que corresponde al nivel de confianza y a los grados de libertad.
 
-4\. **Calcula el intervalo de confianza** sumando y restando el margen de error (valor crítico multiplicado por el error estándar) a la media muestral.
+4\. **Suma y resta el margen de error** a la media muestral.
 
 ```{r}
-prueba_t = t.test(muestra, conf.level = 0.95)
+prueba_t = t.test(confianza$indice, conf.level = 0.95)
 
 prueba_t$conf.int
 ```
@@ -390,7 +394,7 @@ Gráficamente podemos visualizarlo así:
 
 ```{r}
 #| label: fig-ic-media
-#| fig-cap: "Intervalo de confianza del 95 % para la media de alturas"
+#| fig-cap: "Intervalo de confianza del 95 % para la media del índice de confianza"
 #| fig-asp: 0.45
 #| echo: false
 ic <- as.numeric(prueba_t$conf.int)
@@ -400,66 +404,68 @@ error_estandar <- diff(ic) / (2 * qt(0.975, grados))
 
 fig_intervalo(function(x) dt((x - media) / error_estandar, grados), 
               media, ic, error_estandar, sprintf("bar(x)=='%.2f'", media), 2, 
-              "Altura media (cm)")
+              "Media del índice de confianza")
 ```
 
-### Intervalo de Confianza para una Proporción
+### Intervalo de confianza para una proporción
 
-Ahora supongamos que está estudiando la intención de voto en una población y ha recolectado una muestra de 350 personas. De estas, 210 han manifestado que votarían por el partido A. Quiere calcular un intervalo de confianza para estimar la proporción de la población que votaría por el partido A.
+Flor vuelve a la pregunta sobre el Congreso. De las 1194 personas que respondieron, 13 confían mucho, 47 algo, 292 poco y 842 nada. Con esos conteos arma su base y crea la variable `confia`, que vale `TRUE` cuando la respuesta es "Mucha" o "Algo".
 
 ```{r}
-apoyo = read_csv('datos/apoyo.csv')
+niveles = c("Mucha", "Algo", "Poca", "Ninguna")
+
+congreso = data.frame(
+  respuesta = rep(niveles, times = c(13, 47, 292, 842))
+) %>% 
+  mutate(respuesta = factor(respuesta, levels = niveles),
+         confia = respuesta %in% c("Mucha", "Algo"))
 ```
 
 ```{r}
-glimpse(apoyo)
+glimpse(congreso)
 ```
 
 ```{r}
-#| label: fig-voto
-#| fig-cap: "Intención de voto en la muestra. Base: 350 personas"
+#| label: fig-congreso
+#| fig-cap: "Confianza en el Congreso en la muestra. Base: 1194 personas"
 #| fig-asp: 0.42
-apoyo %>% 
-  ggplot(aes(x = apoyo)) +
+congreso %>% 
+  ggplot(aes(x = respuesta)) +
   geom_bar(fill = "#A0134F", width = 0.6) +
-  labs(x = "Opción de voto",
+  labs(x = "Confianza en el Congreso",
        y = "Número de personas")
 ```
-
-Describe la variable `apoyo` en su muestra.
 
 Tamaño de la muestra:
 
 ```{r}
-length(apoyo$apoyo)
+length(congreso$confia)
 ```
 
-$n = 350$
+$n = 1194$
 
-Proporción de la muestra (porcentaje que votaría por el partido A):
+Proporción de personas que confían algo o mucho en el Congreso:
 
 ```{r}
-prop_muestra = mean(apoyo$apoyo == "A")
+prop_muestra = mean(congreso$confia)
 prop_muestra
 ```
 
-$\hat{p} = 0.6$
+$\hat{p} \approx 0.0503$
 
-Define un nivel de confianza: Nivel de confianza = 95%
+Flor mantiene el nivel de confianza del 95%.
 
-**Paso 1: Determinar el Valor Z**
+**Paso 1: Determinar el valor z**
 
-Al estimar una proporción no hay problema con que use la distribución normal por lo que el valor crítico es $z$ y lo puede calcular haciendo uso de `qnorm`.
+Para una proporción usamos la distribución normal, por lo que el valor crítico es $z$ y lo calculamos con `qnorm()`.
 
 ```{r}
 qnorm(0.975)
 ```
 
-Para un nivel de confianza del 95%, el valor $z$ correspondiente es aproximadamente **1.96**. Este valor indica cuántos errores estándar (z) abarcan el 95% de la distribución normal alrededor de la proporción muestral.
+El valor $z$ correspondiente es aproximadamente **1.96**.
 
-**Paso 2: Calcular el Error Estándar**
-
-El error estándar (EE) nos indica cuánto esperaríamos que varíe la proporción muestral con respecto a la proporción poblacional. De la misma forma, cuanto mayor sea el tamaño de la muestra, menor será el error estándar, lo cual hace que el intervalo de confianza sea más preciso.
+**Paso 2: Calcular el error estándar**
 
 La fórmula para calcular el error estándar de una proporción es:
 
@@ -467,67 +473,53 @@ $$ \text{EE} = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} $$
 
 donde:
 
--   $\hat{p}$ es la proporción de la muestra (0.6),
+-   $\hat{p}$ es la proporción de la muestra (0.0503),
 
--   $n$ es el tamaño de la muestra (350).
+-   $n$ es el tamaño de la muestra (1194).
 
-Sustituimos los valores en la fórmula para el cálculo del EE:
+Sustituimos los valores en la fórmula:
 
-$$\text{EE} = \sqrt{\frac{0.6 \times (1 - 0.6)}{350}} = \sqrt{\frac{0.6 \times 0.4}{350}} \approx 0.02619$$
+$$\text{EE} = \sqrt{\frac{0.0503 \times (1 - 0.0503)}{1194}} \approx 0.0063$$
 
-**Paso 3: Calcular el Intervalo de Confianza**
+**Paso 3: Calcular el intervalo de confianza**
 
-Con el error estándar y el valor $z$, ahora puede calcular el intervalo de confianza para la proporción poblacional. La fórmula general para el intervalo de confianza es:
+La fórmula general es la misma que en el caso de la media, con $z$ en lugar de $t$:
 
 $$\text{IC} = \hat{p} \pm z \times \text{EE}$$
 
-Sustituyendo los valores:
+Sustituimos los valores:
 
-$$\text{IC} = 0.6 \pm 1.96 \times 0.02619$$
+$$\text{IC} = 0.0503 \pm 1.96 \times 0.0063 = 0.0503 \pm 0.0124 = [0.0379, 0.0627]$$
 
-Calculando el margen de error:
+**Interpretación del resultado**
 
-$$1.96 \times 0.02619 \approx 0.0513$$
-
-Entonces, el intervalo de confianza es:
-
-$$\text{IC} = 0.6 \pm 0.0513 = [0.5487, 0.6513]$$
-
-es decir:
-
-$$\text{IC} = 0.5487 \text{ hasta } 0.6513$$
-
-Esto indica que, con un nivel de confianza del 95%, estimamos que la proporción de la población que votaría por el partido A se encuentra entre **54.87%** y **65.13%**.
-
-**Interpretación del Resultado**
-
-Con un nivel de confianza del 95%, Flor estima que entre el **54.87% y el 65.13%** de la población votaría por el partido A.
-
-Podemos calcular este intervalo de confianza en R directamente usando `prop.test()`, una función que facilita los cálculos de intervalos de confianza para proporciones.
-
-```{r}
-prueba_prop = prop.test(210, 350, conf.level = 0.95)
-
-prueba_prop$conf.int
-```
-
-Los límites difieren un poco de los que calculamos a mano porque `prop.test()` usa una fórmula algo distinta, con una corrección por continuidad.
+Con un nivel de confianza del 95%, Flor estima que entre el **3.8% y el 6.3%** de la población confía algo o mucho en el Congreso.
 
 Gráficamente:
 
 ```{r}
 #| label: fig-ic-proporcion
-#| fig-cap: "Intervalo de confianza del 95 % para la proporción que votaría por el partido A"
+#| fig-cap: "Intervalo de confianza del 95 % para la proporción que confía en el Congreso"
 #| fig-asp: 0.45
 #| echo: false
-ic <- as.numeric(prueba_prop$conf.int)
-p_observada <- 210 / 350
-error_estandar <- diff(ic) / (2 * qnorm(0.975))
+p_observada <- 60 / 1194
+error_estandar <- sqrt(p_observada * (1 - p_observada) / 1194)
+ic <- p_observada + c(-1, 1) * qnorm(0.975) * error_estandar
 
 fig_intervalo(function(x) dnorm(x, p_observada, error_estandar), 
               p_observada, ic, error_estandar, sprintf("hat(p)=='%.3f'", p_observada), 3, 
-              "Proporción de votantes del partido A")
+              "Proporción que confía algo o mucho en el Congreso")
 ```
+
+En R podemos obtener el intervalo con `prop.test()`, que recibe el número de casos y el tamaño de la muestra.
+
+```{r}
+prueba_prop = prop.test(60, 1194, conf.level = 0.95)
+
+prueba_prop$conf.int
+```
+
+Los límites van de 3.9% a 6.5% y difieren un poco de los que calculamos a mano. La función `prop.test()` usa otra fórmula, con una corrección por continuidad, que funciona mejor cuando la proporción está cerca de 0 o de 1.
 
 Puedes interactuar con el concepto de intervalo de confianza en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
 
@@ -541,7 +533,7 @@ El contraste de hipótesis es una herramienta estadística que nos permite decid
 
 Aunque existen diversas pruebas, todas siguen un **proceso estructurado y sistemático** diseñado para diferenciar entre resultados que podrían ocurrir únicamente por variación aleatoria y aquellos que son **estadísticamente significativos**, es decir, lo suficientemente inusuales como para sugerir la presencia de un patrón o efecto real en la población.
 
-### Pasos del Contraste de Hipótesis
+### Pasos del contraste de hipótesis
 
 **I. Planteamiento de Hipótesis**:
 
@@ -688,7 +680,7 @@ Utilizamos el valor $t$ y el valor $z$ para evaluar cuán lejos está un valor o
     z = \frac{\hat{p} - p_0}{\text{Error estándar}}, \quad \text{donde } p_0 \text{ es la proporción bajo } H_0.
     $$ No olvidar que los valores $z$ y $t$ representan distancia (en errores estándar) con respecto al centro de la distribución.
 
-**V. Decisión Basada en el Nivel de Significancia (**$\alpha$**) y el p-valor:**
+**V. Decisión Basada en el Nivel de Significancia (**$\alpha$**) y el valor p:**
 
 El contraste de hipótesis, en esencia, usa una distribución nula para comparar los resultados observados con lo que esperaríamos bajo la hipótesis nula. Esto permite hacer una evaluación objetiva, decidiendo si el resultado es suficientemente extremo como para ser significativo o si podría explicarse simplemente por la variabilidad natural en los datos. Por lo que utilizamos nuestro estadístico observado y evaluamos si se encuentra en la zona crítica expresada en valores $t$ o $z$.
 
@@ -700,161 +692,101 @@ El valor $t$ o $z$ observado puede estar tanto a la izquierda como a la derecha,
 
 Hay que ser cautelosos ya que con este proceso es que no estamos diciendo que $H_0$ sea absolutamente falsa, sino que el resultado observado en nuestra muestra es **lo suficientemente improbable** como para justificar dudar de ella y considerar que $H_1$ es más plausible.
 
-Otra forma de evaluar si el resultado es suficientemente extremo es mediante el **p-valor**, que representa la **probabilidad de obtener un estadístico de prueba igual o más extremo que el observado, bajo la suposición de que** $H_0$ **es verdadera**.
+Otra forma de evaluar si el resultado es suficientemente extremo es mediante el **valor p**, que representa la **probabilidad de obtener un estadístico de prueba igual o más extremo que el observado, bajo la suposición de que** $H_0$ **es verdadera**.
 
-Ambos enfoques (comparar el estadístico con el valor crítico o utilizar el p-valor) son dos caras de la misma moneda y llevan a la misma conclusión. Mientras que la comparación con el valor crítico permite establecer de manera directa si un resultado cae dentro de la región de rechazo, el p-valor ofrece una medida de cuán improbable es el resultado bajo $H_0$.
+Ambos enfoques (comparar el estadístico con el valor crítico o utilizar el valor p) llevan a la misma conclusión. Mientras que la comparación con el valor crítico permite establecer de manera directa si un resultado cae dentro de la región de rechazo, el valor p ofrece una medida de cuán improbable es el resultado bajo $H_0$.
 
-Para tomar una decisión utilizando el p-valor:
+Para tomar una decisión utilizando el valor p:
 
 -   Si $p \leq \alpha$ → Se rechaza $H_0$ ya que el resultado es demasiado improbable bajo la hipótesis nula.\
 -   Si $p > \alpha$ → No se rechaza $H_0$ ya que el resultado no es lo suficientemente extremo como para concluir que hay una diferencia significativa.
 
-Este enfoque es especialmente útil porque **las pruebas estadísticas en R reportan automáticamente el p-valor**.
+Este enfoque es especialmente útil porque **las pruebas estadísticas en R reportan automáticamente el valor p**.
 
-### Contraste de Hipótesis para una Media
+### Contraste de hipótesis para una media
 
-Flor está investigando si la altura promedio de una población es diferente de 170 cm. Para ello ha recolectado una muestra de 350 individuos y pretende realizar una prueba de hipótesis.
+El intervalo del índice quedó por debajo de 2, el valor que corresponde a "poca" confianza. Flor quiere evaluar esa diferencia con un contraste: ¿el índice medio de la población es distinto de 2?
 
-**Planteamiento de Hipótesis:**
+**Planteamiento de hipótesis**
 
--   **Hipótesis nula** ($H_0$): La altura promedio de la población es igual a 170 cm. $$ H_0: \mu = 170 $$
+-   **Hipótesis nula** ($H_0$): El índice medio de la población es igual a 2. $$ H_0: \mu = 2 $$
 
--   **Hipótesis alternativa** ($H_1$): La altura promedio de la población es diferente de 170 cm. $$ H_1: \mu \neq 170 $$
+-   **Hipótesis alternativa** ($H_1$): El índice medio de la población es diferente de 2. $$ H_1: \mu \neq 2 $$
 
-```{r}
-muestra = read_csv('datos/alturas.csv')
-```
+Usamos la base `confianza` que ya creamos, con $n = 1163$, $\bar{x} \approx 1.872$ y $s \approx 0.547$. Flor define un nivel de significancia de $\alpha = 0.05$.
 
-```{r}
-glimpse(muestra)
-```
+**Realización de la prueba en R**
 
-Describe la variable `altura` de nuestra muestra.
-
-Tamaño de la muestra:
+Utilizamos `t.test()` e indicamos en `mu` el valor de la media bajo la hipótesis nula. El argumento `alternative` define si la prueba será bilateral (`"two.sided"`) o unilateral (`"less"` o `"greater"`).
 
 ```{r}
-length(muestra$alturas)
-```
-
-$n = 350$
-
-Media de la muestra:
-
-```{r}
-mean(muestra$alturas)
-```
-
-$\bar{x} = 170.3$
-
-Desviación estándar de la muestra:
-
-```{r}
-sd(muestra$alturas)
-```
-
-$s = 9.57$
-
-Define un nivel de significancia: $\alpha = 0.05$
-
-**Realización de la Prueba en R**
-
-Para realizar el contraste de hipótesis, utilizamos `t.test()` en R especificando el valor de la media poblacional bajo la hipótesis nula (`mu = 170`). El argumento `alternative` en la función t.test() en R permite definir el tipo de prueba de hipótesis que se realizará. Específicamente, determina si la prueba será bilateral (de dos colas) o unilateral (de una cola).
-
-```{r}
-# Prueba t para una media con hipótesis de que la media poblacional es 170
-prueba_t = t.test(muestra$alturas, 
-                  mu = 170, 
+# Prueba t con la hipótesis de que la media poblacional es 2
+prueba_t = t.test(confianza$indice, 
+                  mu = 2, 
                   conf.level = 0.95,
                   alternative = "two.sided")
 
 prueba_t
 ```
 
-Puedes llamar exclusivamente al p-valor:
+También podemos pedir solo el valor p:
 
 ```{r}
 prueba_t$p.value
 ```
 
-El p-valor es 0.56
+R muestra los números muy pequeños en notación científica. En este resultado, `e-15` indica que el primer dígito distinto de cero está en el decimal número 15. El valor p es casi cero, aunque nunca es exactamente cero, y al reportarlo se escribe $p < 0.001$.
 
-**Interpretación del Resultado**
+**Interpretación del resultado**
 
-Si el p-valor es menor que $\alpha = 0.05$, rechazamos la hipótesis nula y concluye que la altura promedio de la población es significativamente diferente de 170 cm. Si el p-valor es mayor que 0.05, no tendría suficiente evidencia para rechazar la hipótesis nula, y por lo tanto, no podría afirmar que la altura promedio sea diferente de 170 cm.
+Como el valor p es menor que $\alpha = 0.05$, rechazamos la hipótesis nula. Los datos indican que el índice medio de la población es distinto de 2.
 
 Gráficamente:
 
 ```{r}
 #| label: fig-nula-media
-#| fig-cap: 'Distribución nula de la media de alturas ($H_0$: $\mu$ = 170 cm)'
+#| fig-cap: 'Distribución nula de la media del índice de confianza ($H_0$: $\mu$ = 2)'
 #| fig-asp: 0.5
 #| echo: false
-media_nula      <- 170
-media_observada <- 170.2981
-grados          <- 349
-# Error estándar a partir del estadístico t = (media observada - media nula) / EE
-error_estandar  <- (media_observada - media_nula) / 0.58284
+media_nula      <- 2
+media_observada <- unname(prueba_t$estimate)
+grados          <- unname(prueba_t$parameter)
+error_estandar  <- prueba_t$stderr
 
 fig_nula(function(x) dt((x - media_nula) / error_estandar, grados),
          media_nula, media_observada, 
          media_nula + c(-1, 1) * qt(0.975, grados) * error_estandar, error_estandar,
-         "mu[0]==170", "bar(x)=='170.30'", 2, "Altura media (cm)")
+         "mu[0]==2", "bar(x)=='1.87'", 2, "Media del índice de confianza")
 ```
 
-En este caso, la gráfica no muestra el intervalo de confianza de una estimación sino la **distribución nula**, que representa **cómo se distribuirían las medias muestrales si la hipótesis nula fuera cierta**. La línea negra en el centro marca el valor hipotético de la media $\mu_0 = 170$, mientras que la línea azul indica la media muestral observada $\bar{x} = 170.3$.
+La gráfica muestra la **distribución nula**, es decir, **cómo se distribuirían las medias muestrales si la hipótesis nula fuera cierta**. La línea negra marca el valor hipotético $\mu_0 = 2$ y la línea azul, la media observada $\bar{x} \approx 1.87$.
 
-Las regiones sombreadas en magenta representan las **áreas de rechazo**, es decir, los valores extremos donde, si la media muestral cayera dentro de estos rangos, consideraríamos que hay suficiente evidencia para rechazar $H_0$. En nuestro ejemplo, los valores de corte para el rechazo están aproximadamente en **168.99 y 171.01 cm**.
+Las regiones en magenta son las **áreas de rechazo**, que empiezan aproximadamente en **1.97 y 2.03**. La media observada está a unos ocho errores estándar del centro ($t = -8.01$), muy dentro de la región de rechazo.
 
-El **p-valor obtenido es 0.5604**, lo que indica que la media muestral observada **no es lo suficientemente extrema** para rechazar la hipótesis nula. En otras palabras, la diferencia entre la media muestral ($\bar{x} = 170.3$) y la media hipotética ($\mu_0 = 170$) no es suficientemente significativa para que Flor pueda afirmar que la media poblacional sea diferente de 170 cm.
+El valor p indica que la diferencia difícilmente se explica por el azar del muestreo, pero no indica si es grande. Para eso miramos la diferencia misma: 0.13 puntos en una escala que va de 1 a 4. Con 1163 personas, una diferencia pequeña también puede ser estadísticamente significativa, por lo que conviene reportar ambas cosas.
 
-### Contraste de Hipótesis para una Proporción
+### Contraste de hipótesis para una proporción
 
-Ahora, supongamos que está investigando si la proporción de personas que votarían por el partido A en la población es diferente de 50%. Realizamos una encuesta con 350 personas, de las cuales 210 manifestaron que votarían por el partido A.
+Flor encuentra un antecedente. Según el informe del Latinobarómetro presentado en 2021, el 7% de los peruanos confiaba en el Congreso.[^ref-congreso] Se pregunta si la proporción de 2023 es distinta de ese valor.
 
-**Planteamiento de Hipótesis:**
+[^ref-congreso]: Dato recogido en la columna [La crisis política peruana: lo que nos dice Latinobarómetro](https://rpp.pe/columnistas/alonso_cardenas/la-crisis-politica-peruana-lo-que-nos-dice-latinobarometro-noticia-1365207), de RPP. Ese 7% también proviene de una muestra y tiene su propio margen de error. Aquí lo usamos como un valor de referencia fijo.
 
--   **Hipótesis nula** ($H_0$): La proporción de personas que votan por el partido A es igual a 50%. $$ H_0: p = 0.5 $$
+**Planteamiento de hipótesis**
 
--   **Hipótesis alternativa** ($H_1$): La proporción de personas que votan por el partido A es diferente de 50%. $$ H_1: p \neq 0.5 $$
+-   **Hipótesis nula** ($H_0$): La proporción de personas que confían en el Congreso es igual a 7%. $$ H_0: p = 0.07 $$
 
-```{r}
-apoyo = read_csv('datos/apoyo.csv')
-```
+-   **Hipótesis alternativa** ($H_1$): La proporción de personas que confían en el Congreso es diferente de 7%. $$ H_1: p \neq 0.07 $$
 
-```{r}
-glimpse(apoyo)
-```
+En la muestra confían 60 de 1194 personas, es decir, $\hat{p} \approx 0.0503$. Flor mantiene el nivel de significancia de $\alpha = 0.05$.
 
-Describe la variable `apoyo` en su muestra.
+**Realización de la prueba en R**
 
-Tamaño de la muestra:
+Usamos `prop.test()` e indicamos en `p` la proporción bajo la hipótesis nula.
 
 ```{r}
-length(apoyo$apoyo)
-```
-
-$n = 350$
-
-Proporción de la muestra (porcentaje que votaría por el partido A):
-
-```{r}
-prop_muestra = mean(apoyo$apoyo == "A")
-prop_muestra
-```
-
-$\hat{p} = 0.6$
-
-Definimos un nivel de significancia: $\alpha = 0.05$
-
-**Realización de la Prueba en R**
-
-Para realizar el contraste de hipótesis para una proporción, usamos `prop.test()` en R especificando la hipótesis nula de que la proporción poblacional es 0.5.
-
-```{r}
-prueba_prop = prop.test(210, 
-                        350, 
-                        p = 0.5, 
+prueba_prop = prop.test(60, 
+                        1194, 
+                        p = 0.07, 
                         conf.level = 0.95)
 
 prueba_prop
@@ -864,29 +796,37 @@ prueba_prop
 prueba_prop$p.value
 ```
 
-El p-valor es 0.0002258415
+El valor p es aproximadamente 0.009.
 
-**Interpretación del Resultado**
+**Interpretación del resultado**
 
-Si el p-valor es menor que $\alpha = 0.05$, rechazaría la hipótesis nula y llegaría a la conclusión que la proporción de personas que votarían por el partido A es significativamente diferente de 50%. Si el p-valor es mayor que 0.05, no tendría suficiente evidencia para rechazar la hipótesis nula, por lo que no podría afirmar que la proporción de votantes por el partido A difiera de 50%.
+Como el valor p es menor que 0.05, rechazamos la hipótesis nula. Los datos indican que la proporción de 2023 es distinta de 7%, y la muestra la ubica por debajo.
 
 Gráficamente:
 
 ```{r}
 #| label: fig-nula-proporcion
-#| fig-cap: 'Distribución nula de la proporción ($H_0$: $p$ = 0.5)'
+#| fig-cap: 'Distribución nula de la proporción ($H_0$: $p$ = 0.07)'
 #| fig-asp: 0.5
 #| echo: false
-p_nula         <- 0.5
-error_estandar <- sqrt(p_nula * (1 - p_nula) / 350)
+p_nula         <- 0.07
+error_estandar <- sqrt(p_nula * (1 - p_nula) / 1194)
 
 fig_nula(function(x) dnorm(x, p_nula, error_estandar),
-         p_nula, 0.6, 
+         p_nula, 60 / 1194, 
          p_nula + c(-1, 1) * qnorm(0.975) * error_estandar, error_estandar,
-         "p[0]==0.5", "hat(p)==0.6", 3, "Proporción de votantes del partido A")
+         "p[0]=='0.070'", "hat(p)=='0.050'", 3, "Proporción que confía algo o mucho en el Congreso")
 ```
 
-Dado que la proporción muestral observada (0.6) cae claramente dentro de la región de rechazo, por encima de 0.552, el p-valor es extremadamente pequeño (0.000226), lo que indica que es altamente improbable obtener una proporción muestral tan distante de 0.5 solo por azar. Por lo tanto, **rechazamos** $H_0$: la proporción de personas que votarían por el partido A es distinta de 50%.
+La proporción observada (0.050) cae en la región de rechazo, por debajo de 0.056.
+
+Flor recuerda la frase de su cuaderno y hace una segunda prueba, esta vez con la hipótesis nula de que la proporción es exactamente 5%.
+
+```{r}
+prop.test(60, 1194, p = 0.05)$p.value
+```
+
+El valor p es 1, el máximo posible, porque la proporción observada casi coincide con la hipótesis nula. **No rechazamos** $H_0$, pero eso no demuestra que la proporción de la población sea exactamente 5%. Valores como 4% o 6% también están dentro del intervalo de confianza y son compatibles con los datos. No rechazar una hipótesis significa que la muestra no aporta evidencia suficiente en su contra.
 
 ### Tipos de error
 
@@ -1003,6 +943,8 @@ Es aquí donde vemos la relación inversa entre $\alpha$ y $\beta$:
 
 -   Si movemos la línea hacia la izquierda (aumentando $\alpha$), seremos más propensos a detectar un cambio cuando lo hay, pero **corremos más riesgo de cometer errores tipo I**.
 
+![Flor fija el valor crítico. Si mueve la bandera a la derecha, el error tipo I (rojo) se reduce y el error tipo II (verde) crece](images/flor/flor-tipos-de-error.png){fig-align="center" width="80%"}
+
 Ahora, el **poder de la prueba** se define como $1 - \beta$, es decir, **la probabilidad de detectar correctamente un cambio real cuando este realmente existe**. En nuestro caso, representa la capacidad de la prueba estadística para identificar que el apoyo supera el 60% cuando esto es cierto.
 
 Si observamos el gráfico, la **curva azul** representa la distribución bajo $H_0$, donde asumimos que la proporción de apoyo no supera el 60%. La **curva verde**, en cambio, representa la distribución bajo $H_1$, la cual refleja la verdadera proporción de apoyo si en realidad es mayor al 60%.
@@ -1061,8 +1003,6 @@ O usa el QR:
 
 ![Dirígete a la pestaña de tipos de error](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
-![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/flor/flor-tipos-de-error.png){fig-align="center" width="80%"}
-
 ## Supuestos en la inferencia
 
 Todo esto suena muy bien, pero cuidado: **Hacer inferencia estadística implica asumir ciertos supuestos sobre los datos y la forma en que fueron recolectados**. Estos supuestos no son simples formalidades, sino condiciones necesarias para que los métodos sean válidos y los resultados confiables. Si alguno de estos supuestos no se cumple, las conclusiones pueden ser erróneas o, peor aún, engañosas.
@@ -1070,6 +1010,8 @@ Todo esto suena muy bien, pero cuidado: **Hacer inferencia estadística implica 
 **Muestreo aleatorio e independencia de las observaciones**
 
 Cada individuo de la población tiene la misma probabilidad de ser seleccionado en la muestra y que las observaciones son independientes unas de otras, es decir, el valor de una observación no influye en el valor de las demás. Son dos cosas distintas: la selección al azar es la que evita el sesgo y nos acerca a una muestra representativa, mientras que la independencia es la que hace válidos los errores estándar. Si las observaciones dependen unas de otras, creeremos tener más información de la que tenemos, y las inferencias serán poco confiables. Es importante revisar cuidadosamente cómo se recolectaron los datos y verificar que no existan patrones obvios de dependencia entre las observaciones.
+
+Las encuestas nacionales suelen seleccionar a las personas por etapas, por ejemplo primero distritos y luego hogares. En este capítulo tratamos los datos del Latinobarómetro como una muestra aleatoria simple. Un análisis para publicación debería considerar el diseño de la encuesta, que puede ampliar los intervalos de confianza.
 
 **Tamaño suficiente de la muestra**
 
@@ -1084,17 +1026,17 @@ Sin embargo, en la práctica, muchas variables no siguen una distribución norma
 -   **Hipótesis nula** ($H_0$): Los datos siguen una distribución normal.\
 -   **Hipótesis alternativa** ($H_1$): Los datos no siguen una distribución normal.
 
-Si el p-valor resultante de la prueba es menor que 0.05, se rechaza la hipótesis nula, indicando que los datos no presentan una distribución normal. En estos casos, puede ser preferible emplear métodos no paramétricos que no dependan de la normalidad, como pruebas basadas en la mediana o en los cuantiles, lo que permite realizar inferencias más robustas y menos sensibles a distribuciones atípicas.
+Si el valor p resultante de la prueba es menor que 0.05, se rechaza la hipótesis nula, indicando que los datos no presentan una distribución normal. En estos casos, puede ser preferible emplear métodos no paramétricos que no dependan de la normalidad, como pruebas basadas en la mediana o en los cuantiles, lo que permite realizar inferencias más robustas y menos sensibles a distribuciones atípicas.
 
-Por ejemplo para los datos que recolectó de las alturas:
+Flor aplica la prueba a su índice de confianza:
 
 ```{r}
-shapiro.test(muestra$alturas)
+shapiro.test(confianza$indice)
 ```
 
-El p-valor es 0.07, por lo que no se rechaza la hipótesis nula. Esto significa que no hay suficiente evidencia para concluir que los datos no son normales. Es decir, la prueba no detecta una desviación significativa de la normalidad, por lo que es razonable trabajar con ese supuesto, aunque eso no demuestra que la variable alturas sea normal.
+El valor p es menor que 0.05, por lo que se rechaza la hipótesis nula: el índice no sigue una distribución normal. El histograma ya lo sugería, porque las respuestas se concentran en los valores bajos y la cola se extiende hacia la derecha. En este caso, la prueba t sigue siendo adecuada para la media, ya que con 1163 personas el Teorema del Límite Central asegura que su distribución muestral sea aproximadamente normal. Además, en muestras grandes la prueba de Shapiro-Wilk detecta incluso desviaciones pequeñas, por lo que conviene leerla junto con el gráfico.
 
-Ahora, en caso de que la prueba de Shapiro-Wilk indique que los datos no siguen una distribución normal, una alternativa es utilizar una prueba no paramétrica. Las pruebas no paramétricas no asumen normalidad en la distribución de tu muestra y cada prueba tiene una versión no paramétrica (7.6). En el caso de una prueba para una media, la **prueba de los rangos con signo de Wilcoxon** en lugar de la **prueba t**.
+Cuando los datos no son normales y la muestra es pequeña, una alternativa es utilizar una prueba no paramétrica. Las pruebas no paramétricas no asumen normalidad en la distribución de tu muestra y cada prueba tiene una versión no paramétrica (7.6). En el caso de una prueba para una media, la **prueba de los rangos con signo de Wilcoxon** en lugar de la **prueba t**.
 
 Lo que evalúa es similar, pero sobre la mediana:
 
@@ -1102,15 +1044,23 @@ Lo que evalúa es similar, pero sobre la mediana:
 -   **Hipótesis alternativa** ($H_1$): La mediana de la población es diferente de ese valor.
 
 ```{r}
-wilcox.test(muestra$alturas,
-            mu = 170, 
-                  conf.level = 0.95,
-                  alternative = "two.sided")
+wilcox.test(confianza$indice,
+            mu = 2, 
+            conf.level = 0.95,
+            alternative = "two.sided")
 ```
 
-El p-valor indica 0.9419, por lo que es mucho mayor que 0.05 y por tanto no se rechaza la hipótesis nula. Esto significa que no hay suficiente evidencia estadística para concluir que la mediana de las alturas es significativamente diferente de 170 cm.
+El valor p es menor que 0.05 y se rechaza la hipótesis nula, la misma decisión que obtuvo Flor con la prueba t.
 
-A diferencia de la prueba t, que evalúa diferencias en la media, la prueba de Wilcoxon analiza diferencias en la **mediana**, lo que la hace robusta a la presencia de valores atípicos. Eso sí, para interpretarla en términos de la mediana se asume que la distribución es más o menos simétrica (recuerda las propiedades de la mediana en el capítulo 4)
+A diferencia de la prueba t, que evalúa diferencias en la media, la prueba de Wilcoxon analiza diferencias en la **mediana**, lo que la hace robusta a la presencia de valores atípicos. Eso sí, para interpretarla en términos de la mediana se asume que la distribución es más o menos simétrica (recuerda las propiedades de la mediana en el capítulo 4). El índice de Flor es asimétrico, así que aquí la prueba solo indica que los valores tienden a estar por debajo de 2.
+
+## Flor y la confianza en el Congreso
+
+Flor vuelve a su cuaderno. La frase original decía: "El 5% de los peruanos confía en el Congreso". Ahora escribe:
+
+> En la muestra peruana del Latinobarómetro 2023, 60 de las 1194 personas que respondieron (5.0%) confían algo o mucho en el Congreso. Con un nivel de confianza del 95%, estimamos que en la población esa proporción está entre 3.8% y 6.3%. Es menor que el 7% reportado en el informe de 2021 ($p = 0.009$).
+
+La nueva versión distingue lo que Flor observó en la muestra de lo que estima para la población, e informa cuánta incertidumbre tiene su estimación.
 
 ## Resumen del capítulo
 
@@ -1118,7 +1068,7 @@ La estadística inferencial permite hacer estimaciones y contrastes sobre una po
 
 La estimación es un método inferencial que busca aproximar parámetros desconocidos, como la media o la proporción poblacional, utilizando los estadísticos de la muestra. La incertidumbre en la estimación se mide a través del intervalo de confianza, que se construye considerando el error estándar y un valor crítico, determinado por el nivel de confianza elegido. A medida que el tamaño de la muestra aumenta, el error estándar disminuye, lo que genera estimaciones más precisas.
 
-El contraste de hipótesis permite evaluar afirmaciones sobre una población al comparar una hipótesis nula con una hipótesis alternativa. Para ello, se establece un umbral de significancia ($\alpha$) que define las regiones de rechazo de $H_0$. Dependiendo de la dirección del análisis, las pruebas pueden ser bilaterales, cuando buscan detectar diferencias en cualquier sentido, o unilaterales, cuando solo se considera un extremo de la distribución. El resultado de la prueba se evalúa mediante valores críticos y p-valores, que indican la probabilidad de obtener un resultado igual o más extremo bajo la suposición de que $H_0$ es cierta.
+El contraste de hipótesis permite evaluar afirmaciones sobre una población al comparar una hipótesis nula con una hipótesis alternativa. Para ello, se establece un umbral de significancia ($\alpha$) que define las regiones de rechazo de $H_0$. Dependiendo de la dirección del análisis, las pruebas pueden ser bilaterales, cuando buscan detectar diferencias en cualquier sentido, o unilaterales, cuando solo se considera un extremo de la distribución. El resultado de la prueba se evalúa mediante valores críticos y valores p, que indican la probabilidad de obtener un resultado igual o más extremo bajo la suposición de que $H_0$ es cierta.
 
 El error tipo I se comete cuando se rechaza una hipótesis nula verdadera, mientras que el error tipo II ocurre cuando no se rechaza una hipótesis nula falsa. Existe una relación inversa entre ambos: reducir la probabilidad de cometer un error tipo I aumenta la probabilidad de cometer un error tipo II y viceversa. La capacidad de detectar un efecto real cuando este existe se conoce como poder de la prueba y depende del tamaño de la muestra, la variabilidad de los datos y la distancia entre $H_0$ y $H_1$. A medida que la muestra es mayor o la diferencia entre la media nula y la alternativa es más grande, el poder de la prueba aumenta y la probabilidad de error tipo II disminuye.
 
