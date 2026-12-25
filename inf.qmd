@@ -6,51 +6,48 @@ execute:
 
 # Estadística inferencial
 
-```{r, echo=FALSE, warning=FALSE, warning=FALSE}
+```{r}
+#| include: false
 library(tidyverse)
+source("estilos/configurar.R")
 ```
 
 Ya hemos visto cómo el **Teorema del Límite Central** nos ayuda a entender el comportamiento de las medias de múltiples muestras aleatorias. En otras palabras, si extraemos muchas muestras de una población y calculamos sus medias, los valores obtenidos formarán una nueva distribución, conocida como **distribución muestral de la media**. A medida que aumenta el tamaño de cada muestra, esta distribución tenderá a parecerse cada vez más a una **distribución normal**, sin importar la forma de la distribución original de los datos.
 
 Si bien en el capítulo anterior utilizamos la **media muestral** como ejemplo, este mismo principio se extiende a otros estadísticos. Por ejemplo, si en lugar de calcular la media de cada muestra calculamos la **proporción de individuos con una determinada característica**, obtendremos una **distribución muestral de proporciones**, que también se aproxima a una distribución normal cuando el tamaño de la muestra es suficientemente grande. Del mismo modo, si calculamos la **varianza** de cada muestra, obtendremos una **distribución muestral de la varianza**, que también se acerca a la normal, aunque necesita muestras más grandes.
 
-```{r, echo=FALSE, warning=FALSE}
-# Cargar librerías necesarias
-library(ggplot2)
-library(dplyr)
+```{r}
+#| label: fig-tres-estadisticos
+#| fig-cap: "Distribución muestral de tres estadísticos en 5000 muestras de 30 casos"
+#| fig-asp: 0.42
+#| echo: false
+set.seed(123)
+mu <- 50        # Media poblacional
+sigma <- 10     # Desviación estándar poblacional
+p_real <- 0.4   # Proporción en la población
+n <- 30         # Tamaño de cada muestra
+repeticiones <- 5000
 
-# Parámetros de la población
-set.seed(123)  # Para reproducibilidad
-mu <- 50  # Media poblacional
-sigma <- 10  # Desviación estándar poblacional
-p_true <- 0.4  # Proporción real de éxito en la población
-n <- 30  # Tamaño de cada muestra
-num_samples <- 5000  # Número de muestras a generar
+medias <- replicate(repeticiones, mean(rnorm(n, mean = mu, sd = sigma)))
+proporciones <- replicate(repeticiones, mean(rbinom(n, 1, p_real)))
+varianzas <- replicate(repeticiones, var(rnorm(n, mean = mu, sd = sigma)))
 
-# Simular múltiples muestras
-sample_means <- replicate(num_samples, mean(rnorm(n, mean = mu, sd = sigma)))
-sample_proportions <- replicate(num_samples, mean(rbinom(n, 1, p_true)))
-sample_variances <- replicate(num_samples, var(rnorm(n, mean = mu, sd = sigma)))
-
-# Crear un dataframe con los resultados
-data <- data.frame(
-  estadístico = c(rep("Media muestral", num_samples), 
-                  rep("Proporción muestral", num_samples),
-                  rep("Varianza muestral", num_samples)),
-  valor = c(sample_means, sample_proportions, sample_variances)
+estadisticos <- data.frame(
+  estadistico = rep(c("Media", "Proporción", "Varianza"), each = repeticiones),
+  valor = c(medias, proporciones, varianzas)
 )
+reales <- data.frame(estadistico = c("Media", "Proporción", "Varianza"),
+                     valor = c(mu, p_real, sigma^2))
 
-# Crear el gráfico con ggplot2
-ggplot(data, aes(x = valor, fill = estadístico)) +
-  geom_density(alpha = 0.5) +
-  facet_wrap(~ estadístico, scales = "free", ncol = 1) +  # Separa los gráficos por tipo de estadístico
-  labs(title = "Distribuciones muestrales de distintos estadísticos",
-       subtitle = "El Teorema del Límite Central se aplica no solo a medias, sino también a proporciones y varianzas",
-       x = "Valor del estadístico",
-       y = "") +
-  theme_minimal() +
-  theme(legend.position = "none")
-
+ggplot(estadisticos, aes(x = valor)) +
+  geom_density(fill = verde, colour = verde, alpha = 0.4, adjust = 1.6) +
+  geom_vline(data = reales, aes(xintercept = valor), colour = tinta, linetype = "22") +
+  facet_wrap(~estadistico, scales = "free") +
+  scale_x_continuous(breaks = function(l) pretty(l, 3)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Valor calculado en cada muestra. La línea marca el valor de la población", 
+       y = NULL) +
+  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
 ```
 
 Entender este concepto es clave para la estadística inferencial, la cual va a ser el tema central de este y los próximos capítulos. En base a lo que conocemos sobre la distribución muestral, podemos aplicar una serie de herramientas que nos ayuden a estimar características de la población.
@@ -161,7 +158,20 @@ La forma de la distribución t está determinada por un parámetro llamado **gra
 
 Cuando el número de grados de libertad es bajo, la distribución t tiene colas más gruesas que la normal, reflejando la mayor incertidumbre en la estimación de la variabilidad. A medida que los grados de libertad aumentan, la distribución t se estrecha y se parece más a la normal.
 
-[![Extraído de: https://www.scribbr.com/statistics/t-distribution/](images/figuras/distribucion-t.png)](https://www.scribbr.com/statistics/t-distribution/)
+```{r}
+#| label: fig-t-normal
+#| fig-cap: "Distribución t según los grados de libertad, comparada con la normal"
+#| fig-asp: 0.58
+#| echo: false
+fig_familia(list("1" = function(x) dt(x, 1), "3" = function(x) dt(x, 3),
+                 "30" = function(x) dt(x, 30)),
+            c(-4.5, 4.5), 0.42, "Valor de t") +
+  geom_line(data = data.frame(x = seq(-4.5, 4.5, 0.02)), aes(x, dnorm(x), linetype = "Normal"),
+            colour = tinta, linewidth = 0.6, inherit.aes = FALSE) +
+  scale_linetype_manual(values = "22") +
+  scale_x_continuous(breaks = -4:4) +
+  labs(linetype = NULL)
+```
 
 ### Construcción del Intervalo de Confianza
 
@@ -183,88 +193,49 @@ donde:
 
 Este intervalo nos da un rango dentro del cual esperamos que se encuentre la verdadera media poblacional con el nivel de confianza seleccionado. Por ejemplo, para una distribución normal.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=8}
-# Definimos los valores z para cada nivel de confianza
-z_values <- c(1.645, 1.96, 2.576)
-confidence_levels <- c("90%", "95%", "99%")
+```{r}
+#| label: fig-niveles-confianza
+#| fig-cap: "Intervalos de confianza del 90, 95 y 99 % en una distribución normal"
+#| fig-asp: 0.8
+#| echo: false
+# Curvas con la zona central sombreada, una por panel
+fig_centrales <- function(paneles, densidades, criticos, rotulos) {
+  x <- seq(-4.5, 4.5, length.out = 900)
+  paneles <- factor(paneles, levels = paneles)
+  datos <- do.call(rbind, lapply(seq_along(paneles), function(i) {
+    data.frame(panel = paneles[i], x = x, y = densidades[[i]](x), critico = criticos[i])
+  }))
+  limites <- data.frame(panel = rep(paneles, 2), x = c(-criticos, criticos),
+                        texto = c(paste0("\u2212", rotulos), rotulos),
+                        h = rep(c(1.15, -0.15), each = length(paneles)))
+  ggplot(datos, aes(x, y)) +
+    geom_area(data = subset(datos, abs(x) <= critico), fill = azul, alpha = 0.45) +
+    geom_line(colour = tinta, linewidth = 0.7) +
+    geom_segment(data = limites, aes(xend = x, y = 0, yend = 0.17), colour = tinta) +
+    geom_text(data = limites, aes(y = 0.15, label = texto, hjust = h), size = 2.9) +
+    facet_wrap(~panel, ncol = 1) +
+    sin_eje_y(0.44)
+}
 
-# Generamos una función para calcular la distribución normal
-x_vals <- seq(-4, 4, length.out = 100)
-data <- data.frame(
-  x = rep(x_vals, times = 3),
-  y = c(dnorm(x_vals, 0, 1), dnorm(x_vals, 0, 1), dnorm(x_vals, 0, 1)),
-  confidence = factor(rep(confidence_levels, each = 100), levels = confidence_levels)
-)
-
-# Crear el gráfico
-ggplot(data, aes(x = x, y = y, color = confidence, fill = confidence)) +
-  geom_line(linewidth = 1) +
-  geom_ribbon(data = subset(data, x >= -z_values[1] & x <= z_values[1] & confidence == "90%"), aes(ymin = 0, ymax = y), alpha = 0.2) +
-  geom_ribbon(data = subset(data, x >= -z_values[2] & x <= z_values[2] & confidence == "95%"), aes(ymin = 0, ymax = y), alpha = 0.2) +
-  geom_ribbon(data = subset(data, x >= -z_values[3] & x <= z_values[3] & confidence == "99%"), aes(ymin = 0, ymax = y), alpha = 0.2) +
-  scale_color_manual(values = c("darkblue", "darkgreen", "darkred")) +
-  scale_fill_manual(values = c("darkblue", "darkgreen", "darkred")) +
-  labs(
-    title = "Diferentes intervalos de confianza en una distribución normal",
-    x = "Valor z (# de EE)",
-    y = "",
-    color = "Nivel de Confianza",
-    fill = "Nivel de Confianza"
-  ) +
-  theme_minimal() +
-  theme(legend.position = "bottom") +
-  facet_wrap(~ confidence, ncol = 1)
+fig_centrales(paste("Confianza del", c("90 %", "95 %", "99 %")), 
+              list(dnorm, dnorm, dnorm),
+              qnorm(c(0.95, 0.975, 0.995)), c("1.645", "1.96", "2.576")) +
+  labs(x = "Valor z (número de errores estándar)")
 ```
 
 En el caso de la **distribución t**, recuerda que su forma cambia en función de los **grados de libertad** ($df$). A medida que los grados de libertad aumentan, la distribución se va estrechando y sus colas se hacen menos pronunciadas, acercándose cada vez más a la normal estándar. Veamos cómo varía la distribución t para un nivel de confianza del 95% en diferentes valores de $df$.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=8}
-# Cargar librerías necesarias
-library(ggplot2)
+```{r}
+#| label: fig-distribucion-t
+#| fig-cap: "Zona central del 95 % en la distribución t según los grados de libertad (df)"
+#| fig-asp: 0.8
+#| echo: false
+grados <- c(3, 15, 100)
 
-# Definir los grados de libertad
-df_values <- c(3, 15, 100)
-df_labels <- c("df = 3", "df = 15", "df = 100")
-
-# Generar valores de t desde -4 a 4
-x_vals <- seq(-4, 4, length.out = 500)
-
-# Valores críticos para un nivel de confianza del 95%
-t_critical <- qt(0.975, df_values)
-
-# Construir un dataframe con las distribuciones t para cada df
-data_t <- data.frame(
-  x = rep(x_vals, times = 3),
-  y = c(dt(x_vals, df = df_values[1]), 
-        dt(x_vals, df = df_values[2]), 
-        dt(x_vals, df = df_values[3])),
-  df = factor(rep(df_labels, each = length(x_vals)), levels = df_labels)
-)
-
-# Crear el gráfico de la distribución t
-ggplot(data_t, aes(x = x, y = y, color = df)) +
-  geom_line(linewidth = 1) +  # Dibujar las curvas
-  # Rellenar solo el 95% central de cada distribución
-  geom_ribbon(data = subset(data_t, df == "df = 3" & x >= -t_critical[1] & x <= t_critical[1]), 
-              aes(ymin = 0, ymax = y, fill = df), alpha = 0.3) +
-  geom_ribbon(data = subset(data_t, df == "df = 15" & x >= -t_critical[2] & x <= t_critical[2]), 
-              aes(ymin = 0, ymax = y, fill = df), alpha = 0.3) +
-  geom_ribbon(data = subset(data_t, df == "df = 100" & x >= -t_critical[3] & x <= t_critical[3]), 
-              aes(ymin = 0, ymax = y, fill = df), alpha = 0.3) +
-  scale_color_manual(values = c("darkblue", "darkgreen", "darkred")) +
-  scale_fill_manual(values = c("darkblue", "darkgreen", "darkred")) +
-  labs(
-    title = "Distribución t con diferentes grados de libertad (df)",
-    subtitle = "El área sombreada representa el 95% en las 3 distribuciones",
-    x = "Valor t",
-    y = "Densidad",
-    color = "Grados de Libertad",
-    fill = "Grados de Libertad"
-  ) +
-  theme_minimal() +
-  theme(legend.position = "bottom") +
-  facet_wrap(~ df, ncol = 1)
-
+fig_centrales(paste("df =", grados), 
+              lapply(grados, function(g) function(x) dt(x, df = g)),
+              qt(0.975, grados), sprintf("%.2f", qt(0.975, grados))) +
+  labs(x = "Valor t")
 ```
 
 Cuando el número de **grados de libertad** ($df$) es pequeño, la estimación de la **desviación estándar poblacional** a partir de la muestra es menos precisa, lo que introduce una mayor variabilidad en la distribución de la media muestral. Para compensar esta incertidumbre, la distribución t tiene **colas más gruesas** y valores críticos ($t$) más grandes, lo que significa que, para un mismo nivel de confianza, los intervalos de confianza deben ser más amplios. A medida que el tamaño de la muestra aumenta, la estimación de la desviación estándar poblacional se vuelve más precisa, reduciendo la variabilidad en la distribución muestral y haciendo que la distribución t se asemeje cada vez más a la normal estándar. Esto a la larga hace que los valores críticos $t$ se acerquen a los valores $z$ de la distribución normal al punto en el que la diferencia es mínima.
@@ -279,7 +250,25 @@ $$
 
 Como el intervalo es **simétrico**, la cola izquierda contiene $\alpha/2 = 0.005$ y la cola derecha también $\alpha/2 = 0.005$.
 
-![Elaboración propia](images/figuras/nivel-de-confianza-99.png)
+```{r}
+#| label: fig-confianza-99
+#| fig-cap: "Nivel de confianza del 99 % y reparto de α en las dos colas"
+#| fig-asp: 0.45
+#| echo: false
+z <- qnorm(0.995)
+curva(dnorm, c(-4, 4), list("#7486EE" = c(-z, z), "#A0134F" = c(-Inf, -z),
+                            "#A0134F" = c(z, Inf))) +
+  marca(-z, 0.2, tipo = "22") +
+  marca(z, 0.2, tipo = "22") +
+  rotulo(0, 0.42, "99 %", negrita = TRUE, tam = 3.6) +
+  rotulo(-3.3, 0.36, "0.5 %", negrita = TRUE) +
+  rotulo(3.3, 0.36, "0.5 %", negrita = TRUE) +
+  guia(-3.2, 0.29, -2.8, 0.03) +
+  guia(3.2, 0.29, 2.8, 0.03) +
+  scale_x_continuous(breaks = c(-4, -z, 0, z, 4),
+                     labels = c("\u22124", "\u22122.58", "0", "2.58", "4")) +
+  labs(x = "Valor z (errores estándar)")
+```
 
 Por ello, para asegurarnos de que el intervalo de confianza abarque **el 99% central de la distribución simétrica**, debemos establecer un **0.5% en cada cola**.
 
@@ -310,16 +299,16 @@ glimpse(muestra)
 ```
 
 ```{r}
+#| label: fig-alturas-muestra
+#| fig-cap: "Alturas de las 350 personas de la muestra"
+#| fig-asp: 0.45
 muestra %>% 
   ggplot(aes(x = alturas)) +
   geom_histogram(binwidth = 2, 
-                 fill = "skyblue", 
-                 color = "black", 
-                 alpha = 0.7) +
-  labs(title = "Histograma de las alturas de la muestra",
-       x = "Altura (cm)",
-       y = "Frecuencia") +
-  theme_minimal()
+                 fill = "#7486EE", 
+                 color = "white") +
+  labs(x = "Altura (cm)",
+       y = "Número de personas")
 ```
 
 Describe la variable `altura` de nuestra muestra
@@ -430,62 +419,19 @@ prueba_t$conf.int
 
 Gráficamente podemos visualizarlo así:
 
-```{r, echo=FALSE, warning=FALSE}
-library(ggplot2)
+```{r}
+#| label: fig-ic-media
+#| fig-cap: "Intervalo de confianza del 95 % para la media de alturas"
+#| fig-asp: 0.45
+#| echo: false
+ic <- as.numeric(prueba_t$conf.int)
+media <- unname(prueba_t$estimate)
+grados <- unname(prueba_t$parameter)
+error_estandar <- diff(ic) / (2 * qt(0.975, grados))
 
-# Parámetros provenientes de tu t.test:
-# prueba_t <- t.test(...)
-
-ic_min <- prueba_t$conf.int[1]
-ic_max <- prueba_t$conf.int[2]
-media  <- unname(prueba_t$estimate)
-df     <- unname(prueba_t$parameter)
-
-# Error estándar a partir del IC 95%
-error_estandar <- (ic_max - ic_min) / (2 * qt(0.975, df))
-
-# Datos para densidad t centrada en la media observada
-x <- seq(media - 4 * error_estandar, media + 4 * error_estandar, length.out = 1000)
-y <- dt((x - media) / error_estandar, df) / error_estandar
-grafico_t_media <- data.frame(x, y)
-y_max <- max(y)
-
-ggplot(grafico_t_media, aes(x, y)) +
-  # Curva
-  geom_line(color = "blue", linewidth = 1) +
-  # Relleno del IC
-  geom_area(
-    data = subset(grafico_t_media, x >= ic_min & x <= ic_max),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-  # Líneas del IC
-  geom_vline(xintercept = c(ic_min, ic_max), linetype = "dashed", color = "black", linewidth = 0.7) +
-  # Línea de la media observada
-  geom_vline(xintercept = media, linetype = "solid", color = "darkgreen", linewidth = 1) +
-
-  # Etiquetas de los límites (texto plano)
-  annotate("text",
-           x = ic_min, y = y_max * 0.85,
-           label = paste0("IC Min: ", round(ic_min, 2)),
-           hjust = 1.05, color = "black") +
-  annotate("text",
-           x = ic_max, y = y_max * 0.85,
-           label = paste0("IC Max: ", round(ic_max, 2)),
-           hjust = -0.05, color = "black") +
-
-  # Etiqueta de la media observada con plotmath (parse=TRUE)
-  annotate("text",
-           x = media, y = y_max * 1.02,
-           label = sprintf("bar(x)==%0.2f", media),
-           parse = TRUE, color = "darkgreen", vjust = 0) +
-
-  labs(
-    title = "Intervalo de Confianza",
-    subtitle = bquote("Formado a partir de la distribución muestral t (gl =" ~ .(df) ~ ")"),
-    x = "Media observada",
-    y = NULL
-  ) +
-  theme_minimal()
+fig_intervalo(function(x) dt((x - media) / error_estandar, grados), 
+              media, ic, error_estandar, sprintf("bar(x)=='%.2f'", media), 2, 
+              "Altura media (cm)")
 ```
 
 ### Intervalo de Confianza para una Proporción
@@ -501,14 +447,14 @@ glimpse(apoyo)
 ```
 
 ```{r}
+#| label: fig-voto
+#| fig-cap: "Intención de voto en la muestra. Base: 350 personas"
+#| fig-asp: 0.42
 apoyo %>% 
-  ggplot(aes(x = apoyo, fill = apoyo)) +
-  geom_bar(color = "black") +
-  labs(title = "Distribución de la intención de voto en la muestra",
-       x = "Opción de voto",
-       y = "Frecuencia") +
-  theme_minimal() +
-  theme(legend.position = "none")
+  ggplot(aes(x = apoyo)) +
+  geom_bar(fill = "#A0134F", width = 0.6) +
+  labs(x = "Opción de voto",
+       y = "Número de personas")
 ```
 
 Describe la variable `apoyo` en su muestra.
@@ -600,58 +546,18 @@ Los límites difieren un poco de los que calculamos a mano porque `prop.test()` 
 
 Gráficamente:
 
-```{r, echo=FALSE, warning=FALSE}
-# Datos
-n <- 350
-x <- 210
-p_observada <- x / n
-ic_min <- 0.5464154
-ic_max <- 0.6513532
+```{r}
+#| label: fig-ic-proporcion
+#| fig-cap: "Intervalo de confianza del 95 % para la proporción que votaría por el partido A"
+#| fig-asp: 0.45
+#| echo: false
+ic <- as.numeric(prueba_prop$conf.int)
+p_observada <- 210 / 350
+error_estandar <- diff(ic) / (2 * qnorm(0.975))
 
-# Error estándar aproximado desde el IC 95%
-error_estandar <- (ic_max - ic_min) / (2 * qnorm(0.975))
-
-# Distribución normal centrada en p̂
-x_vals <- seq(p_observada - 4 * error_estandar, p_observada + 4 * error_estandar, length.out = 1000)
-y_vals <- dnorm(x_vals, mean = p_observada, sd = error_estandar)
-grafico_prop <- data.frame(x = x_vals, y = y_vals)
-y_max <- max(y_vals)
-
-# Offsets relativos para colocar etiquetas
-dx <- 0.02 * (ic_max - ic_min)
-
-ggplot(grafico_prop, aes(x, y)) +
-  geom_line(color = "blue", linewidth = 1) +
-  geom_area(
-    data = subset(grafico_prop, x >= ic_min & x <= ic_max),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-  geom_vline(xintercept = c(ic_min, ic_max), linetype = "dashed", color = "black", linewidth = 0.7) +
-  geom_vline(xintercept = p_observada, linetype = "solid", color = "darkgreen", linewidth = 1) +
-
-  # Etiquetas de límites (texto plano)
-  annotate("text",
-           x = ic_min - dx, y = y_max * 0.85,
-           label = paste0("IC Min: ", round(ic_min, 3)),
-           hjust = 1, color = "black") +
-  annotate("text",
-           x = ic_max + dx, y = y_max * 0.85,
-           label = paste0("IC Max: ", round(ic_max, 3)),
-           hjust = 0, color = "black") +
-
-  # Etiqueta de p̂ con plotmath (parse = TRUE)
-  annotate("text",
-           x = p_observada, y = y_max * 1.03,
-           label = sprintf("hat(p)==%0.3f", p_observada),
-           parse = TRUE, color = "darkgreen", vjust = 0,
-           hjust = -0.3) +
-
-  labs(
-    title = "Intervalo de confianza para una proporción",
-    x = "Proporción observada",
-    y = "Densidad"
-  ) +
-  theme_minimal()
+fig_intervalo(function(x) dnorm(x, p_observada, error_estandar), 
+              p_observada, ic, error_estandar, sprintf("hat(p)=='%.3f'", p_observada), 3, 
+              "Proporción de votantes del partido A")
 ```
 
 Puedes interactuar con el concepto de intervalo de confianza en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
@@ -689,28 +595,18 @@ Incluso si $H_0$ es cierta, los resultados de una muestra pueden fluctuar debido
 
 Al igual que podemos construir una distribución de posibles valores para el estadístico observado, podemos construir una **distribución para la hipótesis nula**. Recordando el Teorema del Límite Central (TLC), sabemos que, si tomamos muchas muestras de una población y calculamos su estadístico (como la media), los resultados tienden a seguir una distribución aproximadamente normal alrededor del valor supuesto por la hipótesis nula. Esta distribución para la hipótesis nula nos indica **qué tan probable es obtener diferentes valores del estadístico bajo la suposición de que no hay efecto o diferencia real**.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=4}
-# Cargar librerías necesarias
-library(ggplot2)
-library(latex2exp)  # Para incluir expresiones en LaTeX
-
-# Definir la distribución nula
-x <- seq(-4, 4, length.out = 1000)  # Rango de valores
-y <- dnorm(x, mean = 0, sd = 1)  # Función de densidad de probabilidad
-
-# Crear un data frame para ggplot
-df <- data.frame(x, y)
-
-# Crear el gráfico
-ggplot(df, aes(x, y)) +
-  geom_line(linewidth = 1, color = "blue") +  # Línea de la distribución nula
-  labs(
-    title = TeX("Distribución Nula: $H_0$"),
-    x = TeX("Estadístico de prueba ($z$ o $t$)"),
-    y = ""
-  ) +
-  theme_minimal()
-
+```{r}
+#| label: fig-distribucion-nula
+#| fig-cap: 'Distribución de los resultados si $H_0$ es cierta'
+#| fig-asp: 0.45
+#| echo: false
+curva(dnorm, c(-4, 4)) +
+  marca(0, 1, tipo = "22") +
+  rotulo(-3.9, 0.95, "Los resultados cercanos\na cero son los más comunes\nsi no hay efecto o diferencia", h = 0, v = 1) +
+  guia(-1.35, 0.9, -0.12, 0.9) +
+  rotulo(2.9, 0.38, "Los resultados alejados\nson poco probables") +
+  guia(2.9, 0.28, 2.6, 0.07) +
+  labs(x = "Estadístico de prueba (z o t)")
 ```
 
 **III. Nivel de confianza y definición de la zonas criticas:**
@@ -733,77 +629,51 @@ El valor de $\alpha$ nos ayuda a definir las **zonas críticas** de la distribuc
 
 Si realizamos una **prueba bilateral (de dos colas)**, el nivel de significancia se divide en **dos extremos** de la distribución nula, dejando $\frac{\alpha}{2}$ **en cada cola**. Esto significa que rechazamos $H_0$ si el valor observado es **demasiado grande o demasiado pequeño** en comparación con lo que esperaríamos si $H_0$ fuera cierta.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=4}
-library(ggplot2)
-library(dplyr)
+```{r}
+#| label: fig-prueba-bilateral
+#| fig-cap: 'Zonas de rechazo en una prueba bilateral según $\alpha$'
+#| fig-asp: 0.8
+#| echo: false
+# Zonas de rechazo para tres niveles de significancia
+fig_rechazo <- function(bilateral) {
+  alfas <- c(0.10, 0.05, 0.01)
+  x <- seq(-4, 4, length.out = 1601)
+  datos <- do.call(rbind, lapply(alfas, function(a) {
+    data.frame(x = x, y = dnorm(x), panel = sprintf("\u03b1 = %.2f", a),
+               critico = qnorm(if (bilateral) a / 2 else a))
+  }))
+  datos$panel <- factor(datos$panel, levels = unique(datos$panel))
+  cortes <- unique(datos[c("panel", "critico")])
+  cortes$lado <- -1
+  if (bilateral) cortes <- rbind(cortes, transform(cortes, critico = -critico, lado = 1))
+  cortes$texto <- sub("-", "\u2212", sprintf("%.2f", cortes$critico))
+  p <- ggplot(datos, aes(x, y)) +
+    geom_area(data = subset(datos, x <= critico), fill = magenta, alpha = 0.6)
+  if (bilateral) {
+    p <- p + geom_area(data = subset(datos, x >= -critico), fill = magenta, alpha = 0.6)
+  }
+  p +
+    geom_line(colour = tinta, linewidth = 0.7) +
+    geom_segment(data = cortes, aes(x = critico, xend = critico, y = 0, yend = 0.22), 
+                 colour = tinta) +
+    geom_text(data = cortes, aes(x = critico + 0.12 * lado, y = 0.2, label = texto,
+                                 hjust = ifelse(lado < 0, 1, 0)), size = 2.9) +
+    facet_wrap(~panel, ncol = 1) +
+    sin_eje_y(0.44) +
+    labs(x = "Estadístico de prueba (z)")
+}
 
-# Niveles de significancia a analizar
-alpha_values <- c(0.10, 0.05, 0.01)
-
-# Crear un data frame con la distribución normal estándar para cada alpha
-grafico_normal <- expand.grid(x = seq(-4, 4, length.out = 1000), alpha = alpha_values) %>%
-  mutate(y = dnorm(x),
-         z_critico = qnorm(1 - alpha / 2),
-         zona_rechazo_min = -z_critico,
-         zona_rechazo_max = z_critico)
-
-# Crear el gráfico con facet_wrap para diferentes niveles de alpha
-ggplot(grafico_normal, aes(x = x, y = y)) +
-  # Curva de densidad normal estándar
-  geom_line(color = "blue", linewidth = 1) +
-  # Sombrear zona de rechazo en la cola izquierda
-  geom_area(data = subset(grafico_normal, x <= zona_rechazo_min), aes(x = x, y = y), fill = "red", alpha = 0.3) +
-  # Sombrear zona de rechazo en la cola derecha
-  geom_area(data = subset(grafico_normal, x >= zona_rechazo_max), aes(x = x, y = y), fill = "red", alpha = 0.3) +
-  # Línea negra sólida para la media nula (0 en distribución normal estándar)
-  geom_vline(xintercept = 0, linetype = "solid", color = "black", linewidth = 1) +
-  # Líneas punteadas en los valores críticos
-  geom_vline(aes(xintercept = zona_rechazo_min), linetype = "dashed", color = "black") +
-  geom_vline(aes(xintercept = zona_rechazo_max), linetype = "dashed", color = "black") +
-  # Facet wrap en una sola fila (disposición horizontal)
-  facet_wrap(~alpha, labeller = label_bquote(alpha == .(alpha)), nrow = 3) +
-  labs(
-    title = "Prueba bilateral",
-    x = TeX("Estadístico de prueba ($z$ o $t$)"),
-    y = ""
-  ) +
-  theme_minimal()
-
+fig_rechazo(bilateral = TRUE)
 ```
 
 Si realizamos una **prueba unilateral (de una cola)**, todo el nivel de significancia $\alpha$ se coloca en una sola cola de la distribución, dependiendo de si estamos evaluando un efecto **mayor** o **menor**. En este caso, rechazamos $H_0$ solo si el resultado observado es **significativamente mayor** o **significativamente menor** de lo esperado bajo $H_0$.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=4}
-library(ggplot2)
-library(dplyr)
-
-# Niveles de significancia a analizar
-alpha_values <- c(0.10, 0.05, 0.01)
-
-# Crear un data frame con la distribución normal estándar para cada alpha
-grafico_normal <- expand.grid(x = seq(-4, 4, length.out = 1000), alpha = alpha_values) %>%
-  mutate(y = dnorm(x),
-         z_critico = qnorm(alpha),  # Valor crítico para prueba a la izquierda
-         zona_rechazo_max = z_critico)  # Solo hay rechazo en la cola izquierda
-
-# Crear el gráfico con facet_wrap para diferentes niveles de alpha
-ggplot(grafico_normal, aes(x = x, y = y)) +
-  # Curva de densidad normal estándar
-  geom_line(color = "blue", linewidth = 1) +
-  # Sombrear zona de rechazo en la cola izquierda
-  geom_area(data = subset(grafico_normal, x <= zona_rechazo_max), aes(x = x, y = y), fill = "red", alpha = 0.3) +
-  # Línea negra sólida para la media nula (0 en distribución normal estándar)
-  geom_vline(xintercept = 0, linetype = "solid", color = "black", linewidth = 1) +
-  # Línea punteada en el valor crítico (únicamente en la izquierda)
-  geom_vline(aes(xintercept = zona_rechazo_max), linetype = "dashed", color = "black") +
-  # Facet wrap en una sola fila (disposición horizontal)
-  facet_wrap(~alpha, labeller = label_bquote(alpha == .(alpha)), nrow = 3) +
-  labs(
-    title = "Prueba unilateral a la izquierda",
-    y = ""
-  ) +
-  theme_minimal()
-
+```{r}
+#| label: fig-prueba-unilateral
+#| fig-cap: 'Zona de rechazo en una prueba unilateral a la izquierda según $\alpha$'
+#| fig-asp: 0.8
+#| echo: false
+fig_rechazo(bilateral = FALSE)
 ```
 
 Para determinar qué tan extremo debe ser un resultado para considerarlo estadísticamente significativo, usamos el **valor crítico** ($z$ crítico o $t$ crítico) que determina la distancia en errores estándar de la media de la distribución.
@@ -815,41 +685,21 @@ qnorm(0.975)
 qnorm(0.025)
 ```
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=4}
-library(ggplot2)
+```{r}
+#| label: fig-valores-criticos
+#| fig-cap: 'Valores críticos de una prueba bilateral con $\alpha = 0.05$'
+#| fig-asp: 0.45
+#| echo: false
+critico <- qnorm(0.975)
 
-# Nivel de significancia
-alpha <- 0.05
-
-# Valores críticos z
-z_critico <- qnorm(1 - alpha / 2)  # Aproximadamente ±1.96
-zona_rechazo_min <- -z_critico
-zona_rechazo_max <- z_critico
-
-# Crear la distribución normal estándar
-x <- seq(-4, 4, length.out = 1000)
-y <- dnorm(x)
-grafico_normal <- data.frame(x = x, y = y)
-
-# Crear el gráfico con zonas críticas
-ggplot(grafico_normal, aes(x = x, y = y)) +
-  # Curva de densidad normal estándar
-  geom_line(color = "blue", linewidth = 1) +
-  # Sombrear zona de rechazo en la cola izquierda
-  geom_area(data = subset(grafico_normal, x <= zona_rechazo_min), aes(x = x, y = y), fill = "red", alpha = 0.3) +
-  # Sombrear zona de rechazo en la cola derecha
-  geom_area(data = subset(grafico_normal, x >= zona_rechazo_max), aes(x = x, y = y), fill = "red", alpha = 0.3) +
-  # Línea negra sólida para la media nula (0 en distribución normal estándar)
-  geom_vline(xintercept = 0, linetype = "solid", color = "black", linewidth = 1) +
-  # Líneas punteadas en los valores críticos
-  geom_vline(xintercept = c(zona_rechazo_min, zona_rechazo_max), linetype = "dashed", color = "black") +
-  labs(
-    title = "Prueba bilateral para una distribución estándar",
-    subtitle = TeX("$\\alpha = 0.05$ | Valores críticos $z = \\pm 1.96$"),
-    x = "Estadístico z",
-    y = "Densidad"
-  ) +
-  theme_minimal()
+curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, -critico), "#A0134F" = c(critico, Inf))) +
+  marca(-critico, 0.45, tipo = "22") +
+  marca(critico, 0.45, tipo = "22") +
+  rotulo(0, 0.4, "No se rechaza\n95 %", negrita = TRUE) +
+  rotulo(-critico - 0.12, 0.37, "Se rechaza\nz < \u22121.96", h = 1) +
+  rotulo(critico + 0.12, 0.37, "Se rechaza\nz > 1.96", h = 0) +
+  rotulo(c(-2.95, 2.95), 0.14, "2.5 %") +
+  labs(x = "Estadístico z")
 ```
 
 Esto significa que cualquier estadístico que caiga fuera de este rango se considera lo suficientemente improbable bajo $H_0$ como para rechazarla. Además, recuerda que si la muestra es pequeña o la varianza es desconocida, usamos la distribución $t$ de Student, en cuyo caso el $t$ crítico dependerá del tamaño muestral y los grados de libertad.
@@ -966,76 +816,26 @@ Si el p-valor es menor que $\alpha = 0.05$, rechazamos la hipótesis nula y conc
 
 Gráficamente:
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=4}
-# Parámetros del test
-media_nula      <- 170       # H0
-media_observada <- 170.2981  # x̄
-t_obs           <- 0.58284
-df              <- 349
-p_valor         <- 0.5604
-alpha           <- 0.05
+```{r}
+#| label: fig-nula-media
+#| fig-cap: 'Distribución nula de la media de alturas ($H_0$: $\mu$ = 170 cm)'
+#| fig-asp: 0.5
+#| echo: false
+media_nula      <- 170
+media_observada <- 170.2981
+grados          <- 349
+# Error estándar a partir del estadístico t = (media observada - media nula) / EE
+error_estandar  <- (media_observada - media_nula) / 0.58284
 
-# Error estándar a partir de t = (x̄ - μ0)/SE
-error_estandar <- (media_observada - media_nula) / t_obs
-
-# Valor crítico bilateral y zonas de rechazo en escala de medias
-t_critico        <- qt(1 - alpha/2, df)
-zona_rechazo_min <- media_nula - t_critico * error_estandar
-zona_rechazo_max <- media_nula + t_critico * error_estandar
-
-# Distribución nula t centrada en μ0 (en escala de medias)
-x <- seq(media_nula - 4*error_estandar, media_nula + 4*error_estandar, length.out = 1000)
-y <- dt((x - media_nula)/error_estandar, df) / error_estandar
-grafico_nulo <- data.frame(x, y)
-y_max <- max(y)
-
-# Offsets relativos para colocar textos
-dx  <- 0.02 * (zona_rechazo_max - zona_rechazo_min)  
-dxg <- 0.25                                         
-
-ggplot(grafico_nulo, aes(x, y)) +
-  geom_line(color = "blue", linewidth = 1) +
-  geom_area(
-    data = subset(grafico_nulo, x <= zona_rechazo_min),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-  geom_area(
-    data = subset(grafico_nulo, x >= zona_rechazo_max),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-  geom_vline(xintercept = media_nula,      color = "black",     linewidth = 1) +
-  geom_vline(xintercept = media_observada, color = "darkgreen", linewidth = 1) +
-  geom_vline(xintercept = c(zona_rechazo_min, zona_rechazo_max),
-             linetype = "dashed", color = "black", linewidth = 0.7) +
-  annotate("text",
-           x = zona_rechazo_min - dx, y = y_max * 0.85,
-           label = paste0("Rechazo: <", round(zona_rechazo_min, 2)),
-           hjust = 1, color = "black", size = 3) +
-  annotate("text",
-           x = zona_rechazo_max + dx, y = y_max * 0.85,
-           label = paste0("Rechazo: >", round(zona_rechazo_max, 2)),
-           hjust = 0, color = "black", size = 3) +
-  # ⬇⬇⬇ AQUÍ EL CAMBIO (label como cadena + parse=TRUE)
-  annotate("text",
-           x = media_nula - dx, y = y_max * 0.62,
-           label = sprintf("mu[0]==%s", format(media_nula, trim = TRUE)),
-           parse = TRUE, color = "black", hjust = 1, size = 3.2) +
-  annotate("text",
-           x = media_observada + dxg, y = y_max * 0.62,
-           label = sprintf("bar(x)==%0.2f", media_observada),
-           parse = TRUE, color = "darkgreen", hjust = 0, size = 3.2) +
-  labs(
-    title    = "Distribución muestral nula (t)",
-    subtitle = sprintf("p-valor = %.4f  |  gl = %d  |  α = %.2f", p_valor, df, alpha),
-    x = "Media",
-    y = NULL
-  ) +
-  theme_minimal()
+fig_nula(function(x) dt((x - media_nula) / error_estandar, grados),
+         media_nula, media_observada, 
+         media_nula + c(-1, 1) * qt(0.975, grados) * error_estandar, error_estandar,
+         "mu[0]==170", "bar(x)=='170.30'", 2, "Altura media (cm)")
 ```
 
-En este caso, la gráfica no muestra el intervalo de confianza de una estimación sino la **distribución nula**, que representa **cómo se distribuirían las medias muestrales si la hipótesis nula fuera cierta**. La línea negra en el centro marca el valor hipotético de la media $\mu_0 = 170$, mientras que la línea verde indica la media muestral observada $\bar{x} = 170.3$.
+En este caso, la gráfica no muestra el intervalo de confianza de una estimación sino la **distribución nula**, que representa **cómo se distribuirían las medias muestrales si la hipótesis nula fuera cierta**. La línea negra en el centro marca el valor hipotético de la media $\mu_0 = 170$, mientras que la línea azul indica la media muestral observada $\bar{x} = 170.3$.
 
-Las regiones sombreadas en rojo representan las **áreas de rechazo**, es decir, los valores extremos donde, si la media muestral cayera dentro de estos rangos, consideraríamos que hay suficiente evidencia para rechazar $H_0$. En nuestro ejemplo, los valores de corte para el rechazo están aproximadamente en **168.99 y 171.01 cm**.
+Las regiones sombreadas en magenta representan las **áreas de rechazo**, es decir, los valores extremos donde, si la media muestral cayera dentro de estos rangos, consideraríamos que hay suficiente evidencia para rechazar $H_0$. En nuestro ejemplo, los valores de corte para el rechazo están aproximadamente en **168.99 y 171.01 cm**.
 
 El **p-valor obtenido es 0.5604**, lo que indica que la media muestral observada **no es lo suficientemente extrema** para rechazar la hipótesis nula. En otras palabras, la diferencia entre la media muestral ($\bar{x} = 170.3$) y la media hipotética ($\mu_0 = 170$) no es suficientemente significativa para que Flor pueda afirmar que la media poblacional sea diferente de 170 cm.
 
@@ -1103,92 +903,18 @@ Si el p-valor es menor que $\alpha = 0.05$, rechazaría la hipótesis nula y lle
 
 Gráficamente:
 
-```{r, echo=FALSE, warning=FALSE, fig.width=6, fig.height=4}
-library(ggplot2)
+```{r}
+#| label: fig-nula-proporcion
+#| fig-cap: 'Distribución nula de la proporción ($H_0$: $p$ = 0.5)'
+#| fig-asp: 0.5
+#| echo: false
+p_nula         <- 0.5
+error_estandar <- sqrt(p_nula * (1 - p_nula) / 350)
 
-# Parámetros del test de proporciones
-n <- 350               # tamaño de muestra
-x <- 210               # éxitos
-p_nula <- 0.5          # H0
-p_observada <- 0.6     # proporción observada
-alpha <- 0.05
-error_estandar <- sqrt(p_nula * (1 - p_nula) / n)  # SE bajo H0
-
-# Zonas de rechazo (bilateral)
-z_critico <- qnorm(1 - alpha / 2)
-zona_rechazo_min <- p_nula - z_critico * error_estandar
-zona_rechazo_max <- p_nula + z_critico * error_estandar
-
-# Distribución nula N(p0, SE)
-x_vals <- seq(p_nula - 4 * error_estandar, p_nula + 4 * error_estandar, length.out = 1000)
-y_vals <- dnorm(x_vals, mean = p_nula, sd = error_estandar)
-grafico_nulo <- data.frame(x = x_vals, y = y_vals)
-y_max <- max(y_vals)
-
-# Offsets relativos
-dx <- 0.02 * (zona_rechazo_max - zona_rechazo_min)           # para etiquetas de rechazo y p0
-dx_text <- 0.015 * (zona_rechazo_max - zona_rechazo_min)     # para la etiqueta verde
-
-# Posición segura para la etiqueta verde (si p̂ está muy a la derecha)
-x_label_verde <- min(p_observada + dx_text, max(x_vals) - dx_text)
-
-ggplot(grafico_nulo, aes(x, y)) +
-  # Curva
-  geom_line(color = "blue", linewidth = 1) +
-
-  # Sombras de rechazo
-  geom_area(
-    data = subset(grafico_nulo, x <= zona_rechazo_min),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-  geom_area(
-    data = subset(grafico_nulo, x >= zona_rechazo_max),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-
-  # Líneas de referencia
-  geom_vline(xintercept = p_nula,      color = "black",     linewidth = 1) +
-  geom_vline(xintercept = p_observada, color = "darkgreen", linewidth = 1) +
-  geom_vline(xintercept = c(zona_rechazo_min, zona_rechazo_max),
-             linetype = "dashed", color = "black", linewidth = 0.7) +
-
-  # Etiquetas de límites (texto plano)
-  annotate(
-    "text",
-    x = zona_rechazo_min - dx, y = y_max * 0.85,
-    label = paste0("Rechazo: <", round(zona_rechazo_min, 3)),
-    hjust = 1, color = "black", size = 3
-  ) +
-  annotate(
-    "text",
-    x = zona_rechazo_max + dx, y = y_max * 0.85,
-    label = paste0("Rechazo: >", round(zona_rechazo_max, 3)),
-    hjust = 0, color = "black", size = 3
-  ) +
-
-  # Etiqueta p0 junto a la línea negra (plotmath)
-  annotate(
-    "text",
-    x = p_nula - dx, y = y_max * 0.62,
-    label = sprintf("p[0]==%s", format(p_nula, trim = TRUE)),
-    parse = TRUE, color = "black", hjust = 1, size = 3.2
-  ) +
-
-  # Etiqueta p̂ un poco a la derecha de la línea verde (plotmath)
-  annotate(
-    "text",
-    x = x_label_verde, y = y_max * 0.62,
-    label = sprintf("hat(p)==%0.3f", p_observada),
-    parse = TRUE, color = "darkgreen", hjust = 0, vjust = 0.5, size = 3.2
-  ) +
-
-  labs(
-    title = "Distribución muestral nula (proporción)",
-    subtitle = paste0("p-valor = ", format(0.0002258415, digits = 6, trim = TRUE)),
-    x = "Proporción",
-    y = "Densidad"
-  ) +
-  theme_minimal()
+fig_nula(function(x) dnorm(x, p_nula, error_estandar),
+         p_nula, 0.6, 
+         p_nula + c(-1, 1) * qnorm(0.975) * error_estandar, error_estandar,
+         "p[0]==0.5", "hat(p)==0.6", 3, "Proporción de votantes del partido A")
 ```
 
 Dado que la proporción muestral observada (0.6) cae claramente dentro de la región de rechazo, por encima de 0.552, el p-valor es extremadamente pequeño (0.000226), lo que indica que es altamente improbable obtener una proporción muestral tan distante de 0.5 solo por azar. Por lo tanto, **rechazamos** $H_0$: la proporción de personas que votarían por el partido A es distinta de 50%.
@@ -1208,10 +934,12 @@ Imagina que estamos ante un juicio sobre la culpabilidad de una persona. En este
 
 Ahora, piensa en las **cuatro posibles situaciones** en las que se puede dar su veredicto:
 
-| **Decisión tomada** | **El acusado es realmente inocente (**$H_0$ es verdadera) | **El acusado es realmente culpable (**$H_1$ es verdadera) |
-|------------------------|------------------------|------------------------|
+| **Decisión tomada** | **El acusado es realmente inocente ($H_0$ es verdadera)** | **El acusado es realmente culpable ($H_1$ es verdadera)** |
+|--------------------------|-------------------------------------|-------------------------------------|
 | **Declararlo culpable** (rechazar $H_0$) | **Error Tipo I** ($\alpha$): Se condena a un inocente. | **Correcto positivo**: Se condena a un culpable. También llamado **Poder** ($1 - \beta$). |
 | **Declararlo inocente (no rechazar** $H_0$) | **Correcto negativo**: Se absuelve a un inocente. | **Error Tipo II** ($\beta$): Se absuelve a un culpable. |
+
+: Decisiones posibles en un juicio {#tbl-juicio}
 
 Para desglosar la tabla. En el veredicto pueden suceder **cuatro situaciones distintas**, dependiendo de la decisión tomada y la realidad sobre la culpabilidad del acusado. Estos escenarios tienen su equivalente en estadística cuando realizamos una prueba de hipótesis.
 
@@ -1253,121 +981,58 @@ En nuestro caso, al realizar una prueba a la derecha, el área de rechazo **se e
 
 Por tanto, cuanto menor sea $\alpha$, menor será la zona de rechazo, lo que nos hace **más cautelosos antes de rechazar** $H_0$. Sin embargo, esta mayor precaución tiene un costo: **aumenta la probabilidad de cometer un error tipo II (**$\beta$), es decir, no detectar que el apoyo realmente supera el 60% cuando en realidad lo hace.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
-# Cargar librerías
-library(ggplot2)
-library(dplyr)
+```{r}
+#| label: fig-alfa-error-1
+#| fig-cap: 'Probabilidad de cometer el error tipo I según $\alpha$, si el apoyo real es 60 %'
+#| fig-asp: 0.8
+#| echo: false
+apoyo_nulo <- 0.60
+error_estandar <- 0.05
+x <- seq(0.40, 0.86, length.out = 1601)
 
-# Definir parámetros
-mu <- 0.60  # Media bajo H0 (60% de apoyo)
-sigma <- 0.05  # Desviación estándar de la estimación
-confidence_levels <- c(0.90, 0.95, 0.99)  # Niveles de confianza
-alphas <- 1 - confidence_levels  # Valores de alpha correspondientes
+alfas <- do.call(rbind, lapply(c(0.10, 0.05, 0.01), function(a) {
+  data.frame(x = x, y = dnorm(x, apoyo_nulo, error_estandar), 
+             panel = sprintf("\u03b1 = %.2f", a),
+             critico = qnorm(1 - a, apoyo_nulo, error_estandar))
+}))
+alfas$panel <- factor(alfas$panel, levels = unique(alfas$panel))
+cortes <- unique(alfas[c("panel", "critico")])
 
-# Generar datos para la curva normal
-x_vals <- seq(mu - 4*sigma, mu + 4*sigma, length.out = 1000)
-data <- expand.grid(x = x_vals, confidence = confidence_levels)
-
-# Calcular la densidad de la distribución normal
-data$y <- dnorm(data$x, mean = mu, sd = sigma)
-
-# Calcular los valores críticos para cada alpha
-critical_vals <- qnorm(1 - alphas, mean = mu, sd = sigma)
-
-# Crear un dataframe con los valores de corte para sombrear alpha
-alpha_data <- data %>%
-  group_by(confidence) %>%
-  filter(x >= qnorm(1 - (1 - confidence), mean = mu, sd = sigma))
-
-# Graficar usando ggplot2 con disposición 3x1
-ggplot(data, aes(x = x, y = y)) +
-  geom_line(color = "blue") +  # Curva normal
-  geom_ribbon(data = alpha_data, aes(ymin = 0, ymax = y), fill = "red", alpha = 0.5) +  # Sombreado de alpha
-  geom_vline(data = data.frame(confidence = confidence_levels, x = critical_vals), 
-             aes(xintercept = x), color = "red", linetype = "dashed") +  # Línea del valor crítico
-  facet_wrap(~confidence, labeller = label_bquote(alpha == .(1 - confidence)), ncol = 1, nrow = 3) +  # Disposición en 3x1
-  labs(title = " Alpha define la probabilidad que permitimos del Error Tipo I",
-       x = "Variación bajo la hipótesis nula (H0)", y = "") +
-  theme_minimal()
-
+ggplot(alfas, aes(x, y)) +
+  geom_area(data = subset(alfas, x >= critico), fill = magenta, alpha = 0.6) +
+  geom_line(colour = tinta, linewidth = 0.7) +
+  geom_segment(data = cortes, aes(x = critico, xend = critico, y = 0, yend = 4.4), 
+               colour = tinta) +
+  geom_text(data = cortes, aes(x = critico + 0.005, y = 4, hjust = 0,
+                               label = sprintf("Se rechaza desde %.1f %%", 100 * critico)), 
+            size = 2.9) +
+  facet_wrap(~panel, ncol = 1) +
+  sin_eje_y(8.8) +
+  scale_x_continuous(labels = function(v) paste0(100 * v, " %")) +
+  labs(x = "Proporción estimada en la encuesta")
 ```
 
 Pero esto también significa que **seremos más exigentes con la evidencia**, lo que **aumenta la posibilidad de no detectar un cambio real** (es decir, aumenta la probabilidad de cometer un error tipo II). Si en lugar de asumir que $H_0$ es cierta, definiéramos la distribución bajo $H_1$, veríamos que hay una nueva curva desplazada a la derecha, correspondiente a la verdadera proporción en caso de que el apoyo realmente supere el 60%.
 
 Supongamos que, en realidad, la hipótesis alternativa $H_1$ es verdadera, es decir, que el verdadero apoyo a la propuesta sí supera el 60%. Si esto es cierto, entonces la proporción muestral que observamos no debería seguir la distribución bajo $H_0$, sino una **nueva distribución desplazada hacia la derecha**, que representa los verdaderos valores posibles del apoyo. Esta nueva distribución es la que correspondería a $H_1$, y nos muestra qué valores esperaríamos si efectivamente el apoyo ha aumentado. En este caso, la media de la muestra ya no estaría centrada en el 60%, sino en un valor mayor.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
-library(ggplot2)
-library(dplyr)
+```{r}
+#| label: fig-alfa-beta
+#| fig-cap: 'Error tipo I ($\alpha$) y error tipo II ($\beta$)'
+#| fig-asp: 0.52
+#| echo: false
+base <- data.frame(panel = "", h0 = 0.60, h1 = 0.72, ee = 0.05)
 
-# Parámetros
-mu_H0 <- 0.60  # H0
-mu_H1 <- 0.72  # H1
-sigma <- 0.05
-alpha <- 0.05
-
-# Valor crítico (cola derecha)
-z_critical <- qnorm(1 - alpha, mean = mu_H0, sd = sigma)
-
-# Rango y datos
-x_vals <- seq(mu_H0 - 4*sigma, mu_H1 + 4*sigma, length.out = 1000)
-data <- expand.grid(x = x_vals, distribution = c("H0", "H1")) %>%
-  mutate(y = ifelse(distribution == "H0",
-                    dnorm(x, mean = mu_H0, sd = sigma),
-                    dnorm(x, mean = mu_H1, sd = sigma)))
-
-# Sombras α y β
-alpha_data <- data %>% filter(distribution == "H0", x >= z_critical)
-beta_data  <- data %>% filter(distribution == "H1", x <= z_critical)
-
-y_max <- max(data$y)
-
-# Posiciones etiquetas (relativas)
-y_lab_top   <- y_max * 1.02
-y_lab_fill  <- y_max * 0.80
-x_alpha_lab <- z_critical + 0.5 * (max(x_vals) - z_critical)
-x_beta_lab  <- min(mu_H1 - 2*sigma, z_critical - 0.5 * (z_critical - min(x_vals)))
-
-ggplot(data, aes(x, y, color = distribution)) +
-  geom_line(linewidth = 1) +
-  # ⬇⬇ Aquí el fix: mapear x explícitamente en ribbon
-  geom_ribbon(data = alpha_data, inherit.aes = FALSE,
-              aes(x = x, ymin = 0, ymax = y),
-              fill = "red", alpha = 0.6) +
-  geom_ribbon(data = beta_data, inherit.aes = FALSE,
-              aes(x = x, ymin = 0, ymax = y),
-              fill = "darkgreen", alpha = 0.6) +
-  geom_vline(xintercept = z_critical, color = "red", linetype = "dashed", linewidth = 0.8) +
-  scale_color_manual(values = c("H0" = "blue", "H1" = "darkgreen")) +
-
-  # Etiquetas (plotmath como texto + parse=TRUE)
-  annotate("text", x = x_alpha_lab, y = y_lab_fill,
-           label = "alpha~'(Error tipo I)'", parse = TRUE, color = "red", size = 4) +
-  annotate("text", x = x_beta_lab,  y = y_lab_fill,
-           label = "beta~'(Error tipo II)'", parse = TRUE, color = "darkgreen", size = 4) +
-  annotate("text", x = mu_H0, y = y_lab_top,
-           label = "H[0]", parse = TRUE, color = "blue", size = 4, vjust = 0) +
-  annotate("text", x = mu_H1, y = y_lab_top,
-           label = "H[1]", parse = TRUE, color = "darkgreen", size = 4, vjust = 0) +
-
-  labs(
-    title = expression("Relación entre " * alpha * " y " * beta),
-    x = "Proporción estimada en la encuesta",
-    y = NULL,
-    color = "Distribución"
-  ) +
-  coord_cartesian(ylim = c(0, y_max * 1.08)) +
-  theme_minimal() +
-  theme(legend.position = "none")
+fig_errores(base, con_poder = FALSE, lim = c(0.40, 0.92))
 ```
 
-Observa la línea roja en el gráfico. No olvidemos que esta línea marca el **valor crítico**, que define la región de rechazo de $H_0$. En la distribución azul ($H_0$), cualquier valor a la derecha de esta línea nos llevaba a rechazar la hipótesis nula, y la zona roja que ves representa $\alpha$ (error tipo I), es decir, los casos en los que rechazamos incorrectamente $H_0$ cuando en realidad era verdadera.
+Observa la línea vertical en el gráfico. No olvidemos que esta línea marca el **valor crítico**, que define la región de rechazo de $H_0$. En la distribución azul ($H_0$), cualquier valor a la derecha de esta línea nos llevaba a rechazar la hipótesis nula, y la zona magenta que ves representa $\alpha$ (error tipo I), es decir, los casos en los que rechazamos incorrectamente $H_0$ cuando en realidad era verdadera.
 
-Sin embargo, cuando consideramos la distribución verde ($H_1$), **lo que está a la izquierda de esta línea se vuelve importante**. ¿Por qué? Porque ahora sabemos que $H_1$ es la verdadera distribución, y todos los valores que caen a la izquierda del valor crítico **nos llevan a no rechazar** $H_0$ **cuando en realidad deberíamos hacerlo**. Esta zona sombreada en verde en la distribución de $H_1$ es **el error tipo II** ($\beta$), que representa la probabilidad de no detectar el verdadero aumento en el apoyo cuando en realidad existe.
+Sin embargo, cuando consideramos la distribución verde ($H_1$), **lo que está a la izquierda de esta línea se vuelve importante**. ¿Por qué? Porque ahora sabemos que $H_1$ es la verdadera distribución, y todos los valores que caen a la izquierda del valor crítico **nos llevan a no rechazar** $H_0$ **cuando en realidad deberíamos hacerlo**. Esta zona sombreada en ocre en la distribución de $H_1$ es **el error tipo II** ($\beta$), que representa la probabilidad de no detectar el verdadero aumento en el apoyo cuando en realidad existe.
 
 Es aquí donde vemos la relación inversa entre $\alpha$ y $\beta$:
 
--   Si movemos la línea de decisión hacia la derecha (disminuyendo $\alpha$), la zona roja de error tipo I se reduce, pero **la zona verde de error tipo II crece**, lo que significa que seremos más propensos a no detectar un aumento real en el apoyo.\
+-   Si movemos la línea de decisión hacia la derecha (disminuyendo $\alpha$), la zona magenta de error tipo I se reduce, pero **la zona ocre de error tipo II crece**, lo que significa que seremos más propensos a no detectar un aumento real en el apoyo.\
 
 -   Si movemos la línea hacia la izquierda (aumentando $\alpha$), seremos más propensos a detectar un cambio cuando lo hay, pero **corremos más riesgo de cometer errores tipo I**.
 
@@ -1375,75 +1040,14 @@ Ahora, el **poder de la prueba** se define como $1 - \beta$, es decir, **la prob
 
 Si observamos el gráfico, la **curva azul** representa la distribución bajo $H_0$, donde asumimos que la proporción de apoyo no supera el 60%. La **curva verde**, en cambio, representa la distribución bajo $H_1$, la cual refleja la verdadera proporción de apoyo si en realidad es mayor al 60%.
 
-Por tanto, el **poder de la prueba (**$1 - \beta$) es la fracción de la distribución de $H_1$ que cae dentro de la **región de rechazo de** $H_0$, es decir, la parte de la curva verde que **no está sombreada en verde oscuro**.
+Por tanto, el **poder de la prueba (**$1 - \beta$) es la fracción de la distribución de $H_1$ que cae dentro de la **región de rechazo de** $H_0$, es decir, la parte de la curva verde que **no está sombreada en ocre**.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
-library(ggplot2)
-library(dplyr)
-
-# Parámetros
-mu_H0 <- 0.60  # H0
-mu_H1 <- 0.72  # H1 (cambio real)
-sigma <- 0.05
-alpha <- 0.05
-
-# Valor crítico (cola derecha, en escala de proporciones)
-z_critical <- qnorm(1 - alpha, mean = mu_H0, sd = sigma)  # = mu_H0 + qnorm(1-alpha)*sigma
-
-# Datos base
-x_vals <- seq(mu_H0 - 4*sigma, mu_H1 + 4*sigma, length.out = 1000)
-data <- expand.grid(x = x_vals, distribution = c("H0", "H1")) |>
-  mutate(y = ifelse(distribution == "H0",
-                    dnorm(x, mean = mu_H0, sd = sigma),
-                    dnorm(x, mean = mu_H1, sd = sigma)))
-
-# Sombras: α (bajo H0 a la derecha), β (bajo H1 a la izquierda), Poder (bajo H1 a la derecha)
-alpha_data <- data |> filter(distribution == "H0", x >= z_critical)
-beta_data  <- data |> filter(distribution == "H1", x <= z_critical)
-power_data <- data |> filter(distribution == "H1", x >  z_critical)
-
-# Para posiciones de etiquetas
-y_max <- max(data$y)
-y_lab_top   <- y_max * 1.02
-y_lab_fill  <- y_max * 0.80
-x_alpha_lab <- z_critical + 0.5 * (max(x_vals) - z_critical)
-x_beta_lab  <- z_critical - 0.5 * (z_critical - min(x_vals))
-x_power_lab <- min(mu_H1 + 1.5*sigma, max(x_vals) - 0.25*sigma)
-
-ggplot(data, aes(x, y, color = distribution)) +
-  geom_line(linewidth = 1) +
-  # Mapear x explícitamente y no heredar color para las áreas
-  geom_ribbon(data = alpha_data, inherit.aes = FALSE,
-              aes(x = x, ymin = 0, ymax = y), fill = "red", alpha = 0.6) +
-  geom_ribbon(data = beta_data,  inherit.aes = FALSE,
-              aes(x = x, ymin = 0, ymax = y), fill = "darkgreen", alpha = 0.6) +
-  geom_ribbon(data = power_data, inherit.aes = FALSE,
-              aes(x = x, ymin = 0, ymax = y), fill = "skyblue", alpha = 0.6) +
-  geom_vline(xintercept = z_critical, color = "red", linetype = "dashed", linewidth = 0.8) +
-  scale_color_manual(values = c("H0" = "blue", "H1" = "darkgreen")) +
-
-  # Etiquetas (plotmath como texto + parse=TRUE)
-  annotate("text", x = x_alpha_lab, y = y_lab_fill,
-           label = "alpha~'(Error tipo I)'", parse = TRUE, color = "red", size = 4) +
-  annotate("text", x = x_beta_lab,  y = y_lab_fill,
-           label = "beta~'(Error tipo II)'", parse = TRUE, color = "darkgreen", size = 4) +
-  annotate("text", x = x_power_lab, y = y_lab_fill,
-           label = "1-beta~'(Poder de la prueba)'", parse = TRUE, 
-           color = "blue", size = 4, vjust = -3) +
-  annotate("text", x = mu_H0, y = y_lab_top,
-           label = "H[0]", parse = TRUE, color = "blue", size = 4, vjust = 0) +
-  annotate("text", x = mu_H1, y = y_lab_top,
-           label = "H[1]", parse = TRUE, color = "darkgreen", size = 4, vjust = 0) +
-
-  labs(
-    title = expression("Relación entre " * alpha * ", " * beta * " y el Poder de la Prueba"),
-    x = "Proporción estimada en la encuesta",
-    y = NULL,
-    color = "Distribución"
-  ) +
-  coord_cartesian(ylim = c(0, y_max * 1.08)) +
-  theme_minimal() +
-  theme(legend.position = "none")
+```{r}
+#| label: fig-poder
+#| fig-cap: 'Poder de la prueba ($1 - \beta$)'
+#| fig-asp: 0.52
+#| echo: false
+fig_errores(base, lim = c(0.40, 0.92))
 ```
 
 **Parámetros en los tipos de error**
@@ -1452,166 +1056,36 @@ La razón por la cual la desviación estándar, el tamaño de la muestra y la di
 
 Recuerda que, para inferir sobre una media, la **desviación estándar** ($s$) representa la variabilidad de los datos en la muestra y está directamente relacionada con el **error estándar** ($SE$), dado por la fórmula $SE = \frac{s}{\sqrt{n}}$. Si $\sigma$ es grande, el error estándar también será mayor, lo que implica que las medias muestrales estarán más dispersas, aumentando la superposición entre ambas distribuciones y, en consecuencia, incrementando la probabilidad de cometer un **error tipo II** ($\beta$). Por el contrario, si $s$ es pequeña, el error estándar se reduce, las medias muestrales estarán más concentradas, lo que facilita la detección de diferencias estadísticamente significativas y **aumenta el poder de la prueba** ($1 - \beta$).
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
-# Cargar librerías
-library(ggplot2)
-library(dplyr)
-
-# Definir parámetros base
-mu_H0 <- 0.60  # Media bajo H0 (60% de apoyo)
-mu_H1 <- 0.72  # Media bajo H1 (72% de apoyo, si hay un cambio real)
-alpha <- 0.05  # Nivel de significancia
-
-# Definir dos valores de desviación estándar
-sigma_low <- 0.03   # Baja desviación estándar
-sigma_high <- 0.08  # Alta desviación estándar
-
-# Crear un rango de valores para la curva normal
-x_vals <- seq(mu_H0 - 4*sigma_high, mu_H1 + 4*sigma_high, length.out = 1000)
-data_sigma <- expand.grid(x = x_vals, sigma = c(sigma_low, sigma_high))
-
-# Calcular la densidad de la distribución normal bajo H0 y H1 para ambas situaciones
-data_sigma <- data_sigma %>%
-  mutate(y_H0 = dnorm(x, mean = mu_H0, sd = sigma),
-         y_H1 = dnorm(x, mean = mu_H1, sd = sigma),
-         # Valor crítico de cada panel: deja un 5% de H0 a su derecha
-         z_critical = qnorm(1 - alpha, mean = mu_H0, sd = sigma),
-         sigma_label = ifelse(sigma == sigma_low, "Baja Desviación Estándar", "Alta Desviación Estándar"))
-
-# Definir los valores para sombrear alpha, beta y el poder de la prueba
-alpha_data <- data_sigma %>%
-  filter(x >= z_critical)  # Área de error tipo I (alpha)
-
-beta_data <- data_sigma %>%
-  filter(x <= z_critical)  # Área de error tipo II (beta)
-
-power_data <- data_sigma %>%
-  filter(x > z_critical)  # Área del poder de la prueba (1 - beta)
-
-# Graficar usando ggplot2 con facet_wrap() y colores para los errores y el poder
-ggplot(data_sigma, aes(x = x)) +
-  geom_line(aes(y = y_H0), color = "blue", linewidth = 1, linetype = "dashed") +  # Curva H0
-  geom_line(aes(y = y_H1), color = "darkgreen", linewidth = 1) +  # Curva H1
-  geom_vline(aes(xintercept = z_critical), color = "red", linetype = "dashed") +  # Línea del valor crítico
-  geom_ribbon(data = alpha_data, aes(ymin = 0, ymax = y_H0), fill = "red", alpha = 0.6) +  # Sombreado de alpha
-  geom_ribbon(data = beta_data, aes(ymin = 0, ymax = y_H1), fill = "darkgreen", alpha = 0.6) +  # Sombreado de beta
-  geom_ribbon(data = power_data, aes(ymin = 0, ymax = y_H1), fill = "skyblue", alpha = 0.6) +  # Sombreado del poder
-  labs(title = "Impacto de la Desviación Estándar en la Prueba de Hipótesis",
-       subtitle = expression("Cómo " ~ sigma ~ " afecta el error tipo II y el poder de la prueba"),
-       x = "Proporción estimada", y = "") +
-  facet_wrap(~sigma_label, ncol = 1) +  # Dividir en dos facetas
-  theme_minimal()
-
+```{r}
+#| label: fig-poder-desviacion
+#| fig-cap: "Poder de la prueba según la desviación estándar"
+#| fig-asp: 0.85
+#| echo: false
+fig_errores(data.frame(panel = c("Desviación estándar alta", "Desviación estándar baja"),
+                       h0 = 0.60, h1 = 0.72, ee = c(0.08, 0.03)))
 ```
 
 De la misma forma, el **tamaño de la muestra (**$n$) afecta la precisión de nuestras estimaciones, ya que está inversamente relacionado con el **error estándar (**$SE$) a través de la misma fórmula $SE = \frac{\sigma}{\sqrt{n}}$. Cuando $n$ es grande, el error estándar disminuye, lo que significa que las medias muestrales estarán menos dispersas, reduciendo la superposición entre las distribuciones de $H_0$ y $H_1$, lo que facilita la detección de diferencias significativas y **disminuye la probabilidad de cometer un error tipo II** ($\beta$), **aumentando así el poder de la prueba** ($1 - \beta$). En cambio, si el tamaño de la muestra es pequeño, el error estándar será mayor, lo que provoca que las distribuciones sean más anchas y se solapen más, dificultando la diferenciación entre $H_0$ y $H_1$, aumentando la incertidumbre y reduciendo la capacidad de detectar efectos reales cuando estos existen.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
-# Cargar librerías
-library(ggplot2)
-library(dplyr)
-
-# Definir parámetros base
-mu_H0 <- 0.60  # Media bajo H0 (60% de apoyo)
-mu_H1 <- 0.72  # Media bajo H1 (72% de apoyo, si hay un cambio real)
-alpha <- 0.05  # Nivel de significancia
-
-# Definir dos valores de desviación estándar (sin depender de n)
-sigma_small <- 0.08  # Alta variabilidad (similar a muestra pequeña)
-sigma_large <- 0.03  # Baja variabilidad (similar a muestra grande)
-
-# Crear un rango de valores para la curva normal
-x_vals <- seq(mu_H0 - 4*sigma_small, mu_H1 + 4*sigma_small, length.out = 1000)
-data_n <- expand.grid(x = x_vals, sigma = c(sigma_small, sigma_large))
-
-# Calcular la densidad de la distribución normal bajo H0 y H1 para ambos casos
-data_n <- data_n %>%
-  mutate(y_H0 = dnorm(x, mean = mu_H0, sd = sigma),
-         y_H1 = dnorm(x, mean = mu_H1, sd = sigma),
-         # Valor crítico de cada panel: deja un 5% de H0 a su derecha
-         z_critical = qnorm(1 - alpha, mean = mu_H0, sd = sigma),
-         n_label = ifelse(sigma == sigma_small, "Muestra Pequeña", "Muestra Grande"))
-
-# Definir los valores para sombrear alpha, beta y el poder de la prueba
-alpha_data <- data_n %>%
-  filter(x >= z_critical)  # Área de error tipo I (alpha)
-
-beta_data <- data_n %>%
-  filter(x <= z_critical)  # Área de error tipo II (beta)
-
-power_data <- data_n %>%
-  filter(x > z_critical)  # Área del poder de la prueba (1 - beta)
-
-# Graficar usando ggplot2 con facet_wrap() y colores para los errores y el poder
-ggplot(data_n, aes(x = x)) +
-  geom_line(aes(y = y_H0), color = "blue", linewidth = 1, linetype = "dashed") +  # Curva H0
-  geom_line(aes(y = y_H1), color = "darkgreen", linewidth = 1) +  # Curva H1
-  geom_vline(aes(xintercept = z_critical), color = "red", linetype = "dashed") +  # Línea del valor crítico
-  geom_ribbon(data = alpha_data, aes(ymin = 0, ymax = y_H0), fill = "red", alpha = 0.6) +  # Sombreado de alpha
-  geom_ribbon(data = beta_data, aes(ymin = 0, ymax = y_H1), fill = "darkgreen", alpha = 0.6) +  # Sombreado de beta
-  geom_ribbon(data = power_data, aes(ymin = 0, ymax = y_H1), fill = "skyblue", alpha = 0.6) +  # Sombreado del poder
-  labs(title = "Impacto del Tamaño de la Muestra en la Prueba de Hipótesis",
-       subtitle = "Cómo el tamaño de la muestra afecta el error tipo II y el poder de la prueba",
-       x = "Proporción estimada", y = "") +
-  facet_wrap(~n_label, ncol = 1) +  # Dividir en dos facetas
-  theme_minimal()
-
+```{r}
+#| label: fig-poder-muestra
+#| fig-cap: "Poder de la prueba según el tamaño de la muestra"
+#| fig-asp: 0.85
+#| echo: false
+fig_errores(data.frame(panel = c("Muestra pequeña", "Muestra grande"),
+                       h0 = 0.60, h1 = 0.72, ee = c(0.08, 0.03)))
 ```
 
 La diferencia real que suponemos entre la media bajo la hipótesis alternativa ($H_1$) y la media bajo la hipótesis nula ($H_0$) también influye en la probabilidad de cometer errores y en la capacidad de detectar un efecto real. Cuando la diferencia entre $H_0$ y $H_1$ es pequeña, las distribuciones se superponen significativamente, lo que dificulta distinguir entre ambas y **aumenta la probabilidad de cometer un error tipo II** ($\beta$), es decir, no rechazar $H_0$ cuando en realidad $H_1$ es verdadera. En este caso, el poder de la prueba ($1 - \beta$) es menor, lo que significa que la prueba tiene menos capacidad para detectar cambios reales. En contraste, cuando la media de $H_1$ está más alejada de $H_0$, la superposición entre las distribuciones disminuye, facilitando la detección de diferencias y **reduciendo la probabilidad de error tipo II**, aumentando así el poder de la prueba.
 
-```{r, echo=FALSE, warning=FALSE, fig.width=8, fig.height=6}
-# Cargar librerías
-library(ggplot2)
-library(dplyr)
-
-# Definir parámetros
-mu_H0 <- 0.60  # Media bajo H0 (60% de apoyo)
-sigma <- 0.05  # Desviación estándar
-alpha <- 0.05  # Nivel de significancia
-
-# Definir dos escenarios con distintas medias para H1
-mu_H1_cercano <- 0.63  # H1 cerca de H0
-mu_H1_lejano <- 0.72  # H1 lejos de H0
-
-# Calcular valor crítico para la prueba a la derecha
-z_critical <- qnorm(1 - alpha, mean = mu_H0, sd = sigma)
-
-# Crear un rango de valores para la curva normal
-x_vals <- seq(mu_H0 - 4*sigma, mu_H1_lejano + 4*sigma, length.out = 1000)
-data <- expand.grid(x = x_vals, escenario = c("H1 Cercano", "H1 Lejano"))
-
-# Calcular la densidad de la distribución normal bajo H0 y H1 para ambos escenarios
-data <- data %>%
-  mutate(y = ifelse(escenario == "H1 Cercano",
-                    dnorm(x, mean = mu_H1_cercano, sd = sigma),
-                    dnorm(x, mean = mu_H1_lejano, sd = sigma)),
-         y_H0 = dnorm(x, mean = mu_H0, sd = sigma))
-
-# Definir los valores para sombrear alpha, beta y el poder de la prueba
-alpha_data <- data %>%
-  filter(x >= z_critical)  # Área de error tipo I (alpha)
-
-beta_data <- data %>%
-  filter(x <= z_critical)  # Área de error tipo II (beta)
-
-power_data <- data %>%
-  filter(x > z_critical)  # Área del poder de la prueba (1 - beta)
-
-# Graficar usando ggplot2 con facet_wrap() y colores para los errores y el poder
-ggplot(data, aes(x = x)) +
-  geom_line(aes(y = y_H0), color = "blue", linewidth = 1, linetype = "dashed") +  # Curva H0
-  geom_line(aes(y = y), color = "darkgreen", linewidth = 1) +  # Curva H1
-  geom_vline(xintercept = z_critical, color = "red", linetype = "dashed") +  # Línea del valor crítico
-  geom_ribbon(data = alpha_data, aes(ymin = 0, ymax = y_H0), fill = "red", alpha = 0.6) +  # Sombreado de alpha
-  geom_ribbon(data = beta_data, aes(ymin = 0, ymax = y), fill = "darkgreen", alpha = 0.6) +  # Sombreado de beta
-  geom_ribbon(data = power_data, aes(ymin = 0, ymax = y), fill = "skyblue", alpha = 0.6) +  # Sombreado del poder
-  labs(title = "Impacto de la Distancia entre H0 y H1 en la Prueba de Hipótesis",
-       subtitle = "Cómo la cercanía o lejanía de H1 afecta el error tipo II y el poder de la prueba",
-       x = "Proporción estimada", y = "") +
-  facet_wrap(~escenario, ncol = 1) +  # Dividir en dos facetas
-  theme_minimal()
-
+```{r}
+#| label: fig-poder-distancia
+#| fig-cap: 'Poder de la prueba según la distancia entre $H_0$ y $H_1$'
+#| fig-asp: 0.85
+#| echo: false
+fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 puntos"),
+                       h0 = 0.60, h1 = c(0.63, 0.72), ee = 0.05), 
+            lim = c(0.40, 0.92))
 ```
 
 Puedes interactuar con los tipos de error en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
@@ -1620,7 +1094,7 @@ O usa el QR:
 
 ![Dirígete a la pestaña de tipos de error](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
-![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/flor/flor-tipos-de-error.png){fig-align="center" width="526"}
+![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/flor/flor-tipos-de-error.png){fig-align="center" width="80%"}
 
 ## Supuestos en la inferencia
 

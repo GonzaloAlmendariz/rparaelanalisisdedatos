@@ -4,6 +4,15 @@ execute:
   message: false
 ---
 
+```{r}
+#| include: false
+source("estilos/configurar.R")
+
+# Hasta la sección de themes se muestran los valores predeterminados de ggplot2
+theme_set(theme_gray(base_size = 9.5, base_family = letra))
+options(ggplot2.discrete.colour = NULL, ggplot2.discrete.fill = NULL)
+```
+
 # Integración
 
 ¿Cómo podemos usar R para analizar datos? En este capítulo, exploraremos los conceptos fundamentales que forman la base del análisis de datos en R, con un enfoque práctico en herramientas y procesos esenciales. Nuestro objetivo este capítulo será explicar la **importancia del manejo de datos** y cómo trabajar de manera eficiente con **`data.frames`** y **`tibbles`**.
@@ -26,7 +35,13 @@ Este capítulo es extenso, ya que cubre una amplia gama de conceptos fundamental
 
 Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
 
-![Elaboración propia](images/figuras/observacion-y-variable-ciudades.png)
+```{r}
+#| label: fig-observacion-ciudades
+#| fig-cap: "Observación y variable en un conjunto de datos de tres ciudades"
+#| fig-asp: 0.46
+#| echo: false
+fig_observacion("Ciudad", c("Lima", "Bogotá", "Lima", "Santiago", "Bogotá", "Lima"))
+```
 
 Recuerda que, en el capítulo anterior, cuando exploramos los tipos de objetos en R, vimos que, a diferencia de una matriz (que también tiene una forma tabular pero almacena datos de un solo tipo), un `data.frame` permite que cada columna contenga datos de diferentes tipos. Esto significa que podemos trabajar simultáneamente con variables numéricas, categóricas o lógicas dentro de una misma estructura.
 
@@ -63,9 +78,26 @@ Además, puedes seleccionar una columna de `data.frame` de forma individual util
 encuesta$Medio_de_comunicación_preferido
 ```
 
-Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel "Entorno" (Environment) y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
+Para observar el data.frame de manera visual, RStudio ofrece herramientas muy convenientes. Podemos localizar el nombre del **data.frame** en el panel **Entorno (Environment)** y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos.
 
-![](images/capturas/environment-abrir-dataframe.png)
+```{r}
+#| label: fig-abrir-dataframe
+#| fig-cap: "Ícono de tabla del panel Entorno (Environment) y vista del data frame"
+#| fig-asp: 0.47
+#| echo: false
+celdas <- encuesta
+names(celdas)[3] <- "Medio_de_comunicación_preferido"
+lienzo(4.7) +
+  ventana(0.05, 4.67, 9.9, 1.25, "Entorno (Environment)") +
+  mono(0.25, 3.95, "encuesta     5 obs. of 3 variables", tam = 2.8) +
+  annotate("rect", xmin = 9.2, xmax = 9.6, ymin = 3.65, ymax = 3.95, fill = "white",
+           colour = tinta, linewidth = 0.4) +
+  annotate("segment", x = c(9.2, 9.2, 9.4), xend = c(9.6, 9.6, 9.4), y = c(3.85, 3.75, 3.65),
+           yend = c(3.85, 3.75, 3.95), linewidth = 0.3) +
+  annotate("point", x = 9.4, y = 3.8, shape = 21, size = 9, colour = magenta, stroke = 0.8) +
+  flecha(9.1, 3.55, 7.9, 3.1, magenta) +
+  dibujar_tabla(celdas, 1.2, 3.05, c(1.1, 1.6, 5.1), alto = 0.49)
+```
 
 Otra forma, desde la consola, es usar la función `View()`. Por ejemplo, si tu **data.frame** se llama `encuesta`, simplemente escribe el siguiente código en la consola:
 
@@ -89,9 +121,29 @@ Algunas características del tidyverse:
 
 -   La sintaxis y las funciones están diseñadas para ser fáciles de entender y usar.
 
-[![Extraído de teachdatascience.com](images/figuras/flujo-tidyverse.png){width="560"}](https://teachdatascience.com/)
+```{r}
+#| label: fig-flujo-tidyverse
+#| fig-cap: "Flujo de trabajo con los paquetes del tidyverse"
+#| fig-asp: 0.52
+#| echo: false
+lienzo(5.2) +
+  annotate("rect", xmin = 3.75, xmax = 8, ymin = 0.1, ymax = 5.1, fill = "#F4F1F2") +
+  rotulo(5.87, 4.8, "Análisis") +
+  caja(0.85, 2.4, 1.6, 1.1, "Importación", "readr, readxl") +
+  caja(2.8, 2.4, 1.6, 1.1, "Limpieza", "tidyr, janitor") +
+  caja(5, 2.4, 1.9, 1.1, "Transformación", "dplyr") +
+  caja(6.85, 3.95, 1.9, 1.1, "Visualización", "ggplot2") +
+  caja(6.85, 0.85, 1.9, 1.1, "Modelado", "lm(), broom") +
+  caja(9.07, 2.4, 1.82, 1.1, "Comunicación", "Quarto", relleno = "#E3B9CA") +
+  flecha(1.67, 2.4, 1.98, 2.4) +
+  flecha(3.62, 2.4, 4.03, 2.4) +
+  flecha(5.1, 2.98, 5.86, 3.75) +
+  flecha(7.1, 3.38, 7.1, 1.42) +
+  flecha(5.86, 1.05, 5.1, 1.82) +
+  flecha(7.8, 2.4, 8.14, 2.4)
+```
 
-La imagen ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
+El esquema ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
 
 El flujo de trabajo incluye las siguientes etapas principales:
 
@@ -252,7 +304,34 @@ Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listo para ser transformado o analizado.
 
-![Extraído de: https://www.teraflow.ai/3-big-benefits-of-data-cleansing/](images/figuras/limpieza-de-datos.png){width="455"}
+```{r}
+#| label: fig-limpieza
+#| fig-cap: "Problemas frecuentes en una base y su corrección"
+#| fig-asp: 0.6
+#| echo: false
+# Las celdas con problemas van en rosa y las corregidas, en verde
+antes <- data.frame(ID = c(1, 2, 2, 3), "Edad " = c("25", "30", "30", ""),
+                    "INGRESO mensual" = c("1500", "dos mil", "dos mil", "2500"), check.names = FALSE)
+despues <- data.frame(id = 1:3, edad = c(25, 30, NA), ingreso_mensual = c(1500, 2000, 2500))
+problemas <- matrix(NA, 4, 3)
+problemas[3, ] <- problemas[2, 3] <- problemas[4, 2] <- tono_rosa
+corregidas <- matrix(NA, 3, 3)
+corregidas[2, 3] <- corregidas[3, 2] <- tono_verde
+nota <- function(y, texto) list(guia(4.35, y, 4.8, y), rotulo(4.9, y, texto, h = 0))
+lienzo(6) +
+  rotulo(0.1, 5.8, "Base original", h = 0, negrita = TRUE) +
+  dibujar_tabla(antes, 0.1, 5.55, c(0.7, 1.1, 2.4), problemas, encabezado = tono_rosa) +
+  nota(5.3, "Nombres de columnas inconsistentes") +
+  nota(4.3, "Tipo de dato incorrecto: texto en vez de número") +
+  nota(3.8, "Fila duplicada") +
+  nota(3.3, "Valor faltante en la edad") +
+  flecha(2.2, 2.95, 2.2, 2.5) +
+  rotulo(0.1, 2.35, "Base limpia", h = 0, negrita = TRUE) +
+  dibujar_tabla(despues, 0.1, 2.1, c(0.7, 1.1, 2.4), corregidas, encabezado = tono_verde) +
+  nota(1.85, "Nombres uniformes") +
+  nota(0.85, "Ingreso convertido en número") +
+  nota(0.35, "Valor faltante registrado como NA")
+```
 
 **Manejo de valores faltantes**
 
@@ -365,7 +444,7 @@ datos_problema
 
 Para los siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjunto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años.
 
-Puedes descargar el conjunto de datos de datos desde la Datáfora o en el siguiente enlace y guardarla en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
+Puedes descargar el conjunto de datos desde la Datáfora o en el siguiente enlace y guardarlo en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
 
 Dado que el archivo está en formato `.csv` (valores separados por comas), utilizaremos la función `read_csv()` del paquete `readr`, que forma parte del tidyverse, para leer los datos:
 
@@ -393,9 +472,9 @@ head(gapminder)
 
 Una vez limpios nuestros datos pasamos al tercer paso: la manipulación de datos. La manipulación de datos consiste en transformar y preparar los datos para su análisis, lo que puede incluir la creación de nuevas variables, el filtrado de observaciones o la omisión de alguna variable. Para ello, usaremos el paquete `dplyr` [@dplyr] del tidyverse.
 
-`dplyr` es un paquete del tidyverse diseñado específicamente para la manipulación de datos. Proporciona un conjunto de funciones que permiten seleccionar, filtrar, ordenar, resumir y transformar datos en data.frames. Una de las características más importantes de dplyr es su uso del "pipe operator" (`%>%`), que permite encadenar múltiples operaciones de manera secuencial, pasando el resultado de una función directamente como entrada a la siguiente. Esto hace que el código sea más fácil de leer y mantener.
+`dplyr` es un paquete del tidyverse diseñado específicamente para la manipulación de datos. Proporciona un conjunto de funciones que permiten seleccionar, filtrar, ordenar, resumir y transformar datos en data.frames. Una de las características más importantes de dplyr es su uso del operador de encadenamiento, llamado *pipe* (`%>%`), que permite encadenar múltiples operaciones de manera secuencial, pasando el resultado de una función directamente como entrada a la siguiente. Esto hace que el código sea más fácil de leer y mantener.
 
-El atajo del teclado para el pipe operator (`%>%`) es:
+El atajo del teclado para el operador pipe (`%>%`) es:
 
 -   Ctrl + Shift + M (Windows)
 
@@ -403,18 +482,32 @@ El atajo del teclado para el pipe operator (`%>%`) es:
 
 **Un sistema de tuberías**
 
-Para poder realizar múltiples acciones en secuencia conectando cada acción con la siguiente a través de "tuberías" debemos utilizar lo que se llama el *pipe operator* (`%>%`).
+Para poder realizar múltiples acciones en secuencia conectando cada acción con la siguiente a través de "tuberías" debemos utilizar lo que se llama el *operador pipe* (`%>%`).
 
-![](images/figuras/operador-pipe.png)
+```{r}
+#| label: fig-pipe
+#| fig-cap: "Paso de los datos de una función a la siguiente con el operador pipe"
+#| fig-asp: 0.3
+#| echo: false
+lienzo(3) +
+  caja(1.35, 1.7, 2.5, 1.2, "gapminder", "1704 filas") +
+  flecha(2.7, 1.7, 3.55, 1.7, magenta) +
+  caja(5, 1.7, 2.8, 1.2, "filter()", "142 filas del año 2007") +
+  flecha(6.5, 1.7, 7.35, 1.7, magenta) +
+  caja(8.65, 1.7, 2.5, 1.2, "arrange()", "142 filas ordenadas") +
+  mono(3.12, 2.1, "%>%", h = 0.5, v = 0.5, negrita = TRUE, color = magenta) +
+  mono(6.92, 2.1, "%>%", h = 0.5, v = 0.5, negrita = TRUE, color = magenta) +
+  mono(5, 0.5, "gapminder %>% filter(year == 2007) %>% arrange(pop)", h = 0.5, v = 0.5, tam = 2.9)
+```
 
 Lo iremos viendo, de momento tienes que conocer algunas de las principales funciones de dplyr:
 
--   `filter()`: Filtra filas de un dataframe según una condición específica.
--   `select()`: Selecciona columnas específicas de un dataframe.
--   `mutate()`: Crea nuevas columnas o modifica las existentes en un dataframe.
--   `summarize()`: Resumen estadístico de las columnas de un dataframe.
--   `arrange()`: Ordena las filas de un dataframe según una o más variables.
--   `group_by()`: Agrupa un dataframe por una o más variables, preparándolo para operaciones de resumen.
+-   `filter()`: Filtra filas de un data frame según una condición específica.
+-   `select()`: Selecciona columnas específicas de un data frame.
+-   `mutate()`: Crea nuevas columnas o modifica las existentes en un data frame.
+-   `summarize()`: Resumen estadístico de las columnas de un data frame.
+-   `arrange()`: Ordena las filas de un data frame según una o más variables.
+-   `group_by()`: Agrupa un data frame por una o más variables, preparándolo para operaciones de resumen.
 
 Para empezar a trabajar con `dplyr` recuerda primero cargarlo:
 
@@ -434,9 +527,26 @@ A continuación, verás que muchas de las funciones terminan con un comando `hea
 
 La función `filter()` nos ayuda a filtrar filas bajo una condición.
 
-![Elaboración propia](images/figuras/dplyr-filter.png)
+```{r}
+#| label: fig-filter
+#| fig-cap: "Filas que conserva filter()"
+#| fig-asp: 0.33
+#| echo: false
+# Cuatro filas de gapminder para ilustrar los verbos de dplyr
+mini <- subset(as.data.frame(gapminder::gapminder), country %in% c("Peru", "Chile") & year >= 2002,
+               select = c(country, year, lifeExp))
+mini$country <- as.character(mini$country)
+mini$lifeExp <- sprintf("%.1f", mini$lifeExp)
+rownames(mini) <- NULL
+anchos_mini <- c(1.3, 0.95, 1.25)
+del_2007 <- mini$year == 2007
+fig_verbo("filter(year == 2007)", mini, mini[del_2007, ], anchos_mini, anchos_mini,
+          fondos_antes = por_filas(ifelse(del_2007, tono_azul, NA), 3),
+          fondos_despues = por_filas(rep(tono_azul, 2), 3),
+          apagadas = por_filas(!del_2007, 3))
+```
 
-Utilizando el pipe operator (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
+Utilizando el operador pipe (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -486,7 +596,16 @@ gapminder %>%
 
 Utilizamos la función `select()` para filtrar por las columnas que son de nuestro interés. Muchas veces vamos a querer seleccionar solo algunas para nuestro análisis.
 
-![](images/figuras/dplyr-select.png)
+```{r}
+#| label: fig-select
+#| fig-cap: "Columnas que conserva select()"
+#| fig-asp: 0.33
+#| echo: false
+fig_verbo("select(country, lifeExp)", mini, mini[c("country", "lifeExp")], anchos_mini, anchos_mini[c(1, 3)],
+          fondos_antes = por_columnas(c(tono_azul, NA, tono_azul), 4),
+          fondos_despues = por_columnas(rep(tono_azul, 2), 4),
+          apagadas = por_columnas(c(FALSE, TRUE, FALSE), 4))
+```
 
 Como argumentos `select()` solo necesita el nombre de la columna de interés.
 
@@ -503,7 +622,17 @@ gapminder %>%
 
 Utilizamos la función `arrange()` para poder ordenar las observaciones (filas) que tengamos.
 
-![](images/figuras/dplyr-arrange.png)
+```{r}
+#| label: fig-arrange
+#| fig-cap: "Filas ordenadas con arrange(), de menor a mayor esperanza de vida"
+#| fig-asp: 0.33
+#| echo: false
+tonos <- c("#F6E7ED", "#E9C3D1", "#D797B0", "#C4708F")
+orden <- order(as.numeric(mini$lifeExp))
+fig_verbo("arrange(lifeExp)", mini, mini[orden, ], anchos_mini, anchos_mini,
+          fondos_antes = por_filas(tonos[rank(as.numeric(mini$lifeExp))], 3),
+          fondos_despues = por_filas(tonos, 3))
+```
 
 Imagina que queremos ordenarlo por quien tenga la menor esperanza de vida.
 
@@ -526,7 +655,7 @@ gapminder %>%
 
 ```
 
-Esto es fenomenal, pero si tomamos a todos los países en cualquier momento no tenemos una fotografía muy clara de los hechos. Quizás convendría mejor analizar los datos únicamente centrándonos en un año. Podemos filtrar los valores solo para el año 2007 con `filter()` y luego conectarlo con `arrange()` y `desc()` para ordenarlo de mayor a menor. Para concatenar acciones solo debemos conectarlas con el pipe operator (`%>%`)
+Esto es fenomenal, pero si tomamos a todos los países en cualquier momento no tenemos una fotografía muy clara de los hechos. Quizás convendría mejor analizar los datos únicamente centrándonos en un año. Podemos filtrar los valores solo para el año 2007 con `filter()` y luego conectarlo con `arrange()` y `desc()` para ordenarlo de mayor a menor. Para concatenar acciones solo debemos conectarlas con el operador pipe (`%>%`)
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -543,7 +672,16 @@ gapminder %>%
 
 Usamos la función `mutate()` para modificar columna existentes o crear nuevas.
 
-![](images/figuras/dplyr-mutate.png)
+```{r}
+#| label: fig-mutate
+#| fig-cap: "Columna nueva creada con mutate()"
+#| fig-asp: 0.33
+#| echo: false
+nueva <- transform(mini, meses = round(as.numeric(lifeExp) * 12))
+fig_verbo("mutate(meses = lifeExp * 12)", mini, nueva, anchos_mini, c(anchos_mini, 1.1),
+          fondos_antes = por_columnas(c(NA, NA, tono_azul), 4),
+          fondos_despues = por_columnas(c(NA, NA, tono_azul, tono_rosa), 4))
+```
 
 Crear una nueva columna con el Producto Interno Bruto (PIB)
 
@@ -596,9 +734,18 @@ gapminder %>%
 
 **Summarise() / Reframe()**
 
-Cuando queremos obtener estadísticas resumidas de una o más variables (por ejemplo, calcular promedios, totales o conteos) usamos funciones como `summarise()`. Esta nos permite condensar la información y obtener un nuevo dataframe con solo los valores que nos interesan. En las versiones recientes de dplyr también existe `reframe()`, que no la reemplaza sino que la complementa. Lo esencial es lo siguiente: usa `summarise()` si quieres un resumen con una sola fila por grupo, y `reframe()` si necesitas que el resultado tenga más de una fila por grupo.
+Cuando queremos obtener estadísticas resumidas de una o más variables (por ejemplo, calcular promedios, totales o conteos) usamos funciones como `summarise()`. Esta nos permite condensar la información y obtener un nuevo data frame con solo los valores que nos interesan. En las versiones recientes de dplyr también existe `reframe()`, que no la reemplaza sino que la complementa. Lo esencial es lo siguiente: usa `summarise()` si quieres un resumen con una sola fila por grupo, y `reframe()` si necesitas que el resultado tenga más de una fila por grupo.
 
-![](images/figuras/dplyr-summarise.png)
+```{r}
+#| label: fig-summarise
+#| fig-cap: "Varias filas resumidas en una con summarise()"
+#| fig-asp: 0.33
+#| echo: false
+fig_verbo("summarise(media = mean(lifeExp))", mini,
+          data.frame(media = sprintf("%.1f", mean(as.numeric(mini$lifeExp)))), anchos_mini, 1.4,
+          fondos_antes = por_columnas(c(NA, NA, tono_azul), 4),
+          fondos_despues = matrix(tono_azul))
+```
 
 Supongamos que queremos conocer la esperanza de vida media.
 
@@ -643,11 +790,24 @@ gapminder %>%
   summarize(espvida_media = mean(lifeExp), popTotal = sum(pop))
 ```
 
-Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto sería bastante tedioso y requeriría muchas líneas de código, sin contar con que el resultado estará en dataframes separados. Para esto la función `group_by()` entra en acción.
+Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto sería bastante tedioso y requeriría muchas líneas de código, sin contar con que el resultado estará en data frames separados. Para esto la función `group_by()` entra en acción.
 
-La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el dataset a la vez.
+La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el conjunto de datos a la vez.
 
-![](images/figuras/dplyr-group-by.png)
+```{r}
+#| label: fig-group-by
+#| fig-cap: "Un resumen por cada año con group_by() y summarise()"
+#| fig-asp: 0.33
+#| echo: false
+por_anio <- aggregate(as.numeric(lifeExp) ~ year, mini, mean)
+names(por_anio)[2] <- "media"
+por_anio$media <- sprintf("%.1f", por_anio$media)
+tono_anio <- c("2002" = tono_azul, "2007" = tono_ocre)
+fig_verbo("group_by(year) %>% summarise(media = mean(lifeExp))", mini, por_anio,
+          anchos_mini, c(0.95, 1.2),
+          fondos_antes = por_filas(tono_anio[as.character(mini$year)], 3),
+          fondos_despues = por_filas(tono_anio, 2))
+```
 
 Para ello simplemente tenemos que especificar la variable a agrupar, en este caso, los años.
 
@@ -777,25 +937,57 @@ La creación de gráficos con `ggplot2` se basa en la gramática de los gráfico
 
 Piensa en cada uno de ellos como una capa que va encima. Para construir un gráfico en `ggplot2`, concatenamos diferentes capas usando el operador `+`. Cada capa añade un nuevo componente al gráfico.
 
-![Extraído de: https://cristoichkov.github.io](images/figuras/ggplot2-capas.png)
+```{r}
+#| label: fig-capas-ggplot
+#| fig-cap: "Capas de un gráfico de ggplot2"
+#| fig-asp: 0.8
+#| echo: false
+capas <- data.frame(
+  nivel = 1:7,
+  nombre = c("Datos", "Estética", "Geometría", "Facetas", "Estadísticas",
+             "Coordenadas", "Tema"),
+  codigo = c("ggplot(datos)", "aes()", "geom_*()", "facet_*()", "stat_*()",
+             "coord_*()", "theme()")
+)
+rombos <- do.call(rbind, lapply(capas$nivel, function(i) {
+  data.frame(nivel = i, x = c(3, 5, 7, 5), y = i + c(0, -0.62, 0, 0.62))
+}))
+lienzo(8) +
+  geom_polygon(data = rombos, aes(x, y, group = nivel, fill = nivel),
+               alpha = 0.85, colour = "white", linewidth = 0.5) +
+  geom_text(data = capas, aes(x = 2.75, y = nivel, label = nombre),
+            hjust = 1, size = 3.1, fontface = "bold") +
+  geom_text(data = capas, aes(x = 7.25, y = nivel, label = codigo),
+            hjust = 0, size = 2.8, family = "mono") +
+  scale_fill_gradient(low = magenta, high = "#D5DAFA", guide = "none")
+```
 
 Vamos a empezar con un gráfico de dispersión básico utilizando el conjunto de datos `gapminder`. Este conjunto contiene datos sobre el Producto Interno Bruto (PIB) per cápita, la esperanza de vida y otros indicadores para varios países a lo largo del tiempo.
 
 Empezamos agregando la primera capa, los datos. Para comenzar, creamos la base del gráfico con la función `ggplot()`, y como argumento el conjunto de datos `gapminder`.
 
 ```{r}
+#| label: fig-capa-datos
+#| fig-cap: "Primera capa: los datos"
+#| fig-asp: 0.3
 ggplot(gapminder)
 ```
 
 Como ves, los datos por si solos únicamente nos dan un recuadro blanco, debemos añadir el resto de capas. Definimos las estéticas del gráfico con la función `aes()`, asignando el PIB per cápita al eje x (`gdpPercap`) y la esperanza de vida al eje y (`lifeExp`).
 
 ```{r}
+#| label: fig-capa-aes
+#| fig-cap: "Segunda capa: la asignación de variables a los ejes"
+#| fig-asp: 0.45
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp))
 ```
 
 Ahora que R sabe qué datos vamos a utilizar y qué variables tomar como coordenadas, necesitamos especificar qué tipo de gráfico queremos crear. En `ggplot2`, hay muchas `geoms` (geometrías), y cada una proporciona un tipo de gráfico diferente. Por ejemplo, `geom_bar` crea un gráfico de barras y `geom_line` crea un gráfico de líneas. En este caso, como ambas variables (PIB per cápita y esperanza de vida) son numéricas, usaremos un gráfico de dispersión (puntos) para visualizar la relación entre ellas. Para ello, usamos `geom_point()`.
 
 ```{r}
+#| label: fig-capa-geom
+#| fig-cap: "Tercera capa: un punto por cada país y año"
+#| fig-asp: 0.5
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp)) +
   geom_point()
 ```
@@ -807,6 +999,9 @@ Algo que podemos notar es que el gráfico se ve un poco apretado al principio. P
 Usamos `scale_x_log10()` para transformar el eje x a una escala logarítmica.
 
 ```{r}
+#| label: fig-capa-escala
+#| fig-cap: "Eje horizontal en escala logarítmica"
+#| fig-asp: 0.5
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp)) +
   geom_point() +
   scale_x_log10()
@@ -817,6 +1012,8 @@ En este caso, hemos añadido `scale_x_log10()` para aplicar la escala logarítmi
 También podemos añadir otros elementos estéticos para mejorar la visualización, como el color de los puntos basado en el continente. Para ello, modificamos `aes()` para incluir `color = continent`, lo que añade color a los puntos según el continente. Recuerda que `continent` es una variable categórica del conjunto de datos.
 
 ```{r}
+#| label: fig-capa-color
+#| fig-cap: "Color de los puntos según el continente"
 ggplot(gapminder, aes(x = gdpPercap, 
                       y = lifeExp, 
                       color = continent)) +
@@ -831,13 +1028,15 @@ Este gráfico ya es de por si sumamente útil pero si deseamos poder comunicarlo
 Usamos `labs()` para añadir un título y etiquetas a los ejes.
 
 ```{r}
+#| label: fig-capa-labs
+#| fig-cap: "Título y etiquetas de los ejes y de la leyenda"
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   geom_point() +
   scale_x_log10() +
-  labs(title = "Relación entre PIB per cápita y Esperanza de Vida",
-          x = "PIB per cápita (escala logarítmica)",
-          y = "Esperanza de Vida",
-          color = "Continente")
+  labs(title = "PIB per cápita y esperanza de vida",
+       x = "PIB per cápita (dólares, escala logarítmica)",
+       y = "Esperanza de vida (años)",
+       color = "Continente")
 ```
 
 Otra capa opcional que también podemos agregar es el `facet`. El facetado permite dividir el gráfico en múltiples paneles basados en una o más variables. Por ejemplo, podemos crear un gráfico separado para cada continente.
@@ -845,92 +1044,99 @@ Otra capa opcional que también podemos agregar es el `facet`. El facetado permi
 Usamos `facet_wrap(~ continent)` para dividir el gráfico en múltiples paneles, uno para cada continente.
 
 ```{r}
+#| label: fig-capa-facet
+#| fig-cap: "Un panel para cada continente"
+#| fig-asp: 0.68
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   geom_point() +
   scale_x_log10() +
-  labs(title = "Relación entre PIB per cápita y Esperanza de Vida",
-      x = "PIB per cápita (escala logarítmica)",
-      y = "Esperanza de Vida",
-      color = "Continente") +
+  labs(title = "PIB per cápita y esperanza de vida",
+       x = "PIB per cápita (dólares, escala logarítmica)",
+       y = "Esperanza de vida (años)",
+       color = "Continente") +
   facet_wrap(~ continent) +
 # Puedes quitar la leyenda con esta capa adicional
   theme(legend.position = "none")
-
 ```
 
-Tenemos la última capa, los themes. La capa de themes tiene una multitud de funciones que permiten modificar de forma precisa el tamaño, posición o forma de casi todos los elementos del gráfico. Por ejemplo, en el gráfico anterior eliminamos la leyenda usando un theme. Los themes permiten personalizar la apariencia del gráfico de manera detallada. Esta guía no tiene como objetivo explorar la complejidad de los themes en profundidad, así que nos centraremos en los themes predeterminados.
+Tenemos la última capa, los temas (*themes*). La capa de temas tiene una multitud de funciones que permiten modificar de forma precisa el tamaño, posición o forma de casi todos los elementos del gráfico. Por ejemplo, en el gráfico anterior eliminamos la leyenda usando un tema. Los temas permiten personalizar la apariencia del gráfico de manera detallada. Esta guía no tiene como objetivo explorar la complejidad de los temas en profundidad, así que nos centraremos en los temas predeterminados.
 
 ¿Recuerdas el gráfico que generamos antes de los facets? Vamos a volver a utilizarlo para ejemplificar los diversos temas en ggplot.
 
-```{r}
-ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
-  geom_point() +
-  scale_x_log10() +
-  labs(title = "Relación entre PIB per cápita y Esperanza de Vida",
-          x = "PIB per cápita (escala logarítmica)",
-          y = "Esperanza de Vida",
-          color = "Continente")
-```
 
-Pero no tenemos que volver a escribirlo. Verás, los gráficos también son un tipo de objeto en R así que puedes almacenarlos en forma de una variable. De esta forma:
+No tenemos que volver a escribirlo cada vez. Verás, los gráficos también son un tipo de objeto en R así que puedes almacenarlos en forma de una variable. De esta forma:
 
 ```{r}
 grafico = ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   geom_point() +
   scale_x_log10() +
-  labs(title = "Relación entre PIB per cápita y Esperanza de Vida",
-          x = "PIB per cápita (escala logarítmica)",
-          y = "Esperanza de Vida",
-          color = "Continente")
+  labs(title = "PIB per cápita y esperanza de vida",
+       x = "PIB per cápita (dólares, escala logarítmica)",
+       y = "Esperanza de vida (años)",
+       color = "Continente")
 ```
 
 Ahora solo basta con llamarlo por su recién adquirido nombre
 
 ```{r}
+#| label: fig-grafico-objeto
+#| fig-cap: "Gráfico guardado como objeto"
 grafico
 ```
 
-Como decíamos, existen varios themes predeterminados en ggplot2. Los themes en `ggplot2` permiten personalizar la apariencia de los gráficos de manera detallada. Existen varios themes predeterminados que se pueden usar para cambiar el aspecto de los gráficos sin necesidad de realizar configuraciones complejas.
+Como decíamos, existen varios temas predeterminados en ggplot2. Los temas en `ggplot2` permiten personalizar la apariencia de los gráficos de manera detallada. Existen varios temas predeterminados que se pueden usar para cambiar el aspecto de los gráficos sin necesidad de realizar configuraciones complejas.
 
 Ya que nombramos al objeto gráfico, podemos añadir una capa fácilmente con el signo `+`
 
 El `theme_minimal` es un tema limpio y sencillo, con un fondo blanco y líneas de cuadrícula ligeras.
 
-```{r}
-grafico + theme_minimal()
-```
 
 El `theme_gray` es el tema predeterminado en `ggplot2`, con un fondo gris claro y líneas de cuadrícula blancas.
 
-```{r}
-grafico + theme_gray()
-```
 
 El `theme_bw` es similar al `theme_gray`, pero utiliza un fondo blanco y es útil para presentaciones en blanco y negro.
 
-```{r}
-grafico + theme_bw()
-```
 
 El `theme_classic` se asemeja los gráficos clásicos de R base, con un fondo blanco y ejes negros.
 
-```{r}
-grafico + theme_classic()
-```
 
 El `theme_void` elimina todos los elementos no esenciales del gráfico, dejando solo los datos. Es útil para gráficos personalizados donde se desea agregar y tener control de cada cosa de forma manual.
 
-```{r}
-grafico + theme_void()
-```
 
 El `theme_dark` utiliza un fondo oscuro con líneas de cuadrícula claras.
 
 ```{r}
+#| label: fig-themes
+#| fig-cap: "El mismo gráfico con seis temas predeterminados"
+#| fig-subcap:
+#|   - "theme_minimal()"
+#|   - "theme_gray()"
+#|   - "theme_bw()"
+#|   - "theme_classic()"
+#|   - "theme_void()"
+#|   - "theme_dark()"
+#| layout-ncol: 2
+#| fig-width: 4
+#| fig-asp: 0.7
+grafico + theme_minimal()
+grafico + theme_gray()
+grafico + theme_bw()
+grafico + theme_classic()
+grafico + theme_void()
 grafico + theme_dark()
 ```
 
-Cada uno de estos themes puede ser modificado y combinado con otros elementos para crear gráficos personalizados según las necesidades específicas del análisis. En particular, utilizaré el theme_minimal por preferencia personal. Pero recuerda que puedes utilizar el que se adapte mejor a tus necesidades.
+Cada uno de estos temas puede ser modificado y combinado con otros elementos para crear gráficos personalizados según las necesidades específicas del análisis. En particular, utilizaré el `theme_minimal` por preferencia personal. Pero recuerda que puedes utilizar el que se adapte mejor a tus necesidades.
+
+**Estilo de los gráficos del libro**
+
+A partir de aquí, los gráficos del libro usan `theme_minimal()` con algunos ajustes y una paleta de cinco colores. Para no repetir esas capas en cada gráfico, están guardadas en el archivo `tema_libro.R`, que puedes descargar de la carpeta `estilos` del [repositorio del libro](https://github.com/gonzaloalmendariz/rparaelanalisisdedatos). Se carga una sola vez, después de `ggplot2`:
+
+```{r}
+source("estilos/tema_libro.R")
+```
+
+El archivo usa `theme_set()`, que define el tema de todos los gráficos siguientes. Si no lo cargas, el código funciona igual, pero verás el fondo gris predeterminado y otros colores.
 
 ### Tipos de gráficos
 
@@ -943,17 +1149,18 @@ Un gráfico de barras es útil para visualizar la frecuencia de categorías o la
 Para crear un gráfico de barras en R, podemos usar la función `geom_bar()`. Si solo queremos contar las observaciones en una sola variable, podemos usar `geom_bar()` sin especificar ambos ejes:
 
 ```{r}
+#| label: fig-barras-continente
+#| fig-cap: "Número de países por continente, 2007"
+#| fig-asp: 0.48
 # Cuenta simple: nos quedamos con un solo año para que cada país aparezca una vez
 gapminder %>% 
   filter(year == 2007) %>% 
   ggplot(aes(x = continent, fill = continent)) +
   geom_bar() +
-  labs(
-    title = "Número de países por continente (2007)",
-    x = "Continente",
-    y = "Frecuencia"
-  ) +
-  theme_minimal()
+  labs(x = "Continente",
+       y = "Número de países") +
+  # El eje ya nombra cada continente, por eso quitamos la leyenda
+  theme(legend.position = "none")
 ```
 
 En este caso, el argumento `fill` se utiliza para rellenar las barras con colores diferentes según la categoría (en este caso, el continente). La diferencia entre `fill` y `color` es que `fill` se utiliza para rellenar el interior de las formas (como barras o áreas), mientras que `color` se usa para definir el color de los bordes de las formas.
@@ -982,26 +1189,26 @@ datos
 Luego, creamos el gráfico de barras especificando ambas coordenadas con `geom_col()`:
 
 ```{r}
-# Podemos usar la función reorder() para ordenar de mayor a menor en el gráfico
-ggplot(datos, aes(x = reorder(continent, n), y = n, fill = continent)) +
-  geom_col() +
-  labs(title = "Países con esperanza de vida mayor a 75 años en 2007",
-       x = "Continente",
-       y = "Número de Países",
-       fill = "Continente") +
-  theme_minimal()
+#| label: fig-barras-reorder
+#| fig-cap: "Países con esperanza de vida mayor a 75 años por continente, 2007"
+#| fig-asp: 0.48
+# Podemos usar la función reorder() para ordenar de menor a mayor en el gráfico
+ggplot(datos, aes(x = reorder(continent, n), y = n)) +
+  geom_col(fill = "#A0134F") +
+  labs(x = "Continente",
+       y = "Número de países")
 ```
 
 Podemos invertir fácilmente el gráfico usando `coord_flip()`:
 
 ```{r}
-ggplot(datos, aes(x = reorder(continent, n), y = n, fill = continent)) +
-  geom_col() +
-  labs(title = "Países con esperanza de vida mayor a 75 años en 2007",
-       x = "Continente",
-       y = "Número de Países",
-       fill = "Continente") +
-  theme_minimal() +
+#| label: fig-barras-horizontales
+#| fig-cap: "Barras horizontales con `coord_flip()`"
+#| fig-asp: 0.42
+ggplot(datos, aes(x = reorder(continent, n), y = n)) +
+  geom_col(fill = "#A0134F") +
+  labs(x = "Continente",
+       y = "Número de países") +
   coord_flip()
 ```
 
@@ -1012,12 +1219,13 @@ Un histograma es útil para visualizar la distribución de una variable numéric
 Para crear un histograma en R, usamos la función `geom_histogram()`:
 
 ```{r}
+#| label: fig-histograma
+#| fig-cap: "Distribución de la esperanza de vida, 1952 a 2007"
+#| fig-asp: 0.48
 ggplot(gapminder, aes(x = lifeExp)) +
-  geom_histogram(binwidth = 5, fill = "blue", color = "black") +
-  labs(title = "Distribución de la esperanza de vida",
-       x = "Esperanza de vida",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 5, fill = "#7486EE", color = "white") +
+  labs(x = "Esperanza de vida (años)",
+       y = "Frecuencia")
 ```
 
 **Gráfico de líneas**
@@ -1032,34 +1240,36 @@ gapminder %>%
   summarise(lifeExp_mean = mean(lifeExp))
 ```
 
-Otra ventaja de usar `dplyr` y `ggplot` juntos es que podemos unir ambos códigos con un pipe operator. Usamos `geom_line(color = "blue")` para crear el gráfico de líneas:
+Otra ventaja de usar `dplyr` y `ggplot` juntos es que podemos unir ambos códigos con un operador pipe. Usamos `geom_line()` para crear el gráfico de líneas y `geom_point()` para marcar los años con datos:
 
 ```{r}
+#| label: fig-lineas
+#| fig-cap: "Promedio de la esperanza de vida de los países, 1952 a 2007"
+#| fig-asp: 0.48
 gapminder %>%
   group_by(year) %>%
   summarise(lifeExp_mean = mean(lifeExp)) %>%
   ggplot(aes(x = year, y = lifeExp_mean)) +
-      geom_line(color = "blue") +
-  labs(title = "Tendencia de la esperanza de vida media a lo largo del tiempo",
-       x = "Año",
-       y = "Esperanza de vida media") +
-  theme_minimal()
+  geom_line(color = "#A0134F", linewidth = 1) +
+  geom_point(color = "#A0134F", size = 2) +
+  labs(x = "Año",
+       y = "Esperanza de vida media (años)")
 ```
 
-**Boxplot**
+**Diagrama de caja (boxplot)**
 
-Un boxplot es útil para visualizar la distribución de una variable y comparar distribuciones entre diferentes categorías. Hablaremos de él de forma más rigurosa en el siguiente capítulo
+Un diagrama de caja es útil para visualizar la distribución de una variable y comparar distribuciones entre diferentes categorías. Hablaremos de él de forma más rigurosa en el siguiente capítulo
 
-Para crear el boxplot de la esperanza de vida por continente, usamos `geom_boxplot()`:
+Para crear el diagrama de caja de la esperanza de vida por continente, usamos `geom_boxplot()`:
 
 ```{r}
-ggplot(gapminder, aes(x = continent, y = lifeExp, fill = continent)) +
-  geom_boxplot() +
-  labs(title = "Distribución de la esperanza de vida por continente",
-       x = "Continente",
-       y = "Esperanza de vida") +
-  theme_minimal() +
-  theme(legend.position = "none")
+#| label: fig-boxplot-continente
+#| fig-cap: "Distribución de la esperanza de vida por continente, 1952 a 2007"
+#| fig-asp: 0.5
+ggplot(gapminder, aes(x = continent, y = lifeExp)) +
+  geom_boxplot(fill = "#D5DAFA") +
+  labs(x = "Continente",
+       y = "Esperanza de vida (años)")
 ```
 
 Estos son algunos de los tipos de gráficos que utilizaremos para analizar datos en los próximos capítulos. Cada uno tiene su utilidad específica y pueden añadirse más detalles en función del objetivo que se tenga para la investigación.
@@ -1167,7 +1377,7 @@ bienestar = bienestar %>%
 head(bienestar, 10)
 ```
 
-![Manipular datos es parte esencial de un análisis bien estructurado](images/flor/flor-manipula-datos.png){fig-align="center" width="453"}
+![Manipular datos es parte esencial de un análisis bien estructurado](images/flor/flor-manipula-datos.png){fig-align="center" width="80%"}
 
 Flor era consciente de que podía interpretar mejor sus resultados visualmente, así que decidió usar ggplot2 para crear VISUALIZACIONES.
 
@@ -1178,57 +1388,52 @@ library(ggplot2)
 Quería mostrar cómo variaba el ingreso promedio entre regiones. Usó `geom_col()` para crear un gráfico de barras.
 
 ```{r}
+#| label: fig-flor-ingreso-region
+#| fig-cap: "Ingreso mensual promedio por región"
+#| fig-asp: 0.36
 # Gráfico de barras del ingreso promedio por región
 ggplot(ingreso_por_region, aes(x = reorder(region, ingreso_promedio), 
-                               y = ingreso_promedio, 
-                               fill = region)) +
-  geom_col() +
-  labs(
-    title = "Ingreso Promedio por Región",
-    x = "Región",
-    y = "Ingreso Promedio"
-  ) +
-  coord_flip() +
-  theme_minimal()
+                               y = ingreso_promedio)) +
+  geom_col(fill = "#A0134F", width = 0.7) +
+  labs(x = "Región",
+       y = "Ingreso promedio") +
+  coord_flip()
 ```
 
 Luego, quería explorar la relación entre el ingreso y el acceso a servicios básicos.
 
 ```{r}
+#| label: fig-flor-ingreso-servicios
+#| fig-cap: "Acceso a servicios básicos e ingreso mensual por localidad"
+#| fig-asp: 0.65
 # Gráfico de dispersión por localidad
 ggplot(bienestar, aes(x = acceso_a_servicios, 
                       y = ingreso_mensual, 
                       color = region)) +
  # Le puso puntos con transparencia para mejor visualización
-   geom_point(size = 3, alpha = 0.7) +  
-  labs(
-    title = "Relación entre Acceso a Servicios Básicos e Ingreso por Localidad",
-    x = "Acceso a Servicios Básicos (%)",
-    y = "Ingreso Mensual",
-    color = "Región"
-  ) +
-  theme_minimal()
+  geom_point(size = 1.5, alpha = 0.6) +  
+  labs(x = "Acceso a servicios básicos (%)",
+       y = "Ingreso mensual",
+       color = "Región")
 ```
 
 Finalmente, Flor decidió analizar cómo variaba el ingreso por nivel educativo, usando facetas para separar cada región.
 
 ```{r}
+#| label: fig-flor-ingreso-educacion
+#| fig-cap: "Ingreso mensual por nivel educativo y región"
+#| fig-asp: 0.6
 # Gráfico de facetas
-ggplot(bienestar, aes(x = nivel_educativo, 
-                      y = ingreso_mensual, 
-                      fill = nivel_educativo)) +
-  geom_boxplot() +
+ggplot(bienestar, aes(x = ingreso_mensual, 
+                      y = nivel_educativo)) +
+  geom_boxplot(fill = "#D5DAFA", outlier.size = 0.8) +
   facet_wrap(~ region) +
-  labs(
-    title = "Ingreso Mensual por Nivel Educativo y Región",
-    x = "Nivel Educativo",
-    y = "Ingreso Mensual"
-  ) +
-  theme_minimal() +
-  theme(legend.position = "none")
+  scale_x_continuous(breaks = c(1000, 3000, 5000)) +
+  labs(x = "Ingreso mensual",
+       y = "Nivel educativo")
 ```
 
-![Los gráficos nos ayudan a representar el comportamiento de nuestras variables y la relación entre ellas](images/flor/flor-pinta-graficos.png){fig-align="center" width="444"}
+![Los gráficos nos ayudan a representar el comportamiento de nuestras variables y la relación entre ellas](images/flor/flor-pinta-graficos.png){fig-align="center" width="80%"}
 
 ## Resumen del capítulo
 

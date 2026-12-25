@@ -1,3 +1,6 @@
+/* Letras de la web. Sin esta línea se usaban las del sistema */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Literata:wght@400;600&display=swap");
+
 /* ============================================================
    La Datafora — estilos no intrusivos (layout Quarto intacto)
    ============================================================ */
@@ -7,9 +10,9 @@
   --bg:        #f9f7f3;   /* fondo crema */
   --bg-soft:   #f6f3ef;   /* panel suave */
   --text:      #2b2b2b;   /* texto principal */
-  --accent:    #8a5a44;   /* marrón principal */
-  --accent2:   #c7a47a;   /* arena suave */
-  --link:      #4a5d68;   /* azul grisáceo elegante */
+  --accent:    #a0134f;   /* magenta, el mismo de los gráficos y del PDF */
+  --accent2:   #7486ee;   /* azul de los gráficos */
+  --link:      #3d4eb0;   /* azul oscuro */
   --border:    #e0dcd5;   /* borde suave */
 }
 
@@ -61,7 +64,7 @@ a:hover {
   transition: background-color .2s ease, color .2s ease, transform .2s ease;
 }
 
-/* Hover/activo: fondo marrón + texto y números en blanco */
+/* Hover/activo: fondo magenta + texto y números en blanco */
 .sidebar nav a:hover,
 .sidebar nav a.active {
   background: var(--accent);
@@ -95,7 +98,7 @@ a:hover {
   transition: background-color .2s ease, color .2s ease, transform .2s ease;
 }
 
-/* Hover/activo: fondo marrón + texto y números en blanco */
+/* Hover/activo: fondo magenta + texto y números en blanco */
 #quarto-margin-sidebar #TOC a:hover,
 #quarto-margin-sidebar #TOC a.active {
   background: var(--accent);
@@ -141,20 +144,55 @@ figcaption, pre, code, blockquote {
 .quarto-figure figcaption {
   font-size: .9rem;
   color: #6a6a6a;
-  font-style: italic;
   margin-top: .35rem;
 }
 
 /* ============================================================
    Código (tono suave acorde a la paleta)
    ============================================================ */
-pre.sourceCode,
-pre code {
+pre.sourceCode {
   background: #f1eee9;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  padding: 1rem;
+  border: 0;
+  border-left: 3px solid var(--accent2);
+  border-radius: 4px;
+  padding: .8rem 1rem;
   font-size: .9rem;
+}
+pre code { background: none; border: 0; padding: 0; }
+
+/* Resultados de R: sin fondo, para distinguirlos del código */
+.cell-output pre { padding: .2rem 1rem; font-size: .85rem; }
+
+/* ============================================================
+   Tablas y fórmulas anchas: se desplazan dentro de su espacio
+   ============================================================ */
+main.content table { font-size: .95rem; }
+main.content table td, main.content table th { text-align: left; }
+main.content table:not(.resultado table) thead { background: #e4e8fc; }
+
+/* Data frames que devuelve el código (estilos/resultados.R) */
+.resultado { margin: .4rem 0 1.4rem 1rem; overflow-x: auto; }
+main.content .resultado table { width: auto; font-size: .85rem; border-collapse: collapse; margin: 0; }
+.resultado th, .resultado td {
+  padding: .2rem .9rem .2rem 0;
+  text-align: left;
+  vertical-align: top;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.resultado thead tr { border-bottom: 2px solid var(--accent2); }
+.resultado th span { display: block; font-weight: 400; font-size: .75rem; color: #75686d; }
+.resultado .num { text-align: right; }
+.resultado p { font-size: .75rem; color: #75686d; margin: .3rem 0 0; text-align: left; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
+
+@media (max-width: 767.98px){
+  main.content table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  main.content table td, main.content table th { min-width: 7rem; }
 }
 
 /* ============================================================
