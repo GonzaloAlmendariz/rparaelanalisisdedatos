@@ -158,9 +158,41 @@
   \else\usebox{\pandoc@box}\fi}}
 \makeatother
 
-% Tablas: letra algo menor y filas más separadas
+% Tablas del texto: encabezado con fondo, letra de los títulos y líneas finas
 \usepackage{etoolbox}
-\AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.15}}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\definecolor{azulclaro}{HTML}{E4E8FC}
+\definecolor{lineatabla}{HTML}{DCD3D7}
+\arrayrulecolor{lineatabla}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+% Línea fina después de cada fila
+\makeatletter
+\renewcommand{\LT@t@bularcr}{\ifnum0=`{}\fi\cr\noalign{{\color{lineatabla}\hrule height 0.4pt}\penalty0 }}
+\makeatother
+% El título, el encabezado y las primeras filas de una tabla van juntos
+\usepackage{needspace}
+\AtBeginEnvironment{longtable}{%
+  \Needspace{100pt}%
+  \sffamily\footnotesize
+  \renewcommand{\arraystretch}{1.45}%
+  \renewcommand{\toprule}{\rowcolor{azulclaro}}%
+  \renewcommand{\midrule}{}%
+  \renewcommand{\bottomrule}{}}
+
+% Data frames que devuelve el código (estilos/resultados.R)
+\newenvironment{resultado}[1]
+  {\par\addvspace{4pt}\begingroup\sffamily\footnotesize\color{tintalibro}%
+   \setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}%
+   \noindent\hspace*{10pt}\begin{tabular}[t]{#1}}
+  {\end{tabular}\par\nopagebreak\endgroup}
+\newcommand{\tiporesultado}[1]{\textcolor{notalibro}{\scriptsize #1}}
+\newcommand{\lineaencabezado}{\noalign{\vskip 1.5pt}\arrayrulecolor{azullibro}\specialrule{0.8pt}{0pt}{2.5pt}\arrayrulecolor{lineatabla}}
+\newcommand{\notaresultado}[1]{{\par\nopagebreak\vspace{1pt}\noindent\hspace*{10pt}%
+  \parbox{\dimexpr\linewidth-10pt}{\raggedright\sffamily\scriptsize\color{notalibro}#1}\par\addvspace{4pt}}}
 
 % --- Soporte manual para caracteres Unicode tipo bloque (sparklines) ---
 \DeclareUnicodeCharacter{2581}{\rule{1ex}{0.2ex}} % ▁

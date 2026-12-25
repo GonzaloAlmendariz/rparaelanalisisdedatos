@@ -934,10 +934,12 @@ Imagina que estamos ante un juicio sobre la culpabilidad de una persona. En este
 
 Ahora, piensa en las **cuatro posibles situaciones** en las que se puede dar su veredicto:
 
-| **Decisión tomada** | **El acusado es realmente inocente (**$H_0$ es verdadera) | **El acusado es realmente culpable (**$H_1$ es verdadera) |
-|------------------------|------------------------|------------------------|
+| **Decisión tomada** | **El acusado es realmente inocente ($H_0$ es verdadera)** | **El acusado es realmente culpable ($H_1$ es verdadera)** |
+|--------------------------|-------------------------------------|-------------------------------------|
 | **Declararlo culpable** (rechazar $H_0$) | **Error Tipo I** ($\alpha$): Se condena a un inocente. | **Correcto positivo**: Se condena a un culpable. También llamado **Poder** ($1 - \beta$). |
 | **Declararlo inocente (no rechazar** $H_0$) | **Correcto negativo**: Se absuelve a un inocente. | **Error Tipo II** ($\beta$): Se absuelve a un culpable. |
+
+: Decisiones posibles en un juicio {#tbl-juicio}
 
 Para desglosar la tabla. En el veredicto pueden suceder **cuatro situaciones distintas**, dependiendo de la decisión tomada y la realidad sobre la culpabilidad del acusado. Estos escenarios tienen su equivalente en estadística cuando realizamos una prueba de hipótesis.
 

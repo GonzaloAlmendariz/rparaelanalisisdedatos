@@ -711,10 +711,12 @@ $$
 
 Dado que los datos son los siguientes:
 
-| Zona   | Sí ($x$) | No ($n - x$) | Total ($n$) |
+| **Zona** | **Sí ($x$)** | **No ($n - x$)** | **Total ($n$)** |
 |--------|----------|--------------|-------------|
 | Urbana | 141      | 59           | 200         |
 | Rural  | 70       | 80           | 150         |
+
+: Apoyo a la propuesta según la zona {#tbl-apoyo-zona}
 
 -   Éxitos en zonas urbanas: $x_1 = 141$.
 -   Éxitos en zonas rurales: $x_2 = 70$.
@@ -1008,6 +1010,8 @@ Para medir la satisfacción, cada empleado calificó su experiencia laboral en u
 | 5 - 6          | Neutral                   |
 | 7 - 8          | Satisfecho                |
 | 9 - 10         | Muy satisfecho            |
+
+: Escala de satisfacción laboral {#tbl-escala}
 
 ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar múltiples t-tests (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo**, lo que indicaría que las diferencias observadas **no se deben al azar**.
 
@@ -1392,13 +1396,15 @@ tidy(
 ```
 
 | **Situación** | **Prueba Paramétrica** | **Alternativa No Paramétrica** |
-|----|----|----|
+|------------------------------|---------------------------------|-------------------------------------|
 | Media en una muestra | t-test para una muestra | Wilcoxon Signed-Rank Test |
 | Medias entre dos grupos | t-test para muestras independientes | Mann-Whitney U (Wilcoxon Rank-Sum) |
 | Medias en muestras relacionadas | t-test pareado | Wilcoxon Signed-Rank Test (`paired = TRUE`) |
 | Medias entre más de dos grupos | ANOVA | Kruskal-Wallis Test + Prueba de Dunn |
 | Proporción en una muestra | z-test de proporciones | Prueba Binomial |
 | Proporciones entre grupos | z-test de diferencia de proporciones | Fisher o Chi-Cuadrado |
+
+: Pruebas paramétricas y sus alternativas no paramétricas {#tbl-alternativas}
 
 ## Remuestreo e inferencia con el paquete infer
 

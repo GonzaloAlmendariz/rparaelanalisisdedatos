@@ -35,7 +35,13 @@ Este capítulo es extenso, ya que cubre una amplia gama de conceptos fundamental
 
 Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
 
-![Elaboración propia](images/figuras/observacion-y-variable-ciudades.png)
+```{r}
+#| label: fig-observacion-ciudades
+#| fig-cap: "Observación y variable en un conjunto de datos de tres ciudades"
+#| fig-asp: 0.46
+#| echo: false
+fig_observacion("Ciudad", c("Lima", "Bogotá", "Lima", "Santiago", "Bogotá", "Lima"))
+```
 
 Recuerda que, en el capítulo anterior, cuando exploramos los tipos de objetos en R, vimos que, a diferencia de una matriz (que también tiene una forma tabular pero almacena datos de un solo tipo), un `data.frame` permite que cada columna contenga datos de diferentes tipos. Esto significa que podemos trabajar simultáneamente con variables numéricas, categóricas o lógicas dentro de una misma estructura.
 
@@ -74,7 +80,24 @@ encuesta$Medio_de_comunicación_preferido
 
 Para observar el data.frame de manera visual, podemos localizar su nombre en el panel de objetos (**Environment** en RStudio, **Variables** en Positron) y hacer clic en el ícono de la tabla que aparece al lado. Esto abrirá una vista interactiva en forma de hoja de cálculo, donde podrás explorar las filas y columnas de tu conjunto de datos. En Positron, esta vista se llama **Data Explorer** e incluye un resumen de cada variable.
 
-![Vista de un data.frame en RStudio. Elaboración propia](images/capturas/environment-abrir-dataframe.png)
+```{r}
+#| label: fig-abrir-dataframe
+#| fig-cap: "Ícono de tabla del panel Environment de RStudio y vista del data frame"
+#| fig-asp: 0.47
+#| echo: false
+celdas <- encuesta
+names(celdas)[3] <- "Medio_de_comunicación_preferido"
+lienzo(4.7) +
+  ventana(0.05, 4.67, 9.9, 1.25, "Environment") +
+  mono(0.25, 3.95, "encuesta     5 obs. of 3 variables", tam = 2.8) +
+  annotate("rect", xmin = 9.2, xmax = 9.6, ymin = 3.65, ymax = 3.95, fill = "white",
+           colour = tinta, linewidth = 0.4) +
+  annotate("segment", x = c(9.2, 9.2, 9.4), xend = c(9.6, 9.6, 9.4), y = c(3.85, 3.75, 3.65),
+           yend = c(3.85, 3.75, 3.95), linewidth = 0.3) +
+  annotate("point", x = 9.4, y = 3.8, shape = 21, size = 9, colour = magenta, stroke = 0.8) +
+  flecha(9.1, 3.55, 7.9, 3.1, magenta) +
+  dibujar_tabla(celdas, 1.2, 3.05, c(1.1, 1.6, 5.1), alto = 0.49)
+```
 
 Otra forma, desde la consola, es usar la función `View()`. Por ejemplo, si tu **data.frame** se llama `encuesta`, simplemente escribe el siguiente código en la consola:
 
@@ -284,53 +307,30 @@ Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Est
 ```{r}
 #| label: fig-limpieza
 #| fig-cap: "Problemas frecuentes en una base y su corrección"
-#| fig-asp: 0.72
+#| fig-asp: 0.6
 #| echo: false
-# Tabla dibujada celda por celda. Las celdas con problemas van en color.
-tabla <- function(celdas, izquierda, arriba, anchos, resaltadas = NULL, color = NULL) {
-  bordes <- izquierda + c(0, cumsum(anchos))
-  d <- expand.grid(fila = seq_len(nrow(celdas)), col = seq_len(ncol(celdas)))
-  d$texto <- celdas[cbind(d$fila, d$col)]
-  d$x0 <- bordes[d$col]
-  d$x1 <- bordes[d$col + 1]
-  d$y1 <- arriba - (d$fila - 1) * 0.5
-  d$fondo <- ifelse(d$fila == 1, "#D5DAFA", "white")
-  clave <- paste(d$fila, d$col)
-  d$fondo[clave %in% resaltadas] <- color
-  list(
-    geom_rect(data = d, aes(xmin = x0, xmax = x1, ymin = y1 - 0.5, ymax = y1),
-              fill = d$fondo, colour = gris, linewidth = 0.3),
-    geom_text(data = d, aes(x = (x0 + x1) / 2, y = y1 - 0.25, label = texto),
-              size = 2.5, fontface = ifelse(d$fila == 1, "bold", "plain"))
-  )
-}
-antes <- rbind(c("ID", "Edad ", "INGRESO mensual"),
-               c("1", "25", "1500"),
-               c("2", "30", "dos mil"),
-               c("2", "30", "dos mil"),
-               c("3", "", "2500"))
-despues <- rbind(c("id", "edad", "ingreso_mensual"),
-                 c("1", "25", "1500"),
-                 c("2", "30", "2000"),
-                 c("3", "NA", "2500"))
-lienzo(7.2) +
-  rotulo(0.1, 6.95, "Base original", h = 0, negrita = TRUE) +
-  tabla(antes, 0.1, 6.65, c(0.7, 1.1, 2.4),
-        c("1 1", "1 2", "1 3", "3 3", "4 1", "4 2", "4 3", "5 2"), "#E3B9CA") +
-  rotulo(4.9, 6.4, "Nombres de columnas inconsistentes", h = 0) +
-  rotulo(4.9, 5.4, "Tipo de dato incorrecto: texto en vez de número", h = 0) +
-  rotulo(4.9, 4.9, "Fila duplicada", h = 0) +
-  rotulo(4.9, 4.4, "Valor faltante en la edad", h = 0) +
-  guia(4.35, 6.4, 4.8, 6.4) + guia(4.35, 5.4, 4.8, 5.4) +
-  guia(4.35, 4.9, 4.8, 4.9) + guia(4.35, 4.4, 4.8, 4.4) +
-  flecha(2.2, 3.95, 2.2, 3.15) +
-  rotulo(0.1, 2.85, "Base limpia", h = 0, negrita = TRUE) +
-  tabla(despues, 0.1, 2.55, c(0.7, 1.1, 2.4),
-        c("1 1", "1 2", "1 3", "3 3", "4 2"), "#CBE3D5") +
-  rotulo(4.9, 2.3, "Nombres uniformes", h = 0) +
-  rotulo(4.9, 1.3, "Ingreso convertido en número", h = 0) +
-  rotulo(4.9, 0.8, "Valor faltante registrado como NA", h = 0) +
-  guia(4.35, 2.3, 4.8, 2.3) + guia(4.35, 1.3, 4.8, 1.3) + guia(4.35, 0.8, 4.8, 0.8)
+# Las celdas con problemas van en rosa y las corregidas, en verde
+antes <- data.frame(ID = c(1, 2, 2, 3), "Edad " = c("25", "30", "30", ""),
+                    "INGRESO mensual" = c("1500", "dos mil", "dos mil", "2500"), check.names = FALSE)
+despues <- data.frame(id = 1:3, edad = c(25, 30, NA), ingreso_mensual = c(1500, 2000, 2500))
+problemas <- matrix(NA, 4, 3)
+problemas[3, ] <- problemas[2, 3] <- problemas[4, 2] <- tono_rosa
+corregidas <- matrix(NA, 3, 3)
+corregidas[2, 3] <- corregidas[3, 2] <- tono_verde
+nota <- function(y, texto) list(guia(4.35, y, 4.8, y), rotulo(4.9, y, texto, h = 0))
+lienzo(6) +
+  rotulo(0.1, 5.8, "Base original", h = 0, negrita = TRUE) +
+  dibujar_tabla(antes, 0.1, 5.55, c(0.7, 1.1, 2.4), problemas, encabezado = tono_rosa) +
+  nota(5.3, "Nombres de columnas inconsistentes") +
+  nota(4.3, "Tipo de dato incorrecto: texto en vez de número") +
+  nota(3.8, "Fila duplicada") +
+  nota(3.3, "Valor faltante en la edad") +
+  flecha(2.2, 2.95, 2.2, 2.5) +
+  rotulo(0.1, 2.35, "Base limpia", h = 0, negrita = TRUE) +
+  dibujar_tabla(despues, 0.1, 2.1, c(0.7, 1.1, 2.4), corregidas, encabezado = tono_verde) +
+  nota(1.85, "Nombres uniformes") +
+  nota(0.85, "Ingreso convertido en número") +
+  nota(0.35, "Valor faltante registrado como NA")
 ```
 
 **Manejo de valores faltantes**
@@ -486,7 +486,21 @@ El atajo es el mismo en RStudio y en Positron, pero cada programa puede insertar
 
 Para poder realizar múltiples acciones en secuencia conectando cada acción con la siguiente a través de "tuberías" debemos utilizar lo que se llama el *pipe operator* (`%>%`).
 
-![](images/figuras/operador-pipe.png)
+```{r}
+#| label: fig-pipe
+#| fig-cap: "Paso de los datos de una función a la siguiente con el operador pipe"
+#| fig-asp: 0.3
+#| echo: false
+lienzo(3) +
+  caja(1.35, 1.7, 2.5, 1.2, "gapminder", "1704 filas") +
+  flecha(2.7, 1.7, 3.55, 1.7, magenta) +
+  caja(5, 1.7, 2.8, 1.2, "filter()", "142 filas del año 2007") +
+  flecha(6.5, 1.7, 7.35, 1.7, magenta) +
+  caja(8.65, 1.7, 2.5, 1.2, "arrange()", "142 filas ordenadas") +
+  mono(3.12, 2.1, "%>%", h = 0.5, v = 0.5, negrita = TRUE, color = magenta) +
+  mono(6.92, 2.1, "%>%", h = 0.5, v = 0.5, negrita = TRUE, color = magenta) +
+  mono(5, 0.5, "gapminder %>% filter(year == 2007) %>% arrange(pop)", h = 0.5, v = 0.5, tam = 2.9)
+```
 
 Lo iremos viendo, de momento tienes que conocer algunas de las principales funciones de dplyr:
 
@@ -515,7 +529,24 @@ A continuación, verás que muchas de las funciones terminan con un comando `hea
 
 La función `filter()` nos ayuda a filtrar filas bajo una condición.
 
-![Elaboración propia](images/figuras/dplyr-filter.png)
+```{r}
+#| label: fig-filter
+#| fig-cap: "Filas que conserva filter()"
+#| fig-asp: 0.33
+#| echo: false
+# Cuatro filas de gapminder para ilustrar los verbos de dplyr
+mini <- subset(as.data.frame(gapminder::gapminder), country %in% c("Peru", "Chile") & year >= 2002,
+               select = c(country, year, lifeExp))
+mini$country <- as.character(mini$country)
+mini$lifeExp <- sprintf("%.1f", mini$lifeExp)
+rownames(mini) <- NULL
+anchos_mini <- c(1.3, 0.95, 1.25)
+del_2007 <- mini$year == 2007
+fig_verbo("filter(year == 2007)", mini, mini[del_2007, ], anchos_mini, anchos_mini,
+          fondos_antes = por_filas(ifelse(del_2007, tono_azul, NA), 3),
+          fondos_despues = por_filas(rep(tono_azul, 2), 3),
+          apagadas = por_filas(!del_2007, 3))
+```
 
 Utilizando el pipe operator (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
 
@@ -567,7 +598,16 @@ gapminder %>%
 
 Utilizamos la función `select()` para filtrar por las columnas que son de nuestro interés. Muchas veces vamos a querer seleccionar solo algunas para nuestro análisis.
 
-![](images/figuras/dplyr-select.png)
+```{r}
+#| label: fig-select
+#| fig-cap: "Columnas que conserva select()"
+#| fig-asp: 0.33
+#| echo: false
+fig_verbo("select(country, lifeExp)", mini, mini[c("country", "lifeExp")], anchos_mini, anchos_mini[c(1, 3)],
+          fondos_antes = por_columnas(c(tono_azul, NA, tono_azul), 4),
+          fondos_despues = por_columnas(rep(tono_azul, 2), 4),
+          apagadas = por_columnas(c(FALSE, TRUE, FALSE), 4))
+```
 
 Como argumentos `select()` solo necesita el nombre de la columna de interés.
 
@@ -584,7 +624,17 @@ gapminder %>%
 
 Utilizamos la función `arrange()` para poder ordenar las observaciones (filas) que tengamos.
 
-![](images/figuras/dplyr-arrange.png)
+```{r}
+#| label: fig-arrange
+#| fig-cap: "Filas ordenadas con arrange(), de menor a mayor esperanza de vida"
+#| fig-asp: 0.33
+#| echo: false
+tonos <- c("#F6E7ED", "#E9C3D1", "#D797B0", "#C4708F")
+orden <- order(as.numeric(mini$lifeExp))
+fig_verbo("arrange(lifeExp)", mini, mini[orden, ], anchos_mini, anchos_mini,
+          fondos_antes = por_filas(tonos[rank(as.numeric(mini$lifeExp))], 3),
+          fondos_despues = por_filas(tonos, 3))
+```
 
 Imagina que queremos ordenarlo por quien tenga la menor esperanza de vida.
 
@@ -624,7 +674,16 @@ gapminder %>%
 
 Usamos la función `mutate()` para modificar columna existentes o crear nuevas.
 
-![](images/figuras/dplyr-mutate.png)
+```{r}
+#| label: fig-mutate
+#| fig-cap: "Columna nueva creada con mutate()"
+#| fig-asp: 0.33
+#| echo: false
+nueva <- transform(mini, meses = round(as.numeric(lifeExp) * 12))
+fig_verbo("mutate(meses = lifeExp * 12)", mini, nueva, anchos_mini, c(anchos_mini, 1.1),
+          fondos_antes = por_columnas(c(NA, NA, tono_azul), 4),
+          fondos_despues = por_columnas(c(NA, NA, tono_azul, tono_rosa), 4))
+```
 
 Crear una nueva columna con el Producto Interno Bruto (PIB)
 
@@ -679,7 +738,16 @@ gapminder %>%
 
 Cuando queremos obtener estadísticas resumidas de una o más variables (por ejemplo, calcular promedios, totales o conteos) usamos funciones como `summarise()`. Esta nos permite condensar la información y obtener un nuevo dataframe con solo los valores que nos interesan. En las versiones recientes de dplyr también existe `reframe()`, que no la reemplaza sino que la complementa. Lo esencial es lo siguiente: usa `summarise()` si quieres un resumen con una sola fila por grupo, y `reframe()` si necesitas que el resultado tenga más de una fila por grupo.
 
-![](images/figuras/dplyr-summarise.png)
+```{r}
+#| label: fig-summarise
+#| fig-cap: "Varias filas resumidas en una con summarise()"
+#| fig-asp: 0.33
+#| echo: false
+fig_verbo("summarise(media = mean(lifeExp))", mini,
+          data.frame(media = sprintf("%.1f", mean(as.numeric(mini$lifeExp)))), anchos_mini, 1.4,
+          fondos_antes = por_columnas(c(NA, NA, tono_azul), 4),
+          fondos_despues = matrix(tono_azul))
+```
 
 Supongamos que queremos conocer la esperanza de vida media.
 
@@ -728,7 +796,20 @@ Lo tenemos para un año, pero si quisiéramos aplicarlo para **cada año** esto 
 
 La función `group_by` le dice a dplyr que realice las operaciones por grupos en vez de aplicarlas a todo el dataset a la vez.
 
-![](images/figuras/dplyr-group-by.png)
+```{r}
+#| label: fig-group-by
+#| fig-cap: "Un resumen por cada año con group_by() y summarise()"
+#| fig-asp: 0.33
+#| echo: false
+por_anio <- aggregate(as.numeric(lifeExp) ~ year, mini, mean)
+names(por_anio)[2] <- "media"
+por_anio$media <- sprintf("%.1f", por_anio$media)
+tono_anio <- c("2002" = tono_azul, "2007" = tono_ocre)
+fig_verbo("group_by(year) %>% summarise(media = mean(lifeExp))", mini, por_anio,
+          anchos_mini, c(0.95, 1.2),
+          fondos_antes = por_filas(tono_anio[as.character(mini$year)], 3),
+          fondos_despues = por_filas(tono_anio, 2))
+```
 
 Para ello simplemente tenemos que especificar la variable a agrupar, en este caso, los años.
 

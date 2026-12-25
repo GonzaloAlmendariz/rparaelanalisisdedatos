@@ -1168,22 +1168,25 @@ colnames(describe(gapminder_2007))
 Utilizando la selección, podemos ser más específicos con lo que queremos mostrar con describe.
 
 ```{r}
-describe(gapminder_2007)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
 Podemos especificar las variables que queremos describir introduciendo el nombre del dataset como primer argumento y las variables de interés luego.
 
 ```{r}
-describe(gapminder_2007, lifeExp)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007, lifeExp)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
 Puede ser que queramos que no tome en cuenta una variable, por ejemplo aquí el año no es muy útil para el análisis ya que esta filtrado al 2007. La podemos excluir con un signo `-`
 
 ```{r}
-describe(gapminder_2007, -year)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007, -year)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
 Otra forma alternativa es haciendo uso del paquete `dplyr` y `select()`.

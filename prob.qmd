@@ -794,11 +794,13 @@ Aunque nos estamos centrando en la distribución normal, las funciones dxxx, pxx
 Para sintetizar:
 
 | **Función** | **Descripción** | **Pregunta que Responde** | **Argumentos en R** |
-|----|----|----|----|
-| **`dnorm`** | Calcula la densidad de probabilidad en un valor dado. | ¿Qué tan común es observar este valor específico? | `dnorm(x, mean, sd)`<br>`x`: valor<br>`mean`: media<br>`sd`: desviación estándar |
-| **`pnorm`** | Calcula la probabilidad acumulada hasta un valor específico. | ¿Qué porcentaje de la población está por debajo de este valor? | `pnorm(q, mean, sd)`<br>`q`: valor cuantil<br>`mean`: media<br>`sd`: desviación estándar |
-| **`qnorm`** | Devuelve el valor asociado a una probabilidad acumulada dada. | ¿Qué valor corresponde a este percentil o probabilidad acumulada? | `qnorm(p, mean, sd)`<br>`p`: probabilidad acumulada<br>`mean`: media<br>`sd`: desviación estándar |
-| **`rnorm`** | Genera números aleatorios que siguen una distribución normal con parámetros definidos. | ¿Cómo puedo simular datos que sigan esta distribución? | `rnorm(n, mean, sd)`<br>`n`: número de valores<br>`mean`: media<br>`sd`: desviación estándar |
+|-----------|-------------------------|----------------------------|------------------------------------|
+| **`dnorm`** | Calcula la densidad de probabilidad en un valor dado. | ¿Qué tan común es observar este valor específico? | `dnorm(x, mean, sd)` |
+| **`pnorm`** | Calcula la probabilidad acumulada hasta un valor específico. | ¿Qué porcentaje de la población está por debajo de este valor? | `pnorm(q, mean, sd)` |
+| **`qnorm`** | Devuelve el valor asociado a una probabilidad acumulada dada. | ¿Qué valor corresponde a este percentil o probabilidad acumulada? | `qnorm(p, mean, sd)` |
+| **`rnorm`** | Genera números aleatorios que siguen una distribución normal con parámetros definidos. | ¿Cómo puedo simular datos que sigan esta distribución? | `rnorm(n, mean, sd)` |
+
+: Funciones de la distribución normal en R {#tbl-funciones-normal}
 
 ## Probabilidades y valor z
 
@@ -1022,14 +1024,14 @@ Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribució
 
 Recuerdas que vimos en el capítulo anterior que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
 
-| Medida | Parámetro (población) | Estadístico (muestra) |
+| **Medida** | **Parámetro (población)** | **Estadístico (muestra)** |
 |:--------------------|:---------------------:|:---------------------:|
 | Proporción          | $p$                   | $\hat{p}$             |
 | Media               | $\mu$                 | $\bar{x}$             |
 | Desviación estándar | $\sigma$              | $s$                   |
 | Tamaño              | $N$                   | $n$                   |
 
-: Símbolos de los parámetros y los estadísticos
+: Símbolos de los parámetros y los estadísticos {#tbl-simbolos}
 
 El propósito de una distribución muestral es comprender cómo varía un estadístico (como la media) cuando repetimos el proceso de muestreo múltiples veces. En estadística, pocas veces tenemos acceso a toda la población, por lo que, en la práctica, trabajamos con muestras para hacer inferencias sobre esa población completa. Sin embargo, al tomar solo una muestra, no tenemos la certeza de que su media sea exactamente la media de la población, ya que siempre existirá cierta variación entre diferentes muestras. Aquí es donde la **Ley de los Grandes Números** nos recuerda que, a medida que aumenta el tamaño de la muestra, la media muestral tenderá a acercarse a la media poblacional.
 
