@@ -198,7 +198,7 @@ data <- data.frame(
 
 # Crear el gráfico
 ggplot(data, aes(x = x, y = y, color = confidence, fill = confidence)) +
-  geom_line(size = 1) +
+  geom_line(linewidth = 1) +
   geom_ribbon(data = subset(data, x >= -z_values[1] & x <= z_values[1] & confidence == "90%"), aes(ymin = 0, ymax = y), alpha = 0.2) +
   geom_ribbon(data = subset(data, x >= -z_values[2] & x <= z_values[2] & confidence == "95%"), aes(ymin = 0, ymax = y), alpha = 0.2) +
   geom_ribbon(data = subset(data, x >= -z_values[3] & x <= z_values[3] & confidence == "99%"), aes(ymin = 0, ymax = y), alpha = 0.2) +
@@ -243,7 +243,7 @@ data_t <- data.frame(
 
 # Crear el gráfico de la distribución t
 ggplot(data_t, aes(x = x, y = y, color = df)) +
-  geom_line(size = 1) +  # Dibujar las curvas
+  geom_line(linewidth = 1) +  # Dibujar las curvas
   # Rellenar solo el 95% central de cada distribución
   geom_ribbon(data = subset(data_t, df == "df = 3" & x >= -t_critical[1] & x <= t_critical[1]), 
               aes(ymin = 0, ymax = y, fill = df), alpha = 0.3) +
@@ -654,7 +654,7 @@ ggplot(grafico_prop, aes(x, y)) +
   theme_minimal()
 ```
 
-Puedes interactuar con el conceptos del intervalo en confianza en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
+Puedes interactuar con el concepto de intervalo de confianza en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
 
 O usa el QR:
 
@@ -662,7 +662,7 @@ O usa el QR:
 
 ## Contraste de hipótesis
 
-El contraste de hipótesis es una herramienta estadística que nos permite decidir si un resultado observado en una muestra nos da suficiente evidencia para apoyar una afirmación sobre una población. Existen varias pruebas pero se caracterizan por ser todas un **proceso organizado que nos ayuda a diferenciar entre resultados que podrían ocurrir solo por variación aleatoria y aquellos que son lo suficientemente inusuales como para indicar un efecto real**.
+El contraste de hipótesis es una herramienta estadística que nos permite decidir si un resultado observado en una muestra nos da suficiente evidencia para apoyar una afirmación sobre una población.
 
 Aunque existen diversas pruebas, todas siguen un **proceso estructurado y sistemático** diseñado para diferenciar entre resultados que podrían ocurrir únicamente por variación aleatoria y aquellos que son **estadísticamente significativos**, es decir, lo suficientemente inusuales como para sugerir la presencia de un patrón o efecto real en la población.
 
@@ -703,7 +703,7 @@ df <- data.frame(x, y)
 
 # Crear el gráfico
 ggplot(df, aes(x, y)) +
-  geom_line(size = 1, color = "blue") +  # Línea de la distribución nula
+  geom_line(linewidth = 1, color = "blue") +  # Línea de la distribución nula
   labs(
     title = TeX("Distribución Nula: $H_0$"),
     x = TeX("Estadístico de prueba ($z$ o $t$)"),
@@ -750,13 +750,13 @@ grafico_normal <- expand.grid(x = seq(-4, 4, length.out = 1000), alpha = alpha_v
 # Crear el gráfico con facet_wrap para diferentes niveles de alpha
 ggplot(grafico_normal, aes(x = x, y = y)) +
   # Curva de densidad normal estándar
-  geom_line(color = "blue", size = 1) +
+  geom_line(color = "blue", linewidth = 1) +
   # Sombrear zona de rechazo en la cola izquierda
   geom_area(data = subset(grafico_normal, x <= zona_rechazo_min), aes(x = x, y = y), fill = "red", alpha = 0.3) +
   # Sombrear zona de rechazo en la cola derecha
   geom_area(data = subset(grafico_normal, x >= zona_rechazo_max), aes(x = x, y = y), fill = "red", alpha = 0.3) +
   # Línea negra sólida para la media nula (0 en distribución normal estándar)
-  geom_vline(xintercept = 0, linetype = "solid", color = "black", size = 1) +
+  geom_vline(xintercept = 0, linetype = "solid", color = "black", linewidth = 1) +
   # Líneas punteadas en los valores críticos
   geom_vline(aes(xintercept = zona_rechazo_min), linetype = "dashed", color = "black") +
   geom_vline(aes(xintercept = zona_rechazo_max), linetype = "dashed", color = "black") +
@@ -789,11 +789,11 @@ grafico_normal <- expand.grid(x = seq(-4, 4, length.out = 1000), alpha = alpha_v
 # Crear el gráfico con facet_wrap para diferentes niveles de alpha
 ggplot(grafico_normal, aes(x = x, y = y)) +
   # Curva de densidad normal estándar
-  geom_line(color = "blue", size = 1) +
+  geom_line(color = "blue", linewidth = 1) +
   # Sombrear zona de rechazo en la cola izquierda
   geom_area(data = subset(grafico_normal, x <= zona_rechazo_max), aes(x = x, y = y), fill = "red", alpha = 0.3) +
   # Línea negra sólida para la media nula (0 en distribución normal estándar)
-  geom_vline(xintercept = 0, linetype = "solid", color = "black", size = 1) +
+  geom_vline(xintercept = 0, linetype = "solid", color = "black", linewidth = 1) +
   # Línea punteada en el valor crítico (únicamente en la izquierda)
   geom_vline(aes(xintercept = zona_rechazo_max), linetype = "dashed", color = "black") +
   # Facet wrap en una sola fila (disposición horizontal)
@@ -834,18 +834,18 @@ grafico_normal <- data.frame(x = x, y = y)
 # Crear el gráfico con zonas críticas
 ggplot(grafico_normal, aes(x = x, y = y)) +
   # Curva de densidad normal estándar
-  geom_line(color = "blue", size = 1) +
+  geom_line(color = "blue", linewidth = 1) +
   # Sombrear zona de rechazo en la cola izquierda
   geom_area(data = subset(grafico_normal, x <= zona_rechazo_min), aes(x = x, y = y), fill = "red", alpha = 0.3) +
   # Sombrear zona de rechazo en la cola derecha
   geom_area(data = subset(grafico_normal, x >= zona_rechazo_max), aes(x = x, y = y), fill = "red", alpha = 0.3) +
   # Línea negra sólida para la media nula (0 en distribución normal estándar)
-  geom_vline(xintercept = 0, linetype = "solid", color = "black", size = 1) +
+  geom_vline(xintercept = 0, linetype = "solid", color = "black", linewidth = 1) +
   # Líneas punteadas en los valores críticos
   geom_vline(xintercept = c(zona_rechazo_min, zona_rechazo_max), linetype = "dashed", color = "black") +
   labs(
     title = "Prueba bilateral para una distribución estándar",
-    subtitle = TeX("$\\alpha = 0.5$ | Valores críticos $z \\pm 1.96"),
+    subtitle = TeX("$\\alpha = 0.05$ | Valores críticos $z = \\pm 1.96$"),
     x = "Estadístico z",
     y = "Densidad"
   ) +
@@ -1461,7 +1461,6 @@ library(dplyr)
 mu_H0 <- 0.60  # Media bajo H0 (60% de apoyo)
 mu_H1 <- 0.72  # Media bajo H1 (72% de apoyo, si hay un cambio real)
 alpha <- 0.05  # Nivel de significancia
-z_critical <- qnorm(1 - alpha, mean = mu_H0, sd = 0.05)  # Valor crítico basado en H0
 
 # Definir dos valores de desviación estándar
 sigma_low <- 0.03   # Baja desviación estándar
@@ -1475,23 +1474,25 @@ data_sigma <- expand.grid(x = x_vals, sigma = c(sigma_low, sigma_high))
 data_sigma <- data_sigma %>%
   mutate(y_H0 = dnorm(x, mean = mu_H0, sd = sigma),
          y_H1 = dnorm(x, mean = mu_H1, sd = sigma),
+         # Valor crítico de cada panel: deja un 5% de H0 a su derecha
+         z_critical = qnorm(1 - alpha, mean = mu_H0, sd = sigma),
          sigma_label = ifelse(sigma == sigma_low, "Baja Desviación Estándar", "Alta Desviación Estándar"))
 
 # Definir los valores para sombrear alpha, beta y el poder de la prueba
 alpha_data <- data_sigma %>%
-  filter(x >= z_critical & sigma == sigma)  # Área de error tipo I (alpha)
+  filter(x >= z_critical)  # Área de error tipo I (alpha)
 
 beta_data <- data_sigma %>%
-  filter(x <= z_critical & sigma == sigma)  # Área de error tipo II (beta)
+  filter(x <= z_critical)  # Área de error tipo II (beta)
 
 power_data <- data_sigma %>%
-  filter(x > z_critical & sigma == sigma)  # Área del poder de la prueba (1 - beta)
+  filter(x > z_critical)  # Área del poder de la prueba (1 - beta)
 
 # Graficar usando ggplot2 con facet_wrap() y colores para los errores y el poder
 ggplot(data_sigma, aes(x = x)) +
-  geom_line(aes(y = y_H0), color = "blue", size = 1, linetype = "dashed") +  # Curva H0
-  geom_line(aes(y = y_H1), color = "darkgreen", size = 1) +  # Curva H1
-  geom_vline(xintercept = z_critical, color = "red", linetype = "dashed") +  # Línea del valor crítico
+  geom_line(aes(y = y_H0), color = "blue", linewidth = 1, linetype = "dashed") +  # Curva H0
+  geom_line(aes(y = y_H1), color = "darkgreen", linewidth = 1) +  # Curva H1
+  geom_vline(aes(xintercept = z_critical), color = "red", linetype = "dashed") +  # Línea del valor crítico
   geom_ribbon(data = alpha_data, aes(ymin = 0, ymax = y_H0), fill = "red", alpha = 0.6) +  # Sombreado de alpha
   geom_ribbon(data = beta_data, aes(ymin = 0, ymax = y_H1), fill = "darkgreen", alpha = 0.6) +  # Sombreado de beta
   geom_ribbon(data = power_data, aes(ymin = 0, ymax = y_H1), fill = "skyblue", alpha = 0.6) +  # Sombreado del poder
@@ -1514,7 +1515,6 @@ library(dplyr)
 mu_H0 <- 0.60  # Media bajo H0 (60% de apoyo)
 mu_H1 <- 0.72  # Media bajo H1 (72% de apoyo, si hay un cambio real)
 alpha <- 0.05  # Nivel de significancia
-z_critical <- qnorm(1 - alpha, mean = mu_H0, sd = 0.05)  # Valor crítico basado en H0
 
 # Definir dos valores de desviación estándar (sin depender de n)
 sigma_small <- 0.08  # Alta variabilidad (similar a muestra pequeña)
@@ -1528,6 +1528,8 @@ data_n <- expand.grid(x = x_vals, sigma = c(sigma_small, sigma_large))
 data_n <- data_n %>%
   mutate(y_H0 = dnorm(x, mean = mu_H0, sd = sigma),
          y_H1 = dnorm(x, mean = mu_H1, sd = sigma),
+         # Valor crítico de cada panel: deja un 5% de H0 a su derecha
+         z_critical = qnorm(1 - alpha, mean = mu_H0, sd = sigma),
          n_label = ifelse(sigma == sigma_small, "Muestra Pequeña", "Muestra Grande"))
 
 # Definir los valores para sombrear alpha, beta y el poder de la prueba
@@ -1542,9 +1544,9 @@ power_data <- data_n %>%
 
 # Graficar usando ggplot2 con facet_wrap() y colores para los errores y el poder
 ggplot(data_n, aes(x = x)) +
-  geom_line(aes(y = y_H0), color = "blue", size = 1, linetype = "dashed") +  # Curva H0
-  geom_line(aes(y = y_H1), color = "darkgreen", size = 1) +  # Curva H1
-  geom_vline(xintercept = z_critical, color = "red", linetype = "dashed") +  # Línea del valor crítico
+  geom_line(aes(y = y_H0), color = "blue", linewidth = 1, linetype = "dashed") +  # Curva H0
+  geom_line(aes(y = y_H1), color = "darkgreen", linewidth = 1) +  # Curva H1
+  geom_vline(aes(xintercept = z_critical), color = "red", linetype = "dashed") +  # Línea del valor crítico
   geom_ribbon(data = alpha_data, aes(ymin = 0, ymax = y_H0), fill = "red", alpha = 0.6) +  # Sombreado de alpha
   geom_ribbon(data = beta_data, aes(ymin = 0, ymax = y_H1), fill = "darkgreen", alpha = 0.6) +  # Sombreado de beta
   geom_ribbon(data = power_data, aes(ymin = 0, ymax = y_H1), fill = "skyblue", alpha = 0.6) +  # Sombreado del poder
@@ -1588,18 +1590,18 @@ data <- data %>%
 
 # Definir los valores para sombrear alpha, beta y el poder de la prueba
 alpha_data <- data %>%
-  filter(x >= z_critical & escenario == escenario)  # Área de error tipo I (alpha)
+  filter(x >= z_critical)  # Área de error tipo I (alpha)
 
 beta_data <- data %>%
-  filter(x <= z_critical & escenario == escenario)  # Área de error tipo II (beta)
+  filter(x <= z_critical)  # Área de error tipo II (beta)
 
 power_data <- data %>%
-  filter(x > z_critical & escenario == escenario)  # Área del poder de la prueba (1 - beta)
+  filter(x > z_critical)  # Área del poder de la prueba (1 - beta)
 
 # Graficar usando ggplot2 con facet_wrap() y colores para los errores y el poder
 ggplot(data, aes(x = x)) +
-  geom_line(aes(y = y_H0), color = "blue", size = 1, linetype = "dashed") +  # Curva H0
-  geom_line(aes(y = y), color = "darkgreen", size = 1) +  # Curva H1
+  geom_line(aes(y = y_H0), color = "blue", linewidth = 1, linetype = "dashed") +  # Curva H0
+  geom_line(aes(y = y), color = "darkgreen", linewidth = 1) +  # Curva H1
   geom_vline(xintercept = z_critical, color = "red", linetype = "dashed") +  # Línea del valor crítico
   geom_ribbon(data = alpha_data, aes(ymin = 0, ymax = y_H0), fill = "red", alpha = 0.6) +  # Sombreado de alpha
   geom_ribbon(data = beta_data, aes(ymin = 0, ymax = y), fill = "darkgreen", alpha = 0.6) +  # Sombreado de beta
@@ -1616,7 +1618,7 @@ Puedes interactuar con los tipos de error en la **Datáfora Interactiva**: \[[Cl
 
 O usa el QR:
 
-![Dirígete a la pestaña Correlación](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña de tipos de error](images/QR_Code_1745519927.png){fig-align="center" width="85"}
 
 ![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/Ilustración_sin_título-2.png){fig-align="center" width="526"}
 
@@ -1653,7 +1655,7 @@ El p-valor es 0.07, por lo que no se rechaza la hipótesis nula. Esto significa 
 
 Ahora, en caso de que la prueba de Shapiro-Wilk indique que los datos no siguen una distribución normal, una alternativa es utilizar una prueba no paramétrica. Las pruebas no paramétricas no asumen normalidad en la distribución de tu muestra y cada prueba tiene una versión no paramétrica (7.6). En el caso de una prueba para una media, la **prueba de los rangos con signo de Wilcoxon** en lugar de la **prueba t**.
 
-Lo que evalúa es lo mismo:
+Lo que evalúa es similar, pero sobre la mediana:
 
 -   **Hipótesis nula** ($H_0$): La mediana de la población es igual a un valor específico ($\mu_0$).\
 -   **Hipótesis alternativa** ($H_1$): La mediana de la población es diferente de ese valor.
@@ -1667,7 +1669,7 @@ wilcox.test(muestra$alturas,
 
 El p-valor indica 0.9419, por lo que es mucho mayor que 0.05 y por tanto no se rechaza la hipótesis nula. Esto significa que no hay suficiente evidencia estadística para concluir que la mediana de las alturas es significativamente diferente de 170 cm.
 
-A diferencia de la prueba t, que evalúa diferencias en la media, la prueba de Wilcoxon analiza diferencias en la **mediana**, lo que la hace robusta a la presencia de valores atípicos o distribuciones sesgadas (recuerda las propiedades de la mediana en el capítulo 4)
+A diferencia de la prueba t, que evalúa diferencias en la media, la prueba de Wilcoxon analiza diferencias en la **mediana**, lo que la hace robusta a la presencia de valores atípicos. Eso sí, para interpretarla en términos de la mediana se asume que la distribución es más o menos simétrica (recuerda las propiedades de la mediana en el capítulo 4)
 
 ## Resumen del capítulo
 
@@ -1748,7 +1750,8 @@ D)  La probabilidad de obtener un resultado tan extremo como el observado, dado 
 **8: Si el p-valor obtenido en una prueba de hipótesis bilateral es 0.07 y usamos un nivel de significancia de 0.05, la decisión correcta sería:**\
 A) Rechazar $H_0$.\
 B) No rechazar $H_0$.\
-C) El p-valor se acerca a 0.05 por lo que Rechazar $H_0$. D) No se puede tomar una decisión sin conocer la desviación estándar.
+C) El p-valor se acerca a 0.05, por lo que corresponde rechazar $H_0$.\
+D) No se puede tomar una decisión sin conocer la desviación estándar.
 
 **9: Si cometemos un Error Tipo I, significa que:**
 
@@ -1766,11 +1769,11 @@ B) Disminuye.\
 C) Se mantiene igual.\
 D) Depende del nivel de confianza.
 
-**11: Flor está evaluando si un programa de reciclaje en una ciudad ha tenido un impacto en la cantidad promedio de basura reciclada por hogar. El programa fue implementado hace 6 meses y está interesada en comparar la cantidad promedio de basura reciclada antes y después de su implementación. Si el valor** $p$ o**btenido en la prueba es** $0.04$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la interpretación correcta?**
+**11: Flor está evaluando si un programa de reciclaje en una ciudad ha tenido un impacto en la cantidad promedio de basura reciclada por hogar. El programa fue implementado hace 6 meses y está interesada en comparar la cantidad promedio de basura reciclada antes y después de su implementación. Si el valor** $p$ **obtenido en la prueba es** $0.04$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la interpretación correcta?**
 
 A)  No hay evidencia suficiente para rechazar la hipótesis nula, lo que sugiere que el programa no ha tenido impacto.
 
-B)  Se rechaza la hipótesis nula, lo que sugiere que el programa ha tenido un impacto significativo en la cantidad de basura reciclada.
+B)  Se rechaza la hipótesis nula, lo que sugiere que la cantidad promedio de basura reciclada cambió significativamente después del programa.
 
 C)  El valor $p$ indica que la diferencia es irrelevante y no afecta el resultado de la prueba.
 
@@ -1786,7 +1789,7 @@ C)  El valor $p$ no es suficientemente pequeño como para rechazar la hipótesis
 
 D)  La hipótesis nula no puede ser rechazada sin realizar más pruebas estadísticas.
 
-**13: Un economista está evaluando el impacto de un cambio en la política fiscal sobre el ingreso promedio de los hogares en un país. El economista realiza una prueba de hipótesis sobre una media para determinar si el ingreso promedio ha cambiado significativamente después de la reforma fiscal. Si el valor** $p$ **obtenido es** $0.06$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la conclusión correcta?**
+**13: Un economista está evaluando el impacto de un cambio en la política fiscal sobre el ingreso promedio de los hogares en un país. El economista conoce el ingreso promedio de los hogares antes de la reforma y realiza una prueba de hipótesis sobre una media para determinar si el ingreso promedio ha cambiado significativamente después de la reforma fiscal. Si el valor** $p$ **obtenido es** $0.06$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la conclusión correcta?**
 
 A)  Se rechaza la hipótesis nula, indicando que el cambio en la política fiscal ha tenido un impacto significativo.
 
@@ -1800,17 +1803,17 @@ D)  No se rechaza la hipótesis nula, ya que el valor $p$ es mayor que el nivel 
 
 A)  $H_0$: La proporción de votantes a favor del candidato es menor o igual al 40%.   $H_a$: La proporción de votantes a favor del candidato es mayor al 40%.
 
-B)  $H_0$: La proporción de votantes a favor del candidato es exactamente el 40%.   $H_a$: La proporción de votantes a favor del candidato es mayor al 40%.
+B)  $H_0$: La proporción de votantes a favor del candidato es mayor o igual al 40%.   $H_a$: La proporción de votantes a favor del candidato es menor al 40%.
 
 C)  $H_0$: La proporción de votantes a favor del candidato es igual al 40%.   $H_a$: La proporción de votantes a favor del candidato es diferente al 40%.
 
 D)  $H_0$: La proporción de votantes a favor del candidato es mayor al 40%.   $H_a$: La proporción de votantes a favor del candidato es menor o igual al 40%.
 
-**15: Un sociólogo está investigando si la media de horas dedicadas al trabajo voluntario por mes ha cambiado significativamente después de la implementación de una nueva ley en una comunidad. Para ello, realiza una prueba** $t$ **sobre una única media con los datos obtenidos antes y después de la implementación de la ley. Si el valor** $p$ **obtenido es** $0.04$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la interpretación correcta?**
+**15: Un sociólogo está investigando si la media de horas dedicadas al trabajo voluntario por mes ha cambiado significativamente después de la implementación de una nueva ley en una comunidad. Para ello, realiza una prueba** $t$ **sobre la media de las diferencias entre las horas registradas antes y después de la ley en las mismas personas. Si el valor** $p$ **obtenido es** $0.04$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la interpretación correcta?**
 
 A)  No se puede rechazar la hipótesis nula, ya que el valor $p$ es mayor que el nivel de significancia.
 
-B)  Se rechaza la hipótesis nula, lo que sugiere que el cambio en la ley ha tenido un impacto significativo en las horas dedicadas al trabajo voluntario.
+B)  Se rechaza la hipótesis nula, lo que sugiere que el promedio de horas dedicadas al trabajo voluntario cambió significativamente después de la ley.
 
 C)  El valor $p$ indica que el resultado no es estadísticamente significativo, por lo que no hay evidencia suficiente para rechazar la hipótesis nula.
 

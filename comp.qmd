@@ -88,7 +88,8 @@ estadisticas
 Para cuantificar esta diferencia, necesitamos calcular un estadístico de comparación, que en este caso es la diferencia de medias muestrales, representada por $\Delta$ (Delta).
 
 ```{r}
-diferencia = diff(estadisticas$promedio)
+# Hombres (fila 1) menos mujeres (fila 2)
+diferencia = estadisticas$promedio[1] - estadisticas$promedio[2]
 diferencia
 ```
 
@@ -166,7 +167,7 @@ De la misma forma que para construir un intervalo de confianza con una media. Pa
 
 $$
 \text{IC}_{\Delta \bar{x}} = \Delta \bar{x} \pm z/t \cdot \text{EE}
-$$ Dado que estamos comparando dos grupos distintos (hombres y mujeres), cada uno con su propia media, desviación estándar y tamaño muestral, **la incertidumbre en la diferencia de medias proviene de ambas muestras**. Por lo tanto, el error estándar (EE) de la diferencia de medias se obtiene **combinando los errores estándar individuales de cada grupo**. La formula para el EE responde a la integración de ambas variables , donde:
+$$ Dado que estamos comparando dos grupos distintos (hombres y mujeres), cada uno con su propia media, desviación estándar y tamaño muestral, **la incertidumbre en la diferencia de medias proviene de ambas muestras**. Por lo tanto, el error estándar (EE) de la diferencia de medias se obtiene **combinando los errores estándar individuales de cada grupo**. La fórmula para el EE responde a la integración de ambas variables, donde:
 
 Para dos estimaciones provenientes de **muestras independientes** (una no está relacionada con la otra, más sobre este caso en "Comparaciones de grupos relacionados") con errores estándar estimados $se_1$ y $se_2$, la distribución de muestreo de su diferencia tiene un error estándar estimado dado por:
 
@@ -188,9 +189,9 @@ Por lo que si $n_1$ y $n_2$ son los tamaños de las muestras para la primera y s
 
 $$
 EE = \sqrt{(se_1)^2 + (se_2)^2} = \sqrt{\left(\frac{s_1}{\sqrt{n_1}}\right)^2 + \left(\frac{s_2}{\sqrt{n_2}}\right)^2} = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}.
-$$ Por tanto la formula $\text{EE} = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$ define el error estándar, el cual nos indica cuánto puede variar la diferencia de medias observada debido a la variabilidad muestral.
+$$ Por tanto, la fórmula $\text{EE} = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$ define el error estándar, el cual nos indica cuánto puede variar la diferencia de medias observada debido a la variabilidad muestral.
 
-La podemos calcular en base al objeto `estadistica` que creamos
+La podemos calcular en base al objeto `estadisticas` que creamos
 
 ```{r}
 estadisticas
@@ -205,7 +206,7 @@ ee
 
 Siendo $EE = 0.338$
 
-Ahora definamos nuestro valor $t$, el valor crítico para un nivel de confianza del 95% ($z = 1.96$). Si asumimos **homogeneidad de varianzas**(es decir que la variación en ambos grupos de homogénea), los grados de libertad se calculan como $gl = n_1 + n_2 - 2$, ya que combinamos la información de ambas muestras para estimar una única varianza poblacional. Recuerda que estamos comparando medias por lo que al no conocer la desviación estándar poblacional, utilizamos la **distribución t de Student** en lugar de la normal estándar, ya que esta ajusta la mayor incertidumbre en muestras finitas.
+Ahora definamos nuestro valor $t$, el valor crítico para un nivel de confianza del 95% ($z = 1.96$). Si asumimos **homogeneidad de varianzas** (es decir, que la variación en ambos grupos es homogénea), los grados de libertad se calculan como $gl = n_1 + n_2 - 2$, ya que combinamos la información de ambas muestras para estimar una única varianza poblacional (como ambos grupos tienen el mismo tamaño, el EE que acabamos de calcular es el mismo con o sin este supuesto). Recuerda que estamos comparando medias por lo que al no conocer la desviación estándar poblacional, utilizamos la **distribución t de Student** en lugar de la normal estándar, ya que esta ajusta la mayor incertidumbre en muestras finitas.
 
 ```{r}
 # Cálculo de los grados de libertad con varianzas iguales
@@ -221,12 +222,12 @@ Siendo $t = 1.972$
 Y la diferencia observada en nuestra muestra
 
 ```{r}
-diferencia = diff(estadisticas$promedio) 
+diferencia = estadisticas$promedio[1] - estadisticas$promedio[2]
 
 diferencia
 ```
 
-Siendo $\Delta\ \bar{x} = -3.6$
+Siendo $\Delta \bar{x} = 3.6$
 
 El intervalo de confianza se define por
 
@@ -241,7 +242,7 @@ ic
 ```
 
 $$
-\text{IC}_{\Delta \bar{x}} = -3.6 \pm 0.67 = [-4.27, -2.93]
+\text{IC}_{\Delta \bar{x}} = 3.6 \pm 0.67 = [2.93, 4.27]
 $$
 
 Representado gráficamente tenemos lo siguiente:
@@ -251,13 +252,12 @@ library(ggplot2)
 
 # --- Parámetros observados ---
 df               <- gl              # grados de libertad
-diferencia_media <- -3.6             # Δ de medias observada
-ic_min           <- -4.2             # límite inferior del IC 95%
-ic_max           <- -2.9             # límite superior del IC 95%
+diferencia_media <- diferencia       # Δ de medias observada
+ic_min           <- round(ic[1], 2)  # límite inferior del IC 95%
+ic_max           <- round(ic[2], 2)  # límite superior del IC 95%
 
-# --- Error estándar a partir del IC (bilateral 95%) ---
-tcrit           <- qt(0.975, df)
-error_estandar  <- (ic_max - ic_min) / (2 * tcrit)
+# --- Error estándar calculado antes ---
+error_estandar  <- ee
 
 # --- Distribución t centrada en la diferencia observada (escala de Δ medias) ---
 x <- seq(diferencia_media - 4*error_estandar,
@@ -266,7 +266,7 @@ y <- dt((x - diferencia_media) / error_estandar, df) / error_estandar
 grafico_t_centrada <- data.frame(x = x, y = y)
 y_max <- max(y)
 
-# --- Etiqueta matemática "Δ x̄ = -3.6" en plotmath, via bquote -> string ---
+# --- Etiqueta matemática "Δ x̄ = 3.6" en plotmath, via bquote -> string ---
 delta_txt  <- formatC(diferencia_media, format = "f", digits = 1, decimal.mark = ".")
 label_expr <- bquote(Delta~~bar(x) == .(delta_txt))
 label_str  <- paste(deparse(label_expr), collapse = "")
@@ -315,6 +315,8 @@ prueba_t = t.test(horas_ocio ~ genero,
 prueba_t$conf.int
 ```
 
+Un detalle: por defecto, `t.test()` no asume que las varianzas sean iguales. Utiliza la **corrección de Welch**, que ajusta los grados de libertad según la varianza de cada grupo. Aquí las varianzas son parecidas, así que el resultado es prácticamente idéntico al que calculamos a mano. Si quisieras asumir varianzas iguales, bastaría con agregar el argumento `var.equal = TRUE`.
+
 El intervalo de confianza **\[2.93, 4.27\]** con un **95% de confianza** nos dice que, si repitiésemos este estudio muchas veces, en el **95% de los casos** el intervalo calculado contendría la diferencia en población de medias en la población. Un punto clave es que el intervalo **no incluye el 0**, lo que implica que una diferencia de **cero** (sean iguales ambos grupos) no es una posibilidad dentro del rango estimado. Esto es relevante porque, si el intervalo incluyera el 0, significaría que la diferencia observada en la muestra podría explicarse por el azar, ya que el valor de **cero** indicaría que no hay una diferencia real entre los grupos en la población. Sin embargo, dado que el intervalo se encuentra completamente por encima de 0, esto sugiere que la diferencia observada **no se explica solo por el azar**. Un rango razonable para la diferencia en la población es que los hombres dediquen entre **2.93 y 4.27 horas más al ocio** que las mujeres.
 
 ### Contraste de hipótesis para la diferencia de medias
@@ -337,7 +339,7 @@ El primer paso es formular nuestras hipótesis estadísticas:
     H_1: \mu_{Hombres} - \mu_{Mujeres} \neq 0
     $$
 
-El contraste de hipótesis nos permite evaluar si la diferencia observada en las horas de ocio promedio es lo suficientemente grande como para no atribuirse al azar. Bajo la hipótesis nula ($H_0$), asumimos que **no hay relación entre el género y las horas de ocio**, es decir, que la diferencia de medias en la población es **cero** ($\mu\_1 = \mu\_2$). Si rechazamos ($H_0$), concluimos que sí hay una diferencia significativa entre ambos grupos.
+El contraste de hipótesis nos permite evaluar si la diferencia observada en las horas de ocio promedio es lo suficientemente grande como para no atribuirse al azar. Bajo la hipótesis nula ($H_0$), asumimos que **no hay relación entre el género y las horas de ocio**, es decir, que la diferencia de medias en la población es **cero** ($\mu_1 = \mu\_2$). Si rechazamos ($H_0$), concluimos que sí hay una diferencia significativa entre ambos grupos.
 
 En nuestro caso, hemos planteado una **prueba bilateral**, donde la hipótesis alternativa ($H_A$) simplemente indica que **existe una diferencia entre los grupos**, sin especificar la dirección:
 
@@ -460,9 +462,9 @@ El valor $t = 10.66$ indica que la diferencia observada ($3.6$) está a 10.66 $E
 library(ggplot2)
 
 # --- Parámetros del contraste ---
-df                 <- 196        # grados de libertad
-error_estandar     <- 0.338      # SE estimado
-diferencia_obs     <- -3.6       # Δ observada (x̄1 - x̄2 bajo tu orden)
+df                 <- gl         # grados de libertad
+error_estandar     <- ee         # EE estimado
+diferencia_obs     <- diferencia # Δ observada (hombres - mujeres)
 tcrit              <- qt(0.975, df)  # crítico bilateral 95%
 ic_min             <- -tcrit * error_estandar
 ic_max             <-  tcrit * error_estandar
@@ -515,10 +517,10 @@ ggplot(grafico_nulo, aes(x, y)) +
            label = paste0("Límite der: ", round(ic_max, 2)),
            hjust = 0, color = "black", size = 3) +
 
-  # Etiqueta de Δ x̄ (un poco a la derecha de la línea verde si cabe)
+  # Etiqueta de Δ x̄ (un poco a la izquierda de la línea verde)
   annotate("text",
-           x = pmin(diferencia_obs + dx, x_max - dx), y = y_max * 0.62,
-           label = label_str, parse = TRUE, color = "darkgreen", size = 3.4, hjust = 0) +
+           x = diferencia_obs - dx, y = y_max * 0.62,
+           label = label_str, parse = TRUE, color = "darkgreen", size = 3.4, hjust = 1) +
 
   labs(
     title = "Distribución nula para la diferencia de medias (t)",
@@ -533,7 +535,7 @@ ggplot(grafico_nulo, aes(x, y)) +
   theme_minimal()
 ```
 
-El gráfico muestra la **distribución nula** y la región de rechazo para el contraste de hipótesis. La diferencia de medias observada $\Delta \bar{x} = -3.6$ está claramente fuera de la **zona de no rechazo** $[-0.67, 0.67]$, lo que indica que el resultado es altamente improbable bajo $H_0$. Esto se alinea con el valor $t = 10.66$, que nos dice que la diferencia observada está **10.66 errores estándar** alejada de lo esperado bajo $H_0$. Como el valor observado cae en la **zona de rechazo**, hay evidencia suficiente para rechazar $H_0$ y concluir que la diferencia entre los grupos es **estadísticamente significativa**.
+El gráfico muestra la **distribución nula** y la región de rechazo para el contraste de hipótesis. La diferencia de medias observada $\Delta \bar{x} = 3.6$ está claramente fuera de la **zona de no rechazo** $[-0.67, 0.67]$, lo que indica que el resultado es altamente improbable bajo $H_0$. Esto se alinea con el valor $t = 10.66$, que nos dice que la diferencia observada está **10.66 errores estándar** alejada de lo esperado bajo $H_0$. Como el valor observado cae en la **zona de rechazo**, hay evidencia suficiente para rechazar $H_0$ y concluir que la diferencia entre los grupos es **estadísticamente significativa**.
 
 Felizmente R puede hacer todo el cálculo por nosotros con la función `t.test()`, en este caso para la diferencia de muestras. Vamos a utilizar `~` para indicar la relación (se puede leer como `horas_ocio` es explicada por `genero`).
 
@@ -1091,7 +1093,7 @@ ggplot(grafico_nulo, aes(x = x, y = y)) +
   theme_minimal()
 ```
 
-Este análisis nos permite afirmar que las diferencias observadas no son atribuibles al azar, con un nivel de confianza del 95%.
+Este análisis nos permite afirmar que la diferencia observada es estadísticamente significativa al 5%, es decir, que difícilmente se explica solo por el azar.
 
 ## Comparaciones de dos grupos relacionados
 
@@ -1223,8 +1225,8 @@ Esto significa que, con un **95% de confianza**, podemos decir que la **media de
 El **t-test para muestras pareadas** nos permite evaluar si la diferencia observada es **estadísticamente significativa**.
 
 ```{r}
-prueba_pareada = t.test(rendimiento$antes, 
-                        rendimiento$después, 
+prueba_pareada = t.test(rendimiento$después, 
+                        rendimiento$antes, 
                         # Indicamos que los datos están relacionados
                         paired = TRUE,  
                         mu = 0, 
@@ -1234,7 +1236,7 @@ prueba_pareada = t.test(rendimiento$antes,
 tidy(prueba_pareada)
 ```
 
-Analizando el resultado de la prueba vemos que el **estadístico t** es **-8.38**, lo que indica que la diferencia entre los puntajes antes y después es mucho mayor de lo que esperaríamos por azar (la diferencia observada esta mas de 8 errores estándar lejos de la media de $H_0:\text{No hay diferencia}(\bar d= 0)$). Además, el **p-valor es 5.07e-11**, es decir, prácticamente **cero**, lo que nos permite rechazar la hipótesis nula $H_0$ con un altísimo nivel de confianza.
+Analizando el resultado de la prueba vemos que el **estadístico t** es **8.38**, lo que indica que la diferencia entre los puntajes antes y después es mucho mayor de lo que esperaríamos por azar (la diferencia observada está a más de 8 errores estándar lejos de la media de $H_0:\text{No hay diferencia}(\bar d= 0)$). Además, el **p-valor es 5.07e-11**, es decir, prácticamente **cero**, lo que nos permite rechazar la hipótesis nula $H_0$ con un altísimo nivel de confianza.
 
 Dado que el **p-valor es menor que** $\alpha = 0.05$, tenemos evidencia suficiente para concluir que **los puntajes subieron, en promedio, después de la intervención educativa**. La consistencia entre la prueba de hipótesis y el intervalo de confianza refuerza la conclusión de que el cambio no se explica solo por el azar.
 
@@ -1396,7 +1398,7 @@ El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se ut
 
 ### Chi-Cuadrado
 
-De acuerdo, si la prueba ANOVA nos permite comparar medias entre tres o más grupos cuando los datos son numéricos.¿Qué ocurre cuando queremos analizar proporciones en grupos diferentes? En estos casos, la prueba de Chi-cuadrado es la herramienta adecuada.
+De acuerdo, si la prueba ANOVA nos permite comparar medias entre tres o más grupos cuando los datos son numéricos, ¿qué ocurre cuando queremos analizar proporciones en grupos diferentes? En estos casos, la prueba de Chi-cuadrado es la herramienta adecuada.
 
 Flor ahora está investigando si **el nivel educativo** de una persona está relacionado con el **tipo de empleo** que tiene. Para ello, ha recopilado datos de 500 personas y ha clasificado su educación en tres categorías:
 
@@ -1527,15 +1529,30 @@ En la comparación de grupos, este supuesto debe cumplirse no solo para cada gru
 
 Adicionalmente, tenemos un supuesto específico de la comparación de grupo. La homogeneidad de las varianzas. Este supuesto establece que la variabilidad dentro de cada grupo debe ser similar. Si las varianzas son significativamente diferentes, el grupo con mayor variabilidad tendrá un impacto desproporcionado en el cálculo del estadístico. Las pruebas que asumen homogeneidad pueden arrojar resultados sesgados.
 
+Para evaluarlo podemos usar la **prueba de Levene**, cuya hipótesis nula es que las varianzas de los grupos son iguales. Veamos qué ocurre con la satisfacción laboral por sector que analizamos con ANOVA:
+
+```{r, message=FALSE, warning=FALSE}
+library(car)
+leveneTest(nivel_satisfaccion ~ as.factor(sector), data = satisfaccion)
+```
+
+El p-valor (0.0087) es menor que 0.05, por lo que las varianzas de los sectores no parecen iguales. En ese caso podemos usar la versión de Welch del ANOVA, que no requiere este supuesto, con la función `oneway.test()`:
+
+```{r}
+oneway.test(nivel_satisfaccion ~ sector, data = satisfaccion)
+```
+
+El p-valor sigue siendo muy pequeño, así que nuestra conclusión no cambia: al menos un sector tiene una satisfacción media distinta. Revisar los supuestos no siempre cambia el resultado, pero nos permite confiar en él.
+
 ## Pruebas no paramétricas
 
 Ya vimos que cuando la **prueba de normalidad no se cumple** o cuando las **varianzas son muy desiguales**, las pruebas paramétricas como el **t-test**, el **z-test de proporciones** o el **ANOVA** pueden generar resultados poco confiables. En estos casos, podemos recurrir a **pruebas no paramétricas**, que son más flexibles y robustas frente a distribuciones desconocidas, datos asimétricos o la presencia de valores atípicos.
 
 Las pruebas no paramétricas **no requieren que los datos sigan una distribución normal**, y en lugar de trabajar directamente con los valores originales, suelen basarse en **rangos, conteos o permutaciones** para evaluar diferencias entre grupos o muestras. Estas pruebas son especialmente útiles en estudios con **muestras pequeñas**, donde la normalidad no puede asumirse con certeza.
 
-Aquí las principales **alternativas no paramétricas** para el análisis de **medias y proporciones**, incluyendo una alternativa para **ANOVA**, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos.
+Aquí las principales **alternativas no paramétricas** para el análisis de **medias y proporciones**, incluyendo una alternativa para **ANOVA**, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos. Ten en cuenta que estas pruebas no comparan las medias directamente. Al trabajar con rangos, lo que evalúan es si los valores de un grupo tienden a ser mayores que los de otro.
 
-**1. Medias en una Muestra: Prueba de Wilcoxon Signed-Rank**\
+**1. Una Muestra: Prueba de Wilcoxon Signed-Rank**\
 La prueba de Wilcoxon Signed-Rank se usa como alternativa a la prueba $t$-test para una muestra cuando no se cumple la normalidad.
 
 ```{r}
@@ -1550,7 +1567,7 @@ wilcoxon = wilcox.test(muestra$alturas,
 tidy(wilcoxon)
 ```
 
-**2. Comparación de Medias entre Dos Grupos: Prueba de Mann-Whitney U (Wilcoxon Rank-Sum Test)**\
+**2. Comparación entre Dos Grupos: Prueba de Mann-Whitney U (Wilcoxon Rank-Sum Test)**\
 La prueba de Mann-Whitney U se usa como alternativa al $t$-test para muestras independientes cuando no se cumple la normalidad o la homogeneidad de varianzas.
 
 ```{r}
@@ -1560,7 +1577,7 @@ wilcoxon_2 = wilcox.test(horas_ocio ~ genero,
 tidy(wilcoxon_2)
 ```
 
-**3. Comparación de Medias entre Más de Dos Grupos: Prueba de Kruskal-Wallis**\
+**3. Comparación entre Más de Dos Grupos: Prueba de Kruskal-Wallis**\
 Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque la normalidad o la homogeneidad de varianzas no se cumplen, usamos la **prueba de Kruskal-Wallis**. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
 
 ```{r}
@@ -1586,7 +1603,7 @@ apoyo = read_csv('apoyo.csv')
 ```{r}
 binom = binom.test(210, 
            350, 
-           p = 0.6, 
+           p = 0.5, 
            conf.level = 0.95)
 
 tidy(binom)
@@ -1613,6 +1630,7 @@ tidy(
 |----|----|----|
 | Media en una muestra | t-test para una muestra | Wilcoxon Signed-Rank Test |
 | Medias entre dos grupos | t-test para muestras independientes | Mann-Whitney U (Wilcoxon Rank-Sum) |
+| Medias en muestras relacionadas | t-test pareado | Wilcoxon Signed-Rank Test (`paired = TRUE`) |
 | Medias entre más de dos grupos | ANOVA | Kruskal-Wallis Test + Prueba de Dunn |
 | Proporción en una muestra | z-test de proporciones | Prueba Binomial |
 | Proporciones entre grupos | z-test de diferencia de proporciones | Fisher o Chi-Cuadrado |
@@ -1643,7 +1661,7 @@ Cuando queremos evaluar hipótesis sobre una proporción, el método **draw** no
 
 Para poder realizar todo esto haremos uso del paquete **`infer`**. `infer` nos da una serie de herramientas y metodología que facilita la implementación de estos métodos sin necesidad de escribir código complejo. Nos permite realizar pruebas estadísticas. El análisis con **infer** sigue un proceso estructurado:
 
-1.  **Definición del problema:** Con la función `specify()`, se **establece qué variable o relación entre variables se analizará**. Esto puede incluir, por ejemplo, la evaluación de una media poblacional ($\mu$), una proporción ($p$) o una diferencia entre grupos ($\mu\_1 - \mu\_2$).
+1.  **Definición del problema:** Con la función `specify()`, se **establece qué variable o relación entre variables se analizará**. Esto puede incluir, por ejemplo, la evaluación de una media poblacional ($\mu$), una proporción ($p$) o una diferencia entre grupos ($\mu_1 - \mu\_2$).
 
 2.  **Planteamiento de la hipótesis nula:** En caso estemos haciendo una prueba de significancia, la función `hypothesize()` **formaliza la hipótesis nula** ($H_0$). En el caso de una prueba de una muestra, $H_0$ puede establecer que la media de la población es igual a un valor dado ($H_0: \mu = \mu_0$). En una prueba de dos grupos, $H_0$ podría declarar que no hay diferencia en las medias entre ellos ($H_0: \mu_1 = \mu_2$). Este argumento se utiliza si se desea hacer un contraste de hipótesis.
 
@@ -1713,11 +1731,11 @@ g_bootstrap_ic = dist_bootstrap_media %>%
   geom_vline(xintercept = ic_bootstrap$lower, 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = ic_bootstrap$upper, 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = mean(muestra$alturas), 
              color = "darkgreen", 
              linetype = "solid", 
@@ -1791,7 +1809,7 @@ g_dist_nula = dist_nula_media %>%
   geom_vline(xintercept = 170, 
              color = "blue", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   labs(title = "Distribución nula de la media",
        subtitle = "Línea azul: Media esperada bajo H0 (170 cm) | Línea roja: Media observada",
        x = "Media Bootstrap",
@@ -1833,15 +1851,15 @@ g_dist_nula_rechazo = dist_nula_media %>%
   geom_vline(xintercept = 170, 
              color = "blue", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = zona_rechazo$lower, 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = zona_rechazo$upper, 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   labs(title = "Distribución nula con la zona de rechazo",
   subtitle = "Líneas púrpuras: Límites de la zona de rechazo|Línea roja: Media observada",
        x = "Media Bootstrap",
@@ -1900,11 +1918,11 @@ g_bootstrap_ic_prop = dist_bootstrap_prop %>%
   geom_vline(xintercept = ic_lower, 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = ic_upper, 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = prop_observada, 
              color = "darkgreen", 
              linetype = "solid", 
@@ -2007,11 +2025,11 @@ g_dist_nula_rechazo_prop = dist_nula_prop %>%
   geom_vline(xintercept = zona_rechazo$lower, 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = zona_rechazo$upper, 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   labs(title = "Distribución Nula con Zona de Rechazo",
   subtitle = "Líneas púrpuras: Límites de la zona de rechazo|Línea roja: Proporción observada",
        x = "Proporción Simulada",
@@ -2071,11 +2089,11 @@ g_bootstrap_ic_dif_media = dist_bootstrap_dif_media %>%
   geom_vline(xintercept = ic_lower, 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = ic_upper, 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = dif_media_observada, 
              color = "darkgreen", 
              linetype = "solid", 
@@ -2174,11 +2192,11 @@ g_dist_nula_rechazo_dif_media = dist_nula_dif_media %>%
   geom_vline(xintercept = zona_rechazo$lower, 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = zona_rechazo$upper, 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   labs(title = "Distribución Nula con Zona de Rechazo",
        subtitle = "Líneas púrpuras: Límites de la zona de rechazo | Línea roja: Diferencia observada",
        x = "Diferencia Simulada",
@@ -2237,11 +2255,11 @@ g_bootstrap_ic_dif_prop = dist_bootstrap_dif_prop %>%
   geom_vline(xintercept = ic_lower, 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = ic_upper, 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = dif_prop_observada, 
              color = "darkgreen", 
              linetype = "solid", 
@@ -2340,11 +2358,11 @@ g_dist_nula_rechazo_dif_prop = dist_nula_dif_prop %>%
   geom_vline(xintercept = zona_rechazo$lower, 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = zona_rechazo$upper, 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   labs(title = "Distribución Nula con Zona de Rechazo",
        subtitle = "Líneas púrpuras: Límites de la zona de rechazo | Línea roja: Diferencia observada",
        x = "Diferencia Simulada",
@@ -2362,7 +2380,7 @@ Cuando se comparan dos grupos, se diferencian la **variable explicativa** (crite
 
 En el caso de **comparación de medias**, se utilizan intervalos de confianza y pruebas t para evaluar diferencias significativas. La estimación del error estándar permite cuantificar la variabilidad en la diferencia de medias, y el contraste de hipótesis determina si esta diferencia es estadísticamente relevante.
 
-Para **comparaciones de proporciones**, se emplean pruebas z, intervalos de confianza y pruebas de Chi-cuadrado. Se verifica si la distribución de proporciones entre grupos varía de manera significativa, permitiendo determinar si una diferencia observada es real o producto del azar.
+Para **comparaciones de proporciones**, se emplean pruebas z, intervalos de confianza y pruebas de Chi-cuadrado. Se verifica si la distribución de proporciones entre grupos varía de manera significativa, permitiendo evaluar si una diferencia observada podría explicarse solo por el azar.
 
 Cuando se analizan **grupos relacionados** (como mediciones antes y después en los mismos individuos), se utilizan pruebas pareadas como la **prueba t para muestras dependientes**, que permite evaluar si un cambio dentro del mismo grupo es estadísticamente significativo.
 
@@ -2431,11 +2449,11 @@ C)  Prueba de Chi-cuadrado.
 
 D)  Prueba de McNemar.
 
-**7: Un investigador en psicología quiere evaluar el impacto de una terapia en los niveles de ansiedad de un grupo de pacientes. Para ello, mide la ansiedad de cada paciente antes y después del tratamiento ¿Qué prueba estadística es la más adecuada para este análisis?**
+**7: Un investigador en psicología quiere evaluar el impacto de una terapia en los niveles de ansiedad de un grupo de pacientes. Para ello, mide la ansiedad de cada paciente antes y después del tratamiento ¿Qué prueba estadística es la más adecuada para evaluar el cambio promedio?**
 
 A)  Prueba $t$ de muestras emparejadas.
 
-B)  Prueba de Wilcoxon.
+B)  Prueba $t$ para muestras independientes.
 
 C)  Prueba de Chi-cuadrado.
 
@@ -2485,7 +2503,7 @@ B)  No se rechaza la hipótesis nula, ya que el valor $p$ es menor que $0.05$.
 
 C)  Se concluye que la diferencia entre grupos es exactamente $3\%$.
 
-D)  Este resultado indica una diferencia estadísticamente significativa, pero no necesariamente una diferencia de gran magnitud.
+D)  Se demuestra que la modalidad virtual es la causa de la diferencia y que esta es de gran magnitud.
 
 **13: Un grupo de nutricionistas está evaluando el impacto de una nueva dieta en la pérdida de peso. Para ello, miden el peso de un grupo de participantes antes de iniciar la dieta y nuevamente después de cuatro semanas siguiendo el plan alimenticio. Si el objetivo es determinar si hubo un cambio significativo en el peso promedio tras el tratamiento, ¿qué prueba estadística es la más adecuada?**
 
