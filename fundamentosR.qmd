@@ -197,7 +197,7 @@ Presiona este botón para ejecutar todo el código en la consola y también para
 
 ## Objetos
 
-En R, cualquier entidad que se cree y preserve en la memoria durante una sesión se llama objeto. Puede ser un número, un texto, un conjunto de datos, una función, un gráfico y así sucesivamente. Puedes almacenar datos en objetos y luego usarlos para cálculos o análisis. Para poder hacer ello, utilizamos el operador `=` o `<-` para asignar un valor a un objeto. Por ejemplo, podemos asignar el resultado de una operación a un objeto:
+En R, cualquier entidad que se cree y preserve en la memoria durante una sesión se llama objeto. Puede ser un número, un texto, un conjunto de datos, una función, un gráfico y así sucesivamente. Puedes almacenar datos en objetos y luego usarlos para cálculos o análisis. Para hacerlo, utilizamos el operador `=` o `<-` para asignar un valor a un objeto. Por ejemplo, podemos asignar el resultado de una operación a un objeto:
 
 ```{r}
 # Asignar el valor 10 al objeto 'a'
@@ -210,7 +210,7 @@ b <- 4 + 7
 Una vez que un objeto ha sido asignado, podemos utilizarlo en operaciones posteriores:
 
 ```{r}
-# Sumar las objetos 'a' y 'b'
+# Sumar los objetos 'a' y 'b'
 a + b
 ```
 
@@ -218,7 +218,7 @@ a + b
 
 Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe tener espacios. Por eso, a veces usamos guiones bajos (`_`) para conectar dos palabras, por ejemplo, `mi_objeto` o `resultado_final`.
 
-Las objetos se almacenan en el entorno (environment) de R y lo puedes apreciar en la ventana superior derecha del entorno de RStudio.
+Los objetos se almacenan en el entorno (environment) de R y lo puedes apreciar en la ventana superior derecha del entorno de RStudio.
 
 ![Elaboración propia](images/Observación-3.png)
 
@@ -243,7 +243,7 @@ La función `round()` redondea un número, y podemos especificar cuántos decima
 round(2.54934, 2)
 ```
 
-Las funciones son fundamentales para trabajar en R, son la columna vertebral del lenguaje y nos permiten realizar tareas de todo tipo, desde cálculos simples hasta análisis complejos de datos. Muchas funciones ya vienen incluidas en R, pero otras han sido creadas por la comunidad y se encuentran en **paquetes** (que exploraremos más adelante). Además, tú mismo puedes crear tus propias funciones (Consulta el glosario de operaciones útiles, 12.0).
+Las funciones son fundamentales para trabajar en R, son la columna vertebral del lenguaje y nos permiten realizar tareas de todo tipo, desde cálculos simples hasta análisis complejos de datos. Muchas funciones ya vienen incluidas en R, pero otras han sido creadas por la comunidad y se encuentran en **paquetes** (que exploraremos más adelante). Además, tú mismo puedes crear tus propias funciones con `function()`, algo que conviene explorar cuando ya manejes las que vienen incluidas.
 
 Por eso, aquí tienes una tabla con una clasificación que te ayudará a explorarlas:
 
@@ -268,7 +268,7 @@ Por eso, aquí tienes una tabla con una clasificación que te ayudará a explora
 |  | `barplot()` | Genera un gráfico de barras. |
 | **Control de Flujo** |  |  |
 | Permiten estructurar el código para que se ejecute en función de condiciones específicas. | `if()` | Ejecuta una acción si se cumple una condición. |
-|  | `else()` | Proporciona una alternativa cuando la condición de `if` no se cumple. |
+|  | `else` | Proporciona una alternativa cuando la condición de `if` no se cumple. |
 |  | `for()` | Itera a través de una secuencia y ejecuta una acción para cada elemento. |
 |  | `while()` | Repite una acción mientras se cumpla una condición. |
 | **Entrada/Salida** |  |  |
@@ -312,7 +312,7 @@ Cuando cargas un paquete en R, es como si sacaras la caja de herramientas del al
 
 Para hacerlo, usamos la función `library()`.
 
-```{r, echo=FALSE}
+```{r, message=FALSE, warning=FALSE}
 library(dplyr)
 ```
 
@@ -404,14 +404,14 @@ num = 3.5
 logic = FALSE
 chr = "Peru"
 
-# Los podemos mostrar con solo llamar el nombre de la objeto
+# Los podemos mostrar con solo llamar el nombre del objeto
 
 num
 logic
 chr
 ```
 
-Una forma muy práctica de asegurarnos qué tipo de elemento es la objeto es llamar a la función `class()`, simplemente tomando como argumento el nombre del objeto:
+Una forma muy práctica de asegurarnos qué tipo de elemento es el objeto es llamar a la función `class()`, simplemente tomando como argumento el nombre del objeto:
 
 ```{r}
 class(num)
@@ -585,7 +585,7 @@ Para crear un vector solo debemos escribir la función `c()` y poner cada elemen
 c(2, 4, 6)
 ```
 
-Podemos asignarle este vector a una objeto y R lo reconocerá
+Podemos asignarle este vector a un objeto y R lo reconocerá
 
 ```{r}
 mi_vector = c(2, -4, 6)  
@@ -715,14 +715,14 @@ Esto selecciona únicamente el elemento en la posición 1. Si quisieras acceder 
 mi_vector[3]
 ```
 
-Si necesitas varios elementos al mismo tiempo, puedes utilizar la función `c()` para indicar los índices que deseas seleccionar. Por ejemplo, si quieres el primer y el tercer elemento:
+Si necesitas varios elementos al mismo tiempo, puedes utilizar la función `c()` para indicar los índices que deseas seleccionar. Por ejemplo, si quieres el primer y el cuarto elemento:
 
 ```{r}
 # Seleccionar el primer y cuarto elemento del vector
 mi_vector[c(1, 4)]
 ```
 
-También puedes seleccionar un rango de elementos usando el operador `:`, que genera una secuencia de números. Por ejemplo, para seleccionar todos los elementos desde la posición 2 hasta la posición 4:
+También puedes seleccionar un rango de elementos usando el operador `:`, que genera una secuencia de números. Por ejemplo, para seleccionar todos los elementos desde la posición 2 hasta la posición 5:
 
 ```{r}
 # Seleccionar un rango de elementos (del segundo al quinto)
@@ -752,7 +752,7 @@ Esto devuelve todos los elementos del vector que son mayores que 10. Si quisiera
 mi_vector[mi_vector <= 6]
 ```
 
-La comparación también funciona para buscar elementos iguales o diferentes a un valor específico. Por ejemplo, si quisieras encontrar solo los elementos iguales a 25:
+La comparación también funciona para buscar elementos iguales o diferentes a un valor específico. Por ejemplo, si quisieras encontrar solo los elementos iguales a 9:
 
 ```{r}
 # Seleccionar elementos iguales a 9
@@ -782,8 +782,8 @@ Por otro lado, **`|`** selecciona elementos que cumplan **al menos una de las co
 Si quisieras seleccionar elementos que sean menores que 5 **o** mayores que 10, usarías `|`:
 
 ```{r}
-# Seleccionar elementos menores que 10 o mayores que 5
-mi_vector[mi_vector < 10 | mi_vector > 10]
+# Seleccionar elementos menores que 5 o mayores que 10
+mi_vector[mi_vector < 5 | mi_vector > 10]
 ```
 
 Una forma sencilla de recordar esto:\
@@ -839,7 +839,7 @@ valores_bajos
 
 ## Flor y el análisis de datos electorales
 
-Flor decidió analizar los patrones de participación electoral en su región. Había encontrado un archivo con los porcentajes de participación de las últimas elecciones municipales y comenzó organizando su trabajo.
+Flor decidió analizar los patrones de participación electoral en su región. Había encontrado un archivo con los porcentajes de participación de las últimas elecciones, que allí se realizan cada dos años, y comenzó organizando su trabajo.
 
 Lo primero que hizo Flor fue crear una carpeta en su computadora llamada "Proyecto_Electoral" y establecerla como su DIRECTORIO DE TRABAJO en RStudio. Esto aseguraba que todos los archivos y scripts se gestionaran de manera ordenada:
 
@@ -916,7 +916,7 @@ Flor recordó que R tiene una gran cantidad de PAQUETES que extienden sus funcio
 
 Luego, lo cargó en su sesión de trabajo:
 
-```{r, echo = FALSE}
+```{r, message=FALSE, warning=FALSE}
 library(psych)
 ```
 
@@ -940,16 +940,16 @@ Los elementos en R representan datos básicos y están asociados a tipos como **
 
 Los objetos en R son estructuras que almacenan datos y facilitan su organización. Los principales tipos son: **vectores** (secuencia de elementos del mismo tipo), **matrices** (estructuras tabulares del mismo tipo), **listas** (colecciones heterogéneas), **factores** (categorías), y **data frames** (estructuras tabulares donde cada columna puede almacenar diferentes tipos de elementos).
 
-Los vectores son el tipo de objeto más básico en R y contienen elementos del mismo tipo. Se pueden realizar operaciones matemáticas o estadísticas directamente sobre ellos. También es posible filtrar elementos con índices o condiciones lógicas,
+Los vectores son el tipo de objeto más básico en R y contienen elementos del mismo tipo. Se pueden realizar operaciones matemáticas o estadísticas directamente sobre ellos. También es posible filtrar elementos con índices o condiciones lógicas.
 
 ## Ejercicios
 
 **1. En RStudio, puedes escribir código tanto en el script como en la consola. ¿Cuál es la principal diferencia entre estos dos lugares?**\
 
 a\) El código escrito en el script se guarda para futuras referencias, mientras que el de la consola no se guarda automáticamente\
-b) El script permite ejecutar múltiples líneas de código, mientras que la consola solo ejecuta una línea a la vez\
-c) La consola es solo para pruebas rápidas y no permite editar el código como el script\
-d) Todas las anteriores
+b) El script solo sirve para escribir comentarios, mientras que en la consola se escribe el código\
+c) En la consola no se pueden usar funciones, mientras que en el script sí\
+d) No hay ninguna diferencia, ambos guardan el código automáticamente
 
 **2. ¿Qué pasos debes seguir para instalar y luego cargar el paquete `dplyr` en R?**\
 
@@ -969,7 +969,7 @@ mi_vector = c(3, 6, 9, 12)
 a\) `sum(mi_vector + 5)`\
 b) `mi_vector + 5`\
 c) `mi_vector[mi_vector + 5]`\
-d) `mi_vector <- 5 + mi_vector`
+d) `mi_vector(5)`
 
 **4. ¿Qué tipo de datos representan los siguientes valores en R?**\
 
@@ -979,7 +979,7 @@ d) `mi_vector <- 5 + mi_vector`
 
 a)  Lógico; Numérico; Carácter\
 b)  Ordinal; Continuo; Nominal\
-c)  Lógico; Continuo; Texto\
+c)  Carácter; Numérico; Lógico\
 d)  Entero; Lógico; Nominal
 
 **5. Dado el siguiente vector:**
@@ -997,7 +997,8 @@ d) `valores[valores < 6]`
 
 **6. ¿Qué comando te permite verificar el tipo de datos almacenado en un objeto en R?**\
 
-a\) `describe()` b) `sum()`\
+a\) `describe()`\
+b) `sum()`\
 c) `mean()`\
 d) `class()`
 
@@ -1024,11 +1025,11 @@ factor(c("Alto", "Medio", "Bajo"),
 
 a\) Una variable nominal
 
-b). Un vector de caracteres
+b\) Un vector de caracteres
 
-c). Un vector lógico
+c\) Un vector lógico
 
-d). Una variable ordinal
+d\) Una variable ordinal
 
 **9. Dado el siguiente vector:**
 
