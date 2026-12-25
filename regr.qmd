@@ -664,6 +664,10 @@ Sabemos que en muchos fenómenos del mundo real, y con aún mayor énfasis en la
 
 Desde una perspectiva más general, al pasar de un modelo simple a uno múltiple, transitamos de una lógica unidimensional a una lógica multivariable, en la que la variable respuesta se modela como una función lineal de varios predictores. Esto amplía las posibilidades del análisis, pero también introduce nuevos desafíos en término de su interpretación con los coeficientes y la necesidad de verificar supuestos adicionales. Incluir más variables permite construir un modelo que refleje la dinámica del fenómeno de una forma más realista. Y si bien, generalmente mejora también su capacidad explicativa, muchas veces tampoco es garante de un mejor modelo por lo que tendremos que ser cuidadosos.
 
+En la siguiente simulación, el plano se ajusta a los precios de las viviendas, según su distancia al metro y las tiendas cercanas. El gráfico gira al arrastrarlo.
+
+{{< datafora plano-regresion >}}
+
 ### Modelo de regresión múltiple
 
 Y entonces, ¿qué hay de la ecuación del modelo? Si ya entendimos cómo funciona la regresión lineal simple, ahora toca ver cómo se generaliza cuando agregamos más de una variable explicativa.

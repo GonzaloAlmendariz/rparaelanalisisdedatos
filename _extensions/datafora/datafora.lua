@@ -69,6 +69,9 @@ local SIMULACIONES = {
   { id = "correlacion-pendiente", titulo = "Correlación y pendiente",
     resumen = "El efecto de cambiar las unidades",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "plano-regresion", titulo = "Plano de regresión",
+    resumen = "Dos variables explicativas en un gráfico que gira",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
 }
 
 local function buscar(id)
@@ -87,7 +90,7 @@ local function agregar_archivos()
   end
   quarto.doc.add_html_dependency({
     name = "datafora",
-    version = "3.0.0",
+    version = "3.1.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "sim-descriptiva.js", "sim-probabilidad.js",
       "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "retos.js", "datafora.js" },
     stylesheets = { "datafora.css" },

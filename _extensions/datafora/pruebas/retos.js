@@ -23,7 +23,8 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }],
   bootstrap: [,{n:350}],
   permutacion: [,{n:20}],
   "recta-regresion": [,{a:13.7,b:-2}],
-  "correlacion-pendiente": [,{x:"km",y:"uno"}]};
+  "correlacion-pendiente": [,{x:"km",y:"uno"}],
+  "plano-regresion": [,{giro:-26,altura:0},{fija:"tiendas",tiendas:9}]};
 const fallas = [];
 let total = 0;
 for (const id in SIMS) if (!RETOS[id]) fallas.push(`${id} no tiene retos`);

@@ -76,14 +76,14 @@
     if (titulo) s += texto((a + b) / 2, y + 40, titulo, "middle", 'class="df-eje"');
     return s;
   }
-  function ejeY(sy, x0, x1, titulo, { fmt, cantidad = 4, lista, aire = 8 } = {}) {
+  function ejeY(sy, x0, x1, titulo, { fmt, cantidad = 4, lista, aire = 8, izquierda = 2 } = {}) {
     const m = lista || marcas(...sy.dominio, cantidad);
     let s = "";
     for (const v of m) {
       s += linea(x0, sy(v), x1, sy(v), C.suave);
       s += texto(x0 - aire, sy(v) + 4, fmt ? fmt(v, m.decimales) : num(v, m.decimales), "end");
     }
-    if (titulo) s += texto(2, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje"');
+    if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje"');
     return s;
   }
   const tirador = (x, y, color) =>

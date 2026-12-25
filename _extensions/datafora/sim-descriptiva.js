@@ -59,7 +59,7 @@
         ["Probabilísticos", ["simple", "estratificado", "sistematico", "conglomerados"].map((k) => [k, METODOS[k].nombre])],
         ["No probabilísticos", [["conveniencia", METODOS.conveniencia.nombre]]]] },
       { tipo: "rango", k: "n", nombre: "Tamaño de la muestra", min: 30, max: 120, paso: 30 },
-      { tipo: "acciones", ops: [["Extraer otra muestra", (e) => { e.semilla++; }]] },
+      { tipo: "acciones", principal: 0, ops: [["Extraer otra muestra", (e) => { e.semilla++; }]] },
     ],
     calcular(e) {
       const prop = (m) => m.reduce((s, i) => s + PERSONAS[i].apoya, 0) / m.length;
@@ -137,10 +137,10 @@
     estado: { av: 0, filtro: "vida50", resumen: "media", orden: "desc" },
     controles: [
       { tipo: "rango", k: "av", nombre: "Paso", min: 0, max: 6, paso: 1, fmt: (v) => `${num(Math.round(v))} de 6` },
-      { tipo: "acciones", ops: [
+      { tipo: "acciones", principal: 1, ops: [
         ["Anterior", (e, a) => a.llevar({ av: Math.max(0, Math.ceil(e.av - 0.01) - 1) })],
         ["Siguiente función", (e, a) => a.llevar({ av: Math.min(6, Math.floor(e.av + 0.01) + 1) })]] },
-      { tipo: "lista", k: "filtro", nombre: "Condición de filter()", grupos: [[null, Object.entries(FILTROS).map(([k, v]) => [k, v[0].replaceAll('"', "&quot;")])]] },
+      { tipo: "lista", k: "filtro", grupo: "Opciones de las funciones", nombre: "Condición de filter()", grupos: [[null, Object.entries(FILTROS).map(([k, v]) => [k, v[0].replaceAll('"', "&quot;")])]] },
       { tipo: "opciones", k: "resumen", nombre: "Resumen de summarise()", ops: Object.entries(RESUMENES).map(([k, v]) => [k, v[0]]) },
       { tipo: "opciones", k: "orden", nombre: "Orden de arrange()", ops: [["asc", "Ascendente"], ["desc", "Descendente"]] },
     ],
@@ -231,8 +231,7 @@
       { tipo: "lista", k: "caso", nombre: "Persona", grupos: [[null, CASOS.map((i) => [String(i), `Persona ${i}`])]] },
       ...CASOS.map((i) => ({ tipo: "rango", k: `x${i}`, nombre: "Ingreso mensual (soles)", min: 0, max: 10000, paso: 100, si: (e) => e.caso === String(i) })),
       { tipo: "acciones", ops: [
-        ["Ingreso de 9000", (e, a) => { e.caso = "7"; a.llevar({ x7: 9000 }); }],
-        ["Datos iniciales", (e, a) => a.llevar(Object.fromEntries(INGRESOS.map((v, i) => [`x${i + 1}`, v])))]] },
+        ["Ingreso de 9000", (e, a) => { e.caso = "7"; a.llevar({ x7: 9000 }); }]] },
     ],
     calcular(e) {
       const v = CASOS.map((i) => e[`x${i}`]);
@@ -385,10 +384,10 @@
       { tipo: "opciones", k: "forma", nombre: "Relación", ops: [["lineal", "Lineal"], ["curva", "Curva"]] },
       { tipo: "rango", k: "r", nombre: "Correlación (<i>r</i>)", min: -1, max: 1, paso: 0.05, fmt: (v) => num(v, 2), si: (e) => e.forma === "lineal" },
       { tipo: "rango", k: "n", nombre: "Número de casos", min: 10, max: 200, paso: 5 },
-      { tipo: "interruptor", k: "atipico", nombre: "Caso atípico" },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
+      { tipo: "interruptor", k: "atipico", grupo: true, nombre: "Caso atípico" },
       { tipo: "rango", k: "ax", nombre: "Valor de X", min: -4, max: 4, paso: 0.1, fmt: (v) => num(v, 1), si: (e) => e.atipico },
       { tipo: "rango", k: "ay", nombre: "Valor de Y", min: -4, max: 4, paso: 0.1, fmt: (v) => num(v, 1), si: (e) => e.atipico },
-      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
     ],
     calcular(e) {
       const u = E.azar(e.semilla * 7919 + 5), x = [], ruido = [];

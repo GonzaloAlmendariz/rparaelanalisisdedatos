@@ -45,28 +45,35 @@
       cabeza.append(a);
     }
     caja.setAttribute("aria-labelledby", `${id}-t`);
-    const cuerpo = crear("div", "df-cuerpo"), vista = crear("div", "df-vista"), mandos = crear("div", "df-mandos");
+    // A la izquierda, el resultado y el gráfico. A la derecha, el panel con lo que se puede hacer
+    const cuerpo = crear("div", "df-cuerpo"), vista = crear("div", "df-vista"), apoyo = crear("div", "df-apoyo");
+    const panel = crear("div", "df-panel"), pestanas = crear("div", "df-pestanas"), hoja = crear("div", "df-hoja");
+    const mandos = crear("div", "df-mandos"), guia = crear("div", "df-guia"), retos = crear("div", "df-retos");
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("role", "img");
     const leyenda = crear("ul", "df-leyenda", (sim.leyenda || []).map(([c, t]) => `<li><b class="df-color" style="background:${c}"></b>${t}</li>`).join(""));
     const nota = crear("p", "df-nota"), cifras = crear("dl", "df-cifras"), lectura = crear("p", "df-lectura");
     const aviso = crear("p", "df-oculto");
     aviso.setAttribute("aria-live", "polite");
-    vista.append(svg);
-    if (sim.leyenda) vista.append(leyenda);
-    vista.append(nota);
-    const resultado = crear("div", "df-resultado"), guia = crear("div", "df-guia");
-    resultado.append(cifras, lectura);
-    cuerpo.append(vista, mandos, resultado);
-    if (sim.pasos) vista.after(guia);
+    vista.append(cifras, svg);
+    if (sim.leyenda) apoyo.append(leyenda);
+    apoyo.append(nota);
+    const lista = RETOS[caja.dataset.sim] || [], SIM = caja.dataset.sim;
+    const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Retos <span></span>"]] : [])];
+    pestanas.setAttribute("role", "tablist");
+    pestanas.setAttribute("aria-label", "Formas de usar la simulación");
+    pestanas.innerHTML = modos.map(([k, t]) => `<button type="button" role="tab" id="${id}-${k}" data-modo="${k}" aria-controls="${id}-hoja">${t}</button>`).join("");
+    hoja.id = `${id}-hoja`;
+    hoja.setAttribute("role", "tabpanel");
+    hoja.append(guia, retos, mandos);
+    panel.append(pestanas, hoja);
+    cuerpo.append(vista, apoyo, panel, lectura);
     const codigo = crear("details", "df-codigo", "<summary>Código en R</summary>");
     const pre = crear("pre"), copiar = crear("button", "df-boton", "Copiar");
     copiar.type = "button";
     codigo.append(pre, copiar);
     caja.append(cabeza, cuerpo, aviso);
-    if (sim.pie) caja.append(crear("p", "df-pie", sim.pie));
-    const retos = crear("details", "df-retos");
-    if (RETOS[caja.dataset.sim]) caja.append(retos);
+    if (sim.pie) lectura.after(crear("p", "df-pie", sim.pie));
     caja.append(codigo);
     copiar.addEventListener("click", async () => {
       try {
@@ -84,7 +91,7 @@
     let cuadro = 0;
     const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; };
     let voz, paso = -1, avance = 0, tocado = false;
-    const cambiar = (k, v) => { terminar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); pintar(); };
+    const cambiar = (k, v) => { cortar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); pintar(); };
     function animar(duracion, paso) {
       cortar();
       if (quieto.matches) { paso(1); pintar(); return; }
@@ -97,78 +104,99 @@
       };
       cuadro = requestAnimationFrame(mover);
     }
-    // Explicación paso a paso: el avance va de 0 a la cantidad de pasos y se detiene al final de cada uno
-    function terminar(enfocar) {
+    // Pestañas: explorar con los controles, seguir la explicación o resolver los retos
+    let modo = "";
+    function abrirModo(nuevo, enfocar) {
+      if (nuevo === modo) return;
       cortar();
-      if (paso < 0) return;
+      modo = nuevo;
       paso = -1;
-      ponerGuia();
-      pintar();
-      if (enfocar) guia.querySelector("button").focus();
+      pestanas.querySelectorAll("button").forEach((b) => {
+        const si = b.dataset.modo === modo;
+        b.setAttribute("aria-selected", si);
+        b.tabIndex = si ? 0 : -1;
+        if (si && enfocar) b.focus({ preventScroll: true });
+      });
+      hoja.setAttribute("aria-labelledby", `${id}-${modo}`);
+      guia.hidden = modo !== "pasos";
+      retos.hidden = modo !== "retos";
+      mandos.hidden = modo === "pasos";
+      lectura.hidden = modo === "pasos"; // el texto del paso ocupa su lugar
+      if (modo === "pasos") irAlPaso(0); else pintar();
     }
+    pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) abrirModo(b.dataset.modo); });
+    pestanas.addEventListener("keydown", (ev) => {
+      const salto = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+      if (!salto) return;
+      ev.preventDefault();
+      abrirModo(modos[(modos.findIndex(([k]) => k === modo) + salto + modos.length) % modos.length][0], true);
+    });
+
+    // Explicación paso a paso: el avance va de 0 a la cantidad de pasos y se detiene al final de cada uno
     function irAlPaso(n) {
-      if (n >= sim.pasos.length) return terminar(true);
+      if (n >= sim.pasos.length) return abrirModo("explorar", true);
       paso = Math.max(0, n);
-      const desde = paso, foco = document.activeElement && document.activeElement.dataset.ir;
+      const desde = paso, foco = guia.contains(document.activeElement) && document.activeElement.dataset.ir;
       avance = desde;
       ponerGuia();
       animar(1600, (t) => { avance = desde + t; });
-      const boton = guia.querySelector(`[data-ir="${foco === "-1" && paso > 0 ? "-1" : foco === "0" ? "0" : "1"}"]`);
-      if (boton) boton.focus({ preventScroll: true });
+      if (foco) guia.querySelector(`[data-ir="${foco === "-1" && !paso ? "1" : foco}"]`).focus({ preventScroll: true });
     }
     function ponerGuia() {
-      guia.classList.toggle("df-abierta", paso >= 0);
-      if (paso < 0) {
-        guia.innerHTML = '<button type="button" class="df-boton df-iniciar" data-ir="inicio">Ver paso a paso</button>';
-        return;
-      }
-      guia.innerHTML = `<div class="df-guia-texto" aria-live="polite"><p class="df-guia-titulo"><b>${sim.pasos[paso].titulo}</b><span>Paso ${paso + 1} de ${sim.pasos.length}</span></p><p class="df-guia-detalle"></p></div>
-        <div class="df-botones"><button type="button" class="df-boton" data-ir="-1"${paso ? "" : ' style="visibility:hidden"'}>Anterior</button><button type="button" class="df-boton" data-ir="0">Repetir</button><button type="button" class="df-boton df-principal" data-ir="1">${paso === sim.pasos.length - 1 ? "Terminar" : "Siguiente"}</button></div>`;
+      guia.innerHTML = `<div class="df-guia-texto" aria-live="polite"><p class="df-sobre">Paso ${paso + 1} de ${sim.pasos.length}</p><p class="df-guia-titulo">${sim.pasos[paso].titulo}</p><p class="df-guia-detalle"></p></div>
+        <div class="df-botones df-navegar"><button type="button" class="df-boton" data-ir="-1"${paso ? "" : ' style="visibility:hidden"'}>Anterior</button><button type="button" class="df-boton df-principal" data-ir="1">${paso === sim.pasos.length - 1 ? "Terminar" : "Siguiente"}</button></div>
+        <button type="button" class="df-discreto" data-ir="0">Repetir este paso</button>`;
     }
-    if (sim.pasos) {
-      ponerGuia();
-      guia.addEventListener("click", (ev) => {
-        const b = ev.target.closest("[data-ir]");
-        if (b) irAlPaso(b.dataset.ir === "inicio" ? 0 : paso + Number(b.dataset.ir));
-      });
-      guia.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && paso >= 0) { ev.stopPropagation(); terminar(true); } });
-    }
+    guia.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-ir]");
+      if (b) irAlPaso(paso + Number(b.dataset.ir));
+    });
 
-    // Retos: preguntas para anticipar el resultado y metas que se comprueban con la simulación
-    const lista = RETOS[caja.dataset.sim] || [], SIM = caja.dataset.sim;
+    // Retos: preguntas para anticipar el resultado y metas que se comprueban con la simulación. Se ve uno a la vez
     const respuestas = {};
+    let actual = Math.max(0, lista.findIndex((_, i) => !(logrados[SIM] || []).includes(i)));
     const marcaLogro = '<svg class="df-logro" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#2e7a4f"/><path d="M4.4 8.3l2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="1.8"/></svg>';
     function ponerRetos() {
-      const hechos = logrados[SIM] || [], abierto = retos.open || caja.dataset.nivel === "2" && !retos.innerHTML;
-      retos.innerHTML = `<summary>Retos <span>${lista.filter((_, i) => hechos.includes(i)).length} de ${lista.length} resueltos</span></summary><ol>${lista.map((r, i) => {
-        const hecho = hechos.includes(i), resp = respuestas[i];
-        const cuerpoReto = r.ops ? `<div class="df-alternativas" role="group" aria-label="Respuestas">${r.ops.map((t, j) => {
-          const vista = hecho && j === r.correcta ? "df-correcta" : resp === j ? "df-incorrecta" : "";
-          return `<button type="button" class="df-boton ${vista}" data-reto="${i}" data-opcion="${j}" ${hecho ? "disabled" : ""}>${t}</button>`;
-        }).join("")}</div>${resp !== undefined && !hecho ? '<p class="df-reto-nota">Esa no es la respuesta. Compruébalo en la simulación y vuelve a intentarlo.</p>' : ""}` : "";
-        return `<li><p>${hecho ? `${marcaLogro}<b class="df-hecho">Resuelto</b> ` : ""}${r.texto}</p>${cuerpoReto}${hecho ? `<p class="df-reto-nota">${r.porque}</p>` : ""}</li>`;
-      }).join("")}</ol>`;
-      retos.innerHTML = juntar(retos.innerHTML);
-      retos.open = abierto;
+      const hechos = logrados[SIM] || [], reto = lista[actual], hecho = hechos.includes(actual), resp = respuestas[actual];
+      pestanas.querySelector('[data-modo="retos"] span').textContent = `${lista.filter((_, i) => hechos.includes(i)).length}/${lista.length}`;
+      const lugares = lista.map((_, i) => `<button type="button" data-ver="${i}" aria-label="Reto ${i + 1}${hechos.includes(i) ? ", resuelto" : ""}"${i === actual ? ' aria-current="true"' : ""}>${hechos.includes(i) ? marcaLogro : i + 1}</button>`).join("");
+      const alternativas = reto.ops ? `<div class="df-alternativas" role="group" aria-label="Respuestas">${reto.ops.map((t, j) => {
+        const vista = hecho && j === reto.correcta ? "df-correcta" : resp === j ? "df-incorrecta" : "";
+        return `<button type="button" class="df-boton ${vista}" data-opcion="${j}" ${hecho ? "disabled" : ""}>${t}</button>`;
+      }).join("")}</div>` : "";
+      const estadoReto = hecho ? `<p class="df-reto-nota"><b class="df-hecho">Resuelto.</b> ${reto.porque}</p>`
+        : resp !== undefined ? '<p class="df-reto-nota">Esa no es la respuesta. Compruébalo en la simulación y vuelve a intentarlo.</p>'
+          : reto.ops ? "" : '<p class="df-reto-nota">Se resuelve con los controles.</p>';
+      const sigue = hecho ? lista.findIndex((_, i) => !hechos.includes(i)) : -1;
+      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div><p class="df-reto-texto">${reto.texto}</p>${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : ""}`);
     }
     if (lista.length) {
       ponerRetos();
       retos.addEventListener("click", (ev) => {
-        const b = ev.target.closest("[data-reto]");
+        const b = ev.target.closest("button");
         if (!b) return;
-        const i = Number(b.dataset.reto), j = Number(b.dataset.opcion);
-        if (j === lista[i].correcta) lograr(SIM, i); else respuestas[i] = j;
+        if (b.dataset.ver !== undefined) {
+          actual = Number(b.dataset.ver);
+          ponerRetos();
+          retos.querySelector("[aria-current]").focus({ preventScroll: true });
+          return;
+        }
+        const j = Number(b.dataset.opcion), reto = lista[actual], bien = j === reto.correcta;
+        if (bien) lograr(SIM, actual); else respuestas[actual] = j;
         ponerRetos();
-        aviso.textContent = j === lista[i].correcta ? `Correcto. ${sinEtiquetas(lista[i].porque)}` : "Esa no es la respuesta.";
-        const foco = retos.querySelector(`[data-reto="${i}"][data-opcion="${j}"]:not(:disabled)`) || retos.querySelector("summary");
-        foco.focus({ preventScroll: true });
+        aviso.textContent = bien ? `Correcto. ${sinEtiquetas(reto.porque)}` : "Esa no es la respuesta.";
+        (retos.querySelector(`[data-opcion="${j}"]:not(:disabled)`) || retos.querySelector(".df-principal") || retos.querySelector("[aria-current]")).focus({ preventScroll: true });
       });
     }
     function comprobarRetos(d) {
       if (!tocado || cuadro || paso >= 0) return;
       let nuevo = false;
-      lista.forEach((r, i) => { if (r.cumple && r.cumple(estado, d) && lograr(SIM, i)) nuevo = true; });
-      if (nuevo) { ponerRetos(); retos.open = true; clearTimeout(voz); aviso.textContent = "Reto resuelto."; }
+      lista.forEach((r, i) => {
+        if (!r.cumple || !r.cumple(estado, d) || !lograr(SIM, i)) return;
+        nuevo = true;
+        if (modo !== "retos") actual = i;
+      });
+      if (nuevo) { ponerRetos(); clearTimeout(voz); aviso.textContent = "Reto resuelto."; }
     }
 
     const acciones = {
@@ -220,17 +248,23 @@
       }
       const el = crear("div", "df-campo");
       if (c.nombre) {
-        el.append(crear("span", "df-nombre", c.nombre));
+        const rotulo = crear("div", "df-rotulo", `<span class="df-nombre">${c.nombre}</span>`);
+        if (c.reiniciar) {
+          const b = crear("button", "df-discreto", c.reiniciar[0]);
+          b.type = "button";
+          b.addEventListener("click", () => { cortar(); tocado = true; c.reiniciar[1](estado); pintar(); });
+          rotulo.append(b);
+        }
+        el.append(rotulo);
         el.setAttribute("role", "group");
         el.setAttribute("aria-label", c.nombre);
       }
-      const fila = crear("div", "df-botones");
-      for (const [t, hacer, completo] of c.ops) {
-        const b = crear("button", "df-boton", c.nombre ? `+${t}` : t);
+      const fila = crear("div", c.reiniciar ? "df-botones df-sumar" : "df-botones df-anchos");
+      for (const [i, [t, hacer, completo]] of c.ops.entries()) {
+        const b = crear("button", `df-boton${c.principal === i ? " df-principal" : ""}`, c.reiniciar ? `+${t}` : t);
         b.type = "button";
-        if (completo) b.setAttribute("aria-label", completo);
+        if (completo) { b.setAttribute("aria-label", completo); if (!c.reiniciar) b.title = completo; }
         b.addEventListener("click", () => {
-          terminar();
           tocado = true;
           if (hacer.length < 2) { cortar(); hacer(estado); pintar(); } else hacer(estado, acciones);
         });
@@ -239,10 +273,30 @@
       el.append(fila);
       return { c, el, poner() {} };
     });
-    mandos.append(...piezas.map((p) => p.el));
+    let seccion;
+    for (const p of piezas) {
+      if (!seccion || p.c.grupo) {
+        seccion = crear("div", "df-seccion", typeof p.c.grupo === "string" ? `<p class="df-sobre">${p.c.grupo}</p>` : "");
+        mandos.append(seccion);
+      }
+      seccion.append(p.el);
+    }
+    const inicial = crear("button", "df-discreto df-inicial", "Valores iniciales");
+    inicial.type = "button";
+    inicial.addEventListener("click", () => { cortar(); tocado = false; Object.assign(estado, base.estado); pintar(); pestanas.querySelector('[aria-selected="true"]').focus({ preventScroll: true }); });
+    mandos.append(inicial);
 
     // Dibujo
-    let ancho = 0;
+    // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
+    const ANCHO_MINIMO = 326;
+    let ancho = 0, reduccion = 1;
+    function medir() {
+      const real = Math.floor(svg.getBoundingClientRect().width), nuevo = real && Math.max(ANCHO_MINIMO, real);
+      if (!real || (nuevo === ancho && real / nuevo === reduccion)) return false;
+      ancho = nuevo;
+      reduccion = real / nuevo;
+      return true;
+    }
     function pintar() {
       if (!ancho) return;
       const guiado = paso >= 0, e = guiado && sim.preparar ? sim.preparar(estado, avance) : estado;
@@ -252,8 +306,9 @@
         guia.querySelector(".df-guia-detalle").innerHTML = juntar(typeof t === "function" ? t(e, d) : t);
       }
       svg.setAttribute("viewBox", `0 0 ${ancho} ${alto}`);
-      svg.style.height = `${alto}px`;
+      svg.style.height = `${alto * reduccion}px`;
       svg.innerHTML = dibujo.replaceAll("df-recorte", `${id}-recorte`);
+      inicial.hidden = !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
       for (const p of piezas) { p.el.hidden = Boolean(p.c.si && !p.c.si(estado)); if (!p.el.hidden) p.poner(); }
       cifras.innerHTML = sim.cifras(e, d).map(([n, v, color]) =>
         `<div><dt>${color ? `<b class="df-color" style="background:${color}"></b>` : ""}<span>${n}</span></dt><dd>${v}</dd></div>`).join("");
@@ -273,11 +328,11 @@
     // Arrastre dentro del gráfico. Cada arrastre tiene también un control.
     if (sim.arrastre) {
       let activo = false;
-      const lugar = (ev) => { const r = svg.getBoundingClientRect(); return [(ev.clientX - r.left) * ancho / r.width, ev.clientY - r.top]; };
+      const lugar = (ev) => { const r = svg.getBoundingClientRect(); return [(ev.clientX - r.left) / reduccion, (ev.clientY - r.top) / reduccion]; };
       const puede = (ev) => { if (paso >= 0) return false; const guardado = sim.g && sim.g.cual, si = sim.arrastre.empieza(estado, sim.g, ...lugar(ev)); if (sim.g && !si) sim.g.cual = guardado; return si; };
       svg.addEventListener("pointerdown", (ev) => {
         if (!puede(ev)) return;
-        terminar(); tocado = true; activo = true; svg.setPointerCapture(ev.pointerId); svg.classList.add("df-arrastrando"); ev.preventDefault();
+        cortar(); tocado = true; activo = true; svg.setPointerCapture(ev.pointerId); svg.classList.add("df-arrastrando"); ev.preventDefault();
       });
       svg.addEventListener("pointermove", (ev) => {
         if (!activo) { svg.style.cursor = puede(ev) ? "grab" : ""; return; }
@@ -291,15 +346,12 @@
       svg.addEventListener("pointerup", soltar);
       svg.addEventListener("pointercancel", soltar);
       // Con el dedo, la página no se desplaza solo si se toca un punto que se arrastra
-      svg.addEventListener("touchstart", (ev) => { if (activo || puede(ev.touches[0])) ev.preventDefault(); }, { passive: false });
+      svg.addEventListener("touchstart", (ev) => { if (!sim.arrastre.libre && (activo || puede(ev.touches[0]))) ev.preventDefault(); }, { passive: false });
     }
 
-    new ResizeObserver(() => {
-      const nuevo = Math.floor(vista.clientWidth);
-      if (nuevo && nuevo !== ancho) { ancho = nuevo; pintar(); }
-    }).observe(vista);
-    ancho = Math.floor(vista.clientWidth);
-    pintar();
+    new ResizeObserver(() => { if (medir()) pintar(); }).observe(svg);
+    medir();
+    abrirModo("explorar");
     caja.datafora = { estado, pintar, sim };
   }
 
@@ -313,9 +365,9 @@
   function montarPortada(lista, grupos, imagenes) {
     const portada = crear("div", "df-portada");
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
-      <p>Cambia un valor y observa qué ocurre. Muchas simulaciones incluyen una explicación paso a paso, y todas tienen retos que se comprueban al resolverlos.</p>
+      <p>Cambia un valor y observa qué ocurre. Muchas simulaciones incluyen una explicación paso a paso, y todas tienen retos.</p>
       <p class="df-avance"></p></div></div>` +
-      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><h2>${g}</h2></div>
+      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${Math.min(4, lista.filter((s) => s.capitulo === g).length)}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><h2>${g}</h2></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
     const ver = new IntersectionObserver((entradas) => {
@@ -337,16 +389,14 @@
     const lista = JSON.parse(panel.querySelector("script").textContent), titulo = document.title;
     const imagenes = panel.dataset.imagenes || new URL("flor/", ORIGEN).href;
     panel.textContent = "";
-    const nav = crear("nav", "df-indice"), eleccion = crear("div", "df-campo df-eleccion"), lugar = crear("div", "df-lugar");
-    nav.setAttribute("aria-label", "Simulaciones");
+    const barraPagina = crear("nav", "df-barra"), lugar = crear("div", "df-lugar");
+    barraPagina.setAttribute("aria-label", "Simulaciones");
     const grupos = [...new Set(lista.map((s) => s.capitulo))];
-    nav.innerHTML = `<ul><li><a href="#inicio">Todas las simulaciones</a></li></ul>` + grupos.map((g) => `<p>${g}</p><ul>${lista.filter((s) => s.capitulo === g).map((s) =>
-      `<li><a href="#${s.id}">${s.titulo}</a></li>`).join("")}</ul>`).join("");
-    eleccion.innerHTML = `<label for="df-elegir">Simulación</label><select id="df-elegir"><option value="inicio">Todas las simulaciones</option>${grupos.map((g) =>
-      `<optgroup label="${g}">${lista.filter((s) => s.capitulo === g).map((s) => `<option value="${s.id}">${s.titulo}</option>`).join("")}</optgroup>`).join("")}</select>`;
+    barraPagina.innerHTML = `<a href="#inicio">Todas las simulaciones</a><div class="df-campo"><label class="df-oculto" for="df-elegir">Simulación</label><select id="df-elegir">${grupos.map((g) =>
+      `<optgroup label="${g}">${lista.filter((s) => s.capitulo === g).map((s) => `<option value="${s.id}">${s.titulo}</option>`).join("")}</optgroup>`).join("")}</select></div>`;
     const portada = montarPortada(lista, grupos, imagenes);
-    panel.append(nav, eleccion, lugar, portada);
-    const select = eleccion.querySelector("select");
+    panel.append(barraPagina, lugar, portada);
+    const select = barraPagina.querySelector("select");
     select.addEventListener("change", () => { location.hash = select.value; });
     const cajas = {};
     let primera = true, altura = 0;
@@ -375,10 +425,7 @@
         const y = panel.getBoundingClientRect().top + window.scrollY - 90;
         if (!primera && window.scrollY > y) window.scrollTo(0, y);
       }
-      nav.querySelectorAll("a").forEach((a) => {
-        if (s && a.getAttribute("href") === `#${s.id}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-      });
-      select.value = s ? s.id : "inicio";
+      if (s) select.value = s.id;
       primera = false;
     }
     window.addEventListener("hashchange", abrir);

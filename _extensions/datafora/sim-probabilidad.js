@@ -18,8 +18,8 @@
         ["10", (e, a) => a.sumar("total", 10, TOPE_DADO), "Lanzar 10 veces"],
         ["100", (e, a) => a.sumar("total", 100, TOPE_DADO), "Lanzar 100 veces"],
         ["1000", (e, a) => a.sumar("total", 1000, TOPE_DADO), "Lanzar 1000 veces"],
-        ["10\u00a0000", (e, a) => a.sumar("total", 10000, TOPE_DADO), "Lanzar 10 000 veces"]] },
-      { tipo: "acciones", ops: [["Empezar de nuevo", (e) => { e.total = 10; e.semilla++; }]] },
+        ["10\u00a0000", (e, a) => a.sumar("total", 10000, TOPE_DADO), "Lanzar 10 000 veces"]],
+        reiniciar: ["Empezar de nuevo", (e) => { e.total = 10; e.semilla++; }] },
     ],
     calcular(e) {
       const clave = `${e.dado}|${e.semilla}`;
@@ -67,7 +67,7 @@
       const fin = Math.max(100, e.total);
       const sx = escala(0, Math.log10(fin), x0, x1);
       sy = escala(0, 0.6, y1, y0);
-      s += ejeY(sy, x0, x1, "Proporción de 3 acumulada", { fmt: (v) => pct(v, 0), cantidad: 3 });
+      s += ejeY(sy, x0, x1, "Proporción de 3 acumulada", { fmt: (v) => pct(v, 0), cantidad: 3, izquierda: x0 - 40 });
       const lista = [1, 10, 100, 1000, 10000, 100000].filter((v) => v <= fin).map(Math.log10);
       s += ejeX(sx, y1, "Lanzamientos (escala logarítmica)", { lista, fmt: (v) => num(10 ** v), arriba: y0 });
       s += linea(x0, sy(teorica), x1, sy(teorica), C.tinta, 1.5, 'stroke-dasharray="4 4"');
@@ -155,7 +155,7 @@
         ["Discretas", ["binomial", "poisson", "geometrica"].map((k) => [k, DIST[k].nombre])],
         ["Continuas", ["uniforme", "exponencial", "normal", "t", "chi", "f"].map((k) => [k, DIST[k].nombre])]] },
       ...PARAMS,
-      { tipo: "rango", k: "a", nombre: "Desde", min: (e) => DIST[e.dist].dom(e)[0], max: (e) => DIST[e.dist].dom(e)[1], paso: pasoDist, fmt: (v, e) => fmtDist(e)(v) },
+      { tipo: "rango", k: "a", grupo: "Área", nombre: "Desde", min: (e) => DIST[e.dist].dom(e)[0], max: (e) => DIST[e.dist].dom(e)[1], paso: pasoDist, fmt: (v, e) => fmtDist(e)(v) },
       { tipo: "rango", k: "b", nombre: "Hasta", min: (e) => DIST[e.dist].dom(e)[0], max: (e) => DIST[e.dist].dom(e)[1], paso: pasoDist, fmt: (v, e) => fmtDist(e)(v) },
     ],
     alCambiar(e, k) {
@@ -243,9 +243,9 @@
   SIMS.normal = {
     estado: { m: 50, s: 10, zona: "1", x: 65 },
     controles: [
-      { tipo: "rango", k: "m", nombre: "Media (\u03bc)", min: 30, max: 70, paso: 1 },
+      { tipo: "rango", k: "m", grupo: "Distribución", nombre: "Media (\u03bc)", min: 30, max: 70, paso: 1 },
       { tipo: "rango", k: "s", nombre: "Desviación estándar (\u03c3)", min: 4, max: 20, paso: 1 },
-      { tipo: "opciones", k: "zona", nombre: "Área", ops: [["1", "±1\u03c3"], ["2", "±2\u03c3"], ["3", "±3\u03c3"], ["x", "Un valor"]] },
+      { tipo: "opciones", k: "zona", grupo: "Área bajo la curva", nombre: "Límites", ops: [["1", "±1\u03c3"], ["2", "±2\u03c3"], ["3", "±3\u03c3"], ["x", "Un valor"]] },
       { tipo: "rango", k: "x", nombre: "Puntaje", min: 0, max: 100, paso: 1, si: (e) => e.zona === "x" },
     ],
     calcular(e) {

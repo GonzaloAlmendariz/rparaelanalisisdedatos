@@ -134,9 +134,9 @@
   SIMS["chi-cuadrado"] = {
     estado: { a: 58.5, b: 47.5, c: 40.5, n: 500 },
     controles: [
-      ...["a", "b", "c"].map((k, i) => ({ tipo: "rango", k, nombre: `Empleo informal, educación ${NIVELES[i][0].toLowerCase()}`, min: 10, max: 90, paso: 0.5, fmt: (v) => `${num(v, 1)}\u00a0%` })),
-      { tipo: "rango", k: "n", nombre: "Personas encuestadas", min: 100, max: 1000, paso: 100, fmt: (v) => num(v) },
-      { tipo: "acciones", ops: [["Porcentajes iguales", (e, a) => a.llevar({ a: 49, b: 49, c: 49 })], ["Datos del libro", (e, a) => a.llevar({ a: 58.5, b: 47.5, c: 40.5, n: 500 })]] },
+      ...["a", "b", "c"].map((k, i) => ({ tipo: "rango", k, nombre: NIVELES[i][0], ...(i ? {} : { grupo: "Empleo informal según educación" }), min: 10, max: 90, paso: 0.5, fmt: (v) => `${num(v, 1)}\u00a0%` })),
+      { tipo: "acciones", ops: [["Porcentajes iguales", (e, a) => a.llevar({ a: 49, b: 49, c: 49 })]] },
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas encuestadas", min: 100, max: 1000, paso: 100, fmt: (v) => num(v) },
     ],
     calcular(e) {
       const tabla = NIVELES.map(([, t], i) => { const f = Math.round(t * e.n / 500), o = Math.round(f * e["abc"[i]] / 100); return [o, f - o]; });
@@ -197,8 +197,8 @@
       { tipo: "acciones", nombre: "Remuestras nuevas", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_REMUESTRAS), "Extraer 1 remuestra"],
         ["100", (e, a) => a.sumar("total", 100, TOPE_REMUESTRAS), "Extraer 100 remuestras"],
-        ["1000", (e, a) => a.sumar("total", 1000, TOPE_REMUESTRAS), "Extraer 1000 remuestras"]] },
-      { tipo: "acciones", ops: [["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }]] },
+        ["1000", (e, a) => a.sumar("total", 1000, TOPE_REMUESTRAS), "Extraer 1000 remuestras"]],
+        reiniciar: ["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }] },
     ],
     calcular(e) {
       const clave = `${e.n}|${e.est}|${e.semilla}`, original = D.alturas.slice(0, e.n), f = ESTAD[e.est][2];
@@ -222,7 +222,7 @@
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
-      const x0 = 12, x1 = W - 12, sx = escala(145, 205, x0, x1), r = { 12: 6, 50: 3.6, 350: 1.7 }[e.n], ancho = 2 * r / (sx(1) - sx(0));
+      const x0 = 16, x1 = W - 16, sx = escala(145, 205, x0, x1), r = { 12: 6, 50: 3.6, 350: 1.7 }[e.n], ancho = 2 * r / (sx(1) - sx(0));
       const h = e.n === 12 ? 62 : 72, ya = 24 + h, yb = ya + h + 36, color = (i) => (d.veces[i] ? C.azul : C.gris);
       const n1 = apilar(d.original, ancho), copia = d.ultima.map((i) => d.original[i]), n2 = apilar(copia, ancho);
       let s = texto(x0, 14, `Muestra original: ${e.n} personas`, "start", 'class="df-eje"') + linea(x0, ya, x1, ya, C.tinta);
@@ -271,8 +271,8 @@
       { tipo: "acciones", nombre: "Permutaciones nuevas", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_REMUESTRAS), "Hacer 1 permutación"],
         ["100", (e, a) => a.sumar("total", 100, TOPE_REMUESTRAS), "Hacer 100 permutaciones"],
-        ["1000", (e, a) => a.sumar("total", 1000, TOPE_REMUESTRAS), "Hacer 1000 permutaciones"]] },
-      { tipo: "acciones", ops: [["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }]] },
+        ["1000", (e, a) => a.sumar("total", 1000, TOPE_REMUESTRAS), "Hacer 1000 permutaciones"]],
+        reiniciar: ["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }] },
     ],
     calcular(e) {
       const n = Math.round(e.n), clave = `${e.dif}|${n}|${e.semilla}`, [zm, zh] = RUIDO.map((r) => E.estandarizar(r.slice(0, n)));

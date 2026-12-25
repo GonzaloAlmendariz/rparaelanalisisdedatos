@@ -24,8 +24,8 @@
       { tipo: "acciones", nombre: "Muestras nuevas", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_MUESTRAS), "Extraer 1 muestra"],
         ["100", (e, a) => a.sumar("total", 100, TOPE_MUESTRAS), "Extraer 100 muestras"],
-        ["1000", (e, a) => a.sumar("total", 1000, TOPE_MUESTRAS), "Extraer 1000 muestras"]] },
-      { tipo: "acciones", ops: [["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }]] },
+        ["1000", (e, a) => a.sumar("total", 1000, TOPE_MUESTRAS), "Extraer 1000 muestras"]],
+        reiniciar: ["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }] },
     ],
     calcular(e) {
       const clave = `${e.pob}|${e.n}|${e.semilla}`, pob = POBLACION[e.pob];
@@ -116,14 +116,14 @@
   SIMS["intervalos-confianza"] = {
     estado: { p: 0.4, n: 200, nivel: 0.95, total: 100, semilla: 7 },
     controles: [
-      { tipo: "opciones", k: "nivel", nombre: "Nivel de confianza", ops: [[0.8, "80\u00a0%"], [0.9, "90\u00a0%"], [0.95, "95\u00a0%"], [0.99, "99\u00a0%"]] },
-      { tipo: "rango", k: "n", nombre: "Tamaño de cada muestra (<i>n</i>)", min: 50, max: 1500, paso: 50, fmt: (v) => num(v) },
       { tipo: "rango", k: "p", nombre: "Proporción en la población", min: 0.1, max: 0.9, paso: 0.05, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "n", nombre: "Tamaño de cada muestra (<i>n</i>)", min: 50, max: 1500, paso: 50, fmt: (v) => num(v) },
+      { tipo: "opciones", k: "nivel", nombre: "Nivel de confianza", ops: [[0.8, "80\u00a0%"], [0.9, "90\u00a0%"], [0.95, "95\u00a0%"], [0.99, "99\u00a0%"]] },
       { tipo: "acciones", nombre: "Muestras nuevas", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_INTERVALOS), "Extraer 1 muestra"],
         ["100", (e, a) => a.sumar("total", 100, TOPE_INTERVALOS), "Extraer 100 muestras"],
-        ["1000", (e, a) => a.sumar("total", 1000, TOPE_INTERVALOS), "Extraer 1000 muestras"]] },
-      { tipo: "acciones", ops: [["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }]] },
+        ["1000", (e, a) => a.sumar("total", 1000, TOPE_INTERVALOS), "Extraer 1000 muestras"]],
+        reiniciar: ["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }] },
     ],
     calcular(e) {
       // Cada muestra conserva su número aleatorio. Al mover un control se ve
@@ -192,15 +192,15 @@
   SIMS["valor-p"] = {
     estado: { obs: 0.66, n: 200, cola: "mayor", alfa: 0.05, total: 0, semilla: 9 },
     controles: [
-      { tipo: "rango", k: "obs", nombre: "Apoyo en la encuesta", min: 0.5, max: 0.7, paso: 0.005, fmt: (v) => pct(v) },
+      { tipo: "rango", k: "obs", grupo: "Encuesta", nombre: "Apoyo en la encuesta", min: 0.5, max: 0.7, paso: 0.005, fmt: (v) => pct(v) },
       { tipo: "rango", k: "n", nombre: "Personas encuestadas (<i>n</i>)", min: 50, max: 1000, paso: 50, fmt: (v) => num(v) },
-      { tipo: "opciones", k: "cola", nombre: "Hipótesis alternativa", ops: Object.entries(COLAS).map(([k, v]) => [k, v[0]]) },
+      { tipo: "opciones", k: "cola", grupo: "Prueba de hipótesis", nombre: "Hipótesis alternativa", ops: Object.entries(COLAS).map(([k, v]) => [k, v[0]]) },
       { tipo: "opciones", k: "alfa", nombre: "Nivel de significancia (\u03b1)", ops: [[0.01, "1\u00a0%"], [0.05, "5\u00a0%"], [0.1, "10\u00a0%"]] },
-      { tipo: "acciones", nombre: "Encuestas simuladas si H\u2080 es cierta", ops: [
+      { tipo: "acciones", grupo: "Simulación", nombre: "Encuestas si H\u2080 es cierta", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_ENCUESTAS), "Simular 1 encuesta"],
         ["100", (e, a) => a.sumar("total", 100, TOPE_ENCUESTAS), "Simular 100 encuestas"],
-        ["1000", (e, a) => a.sumar("total", 1000, TOPE_ENCUESTAS), "Simular 1000 encuestas"]] },
-      { tipo: "acciones", ops: [["Borrar simulaciones", (e) => { e.total = 0; e.semilla++; }]] },
+        ["1000", (e, a) => a.sumar("total", 1000, TOPE_ENCUESTAS), "Simular 1000 encuestas"]],
+        reiniciar: ["Borrar", (e) => { e.total = 0; e.semilla++; }] },
     ],
     calcular(e) {
       if (!this.memoria || this.memoria.semilla !== e.semilla || this.memoria.u.length > e.total) {
@@ -284,9 +284,9 @@
   SIMS["tipos-error"] = {
     estado: { alfa: 0.05, h1: 0.7, n: 100 },
     controles: [
-      { tipo: "rango", k: "alfa", nombre: "Nivel de significancia (\u03b1)", min: 0.005, max: 0.2, paso: 0.005, fmt: (v) => pct(v) },
       { tipo: "rango", k: "h1", nombre: "Apoyo real en la población", min: 0.61, max: 0.8, paso: 0.01, fmt: (v) => pct(v, 0) },
       { tipo: "rango", k: "n", nombre: "Personas encuestadas (<i>n</i>)", min: 30, max: 1000, paso: 10 },
+      { tipo: "rango", k: "alfa", nombre: "Nivel de significancia (\u03b1)", min: 0.005, max: 0.2, paso: 0.005, fmt: (v) => pct(v) },
     ],
     calcular: (e) => E.erroresTipo(0.6, e.h1, e.n, e.alfa),
     pasos: [

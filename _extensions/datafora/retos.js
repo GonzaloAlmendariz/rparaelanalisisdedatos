@@ -145,4 +145,12 @@
     { texto: "Elige las unidades con las que la pendiente es más grande.", cumple: (e) => e.x === "km" && e.y === "uno",
       porque: "Una pendiente grande no indica una relación más fuerte: depende de las unidades." },
   ];
+  R["plano-regresion"] = [
+    { texto: "En el modelo simple, el precio baja 2.2 por kilómetro. Al agregar las tiendas, baja 1.7. ¿Por qué cambia?", ops: ["Las viviendas alejadas también tienen menos tiendas", "Hay menos viviendas en el modelo", "Cambia la unidad de la distancia"], correcta: 0,
+      porque: "El modelo simple atribuye a la distancia una parte de la diferencia que corresponde a las tiendas." },
+    { texto: "Gira el gráfico hasta que el plano se vea como una recta.", cumple: (e, d) => Math.abs(d.frente) < 0.035,
+      porque: "Desde ese lado, los residuos se ven como en la regresión simple: son distancias verticales a una recta." },
+    { texto: "Mantén constantes las tiendas y mueve su número a 9 o más. ¿Qué cambia en la línea?", cumple: (e) => e.fija === "tiendas" && e.tiendas >= 9,
+      porque: "Cambia su altura, pero no su pendiente. El coeficiente de la distancia es el mismo con cualquier número de tiendas." },
+  ];
 })();

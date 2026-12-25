@@ -186,6 +186,18 @@
       sce: syy - sxy * sxy / sxx };
   }
 
+  // Plano de mínimos cuadrados: y = a + b1 x1 + b2 x2
+  function plano(x1, x2, y) {
+    const m1 = media(x1), m2 = media(x2), my = media(y);
+    let s11 = 0, s22 = 0, s12 = 0, s1y = 0, s2y = 0, syy = 0;
+    for (let i = 0; i < y.length; i++) {
+      const u = x1[i] - m1, v = x2[i] - m2, w = y[i] - my;
+      s11 += u * u; s22 += v * v; s12 += u * v; s1y += u * w; s2y += v * w; syy += w * w;
+    }
+    const det = s11 * s22 - s12 * s12, b1 = (s22 * s1y - s12 * s2y) / det, b2 = (s11 * s2y - s12 * s1y) / det;
+    return { a: my - b1 * m1 - b2 * m2, b1, b2, r2: (b1 * s1y + b2 * s2y) / syy };
+  }
+
   // Probabilidades de error de una prueba a la derecha para una proporción
   function erroresTipo(h0, h1, n, alfa) {
     const ee0 = Math.sqrt(h0 * (1 - h0) / n), ee1 = Math.sqrt(h1 * (1 - h1) / n);
@@ -241,7 +253,7 @@
 
   const api = { azar, lnGamma, dnorm, pnorm, qnorm, rnorm, dunif, punif, dexp, pexp, dt, pt,
     dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, media, desviacion,
-    regresion, erroresTipo, cuantil, qt, pruebaT, anova, chiCuadrado, estandarizar };
+    regresion, plano, erroresTipo, cuantil, qt, pruebaT, anova, chiCuadrado, estandarizar };
   global.DataforaEstadistica = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
