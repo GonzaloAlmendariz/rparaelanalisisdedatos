@@ -64,7 +64,7 @@ library(psych)
 describeBy(ocio$horas_ocio, ocio$genero)
 ```
 
-Esto nos permite comparar cómo varían las horas de ocio entre ambos grupos, pero una manera aún más intuitiva de explorar estas diferencias es mediante una representación gráfica. Para ello, utilizamos un **boxplot**, que nos muestra la distribución del tiempo de ocio según el género.
+Esto nos permite comparar cómo varían las horas de ocio entre ambos grupos, pero una manera aún más intuitiva de explorar estas diferencias es mediante una representación gráfica. Para ello, utilizamos un **diagrama de caja**, que nos muestra la distribución del tiempo de ocio según el género.
 
 ```{r}
 #| label: fig-ocio-caja
@@ -876,7 +876,7 @@ describeBy(rendimiento, group = NULL)
 
 Fíjate en los valores de la **media, mediana y desviación estándar** en los puntajes **antes y después** de la intervención. La media pasó de **48.38 a 57.68**, lo que sugiere una mejora en el rendimiento de los estudiantes. La **mediana** aumentó de **47 a 60**, en la misma dirección. De hecho, 43 de los 50 estudiantes subieron su puntaje. Sin embargo, la **desviación estándar también aumentó** (de **11.14 a 14.24**), lo que nos dice que los puntajes después de la intervención son más dispersos. Esto podría deberse a que algunos estudiantes mejoraron, mientras que otros se mantuvieron iguales o incluso bajaron su rendimiento. Pero la verdadera pregunta es **¿qué tan diferente es este cambio?** ¿Es demasiado grande para explicarse solo por el azar? Para responder esto, necesitamos un análisis estadístico más riguroso.
 
-Podemos visualizar la diferencia de manera más intuitiva con un **boxplot**, donde comparamos la distribución de los puntajes antes y después.
+Podemos visualizar la diferencia de manera más intuitiva con un **diagrama de caja**, donde comparamos la distribución de los puntajes antes y después.
 
 ```{r}
 #| label: fig-puntajes
@@ -1080,7 +1080,7 @@ satisfaccion %>%
   )
 ```
 
-Para visualizar las diferencias en satisfacción laboral entre sectores, podemos utilizar un **boxplot**:
+Para visualizar las diferencias en satisfacción laboral entre sectores, podemos utilizar un **diagrama de caja**:
 
 ```{r}
 #| label: fig-satisfaccion-sector

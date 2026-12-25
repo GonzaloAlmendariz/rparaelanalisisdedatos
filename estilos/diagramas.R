@@ -197,7 +197,7 @@ fig_entorno <- function(datos = list(), valores = list(), detalle = character(),
   secciones <- subset(d, titulo)
   objetos <- subset(d, !titulo)
   lienzo(alto) +
-    ventana(0.05, alto - 0.03, 9.9, alto - 0.08, "Environment") +
+    ventana(0.05, alto - 0.03, 9.9, alto - 0.08, "Entorno (Environment)") +
     geom_rect(data = secciones, aes(xmin = 0.07, xmax = 9.93, ymin = y - 0.18, ymax = y + 0.18),
               fill = "#F4F1F2") +
     geom_text(data = secciones, aes(x = 0.2, y = y, label = nombre), hjust = 0, size = 2.5,
@@ -211,13 +211,14 @@ fig_entorno <- function(datos = list(), valores = list(), detalle = character(),
 # Panel Files con un menú abierto
 #   boton_activo   "New Blank File", "More" o NULL
 #   opciones       opciones del menú y elegida, la que se señala
-fig_files <- function(boton_activo = NULL, opciones = NULL, elegida = NULL) {
+#   traduccion     nombre en español de la opción elegida
+fig_files <- function(boton_activo = NULL, opciones = NULL, elegida = NULL, traduccion = NULL) {
   botones <- c("New Folder", "New Blank File", "Delete", "Rename", "More")
   anchos <- c(1.5, 1.9, 1.1, 1.2, 0.9)
   inicio <- 0.2 + cumsum(c(0, anchos[-5] + 0.12))
   alto <- max(2.8, 1.1 + 0.4 * length(opciones) + 0.15)
   p <- lienzo(alto) +
-    ventana(0.05, alto - 0.03, 9.9, alto - 0.08, "Files")
+    ventana(0.05, alto - 0.03, 9.9, alto - 0.08, "Archivos (Files)")
   for (i in seq_along(botones)) {
     p <- p + boton(inicio[i], alto - 0.8, botones[i], anchos[i], identical(botones[i], boton_activo))
   }
@@ -235,6 +236,13 @@ fig_files <- function(boton_activo = NULL, opciones = NULL, elegida = NULL) {
       annotate("rect", xmin = x, xmax = x + 3.3, ymin = y[opciones == elegida] - 0.2,
                ymax = y[opciones == elegida] + 0.2, fill = tono_rosa, colour = magenta, linewidth = 0.7) +
       rotulo(x + 0.15, y, opciones, h = 0, tam = 2.5)
+    if (length(traduccion)) {
+      # La traducción va al lado del menú que tiene espacio
+      lado <- if (x + 3.3 < 7) list(x + 3.3, 1, 0) else list(x, -1, 1)
+      altura <- y[opciones == elegida]
+      p <- p + guia(lado[[1]] + 0.08 * lado[[2]], altura, lado[[1]] + 0.4 * lado[[2]], altura) +
+        rotulo(lado[[1]] + 0.5 * lado[[2]], altura, traduccion, h = lado[[3]], negrita = TRUE, tam = 2.6)
+    }
   }
   p
 }
