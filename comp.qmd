@@ -1528,7 +1528,7 @@ Lo podemos ver gráficamente
 #| fig-asp: 0.45
 g_dist_nula = dist_nula_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
   labs(x = "Media simulada (cm)",
        y = "Frecuencia")
 
@@ -1563,7 +1563,7 @@ Visualmente
 # Graficar la distribución nula con el valor observado
 g_dist_nula = dist_nula_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
   # Media bajo la hipótesis nula
   geom_vline(xintercept = 170, linetype = "dashed", linewidth = 0.8) +
   # Media observada
@@ -1598,7 +1598,7 @@ $$
 #| fig-asp: 0.45
 g_dist_nula_rechazo = dist_nula_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
   # Límites de la zona de rechazo
   geom_vline(xintercept = c(zona_rechazo$lower, zona_rechazo$upper), 
              color = "#A0134F", linetype = "dashed", linewidth = 0.8) +
@@ -1692,7 +1692,7 @@ Visualizamos la distribución nula:
 #| fig-asp: 0.45
 g_dist_nula_prop = dist_nula_prop %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 3/350, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 3/350, fill = "#958B90", color = "white") +
   labs(x = "Proporción simulada",
        y = "Frecuencia")
 
@@ -1742,7 +1742,7 @@ $$
 #| fig-asp: 0.45
 g_dist_nula_rechazo_prop = dist_nula_prop %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 3/350, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 3/350, fill = "#958B90", color = "white") +
   # Límites de la zona de rechazo
   geom_vline(xintercept = c(zona_rechazo$lower, zona_rechazo$upper), 
              color = "#A0134F", linetype = "dashed", linewidth = 0.8) +
@@ -1831,7 +1831,7 @@ Visualizamos la distribución nula:
 #| fig-asp: 0.45
 g_dist_nula_dif_media = dist_nula_dif_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
   labs(x = "Diferencia de medias simulada (horas)",
        y = "Frecuencia")
 
@@ -1884,7 +1884,7 @@ Finalmente, graficamos la distribución nula con la **zona de rechazo** y la **d
 #| fig-asp: 0.45
 g_dist_nula_rechazo_dif_media = dist_nula_dif_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
   # Límites de la zona de rechazo
   geom_vline(xintercept = c(zona_rechazo$lower, zona_rechazo$upper), 
              color = "#A0134F", linetype = "dashed", linewidth = 0.8) +
@@ -1974,7 +1974,7 @@ Visualizamos la distribución nula:
 g_dist_nula_dif_prop = dist_nula_dif_prop %>% 
   ggplot(aes(x = stat)) +
   # El ancho es el cambio mínimo posible al permutar un caso de cada grupo
-  geom_histogram(binwidth = 1/150 + 1/200, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 1/150 + 1/200, fill = "#958B90", color = "white") +
   labs(x = "Diferencia de proporciones simulada",
        y = "Frecuencia")
 
@@ -2027,7 +2027,7 @@ Finalmente, graficamos la distribución nula con la **zona de rechazo** y la **d
 #| fig-asp: 0.45
 g_dist_nula_rechazo_dif_prop = dist_nula_dif_prop %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 1/150 + 1/200, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 1/150 + 1/200, fill = "#958B90", color = "white") +
   # Límites de la zona de rechazo
   geom_vline(xintercept = c(zona_rechazo$lower, zona_rechazo$upper), 
              color = "#A0134F", linetype = "dashed", linewidth = 0.8) +

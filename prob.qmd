@@ -1331,7 +1331,7 @@ medidas = data.frame(medida = c("Promedio", "Mediana"),
                                median(internet$tiempo)))
 
 ggplot(internet, aes(x = tiempo)) +
-  geom_histogram(binwidth = 1, fill = "#BDB4B8", color = "white") +
+  geom_histogram(binwidth = 1, fill = "#958B90", color = "white") +
   geom_vline(data = medidas, 
              aes(xintercept = valor, color = medida), 
              linewidth = 1) +

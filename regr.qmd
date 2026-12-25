@@ -215,7 +215,9 @@ ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
            colour = tinta, linewidth = 0.4, 
            arrow = arrow(length = unit(0.07, "in"), type = "closed")) +
   rotulo(3000, en_recta(2000) + 1.2, "2000 metros más") +
-  rotulo(4100, (en_recta(2000) + en_recta(4000)) / 2 + 0.4, 
+  annotate("segment", x = 4480, xend = 4060, y = 15.1, yend = en_recta(3000), 
+           colour = tinta, linewidth = 0.3) +
+  rotulo(4300, 17.6, 
          sprintf("Pendiente\nEl precio esperado baja %.1f", -2000 * recta[2]), h = 0) +
   labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 ```

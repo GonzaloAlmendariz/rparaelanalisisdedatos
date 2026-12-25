@@ -1274,7 +1274,7 @@ Establecemos la relación entre color y continente:
 colores_continente = c(
   Africa = "#A0134F",
   Americas = "#7486EE",
-  Asia = "#D99A2B",
+  Asia = "#B87A14",
   Europe = "#4FA070",
   Oceania = "#0B5E90"
 )

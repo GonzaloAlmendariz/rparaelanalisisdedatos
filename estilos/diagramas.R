@@ -39,7 +39,7 @@ dibujar_tabla <- function(datos, x, y, anchos, fondos = NULL, apagadas = NULL,
   if (!is.null(apagadas)) {
     a <- rep(FALSE, nrow(d))
     a[d$fila > 1] <- apagadas[celda[d$fila > 1, , drop = FALSE]]
-    d$color[a] <- "#A89DA2"
+    d$color[a] <- "#7F7479"
   }
   list(
     geom_rect(data = d, aes(xmin = x0, xmax = x1, ymin = y1 - alto, ymax = y1),
