@@ -169,10 +169,12 @@ Por ejemplo, para calcular el rango de la esperanza de vida en el conjunto de da
 max(gapminder_2007$lifeExp) - min(gapminder_2007$lifeExp)
 ```
 
-O con la función `range()`
+La función `range()` nos devuelve el mínimo y el máximo. Para obtener la resta entre ambos, podemos usarla dentro de `diff()`:
 
 ```{r}
 range(gapminder_2007$lifeExp)
+
+diff(range(gapminder_2007$lifeExp))
 ```
 
 El rango es útil para entender la extensión de los datos, pero no proporciona información sobre cómo se distribuyen los valores entre el mínimo y el máximo.
@@ -195,7 +197,7 @@ Para cada país en nuestro conjunto de datos, calculamos qué tan lejos está su
 gapminder_2007 %>% 
   ggplot(aes(x = 1:nrow(gapminder_2007), y = lifeExp)) +
   geom_point(position = position_jitter(width = 0.2), color = '#2ecc71') +
-  geom_hline(yintercept = mean(gapminder_2007$lifeExp), color = 'red', linetype = "dashed", size = 1) +
+  geom_hline(yintercept = mean(gapminder_2007$lifeExp), color = 'red', linetype = "dashed", linewidth = 1) +
   labs(title = 'Variación de la esperanza de vida respecto a la media (2007)',
        x = 'Observaciones (países)',
        y = 'Esperanza de vida') +
@@ -209,7 +211,7 @@ Sin embargo, si simplemente sumáramos estas diferencias, las positivas y las ne
 
 ![Elaboración propia](images/Untitled%20design.png)
 
-Luego, tomamos el promedio de todas esas diferencias al cuadrado y las dividimos entre el número de datos, lo que nos da la **varianza**. La varianza mide cuánto se dispersan los datos en relación con la media. Se define como:
+Luego, sumamos todas esas diferencias al cuadrado y las dividimos entre el número de datos, es decir, calculamos su promedio. Eso nos da la **varianza**. La varianza mide cuánto se dispersan los datos en relación con la media. Se define como:
 
 $$ 
 \sigma^2 = \frac{\sum_{i=1}^{n} (x_i - \mu)^2}{n} 
@@ -495,8 +497,8 @@ gapminder_2007 %>%
     # Color de los bordes del boxplot
     color = 'black') +  
   labs(title = 'Distribución de la esperanza de vida mundial (2007)',  
-       x = 'Continente',  
-       y = 'Esperanza de vida') +  
+       x = 'Esperanza de vida',  
+       y = '') +  
   theme_minimal() 
 
 ```
@@ -510,8 +512,8 @@ gapminder_2007 %>%
   geom_boxplot(fill = '#2ecc71', 
                color = 'black') +
   labs(title = 'Distribución de la esperanza de vida por continente (2007)',
-       x = 'Continente',
-       y = 'Esperanza de vida') +
+       x = 'Esperanza de vida',
+       y = 'Continente') +
   theme_minimal()
 ```
 
@@ -744,7 +746,7 @@ Pero ojo, a veces "menos es más". No siempre más datos o más detalles en una 
 
 Las variables categóricas representan distintos grupos o categorías dentro de los datos. A diferencia de las variables numéricas, no se pueden realizar operaciones matemáticas directas con ellas. Sin embargo, son fundamentales para analizar patrones de distribución, frecuencia y relación entre grupos. En este caso, los gráficos para variables categóricas nos ayudan a identificar cómo se distribuyen los datos entre diferentes categorías y cómo estas se relacionan con otras variables.
 
-Los gráficos más comunes para visualizar variables categóricas son los gráficos de barras, los diagramas de torta y los diagramas de mosaico. Cada uno de estos gráficos cumple un propósito particular, pero todos nos ofrecen una representación visual clara de la frecuencia o proporción de cada categoría.
+Los gráficos más comunes para visualizar variables categóricas son los gráficos de barras, los diagramas de torta y los diagramas aluviales. Cada uno de estos gráficos cumple un propósito particular, pero todos nos ofrecen una representación visual clara de la frecuencia o proporción de cada categoría.
 
 ```{r}
 gapminder_2007 = gapminder_2007 %>%
@@ -810,7 +812,7 @@ gapminder_2007 %>%
   theme_minimal()
 ```
 
-En este gráfico, el eje x representa los **niveles de esperanza de vida**, mientras que el eje y muestra la **cantidad de países** en cada categoría. El color de cada segmento dentro de una barra representa un **continente**, lo que visualizar la distribución de países en cada nivel de esperanza de vida.
+En este gráfico, el eje x representa los **niveles de esperanza de vida**, mientras que el eje y muestra la **cantidad de países** en cada categoría. El color de cada segmento dentro de una barra representa un **continente**, lo que permite visualizar la distribución de países en cada nivel de esperanza de vida.
 
 Normalmente, si queremos facilitar la comparación entre subcategorías, podemos usar `position = 'fill'` para normalizar las alturas de las barras y convertirlo en un gráfico de **proporciones**:
 
@@ -877,13 +879,13 @@ Existen formas más detalladas de reportar tanto variables categóricas como num
 
 ### Prácticas a evitar al crear gráficos
 
-Así como los gráficos de torta pueden resultar no se la mejor decisión al momento de comunicar nuestros datos o resultados, existen otros gráficos o estilo con los que se debería tener precaución. Por ejemplo:
+Así como los gráficos de torta pueden no ser la mejor decisión al momento de comunicar nuestros datos o resultados, existen otros gráficos o estilos con los que se debería tener precaución. Por ejemplo:
 
 Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo dificultan la interpretación de los datos. Las distorsiones del espacio 3D y la perspectiva pueden hacer que las relaciones entre los puntos no sean claras, y la profundidad añadida puede confundir al espectador.
 
 ![Extraído de: https://peltiertech.com/excel-3d-charts-charts-with-no-value/](images/clipboard-2271837377.png)
 
-Los colores similares o brillantes pueden dificultar la lectura, donde se que necesita contrastes claros entre categorías.
+Los colores similares o brillantes pueden dificultar la lectura, donde se necesitan contrastes claros entre categorías.
 
 ```{r, echo=FALSE, warning=FALSE}
 # Colores brillantes y similares (Evitar)
@@ -1065,19 +1067,19 @@ plot_correlate(gapminder_2007)
 
 El gráfico muestra un mapa de calor donde el color y la intensidad indican la fuerza de la correlación.
 
-La mejor forma de poder visualizar la correlación es con un gráfico de dispersión. Utilicemos la relación entre PBI per cápita y esperanza de vida como hicimos anteriormente. Generalmente el eje x contiene la variable explicativa y el eje y la variable respuesta.
+La mejor forma de poder visualizar la correlación es con un gráfico de dispersión. Utilicemos la relación entre PIB per cápita y esperanza de vida como hicimos anteriormente. Generalmente el eje x contiene la variable explicativa y el eje y la variable respuesta.
 
 ```{r}
 gapminder_2007 %>%
   ggplot(aes(x = log(gdpPercap), y = lifeExp)) +
   geom_point(color = '#2ecc71', size = 3, alpha = 0.6) +
   labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
+       x = 'PIB per cápita (logaritmo)',
        y = 'Esperanza de vida') +
   theme_minimal()
 ```
 
-Con la función `geom_smooth`, podemos agregar una línea de tendencia que visualiza la relación lineal entre las dos variables. Mostrando cómo sería una correlación perfecta $r = 1$. La correlación entre estas dos variables nos dio 0.68 por lo que tiene sentido que la mayoría de las observaciones se aproximen a la recta.
+Con la función `geom_smooth`, podemos agregar una línea de tendencia que resume la relación lineal entre las dos variables. Si la correlación fuera perfecta ($r = 1$), todos los puntos caerían exactamente sobre la recta. Ojo, la correlación de 0.68 la calculamos con el PIB per cápita en su escala original. En el gráfico usamos su logaritmo y con él la correlación sube a 0.81, por lo que tiene sentido que la mayoría de las observaciones se aproximen a la recta.
 
 ```{r}
 gapminder_2007 %>%
@@ -1087,9 +1089,9 @@ gapminder_2007 %>%
               color = "red", 
               se = FALSE, 
               linetype = "dashed", 
-              size = 1) +
+              linewidth = 1) +
   labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
+       x = 'PIB per cápita (logaritmo)',
        y = 'Esperanza de vida') +
   theme_minimal()
 ```
@@ -1134,9 +1136,17 @@ tabla_proporciones
 
 Al observar la tabla de proporciones, cada celda muestra la proporción de observaciones que corresponden a una combinación particular de las dos variables. Esto nos da una idea de cómo se distribuyen las categorías de una variable en relación con las de la otra.
 
+Muchas veces lo que queremos es comparar los continentes entre sí. Como cada uno tiene un número distinto de países, conviene calcular las proporciones dentro de cada fila. Para eso agregamos `margin = 1` (con `margin = 2` se calcularían por columna):
+
+```{r}
+prop.table(tabla_contingencia, margin = 1)
+```
+
+Ahora cada fila suma 1 y podemos leer, por ejemplo, qué parte de los países de África tiene una esperanza de vida baja.
+
 ## Flor analiza la confianza en instituciones
 
-Flor está interesada en comprender cómo la ciudadanía percibe y confía en las instituciones peruanas. Para ello, decide profundizar en los datos de **Latinobarómetro 2023**. El Latinobarómetro es un estudio de opinión pública que se realiza en 18 países de América Latina, con el objetivo de medir las actitudes, percepciones y comportamientos de la población sobre diversos temas sociales, políticos y económicos.
+Flor está interesada en comprender cómo la ciudadanía percibe y confía en las instituciones peruanas. Para ello, decide profundizar en los datos de **Latinobarómetro 2023**. El Latinobarómetro es un estudio de opinión pública que en su edición 2023 se aplicó en 17 países de América Latina, con el objetivo de medir las actitudes, percepciones y comportamientos de la población sobre diversos temas sociales, políticos y económicos.
 
 Dado su interés en analizar la **confianza en las instituciones** y su relación con factores socioeconómicos y políticos, Flor selecciona las variables más relevantes del conjunto de datos. Antes de comenzar el análisis, es fundamental **leer el [libro de códigos](https://www.latinobarometro.org/latContents.jsp)** del **Latinobarómetro**, ya que proporciona información detallada sobre cada variable y las escalas de medición utilizadas.
 
@@ -1229,7 +1239,7 @@ confianza = confianza %>%
   )
 ```
 
-Luego la demás
+Luego las demás
 
 ```{r}
 # Renombra variables de percepción económica
@@ -1293,19 +1303,19 @@ Flor puede entender parcialmente el comportamiento de sus variables con estas me
 
 Sin embargo, la dispersión de las respuestas es mayor en la Iglesia, lo que se refleja en su **DESVIACIÓN ESTÁNDAR** de **1.07**, sugiriendo opiniones más variadas sobre su nivel de confianza. En contraste, el **Congreso** y los **Partidos Políticos** presentan las valoraciones más homogéneas, con **DESVIACIONES ESTÁNDAR** de **0.615** y **0.689**, respectivamente, lo que indica que la percepción de desconfianza es más uniforme.
 
-La confianza en el **Congreso** y en los **Partidos políticos** presenta la mayor **ASIMETRÍA NEGATIVA**, con valores de -1.80 y -1.65 respectivamente, lo que sugiere una distribución sesgada hacia los valores más bajos de la escala. Esto implica que una proporción considerable de encuestados tiende a asignarles niveles reducidos de confianza. En cuanto a la **CURTOSIS**, los valores más altos se observan también en el **Congreso** (3.27) y en los **Partidos políticos** (2.48), lo cual indica una mayor concentración de respuestas en torno a los extremos de la escala, con una menor presencia de valoraciones intermedias.
+La confianza en el **Congreso** y en los **Partidos políticos** presenta la mayor **ASIMETRÍA NEGATIVA**, con valores de -1.80 y -1.65 respectivamente, lo que indica que la cola de la distribución se extiende hacia los valores bajos de la escala, mientras que la mayoría de respuestas se acumula en los valores altos. Como en esta escala los valores altos significan menos confianza, esto implica que una proporción considerable de encuestados les asigna niveles reducidos de confianza. En cuanto a la **CURTOSIS**, los valores más altos se observan también en el **Congreso** (3.27) y en los **Partidos políticos** (2.48), lo cual indica que las respuestas están muy concentradas en torno a un mismo punto de la escala (el nivel 4), con unas pocas respuestas alejadas de él.
 
 Ahora Flor quiere observar con más detalle cómo se distribuyen los niveles de confianza en algunas de las instituciones que le llamaron más la atención. Hasta ahora, ha tratado la variable como numérica discreta, lo que le ha permitido calcular medidas como la MEDIA, la MEDIANA y la DESVIACIÓN ESTÁNDAR. Sin embargo, esta variable también es **CATEGÓRICA ORDINAL**, ya que representa niveles de confianza ordenados de mayor a menor. Flor utilizará **GRÁFICOS DE BARRAS** para visualizar la distribución de la confianza en cada institución.
 
 Como la confianza en la Iglesia
 
 ```{r}
-# Histograma de confianza en la Iglesia
+# Gráfico de barras de confianza en la Iglesia
 ggplot(confianza, aes(x = confianza_iglesia)) +
   geom_bar(fill = "#1F618D", 
            color = "black") +
   labs(title = "Distribución de confianza en la Iglesia", 
-       x = "Nivel de confianza", 
+       x = "Nivel de confianza (1 = mucha, 4 = ninguna)", 
        y = "Frecuencia") +
   theme_minimal()
 ```
@@ -1313,12 +1323,12 @@ ggplot(confianza, aes(x = confianza_iglesia)) +
 O en el Congreso
 
 ```{r}
-# Histograma de confianza en el Congreso
+# Gráfico de barras de confianza en el Congreso
 ggplot(confianza, aes(x = confianza_congreso)) +
   geom_bar(fill = "#1F618D", 
            color = "black") +
   labs(title = "Distribución de confianza en el Congreso", 
-       x = "Nivel de confianza", 
+       x = "Nivel de confianza (1 = mucha, 4 = ninguna)", 
        y = "Frecuencia") +
   theme_minimal()
 ```
@@ -1344,7 +1354,7 @@ confianza %>%
   # Agrupa por satisfacción con la democracia
   group_by(satisfaccion_democracia) %>%  
   # Calcula la media de confianza en el Gobierno
-  reframe(media_confianza_gobierno = 
+  summarise(media_confianza_gobierno = 
             mean(confianza_gobierno))  
 ```
 
@@ -1365,14 +1375,14 @@ ggplot(confianza, aes(x = satisfaccion_democracia,
   scale_fill_manual(values = 
                       c("#2ECC71", "#ABEBC6", "#E67E22", "#C0392B")) +  
   labs(title = "Confianza en el Gobierno según Satisfacción con la Democracia", 
-       x = "Satisfacción con la Democracia", 
-       y = "Confianza") +
+       x = "Satisfacción con la democracia (1 = muy satisfecho, 4 = nada satisfecho)", 
+       y = "Promedio en la escala de confianza\n(1 = mucha, 4 = ninguna)") +
   theme_minimal() +  
   # Elimina la leyenda para evitar redundancia
   theme(legend.position = "none")  
 ```
 
-Al examinar el gráfico, Flor nota que a medida que aumenta la satisfacción con la democracia, también lo hace la confianza en el Gobierno. Aquellos que se declaran muy satisfechos con la democracia presentan, en promedio, una mayor confianza en el Gobierno, mientras que quienes están menos satisfechos tienden a mostrar niveles más altos de desconfianza. Flor sugiere una asociación en la que la percepción sobre el funcionamiento democrático parece estar vinculada al nivel de confianza en el Gobierno.
+Al examinar el gráfico, Flor recuerda que una barra más alta significa menos confianza. Así, nota que a medida que aumenta la satisfacción con la democracia, también lo hace la confianza en el Gobierno. Aquellos que se declaran muy satisfechos con la democracia presentan, en promedio, una mayor confianza en el Gobierno, mientras que quienes están menos satisfechos tienden a mostrar niveles más altos de desconfianza. Flor sugiere una asociación en la que la percepción sobre el funcionamiento democrático parece estar vinculada al nivel de confianza en el Gobierno.
 
 Este hallazgo la lleva a preguntarse si este patrón se repite con otras instituciones o si el Gobierno es un caso particular. Para ello, decide expandir su análisis. Flor también está interesada en explorar cómo la percepción económica influye en la confianza en el Congreso.
 
@@ -1389,7 +1399,7 @@ Calcula la media de confianza en el Congreso según la percepción económica de
 ```{r}
 confianza %>%
   group_by(situacion_economica) %>%
-  reframe(media_confianza_congreso = 
+  summarise(media_confianza_congreso = 
             mean(confianza_congreso))
 ```
 
@@ -1409,7 +1419,7 @@ ggplot(confianza, aes(x = as.factor(confianza_congreso),
                        # Verde a rojo
                        c("#2ECC71", "#ABEBC6", "#F1C40F", "#E67E22", "#C0392B")) +  
   labs(title = "Confianza en el Congreso según Situación Económica",
-       x = "Confianza en el Congreso",
+       x = "Confianza en el Congreso (1 = mucha, 4 = ninguna)",
        y = "Proporción",
        fill = "Situación Económica") +
   theme_minimal()
@@ -1512,12 +1522,14 @@ d)Todos los niveles de ingresos tienen la misma percepción sobre el sistema de 
 
 **6.Flor quiere explorar la variable `edad` en el conjunto de datos de Latinobarómetro y obtener un resumen completo de sus estadísticas descriptivas.**
 
-¿Cuál de las siguientes líneas de código en **R** generaría correctamente un **EDA con `dlookr`** sobre esta variable?
+¿Cuál de las siguientes líneas de código en **R** generaría correctamente un **resumen con `dlookr`** de esta variable?
 
 a\)
 
 ``` r
-describe(confianza$edad)
+confianza %>% 
+  select(edad) %>% 
+  describe()
 ```
 
 b\)
@@ -1606,11 +1618,11 @@ a\) Gráfico de dispersión\
 
 b\) Gráfico de barras\
 
-c\) Diagrama de mosaico\
+c\) Diagrama aluvial\
 
 d\) Histograma
 
-**12.**Se está analizando la relación entre el nivel educativo y la preferencia por distintos tipos de medios de comunicación. Se tiene una variable categórica `nivel_educativo` (bajo, medio, alto) y una variable categórica `medio_preferido` (TV, radio, redes sociales, prensa escrita).
+**12.** Se está analizando la relación entre el nivel educativo y la preferencia por distintos tipos de medios de comunicación. Se tiene una variable categórica `nivel_educativo` (bajo, medio, alto) y una variable categórica `medio_preferido` (TV, radio, redes sociales, prensa escrita).
 
 ¿Cuál de los siguientes gráficos es el más adecuado para visualizar la relación entre ambas variables?
 
@@ -1618,6 +1630,6 @@ a\) Gráfico de dispersión\
 
 b\) Boxplot\
 
-c\) Diagrama de mosaico\
+c\) Diagrama aluvial\
 
 d\) Histograma
