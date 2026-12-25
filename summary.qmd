@@ -4,11 +4,11 @@ Este libro es para cualquier persona que desee tener una comprensión sólida de
 
 Este libro está organizado en nueve capítulos que abarcan un recorrido intencional (y espero ameno) desde los fundamentos de la estadística y la programación en R, hasta el uso de pruebas estadísticas, modelado y visualización de datos. Aunque la estructura ha sido concebida para que el lector pueda asimilar gradualmente los conceptos necesarios, también se ha procurado que cada capítulo conserve cierta autonomía. Así, el lector tiene la libertad de situarse en el punto del libro que le resulte más pertinente o familiar, siendo consciente, sin embargo, de que el nivel de dificultad incrementa de forma progresiva y que ciertos contenidos requerirán mayor dedicación al introducir nuevos conceptos. Sin más que añadir, procedo con la estructura del libro.
 
-**Capítulo 1: Fundamentos en Estadística**
+**Capítulo 1: Fundamentos de la estadística**
 
 Este capítulo marca el inicio formal del recorrido. Se abordan conceptos centrales como la definición de datos, la naturaleza de las variables y la implicancia de la variabilidad, todos ellos fundamentales para comprender qué se mide y cómo. También se presenta una introducción sistemática a las técnicas de muestreo, con énfasis en sus modalidades más utilizadas. Finalmente, se introduce y explica las diferencias entre la estadística descriptiva y la estadística inferencial, estableciendo así el marco conceptual para todo lo que vendrá después.
 
-**Capítulo 2: Fundamentos en R**
+**Capítulo 2: Fundamentos de R**
 
 El lenguaje R será nuestra herramienta principal a lo largo del libro. En este capítulo se parte de cero: guiamos paso a paso por la instalación de R y RStudio, exploramos su interfaz y aprendemos a organizar un entorno de trabajo estructurado y reproducible. Se introducen conceptos esenciales como objetos, vectores, funciones, paquetes y operaciones básicas, todo explicado de forma accesible pero rigurosa. El enfoque es práctico: se asume que el lector no tiene experiencia previa programando, pero que sí posee el interés genuino por desarrollar habilidades reales para analizar datos con R.
 
@@ -28,7 +28,7 @@ La probabilidad es la base de toda la inferencia estadística y aquí se busca g
 
 A partir de aquí entramos en el terreno de las decisiones y generalizaciones. Este capítulo retoma el concepto del teorema del límite central y se concentra en su aplicación para la estimación por intervalos y el contraste de hipótesis. Se abordan también elementos clave como la significancia estadística, los valores *p*, los errores tipo I y II, y la validación de supuestos, todo ello acompañado de visualizaciones que buscan facilitar la comprensión e interpretación de los resultados. Se introduce la distribución *t* de Student y su uso en pruebas de hipótesis con muestras pequeñas. A lo largo del capítulo, se entrelazan los fundamentos teóricos con su aplicación en R, con el objetivo de que el lector pueda evaluar la validez de una afirmación estadística sin perder de vista la importancia del contexto.
 
-**Capítulo 7: Comparando grupos**
+**Capítulo 7: Comparación de grupos**
 
 Aquí se desarrollan técnicas para comparar grupos entre sí. Se estudian las diferencias entre medias y proporciones, tanto en muestras independientes como relacionadas. Se explica cómo aplicar pruebas t, ANOVA y pruebas de chi-cuadrado, abordando sus supuestos y condiciones de uso. También se introducen métodos no paramétricos para situaciones en las que los supuestos tradicionales no se cumplen. Finalmente, el lector es introducido al paquete `infer`, que permite hacer inferencia estadística mediante simulaciones.
 
