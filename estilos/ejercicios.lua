@@ -1,9 +1,9 @@
 -- Diseño de los ejercicios y del solucionario.
 --
 -- Los capítulos se escriben en markdown simple y este filtro les da formato:
---   ### Comprensión, Código, Aplicación o Caso   franja del nivel
+--   ### Comprensión, Código, Aplicación o Caso   título del nivel
 --   **1.** Enunciado                             número del ejercicio
---   a)  b)  c)  d)                               opciones con la letra en un círculo
+--   a)  b)  c)  d)                               opciones de respuesta
 --   **1. a.** Explicación                        respuesta correcta (solucionario)
 --   > Párrafo                                    respuesta de ejemplo (solucionario)
 --
@@ -122,6 +122,21 @@ local function dar_formato(bloques, solucion)
   return salida
 end
 
+-- Espacio que necesita el inicio de una respuesta, en puntos. La frase que
+-- presenta una tabla o un bloque de código no se separa de ellos.
+local function espacio(bloques)
+  local siguiente = bloques[2]
+  if not siguiente then return 50 end
+  if siguiente.t == "Table" then return 220 end
+  local lineas
+  pandoc.Div({ siguiente }):walk({
+    CodeBlock = function(c)
+      if not lineas then lineas = select(2, c.text:gsub("\n", "")) + 1 end
+    end
+  })
+  return lineas and math.min(65 + 13 * lineas, 330) or 120
+end
+
 local function ejercicio(n, letra, bloques, nivel, solucion)
   local cuerpo = dar_formato(bloques, solucion)
   local con_letra = letra and letra ~= ""
@@ -143,6 +158,7 @@ local function ejercicio(n, letra, bloques, nivel, solucion)
     entorno = "ejerciciojunto"
   end
   local inicio = string.format("\\begin{%s}{%s}", entorno, nivel)
+  if solucion then inicio = "\\Needspace{" .. espacio(bloques) .. "pt}" .. inicio end
   local salida = pandoc.List({ latex(inicio) })
   if con_letra then
     cuerpo[1].content:insert(1, pandoc.RawInline("latex", "\\respuestaletra{" .. letra .. "}"))
@@ -155,7 +171,7 @@ local function ejercicio(n, letra, bloques, nivel, solucion)
   return salida
 end
 
-local function franja(titulo, nivel, primero, ultimo, solucion)
+local function encabezado(titulo, nivel, primero, ultimo, solucion)
   local rango = ""
   if not solucion and primero then
     rango = primero == ultimo and "Ejercicio " .. primero
@@ -177,6 +193,7 @@ end
 local function procesar(bloques)
   local salida = pandoc.List()
   local modo, nivel = nil, nil
+  local ligero = false -- Diseño ligero del código y las tablas (PDF)
   local i = 1
   while i <= #bloques do
     local b = bloques[i]
@@ -186,6 +203,14 @@ local function procesar(bloques)
       if b.level == 2 and titulo == "Ejercicios" then modo = "ejercicios" end
       if b.level == 2 and titulo:match("^Capítulo %d+: ") then modo = "solucionario" end
       if modo == "ejercicios" and es_latex then salida:insert(latex("\\clearpage")) end
+      local es_seccion = modo ~= nil or (b.level == 1 and titulo == "Solucionario")
+      if es_latex and ligero and not es_seccion then
+        salida:insert(latex("\\par\\endgroup"))
+        ligero = false
+      elseif es_latex and es_seccion and not ligero then
+        salida:insert(latex("\\begingroup\\disenoligero"))
+        ligero = true
+      end
       if modo == "solucionario" and es_latex then salida:insert(latex("\\Needspace{235pt}")) end
       salida:insert(b)
       i = i + 1
@@ -197,7 +222,10 @@ local function procesar(bloques)
         local n = numero(bloques[j])
         if n then primero = primero or n; ultimo = n end
       end
-      salida:insert(franja(texto_de(b), nivel, primero, ultimo, modo == "solucionario"))
+      if es_latex and modo == "solucionario" and numero(bloques[i + 1]) then
+        salida:insert(latex("\\Needspace{" .. 55 + espacio({ bloques[i + 1], bloques[i + 2] }) .. "pt}"))
+      end
+      salida:insert(encabezado(texto_de(b), nivel, primero, ultimo, modo == "solucionario"))
       i = i + 1
     elseif modo and nivel and numero(b) then
       local n, letra = numero(b)
@@ -213,6 +241,7 @@ local function procesar(bloques)
       i = i + 1
     end
   end
+  if ligero then salida:insert(latex("\\par\\endgroup")) end
   return salida
 end
 

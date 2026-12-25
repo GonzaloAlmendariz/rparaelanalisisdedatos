@@ -198,121 +198,103 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
 /* ============================================================
    Ejercicios y solucionario (estilos/ejercicios.lua)
    ============================================================ */
-.nivel-comprension { --nivel: #3d4eb0; --nivel-fondo: #eef0fc; }
-.nivel-codigo      { --nivel: #2f7049; --nivel-fondo: #e9f3ed; }
-.nivel-caso        { --nivel: #a0134f; --nivel-fondo: #faedf3; }
-
 .nivel {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  margin: 2.6rem 0 1.2rem;
-  padding: .55rem 1rem;
-  border-radius: 6px;
-  background: var(--nivel);
-  color: #fff;
-  font-weight: 700;
+  margin: 3.2rem 0 1.6rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid var(--accent);
+  color: var(--text);
+  font-family: "Literata", "Georgia", serif;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
-.nivel-rango { font-size: .85rem; font-weight: 400; }
+.nivel-rango {
+  color: #6f6468;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: .8rem;
+  letter-spacing: 0;
+}
 .nivel-solucion {
-  margin: 1.8rem 0 .6rem;
-  padding: 0 0 .2rem;
-  border-radius: 0;
-  border-bottom: 2px solid var(--nivel);
-  background: none;
-  color: var(--nivel);
+  margin: 2.2rem 0 1.2rem;
+  border-color: var(--border);
+  font-size: 1.2rem;
 }
 
 .ejercicio {
   display: grid;
-  grid-template-columns: 2.1rem minmax(0, 1fr);
-  column-gap: 1rem;
-  margin-bottom: 1rem;
-  padding: 1.15rem 1.25rem .4rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
-}
-.ejercicio.nivel-caso:not(.solucion) {
-  border-color: transparent;
-  background: var(--nivel-fondo);
-}
-.ejercicio.solucion {
-  margin-bottom: 0;
-  padding: 1rem 0 .1rem;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: none;
+  grid-template-columns: 1.7rem minmax(0, 1fr);
+  column-gap: .9rem;
+  margin-bottom: 1.9rem;
 }
 .ejercicio-numero {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 6px;
-  background: var(--nivel);
-  color: #fff;
-  font-weight: 700;
+  color: var(--accent);
+  font-family: "Literata", "Georgia", serif;
+  font-size: 1.5rem;
+  line-height: 1.7rem;
 }
-.ejercicio-cuerpo > p:first-child { margin-top: .15rem; }
+.ejercicio-cuerpo > :last-child { margin-bottom: 0; }
 main.content .ejercicio p, .section .ejercicio p { text-align: left; hyphens: manual; }
+.ejercicio div.sourceCode, .ejercicio pre.sourceCode { border-left-width: 1px; border-left-color: #b9adb1; }
+main.content .ejercicio table:not(.resultado table) { margin-bottom: 1.2rem; }
+main.content .ejercicio table:not(.resultado table) thead { background: none; }
 
-/* Opciones: letra dentro de un círculo */
+/* El caso va sobre un fondo tenue, sin número, con la línea de su título encima */
+.nivel-caso.nivel:not(.nivel-solucion) { margin-bottom: 0; }
+.ejercicio.nivel-caso:not(.solucion) {
+  display: block;
+  padding: 1.4rem 1.6rem 1.5rem;
+  background: #fff;
+}
+.ejercicio.nivel-caso:not(.solucion) .ejercicio-numero { display: none; }
+
+/* Opciones e incisos */
 .opciones ol { list-style: none; counter-reset: opcion; margin: 0 0 1rem; padding: 0; }
 .opciones-cortas ol { columns: 2; column-gap: 1.5rem; }
 .opciones li {
   counter-increment: opcion;
   position: relative;
-  min-height: 1.7rem;
-  margin: 0 0 .55rem;
-  padding-left: 2.4rem;
+  margin: 0 0 .45rem;
+  padding-left: 1.6rem;
   break-inside: avoid;
 }
 .opciones li::before {
   content: counter(opcion, lower-alpha);
   position: absolute;
   left: 0;
-  top: .05rem;
-  width: 1.65rem;
-  height: 1.65rem;
-  border: 1.5px solid var(--nivel);
-  border-radius: 50%;
-  color: var(--nivel);
-  font-size: .85rem;
-  font-weight: 700;
-  line-height: 1.5rem;
-  text-align: center;
+  color: var(--accent);
+  font-size: .95em;
 }
-.opciones li > div.sourceCode { margin: 0; }
-.incisos ol { padding-left: 1.5rem; }
-.incisos li { margin-bottom: .35rem; padding-left: .3rem; }
-.incisos li::marker { color: var(--nivel); font-weight: 700; }
+.opciones li > div.sourceCode { margin: 0 0 .9rem; }
+.incisos ol { padding-left: 1.6rem; }
+.incisos li { margin-bottom: .45rem; padding-left: .2rem; }
+.incisos li::marker { color: var(--accent); font-family: "Literata", "Georgia", serif; }
 
 /* Solucionario */
 .respuesta-letra {
-  display: inline-block;
-  margin-right: .3rem;
-  padding: 0 .6rem;
-  border-radius: 999px;
-  background: var(--nivel-fondo);
-  color: var(--nivel);
-  font-size: .85rem;
-  font-weight: 700;
+  margin-right: .25rem;
+  color: var(--accent);
+  font-family: "Literata", "Georgia", serif;
 }
+.respuesta-letra::after { content: "."; }
 .respuesta-ejemplo {
-  margin: 1rem 0 1.2rem;
-  padding: .9rem 1.2rem .1rem;
-  border-left: 3px solid #3d4eb0;
-  border-radius: 0 6px 6px 0;
-  background: #eef0fc;
+  margin: 1.4rem 0;
+  padding: 0 1.3rem;
+  border-left: 1px solid var(--accent);
 }
-.respuesta-titulo { margin-bottom: .3rem; color: #3d4eb0; font-size: .85rem; font-weight: 700; }
+.respuesta-ejemplo > :last-child { margin-bottom: 0; }
+.respuesta-titulo {
+  margin-bottom: .35rem;
+  color: var(--accent);
+  font-family: "Literata", "Georgia", serif;
+}
 
 @media (max-width: 575.98px) {
-  .ejercicio { grid-template-columns: minmax(0, 1fr); row-gap: .6rem; }
+  .ejercicio { grid-template-columns: 1.3rem minmax(0, 1fr); column-gap: .6rem; }
+  .ejercicio.nivel-caso:not(.solucion) { padding: 1.1rem 1.1rem 1.2rem; }
   .opciones-cortas ol { columns: 1; }
 }
 
@@ -359,8 +341,12 @@ main.content .ejercicio p, .section .ejercicio p { text-align: left; hyphens: ma
   }
 }
 
-/* El código dentro de una línea se parte si no cabe en la pantalla */
+/* El código dentro de una línea va sin fondo y se parte si no cabe en la pantalla */
 .ejercicio :not(pre) > code {
+  padding: 0;
+  background: none;
+  color: #331723;
   overflow-wrap: anywhere;
   white-space: normal;
 }
+.ejercicio td > code { white-space: nowrap; overflow-wrap: normal; }
