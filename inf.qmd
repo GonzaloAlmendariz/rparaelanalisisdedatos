@@ -871,6 +871,10 @@ $$
 
 El valor $t$ o $z$ observado puede estar tanto a la izquierda como a la derecha, por ello su valor absoluto.
 
+En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado.
+
+{{< datafora valor-p >}}
+
 Hay que ser cautelosos ya que con este proceso es que no estamos diciendo que $H_0$ sea absolutamente falsa, sino que el resultado observado en nuestra muestra es **lo suficientemente improbable** como para justificar dudar de ella y considerar que $H_1$ es más plausible.
 
 Otra forma de evaluar si el resultado es suficientemente extremo es mediante el **p-valor**, que representa la **probabilidad de obtener un estadístico de prueba igual o más extremo que el observado, bajo la suposición de que** $H_0$ **es verdadera**.

@@ -6,11 +6,11 @@ page-layout: full
 # Datáfora interactiva {.unnumbered}
 
 ::: {.content-visible when-format="html"}
-Simulaciones de los conceptos que se explican en los capítulos 4, 5, 6 y 8. Cada una incluye el código para repetirla en R.
+Simulaciones de los conceptos que se explican en el libro. Cada una incluye el código para repetirla en R.
 :::
 
 ::: {.content-visible unless-format="html"}
-Estas simulaciones acompañan a los capítulos 4, 5, 6 y 8. Funcionan en el navegador de la computadora o del celular, y cada una incluye el código para repetirla en R. Para abrir una, escanea su código QR o escribe su dirección.
+Estas simulaciones acompañan a los capítulos 1 y 3 a 8. Funcionan en el navegador de la computadora o del celular, y cada una incluye el código para repetirla en R. Para abrir una, escanea su código QR o escribe su dirección.
 :::
 
 {{< datafora panel >}}

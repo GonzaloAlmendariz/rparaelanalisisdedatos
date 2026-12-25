@@ -194,9 +194,54 @@
     return { ee0, ee1, critico, alfa, beta, poder: 1 - beta };
   }
 
+  // Cuantil como lo calcula quantile() de R (tipo 7)
+  function cuantil(v, p) {
+    const o = [...v].sort((a, b) => a - b), h = (o.length - 1) * p, i = Math.floor(h);
+    return i + 1 < o.length ? o[i] + (h - i) * (o[i + 1] - o[i]) : o[i];
+  }
+  const qt = (p, v) => inversa(p, (x) => pt(x, v), -700, 700);
+
+  // Prueba t de Welch para la diferencia a - b, como t.test() de R
+  function pruebaT(a, b) {
+    const va = desviacion(a) ** 2 / a.length, vb = desviacion(b) ** 2 / b.length;
+    const diferencia = media(a) - media(b), ee = Math.sqrt(va + vb), t = diferencia / ee;
+    const gl = (va + vb) ** 2 / (va * va / (a.length - 1) + vb * vb / (b.length - 1));
+    const margen = qt(0.975, gl) * ee;
+    return { diferencia, ee, t, gl, p: 2 * pt(-Math.abs(t), gl), desde: diferencia - margen, hasta: diferencia + margen };
+  }
+
+  // Análisis de varianza de una vía. Cada grupo es una lista de valores.
+  function anova(grupos) {
+    const todos = grupos.flat(), general = media(todos), medias = grupos.map(media);
+    let entre = 0, dentro = 0;
+    grupos.forEach((g, i) => {
+      entre += g.length * (medias[i] - general) ** 2;
+      for (const x of g) dentro += (x - medias[i]) ** 2;
+    });
+    const gl1 = grupos.length - 1, gl2 = todos.length - grupos.length;
+    const cmEntre = entre / gl1, cmDentro = dentro / gl2, f = cmEntre / cmDentro;
+    return { general, medias, entre, dentro, gl1, gl2, cmEntre, cmDentro, f, p: 1 - pf(f, gl1, gl2) };
+  }
+
+  // Prueba de chi-cuadrado de independencia, sin corrección. Una fila por categoría.
+  function chiCuadrado(tabla) {
+    const filas = tabla.map((f) => f.reduce((s, x) => s + x, 0)), total = filas.reduce((s, x) => s + x, 0);
+    const columnas = tabla[0].map((_, j) => tabla.reduce((s, f) => s + f[j], 0));
+    const esperados = filas.map((f) => columnas.map((c) => f * c / total));
+    const aportes = tabla.map((f, i) => f.map((o, j) => (o - esperados[i][j]) ** 2 / esperados[i][j]));
+    const chi = aportes.flat().reduce((s, x) => s + x, 0), gl = (filas.length - 1) * (columnas.length - 1);
+    return { filas, columnas, total, esperados, aportes, chi, gl, p: 1 - pchisq(chi, gl) };
+  }
+
+  // Valores con media 0 y desviación estándar 1 exactas, como scale() de R
+  function estandarizar(v) {
+    const m = media(v), s = desviacion(v);
+    return v.map((x) => (x - m) / s);
+  }
+
   const api = { azar, lnGamma, dnorm, pnorm, qnorm, rnorm, dunif, punif, dexp, pexp, dt, pt,
     dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, media, desviacion,
-    regresion, erroresTipo };
+    regresion, erroresTipo, cuantil, qt, pruebaT, anova, chiCuadrado, estandarizar };
   global.DataforaEstadistica = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

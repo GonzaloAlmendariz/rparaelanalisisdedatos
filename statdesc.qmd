@@ -245,6 +245,10 @@ sd(gapminder_2007$lifeExp)
 
 La desviación estándar junto con la media y la mediana son las medidas más útiles y utilizadas para variables numéricas en el análisis estadístico. Seguiremos viéndolas en contextos más complejos en el transcurso del libro.
 
+En la siguiente simulación puedes cambiar el ingreso de cada persona y ver cómo se mueven la media, la mediana y la desviación estándar.
+
+{{< datafora centro-dispersion >}}
+
 ### Medidas de posición
 
 Las medidas de posición son estadísticas que nos permiten describir dónde se sitúan los valores de un conjunto de datos en relación con los demás. Tenemos valores como los cuartiles, percentiles y deciles, dependiendo de cuantas partes dividimos los datos.
@@ -516,6 +520,10 @@ gapminder_2007 %>%
        y = 'Continente') +
   theme_minimal()
 ```
+
+En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos.
+
+{{< datafora histograma >}}
 
 **Gráficos de dispersión (Scatterplots):**
 

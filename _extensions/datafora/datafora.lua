@@ -9,26 +9,66 @@
 local DIRECCION = "https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/datafora.html"
 
 -- Orden de la página de la Datáfora. El identificador es también el nombre de
--- su código QR (images/qr/) y de su simulación en datafora.js.
+-- su código QR (images/qr/) y de su simulación en los archivos sim-*.js.
+-- imagen es la ilustración de Flor que acompaña al capítulo (flor/).
 local SIMULACIONES = {
+  { id = "muestreo", titulo = "Métodos de muestreo",
+    resumen = "Cinco formas de elegir a quién encuestar",
+    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "poder-de-r" },
+  { id = "verbos-dplyr", titulo = "Funciones de dplyr",
+    resumen = "Una tabla que cambia con cada función",
+    capitulo = "Integración", pagina = "integración", imagen = "manipula-datos" },
+  { id = "centro-dispersion", titulo = "Media, mediana y desviación estándar",
+    resumen = "El efecto de un ingreso muy alto",
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
+  { id = "histograma", titulo = "Histograma y diagrama de caja",
+    resumen = "Los mismos datos en dos gráficos",
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "correlacion", titulo = "Correlación",
-    capitulo = "Estadística descriptiva", pagina = "statdesc" },
+    resumen = "La relación lineal y los casos atípicos",
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "grandes-numeros", titulo = "Ley de los grandes números",
-    capitulo = "Probabilidad", pagina = "prob" },
+    resumen = "Un dado justo y uno trucado",
+    capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "distribuciones", titulo = "Distribuciones de probabilidad",
-    capitulo = "Probabilidad", pagina = "prob" },
+    resumen = "Nueve distribuciones y sus áreas",
+    capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "normal", titulo = "Distribución normal",
-    capitulo = "Probabilidad", pagina = "prob" },
+    resumen = "Media, desviación estándar y valor z",
+    capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "limite-central", titulo = "Teorema del límite central",
-    capitulo = "Estadística inferencial", pagina = "inf" },
+    resumen = "La distribución de las medias",
+    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
   { id = "intervalos-confianza", titulo = "Intervalos de confianza",
-    capitulo = "Estadística inferencial", pagina = "inf" },
+    resumen = "Cien muestras y sus intervalos",
+    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
+  { id = "valor-p", titulo = "Valor p",
+    resumen = "Encuestas simuladas si la hipótesis nula es cierta",
+    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
   { id = "tipos-error", titulo = "Tipos de error",
-    capitulo = "Estadística inferencial", pagina = "inf" },
+    resumen = "El nivel de significancia y el poder",
+    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
+  { id = "comparar-medias", titulo = "Comparación de dos medias",
+    resumen = "La prueba t con dos grupos",
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
+  { id = "anova", titulo = "ANOVA",
+    resumen = "La variación entre grupos y dentro de ellos",
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
+  { id = "chi-cuadrado", titulo = "Chi-cuadrado",
+    resumen = "Conteos observados y esperados",
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
+  { id = "bootstrap", titulo = "Bootstrap",
+    resumen = "Una muestra que se remuestrea",
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
+  { id = "permutacion", titulo = "Prueba de permutación",
+    resumen = "Etiquetas repartidas al azar",
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
   { id = "recta-regresion", titulo = "Recta de regresión",
-    capitulo = "Regresión lineal", pagina = "regr" },
+    resumen = "La suma de los residuos al cuadrado",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "correlacion-pendiente", titulo = "Correlación y pendiente",
-    capitulo = "Regresión lineal", pagina = "regr" },
+    resumen = "El efecto de cambiar las unidades",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
 }
 
 local function buscar(id)
@@ -39,11 +79,19 @@ local function buscar(id)
 end
 
 local function agregar_archivos()
+  local ilustraciones, vistas = {}, { bienvenida = true }
+  for _, s in ipairs(SIMULACIONES) do vistas[s.imagen] = true end
+  for nombre in pairs(vistas) do
+    local archivo = "flor/" .. nombre .. ".webp"
+    ilustraciones[#ilustraciones + 1] = { name = archivo, path = archivo }
+  end
   quarto.doc.add_html_dependency({
     name = "datafora",
-    version = "2.0.0",
-    scripts = { "estadistica.js", "datafora.js" },
+    version = "3.0.0",
+    scripts = { "estadistica.js", "datos.js", "base.js", "sim-descriptiva.js", "sim-probabilidad.js",
+      "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "retos.js", "datafora.js" },
     stylesheets = { "datafora.css" },
+    resources = ilustraciones,
   })
 end
 
@@ -86,7 +134,7 @@ local function panel_web()
   local lista = {}
   for _, s in ipairs(SIMULACIONES) do
     lista[#lista + 1] = { id = s.id, titulo = s.titulo, capitulo = s.capitulo,
-      enlace = s.pagina .. ".html#datafora-" .. s.id }
+      resumen = s.resumen, imagen = s.imagen, enlace = s.pagina .. ".html#datafora-" .. s.id }
   end
   return pandoc.RawBlock("html",
     '<div class="datafora-panel"><script type="application/json">' .. quarto.json.encode(lista) ..

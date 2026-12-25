@@ -1,0 +1,481 @@
+// Datáfora interactiva: simulaciones de los capítulos 1, 3 y 4 (muestreo, integración y estadística descriptiva)
+(function () {
+  "use strict";
+  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, texto, camino, curva, area,
+    ejeX, ejeY, tirador, tramo, mezcla, capa, intervalos } = window.Datafora;
+
+  const D = window.DataforaDatos;
+
+  // Métodos de muestreo ------------------------------------------------------------------
+  // Un distrito inventado de 600 personas: 6 barrios de 100, cada uno con 10 manzanas de 10
+  const BARRIOS = ["A", "B", "C", "D", "E", "F"], APOYO = [0.12, 0.25, 0.4, 0.6, 0.75, 0.88];
+  const PERSONAS = (() => {
+    const u = E.azar(2026), lista = [];
+    BARRIOS.forEach((b, i) => {
+      // En la mitad de las manzanas el apoyo es mayor que en el resto del barrio
+      const mayor = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0].map((v) => [u(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+      for (let m = 0; m < 10; m++) {
+        // Los vecinos de una manzana se parecen entre sí
+        const p = Math.max(0.02, Math.min(0.98, APOYO[i] + (mayor[m] ? 0.15 : -0.15)));
+        for (let k = 0; k < 10; k++) {
+          lista.push({ barrio: i, manzana: 10 * i + m, apoya: u() < p,
+            x: (i % 3) * 10.8 + (m % 2) * 5 + (k % 5), y: Math.floor(i / 3) * 12 + Math.floor(m / 2) * 2 + Math.floor(k / 5) });
+        }
+      }
+    });
+    return lista;
+  })();
+  const REAL = PERSONAS.filter((p) => p.apoya).length / PERSONAS.length;
+  const PLAZA = { x: 29.6, y: 19 }; // centro del barrio F
+  const CERCANAS = PERSONAS.map((p, i) => [Math.hypot(p.x - PLAZA.x, p.y - PLAZA.y), i]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+  const elegir = (lista, n, u) => {
+    const v = [...lista];
+    for (let i = 0; i < n; i++) { const j = i + Math.floor(u() * (v.length - i)); [v[i], v[j]] = [v[j], v[i]]; }
+    return v.slice(0, n);
+  };
+  const TODAS = PERSONAS.map((_, i) => i);
+  const METODOS = {
+    simple: { nombre: "Aleatorio simple", muestra: (n, u) => elegir(TODAS, n, u),
+      dice: "Se eligen personas al azar entre todas las del distrito. Algunos barrios pueden quedar con más personas que otros.",
+      r: (n) => `  slice_sample(n = ${n})` },
+    estratificado: { nombre: "Estratificado", muestra: (n, u) => BARRIOS.flatMap((_, b) => elegir(TODAS.slice(100 * b, 100 * b + 100), n / 6, u)),
+      dice: "De cada barrio se elige al azar la misma cantidad de personas. Como los barrios opinan distinto, asegurar la presencia de todos reduce el error.",
+      r: (n) => `  group_by(barrio) %>%\n  slice_sample(n = ${n / 6}) %>%\n  ungroup()` },
+    sistematico: { nombre: "Sistemático", muestra: (n, u) => { const k = 600 / n, a = u() * k; return Array.from({ length: n }, (_, i) => Math.floor(a + i * k)); },
+      dice: (n) => `Se parte de una persona al azar y se avanza por la lista con un intervalo de ${num(600 / n, n === 90 ? 1 : 0)}. Como la lista está ordenada por barrio, todos los barrios quedan incluidos.`,
+      r: (n) => `  filter(row_number() %in% floor(runif(1, 1, ${600 / n === Math.round(600 / n) ? 600 / n + 1 : "1 + 600 / " + n}) + 600 / ${n} * (0:${n - 1})))` },
+    conglomerados: { nombre: "Por conglomerados", muestra: (n, u) => elegir(Array.from({ length: 60 }, (_, i) => i), n / 10, u).flatMap((m) => TODAS.slice(10 * m, 10 * m + 10)),
+      dice: (n) => `Se eligen ${n / 10} manzanas al azar y se encuesta a todos sus vecinos. Ahorra recorridos, pero los vecinos se parecen entre sí y el error es mayor.`,
+      r: (n) => `  filter(manzana %in% sample(1:60, ${n / 10}))` },
+    conveniencia: { nombre: "Por conveniencia", muestra: (n, u) => elegir(CERCANAS.slice(0, Math.round(1.5 * n)), n, u),
+      dice: "Se encuesta a quienes están cerca de la plaza del barrio F. Ese barrio apoya más la propuesta, y tomar una muestra más grande en el mismo lugar no corrige el sesgo.",
+      r: (n) => `  filter(barrio %in% c("E", "F")) %>%\n  slice_tail(n = ${n})` },
+  };
+  const REPETICIONES = 200;
+  SIMS.muestreo = {
+    estado: { metodo: "simple", n: 60, semilla: 4 },
+    controles: [
+      { tipo: "lista", k: "metodo", nombre: "Método de muestreo", grupos: [
+        ["Probabilísticos", ["simple", "estratificado", "sistematico", "conglomerados"].map((k) => [k, METODOS[k].nombre])],
+        ["No probabilísticos", [["conveniencia", METODOS.conveniencia.nombre]]]] },
+      { tipo: "rango", k: "n", nombre: "Tamaño de la muestra", min: 30, max: 120, paso: 30 },
+      { tipo: "acciones", ops: [["Extraer otra muestra", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const prop = (m) => m.reduce((s, i) => s + PERSONAS[i].apoya, 0) / m.length;
+      this.comparacion = this.comparacion || {};
+      // 200 muestras con cada método, para comparar cuánto se alejan del valor real
+      const todas = this.comparacion[e.n] || (this.comparacion[e.n] = Object.fromEntries(Object.keys(METODOS).map((k, j) => {
+        const u = E.azar(9973 * (j + 1) + e.n);
+        return [k, Array.from({ length: REPETICIONES }, () => prop(METODOS[k].muestra(e.n, u)))];
+      })));
+      const muestra = METODOS[e.metodo].muestra(e.n, E.azar(e.semilla * 7919 + e.n));
+      const lejos = Object.fromEntries(Object.entries(todas).map(([k, v]) => [k, E.media(v.map((x) => Math.abs(x - REAL)))]));
+      return { muestra, est: prop(muestra), todas, lejos };
+    },
+    dibujar(e, d, W) {
+      const c = Math.min(12, (W - 8) / 31.8), ox = (W - 31.6 * c) / 2 + c / 2, oy = 24;
+      const px = (p) => ox + p.x * c, py = (p) => oy + (p.y + 0.6) * c;
+      const elegidas = new Set(d.muestra);
+      let s = "";
+      BARRIOS.forEach((b, i) => {
+        const x = ox + (i % 3) * 10.8 * c - c / 2, y = oy + Math.floor(i / 3) * 12 * c;
+        s += barra(x, y, 10 * c, 10 * c + 2, "#fff", `stroke="${C.gris}" rx="4"`) + texto(x + 2, y - 5, `Barrio ${b}`, "start", 'class="df-eje"');
+      });
+      if (e.metodo === "conglomerados") {
+        for (const m of new Set(d.muestra.map((i) => PERSONAS[i].manzana))) {
+          const p = PERSONAS[10 * m];
+          s += barra(px(p) - c / 2, py(p) - c / 2, 5 * c, 2 * c, C.ocre, `fill-opacity="0.35" rx="3"`);
+        }
+      }
+      if (e.metodo === "conveniencia") s += punto(ox + PLAZA.x * c, oy + (PLAZA.y + 0.6) * c, 1.3 * c, C.ocre, 'fill-opacity="0.5"');
+      PERSONAS.forEach((p, i) => {
+        const si = elegidas.has(i), color = p.apoya ? C.magenta : C.petroleo;
+        s += si ? punto(px(p), py(p), c * 0.42, color, 'stroke="#331723" stroke-width="1.2"') : punto(px(p), py(p), c * 0.22, color, 'fill-opacity="0.35"');
+      });
+      // Las 200 estimaciones de cada método
+      const y0 = oy + 22 * c + 44, paso = 24, claves = Object.keys(METODOS), x0 = 132, x1 = W - 12;
+      const sx = escala(0.1, 1, x0, x1), y1 = y0 + claves.length * paso;
+      s += texto(2, y0 - 14, `Estimaciones de ${REPETICIONES} muestras con cada método`, "start", 'class="df-eje"');
+      s += ejeX(sx, y1, "Apoyo estimado", { fmt: (v) => pct(v, 0), arriba: y0 - 4, lista: [0.2, 0.4, 0.6, 0.8] });
+      claves.forEach((k, j) => {
+        const y = y0 + paso * (j + 0.5), activo = k === e.metodo, u = E.azar(j + 1);
+        s += texto(2, y + 4, METODOS[k].nombre, "start", activo ? 'font-weight="600"' : "");
+        for (const v of d.todas[k]) s += punto(sx(v), y + (u() - 0.5) * 13, 2.4, activo ? C.verde : C.gris, `fill-opacity="${activo ? 0.55 : 0.4}"`);
+      });
+      s += linea(sx(REAL), y0 - 6, sx(REAL), y1, C.tinta, 1.6, 'stroke-dasharray="4 3"');
+      const j = claves.indexOf(e.metodo);
+      s += punto(sx(d.est), y0 + paso * (j + 0.5), 6, C.verde, 'stroke="#331723" stroke-width="1.6"');
+      return { alto: y1 + 48, svg: s };
+    },
+    leyenda: [[C.magenta, "Apoya la propuesta"], [C.petroleo, "No la apoya"], [C.verde, "Estimación de una muestra"]],
+    cifras: (e, d) => [["Apoyo en la población", pct(REAL)], ["Apoyo en esta muestra", pct(d.est), C.verde],
+      ["Distancia media al valor real", `${num(100 * d.lejos[e.metodo], 1)} puntos`]],
+    lectura: (e) => { const t = METODOS[e.metodo].dice; return typeof t === "function" ? t(e.n) : t; },
+    codigo: (e) => `# Un distrito inventado con 6 barrios que opinan distinto\npoblacion = tibble(\n  barrio = rep(c("A", "B", "C", "D", "E", "F"), each = 100),\n  manzana = rep(1:60, each = 10),\n  apoya = rbinom(600, size = 1, prob = rep(c(0.12, 0.25, 0.40, 0.60, 0.75, 0.88), each = 100))\n)\n\nmuestra = poblacion %>%\n${METODOS[e.metodo].r(e.n)}\n\nmean(poblacion$apoya)\nmean(muestra$apoya)`,
+    pie: "Los datos del distrito son inventados.",
+  };
+
+  // Funciones de dplyr -----------------------------------------------------------------------
+  const FILTROS = {
+    vida50: ["lifeExp > 50", (p) => p[2] > 50], vida70: ["lifeExp > 70", (p) => p[2] > 70],
+    africa: ['continent != "Africa"', (p) => p[1] !== "Africa"],
+  };
+  const RESUMENES = {
+    media: ["Media", "media", "mean(lifeExp)", (g) => E.media(g.map((p) => p[2])), 1],
+    maximo: ["Máximo", "maximo", "max(lifeExp)", (g) => Math.max(...g.map((p) => p[2])), 1],
+    conteo: ["Conteo", "paises", "n()", (g) => g.length, 0],
+  };
+  const TONO = { Africa: C.ocre, Americas: C.magenta, Asia: C.azul, Europe: C.verde };
+  const lineasDplyr = (e) => {
+    const [, col, fun] = RESUMENES[e.resumen];
+    return ["paises", `filter(${FILTROS[e.filtro][0]})`, "mutate(pib_miles = gdpPercap / 1000)", "select(-gdpPercap)", "group_by(continent)",
+      `summarise(${col} = ${fun})`, `arrange(${e.orden === "desc" ? `desc(${col})` : col})`];
+  };
+  SIMS["verbos-dplyr"] = {
+    miniatura: { av: 4, soloTabla: true },
+    estado: { av: 0, filtro: "vida50", resumen: "media", orden: "desc" },
+    controles: [
+      { tipo: "rango", k: "av", nombre: "Paso", min: 0, max: 6, paso: 1, fmt: (v) => `${num(Math.round(v))} de 6` },
+      { tipo: "acciones", ops: [
+        ["Anterior", (e, a) => a.llevar({ av: Math.max(0, Math.ceil(e.av - 0.01) - 1) })],
+        ["Siguiente función", (e, a) => a.llevar({ av: Math.min(6, Math.floor(e.av + 0.01) + 1) })]] },
+      { tipo: "lista", k: "filtro", nombre: "Condición de filter()", grupos: [[null, Object.entries(FILTROS).map(([k, v]) => [k, v[0].replaceAll('"', "&quot;")])]] },
+      { tipo: "opciones", k: "resumen", nombre: "Resumen de summarise()", ops: Object.entries(RESUMENES).map(([k, v]) => [k, v[0]]) },
+      { tipo: "opciones", k: "orden", nombre: "Orden de arrange()", ops: [["asc", "Ascendente"], ["desc", "Descendente"]] },
+    ],
+    calcular(e) {
+      const filas = D.paises.filter(FILTROS[e.filtro][1]), res = RESUMENES[e.resumen];
+      const grupos = [...new Set(filas.map((p) => p[1]))].sort().map((g) => ({ g, valor: res[3](filas.filter((p) => p[1] === g)) }));
+      const ordenados = [...grupos].sort((a, b) => (e.orden === "desc" ? b.valor - a.valor : a.valor - b.valor));
+      return { filas, grupos, ordenados, res };
+    },
+    dibujar(e, d, W) {
+      const lineas = lineasDplyr(e), lado = W >= 660, hoy = Math.round(e.av), alto1 = 21, letra = P(Math.min(12, (W - 24) / 25.5));
+      let s = "";
+      // Código, con la función que se está aplicando
+      if (!e.soloTabla) lineas.forEach((t, i) => {
+        const y = 18 + i * alto1, op = i <= hoy ? 1 : 0.35;
+        if (i === hoy) s += barra(0, y - 14.5, lado ? 296 : W, alto1, C.suave, 'rx="4"');
+        s += `<text x="${i ? 22 : 6}" y="${y}" class="df-mono" style="font-size:${letra}px" opacity="${op}" ${i === hoy ? 'font-weight="600"' : ""}>${t.replaceAll("<", "&lt;")}${i < 6 ? " %&gt;%" : ""}</text>`;
+      });
+      const x0 = lado ? 312 : 0, y0 = lado || e.soloTabla ? 0 : 18 + 7 * alto1 + 2, ancho = W - x0, hf = 27;
+      // Estado de la tabla en el paso k: lugar y opacidad de cada columna y cada fila
+      const COLS = ["country", "continent", "lifeExp", "gdpPercap", "pib_miles", d.res[1]];
+      const visibles = [[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 4], [0, 1, 2, 4], [1, 5], [1, 5]];
+      const columna = (k, c) => {
+        const v = visibles[k], i = v.indexOf(c), w = Math.min(ancho / v.length, 120);
+        return { x: i >= 0 ? i * w : v.filter((q) => q < c).length * w, w, op: i >= 0 ? 1 : 0 };
+      };
+      const lugar = (k, p) => {
+        const dentro = d.filas.includes(p);
+        if (k === 0) return { fila: D.paises.indexOf(p), op: 1 };
+        if (k <= 4) return { fila: dentro ? d.filas.indexOf(p) : D.paises.indexOf(p), op: dentro ? 1 : 0 };
+        return { fila: Math.max(0, d.grupos.findIndex((g) => g.g === p[1])), op: 0 };
+      };
+      const k0 = Math.floor(e.av), k1 = Math.min(6, k0 + 1), t = e.av - k0;
+      const mover = tramo(t, 0.35, 1), salir = tramo(t, 0, 0.45), entrar = tramo(t, 0.55, 1);
+      const col = (c) => {
+        const a = columna(k0, c), b = columna(k1, c);
+        const op = a.op === b.op ? a.op : a.op ? 1 - salir : entrar;
+        return { x: x0 + (a.op ? (b.op ? mezcla(a.x, b.x, mover) : a.x) : b.x), w: mezcla(a.w, b.w, mover), op };
+      };
+      const cols = COLS.map((_, c) => col(c));
+      const celda = (c, y, t, extra = "") => (cols[c].op <= 0 ? "" : capa(cols[c].op, texto(cols[c].x + (c > 1 ? cols[c].w - 8 : 6), y + 18, t, c > 1 ? "end" : "start", extra)));
+      s += barra(x0, y0, ancho, hf, C.tinta, 'rx="4"');
+      COLS.forEach((n, c) => { if (cols[c].op > 0) s += capa(cols[c].op, `<text x="${P(cols[c].x + (c > 1 ? cols[c].w - 8 : 6))}" y="${y0 + 18}" text-anchor="${c > 1 ? "end" : "start"}" class="df-claro">${n}</text>`); });
+      const tono = e.av <= 3 ? 0 : tramo(e.av, 3, 4) * 0.22;
+      for (const p of D.paises) {
+        const a = lugar(k0, p), b = lugar(k1, p);
+        const fila = mezcla(a.fila, b.op || k1 === 5 ? b.fila : a.fila, mover), op = k1 === 5 && k0 === 4 ? a.op * (1 - tramo(t, 0.6, 1)) : a.op === b.op ? a.op : 1 - salir;
+        if (op <= 0) continue;
+        const y = y0 + hf + 2 + fila * hf, fuera = k0 === 0 && t > 0 && !b.op;
+        s += capa(op, barra(x0, y, ancho, hf - 2, fuera ? C.magenta : TONO[p[1]], `fill-opacity="${fuera ? 0.18 : tono.toFixed(2)}" rx="3"`) +
+          celda(0, y, p[0]) + celda(1, y, p[1]) + celda(2, y, num(p[2], 1)) + celda(3, y, num(p[3])) + celda(4, y, num(p[3] / 1000, 1)) + linea(x0, y + hf - 1, x0 + ancho, y + hf - 1, C.suave));
+      }
+      if (e.av > 4) {
+        const op = e.av >= 5 ? 1 : tramo(t, 0.6, 1), t6 = e.av > 5 ? tramo(e.av, 5, 6) : 0;
+        d.grupos.forEach((g, i) => {
+          const y = y0 + hf + 2 + mezcla(i, d.ordenados.indexOf(g), t6) * hf;
+          s += capa(op, barra(x0, y, ancho, hf - 2, TONO[g.g], 'fill-opacity="0.22" rx="3"') + celda(1, y, g.g) + celda(5, y, num(g.valor, d.res[4]), 'font-weight="600"'));
+        });
+      }
+      return { alto: Math.max(y0 + hf * 10 + 6, lado ? 170 : 0), svg: s };
+    },
+    cifras(e, d) {
+      const k = Math.round(e.av);
+      return [["Filas", num(k === 0 ? 9 : k < 5 ? d.filas.length : d.grupos.length)], ["Columnas", num([4, 4, 5, 4, 4, 2, 2][k])]];
+    },
+    lectura(e, d) {
+      const [, col, fun] = d.res, primero = d.ordenados[0];
+      return ["La tabla tiene nueve países de gapminder en 2007. Cada función recibe la tabla que dejó la anterior.",
+        `<code>filter()</code> conserva las filas que cumplen la condición y retira ${plural(9 - d.filas.length, "país", "países")}.`,
+        "<code>mutate()</code> agrega una columna calculada a partir de otra. Las filas no cambian.",
+        "<code>select()</code> elige columnas. El signo menos retira <code>gdpPercap</code>.",
+        `<code>group_by()</code> no cambia los valores: marca a qué grupo pertenece cada fila. Aquí hay ${d.grupos.length} grupos.`,
+        `<code>summarise()</code> reduce cada grupo a una fila con <code>${fun}</code>. Las columnas que no son el grupo ni el resumen desaparecen.`,
+        `<code>arrange()</code> ordena las filas por <code>${col}</code>. Primero queda ${primero.g}.`][Math.round(e.av)];
+    },
+    codigo(e) {
+      const l = lineasDplyr(e).slice(0, Math.round(e.av) + 1);
+      return `paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007,\n         country %in% c("Peru", "India", "Germany", "Nigeria", "Chile",\n                        "Japan", "France", "Kenya", "Brazil")) %>%\n  select(country, continent, lifeExp, gdpPercap)\n\n${l.join(" %>%\n  ")}`;
+    },
+  };
+
+  // Media, mediana y desviación estándar ------------------------------------------------------------
+  const INGRESOS = [1000, 1200, 1400, 1600, 1800, 2000, 2200], CASOS = [1, 2, 3, 4, 5, 6, 7];
+  SIMS["centro-dispersion"] = {
+    miniatura: { x7: 9000 },
+    estado: { caso: "7", ...Object.fromEntries(INGRESOS.map((v, i) => [`x${i + 1}`, v])) },
+    controles: [
+      { tipo: "lista", k: "caso", nombre: "Persona", grupos: [[null, CASOS.map((i) => [String(i), `Persona ${i}`])]] },
+      ...CASOS.map((i) => ({ tipo: "rango", k: `x${i}`, nombre: "Ingreso mensual (soles)", min: 0, max: 10000, paso: 100, si: (e) => e.caso === String(i) })),
+      { tipo: "acciones", ops: [
+        ["Ingreso de 9000", (e, a) => { e.caso = "7"; a.llevar({ x7: 9000 }); }],
+        ["Datos iniciales", (e, a) => a.llevar(Object.fromEntries(INGRESOS.map((v, i) => [`x${i + 1}`, v])))]] },
+    ],
+    calcular(e) {
+      const v = CASOS.map((i) => e[`x${i}`]);
+      return { v, media: E.media(v), mediana: E.cuantil(v, 0.5), de: E.desviacion(v) };
+    },
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
+      const x0 = 14, x1 = W - 24, sx = escala(0, 10000, x0, x1), y = 112;
+      let s = texto(x0 - 12, 14, "Ingresos de siete personas", "start", 'class="df-eje"');
+      // Los casos sobre una viga. La media es el punto donde la viga queda en equilibrio.
+      s += ejeX(sx, y + 8, "", { lista: marcas(0, 10000, W < 420 ? 3 : 5).filter((v) => Math.abs(sx(v) - sx(d.media)) > 32) });
+      s += barra(x0, y, x1 - x0, 8, C.tinta, 'rx="4"');
+      const xm = sx(d.media), xd = sx(d.mediana);
+      s += linea(xd, 40, xd, y, C.verde, 2, 'stroke-dasharray="4 3"') + texto(xd + (xd > W - 130 ? -6 : 6), 38, `Mediana: ${num(d.mediana)}`, xd > W - 130 ? "end" : "start");
+      const niveles = [];
+      d.v.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]).forEach(([v, i]) => {
+        let n = 0;
+        while (niveles.some((q) => q.n === n && Math.abs(q.x - sx(v)) < 17)) n++;
+        niveles.push({ x: sx(v), n, i });
+      });
+      const punta = {};
+      for (const q of niveles) {
+        const cy = y - 9 - 17 * q.n, elegido = String(q.i + 1) === e.caso;
+        punta[q.i] = [q.x, cy];
+        s += punto(q.x, cy, 8.5, elegido ? C.magenta : C.azul, 'stroke="#fff" stroke-width="1.5" class="df-tirador"');
+        s += `<text x="${P(q.x)}" y="${P(cy + 4)}" text-anchor="middle" class="df-claro df-chico" pointer-events="none">${q.i + 1}</text>`;
+      }
+      this.g = { sx, punta };
+      const ym = y + 34;
+      s += capa(p(0), `<path d="M${P(xm)} ${y + 9}l11 19h-22z" fill="${C.ocre}"/>` + texto(xm + (xm > W - 120 ? -16 : 16), ym + 10, `Media: ${num(d.media)}`, xm > W - 120 ? "end" : "start", 'font-weight="600"'));
+      // Distancia de cada caso a la media
+      const y2 = ym + 48;
+      let dev = texto(x0 - 12, y2 - 8, "Distancia de cada persona a la media", "start", 'class="df-eje"') + linea(xm, y2, xm, y2 + 78, C.ocre, 1.6);
+      d.v.forEach((v, i) => {
+        const yy = y2 + 7 + i * 10.5;
+        dev += linea(xm, yy, mezcla(xm, sx(v), p(1)), yy, String(i + 1) === e.caso ? C.magenta : C.azul, 4);
+      });
+      s += capa(p(1), dev);
+      // Cada distancia se eleva al cuadrado. El lado del cuadrado promedio es la desviación estándar.
+      const y3 = y2 + 112, ds = d.v.map((v) => Math.abs(v - d.media)), sep = 5, izq = 2;
+      const suma = ds.reduce((a, b) => a + b, 0) + d.de, k = suma ? Math.min((W - 40 - sep * 8) / suma, 104 / Math.max(...ds)) : 0, base = y3 + 112;
+      let cu = texto(x0 - 12, y3 - 6, "Esas distancias al cuadrado", "start", 'class="df-eje"'), x = izq;
+      ds.forEach((v, i) => {
+        const l = Math.max(1, v * k);
+        cu += capa(p(2), barra(x, base - l, l, l, String(i + 1) === e.caso ? C.magenta : C.azul, 'fill-opacity="0.7"'));
+        x += l + sep;
+      });
+      x += 22;
+      const l = d.de * k;
+      cu += capa(p(3), barra(x, base - l, l, l, C.petroleo, 'fill-opacity="0.85"') + linea(x, base + 6, x + l, base + 6, C.petroleo, 2.5) +
+        texto(Math.min(x + l, W - 2), base + 24, `Lado del cuadrado promedio: ${num(d.de)}`, "end", 'font-weight="600"'));
+      s += capa(p(2), cu);
+      return { alto: base + 32, svg: s };
+    },
+    arrastre: {
+      empieza(e, g, x, y) {
+        const [i, c] = Object.entries(g.punta).map(([i, q]) => [i, Math.hypot(x - q[0], y - q[1])]).sort((a, b) => a[1] - b[1])[0];
+        if (c > 22) return false;
+        g.cual = String(Number(i) + 1);
+        return true;
+      },
+      mueve(e, g, x) { e.caso = g.cual; e[`x${g.cual}`] = Math.round(Math.max(0, Math.min(10000, g.sx.inversa(x))) / 100) * 100; },
+    },
+    nota: () => "Cada persona se puede arrastrar.",
+    pasos: [
+      { titulo: "La media", texto: (e, d) => `La media (${num(d.media)}) es el punto donde los ingresos quedan en equilibrio. La mediana (${num(d.mediana)}) deja tres personas a cada lado.` },
+      { titulo: "Las distancias", texto: "Cada línea mide cuánto se aleja una persona de la media. Las distancias hacia la izquierda y hacia la derecha suman lo mismo, así que su promedio con signo siempre es 0." },
+      { titulo: "Los cuadrados", texto: "Al elevar cada distancia al cuadrado, todas quedan positivas y las más grandes pesan más." },
+      { titulo: "La desviación estándar", texto: (e, d) => `La varianza es el cuadrado promedio: la suma dividida entre <i>n</i> \u2212 1, que aquí es 6. Su lado es la desviación estándar, ${num(d.de)} soles, en la misma unidad que los ingresos.` },
+    ],
+    cifras: (e, d) => [["Media", num(d.media), C.ocre], ["Mediana", num(d.mediana), C.verde], ["Desviación estándar", num(d.de), C.petroleo]],
+    lectura(e, d) {
+      const dif = d.media - d.mediana;
+      if (d.de === 0) return "Todas las personas ganan lo mismo: la media y la mediana coinciden, y la desviación estándar es 0.";
+      if (Math.abs(dif) < 60) return "La media y la mediana casi coinciden, porque los ingresos se reparten de forma parecida a ambos lados.";
+      return `La media está ${num(Math.abs(dif))} soles por ${dif > 0 ? "encima" : "debajo"} de la mediana. Los ingresos ${dif > 0 ? "altos" : "bajos"} arrastran a la media, mientras que la mediana solo depende del orden.`;
+    },
+    codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\nmean(ingresos)\nmedian(ingresos)\nsd(ingresos)`,
+  };
+
+  // Histograma y diagrama de caja ---------------------------------------------------------------------------
+  const SERIES = {
+    vida: { nombre: "Esperanza de vida", datos: D.vida, dom: [35, 85], ancho: 5, anchos: [1, 20, 1], eje: "Esperanza de vida en 2007 (años)", uno: "países", dec: 1,
+      r: 'read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007) %>%\n  mutate(valor = lifeExp)' },
+    pib: { nombre: "PIB per cápita", datos: D.pib, dom: [0, 50000], ancho: 5000, anchos: [1000, 20000, 1000], eje: "PIB per cápita en 2007 (dólares)", uno: "países", dec: 0,
+      r: 'read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007) %>%\n  mutate(valor = gdpPercap)' },
+    alturas: { nombre: "Estatura", datos: D.alturas, dom: [145, 205], ancho: 5, anchos: [1, 20, 1], eje: "Estatura (centímetros)", uno: "personas", dec: 1,
+      r: 'read_csv("datos/alturas.csv") %>%\n  mutate(valor = alturas)' },
+  };
+  SIMS.histograma = {
+    estado: { serie: "vida", ancho: 5 },
+    alCambiar(e, k) { if (k === "serie") e.ancho = SERIES[e.serie].ancho; },
+    controles: [
+      { tipo: "lista", k: "serie", nombre: "Variable", grupos: [[null, Object.entries(SERIES).map(([k, v]) => [k, v.nombre])]] },
+      { tipo: "rango", k: "ancho", nombre: "Ancho de cada intervalo", min: (e) => SERIES[e.serie].anchos[0], max: (e) => SERIES[e.serie].anchos[1], paso: (e) => SERIES[e.serie].anchos[2] },
+    ],
+    calcular(e) {
+      const { datos: v, dom } = SERIES[e.serie], [q1, q2, q3] = [0.25, 0.5, 0.75].map((p) => E.cuantil(v, p)), ric = q3 - q1;
+      const dentro = v.filter((x) => x >= q1 - 1.5 * ric && x <= q3 + 1.5 * ric);
+      return { v, q1, q2, q3, ric, media: E.media(v), bajo: Math.min(...dentro), alto: Math.max(...dentro),
+        fuera: v.filter((x) => x < q1 - 1.5 * ric || x > q3 + 1.5 * ric), barras: intervalos(v, dom[0], dom[1], e.ancho) };
+    },
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
+      const S = SERIES[e.serie], x0 = 40, x1 = W - 22, y0 = 40, y1 = 260, sx = escala(...S.dom, x0, x1);
+      const tope = Math.max(...d.barras.map((b) => b.cuenta)), sy = escala(0, tope * 1.08, y1, y0);
+      let s = ejeY(sy, x0, x1, `Número de ${S.uno}`);
+      const cajas = d.barras.map((b) => { const a = sx(b.desde), f = Math.min(x1, sx(b.hasta)); return barra(a + 0.6, sy(b.cuenta), f - a - 1.2, y1 - sy(b.cuenta), C.azul, 'fill-opacity="0.75"'); }).join("");
+      s += capa(av === undefined ? 1 : tramo(av, 1.7, 2), cajas);
+      if (av !== undefined && av < 2) {
+        // Cada punto es un caso que sube hasta su intervalo
+        const cuenta = d.barras.map(() => 0), u = E.azar(3), sube = p(1);
+        s += capa(1 - tramo(av, 1.8, 2), d.v.map((v) => {
+          const i = Math.min(cuenta.length - 1, Math.floor((v - S.dom[0]) / e.ancho + 1e-9)), r = cuenta[i]++;
+          return punto(sx(v), mezcla(y1 - 5 - 14 * u(), sy(r + 0.5), sube), 3, C.azul, `fill-opacity="${(0.6 * p(0)).toFixed(2)}"`);
+        }).join(""));
+      }
+      const yc = y1 + 66, h = 30, corte = (v, t, ancla, dx) => linea(sx(v), y0, sx(v), yc + h / 2, C.magenta, 1.4, 'stroke-dasharray="4 3"') + (t ? texto(sx(v) + dx, y0 - 6, t, ancla) : "");
+      s += ejeX(sx, y1, "", { fmt: (v) => num(v) });
+      s += capa(p(2), corte(d.q1) + corte(d.q2, "Mediana", d.q2 > (S.dom[0] + S.dom[1]) / 2 ? "end" : "start", d.q2 > (S.dom[0] + S.dom[1]) / 2 ? -5 : 5) + corte(d.q3));
+      let caja = barra(sx(d.q1), yc - h / 2, sx(d.q3) - sx(d.q1), h, C.magenta, `fill-opacity="0.22" stroke="${C.magenta}" stroke-width="1.6"`);
+      caja += linea(sx(d.q2), yc - h / 2, sx(d.q2), yc + h / 2, C.magenta, 3);
+      const b = p(3);
+      caja += linea(sx(d.q1), yc, mezcla(sx(d.q1), sx(d.bajo), b), yc, C.magenta, 1.8) + linea(sx(d.q3), yc, mezcla(sx(d.q3), sx(d.alto), b), yc, C.magenta, 1.8);
+      caja += capa(b, linea(sx(d.bajo), yc - 7, sx(d.bajo), yc + 7, C.magenta, 1.8) + linea(sx(d.alto), yc - 7, sx(d.alto), yc + 7, C.magenta, 1.8) + d.fuera.map((v) => punto(sx(v), yc, 3.4, C.tinta, 'fill-opacity="0.6"')).join(""));
+      s += capa(p(2), caja) + capa(p(2), punto(sx(d.media), yc, 5, C.ocre, 'stroke="#fff" stroke-width="1.5"'));
+      s += texto((x0 + x1) / 2, yc + h / 2 + 24, S.eje, "middle", 'class="df-eje"');
+      return { alto: yc + h / 2 + 34, svg: s };
+    },
+    leyenda: [[C.azul, "Histograma"], [C.magenta, "Diagrama de caja"], [C.ocre, "Media"]],
+    pasos: [
+      { titulo: "Los casos", texto: (e, d) => `Cada punto es uno de los ${d.v.length} casos, ubicado según su valor.` },
+      { titulo: "Los intervalos", texto: (e, d) => `El eje se divide en intervalos de ${num(e.ancho)}. La altura de cada barra es el número de casos que caen en el intervalo.` },
+      { titulo: "Los cuartiles", texto: "Tres valores dividen a los casos ordenados en cuatro partes con la misma cantidad. La caja va del primer cuartil al tercero y contiene a la mitad central." },
+      { titulo: "Los bigotes y los atípicos", texto: "Cada bigote llega al último caso que está a menos de 1.5 veces el largo de la caja. Los que quedan más lejos se dibujan como atípicos." },
+    ],
+    cifras: (e, d) => { const f = (v) => num(v, SERIES[e.serie].dec); return [["Primer cuartil", f(d.q1), C.magenta], ["Mediana", f(d.q2), C.magenta], ["Tercer cuartil", f(d.q3), C.magenta], ["Media", f(d.media), C.ocre], ["Atípicos", num(d.fuera.length)]]; },
+    lectura(e, d) {
+      const n = d.barras.length, forma = { vida: "La media queda a la izquierda de la mediana, porque un grupo de países con esperanza de vida baja la arrastra.", pib: "La media queda muy a la derecha de la mediana, porque pocos países concentran los valores altos.", alturas: "La distribución es casi simétrica, por eso la media y la mediana están muy cerca." }[e.serie];
+      const vista = n <= 4 ? "Con tan pocos intervalos se pierde la forma de la distribución. " : n >= 40 ? "Con intervalos tan angostos, las barras muestran variaciones que se deben al azar. " : "";
+      return `${vista}${forma} El diagrama de caja no cambia con el ancho de los intervalos.`;
+    },
+    codigo: (e) => { const S = SERIES[e.serie]; return `datos = ${S.r}\n\nggplot(datos, aes(x = valor)) +\n  geom_histogram(binwidth = ${e.ancho}, boundary = ${S.dom[0]})\n\nggplot(datos, aes(x = valor)) +\n  geom_boxplot()\n\nquantile(datos$valor)`; },
+  };
+
+  // Correlación ------------------------------------------------------------------
+  SIMS.correlacion = {
+    estado: { forma: "lineal", r: 0.7, n: 60, atipico: false, ax: 2.6, ay: -2.6, semilla: 12 },
+    controles: [
+      { tipo: "opciones", k: "forma", nombre: "Relación", ops: [["lineal", "Lineal"], ["curva", "Curva"]] },
+      { tipo: "rango", k: "r", nombre: "Correlación (<i>r</i>)", min: -1, max: 1, paso: 0.05, fmt: (v) => num(v, 2), si: (e) => e.forma === "lineal" },
+      { tipo: "rango", k: "n", nombre: "Número de casos", min: 10, max: 200, paso: 5 },
+      { tipo: "interruptor", k: "atipico", nombre: "Caso atípico" },
+      { tipo: "rango", k: "ax", nombre: "Valor de X", min: -4, max: 4, paso: 0.1, fmt: (v) => num(v, 1), si: (e) => e.atipico },
+      { tipo: "rango", k: "ay", nombre: "Valor de Y", min: -4, max: 4, paso: 0.1, fmt: (v) => num(v, 1), si: (e) => e.atipico },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const u = E.azar(e.semilla * 7919 + 5), x = [], ruido = [];
+      for (let i = 0; i < e.n; i++) { x.push(E.rnorm(u)); ruido.push(E.rnorm(u)); }
+      const est = (v) => { const m = E.media(v), s = E.desviacion(v); return v.map((a) => (a - m) / s); };
+      const zx = est(x);
+      let y;
+      if (e.forma === "lineal") {
+        // Se quita del ruido lo que comparte con X: así r es exactamente la elegida
+        const g = E.regresion(zx, ruido);
+        const zr = est(ruido.map((v, i) => v - g.intercepto - g.pendiente * zx[i]));
+        y = zx.map((v, i) => e.r * v + Math.sqrt(1 - e.r * e.r) * zr[i]);
+      } else {
+        // X simétrica alrededor de 0: la curva es clara y la correlación lineal, casi nula
+        for (let i = 0; i < e.n; i++) zx[i] = -2.4 + 4.8 * i / (e.n - 1);
+        y = zx.map((v, i) => 0.95 * v * v - 2.3 + 0.35 * ruido[i]);
+      }
+      const base = E.regresion(zx, y);
+      const todo = e.atipico ? E.regresion([...zx, e.ax], [...y, e.ay]) : base;
+      return { x: zx, y, base, todo };
+    },
+    dibujar(e, d, W, av) {
+      const alto = Math.min(400, Math.max(300, W * 0.62)), x0 = 34, x1 = W - 10, y0 = 14, y1 = alto - 50;
+      const sx = escala(-4.2, 4.2, x0, x1), sy = escala(-4.2, 4.2, y1, y0);
+      let s = ejeX(sx, y1, "Variable X", { arriba: y0, lista: [-4, -2, 0, 2, 4] }) + ejeY(sy, x0, x1, "", { lista: [-4, -2, 0, 2, 4] });
+      s += texto(x0 + 4, y0 + 10, "Variable Y", "start", 'class="df-eje"');
+      const recta = (g, color, extra) => {
+        const pts = [];
+        for (let i = 0; i <= 60; i++) {
+          const x = -4.2 + 8.4 * i / 60, y = g.intercepto + g.pendiente * x;
+          if (Math.abs(y) <= 4.2) pts.push([sx(x), sy(y)]);
+        }
+        return pts.length > 1 ? camino(pts, color, 2, extra) : "";
+      };
+      if (av !== undefined) {
+        // Cada caso forma un rectángulo con las dos medias. Su área es el producto de las desviaciones.
+        const mx = E.media(d.x), my = E.media(d.y), n = d.x.length;
+        const rect = (i, op) => {
+          const signo = (d.x[i] - mx) * (d.y[i] - my) >= 0, xa = sx(mx), xb = sx(d.x[i]), ya = sy(my), yb = sy(d.y[i]);
+          return barra(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xa - xb), Math.abs(ya - yb), signo ? C.verde : C.ocre, `fill-opacity="${op}" stroke="${signo ? C.verde : C.ocre}" stroke-opacity="${Math.min(1, op * 4)}"`);
+        };
+        let uno = 0;
+        d.x.forEach((v, i) => { if (v * d.y[i] > d.x[uno] * d.y[uno]) uno = i; });
+        s += capa(tramo(av, 0, 0.6), linea(sx(mx), y0, sx(mx), y1, C.tinta2, 1.5, 'stroke-dasharray="5 4"') + linea(x0, sy(my), x1, sy(my), C.tinta2, 1.5, 'stroke-dasharray="5 4"') +
+          texto(sx(mx) + 5, y1 - 6, "Media de X") + texto(x1 - 2, sy(my) - 6, "Media de Y", "end"));
+        s += capa(tramo(av, 1, 1.8), rect(uno, 0.3));
+        const hasta = tramo(av, 2, 3) * n;
+        for (let i = 0; i < n; i++) if (i < hasta && i !== uno) s += rect(i, 0.08);
+      }
+      for (let i = 0; i < d.x.length; i++) {
+        s += punto(sx(d.x[i]), sy(Math.max(-4.2, Math.min(4.2, d.y[i]))), 4, C.azul, 'fill-opacity="0.75"');
+      }
+      if (e.atipico) s += recta(d.base, C.tinta2, 'stroke-dasharray="4 5"');
+      s += capa(av === undefined ? 1 : tramo(av, 3, 4), recta(d.todo, C.magenta));
+      if (e.atipico) {
+        s += tirador(sx(e.ax), sy(e.ay), C.magenta);
+        this.g = { sx, sy };
+      }
+      return { alto, svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x, y) => e.atipico && Math.hypot(x - g.sx(e.ax), y - g.sy(e.ay)) < 28,
+      mueve(e, g, x, y) {
+        const lim = (v) => Math.round(10 * Math.max(-4, Math.min(4, v))) / 10;
+        e.ax = lim(g.sx.inversa(x)); e.ay = lim(g.sy.inversa(y));
+      },
+    },
+    preparar: (e) => ({ ...e, atipico: false }),
+    pasos: [
+      { titulo: "Las medias", texto: "Las líneas punteadas marcan la media de cada variable y dividen el gráfico en cuatro partes." },
+      { titulo: "Un caso", texto: "El caso forma un rectángulo con las dos medias. Su área es el producto de sus dos distancias. Es positiva (verde) si ambas variables están por encima o ambas por debajo de su media." },
+      { titulo: "Todos los casos", texto: "Los rectángulos son negativos (ocre) cuando una variable está por encima de su media y la otra por debajo." },
+      { titulo: "La correlación", texto: (e, d) => `La correlación es el promedio de esas áreas, con las variables medidas en desviaciones estándar. Aquí es ${num(d.todo.r, 2)}: ${Math.abs(d.todo.r) < 0.1 ? "lo positivo y lo negativo se compensan" : d.todo.r > 0 ? "predomina el área positiva" : "predomina el área negativa"}.` },
+    ],
+    nota: (e) => (e.atipico ? "El caso atípico se puede arrastrar." : ""),
+    cifras: (e, d) => [["Correlación (<i>r</i>)", num(d.todo.r, 2), C.magenta],
+      ...(e.atipico ? [["Sin el caso atípico", num(d.base.r, 2)]] : [])],
+    lectura(e, d) {
+      const r = d.todo.r;
+      if (e.atipico) return `Un solo caso cambia la correlación de ${num(d.base.r, 2)} a ${num(r, 2)}. La línea punteada es la recta sin ese caso.`;
+      if (e.forma === "curva") return `X y Y están relacionadas, pero la correlación es ${num(r, 2)}, porque solo mide la relación lineal.`;
+      if (Math.abs(r) > 0.995) return "Todos los puntos están sobre la recta.";
+      if (Math.abs(r) < 0.025) return "No hay relación lineal: conocer X no ayuda a anticipar Y.";
+      return `Cuando X aumenta, Y tiende a ${r > 0 ? "aumentar" : "disminuir"}. Los puntos se acercan más a la recta cuanto más cerca está <i>r</i> de ${r > 0 ? "1" : "\u22121"}.`;
+    },
+    codigo: (e) => e.forma === "lineal"
+      ? `x = rnorm(${e.n})\ny = ${e.r.toFixed(2)} * x + sqrt(1 - ${e.r < 0 ? `(${e.r.toFixed(2)})` : e.r.toFixed(2)}^2) * rnorm(${e.n})\n${e.atipico ? `\n# Caso atípico\nx = c(x, ${e.ax})\ny = c(y, ${e.ay})\n` : ""}\ncor(x, y)\nplot(x, y)`
+      : `x = seq(-2.4, 2.4, length.out = ${e.n})\ny = 0.95 * x^2 - 2.3 + rnorm(${e.n}, sd = 0.35)\n${e.atipico ? `\n# Caso atípico\nx = c(x, ${e.ax})\ny = c(y, ${e.ay})\n` : ""}\ncor(x, y)\nplot(x, y)`,
+  };
+})();

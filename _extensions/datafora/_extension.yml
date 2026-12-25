@@ -1,6 +1,6 @@
 title: Datáfora interactiva
 author: Gonzalo Almendariz Villanueva
-version: 2.0.0
+version: 3.0.0
 quarto-required: ">=1.4.0"
 contributes:
   shortcodes:
