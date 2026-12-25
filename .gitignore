@@ -1,3 +1,25 @@
-.Rproj.user
+# R y RStudio
+.Rproj.user/
+.Rhistory
+*.Rhistory
+.RData
+Rplot*.png
 
+# macOS
+.DS_Store
+
+# Quarto y LaTeX: archivos que se generan solos
 /.quarto/
+/_book/
+/*_files/
+/*_cache/
+/*.log
+/*.toc
+/*.aux
+/*.tex
+/*.pdf
+/*.html
+tmp-pdfcrop-*
+
+# Microdatos de Latinobarómetro (capítulo 4): cada persona los descarga y los guarda aquí
+datos/latb2023.csv

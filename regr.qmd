@@ -43,7 +43,7 @@ Otro ejemplo clásico de análisis de regresión lo encontramos cuando queremos 
 Aquí también podemos utilizar un gráfico de dispersión para explorar cómo el precio de las viviendas podría variar según la proximidad al transporte público.
 
 ```{r}
-casas = read_csv('taiwan_casas.csv')
+casas = read_csv('datos/taiwan_casas.csv')
 ```
 
 ```{r}
@@ -106,7 +106,7 @@ Esto permite verla de forma analítica explorando cómo $y$ responde a diferente
 
 3.  **Hace que la relación sea predecible:** Una vez que tenemos la línea, podemos usarla para calcular aproximadamente qué valor de $y$ esperaríamos para un determinado valor de $x$.
 
-![](images/clipboard-3691647763.png)
+![](images/figuras/regresion-lineal.png)
 
 Ahora bien, si fórmula que describe esta línea es:
 
@@ -121,11 +121,11 @@ En el modelo, la ecuación de regresión toma estos dos elementos como los **par
 
 El **intercepto**, representado como ($\alpha$) en la ecuación de la línea recta ($y = \alpha + \beta x$), es el punto donde la línea cruza el eje ($y$). Es decir, nos indica el nivel inicial de la variable dependiente ($y$) cuando la variable independiente ($x$) es igual a cero. En otras palabras, el intercepto nos da una idea del estado de ($y$) en ausencia de cualquier influencia de ($x$). En algunos casos, este valor tiene un significado práctico claro, pero en otros puede ser más abstracto, especialmente si ($x = 0$) no tiene sentido en el contexto del problema.
 
-![](images/clipboard-2440590143.png)
+![](images/figuras/regresion-interceptos.png)
 
 La **pendiente**, representada como ($\beta$) en la misma ecuación, describe cómo cambia la variable dependiente ($y$) por cada unidad adicional de la variable independiente ($x$). Dicho de otra manera, la pendiente nos indica la tasa de cambio de ($y$) con respecto a ($x$). Una pendiente positiva ($\beta > 0$) significa que ($y$) aumenta a medida que ($x$) lo hace, mostrando una relación directa entre las dos variables. Por el contrario, una pendiente negativa ($\beta < 0$) implica que ($y$) disminuye a medida que ($x$) aumenta, lo que refleja una relación inversa. Si la pendiente es igual a cero ($\beta = 0$), significa que ($y$) no cambia en absoluto con ($x$), lo que indica que las dos variables no están relacionadas.
 
-![](images/clipboard-3572669114.png)
+![](images/figuras/regresion-pendientes.png)
 
 Mientras el intercepto determina el punto de inicio de la línea en el eje ($y$), la pendiente define su inclinación. El hecho de que podamos asignarle una ecuación a la relación nos permite cuantificarla y hacer predicciones. Por ejemplo, sabiendo el intercepto y la pendiente, podemos calcular el valor esperado de ($y$) para cualquier valor de ($x$).
 
@@ -142,7 +142,7 @@ Puedes interactuar con los parámetros de la ecuación lineal en la **Datáfora 
 
 O usa el QR:
 
-![Dirígete a la pestaña Regresión lineal](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña Regresión lineal](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
 En R podemos ajustar el modelo de regresión lineal y extraer los parámetros de la ecuación usando `lm()`. Su estructura básica sigue la lógica de una fórmula: `lm(y ~ x, data = ...)`, donde `y` representa la variable dependiente o respuesta, y `x` la variable independiente. El símbolo `~` se lee como “explicado por” o “en función de”, por lo que la expresión `y ~ x` indica que estamos tratando de explicar los valores de `y` a partir de los valores de `x`. El argumento `data = ...` especifica el nombre del data frame donde se encuentran esas variables.
 
@@ -170,7 +170,7 @@ Por ejemplo, si un modelo muestra que un mayor **PIB per cápita** se asocia con
 
 Otro elemento importante a considerar es que **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
 
-![](images/clipboard-3431157632.png)
+![](images/figuras/relaciones-no-lineales.png)
 
 Por ejemplo, en ambos casos, aunque es posible ajustar una línea recta para describir la relación, se observa claramente que esta **no captura correctamente el patrón de los datos** para el primer caso. En consecuencia, una regresión lineal no sería el modelo más adecuado, y sería necesario explorar alternativas que reflejen mejor la estructura de la relación entre las variables.
 
@@ -202,7 +202,7 @@ Ahora que entendemos la utilidad de una línea recta para modelar relaciones ent
 
 Pero, ¿qué significa "mejor ajuste"? Intuitivamente, queremos que la línea esté lo más cerca posible de todos los puntos del gráfico. Para lograr esto, el OLS minimiza la suma de los **errores al cuadrado**. El "error" en este contexto se refiere a la distancia vertical entre un punto observado ($y_i$) y el valor predicho por la línea ($\hat{y}_i$). Representa cuánto se desvía el modelo de los datos reales en cada punto.
 
-![](images/clipboard-1001252891.png)
+![](images/figuras/minimos-cuadrados.png)
 
 Si un punto está exactamente sobre la línea, el error es cero, si está por encima o por debajo, el error indica cuánto el modelo subestimó o sobreestimó el valor real. El error captura las imperfecciones del modelo. Es decir:
 
@@ -235,7 +235,7 @@ Cuando usamos una línea de regresión para describir la relación entre dos var
 
 Para capturar esta dispersión, el modelo introduce un parámetro adicional, ($\sigma$), que representa la **desviación estándar condicional**. Este parámetro mide, en promedio, cuánto varían los valores de ($y$) respecto a la línea de regresión para un valor dado de ($x$). Si ($\sigma$) es pequeño, significa que los puntos están más cerca de la línea y que el modelo describe mejor la relación entre las variables. Por el contrario, si ($\sigma$) es grande, la dispersión alrededor de la línea es mayor, lo que indica que el modelo es menos preciso en su descripción.
 
-![](images/clipboard-1868849460.png)
+![](images/figuras/desviacion-estandar-condicional.png)
 
 Es importante resaltar que en este modelo estamos asumiendo que la **desviación estándar condicional**, representada por $\sigma$, es la misma para todos los valores de $x$. Esto significa que la cantidad de variación de los valores de $y$ alrededor de la línea de regresión es **constante en todo el rango de** $x$, una condición conocida como **homocedasticidad**. En otras palabras, independientemente del valor de $x$, se espera que la dispersión de los puntos alrededor de la línea siga siendo similar.
 
@@ -277,7 +277,7 @@ Puedes interactuar con la correlación en la **Datáfora Interactiva**: \[[Click
 
 O usa el QR:
 
-![Dirígete a la pestaña Correlación](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña Correlación](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
 ### Coeficiente de determinación
 
@@ -376,7 +376,7 @@ En R podemos ajustar el modelo con `lm()`, y una vez que le asignamos un nombre,
 summary(modelo)
 ```
 
-![Elaboración propia](images/Intercepto.png)
+![Elaboración propia](images/capturas/resumen-lm.png)
 
 En la imagen podemos observar claramente los valores estimados para los parámetros del modelo: el **intercepto** y la **pendiente**, que se encuentran en la parte superior de la tabla. Justo al costado de cada uno, también aparecen otras columnas con información adicional como el **error estándar (Std. Error)**, el **valor t (t value)** y el **valor p (Pr(\>\|t\|))**, que nos permiten hacer inferencias estadísticas sobre estos coeficientes. Por ahora, dejaremos esos elementos para la siguiente sección del capítulo, donde los abordaremos con más detalle.
 
@@ -428,7 +428,7 @@ Este intervalo nos da un rango plausible de valores para el verdadero $\beta$ en
 
 Para nuestro modelo de viviendas podemos ver que para nuestra variable `dist_to_mrt_m` la columna `Std. Error` nos indica el EE
 
-![](images/Intercepto-2.png)
+![](images/capturas/resumen-lm-error-estandar.png)
 
 Con el valor estimado de la pendiente $b = -0.0021973$ y su error estándar $\text{EE}(b) = 0.0001188$, podemos construir manualmente un **intervalo de confianza al 95%** para el parámetro poblacional $\beta$.
 
@@ -498,7 +498,7 @@ $$
 
 Este valor nos indica **cuántas desviaciones estándar se encuentra** $b$ por encima o por debajo de 0, y se conoce como **estadístico t**. Lo comparamos con una **distribución t de Student** con $n - 2$ grados de libertad, ya que en regresión lineal simple estimamos dos parámetros: el intercepto y la pendiente. En el resumen del modelo, este valor aparece en la columna `t value`.
 
-![](images/Intercepto-3.png)
+![](images/capturas/resumen-lm-valor-t.png)
 
 Al tener un $t$-valor de -18.5, podemos observar que la probabilidad de obtener una pendiente tan alejada de 0 como la de nuestra muestra, si $H_0$ fuera cierta, es extremadamente baja. Podemos calcularlo para ser más exactos:
 
@@ -513,7 +513,7 @@ Siguiendo la lógica de pruebas anteriores, el **valor p** asociado a ese estad�
 
 La función `summary()` en R indica visualmente el nivel de significancia con asteriscos al costado de cada coeficiente: mientras más asteriscos aparecen, más pequeño es el valor p.
 
-![](images/Intercepto-4.png)
+![](images/capturas/resumen-lm-valor-p.png)
 
 Cabe resaltar que esta misma conclusión también **podría haberse alcanzado a partir del intervalo de confianza para** $\beta$. Como vimos anteriormente, el intervalo al 95% no incluye el valor 0, lo cual **implica que los valores plausibles para la pendiente poblacional son todos negativos**. En otras palabras, incluso considerando la variabilidad muestral, **el efecto negativo de la distancia sobre el precio se mantiene dentro de todo el rango de valores posibles** definidos por el intervalo. Por eso, tanto el contraste de hipótesis como el intervalo de confianza **apuntan en la misma dirección**: la relación negativa observada entre la distancia a la estación de metro y el precio por metro cuadrado **es suficientemente consistente como para no atribuirla únicamente al azar**.
 
@@ -966,7 +966,7 @@ Supongamos que estamos investigando la **satisfacción de los ciudadanos con su 
 Tomemos como ejemplo este conjunto de datos simulado con 200 observaciones, donde el ingreso varía entre 1000 y 5000 soles, y la zona puede ser “urbana” o “rural”.
 
 ```{r}
-stf = read_csv('satisfaccion.csv')
+stf = read_csv('datos/satisfaccion.csv')
 
 glimpse(stf)
 ```
@@ -1130,7 +1130,7 @@ Hay veces en que las categorías de la variable respuesta no tienen un orden inh
 
 En muchos casos, los datos no vienen en observaciones individuales sueltas, sino **agrupadas por contextos**: estudiantes dentro de escuelas, personas dentro de distritos, ciudadanos dentro de países. Aquí usamos modelos **multinivel o mixtos**, que permiten modelar tanto los efectos individuales como los contextuales, y estimar la variabilidad entre niveles.
 
-![No todo se ajusta a un modelo lineal](images/Ilustración_sin_título%203.png){fig-align="center" width="471"}
+![No todo se ajusta a un modelo lineal](images/flor/flor-regresion.png){fig-align="center" width="471"}
 
 ### Modelos lineales generalizados
 

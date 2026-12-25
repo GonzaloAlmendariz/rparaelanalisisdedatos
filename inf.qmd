@@ -59,7 +59,7 @@ Puedes interactuar con este concepto en la **Datáfora Interactiva**: \[[Click A
 
 O usa el QR:
 
-![Dirígete a la pestaña Teorema del límite central](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña Teorema del límite central](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
 Entre los métodos inferenciales que utilizamos están:
 
@@ -161,7 +161,7 @@ La forma de la distribución t está determinada por un parámetro llamado **gra
 
 Cuando el número de grados de libertad es bajo, la distribución t tiene colas más gruesas que la normal, reflejando la mayor incertidumbre en la estimación de la variabilidad. A medida que los grados de libertad aumentan, la distribución t se estrecha y se parece más a la normal.
 
-[![Extraído de: https://www.scribbr.com/statistics/t-distribution/](images/clipboard-1427679740.png)](https://www.scribbr.com/statistics/t-distribution/)
+[![Extraído de: https://www.scribbr.com/statistics/t-distribution/](images/figuras/distribucion-t.png)](https://www.scribbr.com/statistics/t-distribution/)
 
 ### Construcción del Intervalo de Confianza
 
@@ -279,7 +279,7 @@ $$
 
 Como el intervalo es **simétrico**, la cola izquierda contiene $\alpha/2 = 0.005$ y la cola derecha también $\alpha/2 = 0.005$.
 
-![Elaboración propia](images/Observación-11.png)
+![Elaboración propia](images/figuras/nivel-de-confianza-99.png)
 
 Por ello, para asegurarnos de que el intervalo de confianza abarque **el 99% central de la distribución simétrica**, debemos establecer un **0.5% en cada cola**.
 
@@ -302,7 +302,7 @@ Como puedes ver, la diferencia con la distribución normal es mínima cuando los
 Flor está estudiando la altura promedio de un grupo de personas y solo tiene acceso a una muestra de 350 individuos. Quiere calcular un intervalo de confianza para estimar la altura promedio de la población a partir de esta muestra.
 
 ```{r}
-muestra = read_csv('alturas.csv')
+muestra = read_csv('datos/alturas.csv')
 ```
 
 ```{r}
@@ -493,7 +493,7 @@ ggplot(grafico_t_media, aes(x, y)) +
 Ahora supongamos que está estudiando la intención de voto en una población y ha recolectado una muestra de 350 personas. De estas, 210 han manifestado que votarían por el partido A. Quiere calcular un intervalo de confianza para estimar la proporción de la población que votaría por el partido A.
 
 ```{r}
-apoyo = read_csv('apoyo.csv')
+apoyo = read_csv('datos/apoyo.csv')
 ```
 
 ```{r}
@@ -658,7 +658,7 @@ Puedes interactuar con el concepto de intervalo de confianza en la **Datáfora I
 
 O usa el QR:
 
-![Dirígete a la pestaña Intervalos de confianza](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña Intervalos de confianza](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
 ## Contraste de hipótesis
 
@@ -903,7 +903,7 @@ Flor está investigando si la altura promedio de una población es diferente de 
 -   **Hipótesis alternativa** ($H_1$): La altura promedio de la población es diferente de 170 cm. $$ H_1: \mu \neq 170 $$
 
 ```{r}
-muestra = read_csv('alturas.csv')
+muestra = read_csv('datos/alturas.csv')
 ```
 
 ```{r}
@@ -1050,7 +1050,7 @@ Ahora, supongamos que está investigando si la proporción de personas que votar
 -   **Hipótesis alternativa** ($H_1$): La proporción de personas que votan por el partido A es diferente de 50%. $$ H_1: p \neq 0.5 $$
 
 ```{r}
-apoyo = read_csv('apoyo.csv')
+apoyo = read_csv('datos/apoyo.csv')
 ```
 
 ```{r}
@@ -1618,9 +1618,9 @@ Puedes interactuar con los tipos de error en la **Datáfora Interactiva**: \[[Cl
 
 O usa el QR:
 
-![Dirígete a la pestaña de tipos de error](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña de tipos de error](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
-![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/Ilustración_sin_título-2.png){fig-align="center" width="526"}
+![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/flor/flor-tipos-de-error.png){fig-align="center" width="526"}
 
 ## Supuestos en la inferencia
 

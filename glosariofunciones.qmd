@@ -323,7 +323,7 @@ A partir de ahora trabajaremos con una encuesta ficticia diseñada para analizar
 
 ```{r}
 library(readr)
-encuesta = read_csv('glosario.csv')
+encuesta = read_csv('datos/glosario.csv')
 ```
 
 ## Limpieza y reestructuración de datos
@@ -337,7 +337,7 @@ La limpieza de datos es un paso fundamental en todo análisis cuantitativo, ya q
 Tomaremos como punto de referencia un dataset con múltiples problemas intencionados, el cual servirá como ejemplo para aplicar herramientas como `janitor`, `stringr`, `naniar` y `tidyr`, de gran ayuda para transformar datos sucios en insumos analíticos ordenados y listos para modelar o visualizar.
 
 ```{r}
-df = read_csv('limpieza.csv')
+df = read_csv('datos/limpieza.csv')
 ```
 
 ```{r}

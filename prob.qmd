@@ -305,7 +305,7 @@ La **función principal de la probabilidad experimental** es **aproximar la prob
 
 La probabilidad experimental te da una **estimación** basada en la observación de lo que ocurre en el mundo real. **Cuantas más veces repitas el experimento**, más precisa será la aproximación de la probabilidad teórica verdadera. Este proceso se guía por la **Ley de los Grandes Números**, que establece que mientras más veces realizas un experimento, más cerca estarán los resultados observados de las probabilidades verdaderas.
 
-[![Extraído de: https://www.statology.org/law-of-large-numbers/](images/clipboard-862067606.png)](https://www.statology.org/law-of-large-numbers/)
+[![Extraído de: https://www.statology.org/law-of-large-numbers/](images/figuras/ley-grandes-numeros.png)](https://www.statology.org/law-of-large-numbers/)
 
 En otras palabras, **la precisión de la estimación depende del tamaño de la muestra** (el número de lanzamientos). A medida que el tamaño de la muestra aumenta, es decir, lanzamos el dado más veces, la probabilidad experimental se acerca más a la probabilidad teórica. Esto no solo mejora la precisión de nuestra estimación, sino que también aumenta nuestra confianza en que la probabilidad observada es cercana a la real. Un tamaño de muestra mayor reduce la variabilidad y nos permite hacer inferencias más seguras sobre la probabilidad verdadera, ya que la incertidumbre disminuye con más datos. Comprender esto es fundamental para aventurarnos al núcleo de los siguientes capítulos sobre la estadística inferencial, donde usamos una muestra para estimar parámetros desconocidos de una población más grande.
 
@@ -313,7 +313,7 @@ Puedes interactuar con este concepto en la **Datáfora Interactiva**: \[[Click A
 
 O usa el QR:
 
-![Dirígete a la pestaña Ley de los grandes números](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña Ley de los grandes números](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
 ## Distribuciones de probabilidad
 
@@ -339,7 +339,7 @@ Sin embargo, no todos los fenómenos que observamos en la realidad presentan res
 
 Dependiendo de lo que estemos midiendo, las distribuciones pueden adoptar distintas formas. En algunos casos, los valores tienden a agruparse en torno a un punto central (como en la distribución **normal**), mientras que en otros interesa contar la frecuencia de eventos dentro de intervalos (como ocurre con la **distribución de Poisson**) o calcular probabilidades de éxito en ensayos repetidos (como en la **binomial**).
 
-![Extraído de: https://www.geeksforgeeks.org/probability-distribution/](images/clipboard-1725739171.png)
+![Extraído de: https://www.geeksforgeeks.org/probability-distribution/](images/figuras/distribuciones-de-probabilidad.png)
 
 Cada una de estas distribuciones posee propiedades que las hacen adecuadas para representar distintos tipos de fenómenos reales. Una diferencia clave que se refleja también en sus gráficos es si la variable aleatoria es discreta o continua.
 
@@ -355,7 +355,7 @@ Puedes interactuar con algunas de ellas en la **Datáfora Interactiva**: \[[Clic
 
 O usa el QR:
 
-![Dirígete a la pestaña Distribuciones de probabilidad](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña Distribuciones de probabilidad](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
 ### Distribución Binomial
 
@@ -740,7 +740,7 @@ Puedes interactuar con la distribución normal en la **Datáfora Interactiva**: 
 
 O usa el QR:
 
-![Dirígete a la pestaña Distribución normal](images/QR_Code_1745519927.png){fig-align="center" width="85"}
+![Dirígete a la pestaña Distribución normal](images/figuras/qr-datafora.png){fig-align="center" width="85"}
 
 ## Funciones para distribuciones de probabilidad
 
@@ -751,7 +751,7 @@ Cuando realizamos análisis estadístico, es común trabajar con estas distribuc
 -   **`qxxx`**: Encuentra el valor (cuantil) asociado a una probabilidad acumulada.
 -   **`rxxx`**: Genera números aleatorios que siguen una distribución específica.
 
-![Extraído de: https://diggingdeeperwithstats.wordpress.com/2021/05/21/visual-guide-to-pnorm-dnorm-qnorm-and-rnorm-functions-in-r/](images/clipboard-3684905616.png)
+![Extraído de: https://diggingdeeperwithstats.wordpress.com/2021/05/21/visual-guide-to-pnorm-dnorm-qnorm-and-rnorm-functions-in-r/](images/figuras/funciones-dnorm-pnorm-qnorm-rnorm.png)
 
 No te preocupes si esto resulta particularmente complejo, lo es. Pero intenta entender y poner en práctica los siguientes ejemplos.
 
@@ -1144,7 +1144,7 @@ Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribució
 
 Recuerdas que vimos en el capítulo anterior que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
 
-![](images/clipboard-4066337643.png)
+![](images/figuras/parametros-y-estadisticos.png)
 
 El propósito de una distribución muestral es comprender cómo varía un estadístico (como la media) cuando repetimos el proceso de muestreo múltiples veces. En estadística, pocas veces tenemos acceso a toda la población, por lo que, en la práctica, trabajamos con muestras para hacer inferencias sobre esa población completa. Sin embargo, al tomar solo una muestra, no tenemos la certeza de que su media sea exactamente la media de la población, ya que siempre existirá cierta variación entre diferentes muestras. Aquí es donde la **Ley de los Grandes Números** nos recuerda que, a medida que aumenta el tamaño de la muestra, la media muestral tenderá a acercarse a la media poblacional.
 
@@ -1300,7 +1300,7 @@ La Ley de los Grandes Números nos da la seguridad de que, **con una muestra suf
 
 Así, aunque en este ejercicio hicimos simulaciones para observar el proceso y entender cómo se construye la distribución muestral, el Teorema del Límite Central nos permite saber cómo se comporta la media muestral y, con ello, hacer inferencias sobre la media de la población usando solo una muestra.
 
-[![Extraído de: https://www.allmath.com/central-limit-theorem-calculator.php](images/clipboard-2157553371.png)](https://www.allmath.com/central-limit-theorem-calculator.php)
+[![Extraído de: https://www.allmath.com/central-limit-theorem-calculator.php](images/figuras/teorema-limite-central.png)](https://www.allmath.com/central-limit-theorem-calculator.php)
 
 Este conocimiento abre la puerta a una serie de herramientas estadísticas que se basan en la suposición de que la distribución de nuestras estimaciones (como la media muestral) tiende a una forma normal cuando el tamaño de la muestra es suficientemente grande.
 
@@ -1386,7 +1386,7 @@ library(psych)
 Primero, Flor carga todas las librerías necesarias para su análisis e importa el archivo en R. Verifica las primeras filas para asegurarse de que los datos están organizados correctamente:
 
 ```{r}
-internet = read_csv("internet.csv")
+internet = read_csv("datos/internet.csv")
 head(internet)
 ```
 
@@ -1496,7 +1496,7 @@ dist_muestral %>%
 
 El histograma resultante muestra una **distribución normal** centrada en $21.75$ horas con una desviación estándar de $0.13$ horas, que es justamente el error estándar.
 
-![La probabilidad representa la base fundamental de la estadística inferencial](images/Ilustración_sin_título%205.png){fig-align="center" width="472"}
+![La probabilidad representa la base fundamental de la estadística inferencial](images/flor/flor-probabilidad.png){fig-align="center" width="472"}
 
 ## Resumen del capítulo
 
