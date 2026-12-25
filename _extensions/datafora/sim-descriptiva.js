@@ -415,12 +415,10 @@
       let s = ejeX(sx, y1, "Variable X", { arriba: y0, lista: [-4, -2, 0, 2, 4] }) + ejeY(sy, x0, x1, "", { lista: [-4, -2, 0, 2, 4] });
       s += texto(x0 + 4, y0 + 10, "Variable Y", "start", 'class="df-eje"');
       const recta = (g, color, extra) => {
-        const pts = [];
-        for (let i = 0; i <= 60; i++) {
-          const x = -4.2 + 8.4 * i / 60, y = g.intercepto + g.pendiente * x;
-          if (Math.abs(y) <= 4.2) pts.push([sx(x), sy(y)]);
-        }
-        return pts.length > 1 ? camino(pts, color, 2, extra) : "";
+        // Extremos de la recta dentro del gráfico
+        const y = (x) => g.intercepto + g.pendiente * x, cruces = g.pendiente ? [-4.2, 4.2].map((v) => (v - g.intercepto) / g.pendiente).sort((a, b) => a - b) : [-4.2, 4.2];
+        const a = Math.max(-4.2, cruces[0]), b = Math.min(4.2, cruces[1]);
+        return a < b ? camino([[sx(a), sy(y(a))], [sx(b), sy(y(b))]], color, 2, extra) : "";
       };
       if (av !== undefined) {
         // Cada caso forma un rectángulo con las dos medias. Su área es el producto de las desviaciones.
@@ -434,8 +432,9 @@
         s += capa(tramo(av, 0, 0.6), linea(sx(mx), y0, sx(mx), y1, C.tinta2, 1.5, 'stroke-dasharray="5 4"') + linea(x0, sy(my), x1, sy(my), C.tinta2, 1.5, 'stroke-dasharray="5 4"') +
           texto(sx(mx) + 5, y1 - 6, "Media de X") + texto(x1 - 2, sy(my) - 6, "Media de Y", "end"));
         s += capa(tramo(av, 1, 1.8), rect(uno, 0.3));
-        const hasta = tramo(av, 2, 3) * n;
-        for (let i = 0; i < n; i++) if (i < hasta && i !== uno) s += rect(i, 0.08);
+        let otros = "";
+        for (let i = 0; i < n; i++) if (i !== uno) otros += rect(i, P(0.08 * tramo(av, 2 + 0.7 * i / n, 2.3 + 0.7 * i / n)));
+        s += capa(av > 2 ? 1 : 0, otros);
       }
       for (let i = 0; i < d.x.length; i++) {
         s += punto(sx(d.x[i]), sy(Math.max(-4.2, Math.min(4.2, d.y[i]))), 4, C.azul, 'fill-opacity="0.75"');

@@ -35,7 +35,9 @@
         m.conteo[cara]++;
         m.treses.push(m.conteo[2]);
       }
-      return { caras: m.caras, conteo: m.conteo, treses: m.treses, prop: m.conteo[2] / e.total };
+      // Mientras se agregan lanzamientos, los dados a la vista no cambian
+      if (!this.fluye || !m.vista) m.vista = m.caras.slice(-12);
+      return { caras: m.vista, conteo: m.conteo, treses: m.treses, prop: m.conteo[2] / e.total };
     },
     dibujar(e, d, W) {
       const lado = W >= 620, wA = lado ? W * 0.38 : W, hA = lado ? 300 : 190;
@@ -74,14 +76,14 @@
       s += texto(x1, sy(0.6) + 12, "Dado justo: 16.7\u00a0%", "end") +
         linea(x1 - 30, sy(0.6) + 18, x1 - 30, sy(teorica) - 3, C.tinta2, 0.8);
       const pts = [];
-      let ultimo = -1;
-      for (let i = 0; i < e.total; i++) {
-        const px = sx(Math.log10(i + 1));
-        if (px - ultimo > 0.8 || i === e.total - 1) {
-          pts.push([px, sy(Math.min(0.6, d.treses[i] / (i + 1)))]);
-          ultimo = px;
-        }
+      const agregar = (i) => pts.push([sx(Math.log10(i + 1)), sy(Math.min(0.6, d.treses[i] / (i + 1)))]);
+      // Un punto por píxel: en la escala logarítmica, los lanzamientos finales quedan muy juntos
+      let i = 0;
+      while (i < e.total - 1) {
+        agregar(i);
+        i = Math.max(i + 1, Math.ceil(10 ** sx.inversa(pts[pts.length - 1][0] + 0.8) - 1));
       }
+      agregar(e.total - 1);
       s += camino(pts, C.magenta, 2) + punto(...pts[pts.length - 1], 4.5, C.magenta);
       return { alto: tira + dy + (lado ? 300 : 220), svg: `${dados}<g transform="translate(0 ${tira})">${s}</g>` };
     },

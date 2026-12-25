@@ -152,10 +152,12 @@
   };
   const cerca = (e, giro, altura = 0) => Math.abs(e.giro - giro) < 3 && Math.abs(e.altura - altura) < 3;
   const VISTA = { giro: -40, altura: 22 };
+  const vuelta = (g) => ((g + 180) % 360 + 360) % 360 - 180;
   const grados = (v) => `${num(v)}\u00b0`;
 
   SIMS["plano-regresion"] = {
     estado: { ...VISTA, residuos: true, fija: "ninguna", tiendas: 5, km: 2 },
+    vista: ["giro", "altura"],
     controles: [
       { tipo: "acciones", nombre: "Vistas", ops: [
         ["Distancia", (e, a) => a.llevar({ giro: 0, altura: 0 }), "Ver de frente la distancia y el precio"],
@@ -222,14 +224,18 @@
       rotulos.push(capa(eje(ch), precio + texto(2, 14, "Precio (10\u00a0000 TWD/m²)", "start", 'class="df-eje"')));
       q += une(ver(-1, -vf, 0), ver(1, -vf, 0), C.tinta, 1) + une(ver(-uf, -1, 0), ver(-uf, 1, 0), C.tinta, 1);
       // Cada vivienda queda entera a un lado del plano: las de atrás se dibujan antes y las de adelante, después
-      const fija = e.fija !== "ninguna", enLinea = (i) => (e.fija === "tiendas" ? T3[i] === Math.round(e.tiendas) : Math.abs(D3[i] - e.km) <= 0.25);
+      const fija = e.fija !== "ninguna", atenua = av === undefined ? 1 : tramo(av, 4, 4.15);
+      // Las viviendas que no tienen el valor constante se ven tenues
+      const visible = (i) => (!fija ? 1 : 1 - 0.78 * atenua * (e.fija === "tiendas" ? tramo(Math.abs(T3[i] - e.tiendas), 0.3, 0.9) : Math.abs(D3[i] - e.km) <= 0.25 ? 0 : 1));
       const viviendas = D3.map((km, i) => {
-        const u = U(km), v = V(T3[i]), esp = esperado(km, T3[i]), res = P3[i] - esp, a = ver(u, v, Z(P3[i]) * alza), si = !fija || enLinea(i);
+        const u = U(km), v = V(T3[i]), esp = esperado(km, T3[i]), res = P3[i] - esp, a = ver(u, v, Z(P3[i]) * alza);
         const r = (e.residuos && verPlano ? une(ver(u, v, Z(esp)), ver(u, v, Z(mezcla(esp, P3[i], crece))), C.ocre, 1.6) : "") +
           punto(a[0], a[1], P(4.3 - 0.7 * lejos(u, v)), C.azul, 'stroke="#fff" stroke-width="0.8"');
-        return { fondo: lejos(u, v), delante: res * d.frente > 0, svg: si ? r : `<g opacity="0.22">${r}</g>` };
+        return { fondo: lejos(u, v), delante: res * d.frente > 0, svg: capa(visible(i), r) };
       }).sort((a, b) => b.fondo - a.fondo);
-      if (av !== undefined && av > 1 && alza < 1) D3.forEach((km, i) => { q += une(ver(U(km), V(T3[i]), 0), ver(U(km), V(T3[i]), Z(P3[i]) * alza), C.gris, 1); });
+      let guias = "";
+      if (av !== undefined && av > 1 && alza < 1) D3.forEach((km, i) => { guias += une(ver(U(km), V(T3[i]), 0), ver(U(km), V(T3[i]), Z(P3[i]) * alza), C.gris, 1); });
+      q += capa(1 - tramo(alza, 0.8, 1), guias);
       q += viviendas.filter((x) => !x.delante).map((x) => x.svg).join("");
       const sobre = (km, t) => ver(U(km), V(t), Z(esperado(km, t)));
       let plano = lado([sobre(0, 0), sobre(KM_MAX, 0), sobre(KM_MAX, TIENDAS_MAX), sobre(0, TIENDAS_MAX)], C.magenta, 0.16, `stroke="${C.magenta}" stroke-width="1.6" stroke-linejoin="round"`);
@@ -248,9 +254,19 @@
       libre: true,
       empieza(e, g, x, y) { g.fijo = { x, y, giro: e.giro, altura: e.altura }; return true; },
       mueve(e, g, x, y) {
-        const f = g.fijo, giro = Math.round(f.giro - (x - f.x) * 0.5);
-        e.giro = ((giro + 180) % 360 + 360) % 360 - 180;
-        e.altura = Math.max(0, Math.min(90, Math.round(f.altura + (y - f.y) * 0.4)));
+        const f = g.fijo;
+        e.giro = vuelta(f.giro - (x - f.x) * 0.5);
+        e.altura = Math.max(0, Math.min(90, f.altura + (y - f.y) * 0.4));
+      },
+      // Velocidad en píxeles por milisegundo al soltar
+      impulso(e, vx, vy) {
+        if (Math.hypot(vx, vy) < 0.1) return null;
+        const lim = (v) => Math.max(-1.5, Math.min(1.5, v)), giro = e.giro, altura = e.altura;
+        return (t) => {
+          const resto = 1 - (1 - t) ** 3;
+          e.giro = vuelta(giro - lim(vx) * 0.5 * 300 * resto);
+          e.altura = Math.max(0, Math.min(90, altura + lim(vy) * 0.4 * 300 * resto));
+        };
       },
     },
     nota: () => "El gráfico gira al arrastrarlo.",

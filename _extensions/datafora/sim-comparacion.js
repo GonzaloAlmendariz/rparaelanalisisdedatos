@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, tinte, intervalos } = window.Datafora;
 
   const D = window.DataforaDatos;
 
@@ -208,9 +208,11 @@
         m.ultima = Array.from({ length: e.n }, () => Math.floor(m.u() * e.n));
         m.valores.push(f(m.ultima.map((i) => original[i])));
       }
+      // Mientras se agregan remuestras, se mantiene a la vista una sola
+      if (!this.fluye || !m.vista) m.vista = m.ultima;
       const veces = new Array(e.n).fill(0);
-      for (const i of m.ultima) veces[i]++;
-      return { original, ultima: m.ultima, veces, valores: m.valores, valor: f(original), bajo: E.cuantil(m.valores, 0.025), alto: E.cuantil(m.valores, 0.975) };
+      for (const i of m.vista) veces[i]++;
+      return { original, ultima: m.vista, ultimo: f(m.vista.map((i) => original[i])), veces, valores: m.valores, valor: f(original), bajo: E.cuantil(m.valores, 0.025), alto: E.cuantil(m.valores, 0.975) };
     },
     preparar: (e, av) => ({ ...e, total: Math.round(1 + 999 * tramo(av, 3, 4) ** 2) }),
     pasos: [
@@ -226,15 +228,15 @@
       const h = e.n === 12 ? 62 : 72, ya = 24 + h, yb = ya + h + 36, color = (i) => (d.veces[i] ? C.azul : C.gris);
       const n1 = apilar(d.original, ancho), copia = d.ultima.map((i) => d.original[i]), n2 = apilar(copia, ancho);
       let s = texto(x0, 14, `Muestra original: ${e.n} personas`, "start", 'class="df-eje"') + linea(x0, ya, x1, ya, C.tinta);
-      d.original.forEach((v, i) => { s += punto(sx(v), ya - r - 1 - n1[i] * 2 * r, r, av !== undefined && av < 1.95 ? C.azul : color(i), 'stroke="#fff" stroke-width="0.6"'); });
+      d.original.forEach((v, i) => { s += punto(sx(v), ya - r - 1 - n1[i] * 2 * r, r, av === undefined ? color(i) : tinte(C.azul, color(i), tramo(av, 1.7, 2)), 'stroke="#fff" stroke-width="0.6"'); });
       s += texto(x0, ya + 22, "Última remuestra", "start", 'class="df-eje"') + linea(x0, yb, x1, yb, C.tinta);
       copia.forEach((v, j) => {
         const a = av === undefined ? 1 : tramo(av, 1 + 0.75 * j / e.n, 1.25 + 0.75 * j / e.n);
         if (a <= 0) return;
         const i = d.ultima[j];
-        s += punto(sx(v), mezcla(ya - r - 1 - n1[i] * 2 * r, yb - r - 1 - n2[j] * 2 * r, a * a), r, d.veces[i] > 1 ? C.magenta : C.azul, 'stroke="#fff" stroke-width="0.6"');
+        s += punto(sx(v), mezcla(ya - r - 1 - n1[i] * 2 * r, yb - r - 1 - n2[j] * 2 * r, a), r, d.veces[i] > 1 ? C.magenta : C.azul, 'stroke="#fff" stroke-width="0.6"');
       });
-      const ult = d.valores[d.valores.length - 1];
+      const ult = d.ultimo;
       s += capa(p(2), `<path d="M${P(sx(ult))} ${yb + 3}l6 11h-12z" fill="${C.verde}"/>` + texto(sx(ult) + 11, yb + 15, `${ESTAD[e.est][0]}: ${num(ult, 1)} cm`));
       // Distribución de los estadísticos, con un eje más detallado
       const lim = { 12: e.est === "mediana" ? 12 : 9, 50: 5, 350: 3 }[e.n], c = Math.round(d.valor), y0 = yb + 58, y1 = y0 + 128, s2 = escala(c - lim, c + lim, x0, x1);
@@ -246,7 +248,7 @@
         const op = p(4);
         for (const b of cajas) {
           const centro = (b.desde + b.hasta) / 2, dentro = centro >= d.bajo && centro <= d.alto;
-          s += barra(s2(b.desde) + 0.5, sy(b.cuenta), s2(b.hasta) - s2(b.desde) - 1, y1 - sy(b.cuenta), dentro || !op ? C.verde : C.gris, 'fill-opacity="0.85"');
+          s += barra(s2(b.desde) + 0.5, sy(b.cuenta), s2(b.hasta) - s2(b.desde) - 1, y1 - sy(b.cuenta), dentro ? C.verde : tinte(C.verde, C.gris, op), 'fill-opacity="0.85"');
         }
         s += capa(op, [d.bajo, d.alto].map((v, i) => linea(s2(v), y1, s2(v), y0 + 8, C.tinta, 1.8) + texto(s2(v) + (i ? 6 : -6), y0 + 16, num(v, 1), i ? "start" : "end", 'font-weight="600"')).join(""));
       }
@@ -288,8 +290,10 @@
         m.difs.push((suma - 2 * a) / n);
         m.orden = o;
       }
+      // Mientras se agregan permutaciones, se mantiene a la vista una sola
+      if (!this.fluye || !m.vista) m.vista = m.orden;
       const extremas = m.difs.filter((x) => Math.abs(x) >= e.dif - 1e-9).length;
-      return { n, horas, orden: m.orden, difs: m.difs, extremas, p: extremas / e.total };
+      return { n, horas, orden: m.vista, difs: m.difs, extremas, p: extremas / e.total };
     },
     preparar: (e, av) => ({ ...e, total: Math.round(1 + 999 * tramo(av, 3, 4) ** 2) }),
     pasos: [
@@ -311,26 +315,24 @@
         // El color recuerda el grupo original
         s += punto(sx(h), y, 5, g ? C.petroleo : C.azul, 'fill-opacity="0.8" stroke="#fff"');
       });
-      const ult = d.difs[d.difs.length - 1];
       const mediaDe = (g, quien) => E.media(d.horas.filter((_, i) => quien(i) === g));
       const marcar = (quien, op) => capa(op, [0, 1].map((g) => { const m = mediaDe(g, quien); return linea(sx(m), filas[g] - 17, sx(m), filas[g] + 19, C.tinta, 3) + texto(sx(m) + (g ? 6 : -6), filas[g] - 20, num(m, 1), g ? "start" : "end"); }).join(""));
       s += av !== undefined && av < 1.9 ? marcar((i) => (i < n ? 0 : 1), 1 - tramo(av, 1, 1.2)) : marcar((i) => nueva[i], av === undefined ? 1 : tramo(av, 2, 2.4));
       s += ejeX(sx, 164, "Horas de ocio por semana");
       const y0 = 250, y1 = 366, s2 = escala(-5.5, 5.5, x0, x1);
       s += texto(x0, y0 - 14, `Diferencias en ${plural(e.total, "permutación", "permutaciones")}`, "start", 'class="df-eje"');
-      const pv = p(4), color = (x) => (pv && Math.abs(x) >= e.dif - 1e-9 ? C.magenta : C.gris);
+      const pv = p(4), extrema = (x) => Math.abs(x) >= e.dif - 1e-9;
       if (e.total < 30) {
         const t = e.total === 1 ? p(2) : 1;
-        if (t) apilar(d.difs, 9 / (s2(1) - s2(0))).forEach((k, i) => { s += punto(s2(d.difs[i]), y1 - 6 - 9 * k, 4.4, color(d.difs[i]) === C.gris ? C.tinta2 : C.magenta); });
+        if (t) apilar(d.difs, 9 / (s2(1) - s2(0))).forEach((k, i) => { s += punto(s2(d.difs[i]), y1 - 6 - 9 * k, 4.4, extrema(d.difs[i]) ? tinte(C.tinta2, C.magenta, pv) : C.tinta2); });
       } else {
         // Las barras parten de 0 y del valor observado para no mezclar los dos colores
         const paso = 0.25, cajas = new Map();
-        for (const x of d.difs) { const k = Math.floor(x / paso), c = cajas.get(k) || [0, 0]; c[color(x) === C.magenta ? 1 : 0]++; cajas.set(k, c); }
+        for (const x of d.difs) { const k = Math.floor(x / paso), c = cajas.get(k) || [0, 0]; c[extrema(x) ? 1 : 0]++; cajas.set(k, c); }
         const tope = Math.max(...[...cajas.values()].map((c) => c[0] + c[1])), sy = escala(0, tope * 1.05, y1, y0);
-        for (const [k, c] of cajas) {
-          if (Math.abs(k * paso) > 5.3) continue;
-          const a = s2(k * paso) + 0.5, w = s2(paso) - s2(0) - 1, h0 = y1 - sy(c[0]), h1 = y1 - sy(c[1]);
-          s += barra(a, y1 - h0, w, h0, C.gris) + barra(a, y1 - h0 - h1, w, h1, C.magenta);
+        for (let k = -21; k <= 21; k++) {
+          const c = cajas.get(k) || [0, 0], a = s2(k * paso) + 0.5, w = s2(paso) - s2(0) - 1, h0 = y1 - sy(c[0]), h1 = y1 - sy(c[1]);
+          s += barra(a, y1 - h0 - h1, w, h0 + h1, C.gris) + barra(a, y1 - h0 - h1, w, h1, C.magenta, `fill-opacity="${P(pv)}"`);
         }
       }
       s += capa(p(0), linea(s2(e.dif), y1, s2(e.dif), y0 - 4, C.tinta, 2) + (e.dif > 0 ? linea(s2(-e.dif), y1, s2(-e.dif), y0 + 14, C.tinta, 1.2, 'stroke-dasharray="3 4"') : "") +

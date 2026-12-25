@@ -4,8 +4,8 @@
   const E = window.DataforaEstadistica;
 
   // Colores de los gráficos del libro (estilos/tema_libro.R)
-  const C = { magenta: "#a0134f", azul: "#7486ee", ocre: "#d99a2b", verde: "#4fa070",
-    petroleo: "#0b5e90", gris: "#bdb4b8", suave: "#ece7e9", tinta: "#331723", tinta2: "#6a505b" };
+  const C = { magenta: "#a0134f", azul: "#7486ee", ocre: "#b87a14", verde: "#4fa070",
+    petroleo: "#0b5e90", gris: "#958b90", suave: "#ece7e9", tinta: "#331723", tinta2: "#6a505b" };
 
   // Formatos -----------------------------------------------------------------
   function num(v, d = 0) {
@@ -35,7 +35,7 @@
     lista.decimales = texto.includes(".") ? texto.split(".")[1].length : 0;
     return lista;
   }
-  const P = (v) => Math.round(v * 10) / 10;
+  const P = (v) => Math.round(v * 100) / 100;
   const linea = (x1, y1, x2, y2, color, grosor = 1, extra = "") =>
     `<line x1="${P(x1)}" y1="${P(y1)}" x2="${P(x2)}" y2="${P(y2)}" stroke="${color}" stroke-width="${grosor}" ${extra}/>`;
   const punto = (x, y, r, color, extra = "") =>
@@ -74,7 +74,7 @@
     }
     s += linea(a, y, b, y, C.tinta, 1);
     if (titulo) s += texto((a + b) / 2, y + 40, titulo, "middle", 'class="df-eje"');
-    return s;
+    return capa(1, s);
   }
   function ejeY(sy, x0, x1, titulo, { fmt, cantidad = 4, lista, aire = 8, izquierda = 2 } = {}) {
     const m = lista || marcas(...sy.dominio, cantidad);
@@ -84,16 +84,21 @@
       s += texto(x0 - aire, sy(v) + 4, fmt ? fmt(v, m.decimales) : num(v, m.decimales), "end");
     }
     if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje"');
-    return s;
+    return capa(1, s);
   }
   const tirador = (x, y, color) =>
     punto(x, y, 9, color, 'stroke="#fff" stroke-width="2.5" class="df-tirador"');
 
-  const tramo = (t, desde, hasta) => Math.max(0, Math.min(1, (t - desde) / (hasta - desde)));
+  // Avance de una parte del movimiento, de 0 a 1. Arranca y termina despacio.
+  const tramo = (t, desde, hasta) => { const v = Math.max(0, Math.min(1, (t - desde) / (hasta - desde))); return v * v * (3 - 2 * v); };
   const mezcla = (a, b, t) => a + (b - a) * t;
 
-  // Un grupo de piezas que aparece de a pocos
-  const capa = (opacidad, s) => (opacidad <= 0 ? "" : opacidad >= 1 ? s : `<g opacity="${opacidad.toFixed(3)}">${s}</g>`);
+  // Un grupo de piezas que aparece de a pocos. El grupo existe siempre, para que las demás piezas no cambien de orden.
+  const capa = (opacidad, s) => (opacidad <= 0 ? '<g opacity="0"></g>' : opacidad >= 1 ? `<g>${s}</g>` : `<g opacity="${opacidad.toFixed(3)}">${s}</g>`);
+
+  // Color intermedio entre dos colores
+  const tinte = (a, b, t) => (t <= 0 ? a : t >= 1 ? b : "#" + [1, 3, 5].map((i) =>
+    Math.round(mezcla(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, "0")).join(""));
 
   // Histograma de frecuencias, con el valor inferior de cada intervalo
   function intervalos(valores, desde, hasta, ancho) {
@@ -107,5 +112,5 @@
 
   // Cada archivo de simulaciones agrega las suyas a SIMS
   window.Datafora = { E, C, P, SIMS: {}, RETOS: {}, num, pct, plural, escala, marcas, linea, punto, barra, texto, trazo,
-    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, intervalos };
+    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, tinte, intervalos };
 })();

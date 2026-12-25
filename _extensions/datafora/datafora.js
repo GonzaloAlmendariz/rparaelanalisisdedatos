@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   // Montaje --------------------------------------------------------------------------------------------------------------
-  const { SIMS, RETOS, num, recorrido } = window.Datafora;
+  const { SIMS, RETOS, num, recorrido, lienzo, suave, escribir } = window.Datafora;
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ORIGEN = (document.currentScript && document.currentScript.src) || document.baseURI; // las ilustraciones están junto a este archivo
   let contador = 0;
@@ -98,6 +98,10 @@
     // Controles
     let cuadro = 0;
     const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; };
+    // Duración del paso de un dibujo a otro: al mover un control, al arrastrar y al elegir una opción
+    const AL_MOVER = { ms: 160, freno: true }, AL_ARRASTRAR = { ms: 90, freno: true }, AL_ELEGIR = { ms: 450 };
+    // Al acumular casos, cada barra sigue a su valor sin temblar
+    const ACUMULAR = { ms: 140, freno: true, entra: 160 };
     let guardar, voz, paso = -1, avance = 0, tocado = false;
     // Lo que borra valores se puede deshacer con el mismo botón, hasta el cambio siguiente
     let deshacer = null;
@@ -111,19 +115,27 @@
         olvidar();
         if (volver) Object.assign(estado, volver);
         else { hacer(); deshacer = { boton, nombre, antes }; boton.textContent = "Deshacer"; }
-        pintar();
+        const giro = (sim.vista || []).filter((k) => estado[k] !== antes[k]);
+        if (!giro.length) { pintar(AL_ELEGIR); return; }
+        // La vista del gráfico en 3D gira hasta su lugar
+        const destino = Object.fromEntries(giro.map((k) => [k, estado[k]]));
+        for (const k of giro) estado[k] = antes[k];
+        acciones.llevar(destino);
       });
     }
-    const cambiar = (k, v) => { cortar(); olvidar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); pintar(); };
-    function animar(duracion, paso) {
+    const cambiar = (k, v, como = AL_ELEGIR) => { cortar(); olvidar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); pintar((sim.vista || []).includes(k) ? undefined : como); };
+    function animar(duracion, paso, acumula = false) {
       cortar();
       if (quieto.matches) { paso(1); pintar(); return; }
-      const inicio = performance.now();
+      let antes, pasado = 0;
       const mover = (ahora) => {
-        const t = Math.max(0, Math.min(1, (ahora - inicio) / duracion));
+        // Si un cuadro tarda, el movimiento sigue desde donde quedó en lugar de saltar
+        pasado += Math.min(34, antes === undefined ? 0 : ahora - antes);
+        antes = ahora;
+        const t = Math.min(1, pasado / duracion);
         paso(t);
         cuadro = t < 1 ? requestAnimationFrame(mover) : 0;
-        pintar();
+        pintar(t === 1 ? { ms: sim.vista ? 0 : 260 } : acumula ? ACUMULAR : { entra: 160 });
       };
       cuadro = requestAnimationFrame(mover);
     }
@@ -160,11 +172,16 @@
     // Explicación paso a paso: el avance va de 0 a la cantidad de pasos y se detiene al final de cada uno
     function irAlPaso(n) {
       if (n >= sim.pasos.length) return abrirModo("explorar", true);
+      const previa = paso;
+      const volver = previa >= 0 && n < previa;
       paso = Math.max(0, n);
-      const desde = paso, foco = guia.contains(document.activeElement) && document.activeElement.dataset.ir;
+      // Al volver, el movimiento retrocede. Al avanzar, sigue desde donde está.
+      const previo = paso, foco = guia.contains(document.activeElement) && document.activeElement.dataset.ir;
+      const desde = volver || (n === previa + 1 && avance > n - 1 && previa >= 0) ? avance : previo;
+      const hasta = paso + 1, tiempo = volver ? 900 : 1600 * (hasta - desde);
       avance = desde;
       ponerGuia();
-      animar(1600, (t) => { avance = desde + t; });
+      animar(tiempo, (t) => { avance = t === 1 ? hasta : desde + (hasta - desde) * t; }, "total" in estado);
       if (foco) guia.querySelector(`[data-ir="${foco === "-1" && !paso ? "1" : foco}"]`).focus({ preventScroll: true });
     }
     function ponerGuia() {
@@ -228,12 +245,16 @@
       // Agrega casos poco a poco para que se vea cómo se forma el resultado
       sumar(k, cantidad, tope) {
         const desde = estado[k], hasta = Math.min(tope, desde + cantidad);
-        if (cantidad === 1) { cortar(); estado[k] = hasta; pintar(); return; }
-        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); });
+        if (cantidad === 1) { cortar(); estado[k] = hasta; pintar(AL_ELEGIR); return; }
+        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, true);
       },
+      // Reemplaza todos los casos a la vista por otros, en un solo movimiento
+      pasar(k, cantidad, tope) { cortar(); estado[k] = Math.min(tope, estado[k] + cantidad); pintar({ ms: 600 }); },
       llevar(destino) {
         const desde = { ...estado };
-        animar(700, (t) => { for (const k in destino) estado[k] = desde[k] + (destino[k] - desde[k]) * (1 - (1 - t) ** 3); });
+        // El giro toma el camino más corto
+        if ("giro" in destino) desde.giro += 360 * Math.round((destino.giro - desde.giro) / 360);
+        animar(800, (t) => { for (const k in destino) estado[k] = t === 1 ? destino[k] : desde[k] + (destino[k] - desde[k]) * suave(t); });
       },
     };
 
@@ -242,8 +263,12 @@
       if (c.tipo === "rango") {
         const el = crear("div", "df-campo", `<label for="${cid}">${c.nombre}</label><output for="${cid}"></output><input type="range" id="${cid}">`);
         const [, salida, entrada] = el.children;
-        entrada.addEventListener("input", () => cambiar(c.k, Number(entrada.value)));
+        entrada.addEventListener("input", () => cambiar(c.k, Number(entrada.value), AL_MOVER));
+        let puesto = "";
         return { c, el, poner() {
+          const nuevo = [estado[c.k], valor(c.min), valor(c.max)].join();
+          if (nuevo === puesto && !c.fmt) return;
+          puesto = nuevo;
           const mn = valor(c.min), mx = valor(c.max), t = c.fmt ? c.fmt(estado[c.k], estado) : num(estado[c.k]);
           entrada.min = mn; entrada.max = mx; entrada.step = valor(c.paso); entrada.value = estado[c.k];
           entrada.style.setProperty("--df-lleno", `${100 * (estado[c.k] - mn) / (mx - mn)}%`);
@@ -291,7 +316,7 @@
         b.addEventListener("click", () => {
           olvidar();
           tocado = true;
-          if (hacer.length < 2) { cortar(); hacer(estado); pintar(); } else hacer(estado, acciones);
+          if (hacer.length < 2) { cortar(); hacer(estado); pintar(AL_ELEGIR); } else hacer(estado, acciones);
         });
         fila.append(b);
       }
@@ -313,7 +338,8 @@
     // Dibujo
     // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
     const ANCHO_MINIMO = 326;
-    let ancho = 0, reduccion = 1;
+    let ancho = 0, reduccion = 1, medida = "", rotulos = "", detalle = "";
+    const dibujo = lienzo(svg);
     function medir() {
       const real = Math.floor(svg.getBoundingClientRect().width), nuevo = real && Math.max(ANCHO_MINIMO, real);
       if (!real || (nuevo === ancho && real / nuevo === reduccion)) return false;
@@ -321,21 +347,46 @@
       reduccion = real / nuevo;
       return true;
     }
-    function pintar() {
+    function ponerCifras(lista) {
+      const nuevos = lista.map(([n, , color]) => n + color).join();
+      if (nuevos !== rotulos) {
+        rotulos = nuevos;
+        cifras.innerHTML = lista.map(([n, , color]) =>
+          `<div><dt>${color ? `<b class="df-color" style="background:${color}"></b>` : ""}<span>${n}</span></dt><dd></dd></div>`).join("");
+      }
+      lista.forEach(([, v], i) => {
+        const dd = cifras.children[i].lastChild;
+        if (dd.dato === v) return;
+        dd.dato = v;
+        escribir(dd, v);
+        // Mientras algo se mueve, una cifra que se acorta no desplaza a las demás
+        if (!cuadro) { dd.largo = 0; dd.style.minWidth = ""; } else if (dd.textContent.length > (dd.largo || 0)) { dd.largo = dd.textContent.length; dd.style.minWidth = `${0.52 * dd.largo}em`; }
+      });
+    }
+    function pintar(como = {}) {
       if (!ancho) return;
+      sim.fluye = cuadro !== 0;
       const guiado = paso >= 0, e = guiado && sim.preparar ? sim.preparar(estado, avance) : estado;
-      const d = sim.calcular(e), { alto, svg: dibujo } = sim.dibujar(e, d, ancho, guiado ? avance : undefined);
+      const d = sim.calcular(e), { alto, svg: piezasSvg } = sim.dibujar(e, d, ancho, guiado ? avance : undefined);
       if (guiado) {
         const t = sim.pasos[paso].texto;
-        guia.querySelector(".df-guia-detalle").innerHTML = cuadro ? "" : juntar(typeof t === "function" ? t(e, d) : t);
+        const nuevo = cuadro ? "" : juntar(typeof t === "function" ? t(e, d) : t), lugar = guia.querySelector(".df-guia-detalle");
+        if (nuevo !== detalle || !lugar.innerHTML) lugar.innerHTML = detalle = nuevo;
       }
-      svg.setAttribute("viewBox", `0 0 ${ancho} ${alto}`);
-      svg.style.height = `${alto * reduccion}px`;
-      svg.innerHTML = dibujo.replaceAll("df-recorte", `${id}-recorte`);
+      const nueva = `0 0 ${ancho} ${alto}`;
+      if (medida !== nueva + reduccion) {
+        medida = nueva + reduccion;
+        svg.setAttribute("viewBox", nueva);
+        svg.style.height = `${alto * reduccion}px`;
+      }
+      dibujo.pintar(piezasSvg.replaceAll("df-recorte", `${id}-recorte`), quieto.matches ? {} : como);
+      caja.classList.toggle("df-moviendo", cuadro !== 0);
+      ponerCifras(sim.cifras(e, d));
       inicial.hidden = !(deshacer && deshacer.boton === inicial) && !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
       for (const p of piezas) { p.el.hidden = Boolean(p.c.si && !p.c.si(estado)); if (!p.el.hidden) p.poner(); }
-      cifras.innerHTML = sim.cifras(e, d).map(([n, v, color]) =>
-        `<div><dt>${color ? `<b class="df-color" style="background:${color}"></b>` : ""}<span>${n}</span></dt><dd>${v}</dd></div>`).join("");
+      clearTimeout(voz);
+      // El texto y el código se escriben cuando el movimiento termina
+      if (cuadro) return;
       const frase = sim.lectura(e, d), ayuda = sim.nota && !guiado ? sim.nota(estado) : "";
       lectura.innerHTML = juntar(frase);
       nota.textContent = ayuda;
@@ -343,34 +394,52 @@
       pre.textContent = sim.codigo(e, d);
       comprobarRetos(d);
       svg.setAttribute("aria-label", `Gráfico. ${lectura.textContent}`);
-      caja.classList.toggle("df-moviendo", cuadro !== 0);
       if (enPagina && !guiado) {
         clearTimeout(guardar);
         guardar = setTimeout(() => { try { sessionStorage.setItem(guardado, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }, 250);
       }
-      clearTimeout(voz);
       // Los lectores de pantalla anuncian el resultado cuando el control se detiene
       voz = setTimeout(() => { if (!guiado && caja.contains(document.activeElement)) aviso.textContent = lectura.textContent; }, 700);
     }
 
     // Arrastre dentro del gráfico. Cada arrastre tiene también un control.
     if (sim.arrastre) {
-      let activo = false;
+      let activo = false, ultimo = null, pedido = 0, rastro = [];
       const lugar = (ev) => { const r = svg.getBoundingClientRect(); return [(ev.clientX - r.left) / reduccion, (ev.clientY - r.top) / reduccion]; };
       const puede = (ev) => { if (paso >= 0) return false; const guardado = sim.g && sim.g.cual, si = sim.arrastre.empieza(estado, sim.g, ...lugar(ev)); if (sim.g && !si) sim.g.cual = guardado; return si; };
       svg.addEventListener("pointerdown", (ev) => {
         if (!puede(ev)) return;
-        cortar(); olvidar(); tocado = true; activo = true; svg.setPointerCapture(ev.pointerId); svg.classList.add("df-arrastrando"); ev.preventDefault();
+        cortar(); olvidar(); tocado = true; activo = true; rastro = []; svg.setPointerCapture(ev.pointerId); svg.classList.add("df-arrastrando"); ev.preventDefault();
       });
-      svg.addEventListener("pointermove", (ev) => {
-        if (!activo) { svg.style.cursor = puede(ev) ? "grab" : ""; return; }
+      // Se dibuja una vez por cuadro, con la última posición del puntero
+      const seguir = () => {
+        cancelAnimationFrame(pedido);
+        pedido = 0;
+        if (!ultimo) return;
         const antes = sim.g;
-        sim.arrastre.mueve(estado, sim.g, ...lugar(ev));
-        pintar();
+        sim.arrastre.mueve(estado, sim.g, ...ultimo);
+        ultimo = null;
+        pintar(sim.arrastre.libre ? undefined : AL_ARRASTRAR);
         // El dibujo nuevo conserva qué punto se está moviendo
         if (sim.g) { sim.g.cual = antes.cual; sim.g.fijo = antes.fijo; }
+      };
+      svg.addEventListener("pointermove", (ev) => {
+        if (!activo) { svg.style.cursor = puede(ev) ? "grab" : ""; return; }
+        ultimo = lugar(ev);
+        rastro = [...rastro.filter((r) => ev.timeStamp - r[0] < 90), [ev.timeStamp, ...ultimo]];
+        if (!pedido) pedido = requestAnimationFrame(seguir);
       });
-      const soltar = () => { activo = false; svg.classList.remove("df-arrastrando"); };
+      const soltar = (ev) => {
+        if (!activo) return;
+        seguir();
+        activo = false;
+        svg.classList.remove("df-arrastrando");
+        // Al soltarlo en movimiento, el gráfico en 3D gira un poco más y se detiene
+        const [a, b] = [rastro[0], rastro[rastro.length - 1]];
+        if (!sim.arrastre.impulso || quieto.matches || ev.type !== "pointerup" || !a || b[0] - a[0] < 16 || ev.timeStamp - b[0] > 60) return;
+        const mover = sim.arrastre.impulso(estado, (b[1] - a[1]) / (b[0] - a[0]), (b[2] - a[2]) / (b[0] - a[0]));
+        if (mover) animar(900, mover);
+      };
       svg.addEventListener("pointerup", soltar);
       svg.addEventListener("pointercancel", soltar);
       // Con el dedo, la página no se desplaza solo si se toca un punto que se arrastra
