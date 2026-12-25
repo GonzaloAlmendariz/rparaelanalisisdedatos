@@ -316,7 +316,7 @@ sum(mi_dataframe$Edad)
 19. **Tablas de frecuencias** Usa `table()` para crear una tabla de frecuencias.
 
 ```{r}
-table(mi_dataframe$Vivienda)  # Frecuencia de valores en la columna "Ciudad"
+table(mi_dataframe$Vivienda)  # Frecuencia de valores en la columna "Vivienda"
 ```
 
 A partir de ahora trabajaremos con una encuesta ficticia diseñada para analizar la relación entre **edad, ingreso, nivel educativo y satisfacción personal**. Contiene información sobre **500 personas**.
@@ -598,13 +598,13 @@ df = df %>%
 head(df)
 ```
 
-**Unir: combinar** `puntaje_1`, `puntaje_2` **y** `puntaje_3` **en una sola columna**
+**Pasar a formato largo: reunir** `puntaje_1`, `puntaje_2` **y** `puntaje_3` **en una sola columna**
 
 En análisis posteriores puede ser útil pivotear los puntajes para analizar cada respuesta como una fila individual. Esto facilita la creación de gráficos o modelos que trabajen sobre respuestas individuales:
 
 ```{r}
 df = df %>%
-  # Sumamos todas las que empiezan con 'puntaje'
+  # Reunimos todas las columnas que empiezan con 'puntaje_'
   pivot_longer(cols = starts_with("puntaje_"),
                names_to = "pregunta",
                values_to = "puntaje")
@@ -695,28 +695,28 @@ encuesta %>%
 
 5.  Resumir datos (agrupados)
 
--   `reframe` Calcula métricas agregadas como promedios, totales o máximos en devolver cualquier número de filas por grupo.
+-   `summarise()` calcula métricas agregadas como promedios, totales o máximos y devuelve una fila por grupo. Si necesitas más de una fila por grupo, usa `reframe()`.
 -   `group_by()` agrupa los datos según una o más columnas. Esto significa que las filas se organizan en grupos definidos por los valores únicos de las columnas seleccionadas sin modificar el contenido del data frame por sí solo.
 
-`reframe\`: Calculamos la satisfacción promedio y el rango de edades por género, reduciendo los datos a una fila por grupo.
+`summarise()`: Calculamos la satisfacción promedio por género, reduciendo los datos a una fila por grupo.
 
 ```{r}
 # Calcular métricas resumidas por género
 encuesta %>%
   group_by(Genero) %>% # Agrupar por género
-  reframe(
+  summarise(
 # Promedio de satisfacción
         SatisfaccionPromedio = mean(Satisfaccion)
   ) 
 ```
 
-`reframe` con `group_by`: Agrupar y resumir datos.
+`summarise()` con `group_by()`: Agrupar y resumir datos.
 
 ```{r}
 # Calcular satisfacción promedio por género
 resumen_genero = encuesta %>%
   group_by(Genero) %>%
-  reframe(SatisfaccionPromedio = mean(Satisfaccion))
+  summarise(SatisfaccionPromedio = mean(Satisfaccion))
 resumen_genero
 ```
 
@@ -724,7 +724,7 @@ resumen_genero
 # Calcular edad máxima y mínima por nivel educativo
 resumen_educacion = encuesta %>%
   group_by(Educacion) %>%
-  reframe(
+  summarise(
     EdadMaxima = max(Edad),
     EdadMinima = min(Edad)
   )
@@ -854,7 +854,7 @@ ggplot(encuesta, aes(x = Edad, y = Ingreso)) +
   theme_minimal()
 ```
 
-2.Histograma (`geom_histogram()`)
+2.  Histograma (`geom_histogram()`)
 
 ```{r}
 ggplot(encuesta, aes(x = Ingreso)) +
@@ -1117,7 +1117,10 @@ Puede consultar las paletas usando `?scale_fill_viridis`
 
 3.  `patchwork` [@patchwork]
 
-Este paquete permite combinar múltiples gráficos generados con `ggplot2` de forma intuitiva mediante operadores aritméticos. Es especialmente útil para mostrar comparaciones o construir narrativas visuales. - Los gráficos se combinan con `/` (vertical), `|` (horizontal), y `+` para anotaciones conjuntas. - No requiere transformar los gráficos en objetos de grid. Basta con construir gráficos individuales y luego combinarlos directamente.
+Este paquete permite combinar múltiples gráficos generados con `ggplot2` de forma intuitiva mediante operadores aritméticos. Es especialmente útil para mostrar comparaciones o construir narrativas visuales.
+
+-   Los gráficos se combinan con `/` (vertical), `|` (horizontal), y `+` para anotaciones conjuntas.
+-   No requiere transformar los gráficos en objetos de grid. Basta con construir gráficos individuales y luego combinarlos directamente.
 
 ```{r, fig.width=6, fig.height=4}
 library(patchwork)
@@ -1300,7 +1303,11 @@ ggplot(gm_07, aes(y = continent,
 
 7.  `gghighlight` [@gghighlight]
 
-Facilita la tarea de destacar subconjuntos de datos directamente en los gráficos sin tener que filtrar manualmente. Ideal para llamar la atención sobre casos atípicos, valores extremos o categorías específicas. - `gghighlight()` se añade como capa dentro del `ggplot` y permite condicionar el resaltado a una expresión lógica. - Argumentos útiles: - `label_key` permite mostrar etiquetas automáticas para los datos resaltados. - `use_direct_label = TRUE` mejora la legibilidad de gráficos con muchos elementos.
+Facilita la tarea de destacar subconjuntos de datos directamente en los gráficos sin tener que filtrar manualmente. Ideal para llamar la atención sobre casos atípicos, valores extremos o categorías específicas.
+
+-   `gghighlight()` se añade como capa dentro del `ggplot` y permite condicionar el resaltado a una expresión lógica.
+-   `label_key` permite mostrar etiquetas automáticas para los datos resaltados.
+-   `use_direct_label = TRUE` mejora la legibilidad de gráficos con muchos elementos.
 
 ```{r}
 library(gghighlight)
@@ -1370,7 +1377,8 @@ diagnose_category(encuesta)
 
 Este diagnóstico proporciona:
 
-Frecuencias absolutas y relativas de cada categoría Cantidad de valores únicos en cada variable categórica
+-   Frecuencias absolutas y relativas de cada categoría
+-   Cantidad de valores únicos en cada variable categórica
 
 Si queremos visualizar mejor la distribución de una variable categórica, podemos utilizar `count()`:
 
@@ -1394,7 +1402,7 @@ diagnose_outlier(encuesta)
 
 5.  Gráficos Descriptivos con `dlookr`
 
-Podemos graficar la **distribución de nuestras variable numérica** con `plot_hist_numeric()`.
+Podemos graficar la **distribución de nuestras variables numéricas** con `plot_hist_numeric()`.
 
 ```{r}
 plot_hist_numeric(encuesta)
@@ -1413,7 +1421,7 @@ Podemos usar también `plot_normality` para evaluar la normalidad de cada variab
 plot_normality(encuesta)
 ```
 
-Podemos visualizar la frecuencia del variables categóricas con `plot_bar_category()`.
+Podemos visualizar la frecuencia de las variables categóricas con `plot_bar_category()`.
 
 ```{r}
 plot_bar_category(encuesta)

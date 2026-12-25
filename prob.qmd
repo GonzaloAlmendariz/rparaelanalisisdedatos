@@ -76,7 +76,7 @@ data_continua <- data.frame(x = x_values, y = y_values)
 
 # Graficamos la curva de densidad
 ggplot(data_continua, aes(x = x, y = y)) +
-  geom_line(color = "blue", size = 1) +
+  geom_line(color = "blue", linewidth = 1) +
   geom_area(data = subset(data_continua, x > 160 & x < 170), aes(y = y), fill = "darkgreen", alpha = 0.4) +  # Área bajo la curva entre -1 y 1
   labs(title = "Probabilidad como área bajo la curva",
        x = "Valores",
@@ -343,7 +343,7 @@ Dependiendo de lo que estemos midiendo, las distribuciones pueden adoptar distin
 
 Cada una de estas distribuciones posee propiedades que las hacen adecuadas para representar distintos tipos de fenómenos reales. Una diferencia clave que se refleja también en sus gráficos es si la variable aleatoria es discreta o continua.
 
--   Las **distribuciones discretas** se aplican cuando los resultados posibles son finitos y contables, como en el caso de los lanzamientos de un dado.
+-   Las **distribuciones discretas** se aplican cuando los resultados posibles se pueden contar uno por uno, como en el caso de los lanzamientos de un dado.
 
 -   En contraste, las **distribuciones continuas** modelan situaciones en las que los resultados pueden tomar cualquier valor dentro de un rango, como al medir la temperatura o el tiempo entre eventos.
 
@@ -377,7 +377,7 @@ Aquí $\binom{n}{k}$ es el **coeficiente binomial**, que representa el número d
 
 En R, podemos simular la distribución binomial de la siguiente manera:
 
-```{r, echo=FALSE, warning=FALSE}
+```{r, warning=FALSE}
 # Simulamos una distribución binomial con 10 intentos y probabilidad de éxito 0.5
 binomial_data = rbinom(1000, size = 10, 
                         prob = 0.5)
@@ -450,7 +450,7 @@ Donde:
 
 En R, podemos simular la distribución de Poisson de la siguiente manera:
 
-```{r, echo=FALSE, warning=FALSE}
+```{r, warning=FALSE}
 # Simulamos una distribución de Poisson con lambda = 3
 poisson_data = rpois(1000, lambda = 3)
 
@@ -700,7 +700,7 @@ data <- data.frame(x, y)
 
 # Gráfico para el 68% dentro de 1 desviación estándar
 g1 <- ggplot(data, aes(x=x, y=y)) + 
-  geom_line(size=1) + 
+  geom_line(linewidth=1) + 
   geom_area(data=subset(data, x >= -1 & x <= 1), aes(x=x, y=y), fill="skyblue", alpha=0.5) +
   labs(title=TeX("68\\% dentro de $1\\sigma$ desviación estándar"), 
        x=TeX("Desviaciones estándar ($\\sigma$)"), 
@@ -711,7 +711,7 @@ g1 <- ggplot(data, aes(x=x, y=y)) +
 
 # Gráfico para el 95% dentro de 2 desviaciones estándar
 g2 <- ggplot(data, aes(x=x, y=y)) + 
-  geom_line(size=1) + 
+  geom_line(linewidth=1) + 
   geom_area(data=subset(data, x >= -2 & x <= 2), aes(x=x, y=y), fill="lightgreen", alpha=0.5) +
   labs(title=TeX("95\\% dentro de $2\\sigma$ desviaciones estándar"), 
        x=TeX("Desviaciones estándar ($\\sigma$)"), 
@@ -722,7 +722,7 @@ g2 <- ggplot(data, aes(x=x, y=y)) +
 
 # Gráfico para el 99.7% dentro de 3 desviaciones estándar
 g3 <- ggplot(data, aes(x=x, y=y)) + 
-  geom_line(size=1) + 
+  geom_line(linewidth=1) + 
   geom_area(data=subset(data, x >= -3 & x <= 3), aes(x=x, y=y), fill="lightcoral", alpha=0.5) +
   labs(title=TeX("99.7\\% dentro de $3\\sigma$ desviaciones estándar"), 
        x=TeX("Desviaciones estándar ($\\sigma$)"), 
@@ -761,38 +761,39 @@ Imaginemos que las alturas de los hombres adultos en una región siguen una dist
 
 ```{r}
 # Parámetros
-mean = 175
-sd = 10
+media = 175
+desviacion = 10
 ```
 
-1.  **¿Qué tan común es encontrar a alguien que mide exactamente 180 cm? (`dnorm`)** La densidad de probabilidad nos dice cuán probable es observar una altura cercana a 180 cm.
+1.  **¿Qué tan común es encontrar a alguien que mide exactamente 180 cm? (`dnorm`)** La densidad de probabilidad nos dice qué tan concentradas están las observaciones alrededor de 180 cm.
 
 ```{r}
 x = 180  # Altura específica
 
 # Densidad de probabilidad
-dnorm(x, mean = mean, sd = sd)
+dnorm(x, mean = media, sd = desviacion)
 ```
 
-El valor es 0.035 lo que indica que es menos probable encontrar esta altura comparada con valores más cercanos a la media (175 cm).
+El valor es 0.035. Ojo, esto no quiere decir que haya un 3.5% de probabilidad de medir 180 cm: en una variable continua, la probabilidad de un valor exacto es cero. La densidad nos sirve para comparar. En la media (175 cm) es 0.040, así que es menos común encontrar alturas cercanas a 180 cm que cercanas a 175 cm.
 
 ```{r, echo=FALSE, warning=FALSE}
 library(ggplot2)
 
 # Generar datos para la distribución
 x_vals <- seq(140, 210, by = 0.1)
-densidades <- dnorm(x_vals, mean = mean, sd = sd)
+densidades <- dnorm(x_vals, mean = media, sd = desviacion)
 df <- data.frame(x = x_vals, y = densidades)
 
 # Graficar la densidad
 ggplot(df, aes(x, y)) +
-  geom_line(color = "blue", size = 1) +
+  geom_line(color = "blue", linewidth = 1) +
   geom_vline(xintercept = x, linetype = "dashed", color = "red") +
-  annotate("text", x = x, y = dnorm(x, mean, sd) + 0.005, 
-           label = paste("Densidad en", x, "cm:\n", round(dnorm(x, mean, sd), 4)), color = "red", vjust = -0.5) +
+  annotate("text", x = x, y = dnorm(x, media, desviacion) + 0.005, 
+           label = paste("Densidad en", x, "cm:\n", round(dnorm(x, media, desviacion), 4)), color = "red", vjust = -0.5) +
   labs(title = "",
        x = "Altura (cm)",
        y = "Densidad de Probabilidad") +
+  ylim(0, 0.055) +
   theme_minimal()
 
 ```
@@ -801,21 +802,21 @@ ggplot(df, aes(x, y)) +
 
 ```{r}
 # Probabilidad acumulada
-pnorm(x, mean = mean, sd = sd)
+pnorm(x, mean = media, sd = desviacion)
 ```
 
 La probabilidad acumulada hasta $x = 180$ es, aproximadamente, 69.15%. Esto significa que aproximadamente el 69.15% de los hombres tienen una altura menor o igual a 180 cm.
 
 ```{r, echo=FALSE, warning=FALSE}
 # Graficar la distribución acumulada
-acumulada <- pnorm(x_vals, mean = mean, sd = sd)
+acumulada <- pnorm(x_vals, mean = media, sd = desviacion)
 df_acumulada <- data.frame(x = x_vals, y = acumulada)
 
 ggplot(df_acumulada, aes(x, y)) +
-  geom_line(color = "darkgreen", size = 1) +
+  geom_line(color = "darkgreen", linewidth = 1) +
   geom_vline(xintercept = x, linetype = "dashed", color = "red") +
-  annotate("text", x = x + 13, y = pnorm(x, mean, sd) - 0.1, 
-           label = paste("Área acumulada hasta", x, "cm:\n", round(pnorm(x, mean, sd) * 100, 2), "%"),
+  annotate("text", x = x + 13, y = pnorm(x, media, desviacion) - 0.1, 
+           label = paste("Área acumulada hasta", x, "cm:\n", round(pnorm(x, media, desviacion) * 100, 2), "%"),
            color = "red", vjust = 1.5) +
   labs(title = "Probabilidad Acumulada para Alturas Menores a 180 cm",
        x = "Altura (cm)",
@@ -831,18 +832,18 @@ Este porcentaje se calcula sumando todas las probabilidades desde el extremo má
 ```{r}
 # Percentil 90
 probabilidad = 0.90
-qnorm(probabilidad, mean = mean, sd = sd)
+qnorm(probabilidad, mean = media, sd = desviacion)
 ```
 
 El percentil 90 corresponde a una altura, por ejemplo, de 187.81 cm. Esto significa que el 90% de los hombres en esta muestra mide menos de 187.81 cm, y solo el 10% mide más.
 
 ```{r, echo=FALSE, warning=FALSE}
-altura_percentil = qnorm(probabilidad, mean = mean, sd = sd)
+altura_percentil = qnorm(probabilidad, mean = media, sd = desviacion)
 # Graficar la densidad con la marca del percentil 90
 ggplot(df, aes(x, y)) +
-  geom_line(color = "blue", size = 1) +
+  geom_line(color = "blue", linewidth = 1) +
   geom_vline(xintercept = altura_percentil, linetype = "dashed", color = "red") +
-  annotate("text", x = altura_percentil + 7, y = dnorm(altura_percentil, mean, sd) + 0.005, 
+  annotate("text", x = altura_percentil + 7, y = dnorm(altura_percentil, media, desviacion) + 0.005, 
            label = paste("Percentil 90:\n", round(altura_percentil, 2), "cm"), color = "red", vjust = -0.5) +
   labs(title = "Percentil 90 en la Distribución de Alturas",
        x = "Altura (cm)",
@@ -856,7 +857,7 @@ ggplot(df, aes(x, y)) +
 ```{r}
 # Generar alturas aleatorias
 n = 100
-alturas <- rnorm(n, mean = mean, sd = sd)
+alturas <- rnorm(n, mean = media, sd = desviacion)
 head(alturas)  # Muestra las primeras 6 alturas simuladas
 ```
 
@@ -1043,7 +1044,7 @@ x <- seq(-4, 4, length=1000)
 y <- dnorm(x, mean, sd)
 data <- data.frame(x, y)
 ggplot(data, aes(x=x, y=y)) + 
-  geom_line(size=1) + 
+  geom_line(linewidth=1) + 
   geom_area(data=subset(data, x <= 1), aes(x=x, y=y), fill="blue", alpha=0.5) +
   labs(title=TeX("Probabilidad acumulada hasta \\z = 1"), 
        y="Densidad") +
@@ -1151,7 +1152,7 @@ La **distribución muestral de la media** nos permite entender y cuantificar est
 
 Empecemos simulando una recolección de datos a partir de una muestra inicial de la población y calculando su media:
 
-```{r, echo=FALSE, warning=FALSE}
+```{r, message=FALSE, warning=FALSE}
 library(tidyverse)
 
 alturas = rnorm(120, mean = 170, sd = 10) 
@@ -1170,7 +1171,7 @@ head(muestra1)
 muestra1 %>% 
 ggplot(aes(x = alturas)) +
   geom_histogram(color = "black", fill = "lightblue") +
-  labs(title = "Muestra 1", x = "Altura (cm)", y = "Densidad") +
+  labs(title = "Muestra 1", x = "Altura (cm)", y = "Frecuencia") +
   theme_minimal()
 ```
 
@@ -1180,17 +1181,16 @@ Podemos extraer la media de esta muestra:
 mean(muestra1$alturas)
 ```
 
-Podemos recolectar otros 120 datos
+Podemos recolectar otros 120 datos:
 
-```{r, echo=FALSE, warning=FALSE}
-
+```{r, warning=FALSE}
 alturas = rnorm(120, mean = 170, sd = 10) 
 observación = (1:120)
 # Lo volvemos un df
 muestra2 = data.frame(observación, alturas)
 ```
 
-Imaginemos que hemos recolectado datos de una primera muestra de 120 personas, obteniendo sus alturas en centímetros.
+Imaginemos que hemos recolectado datos de una segunda muestra de 120 personas, obteniendo sus alturas en centímetros.
 
 ```{r}
 head(muestra2)
@@ -1200,7 +1200,7 @@ head(muestra2)
 muestra2 %>% 
 ggplot(aes(x = alturas)) +
   geom_histogram(color = "black", fill = "lightblue") +
-  labs(title = "Muestra 2", x = "Altura (cm)", y = "Densidad") +
+  labs(title = "Muestra 2", x = "Altura (cm)", y = "Frecuencia") +
   theme_minimal()
 ```
 
@@ -1214,7 +1214,7 @@ Podemos repetir este proceso de muestreo muchas veces para obtener múltiples mu
 
 En este ejemplo, he generado 50 muestras de 120 personas.
 
-```{r, echo=FALSE, warning=FALSE}
+```{r, warning=FALSE}
 # Parámetros de la población
 set.seed(123)
 numero_muestras <- 50
@@ -1255,7 +1255,7 @@ ggplot(medias_df, aes(x = media_muestral)) +
 
 Este gráfico muestra la distribución muestral de la media, es decir, cómo se distribuyen las medias de las 50 muestras alrededor de la media de la población (170 cm). Es importante no confundir este histograma con uno que representa la distribución de la variable original (las alturas individuales). En este caso, el histograma no representa las alturas de cada persona, sino las medias de diferentes muestras de 120 personas cada una.
 
-¿Notas algo particular? Aunque aun son muy pocas las muestras tomadas, puedes observar que la concentración de estas medias en torno a un valor central donde, aunque cada muestra puede variar, las medias tienden a agruparse alrededor de la media poblacional.
+¿Notas algo particular? Aunque aun son muy pocas las muestras tomadas, puedes observar la concentración de estas medias en torno a un valor central: aunque cada muestra puede variar, las medias tienden a agruparse alrededor de la media poblacional.
 
 Ahora con 1000 muestras.
 
@@ -1298,7 +1298,7 @@ Pero te preguntarás, ¿por qué hemos hecho tantas simulaciones de muestras? ¿
 
 La Ley de los Grandes Números nos da la seguridad de que, **con una muestra suficientemente grande, la media de esa única muestra se aproximará razonablemente bien a la media de la población**, sin necesidad de repetir el muestreo varias veces. El Teorema del Límite Central añade cómo varía esa media de una muestra a otra. Estas ideas son la base de muchas herramientas estadísticas que usamos para hacer inferencias sobre las características de la población (parámetros) a partir de la información de las muestras (estadísticos). En esencia, nos evita tener que recolectar múltiples muestras en la práctica, porque sabemos (gracias a ambos resultados) que el promedio de nuestra muestra es un estimador confiable de la media poblacional.
 
-Así, aunque en este ejercicio hicimos simulaciones para observar el proceso y entender cómo se construye la distribución muestral, el Teorema del Límite Central nos permite inferir el comportamiento de la población completa usando solo una muestra.
+Así, aunque en este ejercicio hicimos simulaciones para observar el proceso y entender cómo se construye la distribución muestral, el Teorema del Límite Central nos permite saber cómo se comporta la media muestral y, con ello, hacer inferencias sobre la media de la población usando solo una muestra.
 
 [![Extraído de: https://www.allmath.com/central-limit-theorem-calculator.php](images/clipboard-2157553371.png)](https://www.allmath.com/central-limit-theorem-calculator.php)
 
@@ -1335,39 +1335,35 @@ sigma <- 10
 n <- 30
 se <- sigma / sqrt(n)
 
-set.seed(123)
-x_sample <- rnorm(n, mean = mu, sd = sigma)
-x_bar <- mean(x_sample)
-
-# Datos de la distribución muestral centrada en x_bar
-x <- seq(x_bar - 4 * se, x_bar + 4 * se, length.out = 1000)
-y <- dnorm(x, mean = x_bar, sd = se)
+# Datos de la distribución muestral, centrada en la media poblacional
+x <- seq(mu - 4 * se, mu + 4 * se, length.out = 1000)
+y <- dnorm(x, mean = mu, sd = se)
 df <- data.frame(x, y)
 
 ggplot(df, aes(x, y)) +
   geom_line(linewidth = 1) +                                   # curva
-  geom_vline(xintercept = x_bar, linetype = "dashed",
-             color = "darkred", linewidth = 1) +               # media observada
-  geom_vline(xintercept = x_bar - se, linetype = "dotted",
-             color = "darkgreen", linewidth = 1) +             # x̄ - EE
-  geom_vline(xintercept = x_bar + se, linetype = "dotted",
-             color = "darkgreen", linewidth = 1) +             # x̄ + EE
+  geom_vline(xintercept = mu, linetype = "dashed",
+             color = "darkred", linewidth = 1) +               # media poblacional
+  geom_vline(xintercept = mu - se, linetype = "dotted",
+             color = "darkgreen", linewidth = 1) +             # mu - EE
+  geom_vline(xintercept = mu + se, linetype = "dotted",
+             color = "darkgreen", linewidth = 1) +             # mu + EE
   annotate("segment",
-           x = x_bar - se, xend = x_bar + se,
+           x = mu, xend = mu + se,
            y = 0.02,  yend = 0.02,
            colour = "darkgreen", linewidth = 1,
            arrow = arrow(length = unit(0.2, "cm"))) +
   annotate("text",
-           x = x_bar, y = max(y) * 0.6,
-           label = "Media~observada~~bar(x)",  # <- texto + plotmath
+           x = mu - 0.15, y = max(y) * 0.6, hjust = 1,
+           label = "'Media poblacional'~~mu",  # <- texto + plotmath
            parse = TRUE, colour = "darkred", vjust = -0.5, size = 4) +
   annotate("text",
-           x = x_bar, y = 0.03,
-           label = "Error~estandar~~s/sqrt(n)", # usa sigma/s si prefieres
+           x = mu + se + 0.15, y = 0.02, hjust = 0,
+           label = "'Error estándar'~~sigma/sqrt(n)",
            parse = TRUE, colour = "darkgreen", size = 4) +
   labs(
   title = "Distribución muestral de medias",
-  subtitle = bquote("Centrada en la media muestral" ~ bar(x)),
+  subtitle = bquote("Centrada en la media poblacional" ~ mu),
   x = "Media muestral",
   y = NULL
 ) +
@@ -1437,11 +1433,11 @@ ggplot(internet, aes(x = tiempo)) +
   geom_vline(xintercept = mean(internet$tiempo), 
              color = "red", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   geom_vline(xintercept = median(internet$tiempo), 
              color = "purple", 
              linetype = "dashed", 
-             size = 1) +
+             linewidth = 1) +
   theme_minimal()
 ```
 
@@ -1498,7 +1494,7 @@ dist_muestral %>%
   theme_minimal()
 ```
 
-El histograma resultante muestra una **distribución normal** centrada en $21.75$ horas con una dispersión reducida ($0.13$ horas).
+El histograma resultante muestra una **distribución normal** centrada en $21.75$ horas con una desviación estándar de $0.13$ horas, que es justamente el error estándar.
 
 ![La probabilidad representa la base fundamental de la estadística inferencial](images/Ilustración_sin_título%205.png){fig-align="center" width="472"}
 
@@ -1553,7 +1549,7 @@ D)  155 cm y 185 cm
 **3. Si una distribución normal tiene media** $\mu = 150$ **y desviación estándar** $\sigma = 20$, **¿qué porcentaje de los datos se encuentra por debajo de** $x = 90$**? Usa la Regla Empírica y considera la acumulación de probabilidades a ambos lados.**
 
 A)  0.3%\
-B)  0.13%\
+B)  0.15%\
 C)  2.5%\
 D)  5%
 

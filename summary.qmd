@@ -6,7 +6,7 @@ Este libro está organizado en nueve capítulos que abarcan un recorrido intenci
 
 **Capítulo 1: Fundamentos en Estadística**
 
-Este capítulo marca el inicio formal del recorrido. Se abordan conceptos centrales como la definición de datos, la naturaleza de las variables y la implicancia de la variabilidad, todos ellos fundamentales para comprender qué se mide y cómo. También se presenta una introducción sistemática a las técnicas de muestreo, con énfasis en sus modalidades más utilizadas. Finalmente, se introduce y explica la diferencias entre la estadística descriptiva y la estadística inferencial, estableciendo así el marco conceptual para todo lo que vendrá después.
+Este capítulo marca el inicio formal del recorrido. Se abordan conceptos centrales como la definición de datos, la naturaleza de las variables y la implicancia de la variabilidad, todos ellos fundamentales para comprender qué se mide y cómo. También se presenta una introducción sistemática a las técnicas de muestreo, con énfasis en sus modalidades más utilizadas. Finalmente, se introduce y explica las diferencias entre la estadística descriptiva y la estadística inferencial, estableciendo así el marco conceptual para todo lo que vendrá después.
 
 **Capítulo 2: Fundamentos en R**
 
@@ -22,7 +22,7 @@ Este capítulo se ocupa de todo lo relacionado con estadística descriptiva. Se 
 
 **Capítulo 5: Probabilidad**
 
-La probabilidad es la base de toda la inferencia estadística y aquí se busca generar una base sólida para poder comprender sus técnicas. Empezamos definiendo la probabilidad desde un enfoque frecuentista y poniendo en práctica los conceptos de la probabilidad teórica y la experimental. Proseguimos con las distribuciones de probabilidad y sus características. Se discuten distribuciones discretas y continuas (binomial, Poisson, normal), cómo trabajar con ellas en R. Luego, se hace mayor énfasis en la distribución normal, la regla empírica, cómo interpretar valores z y las áreas bajo la curva. Finalmente se introduce el teorema del límite central como puente para lo demás capítulos.
+La probabilidad es la base de toda la inferencia estadística y aquí se busca generar una base sólida para poder comprender sus técnicas. Empezamos definiendo la probabilidad desde un enfoque frecuentista y poniendo en práctica los conceptos de la probabilidad teórica y la experimental. Proseguimos con las distribuciones de probabilidad y sus características. Se discuten distribuciones discretas y continuas (binomial, Poisson, normal), cómo trabajar con ellas en R. Luego, se hace mayor énfasis en la distribución normal, la regla empírica, cómo interpretar valores z y las áreas bajo la curva. Finalmente se introduce el teorema del límite central como puente para los demás capítulos.
 
 **Capítulo 6: Estadística inferencial**
 
@@ -40,6 +40,6 @@ La regresión es una de las herramientas más populares y versátiles del análi
 
 Este último capítulo funciona como un apéndice técnico. No está pensado para ser leído de principio a fin, sino como una guía de consulta rápida. Se organiza por bloques temáticos que incluyen funciones para vectores, data frames, limpieza de datos, manipulación con `dplyr`, visualización con `ggplot2`, paquetes complementarios a `ggplot2` para personalizar gráficos, y análisis exploratorio con `dlookr`. Se busca que el lector pueda encontrar rápidamente el código o función que necesita aplicar en su propio proyecto.
 
-Adicionalmente, verás que a lo largo del libro, he incluido ejemplos inspirados cuestiones típicas de un investigador social los cuales están protagonizados por **Flor**, un personaje diseñado para acompañar al lector en los primeros capítulos y mostrar, desde las ciencias sociales, cómo aplicar las herramientas estadísticas para resolver problemas concretos.
+Adicionalmente, verás que a lo largo del libro, he incluido ejemplos inspirados en cuestiones típicas de un investigador social los cuales están protagonizados por **Flor**, un personaje diseñado para acompañar al lector en los primeros capítulos y mostrar, desde las ciencias sociales, cómo aplicar las herramientas estadísticas para resolver problemas concretos.
 
-Finalmente, mi objetivo no es que repitas fórmulas ni copies código: quiero que comprendas qué hace cada herramienta, por qué es adecuada en determinado contexto y cuáles son sus limitaciones. Al final, lo que importa no es ejecutar scripts sin errores —porque los vas a cometer, y muchos—, sino construir argumentos sólidos a partir de datos.
+Finalmente, mi objetivo no es que repitas fórmulas ni copies código: quiero que comprendas qué hace cada herramienta, por qué es adecuada en determinado contexto y cuáles son sus limitaciones. Al final, lo que importa no es ejecutar scripts sin errores (porque los vas a cometer, y muchos), sino construir argumentos sólidos a partir de datos.
