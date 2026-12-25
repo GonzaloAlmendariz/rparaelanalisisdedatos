@@ -6,6 +6,8 @@ execute:
 
 # Fundamentos de R
 
+Flor ya tiene la pregunta y la muestra de su estudio. En la documentación del Latinobarómetro 2023 encuentra cuántos peruanos respondieron cada opción sobre su confianza en el Congreso: 13 dijeron "mucha", 47 "algo", 292 "poca" y 842 "ninguna". Quiere convertir esos conteos en porcentajes y dejar escrito cómo los calculó. En este capítulo aprenderemos las bases de R, y al final Flor hará sus primeros cálculos.
+
 En el capítulo anterior establecimos la importancia de la ciencia estadística para la investigación. Hacer análisis estadístico implica necesariamente realizar numerosos cálculos matemáticos, organizar los resultados y crear gráficos que representen adecuadamente los hallazgos de nuestra investigación. Para ello, han surgido numerosos programas de análisis estadístico, cada uno con enfoques y características particulares. Una de esas herramientas es **R**, el lenguaje de programación que utilizaremos en esta guía para explorar los fundamentos de la estadística.
 
 R es un lenguaje de programación y un entorno de software **creado específicamente para el análisis estadístico y la representación gráfica**. Fue desarrollado en la década de 1990 por los estadísticos Ross Ihaka y Robert Gentleman [@datacampAllAboutR] . El lenguaje R fue desarrollado como un esfuerzo por diseñar una herramienta que facilite la aplicación de métodos estadísticos desde básicos hasta avanzados y que sea lo suficientemente flexible para adaptarse a diversas necesidades de investigación y análisis.
@@ -76,7 +78,7 @@ La ventaja original del panel **Source** es la **capacidad de editar rápidament
 
 Cuando trabajamos en proyectos de análisis de datos, es común manejar varios archivos relacionados: tus scripts (donde escribirás el código), los datos que analizarás y los resultados generados. Tener una carpeta específica para cada proyecto te ayuda a mantener todo organizado en un solo lugar. Además, R necesita saber dónde buscar y guardar los archivos, y eso se define mediante el **directorio de trabajo**, que es simplemente la carpeta donde R guardará y buscará archivos automáticamente.
 
-### Crear y configurar tu carpeta de trabajo
+### Carpeta de trabajo
 
 1.  **Crea una carpeta específica**:
     -   En tu dispositivo, crea una nueva carpeta para tu proyecto (por ejemplo, "MiProyectoR"). Este será el lugar donde guardarás todos los archivos relacionados.
@@ -97,7 +99,7 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
 # setwd("ruta/de/tu/carpeta")
 ```
 
-### Crear un archivo de script
+### Archivos de código
 
 Cuando trabajamos en R, utilizamos diferentes tipos de archivos para organizar y guardar nuestro trabajo. Dos formatos comunes son el **archivo R Script** y el **documento Quarto**. Ambos se utilizan para escribir código, pero cumplen propósitos diferentes que es importante entender.
 
@@ -290,7 +292,7 @@ Por eso, aquí tienes una tabla con una clasificación que te ayudará a explora
 |  | `as.Date()` | Convierte datos en formato de fecha. |
 |  | `difftime()` | Calcula la diferencia entre dos fechas. |
 
-**Nota:** No te preocupes, no debes conocerlas todas aún. A medida que avancemos en el libro, exploraremos muchas de estas funciones en detalle. Sin embargo, te animo a echar un vistazo a su diversidad para que te familiarices con las capacidades que R ofrece.
+**Nota:** No hace falta que las conozcas todas ahora. La tabla sirve como referencia, y veremos muchas de estas funciones en detalle a medida que avancemos en el libro.
 
 ## Paquetes
 
@@ -325,7 +327,7 @@ Por ejemplo, el paquete `psych` tiene una función `describe` que produce un
 psych::describe(iris)
 ```
 
-Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas antes, no te asustes, en el capítulo 4 (Estadística descriptiva) veremos cómo calcular e interpretar estas estadísticas con un paquete similar, `dlookr`, y volveremos a usar `psych` más adelante.
+Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. En el capítulo 4 (Estadística descriptiva) veremos cómo calcular e interpretar estas estadísticas con un paquete similar, `dlookr`, y volveremos a usar `psych` más adelante.
 
 **Recuerda:**
 
@@ -838,96 +840,82 @@ valores_altos
 valores_bajos
 ```
 
-## Flor y el análisis de datos electorales
+## Flor y sus primeros cálculos en R
 
-Flor decidió analizar los patrones de participación electoral en su región. Había encontrado un archivo con los porcentajes de participación de las últimas elecciones, que allí se realizan cada dos años, y comenzó organizando su trabajo.
-
-Lo primero que hizo Flor fue crear una carpeta en su computadora llamada "Proyecto_Electoral" y establecerla como su DIRECTORIO DE TRABAJO en RStudio. Esto aseguraba que todos los archivos y scripts se gestionaran de manera ordenada:
+Flor crea en su computadora la carpeta "confianza_congreso" y la establece como **directorio de trabajo**. Allí guardará los archivos de todo su estudio.
 
 ```{r}
-# setwd("C:/Usuarios/Flor/Documentos/Proyecto_Electoral")
+# setwd("C:/Usuarios/Flor/Documentos/confianza_congreso")
 ```
 
-Con esta configuración, estaba lista para trabajar en su análisis.
-
-Flor sabía que los datos que manejaría en su análisis podían representarse mediante diferentes TIPOS DE ELEMENTOS en R. Decidió repasar estos conceptos creando algunos ejemplos:
-
-1.  **ELEMENTOS NUMÉRICOS**: Para almacenar valores continuos, como porcentajes de participación:
+Empieza con un **objeto numérico**, el total de personas entrevistadas:
 
 ```{r}
-porcentaje = 68.5
-class(porcentaje)  
+entrevistados = 1200
+class(entrevistados)
 ```
 
-2.  **ELEMENTOS DE TEXTO**: Para identificar las elecciones por su año:
+Luego reúne los cuatro conteos en un **vector** y usa `names()` para poner a cada elemento el nombre de su respuesta. Los nombres son **elementos de texto**, por eso van entre comillas:
 
 ```{r}
-eleccion = "2012"
-class(eleccion)  
+conteos = c(13, 47, 292, 842)
+names(conteos) = c("Mucha", "Algo", "Poca", "Ninguna")
+
+conteos
 ```
 
-3.  **ELEMENTOS LÓGICOS**: Para indicar si la participación superaba el promedio:
+Para obtener los porcentajes divide el vector entre el total y lo multiplica por 100. R aplica la operación a los cuatro elementos:
 
 ```{r}
-alta_participacion = TRUE
-class(alta_participacion)  
+round(conteos / entrevistados * 100, 1)
 ```
 
-Satisfecha con este repaso, Flor pasó a trabajar con TIPOS DE OBJETOS más complejos. Recopiló los porcentajes de participación de seis elecciones consecutivas y los almacenó en un VECTOR, que es un tipo de OBJETO que contiene ELEMENTOS del mismo tipo:
+Antes de copiar el resultado, Flor suma los conteos para comprobar que estén todas las personas:
 
 ```{r}
-participacion = c(67.5, 74.6, 65.8, 78.3, 68.3, 66.7)
+sum(conteos)
 ```
 
-Al ser un VECTOR NUMÉRICO, podía realizar operaciones directamente sobre todos sus elementos. Calculó el promedio de participación con la función `mean()`:
+La suma es 1194, y las personas entrevistadas fueron 1200. Las seis que faltan no respondieron esta pregunta. Al dividir entre 1200, Flor las estaba contando como si hubieran dado una respuesta, y por eso sus porcentajes no llegaban a sumar 100. Corrige el cálculo con el total de personas que respondieron:
 
 ```{r}
-promedio = mean(participacion)
-promedio  
+porcentajes = conteos / sum(conteos) * 100
+
+round(porcentajes, 1)
 ```
 
-Para hacer su VECTOR más legible, asignó nombres a los elementos, representando los años de las elecciones:
+El porcentaje de "Ninguna" pasa de 70.2% a 70.5%. El cambio es pequeño porque solo seis personas no respondieron, pero puede ser grande en preguntas que muchas personas dejan sin contestar. Desde ahora, Flor anotará junto a cada porcentaje cuántas personas respondieron, es decir, su **base**.
+
+Flor considera que una persona confía en el Congreso si respondió "mucha" o "algo". Selecciona esos dos elementos por su nombre y los suma:
 
 ```{r}
-names(participacion) = c("2012", "2014", "2016", "2018", "2020", "2022")
-participacion
+sum(conteos[c("Mucha", "Algo")])
+sum(porcentajes[c("Mucha", "Algo")])
 ```
 
-Esto resultó en un VECTOR nombrado, donde cada valor estaba asociado con su respectivo año. Luego, usó una OPERACIÓN LÓGICA para identificar las elecciones con participación superior al promedio. Esto devolvió un VECTOR LÓGICO, otro tipo de OBJETO que almacena ELEMENTOS `TRUE` o `FALSE`:
+También usa una **operación lógica** para saber qué respuestas superan el 20%. El resultado es un **vector lógico**, que le sirve para filtrar:
 
 ```{r}
-# El elemento objeto fue nombrado previamente
-participacion > promedio 
+porcentajes > 20
+
+porcentajes[porcentajes > 20]
 ```
 
-Luego, filtró los valores mayores al promedio utilizando esta condición:
-
-```{r}
-participacion_alta = participacion[participacion > promedio]
-participacion_alta
-```
-
-De esta manera, Flor creó un nuevo VECTOR que contenía solo los años con alta participación.
-
-Flor recordó que R tiene una gran cantidad de PAQUETES que extienden sus funcionalidades. Decidió usar el PAQUETE `psych` para obtener un resumen estadístico más detallado de su VECTOR de participación. Primero, instaló el PAQUETE:
+Para terminar, prueba un **paquete**. Con `rep()` repite cada código tantas veces como personas lo eligieron y obtiene un vector con las 1194 respuestas, donde 1 es "mucha" y 4 es "ninguna". Después lo resume con la función `describe()` de `psych`:
 
 ```{r}
 # install.packages("psych")
 ```
 
-Luego, lo cargó en su sesión de trabajo:
-
 ```{r, message=FALSE, warning=FALSE}
 library(psych)
+
+respuestas = rep(1:4, times = conteos)
+
+psych::describe(respuestas)
 ```
 
-Con la función `describe()` del PAQUETE `psych`, generó un resumen estadístico que incluía medidas como la media, la desviación estándar y los valores mínimo y máximo:
-
-```{r}
-psych::describe(participacion)
-```
-
-Hablaremos con mayor detalle sobre `describe` y como podemos interpretar sus resultados en el capítulo 4.
+En el capítulo 4 veremos cómo interpretar este resumen. Por ahora, Flor escribe en su cuaderno: "De las 1194 personas que respondieron, 60 (5.0%) confían algo o mucho en el Congreso y 842 (70.5%) no confían nada".
 
 ![Saber R te da poder](images/flor/flor-poder-de-r.png){fig-align="center" width="80%"}
 

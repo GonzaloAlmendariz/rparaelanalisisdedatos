@@ -1,4 +1,4 @@
-# Fundamentos de la Estadística
+# Fundamentos de la estadística
 
 La estadística tiene una presencia constante en nuestra vida, aunque rara vez le prestemos atención. Está en las decisiones que tomamos, en las recomendaciones que recibimos y en cómo entendemos el mundo que nos rodea.
 
@@ -14,11 +14,13 @@ Como investigador social, te enfrentas al desafío de comprender la realidad soc
 
 En este proceso, la estadística nos permite organizar y describir los datos de manera clara y estructurada, así como poder aplicar las herramientas necesarias para inferir conclusiones válidas a partir de la información disponible. A través de métodos estadísticos, podemos identificar tendencias, asociaciones y relaciones entre variables que puede que no estén a simple vista o deseemos poder tener una forma objetiva de probarlo. La estadística intenta ser un puente entre la complejidad de los fenómenos sociales y la capacidad de generar conocimiento preciso y fundamentado. Nos ayuda a transformar datos dispersos en información útil y a construir modelos que nos permitan hacer predicciones y recomendaciones basadas en nuestros datos.
 
-Para hacer el viaje más ameno, en los primeros capítulos nos aventuraremos junto a ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor será nuestra compañera, mostrando, a través de sus propias experiencias y aprendizajes, los desafíos, dudas y obstáculos que surgen al aplicar la estadística en la investigación social.
+En este libro nos acompaña ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor tiene una pregunta sobre el Perú: ¿quiénes confían en el Congreso y qué factores se asocian con esa confianza? Para responderla usará las respuestas peruanas del **Latinobarómetro 2023**, una encuesta de opinión pública que se aplica en varios países de América Latina.
+
+Su estudio avanza con el libro. En cada capítulo, Flor da un paso más con lo que acabas de aprender, comete un error frecuente y lo corrige. En el último tendrá una respuesta para su pregunta y sabrá qué puede afirmar a partir de sus datos.
 
 ![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="80%"}
 
-La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. Pero, ¿a qué herramientas nos referimos? @agresti2018 divide los métodos en tres categorías: diseño, descripción e inferencia.
+La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. @agresti2018 divide sus métodos en tres categorías: diseño, descripción e inferencia.
 
 El **diseño** es generalmente el primer paso en la investigación. Se refiere a planificar un estudio para recopilar y analizar pruebas empíricas de manera que el investigador pueda responder a las preguntas planteadas [@ragin2007construccion]. Por ejemplo, en una encuesta, el diseño determina cómo seleccionar a las personas que se entrevistarán y cómo elaborar el cuestionario que se administrará.
 
@@ -160,7 +162,7 @@ Elegir el método de muestreo adecuado depende de los objetivos del estudio, las
 
 ## Estadística descriptiva e inferencial
 
-Perfecto, ya hemos definido qué son los datos, las variables y el muestreo. Hemos seleccionado nuestra muestra y recopilado la información necesaria, y ahora contamos con una base de datos lista para analizar. Pero, ¿por dónde empezamos? El siguiente paso es explorar las dos grandes ramas de la estadística: la **estadística descriptiva** y la **estadística inferencial**.
+Ya hemos definido qué son los datos, las variables y el muestreo. Una vez seleccionada la muestra y recopilada la información, contamos con una base de datos lista para analizar. El siguiente paso es conocer las dos grandes ramas de la estadística: la **estadística descriptiva** y la **estadística inferencial**.
 
 A lo largo de los próximos capítulos, este libro se centrará en explicar y aplicar estas herramientas en investigaciones sociales. La estadística descriptiva y la inferencial son los pilares que sostendrán gran parte del análisis que realizaremos. Mientras que la descriptiva nos ayudará a organizar y entender los datos que recolectamos, la inferencial nos permitirá extraer conclusiones significativas que trasciendan nuestra muestra.
 
@@ -186,37 +188,35 @@ Mientras que la estadística descriptiva se centra en los datos que tenemos, la 
 
 Hay que entender que la estadística descriptiva e inferencial son herramientas complementarias. La descriptiva se encarga de organizar y resumir los datos para hacerlos comprensibles, destacando patrones, tendencias y características principales de un conjunto de datos. La estadística inferencial utiliza esos resúmenes para hacer generalizaciones y responder preguntas sobre una población más amplia. A través de la inferencia, podemos ir más allá de los datos observados para hacer estimaciones, probar hipótesis y explorar relaciones entre variables.
 
-## Flor y el transporte público en Lima Metropolitana
+## Flor y el diseño de su estudio
 
-Flor se dispuso a comprender cómo perciben los limeños el transporte público. Para ello, comenzó por planificar cuidadosamente el **DISEÑO** de su investigación, definiendo los elementos esenciales que estructurarían su estudio.
+Flor quiere saber quiénes confían en el Congreso y qué factores se asocian con esa confianza. Su primera idea es preparar un cuestionario y enviarlo a sus compañeros de universidad. Son fáciles de contactar y podría tener cien respuestas en un par de días.
 
-Consciente de que entrevistar a toda la población de Lima Metropolitana sería inviable, Flor decidió trabajar con una **MUESTRA** representativa. Para ello, tomó en cuenta todos los distritos de la ciudad, tratándolos como grupos independientes para asegurar una buena cobertura territorial. Luego, dentro de cada distrito, seleccionó al azar algunas calles donde realizaría las entrevistas a sus domicilios. Este método, que combina un **muestreo estratificado** con un **muestreo por conglomerados**, permitió incluir tanto zonas céntricas como periféricas y mantener el carácter **probabilístico**.
+Antes de enviarlo escribe a quiénes se refiere su pregunta: a las personas adultas que viven en el Perú. Esa es su **población**. Sus compañeros se parecen entre sí en edad, en nivel educativo y en lugar de residencia, tres características que podrían estar relacionadas con la confianza en el Congreso. Encuestarlos sería un **muestreo por conveniencia**, y el resultado describiría a sus compañeros, pero no al país. Reunir más respuestas del mismo grupo tampoco resolvería el problema, porque seguirían faltando las personas de otras edades, de otros niveles educativos y de otras regiones.
 
-En el diseño, definió su **UNIDAD DE OBSERVACIÓN**, es decir, las personas usuarias del transporte público en Lima. Estas serían quienes proporcionarían las respuestas a su cuestionario. Para cada una, estableció las **VARIABLES** que mediría:
+Flor necesita una muestra diseñada para representar a los adultos del país, y no tiene recursos para hacer una encuesta nacional. Decide trabajar con datos que ya existen: las respuestas peruanas del Latinobarómetro 2023, que entrevistó a 1200 personas de 18 años a más. En la documentación del estudio puede revisar cómo se seleccionó a esas personas, algo que debemos hacer siempre que usamos datos recogidos por otros.
 
--   **Variables continuas**, como el tiempo diario dedicado al transporte (en horas).
+Con la muestra definida, Flor completa el diseño de su estudio:
 
--   **Variables categóricas**, como el medio principal de transporte utilizado (bus, taxi colectivo, mototaxi).
+| Elemento | En el estudio de Flor |
+|------------------------|------------------------------------------------|
+| **Pregunta** | ¿Quiénes confían en el Congreso y qué factores se asocian con esa confianza? |
+| **Población** | Personas de 18 años a más que viven en el Perú |
+| **Muestra** | 1200 personas entrevistadas por el Latinobarómetro en 2023 |
+| **Unidad de observación** | Cada persona entrevistada |
+| **Observación** | Las respuestas de una persona a todo el cuestionario |
 
--   **Variables ordinales**, como el nivel de satisfacción con el servicio, categorizado en Muy insatisfecho, Insatisfecho, Neutral, Satisfecho y Muy satisfecho.
+Luego elige las variables que necesita e identifica su tipo, porque de eso dependerán los análisis que podrá hacer:
 
-Cada conjunto de respuestas proporcionadas por una **UNIDAD DE OBSERVACIÓN** se convirtió en una **OBSERVACIÓN**, y todas estas observaciones conformaron la base de datos que Flor construiría para su análisis.
+| Variable | Valores | Tipo |
+|-------------------------|-----------------------------|--------------------|
+| Confianza en el Congreso | Mucha, algo, poca, ninguna | Categórica ordinal |
+| Satisfacción con la democracia | De muy satisfecho a nada satisfecho | Categórica ordinal |
+| Situación económica del país | De muy buena a muy mala | Categórica ordinal |
+| Sexo | Hombre, mujer | Categórica binaria |
+| Edad | Años cumplidos | Numérica discreta |
 
-Con los datos recolectados, organiza su base en una tabla, donde cada fila representa una unidad de observación y cada columna corresponde a una variable medida. Para analizar esta información, utiliza la **ESTADÍSTICA DESCRIPTIVA**, que le permite resumir y organizar los datos para facilitar su comprensión.
-
-Primero, recurre a **tablas y gráficos** para presentar visualmente la información y observar tendencias generales. Estas herramientas le ayudan a identificar cómo se distribuyen las variables medidas y a detectar patrones iniciales en los datos. La visualización también le permite comparar diferentes categorías y grupos de manera clara.
-
-Luego, utiliza **medidas de resumen** para condensar la información. Estas medidas le permiten determinar valores representativos que describen las características generales de las variables. Esto le permite evaluar si ciertas características cambian de manera consistente o si existen variaciones importantes que podrían ser relevantes.
-
-Flor no solo busca resumir los datos, también quiere entender cómo las variables que ha recopilado interactúan entre sí. Comienza a analizar posibles conexiones entre ellas, lo que le permite identificar patrones que podrían explicar las experiencias de los usuarios del transporte público. Por ejemplo, examina cómo el **tiempo de viaje diario** (variable continua) podría relacionarse con el **nivel de satisfacción** (variable ordinal) o cómo el **medio de transporte utilizado** (variable categórica) podría influir en la **percepción de seguridad** (variable ordinal).
-
-Con estas observaciones iniciales, Flor recurre a herramientas de **ESTADÍSTICA INFERENCIAL** para generalizar los hallazgos obtenidos de su muestra a toda la población de usuarios del transporte público en Lima. Su objetivo es utilizar estas herramientas para convertir las tendencias observadas en su muestra en conclusiones más amplias y fundamentadas.
-
--   **Intervalos de confianza:** Flor estima rangos dentro de los cuales es probable que se encuentren los valores reales de la población. Por ejemplo, analiza qué proporción de usuarios en la población general está insatisfecha con el servicio, basándose en los datos de su muestra y aplicando un intervalo de confianza para definir este rango con un nivel de certeza.
-
--   **Pruebas de hipótesis:** Flor evalúa si las diferencias observadas en el nivel de satisfacción entre los usuarios de diferentes medios de transporte (como buses y taxis colectivos) son significativas. Esto le permite confirmar si las diferencias son reales o si podrían deberse al azar.
-
--   **Relaciones entre variables:** Explora la relación entre el **nivel de ingresos** (variable categórica) y el **tiempo de viaje diario** (variable continua), identificando patrones que podrían reflejar desigualdades estructurales.
+Por último, Flor ordena su trabajo según las dos ramas de la estadística. Con la **estadística descriptiva** contará cuántas de las personas entrevistadas confían en el Congreso y comparará grupos dentro de la muestra. Con la **estadística inferencial** evaluará qué puede decir sobre toda la población. En el siguiente capítulo empezará a calcular con R.
 
 ## Resumen del capítulo
 
