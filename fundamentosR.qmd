@@ -187,7 +187,7 @@ La ventaja original de escribir el código en el panel **Source** o en el **Edit
 
 Cuando trabajamos en proyectos de análisis de datos, es común manejar varios archivos relacionados: tus scripts (donde escribirás el código), los datos que analizarás y los resultados generados. Tener una carpeta específica para cada proyecto te ayuda a mantener todo organizado en un solo lugar. Además, R necesita saber dónde buscar y guardar los archivos, y eso se define mediante el **directorio de trabajo**, que es simplemente la carpeta donde R guardará y buscará archivos automáticamente.
 
-### Crear y configurar tu carpeta de trabajo
+### Carpeta de trabajo
 
 1.  **Crea una carpeta específica**:
     -   En tu dispositivo, crea una nueva carpeta para tu proyecto (por ejemplo, "MiProyectoR"). Este será el lugar donde guardarás todos los archivos relacionados.
@@ -210,19 +210,19 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
 1.  Selecciona **File \> Open Folder** y elige la carpeta que creaste.
 2.  La ventana se abrirá de nuevo con esa carpeta. Sus archivos aparecerán en el panel **Explorer**, y R la usará como directorio de trabajo.
 
-En RStudio, este paso ejecuta en la consola la función `setwd()` con la ruta de tu carpeta:
-
-```{r}
-# setwd("ruta/de/tu/carpeta")
-```
-
 En cualquiera de los dos programas puedes comprobar cuál es el directorio de trabajo con `getwd()`:
 
 ```{r}
 # getwd()
 ```
 
-### Crear un archivo de script
+El botón de RStudio ejecuta en la consola la función `setwd()` con la ruta de tu carpeta:
+
+```{r}
+# setwd("ruta/de/tu/carpeta")
+```
+
+### Archivos de código
 
 Cuando trabajamos en R, utilizamos diferentes tipos de archivos para organizar y guardar nuestro trabajo. Dos formatos comunes son el **archivo R Script** y el **documento Quarto**. Ambos se utilizan para escribir código, pero cumplen propósitos diferentes que es importante entender.
 
