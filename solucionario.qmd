@@ -83,7 +83,7 @@ Comprueba tres puntos en tu respuesta: que la unidad de observación coincida co
 
 ### Comprensión {.unnumbered .unlisted}
 
-**1. a.** El script es un archivo de texto con extensión `.R`. La consola ejecuta cada línea y muestra el resultado, pero lo que escribes en ella no pasa al script.
+**1. a.** El archivo de código contiene solo texto y tiene la extensión `.R`. La consola ejecuta cada línea y muestra el resultado, pero lo que escribes en ella no pasa a ese archivo.
 
 **2. a.** La instalación se hace una sola vez en cada computadora. `library()` se ejecuta en cada sesión nueva de R. Si falta este segundo paso, aparece el error `could not find function`.
 

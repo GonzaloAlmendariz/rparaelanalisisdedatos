@@ -1303,15 +1303,15 @@ Los vectores son el tipo de objeto más básico en R y contienen elementos del m
 
 ## Ejercicios
 
-Las respuestas explicadas están en el solucionario, al final del libro. En los ejercicios de código, piensa primero el resultado y después ejecútalo en RStudio.
+Las respuestas explicadas están en el solucionario, al final del libro. En los ejercicios de código, piensa primero el resultado y después ejecútalo en RStudio o Positron.
 
 ### Comprensión {.unnumbered .unlisted}
 
-**1.** En RStudio puedes escribir código en el script y en la consola. ¿Cuál es la principal diferencia entre ambos?
+**1.** En RStudio y en Positron puedes escribir código en un archivo de código y en la consola. ¿Cuál es la principal diferencia entre ambos?
 
-a)  El código del script se puede guardar en un archivo para volver a usarlo, mientras que el de la consola se ejecuta sin quedar guardado en ese archivo.
-b)  El script solo sirve para escribir comentarios, mientras que el código se escribe en la consola.
-c)  En la consola no se pueden usar funciones, mientras que en el script sí.
+a)  El archivo de código se puede guardar para volver a usarlo, mientras que lo escrito en la consola se ejecuta sin quedar guardado en ese archivo.
+b)  El archivo de código solo sirve para escribir comentarios, mientras que el código se escribe en la consola.
+c)  En la consola no se pueden usar funciones, mientras que en el archivo de código sí.
 d)  No hay ninguna diferencia, porque ambos guardan el código automáticamente.
 
 **2.** Nunca has usado el paquete `dplyr` en tu computadora. ¿Qué debes hacer para poder utilizar sus funciones?
