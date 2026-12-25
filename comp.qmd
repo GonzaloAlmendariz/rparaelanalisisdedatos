@@ -2095,7 +2095,7 @@ ggplot(sexo_congreso, aes(x = personas, y = sexo, fill = respuesta)) +
   # reverse = TRUE coloca primero a quienes confían
   geom_col(position = position_fill(reverse = TRUE), width = 0.6) +
   scale_x_continuous(labels = scales::percent) +
-  scale_fill_manual(values = c("#A0134F", "#BDB4B8")) +
+  scale_fill_manual(values = c("#A0134F", "#958B90")) +
   labs(x = "Porcentaje de personas", y = NULL, fill = NULL)
 ```
 

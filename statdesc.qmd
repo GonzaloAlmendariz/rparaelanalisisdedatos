@@ -1456,7 +1456,7 @@ promedios
 #| fig-asp: 0.55
 ggplot(promedios, 
        aes(x = mean, y = reorder(described_variables, mean))) +
-  geom_col(fill = "#BDB4B8", width = 0.7) +
+  geom_col(fill = "#958B90", width = 0.7) +
   labs(x = "Promedio de la escala", y = NULL)
 ```
 
@@ -1525,7 +1525,7 @@ ggplot(porcentajes,
             hjust = -0.2, size = 3) +
   scale_y_discrete(labels = nombres) +
   scale_x_continuous(limits = c(0, 68)) +
-  scale_fill_manual(values = c("#BDB4B8", "#A0134F")) +
+  scale_fill_manual(values = c("#958B90", "#A0134F")) +
   labs(x = "Porcentaje de personas", y = NULL) +
   theme(legend.position = "none")
 ```
