@@ -29,7 +29,7 @@ edu_emp = read_csv("datos/educacion_emp.csv")
 satisfaccion = read_csv("datos/satisfaccion.csv")
 ```
 
-## Capítulo 1: Fundamentos de la Estadística {.unnumbered}
+## Capítulo 1: Fundamentos de la estadística {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
 
@@ -509,7 +509,7 @@ mean(bienestar$acceso_a_servicios < 85) * 100
 
 Un p-valor muy pequeño indica que la diferencia difícilmente se debe al azar, pero no que sea grande. Con más de mil casos, incluso diferencias pequeñas pueden resultar significativas.
 
-## Capítulo 7: Comparando grupos {.unnumbered}
+## Capítulo 7: Comparación de grupos {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
 
