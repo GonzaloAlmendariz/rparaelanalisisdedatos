@@ -146,8 +146,8 @@ g_rectas <- ggplot(rectas) +
 g_rectas +
   geom_vline(xintercept = 0, colour = tinta, linewidth = 0.4) +
   geom_point(aes(x = 0, y = a), colour = rectas$color, size = 2.8) +
-  geom_text(aes(x = -2.5, y = a, label = paste("\u03b1 =", a)), hjust = 1, size = 3,
-            fontface = "bold") +
+  geom_text(aes(x = -2.5, y = a, label = paste("\u03b1 =", a)), hjust = 1, size = 3.2,
+            fontface = "bold", colour = rectas$color) +
   scale_x_continuous(limits = c(-19, 100), breaks = seq(0, 100, 25))
 ```
 
@@ -158,13 +158,20 @@ La pendiente describe la dirección y la magnitud del cambio. Si es positiva ($\
 #| fig-cap: "Las mismas rectas según el signo de su pendiente"
 #| fig-asp: 0.6
 #| echo: false
-rectas$texto <- c("y = 1756 \u2212 16x\n\u03b2 < 0", "y = 800\n\u03b2 = 0",
-                  "y = 210 + 25x\n\u03b2 > 0", "y = 26 + 8x\n\u03b2 > 0")
-rectas$y_texto <- c(156, 640, 2710, 1010)
+rectas$texto <- c("y = 1756 \u2212 16x (\u03b2 < 0)", "y = 800 (\u03b2 = 0)",
+                  "y = 210 + 25x (\u03b2 > 0)", "y = 26 + 8x (\u03b2 > 0)")
+rectas$x_texto <- c(21, 84, 68, 45)
+rectas$lado <- c(-0.6, -0.6, -0.6, 1.5)   # Encima o debajo de la recta
+# Con la proporción del gráfico fija, cada ecuación se inclina igual que su recta
+proporcion <- 0.52
+rectas$angulo <- atan(rectas$b * 100 / 2750 * proporcion) * 180 / pi
 g_rectas +
-  geom_text(data = rectas, aes(x = 102, y = y_texto, label = texto), hjust = 0, size = 3,
-            lineheight = 1) +
-  scale_x_continuous(limits = c(0, 131), breaks = seq(0, 100, 25))
+  geom_text(data = rectas, aes(x = x_texto, y = a + b * x_texto, label = texto,
+                               angle = angulo, vjust = lado),
+            colour = rectas$color, size = 3.2, fontface = "bold") +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 25), expand = c(0.02, 0)) +
+  scale_y_continuous(limits = c(0, 2750), expand = c(0.02, 0)) +
+  theme(aspect.ratio = proporcion)
 ```
 
 Para el caso de las viviendas:
