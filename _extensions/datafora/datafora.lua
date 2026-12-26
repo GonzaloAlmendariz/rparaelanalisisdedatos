@@ -5,7 +5,8 @@
 --   {{< datafora panel >}}         la página que las reúne todas
 --
 -- En la web aparece la simulación. En el PDF y el EPUB, que no son
--- interactivos, aparecen su código QR y su dirección.
+-- interactivos, aparecen su código QR, su dirección y dos resultados de la
+-- simulación (images/datafora/, que se dibujan con pruebas/vistas.js).
 
 local DIRECCION = "https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/datafora.html"
 
@@ -107,6 +108,8 @@ local function agregar_archivos()
 end
 
 local function direccion(s) return DIRECCION .. "#" .. s.id end
+local function vistas(s) return "images/datafora/" .. s.id .. ".png" end
+local INDICACION = "Dos resultados de la simulación. Para probar otros valores, ábrela en el navegador."
 local function qr(s) return "images/qr/" .. s.id .. ".png" end
 
 local function web(s)
@@ -116,29 +119,45 @@ local function web(s)
     s.id, s.id, s.titulo, s.titulo))
 end
 
--- QR a la izquierda y texto a la derecha
-local function impreso_latex(s, introduccion, etiqueta)
+-- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
+-- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente.
+local function impreso_latex(s, en_capitulo)
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
   local function latex(t) return (t:gsub("#", "\\#")) end
-  return pandoc.RawBlock("latex", string.format([[
-\par\medskip\noindent%s
+  local ficha = string.format([[
 \begin{minipage}[c]{2.4cm}\includegraphics[width=2.2cm]{%s}\end{minipage}\hfill
 \begin{minipage}[c]{\dimexpr\linewidth-2.7cm\relax}\raggedright
 %s\textbf{%s}\par\smallskip
-{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
-\end{minipage}
-\par\medskip
-]], etiqueta or "", qr(s), introduccion, s.titulo, latex(direccion(s)), base, latex(pagina)))
+%s{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
+\end{minipage}]], qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
+    en_capitulo and "{\\footnotesize " .. INDICACION .. "\\par}\\smallskip\n" or "",
+    latex(direccion(s)), base, latex(pagina))
+  if not en_capitulo then
+    return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
+  end
+  return pandoc.RawBlock("latex", string.format([[
+\begin{figure}[!htb]
+\phantomsection\label{datafora-%s}\noindent
+%s
+\par\medskip\noindent\includegraphics[width=\linewidth]{%s}
+\end{figure}
+]], s.id, ficha, vistas(s)))
 end
 
-local function impreso_general(s, introduccion)
+local function impreso_general(s, en_capitulo)
   local enlace = pandoc.Link(direccion(s), direccion(s))
-  return pandoc.Div({
-    pandoc.Para({ pandoc.Str(introduccion), pandoc.Strong(s.titulo), pandoc.LineBreak(), enlace }),
+  local bloques = pandoc.List({
+    pandoc.Para({ pandoc.Str(en_capitulo and "Datáfora interactiva: " or ""), pandoc.Strong(s.titulo),
+      pandoc.LineBreak(), enlace }),
     pandoc.Para({ pandoc.Image("Código QR de la simulación " .. s.titulo, qr(s), "",
       pandoc.Attr("", {}, { width = "110" })) }),
   })
+  if en_capitulo then
+    bloques:insert(2, pandoc.Para({ pandoc.Image(INDICACION, vistas(s)) }))
+    bloques:insert(2, pandoc.Para({ pandoc.Str(INDICACION) }))
+  end
+  return pandoc.Div(bloques)
 end
 
 -- Mención de una simulación que está en otra parte del libro. En la web enlaza a
@@ -174,7 +193,7 @@ return {
       if es_web then return panel_web() end
       local bloques = pandoc.List()
       for _, s in ipairs(SIMULACIONES) do
-        bloques:insert(quarto.doc.is_format("latex") and impreso_latex(s, "") or impreso_general(s, ""))
+        bloques:insert(quarto.doc.is_format("latex") and impreso_latex(s) or impreso_general(s))
       end
       return bloques
     end
@@ -183,10 +202,7 @@ return {
 
     local s = buscar(id)
     if es_web then return web(s) end
-    if quarto.doc.is_format("latex") then
-      return impreso_latex(s, "Datáfora interactiva: ",
-        "\\phantomsection\\label{datafora-" .. s.id .. "}")
-    end
-    return impreso_general(s, "Datáfora interactiva: ")
+    if quarto.doc.is_format("latex") then return impreso_latex(s, true) end
+    return impreso_general(s, true)
   end,
 }

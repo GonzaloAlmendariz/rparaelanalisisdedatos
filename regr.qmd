@@ -1053,6 +1053,12 @@ plot(modelo_log, which = 1)
 
 La línea queda casi plana en la mayor parte del gráfico. El modelo sigue sin ser perfecto: en las viviendas más cercanas al metro estima precios mayores que los reales, y la observación 271, que tiene un precio muy alto, permanece lejos de la curva. Aun así, comete errores menores que la recta y no muestra un patrón tan marcado.
 
+En la siguiente simulación puedes pasar de la distancia original a su logaritmo y ver cómo cambian al mismo tiempo el modelo y sus residuos. Después elige los datos de *Dispersión creciente*. ¿Qué supuesto no se cumple ahí? ¿Lo resuelve el logaritmo?
+
+{{< datafora residuos >}}
+
+En las viviendas, los residuos formaban una curva y el logaritmo la reduce. Con la dispersión creciente no hay curva: los residuos se abren, así que lo que falla es la homocedasticidad. Si ahí usamos el logaritmo, aparece una curva que antes no estaba. **Cada patrón señala un problema distinto**, y transformar una variable solo ayuda cuando el problema es la forma de la relación.
+
 La interpretación de la pendiente también cambia. Ahora se refiere a cuántas veces se multiplica la distancia. Para saber cuánto cambia el precio cuando la distancia se duplica, multiplicamos la pendiente por el logaritmo de 2:
 
 ```{r}
@@ -1473,6 +1479,12 @@ tibble(
 Sin controles, el coeficiente es 0.13, menos de la mitad del valor real, porque las personas con más educación son también más jóvenes y votan menos. Al incluir la edad sube a 0.31, muy cerca de 0.32. Con el interés político baja a 0.19. Ese número es correcto si preguntamos cuánto se relaciona la educación con el voto entre personas igual de interesadas, y sería un error presentarlo como toda la relación. Con el conocimiento de los resultados cae a 0.06, un valor que no responde ninguna de las dos preguntas.
 
 Fíjate en el $R^2$ ajustado. El valor más alto es el del último modelo, el más alejado de la respuesta. R tampoco muestra ninguna advertencia. Ni $R^2$ ni los valores p indican qué variables deben estar en el modelo cuando queremos interpretar un coeficiente.
+
+En la siguiente simulación puedes elegir una de las tres variables y comparar la pendiente con control y sin él. Antes de cambiar el modelo, decide si controlar acercará el resultado al valor real o lo alejará.
+
+{{< datafora variables-control >}}
+
+Con la edad, la pendiente pasa de 0.09 a 0.32, el valor real. Con el conocimiento de los resultados ocurre lo contrario: sin controlar es 0.33 y al controlar cae a 0.07. En ambos casos el $R^2$ ajustado sube. Las cifras no son las de la tabla porque la simulación usa otra muestra, de 180 personas, y considera una sola variable de control a la vez.
 
 En un estudio real no conocemos la respuesta de antemano. Por eso conviene dibujar un esquema como el de la figura antes de ajustar el modelo, a partir de la teoría y de estudios anteriores. El orden en el tiempo ayuda: lo que ocurre antes que la variable explicativa puede ser una confusora, y lo que ocurre después puede ser una variable intermedia o una consecuencia. Cuando hay dudas sobre una variable, se pueden presentar los resultados con ella y sin ella.
 

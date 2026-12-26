@@ -851,11 +851,11 @@ Para tomar una decisión utilizando el valor p:
 
 Este enfoque es especialmente útil porque **las pruebas estadísticas en R reportan automáticamente el valor p**.
 
-En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado. Aquí la hipótesis nula es que el apoyo en la población es del 60%. Genera las encuestas, cuenta cuántas llegan al resultado observado y después reduce el número de personas a la mitad, sin mover nada más.
+En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado. Es la encuesta de la @fig-valor-p-conteo: 100 personas, un apoyo del 61% y una hipótesis nula de 50%. Genera las encuestas, cuenta cuántas se alejan del 50% tanto como ella y después reduce la muestra a 50 personas, sin mover el apoyo.
 
 {{< datafora valor-p >}}
 
-Con 200 personas, un apoyo del 66% da un valor p de 0.042 y se rechaza $H_0$. Con 100 personas, el mismo 66% da un valor p de 0.110 y no se rechaza. **El valor p depende de qué tan lejos está el resultado de la hipótesis nula y también de cuántas personas respondieron.** Por eso nunca se interpreta sin mirar el tamaño de la muestra.
+Con 100 personas, el valor p es 0.028 y se rechaza $H_0$. La simulación lo calcula con la curva normal, por eso no es idéntico al 0.035 que obtuvimos al contar. Con 50 personas, el mismo 61% da un valor p de 0.120 y no se rechaza. **El valor p depende de qué tan lejos está el resultado de la hipótesis nula y también de cuántas personas respondieron.** Por eso nunca se interpreta sin mirar el tamaño de la muestra.
 
 ### Contraste de hipótesis para una media
 
