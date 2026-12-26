@@ -90,7 +90,7 @@ local function agregar_archivos()
   end
   quarto.doc.add_html_dependency({
     name = "datafora",
-    version = "3.3.0",
+    version = "3.4.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "lienzo.js", "sim-descriptiva.js", "sim-probabilidad.js",
       "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "retos.js", "recorrido.js", "datafora.js" },
     stylesheets = { "datafora.css" },
