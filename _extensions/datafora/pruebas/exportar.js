@@ -108,4 +108,14 @@ for (const datos of ["libro", "simulados"]) for (const [modelo, f] of [["una", "
   probar(`${d}summary(m)$coefficients["i", 2]`, A.ee[0]);
   if (modelo === "interaccion") { probar(`${d}summary(m)$coefficients["i:z1", 2]`, m.eeInter); probar(`${d}summary(m)$coefficients["i:z1", 4]`, m.p); }
 }
+// Muestras relacionadas: las dos pruebas t
+for (const datos of ["libro", "simulados"]) {
+  const m = calcular("muestras-relacionadas", { datos }), d = `t.test(c(${m.despues}), c(${m.antes}), paired = `;
+  for (const [k, v] of [["pares", "TRUE"], ["grupos", "FALSE"]]) {
+    probar(`unname(${d}${v})$statistic)`, m[k].t);
+    probar(`${d}${v})$p.value`, m[k].p);
+    probar(`${d}${v})$conf.int[1]`, m[k].desde);
+    probar(`${d}${v})$stderr`, m[k].ee);
+  }
+}
 console.log(JSON.stringify(casos));

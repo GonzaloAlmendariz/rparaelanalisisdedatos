@@ -1,6 +1,6 @@
 # Ejecuta el código en R que muestra cada simulación y avisa si alguno falla.
 # Uso, desde la carpeta del libro: Rscript _extensions/datafora/pruebas/codigo.R
-# Necesita Node.js y los paquetes jsonlite y tidyverse. Sin plotly se omite el plano de regresión.
+# Necesita Node.js, R en UTF-8 y los paquetes jsonlite y tidyverse. Sin plotly se omite el plano de regresión.
 
 ejemplos = jsonlite::fromJSON(paste(
   system2("node", "_extensions/datafora/pruebas/codigo.js", stdout = TRUE), collapse = ""))
