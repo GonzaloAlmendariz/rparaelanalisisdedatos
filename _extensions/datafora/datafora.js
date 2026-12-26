@@ -556,6 +556,7 @@
     "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
     "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
     histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
+    "tablas-contingencia": "tabla cruzada doble entrada bivariado categóricas frecuencias relativas prop.table margin table count porcentajes condicional",
     "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",
     correlacion: "Pearson dispersión atípico relación asociación cor scatterplot",
     "grandes-numeros": "dado azar probabilidad proporción frecuencia",

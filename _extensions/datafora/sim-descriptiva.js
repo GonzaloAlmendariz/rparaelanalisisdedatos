@@ -595,6 +595,77 @@
     pie: "Los valores salen de datos/gapminder.csv. Las medias por continente dan el mismo peso a cada país, sin importar su población.",
   };
 
+  // Tablas de contingencia -------------------------------------------------------------------------------------
+  // Los niveles y sus límites son los del capítulo: hasta 50 años, hasta 70 y más de 70
+  const GRADOS = ["Baja", "Media", "Alta"], TODO = D.vidaPorContinente.reduce((s, v) => s + v.length, 0);
+  const NIVEL = ["bajo", "medio", "alto"], DEL = ["de África", "de América", "de Asia", "de Europa", "de Oceanía"];
+  SIMS["tablas-contingencia"] = {
+    estado: { base: "fila", continente: "0", nivel: "0", baja: 50, alta: 70 },
+    controles: [
+      { tipo: "opciones", k: "base", nombre: "Contenido de la tabla", ops: [["conteo", "Conteo"], ["total", "% total"], ["fila", "% fila"], ["columna", "% columna"]] },
+      { tipo: "lista", k: "continente", grupo: "Celda", nombre: "Continente", grupos: [["Continentes", CONTINENTES.map((c, i) => [String(i), c])]] },
+      { tipo: "opciones", k: "nivel", nombre: "Esperanza de vida", ops: GRADOS.map((g, j) => [String(j), g]) },
+      { tipo: "rango", k: "baja", grupo: "Límites de los niveles", nombre: "Baja, hasta", min: 45, max: 60, paso: 5, fmt: (v) => `${num(v)} años` },
+      { tipo: "rango", k: "alta", nombre: "Alta, más de", min: 65, max: 80, paso: 5, fmt: (v) => `${num(v)} años` },
+    ],
+    calcular(e) {
+      const tabla = D.vidaPorContinente.map((v) => { const f = [0, 0, 0]; for (const x of v) f[x <= e.baja ? 0 : x <= e.alta ? 1 : 2]++; return f; });
+      const filas = tabla.map((f) => f.reduce((a, b) => a + b, 0)), columnas = [0, 1, 2].map((j) => tabla.reduce((s, f) => s + f[j], 0));
+      const i = Number(e.continente), j = Number(e.nivel), n = tabla[i][j], entre = { conteo: TODO, total: TODO, fila: filas[i], columna: columnas[j] };
+      const base = (a, b) => ({ conteo: TODO, total: TODO, fila: filas[a], columna: columnas[b] })[e.base];
+      return { tabla, filas, columnas, i, j, n, entre, parte: tabla.map((f, a) => f.map((c, b) => c / base(a, b))), v: n / entre[e.base] };
+    },
+    preparar: (e, av) => ({ ...e, base: av <= 1 ? "conteo" : av <= 2 ? "total" : av <= 3 ? "fila" : "columna" }),
+    pasos: [
+      { titulo: "Los conteos", texto: (e, d) => `Cada celda cuenta los países de un continente con un nivel de esperanza de vida. ${plural(d.n, "país", "países")} ${DEL[d.i]} ${d.n === 1 ? "tiene" : "tienen"} un nivel ${NIVEL[d.j]}.` },
+      { titulo: "El porcentaje del total", texto: (e, d) => `Cada conteo se divide entre los ${TODO} países. Las 15 celdas suman 100\u00a0%, y la elegida es ${pct(d.n / TODO)}.` },
+      { titulo: "El porcentaje por fila", texto: (e, d) => `Ahora cada conteo se divide entre los países de su continente. De los ${d.filas[d.i]} ${DEL[d.i]}, ${pct(d.n / d.filas[d.i])} tiene un nivel ${NIVEL[d.j]}. Cada fila suma 100\u00a0%.` },
+      { titulo: "El porcentaje por columna", texto: (e, d) => `Aquí cada conteo se divide entre los países de su nivel. De los ${d.columnas[d.j]} con nivel ${NIVEL[d.j]}, ${pct(d.n / d.columnas[d.j])} está en ${CONTINENTES[d.i]}. Cada columna suma 100\u00a0%.` },
+      { titulo: "La base del porcentaje", texto: (e, d) => `La parte coloreada de las tres barras es la misma: ${plural(d.n, "país", "países")}. Cambia el grupo con el que se compara. Por eso un porcentaje siempre se informa con su base.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 480, fila = chico ? 25 : 32, y0 = chico ? 38 : 44, xa = chico ? 70 : 96, xt = W - (chico ? 58 : 84), ancho = (xt - xa) / 3;
+      const parte = (v) => pct(v, v === 0 || v === 1 ? 0 : 1), dice = (n, base) => (e.base === "conteo" ? num(n) : parte(n / base)), cy = (a) => y0 + a * fila, cx = (b) => xa + b * ancho, medio = fila / 2 + 4.5;
+      let s = texto((xa + xt) / 2, chico ? 13 : 15, "Esperanza de vida en 2007", "middle", 'class="df-eje"');
+      GRADOS.forEach((g, b) => { s += texto(cx(b) + ancho / 2, y0 - 8, g, "middle", b === d.j ? 'font-weight="600"' : ""); });
+      s += texto((xt + W) / 2, y0 - 8, "Total", "middle", 'class="df-eje"');
+      d.tabla.forEach((f, a) => {
+        s += texto(2, cy(a) + medio, CONTINENTES[a], "start", a === d.i ? 'font-weight="600"' : "");
+        f.forEach((n, b) => {
+          s += barra(cx(b) + 1, cy(a) + 1, ancho - 2, fila - 2, C.magenta, `rx="4" fill-opacity="${P(0.04 + 0.5 * d.parte[a][b])}"`) + texto(cx(b) + ancho / 2, cy(a) + medio, e.base === "conteo" ? num(n) : parte(d.parte[a][b]), "middle", `style="stroke-width:0"${a === d.i && b === d.j ? ' font-weight="600"' : ""}`);
+        });
+        s += texto((xt + W) / 2, cy(a) + medio, dice(d.filas[a], e.base === "fila" ? d.filas[a] : TODO), "middle", 'class="df-eje"');
+      });
+      const yt = cy(5) + 2;
+      s += linea(2, yt, W - 2, yt, C.suave) + texto(2, yt + medio, "Total", "start", 'class="df-eje"');
+      d.columnas.forEach((n, b) => { s += texto(cx(b) + ancho / 2, yt + medio, dice(n, e.base === "columna" ? n : TODO), "middle", 'class="df-eje"'); });
+      s += texto((xt + W) / 2, yt + medio, dice(TODO, TODO), "middle", 'class="df-eje"');
+      // El grupo que vale 100 % y, dentro de él, la celda elegida
+      const marco = { conteo: [d.i, d.i + 1, d.j, d.j + 1], total: [0, 5, 0, 3], fila: [d.i, d.i + 1, 0, 3], columna: [0, 5, d.j, d.j + 1] }[e.base];
+      s += `<rect x="${P(cx(marco[2]))}" y="${P(cy(marco[0]))}" width="${P((marco[3] - marco[2]) * ancho)}" height="${P((marco[1] - marco[0]) * fila)}" fill="none" stroke="${C.tinta}" stroke-width="1.6" rx="5"/>`;
+      s += `<rect x="${P(cx(d.j) + 2)}" y="${P(cy(d.i) + 2)}" width="${P(ancho - 4)}" height="${P(fila - 4)}" fill="none" stroke="${C.magenta}" stroke-width="2.4" rx="4"/>`;
+      // El mismo conteo comparado con tres grupos distintos
+      const yb = yt + fila + (chico ? 26 : 36), cada = chico ? 37 : 44, grueso = chico ? 13 : 16, sx = escala(0, TODO, 2, W - (chico ? 52 : 66));
+      const grupo = NIVEL[d.j], tres = [["total", `Los ${TODO} países`, TODO, t(1, 1.8)], ["fila", `Los ${d.filas[d.i]} países ${DEL[d.i]}`, d.filas[d.i], t(2, 2.8)], ["columna", d.columnas[d.j] === 1 ? `El país con nivel ${grupo}` : `Los ${d.columnas[d.j]} países con nivel ${grupo}`, d.columnas[d.j], t(3, 3.8)]];
+      tres.forEach(([k, nombre, n, ve], q) => {
+        const y = yb + q * cada, activa = k === e.base;
+        s += capa(ve, texto(2, y - 5, nombre, "start", activa ? 'font-weight="600"' : "") + barra(2, y, sx(n) - 2, grueso, C.gris, 'rx="3" fill-opacity="0.35"') + barra(2, y, Math.max(0.5, sx(d.n) - 2), grueso, C.magenta, `rx="3" fill-opacity="${activa || e.base === "conteo" ? 1 : 0.55}"`) + texto(sx(n) + 7, y + grueso - 2.5, parte(d.n / n), "start", activa ? 'font-weight="600"' : ""));
+      });
+      return { alto: yb + 3 * cada - (chico ? 16 : 18), svg: s };
+    },
+    leyenda: [[C.magenta, "Celda elegida"], [C.gris, "Resto del grupo"]],
+    cifras: (e, d) => [["Países en la celda", num(d.n), C.magenta], ["Del total", pct(d.n / TODO)], ["De la fila", pct(d.n / d.filas[d.i])], ["De la columna", pct(d.n / d.columnas[d.j])]],
+    lectura(e, d) {
+      const nivel = `esperanza de vida ${GRADOS[d.j].toLowerCase()}`, paises = plural(d.n, "país", "países"), parte = d.n ? pct(d.v) : "ninguno";
+      if (e.base === "conteo") return `${paises} ${DEL[d.i]} ${d.n === 1 ? "tiene" : "tienen"} una ${nivel}. Con los conteos es difícil comparar continentes, porque no tienen la misma cantidad de países: África tiene ${d.filas[0]} y Oceanía, ${d.filas[4]}.`;
+      if (e.base === "total") return `De los ${TODO} países, ${parte} está en ${CONTINENTES[d.i]} y tiene una ${nivel}. Este porcentaje también depende de cuántos países tiene el continente.`;
+      if (e.base === "fila") return `De los ${d.filas[d.i]} países ${DEL[d.i]}, ${parte} tiene una ${nivel}. Los porcentajes por fila permiten comparar los continentes entre sí.`;
+      return `De los ${d.columnas[d.j]} países con ${nivel}, ${parte} está en ${CONTINENTES[d.i]}. No es lo mismo que la parte de ${CONTINENTES[d.i]} con ese nivel, que es ${pct(d.n / d.filas[d.i])}.`;
+    },
+    codigo: (e) => `paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007) %>%\n  mutate(nivel = cut(lifeExp,\n                     breaks = c(0, ${e.baja}, ${e.alta}, Inf),\n                     labels = c("Baja", "Media", "Alta")))\n\ntabla = table(paises$continent, paises$nivel)\n${{ conteo: "addmargins(tabla)", total: "round(100 * prop.table(tabla), 1)", fila: "round(100 * prop.table(tabla, margin = 1), 1)", columna: "round(100 * prop.table(tabla, margin = 2), 1)" }[e.base]}`,
+    pie: "Los límites iniciales son los del capítulo 4. Los datos salen de datos/gapminder.csv.",
+  };
+
   // Correlación ------------------------------------------------------------------
   SIMS.correlacion = {
     estado: { forma: "lineal", r: 0.7, n: 60, atipico: false, ax: 2.6, ay: -2.6, semilla: 12 },

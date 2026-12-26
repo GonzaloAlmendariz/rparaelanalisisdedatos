@@ -134,6 +134,13 @@ for (const caso of [{}, { a: 60, b: 50, na: 200, nb: 200 }, { a: 30, b: 45, na: 
   const d = calcular("comparar-proporciones", caso), prueba = `prop.test(c(${d.u.x}, ${d.r.x}), c(${d.u.n}, ${d.r.n}), correct = FALSE)`;
   probar(`${prueba}$p.value`, d.p); probar(`${prueba}$conf.int[1]`, d.desde); probar(`${prueba}$conf.int[2]`, d.hasta);
 }
+// Tablas de contingencia: conteos y porcentajes con varios límites
+for (const [baja, alta] of [[50, 70], [45, 80], [60, 65], [55, 75]]) {
+  const d = calcular("tablas-contingencia", { baja, alta, continente: "2", nivel: "1" });
+  const t = `g = read.csv("datos/gapminder.csv"); g = g[g$year == 2007, ]; t = table(g$continent, cut(g$lifeExp, c(0, ${baja}, ${alta}, Inf))); `;
+  d.tabla.forEach((f, i) => f.forEach((n, j) => probar(`${t}t[${i + 1}, ${j + 1}]`, n)));
+  probar(`${t}prop.table(t)[3, 2]`, d.n / d.entre.total); probar(`${t}prop.table(t, 1)[3, 2]`, d.n / d.entre.fila); probar(`${t}prop.table(t, 2)[3, 2]`, d.n / d.entre.columna);
+}
 // Prueba t clásica y de Welch en el estudio a la vista
 for (const caso of [{}, { na: 45, nb: 10, semilla: 3 }, { na: 5, nb: 60, da: 4, db: 20 }]) {
   const d = calcular("varianzas", caso), datos = `c(${d.a}), c(${d.b})`;
