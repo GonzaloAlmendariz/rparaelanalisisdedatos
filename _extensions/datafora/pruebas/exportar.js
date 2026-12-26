@@ -134,6 +134,14 @@ for (const caso of [{}, { a: 60, b: 50, na: 200, nb: 200 }, { a: 30, b: 45, na: 
   const d = calcular("comparar-proporciones", caso), prueba = `prop.test(c(${d.u.x}, ${d.r.x}), c(${d.u.n}, ${d.r.n}), correct = FALSE)`;
   probar(`${prueba}$p.value`, d.p); probar(`${prueba}$conf.int[1]`, d.desde); probar(`${prueba}$conf.int[2]`, d.hasta);
 }
+// Variables categóricas: los coeficientes con cada referencia. Los datos de la simulación están redondeados.
+require("../sim-modelo.js");
+for (const [modelo, x] of [["simple", ""], ["control", "x + n_convenience + "]]) for (const ref of ["0", "1", "2"]) {
+  const d = calcular("variables-categoricas", { modelo, ref });
+  const m = `h = read.csv("datos/taiwan_casas.csv"); h$x = round(h$dist_to_mrt_m, 1); h$y = round(h$price_twd_msq, 2); h$a = relevel(factor(h$house_age_years), ref = ${Number(ref) + 1}); m = lm(y ~ ${x}a, h); `;
+  d.filas.forEach((f, i) => { const k = `nrow(coef(summary(m))) - ${1 - i}`; probar(`${m}coef(summary(m))[${k}, 1]`, f.v); probar(`${m}coef(summary(m))[${k}, 2]`, f.ee); probar(`${m}coef(summary(m))[${k}, 4]`, f.p); probar(`${m}confint(m)[${k}, 1]`, f.desde); });
+  probar(`${m}summary(m)$adj.r.squared`, d.m.r2);
+}
 // Tablas de contingencia: conteos y porcentajes con varios límites
 for (const [baja, alta] of [[50, 70], [45, 80], [60, 65], [55, 75]]) {
   const d = calcular("tablas-contingencia", { baja, alta, continente: "2", nivel: "1" });

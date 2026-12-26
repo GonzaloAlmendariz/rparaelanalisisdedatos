@@ -1,4 +1,4 @@
-// Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control e interacción)
+// Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control, variables categóricas e interacción)
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa } = window.Datafora;
@@ -294,6 +294,83 @@
         : "El conocimiento de los resultados es una consecuencia de las otras dos variables. Sin controlar por él, la pendiente se acerca al valor real.",
     }[e.tercera];
   }
+
+  // Variables categóricas ------------------------------------------------------------------------------------------
+  const EDADES = ["0 a 15 años", "15 a 30 años", "30 a 45 años"], NIVELES_R = ["0 to 15", "15 to 30", "30 to 45"], COLOR_E = [C.azul, C.verde, C.ocre];
+  const TIENDAS = window.DataforaDatos.casasTiendas, EDAD = [...window.DataforaDatos.casasEdad].map(Number);
+  // Los dos modelos de antigüedad: solo con ella, y junto con la distancia y las tiendas. No dependen de la referencia.
+  const PRECIOS = (() => {
+    const n = CASAS.length, y = CASAS.map((c) => c[1]), X = [CASAS.map((c) => c[0]), TIENDAS], mX = X.map(E.media), my = E.media(y), sct = y.reduce((s, v) => s + (v - my) ** 2, 0);
+    const grupos = [0, 1, 2].map((g) => { const i = EDAD.flatMap((q, j) => (q === g ? [j] : [])); return { i, n: i.length, y: E.media(i.map((j) => y[j])), x: X.map((v) => E.media(i.map((j) => v[j]))) }; });
+    // Variación dentro de los grupos
+    const w = [[0, 0], [0, 0]], wy = [0, 0];
+    y.forEach((v, j) => { const g = grupos[EDAD[j]], a = X.map((q, k) => q[j] - g.x[k]); for (const p of [0, 1]) { wy[p] += a[p] * (v - g.y); for (const q of [0, 1]) w[p][q] += a[p] * a[q]; } });
+    const det = w[0][0] * w[1][1] - w[0][1] ** 2, inv = [[w[1][1] / det, -w[0][1] / det], [-w[0][1] / det, w[0][0] / det]], b = inv.map((f) => f[0] * wy[0] + f[1] * wy[1]);
+    const armar = (pend, gl) => {
+      const nivel = grupos.map((g) => g.y - pend[0] * (g.x[0] - mX[0]) - pend[1] * (g.x[1] - mX[1]));
+      const ajustado = y.map((v, j) => v - pend[0] * (X[0][j] - mX[0]) - pend[1] * (X[1][j] - mX[1]));
+      const s2 = ajustado.reduce((s, v, j) => s + (v - nivel[EDAD[j]]) ** 2, 0) / gl;
+      const ee = (g, h) => { const u = pend[0] || pend[1] ? [0, 1].map((k) => grupos[g].x[k] - grupos[h].x[k]) : [0, 0]; return Math.sqrt(s2 * (1 / grupos[g].n + 1 / grupos[h].n + u[0] * (inv[0][0] * u[0] + inv[0][1] * u[1]) + u[1] * (inv[1][0] * u[0] + inv[1][1] * u[1]))); };
+      return { pend, nivel, ajustado, ee, gl, t: E.qt(0.975, gl), r2: 1 - s2 / (sct / (n - 1)) };
+    };
+    return { grupos, simple: armar([0, 0], n - 3), control: armar(b, n - 5) };
+  })();
+  const ALZAR = CASAS.map((_, i) => ((i * 0.618034) % 1) - 0.5);
+  SIMS["variables-categoricas"] = {
+    estado: { modelo: "control", ref: "0" },
+    controles: [
+      { tipo: "opciones", k: "ref", nombre: "Categoría de referencia", ops: EDADES.map((t, i) => [String(i), t.replace(" años", "")]) },
+      { tipo: "opciones", k: "modelo", grupo: "Modelo", nombre: "Variables explicativas", ops: [["simple", "Antigüedad"], ["control", "Con controles"]] },
+    ],
+    calcular(e) {
+      const m = PRECIOS[e.modelo], r = Number(e.ref);
+      const filas = [0, 1, 2].filter((g) => g !== r).map((g) => { const v = m.nivel[g] - m.nivel[r], ee = m.ee(g, r), h = m.t * ee; return { g, v, ee, desde: v - h, hasta: v + h, p: 2 * E.pt(-Math.abs(v / ee), m.gl) }; });
+      return { m, r, filas };
+    },
+    preparar: (e, av) => ({ ...e, modelo: av > 3 ? "control" : "simple", ref: av > 4 ? "1" : "0" }),
+    pasos: [
+      { titulo: "Las tres categorías", texto: () => `Cada punto es una de las 414 viviendas, separadas según su antigüedad. La línea gruesa es el precio medio de cada grupo.` },
+      { titulo: "La referencia", texto: (e, d) => `Una categoría sirve de comparación para las demás. Aquí son las viviendas de ${EDADES[0]}, con un precio medio de ${num(d.m.nivel[0], 2)}. R toma la primera categoría si no se indica otra.` },
+      { titulo: "Los coeficientes", texto: (e, d) => `Cada una de las otras categorías tiene un coeficiente: la diferencia entre su precio y el de la referencia. Son ${num(d.filas[0].v, 2)} y ${num(d.filas[1].v, 2)}.` },
+      { titulo: "Los controles", texto: (e, d) => `Las viviendas de ${EDADES[1]} están más lejos del metro. Al comparar viviendas con la misma distancia y las mismas tiendas, las diferencias pasan a ${num(d.filas[0].v, 2)} y ${num(d.filas[1].v, 2)}.` },
+      { titulo: "Otra referencia", texto: (e, d) => `Con la referencia en ${EDADES[1]}, los precios esperados son los mismos, pero la tabla muestra otra comparación. La diferencia con las viviendas de ${EDADES[2]} es ${num(d.filas[1].v, 2)}, y su intervalo incluye el 0.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 480, g = guiado ? tramo(av, 3, 3.8) : e.modelo === "control" ? 1 : 0;
+      const x0 = 8, x1 = W - 12, sx = escala(0, 36, x0, x1), y0 = chico ? 24 : 30, fila = chico ? 57 : 74, alto = chico ? 26 : 38, nivel = (i) => mezcla(PRECIOS.simple.nivel[i], PRECIOS.control.nivel[i], g);
+      const desde = guiado ? mezcla(nivel(0), nivel(1), tramo(av, 4, 4.7)) : nivel(d.r), y1 = y0 + 3 * fila - (chico ? 6 : 10);
+      let s = "";
+      PRECIOS.grupos.forEach((q, i) => {
+        const y = y0 + i * fila + alto / 2 + 4;
+        s += texto(2, y - alto / 2 - 7, `${EDADES[i]}`, "start", i === d.r ? 'font-weight="600"' : "") + capa(guiado && av < 1 ? 0 : i === d.r ? 1 : 0, texto(x1, y - alto / 2 - 7, "Referencia", "end", 'font-weight="600"')) + capa(i === d.r ? 0 : 1, texto(x1, y - alto / 2 - 7, `${q.n} viviendas`, "end", 'class="df-eje"'));
+        const partes = Array(6).fill("");
+        q.i.forEach((j, k) => { partes[k % 6] += `M${P(sx(Math.max(0, Math.min(36, mezcla(CASAS[j][1], PRECIOS.control.ajustado[j], g)))))} ${P(y + ALZAR[j] * alto)}h0.01`; });
+        s += capa(1, partes.map((p) => trazos(p, COLOR_E[i], chico ? 4.4 : 5.6, 0.4)).join(""));
+      });
+      // De la línea de la referencia al precio esperado de cada grupo
+      s += capa(t(1, 1.6), linea(sx(desde), y0, sx(desde), y1, C.tinta, 1.6, 'stroke-dasharray="5 4"'));
+      PRECIOS.grupos.forEach((q, i) => {
+        const y = y0 + i * fila + alto / 2 + 4;
+        s += capa(t(2, 2.3), linea(sx(desde), y, mezcla(sx(desde), sx(nivel(i)), t(2.1, 2.9)), y, C.magenta, 6)) + linea(sx(nivel(i)), y - alto / 2 - 1, sx(nivel(i)), y + alto / 2 + 1, C.tinta, 4, 'stroke-linecap="round"');
+      });
+      s += ejeX(sx, y1, chico ? "Precio (10\u00a0000 TWD/m²)" : g > 0.5 ? "Precio con la distancia y las tiendas promedio (10\u00a0000 TWD/m²)" : "Precio (10\u00a0000 TWD/m²)", { lista: [0, 10, 20, 30] });
+      // Los coeficientes de la tabla, con su intervalo
+      const py = y1 + (chico ? 84 : 96), cada = chico ? 24 : 30, px0 = chico ? 100 : 150, px1 = W - (chico ? 50 : 66), sp = escala(-4, 4, px0, px1), lim = (v) => Math.max(-4, Math.min(4, v));
+      let q = texto(2, py - (chico ? 20 : 24), `${chico ? "Diferencia" : "Diferencia de precio"} con las viviendas de ${EDADES[d.r]}`, "start", 'class="df-eje"') + linea(sp(0), py - 11, sp(0), py + cada + 12, C.tinta, 1.4, 'stroke-dasharray="5 4"');
+      d.filas.forEach((f, i) => { const y = py + i * cada; q += texto(2, y + 4, EDADES[f.g]) + linea(sp(lim(f.desde)), y, sp(lim(f.hasta)), y, C.magenta, 3, 'stroke-linecap="round"') + punto(sp(lim(f.v)), y, 5.5, C.magenta) + texto(W - 2, y + 4, num(f.v, 2), "end", 'font-weight="600"'); });
+      q += ejeX(sp, py + cada + 13, chico ? "" : "Coeficiente e intervalo de confianza de 95\u00a0%", { lista: [-4, -2, 0, 2, 4] });
+      s += capa(t(2.6, 3), q);
+      return { alto: py + cada + (chico ? 36 : 62), svg: s };
+    },
+    leyenda: [[C.tinta, "Precio esperado"], [C.magenta, "Diferencia con la referencia"]],
+    cifras: (e, d) => [[`Referencia: ${EDADES[d.r]}`, num(d.m.nivel[d.r], 2)], ...d.filas.map((f) => [EDADES[f.g], num(f.v, 2), C.magenta]), ["<i>R</i>² ajustado", pct(d.m.r2)]],
+    lectura(e, d) {
+      const dice = (f) => `una de ${EDADES[f.g]} cuesta en promedio ${num(Math.abs(f.v), 2)} ${f.v < 0 ? "menos" : "más"}`, dudosa = d.filas.find((f) => f.p > 0.05), [a, b] = d.filas.map((f) => EDADES[f.g]);
+      return `Frente a una vivienda de ${EDADES[d.r]}${e.modelo === "control" ? ", con la misma distancia al metro y las mismas tiendas" : ""}, ${dice(d.filas[0])} y ${dice(d.filas[1])}. ${dudosa ? `La diferencia con las de ${EDADES[dudosa.g]} no es significativa: su intervalo incluye el 0.` : `La tabla no indica si las de ${a} y las de ${b} difieren entre sí. Para verlo se cambia la referencia.`}`;
+    },
+    codigo: (e, d) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(antiguedad = relevel(as.factor(house_age_years),\n                              ref = "${NIVELES_R[d.r]}"))\n\nmodelo = lm(price_twd_msq ~ ${e.modelo === "control" ? "dist_to_mrt_m + n_convenience +\n              " : ""}antiguedad,\n            data = casas)\nsummary(modelo)\nconfint(modelo)`,
+    pie: "Los precios están en decenas de miles de TWD por metro cuadrado. En R, el intercepto con controles corresponde a una vivienda sin tiendas y a 0 metros del metro. Aquí se muestra el precio con la distancia y las tiendas promedio.",
+  };
 
   // Interacción ------------------------------------------------------------------------------------------------------
   // El ingreso se mide en miles de soles, para que las pendientes se lean con pocos decimales

@@ -581,6 +581,7 @@
     "plano-regresion": "regresión múltiple 3D dos predictores lm",
     residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo",
     "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo",
+    "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",
     interaccion: "moderación moderadora efecto regresión múltiple",
   };
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
