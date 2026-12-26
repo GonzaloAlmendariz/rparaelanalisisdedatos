@@ -118,4 +118,7 @@ for (const datos of ["libro", "simulados"]) {
     probar(`${d}${v})$stderr`, m[k].ee);
   }
 }
+// Gráficos y escalas: los valores guardados son los de gapminder.csv
+for (const [variable, f] of [["vida", "tapply(g$lifeExp, g$continent, mean)"], ["pib", "tapply(g$gdpPercap, g$continent, mean)"], ["paises", "table(g$continent)"]])
+  calcular("graficos-escalas", { variable }).v.forEach((v, i) => probar(`g = subset(read.csv("datos/gapminder.csv"), year == 2007); signif(unname(c(${f})[${i + 1}]), 7)`, Number(v.toPrecision(7))));
 console.log(JSON.stringify(casos));

@@ -506,6 +506,95 @@
     codigo: (e) => { const S = SERIES[e.serie]; return `datos = ${S.r}\n\nggplot(datos, aes(x = valor)) +\n  geom_histogram(binwidth = ${e.ancho}, boundary = ${S.dom[0]})\n\nggplot(datos, aes(x = valor)) +\n  geom_boxplot()\n\nquantile(datos$valor)`; },
   };
 
+  // Gráficos y escalas -----------------------------------------------------------------------------------------
+  // Resumen de gapminder.csv por continente en 2007
+  const CONTINENTES = ["África", "América", "Asia", "Europa", "Oceanía"];
+  const CUADROS = {
+    vida: { nombre: "Esperanza de vida", valores: [54.8060385, 73.60812, 70.7284848, 77.6486, 80.7195], dec: 1, eje: "Esperanza de vida media en 2007 (años)", tope: 90, corte: [50, 5], que: "La esperanza de vida", y: "mean(lifeExp)", total: false },
+    pib: { nombre: "PIB per cápita", valores: [3089.03260, 11003.0316, 12473.0269, 25054.4816, 29810.1882], dec: 0, eje: "PIB per cápita medio en 2007 (dólares)", tope: 35000, corte: [3000, 500], que: "El PIB per cápita", y: "mean(gdpPercap)", total: false },
+    paises: { nombre: "Número de países", valores: [52, 25, 33, 30, 2], dec: 0, eje: "Países de la base en 2007", tope: 60, corte: [0, 1], que: "El número de países", y: "n()", total: true },
+  };
+  const FORMAS = { barras: "Barras", puntos: "Puntos", torta: "Torta" }, COLOR_T = [C.azul, C.verde, C.petroleo, C.gris, C.tinta];
+  SIMS["graficos-escalas"] = {
+    estado: { variable: "vida", forma: "barras", inicio: 0, orden: "nombre" },
+    miniatura: { inicio: 40, orden: "valor" },
+    alCambiar(e, k) { if (k === "variable") e.inicio = 0; },
+    controles: [
+      { tipo: "lista", k: "variable", nombre: "Variable", grupos: [[null, Object.entries(CUADROS).map(([k, v]) => [k, v.nombre])]] },
+      { tipo: "opciones", k: "forma", nombre: "Gráfico", ops: Object.entries(FORMAS) },
+      { tipo: "rango", k: "inicio", nombre: "Inicio del eje vertical", min: 0, max: (e) => CUADROS[e.variable].corte[0], paso: (e) => CUADROS[e.variable].corte[1], fmt: (v) => num(v, 0), si: (e) => e.forma !== "torta" && CUADROS[e.variable].corte[0] > 0 },
+      { tipo: "opciones", k: "orden", nombre: "Orden de los continentes", ops: [["nombre", "Alfabético"], ["valor", "Por valor"]] },
+    ],
+    calcular(e) {
+      const V = CUADROS[e.variable], v = V.valores, mayor = v.indexOf(Math.max(...v)), menor = v.indexOf(Math.min(...v));
+      const indices = v.map((_, i) => i), orden = e.orden === "valor" ? [...indices].sort((a, b) => v[b] - v[a]) : indices, total = v.reduce((s, x) => s + x, 0);
+      const razon = v[mayor] / v[menor], dibujo = e.forma === "barras" ? (v[mayor] - e.inicio) / (v[menor] - e.inicio) : razon;
+      return { V, v, mayor, menor, orden, lugar: indices.map((i) => orden.indexOf(i)), total, razon, dibujo };
+    },
+    preparar(e, av) {
+      const corte = CUADROS[e.variable].corte[0] || 1;
+      return { ...e, variable: corte > 1 ? e.variable : "vida", forma: av > 4 ? "torta" : av > 2 ? "puntos" : "barras", inicio: av > 1 && av <= 4 ? (corte > 1 ? corte : 50) * 0.8 : 0, orden: av > 3 ? "valor" : "nombre" };
+    },
+    pasos: [
+      { titulo: "Los valores", texto: (e, d) => `La altura de cada barra representa un valor. ${CONTINENTES[d.mayor]} tiene ${num(d.razon, 1)} veces el valor de ${CONTINENTES[d.menor]}, y su barra mide también ${num(d.razon, 1)} veces la otra.` },
+      { titulo: "El eje recortado", texto: (e, d) => `Los datos son los mismos, pero el eje empieza en ${num(e.inicio, 0)}. Ahora la barra de ${CONTINENTES[d.mayor]} mide ${num(d.dibujo, 1)} veces la de ${CONTINENTES[d.menor]}.` },
+      { titulo: "Los puntos", texto: "Un punto se lee por su posición y no por su altura. Por eso el eje puede empezar en otro valor, siempre que los números del eje se vean con claridad." },
+      { titulo: "El orden", texto: "Ordenar por valor permite ver el primero, el último y las distancias entre continentes. El orden alfabético solo ayuda a buscar un nombre." },
+      { titulo: "La torta", texto: (e, d) => `Una torta muestra las partes de un total. ${d.V.que} no se suma entre continentes, así que el círculo completo no representa nada.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => tramo(av, a, b), chico = W < 600, V = d.V, v = d.v;
+      const x0 = V.tope > 999 ? 58 : 34, x1 = chico ? W - 6 : Math.round(W * 0.68), y0 = 34, y1 = chico ? 246 : 316;
+      const inicio = guiado ? (av <= 2 ? e.inicio * t(1, 1.8) : e.inicio) : e.inicio, sy = escala(inicio, V.tope, y1, y0), cada = (x1 - x0) / 5, an = cada * 0.62;
+      const sinOrden = v.map((_, i) => i), pos = v.map((_, i) => mezcla(sinOrden[i], [...sinOrden].sort((a, b) => v[b] - v[a]).indexOf(i), guiado ? t(3, 3.8) : e.orden === "valor" ? 1 : 0));
+      const cx = (i) => x0 + cada * (pos[i] + 0.5), color = (i) => (i === d.mayor ? C.magenta : i === d.menor ? C.ocre : C.azul);
+      const torta = guiado ? t(4, 4.5) : e.forma === "torta" ? 1 : 0, puntos = guiado ? t(2, 2.6) : e.forma === "puntos" ? 1 : 0;
+      const lista = [inicio, ...marcas(inicio, V.tope, 5).filter((m) => m > inicio + (V.tope - inicio) * 0.07)];
+      let g = ejeY(sy, x0, x1, V.eje, { lista });
+      g += capa(1 - puntos, v.map((q, i) => columna(cx(i) - an / 2, sy(Math.max(q, inicio)), an, y1 - sy(Math.max(q, inicio)), color(i), 'fill-opacity="0.85"')).join(""));
+      g += capa(puntos, v.map((q, i) => punto(cx(i), sy(q), chico ? 7 : 8, color(i))).join(""));
+      g += capa(1, v.map((q, i) => texto(cx(i), sy(q) - (puntos > 0.5 ? 14 : 8), num(q, V.dec), "middle", 'font-weight="600"') + texto(cx(i), y1 + 18, CONTINENTES[i], "middle")).join(""));
+      g += linea(x0, y1, x1, y1, C.tinta, 1);
+      // Dos trazos en el eje avisan que no empieza en 0
+      g += capa(inicio > 0 ? 1 : 0, linea(x0 - 6, y1 - 6, x0 + 6, y1 - 12, C.tinta, 2) + linea(x0 - 6, y1 - 12, x0 + 6, y1 - 18, C.tinta, 2));
+      let s = capa(1 - torta, g), p = "";
+      // Torta
+      const R = chico ? 74 : 112, ox = chico ? W / 2 : (x0 + x1) / 2, oy = (y0 + y1) / 2 + 8;
+      const angulos = v.map((q, i) => { const antes = v.reduce((a, w, j) => a + (pos[j] < pos[i] ? w : 0), 0); return [antes / d.total, (antes + q) / d.total].map((f) => 2 * Math.PI * f - Math.PI / 2); });
+      p += texto(2, y0 - 12, V.eje, "start", 'class="df-eje"');
+      p += angulos.map(([a, b], i) => `<path d="M${P(ox)} ${P(oy)}L${P(ox + R * Math.cos(a))} ${P(oy + R * Math.sin(a))}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(ox + R * Math.cos(b))} ${P(oy + R * Math.sin(b))}Z" fill="${i === d.mayor ? C.magenta : i === d.menor ? C.ocre : COLOR_T[i]}" fill-opacity="0.85" stroke="#fff" stroke-width="2"/>`).join("");
+      p += angulos.map(([a, b], i) => {
+        const m = (a + b) / 2, lx = ox + (R + 12) * Math.cos(m), ly = oy + (R + 14) * Math.sin(m), c = Math.cos(m); const ancla = c > 0.2 ? "start" : c < -0.2 ? "end" : "middle", sube = Math.sin(m) < -0.5 ? 12 : 0;
+        return texto(lx, ly + 2 - sube, CONTINENTES[i], ancla) + texto(lx, ly + 17 - sube, num(v[i], V.dec), ancla, 'font-weight="600"'); }).join("");
+      s += capa(torta, p);
+
+      // Cuántas veces mayor es un valor y cuántas veces lo parece
+      const rx0 = chico ? 2 : x1 + 34, rx1 = W - 6, ry = chico ? y1 + 58 : y0 + 40, alto1 = chico ? 38 : 62, vista = (v[d.mayor] - inicio) / (v[d.menor] - inicio);
+      const barrasNo = guiado ? tramo(av, 2, 2.4) : e.forma === "barras" ? 0 : 1, largo = (q) => ((rx1 - rx0 - 80) * q) / Math.max(4, d.razon, barrasNo < 1 ? vista : 0);
+      let q = texto(rx0, ry - (chico ? 16 : 44), chico ? `${CONTINENTES[d.mayor]} respecto de ${CONTINENTES[d.menor]}` : CONTINENTES[d.mayor], "start", 'class="df-eje"') + (chico ? "" : texto(rx0, ry - 27, `respecto de ${CONTINENTES[d.menor]}`, "start", 'class="df-eje"'));
+      const fila = (i, nombre, valor, c) => { const y = ry + i * alto1 + (chico ? 0 : 6); return texto(rx0, y + (chico ? 0 : -2), nombre) + barra(rx0, y + 6, largo(valor), 13, c, 'rx="3"') + texto(rx0 + largo(valor) + 7, y + 17, `${num(valor, 1)} veces`, "start", 'font-weight="600"'); };
+      q += fila(0, "Según los valores", d.razon, C.petroleo) + capa(1 - barrasNo, fila(1, "Según las barras", vista, C.magenta));
+      s += capa(1, q);
+      return { alto: chico ? ry + alto1 + 28 : y1 + 36, svg: s };
+    },
+    leyenda: [[C.magenta, "Valor más alto"], [C.ocre, "Valor más bajo"]],
+    cifras: (e, d) => [["Valor más alto", num(d.v[d.mayor], d.V.dec), C.magenta], ["Valor más bajo", num(d.v[d.menor], d.V.dec), C.ocre], ["Razón de los valores", num(d.razon, 1)], ["Razón de las barras", e.forma === "barras" ? num(d.dibujo, 1) : "\u2013"]],
+    lectura(e, d) {
+      const [a, b] = [CONTINENTES[d.mayor], CONTINENTES[d.menor]];
+      if (e.forma === "torta") return d.V.total ? `Los países suman ${num(d.total)} y cada parte es una proporción de ese total, así que una torta es posible. Las partes parecidas, como Asia y Europa, se comparan mejor con barras.`
+        : `${d.V.que} no se suma entre continentes. El círculo completo no representa ningún total, y las partes se ven más parecidas o más distintas según cuántos continentes se incluyan.`;
+      if (e.forma === "puntos") return e.inicio > 0 ? `Los puntos se comparan por su posición, y el eje puede empezar en ${num(e.inicio, 0)}. Los números del eje indican que la distancia entre ${a} y ${b} es de ${num(d.v[d.mayor] - d.v[d.menor], d.V.dec)}.` : `Los puntos se comparan por su posición. Con el eje desde 0 queda espacio sin usar, y las diferencias entre continentes se distinguen menos.`;
+      return e.inicio > 0 ? `El valor de ${a} es ${num(d.razon, 1)} veces el de ${b}, pero su barra mide ${num(d.dibujo, 1)} veces la otra. Un eje que no empieza en 0 exagera las diferencias entre barras.` : `El eje empieza en 0, y la altura de las barras guarda la misma proporción que los valores: ${a} tiene ${num(d.razon, 1)} veces el valor de ${b}.`;
+    },
+    codigo(e, d) {
+      const x = e.orden === "valor" ? "reorder(continent, -valor)" : "continent", datos = `resumen = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007) %>%\n  group_by(continent) %>%\n  summarise(valor = ${d.V.y})\n\n`, eje = `labs(x = NULL, y = "${d.V.eje}")`;
+      if (e.forma === "torta") return `${datos}ggplot(resumen, aes(x = "", y = valor, fill = ${x})) +\n  geom_col(colour = "white") +\n  coord_polar(theta = "y") +\n  labs(x = NULL, y = NULL, fill = NULL)`;
+      const desde = e.inicio > 0 ? ` +\n  coord_cartesian(ylim = c(${e.inicio}, NA))` : e.forma === "puntos" ? " +\n  expand_limits(y = 0)" : "";
+      return `${datos}ggplot(resumen, aes(x = ${x}, y = valor)) +\n  ${e.forma === "barras" ? "geom_col()" : "geom_point(size = 4)"} +\n  ${eje}${desde}`;
+    },
+    pie: "Los valores salen de datos/gapminder.csv. Las medias por continente dan el mismo peso a cada país, sin importar su población.",
+  };
+
   // Correlación ------------------------------------------------------------------
   SIMS.correlacion = {
     estado: { forma: "lineal", r: 0.7, n: 60, atipico: false, ax: 2.6, ay: -2.6, semilla: 12 },

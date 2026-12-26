@@ -45,6 +45,14 @@
     { texto: "Elige un ancho que deje el histograma en tres barras o menos.", cumple: (e, d) => d.barras.length <= 3,
       porque: "Con intervalos tan anchos ya no se distinguen los grupos ni la asimetría." },
   ];
+  R["graficos-escalas"] = [
+    { texto: "En 2007 la esperanza de vida media fue de 80.7 años en Oceanía y de 54.8 en África. Si el eje de un gráfico de barras empieza en 50, ¿cuántas veces mide la barra de Oceanía la de África?", ops: ["1.5 veces", "Cerca de 3 veces", "Más de 6 veces"], correcta: 2,
+      porque: "Las barras miden 30.7 y 4.8 años a partir de 50. La proporción entre ellas ya no es la que hay entre los valores." },
+    { texto: "Con barras y la esperanza de vida, consigue que la barra más alta mida entre 3 y 5 veces la más baja.", cumple: (e, d) => e.variable === "vida" && e.forma === "barras" && d.dibujo >= 3 && d.dibujo <= 5,
+      porque: "Los datos no cambiaron. El inicio del eje decide qué tan grande parece la diferencia." },
+    { texto: "Encuentra la variable para la que una torta tiene sentido y muéstrala así.", cumple: (e, d) => e.forma === "torta" && d.V.total,
+      porque: "Los países de cada continente se suman y dan un total de 142. Un promedio por continente no se suma." },
+  ];
   R.correlacion = [
     { texto: "Si los puntos forman una U, ¿cuánto vale la correlación?", ops: ["Cerca de 1", "Cerca de 0", "Cerca de \u22121"], correcta: 1,
       porque: "La correlación solo mide la relación lineal. Compruébalo con la relación curva." },
@@ -229,6 +237,10 @@
     "Con este histograma se concluye que los países se concentran en una sola zona de esperanza de vida.",
     ["Los intervalos son muy anchos y pueden ocultar otra concentración", "Un histograma no sirve para ver la forma de una distribución", VALIDA], 0,
     "Con intervalos de 5 años o menos se distingue un segundo grupo de países con esperanza de vida baja. Conviene probar varios anchos antes de describir la forma.");
+  revision("graficos-escalas", { variable: "pib", forma: "barras", inicio: 2500, orden: "nombre" },
+    "Un informe muestra este gráfico y concluye que el PIB per cápita medio de Oceanía es más de 40 veces el de África.",
+    [VALIDA, "La conclusión se basa en la altura de las barras, y el eje no empieza en 0", "Los continentes debían ordenarse de mayor a menor"], 1,
+    "Los valores son 29 810 y 3089 dólares: el de Oceanía es 9.7 veces el de África.", (e, d) => d.dibujo > 40 && Math.abs(d.razon - 9.65) < 0.05);
   revision("correlacion", { forma: "lineal", r: 0, n: 10, atipico: true, ax: 4, ay: 4 },
     "La correlación es de 0.62. Se concluye que las dos variables aumentan juntas.",
     [VALIDA, "El resultado depende de un solo caso", "Una correlación de 0.62 es muy baja para concluir algo"], 1,
@@ -332,6 +344,9 @@
   pistas("histograma",
     ["Cambian las barras. La caja depende de otros cálculos: mueve el ancho y obsérvala.", null],
     [null, "Sí sirve, pero lo que se ve depende del ancho elegido.", "Prueba un ancho de 5 años y compara la forma."]);
+  pistas("graficos-escalas",
+    ["Esa es la proporción entre los valores. Las barras se miden desde el inicio del eje.", "Resta 50 a cada valor y compara los resultados.", null],
+    ["Divide los dos valores que aparecen sobre las barras.", null, "El orden facilita la lectura, pero no cambia la altura de las barras."]);
   pistas("correlacion",
     ["Haría falta que los puntos subieran a lo largo de una recta. En una U, la mitad baja.", null, "Haría falta que los puntos bajaran a lo largo de una recta. En una U, la mitad sube."],
     ["Quita el caso atípico y mira cuánto vale la correlación.", null, "El problema no es el tamaño del número. Mira de dónde sale."]);
