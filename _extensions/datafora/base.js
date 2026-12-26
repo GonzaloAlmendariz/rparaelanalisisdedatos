@@ -121,6 +121,9 @@
   }
 
   // Cada archivo de simulaciones agrega las suyas a SIMS
-  window.Datafora = { E, C, P, SIMS: {}, RETOS: {}, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
+  // El código se puede copiar y ejecutar solo: incluye los paquetes que necesita
+  const conPaquetes = (codigo) => (/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
+
+  window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
     camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos };
 })();
