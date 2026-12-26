@@ -331,7 +331,7 @@
       s += capa(p(1), area(f0, sx, sy, d.critico, 1, C.magenta, 0.75));
       s += capa(p(0), camino(curva(f0, sx, sy, 0.42, 0.98, 500), C.azul, 2.4)) + capa(p(2), camino(curva(f1, sx, sy, 0.42, 0.98, 500), C.verde, 2.4));
       s += texto(sx(0.6) - 14, sy(f0(0.6)) + 4, "Si H\u2080 es cierta", "end");
-      s += capa(p(2), texto(Math.min(W - 104, Math.max(sx(e.h1) + 14, sx(d.critico) + 8)), sy(f1(e.h1)) + 4, `Apoyo real: ${pct(e.h1, 0)}`));
+      s += capa(p(2), texto(Math.min(W - 112, Math.max(sx(e.h1) + 14, sx(d.critico) + 8)), sy(f1(e.h1)) + 4, `Apoyo real: ${pct(e.h1, 0)}`));
       s += ejeX(sx, y1, "Apoyo estimado en la encuesta", { fmt: (v) => pct(v, 0) });
       const xc = sx(d.critico);
       s += capa(p(1), linea(xc, y1, xc, y0 - 34, C.tinta, 2) + tirador(xc, y1, C.tinta) +

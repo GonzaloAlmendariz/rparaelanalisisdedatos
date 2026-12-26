@@ -144,6 +144,8 @@
       porque: "Un kilómetro más equivale a mil metros más. La correlación no cambia porque no tiene unidades." },
     { texto: "Elige las unidades con las que la pendiente es más grande.", cumple: (e) => e.x === "km" && e.y === "uno",
       porque: "Una pendiente grande no indica una relación más fuerte: depende de las unidades." },
+    { texto: "Consigue una correlación de \u22120.90 o más cercana a \u22121 sin que cambie la pendiente.", cumple: (e, d) => d.r <= -0.895,
+      porque: "Con residuos más pequeños, la distancia permite estimar mejor el precio. La recta y su pendiente son las mismas." },
   ];
   R["plano-regresion"] = [
     { texto: "En el modelo simple, el precio baja 2.2 por kilómetro. Al agregar las tiendas, baja 1.7. ¿Por qué cambia?", ops: ["Las viviendas alejadas también tienen menos tiendas", "Hay menos viviendas en el modelo", "Cambia la unidad de la distancia"], correcta: 0,

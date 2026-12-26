@@ -92,7 +92,7 @@
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
       const x0 = 12, x1 = W - 12, sx = escala(-0.5, 10.5, x0, x1), chico = this.compacto, y0 = 22, paso = chico ? 38 : 50, abajo = chico ? 13 : 17, y1 = y0 + 5 * paso + 4, medio = (y0 + y1) / 2;
-      let s = linea(sx(d.general), y0 - 6, sx(d.general), y1, C.tinta, 1.6, 'stroke-dasharray="5 4"') + texto(sx(d.general), 11, `Media general: ${num(d.general, 1)}`, "middle");
+      let s = linea(sx(d.general), y0 - 6, sx(d.general), y1, C.tinta, 1.6, 'stroke-dasharray="5 4"') + texto(sx(d.general), 13, `Media general: ${num(d.general, 1)}`, "middle");
       const sep = p(1);
       SECTORES.forEach(([nombre], g) => {
         const y = y0 + paso * (g + 0.5) + (chico ? 5 : 8), m = d.medias[g];
