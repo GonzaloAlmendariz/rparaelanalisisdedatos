@@ -1532,9 +1532,15 @@ Este coeficiente negativo sugiere que **el valor de una vivienda se deprecia con
 
 `house_age_years30 to 45 = –1.76`
 
-La lógica aquí es exactamente la misma: esta estimación representa la diferencia promedio de precio entre una vivienda de entre 30 y 45 años y una de entre 0 y 15. El efecto es aún más negativo que el anterior, lo que sugiere **una tendencia continua de pérdida de valor conforme avanza la antigüedad del inmueble**.
+La lógica aquí es exactamente la misma: esta estimación representa la diferencia promedio de precio entre una vivienda de entre 30 y 45 años y una de entre 0 y 15. El efecto es un poco más negativo que el anterior, pero la diferencia entre ambos es de solo 0.17. Como los dos coeficientes se comparan con las viviendas más nuevas, **esta tabla no nos dice si los dos grupos más antiguos difieren entre sí**.
 
-Lo que este modelo nos está mostrando, entonces, es **una curva de depreciación parcial del precio de la vivienda por edad**, dentro de un contexto urbano en el que el acceso al metro y a tiendas permanece constante. Es decir, el valor no depende solo de dónde estás o qué servicios tienes cerca, **sino también de cuán nuevo o viejo es el inmueble mismo**.
+Lo que este modelo nos está mostrando, entonces, es **un precio mayor en las viviendas de menos de 15 años**, dentro de un contexto urbano en el que el acceso al metro y a tiendas permanece constante. Es decir, el valor no depende solo de dónde estás o qué servicios tienes cerca, **sino también de cuán nuevo o viejo es el inmueble mismo**.
+
+En la siguiente simulación puedes cambiar la categoría de referencia. Elige la de 15 a 30 años y observa el coeficiente de las viviendas de 30 a 45. Después quita los controles con la opción *Antigüedad*.
+
+{{< datafora variables-categoricas >}}
+
+Al cambiar la referencia cambian los coeficientes, pero el modelo es el mismo y su $R^2$ ajustado sigue en 53.2%. Entre las viviendas de 15 a 30 y las de 30 a 45 años la diferencia es de -0.17 y su intervalo incluye el 0, así que no hay evidencia de que el precio siga bajando después de los 30 años. **Cada coeficiente de una variable categórica es una comparación con la referencia**, y conviene elegir como referencia el grupo con el que queremos comparar. Sin controles, las viviendas de 30 a 45 años parecen más caras que las de 15 a 30 porque en esta base están más cerca del metro y tienen más tiendas alrededor.
 
 Todos los valores $p$ están muy por debajo del umbral convencional de 0.05 (los asteriscos también te informan aquello), lo que significa que **todos estos efectos son estadísticamente significativos**. Pero, como ya hemos discutido antes, eso no quiere decir que sean “grandes” o “decisivos” por sí solos, sino que **tenemos evidencia suficiente en esta muestra como para afirmar que su efecto es distinto de cero en la población**.
 
