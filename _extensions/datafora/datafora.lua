@@ -146,7 +146,8 @@ local function impreso_latex(s, en_capitulo, fijo)
 %s\textbf{%s}\par\smallskip
 %s{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
 \end{minipage}]], latex(direccion(s)), qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
-    en_capitulo and "{\\footnotesize " .. INDICACION .. "\\par}\\smallskip\n" or "",
+    "{\\footnotesize " .. (en_capitulo and INDICACION or string.format(
+      "%s, página~\\pageref{datafora-%s}", s.capitulo, s.id)) .. "\\par}\\smallskip\n",
     latex(direccion(s)), base, latex(pagina))
   if not en_capitulo then
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
@@ -164,7 +165,8 @@ local function impreso_general(s, en_capitulo)
   local enlace = pandoc.Link(direccion(s), direccion(s))
   local bloques = pandoc.List({
     pandoc.Para({ pandoc.Str(en_capitulo and "Datáfora interactiva: " or ""), pandoc.Strong(s.titulo),
-      pandoc.LineBreak(), enlace }),
+      pandoc.LineBreak(), pandoc.Str(en_capitulo and "" or "Capítulo: " .. s.capitulo),
+      en_capitulo and pandoc.Str("") or pandoc.LineBreak(), enlace }),
     pandoc.Para({ pandoc.Image("Código QR de la simulación " .. s.titulo, qr(s), "",
       pandoc.Attr("", {}, { width = "110" })) }),
   })

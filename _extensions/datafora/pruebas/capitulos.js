@@ -21,6 +21,8 @@ const CASOS = [
   ["inf", "tipos-error", { alfa: 0.01, n: 200 }, "sube a 72.5%", ["72.5 %"]],
   ["comp", "comparar-medias", {}, "el valor p pasa de 0.122", ["0.122", "0.95"]],
   ["comp", "comparar-medias", { n: 40 }, "a 0.028, porque el error estándar baja de 0.95 a 0.67", ["0.028", "0.67"]],
+  ["comp", "comparar-medias", { dif: 0.9 }, "un valor p de 0.349", ["0.349"]],
+  ["comp", "comparar-medias", { dif: 0.9, n: 100 }, "y de 0.035 con 100", ["0.035"]],
   ["comp", "anova", {}, "F pasa de 3.4", ["3.4"]],
   ["comp", "anova", { dentro: 0.8 }, "3.4 a 10.4", ["10.4"]],
   ["comp", "chi-cuadrado", {}, "baja de 10.28", ["10.28"]],
