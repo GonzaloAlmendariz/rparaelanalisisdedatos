@@ -1,5 +1,5 @@
-<!-- Navegación de la web: grupos del menú, barra del teléfono, índice del
-     capítulo en una hoja inferior y ajustes del buscador. Aspecto en tema.scss. -->
+<!-- Navegación de la web: grupos del menú, barra del teléfono, hojas
+     inferiores del menú y del índice, y ajustes del buscador. Aspecto en tema.scss. -->
 <script>
 (function () {
   // El buscador encuentra las palabras con tilde aunque se escriban sin ella
@@ -14,13 +14,24 @@
         } }, indice);
       }
       add(doc) {
-        if (doc.href !== "index.html") super.add(doc); // la lista de capítulos no es un resultado
+        if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
+        // El texto de una sección empieza con su título, que el resultado ya muestra
+        const { section, text } = doc;
+        super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
         return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
       }
     };
   }
+
+  // Resalta en el resultado la palabra con tilde que se buscó sin ella
+  const resaltar = window.highlightMatch;
+  if (resaltar) window.highlightMatch = (consulta, texto) => {
+    const plano = texto ? sinTildes(texto).toLowerCase() : "";
+    const lugar = plano.length === texto?.length ? plano.indexOf(sinTildes(consulta).toLowerCase()) : -1;
+    return resaltar(lugar < 0 ? consulta : texto.slice(lugar, lugar + consulta.length), texto);
+  };
 
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   document.addEventListener("keydown", (e) => {
@@ -43,7 +54,6 @@
     a.title = "Código del libro en GitHub";
   });
 
-  document.querySelector(".navbar-toggler")?.setAttribute("aria-label", "Menú");
 
   // Grupos del menú lateral
   const enlaces = [...document.querySelectorAll("#quarto-sidebar .sidebar-item")];
@@ -68,49 +78,110 @@
   mostrar(document.querySelector("#quarto-sidebar .sidebar-link.active"), document.getElementById("quarto-sidebar"));
   const secciones = document.getElementById("TOC");
   if (secciones) new MutationObserver(() => {
-    if (!document.body.classList.contains("indice-abierto")) mostrar(secciones.querySelector("a.active"), document.getElementById("quarto-margin-sidebar"));
+    if (!document.body.classList.contains("hoja-abierta")) mostrar(secciones.querySelector("a.active"), document.getElementById("quarto-margin-sidebar"));
   }).observe(secciones, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
-  // Barra del teléfono: menú, título, buscador e índice del capítulo
+  // Teléfono y tableta: una barra con menú, buscador e índice. El menú y el
+  // índice se abren en una hoja inferior con el mismo encabezado y los mismos gestos
   const barra = document.querySelector(".quarto-secondary-nav .container-fluid");
-  const indice = document.getElementById("quarto-margin-sidebar");
-  if (!barra) return;
-  barra.querySelector(".quarto-btn-toggle")?.setAttribute("aria-label", "Menú del libro");
-  barra.insertAdjacentHTML("beforeend", '<button type="button" class="btn barra-buscar" aria-label="Buscar en el libro"><i class="bi bi-search" aria-hidden="true"></i></button>');
-  barra.querySelector(".barra-buscar").addEventListener("click", () => window.quartoOpenSearch?.());
-  if (!indice || !indice.querySelector("#TOC a")) return;
-
-  barra.insertAdjacentHTML("beforeend", '<button type="button" class="btn barra-indice" aria-controls="quarto-margin-sidebar" aria-expanded="false" aria-label="En este capítulo"><i class="bi bi-list-ul" aria-hidden="true"></i></button>');
-  const boton = barra.querySelector(".barra-indice");
-  const telon = document.createElement("div");
-  telon.className = "telon";
-  indice.before(telon);
-  indice.insertAdjacentHTML("afterbegin", '<button type="button" class="btn indice-cerrar" aria-label="Cerrar el índice"><i class="bi bi-x-lg" aria-hidden="true"></i></button>');
-  const cerrar = indice.querySelector(".indice-cerrar");
   const angosta = window.matchMedia("(max-width: 991.98px)");
+  const icono = (nombre) => `<i class="bi bi-${nombre}" aria-hidden="true"></i>`;
 
-  function abrir(si, devolverFoco) {
-    document.body.classList.toggle("indice-abierto", si);
-    boton.setAttribute("aria-expanded", String(si));
-    indice.inert = angosta.matches && !si;
-    if (si) {
-      indice.querySelector("#TOC a.active")?.scrollIntoView({ block: "center" });
-      cerrar.focus({ preventScroll: true });
-    } else if (devolverFoco) boton.focus({ preventScroll: true });
+  function hoja(panel, boton, nombre, encabezado) {
+    const telon = document.createElement("div");
+    telon.className = "telon";
+    panel.before(telon);
+    panel.classList.add("hoja");
+    panel.insertAdjacentHTML("afterbegin", `<div class="hoja-encabezado"><div>${encabezado}</div><button type="button" class="hoja-cerrar" aria-label="Cerrar">${icono("x-lg")}</button></div>`);
+    const cabeza = panel.querySelector(".hoja-encabezado"), cerrar = panel.querySelector(".hoja-cerrar");
+    boton.setAttribute("aria-label", nombre);
+    boton.setAttribute("aria-controls", panel.id);
+    const abierta = () => panel.classList.contains("abierta");
+
+    function abrir(si, devolverFoco) {
+      panel.classList.toggle("abierta", si);
+      document.body.classList.toggle("hoja-abierta", si);
+      boton.setAttribute("aria-expanded", String(si));
+      panel.inert = angosta.matches && !si;
+      if (si) {
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-modal", "true");
+        const actual = panel.querySelector("a.active");
+        const lugar = actual && actual.offsetParent ? actual.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + panel.scrollTop : 0;
+        panel.scrollTop = lugar > panel.clientHeight - 60 ? lugar - panel.clientHeight / 2 : 0; // la fila actual queda a la vista
+        cerrar.focus({ preventScroll: true });
+      } else {
+        panel.removeAttribute("role");
+        panel.removeAttribute("aria-modal");
+        if (devolverFoco) boton.focus({ preventScroll: true });
+      }
+    }
+    abrir(false);
+    angosta.addEventListener("change", () => abrir(false));
+    boton.addEventListener("click", () => abrir(!abierta()));
+    cerrar.addEventListener("click", () => abrir(false, true));
+    telon.addEventListener("click", () => abrir(false, true));
+    panel.addEventListener("click", (e) => { if (abierta() && e.target.closest("a[href]")) abrir(false); });
+    panel.addEventListener("keydown", (e) => {
+      if (!abierta()) return;
+      if (e.key === "Escape") abrir(false, true);
+      if (e.key !== "Tab") return;
+      const focos = [...panel.querySelectorAll("button, a[href]")].filter((x) => x.getClientRects().length);
+      const [primero, ultimo] = [focos[0], focos[focos.length - 1]];
+      if (document.activeElement === (e.shiftKey ? primero : ultimo)) { e.preventDefault(); (e.shiftKey ? ultimo : primero).focus(); }
+    });
+
+    // Deslizar el encabezado hacia abajo también cierra
+    let desde = null;
+    cabeza.addEventListener("touchstart", (e) => { desde = e.touches[0].clientY; panel.style.transition = "none"; }, { passive: true });
+    cabeza.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      panel.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - desde)}px)`;
+    }, { passive: false });
+    const soltar = (e) => {
+      panel.style.transition = panel.style.transform = "";
+      if (e.type === "touchend" && e.changedTouches[0].clientY - desde > 80) abrir(false, true);
+    };
+    cabeza.addEventListener("touchend", soltar);
+    cabeza.addEventListener("touchcancel", soltar);
   }
-  abrir(false);
-  angosta.addEventListener("change", () => abrir(false));
-  boton.addEventListener("click", () => abrir(!document.body.classList.contains("indice-abierto")));
-  cerrar.addEventListener("click", () => abrir(false, true));
-  telon.addEventListener("click", () => abrir(false, true));
-  indice.addEventListener("click", (e) => { if (e.target.closest("#TOC a")) abrir(false); });
-  indice.addEventListener("keydown", (e) => {
-    if (!document.body.classList.contains("indice-abierto")) return;
-    if (e.key === "Escape") abrir(false, true);
-    if (e.key !== "Tab") return;
-    const focos = [...indice.querySelectorAll("button, a[href]")].filter((x) => x.getClientRects().length);
-    const extremo = e.shiftKey ? focos[0] : focos[focos.length - 1];
-    if (document.activeElement === extremo) { e.preventDefault(); (e.shiftKey ? focos[focos.length - 1] : focos[0]).focus(); }
-  });
+
+  const TITULO = '<p class="hoja-titulo">R para el análisis de datos</p>';
+  const soltarBootstrap = (x) => ["data-bs-toggle", "data-bs-target", "onclick", "role"].forEach((a) => x.removeAttribute(a));
+
+  // La página de inicio no tiene menú lateral: se arma con su lista de capítulos
+  const botonInicio = document.querySelector(".navbar-toggler");
+  if (!barra) {
+    const fila = (a, texto) => `<li class="sidebar-item"><a class="sidebar-link" href="${a.getAttribute("href")}"><span class="menu-text">${texto}</span></a></li>`;
+    const capitulos = [...document.querySelectorAll(".indice ol a")].map((a) => fila(a,
+      `<span class="chapter-number">${a.querySelector(".indice-numero").textContent}</span><span class="chapter-title">${a.querySelector(".indice-titulo").innerHTML}</span>`));
+    const otras = [...document.querySelectorAll(".indice ul a")].map((a) => fila(a, a.innerHTML));
+    if (!botonInicio || !capitulos.length) return;
+    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Otras secciones</li>${otras.join("")}</ul></div></nav>`);
+    soltarBootstrap(botonInicio);
+    botonInicio.innerHTML = icono("list");
+    hoja(document.getElementById("quarto-sidebar"), botonInicio, "Menú del libro", TITULO);
+    return;
+  }
+
+  const menu = document.getElementById("quarto-sidebar"), botonMenu = barra.querySelector(".quarto-btn-toggle");
+  if (menu && botonMenu) {
+    // El menú deja de usar el panel lateral de Quarto
+    [botonMenu, ...barra.querySelectorAll("[data-bs-toggle]")].forEach(soltarBootstrap);
+    botonMenu.innerHTML = icono("list");
+    hoja(menu, botonMenu, "Menú del libro", TITULO);
+  }
+
+  barra.insertAdjacentHTML("beforeend", `<button type="button" class="btn barra-buscar" aria-label="Buscar en el libro">${icono("search")}</button>`);
+  barra.querySelector(".barra-buscar").addEventListener("click", () => window.quartoOpenSearch?.());
+
+  const indice = document.getElementById("quarto-margin-sidebar");
+  if (indice?.querySelector("#TOC a")) {
+    barra.insertAdjacentHTML("beforeend", `<button type="button" class="btn barra-indice">${icono("list-nested")}</button>`);
+    const numero = document.querySelector("#title-block-header .chapter-number")?.textContent;
+    const titulo = (document.querySelector("#title-block-header .chapter-title") ?? document.querySelector("#title-block-header h1.title"))?.innerHTML ?? "";
+    hoja(indice, barra.querySelector(".barra-indice"), "En este capítulo",
+      `${numero ? `<p class="hoja-capitulo">Capítulo ${numero}</p>` : ""}<p class="hoja-titulo">${titulo}</p>`);
+  }
 })();
 </script>
