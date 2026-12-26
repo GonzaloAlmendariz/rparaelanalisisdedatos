@@ -54,8 +54,10 @@ book:
 
 bibliography: references.bib
 
-# Composición de las páginas del PDF, y diseño de los ejercicios y del solucionario
+# Encabezado de los capítulos en la web, composición de las páginas del PDF, y
+# diseño de los ejercicios y del solucionario
 filters:
+  - estilos/apertura.lua
   - estilos/paginas.lua
   - estilos/ejercicios.lua
 
