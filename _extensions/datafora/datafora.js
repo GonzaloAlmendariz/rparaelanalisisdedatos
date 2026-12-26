@@ -182,7 +182,7 @@
       const limite = (fijo ? parseFloat(getComputedStyle(vista).top) + vista.offsetHeight : 64) + 8;
       const inicio = desde.getBoundingClientRect().top, fin = (hasta || desde).getBoundingClientRect().bottom + 12;
       const salto = inicio < limite ? inicio - limite : fin > window.innerHeight ? Math.min(fin - window.innerHeight, inicio - limite) : 0;
-      if (Math.abs(salto) > 2) window.scrollBy({ top: salto, behavior: quieto.matches ? "auto" : "smooth" });
+      if (Math.abs(salto) > 2) window.scrollTo({ top: window.scrollY + salto, behavior: quieto.matches ? "instant" : "smooth" });
     }
     const mostrarHoja = () => { if (modo === "pasos") dejarALaVista(guia.querySelector(".df-navegar"), guia.querySelector(".df-guia-texto")); else if (modo === "retos") dejarALaVista(retos.querySelector(".df-lugares"), retos.querySelector(".df-alternativas") || retos.querySelector(".df-reto-nota")); };
     // Pestañas: explorar con los controles, seguir la explicación o resolver los retos

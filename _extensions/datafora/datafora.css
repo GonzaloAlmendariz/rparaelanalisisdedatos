@@ -363,7 +363,8 @@ body:has(#quarto-header.fixed-top) .df-fija .df-vista { top: 57px; }
   .df-cifras dt { font-size: var(--df-t-nota); line-height: 1.25; }
   .df-cifras .df-color { width: 9px; height: 9px; margin-right: 5px; }
   .df-cifras dd { font-size: var(--df-t-seccion); white-space: nowrap; }
-  .df-hoja { padding: 14px; }
+  .df-hoja { padding: 10px 14px 14px; }
+  .df-tramos { margin: 8px 0; }
   .df-mandos { gap: 14px; }
   .df-seccion { gap: 10px; }
   .df-campo:has(> input[type="range"]) { gap: 0 10px; }
