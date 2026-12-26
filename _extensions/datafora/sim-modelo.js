@@ -309,6 +309,8 @@
     return { x, y, z };
   }
   const puntosDe = (v) => `${num(Math.abs(v), 2)} puntos`;
+  // La diferencia se calcula como zona urbana menos zona rural
+  const aFavor = (v) => (Math.abs(v) < 0.005 ? "" : ` a favor de la ${v > 0 ? "urbana" : "rural"}`);
   const cambio = (v) => (v < 0 ? "disminuye" : "aumenta");
   const enSoles = (v) => `${num(1000 * v, 0)} soles`;
   SIMS.interaccion = {
@@ -352,7 +354,7 @@
       { titulo: "Las dos zonas", texto: "El color indica la zona donde vive cada persona. La recta es la misma para todas, porque el modelo todavía no incluye la zona." },
       { titulo: "El modelo aditivo", texto: (e, d) => `Al agregar la zona, cada una tiene su recta. Las dos son paralelas: la diferencia es de ${puntosDe(d.en("aditivo", 3))} con cualquier ingreso.` },
       { titulo: "El modelo con interacción", texto: (e, d) => `Ahora cada zona tiene también su pendiente: ${num(d.rectas.interaccion[0].b, 2)} en la rural y ${num(d.rectas.interaccion[1].b, 2)} en la urbana. El coeficiente de la interacción es la diferencia entre ambas, ${num(d.inter, 2)}.` },
-      { titulo: "La diferencia según el ingreso", texto: (e, d) => `La diferencia entre las zonas ya no es una sola. Con 1500 soles es de ${puntosDe(d.en("interaccion", 1.5))} y con 4500, de ${puntosDe(d.en("interaccion", 4.5))}.` },
+      { titulo: "La diferencia según el ingreso", texto: (e, d) => { const [a, b] = [1.5, 4.5].map((v) => d.en("interaccion", v)); return `La diferencia entre las zonas ya no es una sola. Con 1500 soles es de ${puntosDe(a)}${aFavor(a) === aFavor(b) ? "" : aFavor(a)} y con 4500, de ${puntosDe(b)}${aFavor(a) === aFavor(b) ? `, siempre${aFavor(b)}` : aFavor(b)}.`; } },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, chico = W < 600, x0 = 30, x1 = chico ? W - 10 : Math.round(W * 0.6), y0 = chico ? 28 : 32, y1 = chico ? 208 : 304;
@@ -397,8 +399,8 @@
     lectura(e, d) {
       const fuera = e.ref < 1 ? " Nadie en los datos tiene ese ingreso, así que el resultado es una extrapolación." : "", b = (k) => d.R[k].b;
       if (e.modelo === "una") return `Por cada 1000 soles más de ingreso, la satisfacción esperada ${cambio(b(0))} ${puntosDe(b(0))}. El modelo no distingue entre zonas.`;
-      if (e.modelo === "aditivo") return `La diferencia entre las zonas es de ${puntosDe(d.brecha)} con cualquier ingreso, porque el modelo supone que la pendiente es la misma en las dos.${d.p < 0.05 ? " En estos datos no lo es: las pendientes por separado difieren de forma significativa." : ""}`;
-      return `Por cada 1000 soles más, la satisfacción esperada ${cambio(b(0))} ${puntosDe(b(0))} en la zona rural y ${cambio(b(1)) === cambio(b(0)) ? "" : `${cambio(b(1))} `}${puntosDe(b(1))} en la urbana. Con un ingreso de ${enSoles(e.ref)}, la diferencia entre las zonas es de ${puntosDe(d.brecha)}.${fuera}${d.p >= 0.05 ? " No hay evidencia suficiente de que las pendientes sean distintas en la población." : ""}`;
+      if (e.modelo === "aditivo") return `La diferencia entre las zonas es de ${puntosDe(d.brecha)}${aFavor(d.brecha)} con cualquier ingreso, porque el modelo supone que la pendiente es la misma en las dos.${d.p < 0.05 ? " En estos datos no lo es: las pendientes por separado difieren de forma significativa." : ""}`;
+      return `Por cada 1000 soles más, la satisfacción esperada ${cambio(b(0))} ${puntosDe(b(0))} en la zona rural y ${cambio(b(1)) === cambio(b(0)) ? "" : `${cambio(b(1))} `}${puntosDe(b(1))} en la urbana. Con un ingreso de ${enSoles(e.ref)}, la diferencia entre las zonas es de ${puntosDe(d.brecha)}${aFavor(d.brecha)}.${fuera}${d.p >= 0.05 ? " No hay evidencia suficiente de que las pendientes sean distintas en la población." : ""}`;
     },
     codigo(e) {
       const f = { una: "ingreso_miles", aditivo: "ingreso_miles + zona", interaccion: "ingreso_miles * zona" }[e.modelo], c = (v) => Number(v.toFixed(2));

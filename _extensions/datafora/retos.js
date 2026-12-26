@@ -53,6 +53,14 @@
     { texto: "Encuentra la variable para la que una torta tiene sentido y muéstrala así.", cumple: (e, d) => e.forma === "torta" && d.V.total,
       porque: "Los países de cada continente se suman y dan un total de 142. Un promedio por continente no se suma." },
   ];
+  R["tablas-contingencia"] = [
+    { texto: "En una encuesta, 80\u00a0% de quienes usan bicicleta tiene menos de 40 años. ¿Qué indica ese porcentaje?", ops: ["De cada 10 personas menores de 40 años, 8 usan bicicleta", "De cada 10 personas encuestadas, 8 usan bicicleta y tienen menos de 40", "De cada 10 personas que usan bicicleta, 8 tienen menos de 40 años"], correcta: 2,
+      porque: "La base son quienes usan bicicleta. Para saber qué parte de las personas jóvenes la usa hay que dividir entre las personas jóvenes." },
+    { texto: "Con los porcentajes por fila, encuentra un continente en el que todos los países tengan el mismo nivel.", cumple: (e, d) => e.base === "fila" && d.v === 1,
+      porque: "Un 100\u00a0% puede venir de grupos muy distintos: con los límites iniciales ocurre en Europa, con 30 países, y en Oceanía, con 2." },
+    { texto: "Con los porcentajes por fila, consigue que 70\u00a0% o más de los países de África tenga un nivel bajo.", cumple: (e, d) => e.base === "fila" && d.i === 0 && d.j === 0 && d.v >= 0.7,
+      porque: "Los países son los mismos. El resultado cambia porque los niveles se definieron con otros límites, y por eso conviene informarlos." },
+  ];
   R.correlacion = [
     { texto: "Si los puntos forman una U, ¿cuánto vale la correlación?", ops: ["Cerca de 1", "Cerca de 0", "Cerca de \u22121"], correcta: 1,
       porque: "La correlación solo mide la relación lineal. Compruébalo con la relación curva." },
@@ -63,7 +71,7 @@
   ];
   R["grandes-numeros"] = [
     { texto: "El 3 no ha salido en los últimos diez lanzamientos de un dado justo. ¿Qué pasa con su probabilidad en el siguiente?", ops: ["Sube, porque el 3 está atrasado", "Sigue siendo 1 de 6", "Baja, porque el dado evita el 3"], correcta: 1,
-      porque: "El dado no tiene memoria. La proporción se acerca a su valor porque cada racha pesa menos entre muchos lanzamientos." },
+      porque: "Cada lanzamiento es independiente de los anteriores. La proporción se acerca a su valor porque cada racha pesa menos entre muchos lanzamientos." },
     { texto: "Lanza el dado trucado las veces necesarias para distinguirlo del justo: 1000 o más.", cumple: (e) => e.dado === "trucado" && e.total >= 1000,
       porque: "Con pocos lanzamientos, los dos dados se confunden. Con muchos, el 3 se acerca a 25\u00a0%." },
     { texto: "Se lanza un dado justo 10\u00a0000 veces. ¿Cuántas veces saldrá el 3?", ops: ["Exactamente 1667, porque son muchos lanzamientos", "Cerca de 1667, con una diferencia de decenas", "Cualquier cantidad entre 1000 y 2500 es posible"], correcta: 1,
@@ -279,6 +287,10 @@
     "Un informe muestra este gráfico y concluye que el PIB per cápita medio de Oceanía es más de 40 veces el de África.",
     [VALIDA, "La conclusión se basa en la altura de las barras, y el eje no empieza en 0", "Los continentes debían ordenarse de mayor a menor para comparar sus valores"], 1,
     "Los valores son 29 810 y 3089 dólares: el de Oceanía es 9.7 veces el de África.", (e, d) => d.dibujo > 40 && Math.abs(d.razon - 9.65) < 0.05);
+  revision("tablas-contingencia", { base: "columna", continente: "0", nivel: "0", baja: 50, alta: 70 },
+    "Con esta tabla se informa que 94.7\u00a0% de los países de África tiene una esperanza de vida baja.",
+    ["El porcentaje se calculó sobre los países con nivel bajo, no sobre los de África", "El porcentaje debía calcularse sobre el total de los 142 países de la base", VALIDA], 0,
+    "De los países con nivel bajo, 94.7\u00a0% está en África. De los países de África, 34.6\u00a0% tiene un nivel bajo.", (e, d, c) => c.includes("94.7") && c.includes("34.6"));
   revision("correlacion", { forma: "lineal", r: 0, n: 10, atipico: true, ax: 4, ay: 4 },
     "La correlación es de 0.62. Se concluye que las dos variables aumentan juntas.",
     [VALIDA, "El resultado depende de un solo caso", "Una correlación de 0.62 es muy baja para concluir algo"], 1,
@@ -397,6 +409,9 @@
   pistas("graficos-escalas",
     ["Esa es la proporción entre los valores. Las barras se miden desde el inicio del eje.", "Resta 50 a cada valor y compara los resultados.", null],
     ["Divide los dos valores que aparecen sobre las barras.", null, "El orden facilita la lectura, pero no cambia la altura de las barras."]);
+  pistas("tablas-contingencia",
+    ["Ese porcentaje se calcularía entre las personas menores de 40 años. Revisa de quiénes habla la frase.", "Ese porcentaje se calcularía entre todas las personas encuestadas. Revisa de quiénes habla la frase.", null],
+    [null, "Ese sería el porcentaje del total, que responde otra pregunta. La frase habla solo de los países de África.", "Mira qué celdas suman 100\u00a0% y compáralas con el grupo que nombra la frase."]);
   pistas("correlacion",
     ["Haría falta que los puntos subieran a lo largo de una recta. En una U, la mitad baja.", null, "Haría falta que los puntos bajaran a lo largo de una recta. En una U, la mitad sube."],
     ["Quita el caso atípico y mira cuánto vale la correlación.", null, "El problema no es el tamaño del número. Mira de dónde sale."]);

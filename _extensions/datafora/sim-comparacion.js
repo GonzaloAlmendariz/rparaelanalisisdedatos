@@ -61,7 +61,7 @@
     lectura(e, d) {
       const ic = `El intervalo de confianza de 95\u00a0% para la diferencia va de ${num(d.desde, 1)} a ${num(d.hasta, 1)} horas`;
       return d.p <= 0.05 ? `Se rechaza H\u2080: una diferencia así sería poco frecuente si en la población no hubiera ninguna. ${ic} y no incluye el 0.`
-        : `No se rechaza H\u2080: el azar del muestreo da diferencias como esta con frecuencia. ${ic} e incluye el 0.`;
+        : `No se rechaza H\u2080: el azar del muestreo basta para explicar una diferencia como esta. ${ic} e incluye el 0.`;
     },
     codigo: (e, d) => `# Dos muestras con la media y la desviación elegidas\nz1 = scale(rnorm(${d.n}))[, 1]\nz2 = scale(rnorm(${d.n}))[, 1]\nmujeres = 12 + ${num(e.de, 1)} * z1\nhombres = ${num(12 + e.dif, 1)} + ${num(e.de, 1)} * z2\n\nt.test(hombres, mujeres)`,
     pie: "Los datos son simulados. El botón Usar datos del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
@@ -412,7 +412,7 @@
       });
       s += capa(verQ, q);
       // Un cuadrado por estudio
-      const col = chico ? 20 : 10, lado = chico ? Math.min(16, (W - 4) / 20) : Math.min(24, (W - corte - 24) / 10), gx = chico ? (W - 20 * lado) / 2 : W - 10 * lado - 2, gy = chico ? y1 + 64 : y0 + 26;
+      const col = chico ? 20 : 10, lado = chico ? Math.min(16, (W - 4) / 20) : Math.min(24, (W - corte - 24) / 10), gx = chico ? (W - 20 * lado) / 2 : W - 10 * lado - 2, gy = chico ? y1 + 71 : y0 + 26;
       let c = chico ? texto(2, gy - 10, `Con error tipo I: ${d.con} de 100 estudios`, "start", 'font-weight="600"') : texto(gx, gy - 28, "Estudios con error tipo I", "start", 'class="df-eje"') + texto(gx, gy - 9, `${d.con} de 100`, "start", 'font-weight="600"');
       d.errores.forEach((n, i) => {
         const x = gx + (i % col) * lado, y = gy + Math.floor(i / col) * lado, este = i === e.estudio - 1;
@@ -729,8 +729,8 @@
       ["Valor p", e.total < 100 ? "Sin calcular" : d.extremas === 0 ? `&lt; ${Number((1 / e.total).toFixed(4))}` : num(d.p, 3)]],
     lectura(e, d) {
       if (e.total < 100) return "Cada permutación reparte al azar las etiquetas de mujer y hombre. Con 100 o más se calcula el valor p.";
-      return d.p <= 0.05 ? "Repartir las etiquetas al azar casi nunca produce una diferencia tan grande como la observada. Con un \u03b1 de 5\u00a0%, se rechaza que el género y las horas de ocio sean independientes."
-        : "Repartir las etiquetas al azar produce con frecuencia una diferencia tan grande como la observada. No se rechaza que las variables sean independientes.";
+      const parte = d.extremas === 0 ? "Ninguna permutación dio una diferencia tan grande como la observada." : `Al repartir las etiquetas al azar, ${pct(d.p)} de las permutaciones ${d.extremas === 1 ? "dio" : "dieron"} una diferencia igual o mayor que la observada.`;
+      return `${parte} Con un \u03b1 de 5\u00a0%, ${d.p <= 0.05 ? "se rechaza" : "no se rechaza"} que el género y las horas de ocio sean independientes.`;
     },
     codigo: (e, d) => `genero = rep(c("mujer", "hombre"), each = ${d.n})\nhoras = c(12 + 2.4 * scale(rnorm(${d.n}))[, 1],\n          ${num(12 + e.dif, 1)} + 2.4 * scale(rnorm(${d.n}))[, 1])\n\ndiferencia = function(g) mean(horas[g == "hombre"]) - mean(horas[g == "mujer"])\nobservada = diferencia(genero)\n\n# sample() reparte las etiquetas al azar\nnula = replicate(${e.total}, diferencia(sample(genero)))\nmean(abs(nula) >= abs(observada))`,
     pie: "Los datos son simulados, con una dispersión como la de datos/horas_ocio.csv.",
