@@ -19,6 +19,13 @@
     return true;
   }
 
+  // La primera simulación con retos pendientes, a partir de una y volviendo al inicio
+  let enOrden = [];
+  function conRetosPendientes(lista, desde) {
+    const i = lista.findIndex((s) => s.id === desde) + 1;
+    return [...lista.slice(i), ...lista.slice(0, i)].find((s) => cuantos(s.id) < (RETOS[s.id] || []).length);
+  }
+
   function crear(etiqueta, clase, html) {
     const el = document.createElement(etiqueta);
     if (clase) el.className = clase;
@@ -182,7 +189,7 @@
       const limite = (fijo ? parseFloat(getComputedStyle(vista).top) + vista.offsetHeight : 64) + 8;
       const inicio = desde.getBoundingClientRect().top, fin = (hasta || desde).getBoundingClientRect().bottom + 12;
       const salto = inicio < limite ? inicio - limite : fin > window.innerHeight ? Math.min(fin - window.innerHeight, inicio - limite) : 0;
-      if (Math.abs(salto) > 2) window.scrollBy({ top: salto, behavior: quieto.matches ? "auto" : "smooth" });
+      if (Math.abs(salto) > 2) window.scrollTo({ top: window.scrollY + salto, behavior: quieto.matches ? "instant" : "smooth" });
     }
     const mostrarHoja = () => { if (modo === "pasos") dejarALaVista(guia.querySelector(".df-navegar"), guia.querySelector(".df-guia-texto")); else if (modo === "retos") dejarALaVista(retos.querySelector(".df-lugares"), retos.querySelector(".df-alternativas") || retos.querySelector(".df-reto-nota")); };
     // Pestañas: explorar con los controles, seguir la explicación o resolver los retos
@@ -258,7 +265,8 @@
         : resp !== undefined ? `<p class="df-reto-nota"><b>No es correcto.</b> ${reto.pistas[resp]}</p>`
           : reto.ops ? "" : '<p class="df-reto-nota">Se resuelve con los controles.</p>';
       const sigue = hecho ? lista.findIndex((_, i) => !hechos.includes(i)) : -1;
-      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div>${reto.caso ? '<p class="df-reto-tipo">Revisión de una conclusión</p>' : ""}<p class="df-reto-texto">${reto.texto}</p>${reto.caso ? `<button type="button" class="df-boton df-ver-caso" data-caso>${verCaso === actual ? "Volver a mis valores" : "Ver el caso en el gráfico"}</button><p class="df-sobre df-que-responder">Evaluación de la conclusión</p>` : ""}${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : ""}`);
+      const proxima = hecho && enPagina && sigue < 0 ? conRetosPendientes(enOrden, SIM) : undefined;
+      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div>${reto.caso ? '<p class="df-reto-tipo">Revisión de una conclusión</p>' : ""}<p class="df-reto-texto">${reto.texto}</p>${reto.caso ? `<button type="button" class="df-boton df-ver-caso" data-caso>${verCaso === actual ? "Volver a mis valores" : "Ver el caso en el gráfico"}</button><p class="df-sobre df-que-responder">Evaluación de la conclusión</p>` : ""}${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : hecho && proxima ? `<a class="df-boton df-principal df-otra" href="#${proxima.id}/retos"><span>Más retos</span>${proxima.titulo}</a>` : ""}`);
       ponerLectura();
     }
     if (lista.length) {
@@ -499,10 +507,14 @@
       apoyo.hidden = !sim.leyenda && !ayuda;
       const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
       if (pre.textContent !== codigoR) pre.textContent = codigoR;
-      archivo.hidden = !tabla;
-      if (tabla && archivo.dataset.base !== tabla) {
-        archivo.dataset.base = tabla;
-        archivo.innerHTML = `<a class="df-boton" href="https://github.com/gonzaloalmendariz/rparaelanalisisdedatos/blob/main/datos/${tabla}" target="_blank" rel="noopener">Obtener ${tabla}</a><span>El archivo se guarda en la carpeta <code>datos</code> del proyecto.</span>`;
+      // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
+      const alAzar = /\b(rnorm|runif|rexp|rbinom|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
+      const clave = `${tabla || ""} ${alAzar}`;
+      archivo.hidden = !tabla && !alAzar;
+      if (archivo.dataset.base !== clave) {
+        archivo.dataset.base = clave;
+        archivo.innerHTML = (tabla ? `<a class="df-boton" href="https://github.com/gonzaloalmendariz/rparaelanalisisdedatos/blob/main/datos/${tabla}" target="_blank" rel="noopener">Obtener ${tabla}</a><span>El archivo se guarda en la carpeta <code>datos</code> del proyecto.</span>` : "") +
+          (alAzar ? "<span>El código usa valores al azar y su resultado cambia en cada ejecución. Con <code>set.seed(123)</code> en la primera línea, se repite.</span>" : "");
       }
       comprobarRetos(d);
       svg.setAttribute("aria-label", lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : `Gráfico. ${lectura.textContent}`);
@@ -641,10 +653,10 @@
     const portada = crear("div", "df-portada");
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
       <p>Cambia un valor y observa qué ocurre. Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
-      <p class="df-avance"></p></div></div>
+      <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
       <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
       <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton" data-ir="${i}">${g}</button>`).join("")}</nav>` +
-      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden></p></div></div>
+      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
     const dibujarMini = (x) => { ver.unobserve(x); if (!x.firstChild) x.innerHTML = miniatura(x.dataset.mini); };
@@ -689,13 +701,21 @@
         portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : `${t} retos`;
       }
       // El avance de un capítulo aparece desde su primer reto resuelto
-      portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.textContent = `Retos resueltos: ${h} de ${t}`; });
+      portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.firstChild.textContent = `Retos resueltos: ${h} de ${t}`;
+        const s = conRetosPendientes(lista.filter((x) => x.capitulo === grupos[i])), a = p.lastChild;
+        a.hidden = !s;
+        if (s) { a.href = `#${s.id}/retos`; a.setAttribute("aria-label", `Continuar con los retos de ${s.titulo}`); }
+      });
+      const s = conRetosPendientes(lista), seguir = portada.querySelector(".df-seguir");
+      seguir.hidden = !s;
+      if (s) { seguir.href = `#${s.id}/retos`; seguir.textContent = hechos ? `Continuar con los retos: ${s.titulo}` : "Empezar con los retos"; }
       portada.querySelector(".df-avance").textContent = `${lista.length} simulaciones. Retos resueltos: ${hechos} de ${total}.`;
     };
     return portada;
   }
   function montarPanel(panel) {
     const lista = JSON.parse(panel.querySelector("script").textContent), titulo = document.title;
+    enOrden = lista;
     const imagenes = panel.dataset.imagenes || new URL("flor/", ORIGEN).href;
     panel.textContent = "";
     const barraPagina = crear("nav", "df-barra"), lugar = crear("div", "df-lugar");
@@ -738,7 +758,7 @@
     const portada = montarPortada(lista, grupos, imagenes);
     panel.append(barraPagina, lugar, portada);
     const cajas = {};
-    let primera = true, altura = 0;
+    let primera = true, altura = 0, anterior;
     function abrir() {
       const [ruta, consulta] = decodeURIComponent(location.hash.slice(1)).split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
       if (s && !portada.hidden) altura = window.scrollY;
@@ -749,6 +769,9 @@
         portada.actualizar();
         document.title = titulo;
         if (!primera) window.scrollTo(0, altura);
+        // La tarjeta de la que se vuelve queda a la vista
+        const tarjeta = anterior && portada.querySelector(`.df-tarjeta[href="#${anterior}"]`), r = tarjeta && tarjeta.getBoundingClientRect();
+        if (r && r.height && (r.top < 60 || r.bottom > window.innerHeight)) tarjeta.scrollIntoView({ block: "center", behavior: "instant" });
       } else {
         if (!cajas[s.id]) {
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
@@ -774,6 +797,12 @@
         abridor.querySelector("b").textContent = s.titulo;
         opciones.forEach((a, k) => { if (k === i) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
       }
+      // Con el teclado, el foco sigue en la simulación abierta o vuelve a su tarjeta
+      if (!primera && !document.activeElement.offsetParent) {
+        const destino = s ? cajas[s.id].querySelector(".df-titulo") : portada.querySelector(`.df-tarjeta[href="#${anterior}"]`);
+        if (destino) { if (s) destino.tabIndex = -1; destino.focus({ preventScroll: true }); }
+      }
+      anterior = s && s.id;
       primera = false;
     }
     window.addEventListener("hashchange", abrir);
