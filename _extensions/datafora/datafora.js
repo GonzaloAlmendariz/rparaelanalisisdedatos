@@ -36,8 +36,8 @@
   // Cambia la dirección sin agregar un paso al historial
   const ponerDireccion = (d) => { try { history.replaceState(null, "", d); } catch { /* la página no permite cambiarla */ } };
 
-  // "valor p" no se corta al final de una línea
-  const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ");
+  // "valor p" y "5 %" no se cortan al final de una línea
+  const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ").replace(/(\d) %/g, "$1\u00a0%");
   const sinEtiquetas = (t) => crear("p", "", t).textContent;
 
   // Un enlace puede llevar los valores de la simulación: #correlacion?r=0.5&n=100
@@ -108,7 +108,10 @@
     hoja.setAttribute("role", "tabpanel");
     hoja.append(guia, retos, mandos);
     panel.append(pestanas, hoja);
-    cuerpo.append(vista, apoyo, panel, lectura);
+    // Con el panel al lado, esta columna queda a la vista mientras se recorren los controles
+    const lado = crear("div", "df-lado");
+    lado.append(vista, apoyo, lectura);
+    cuerpo.append(lado, panel);
     for (const [el, k] of [[vista, "resultado"], [pestanas, "pestanas"], [hoja, "controles"]]) el.dataset.ayuda = k;
     const codigo = crear("details", "df-codigo", "<summary>Código en R</summary>");
     const pre = crear("pre"), copiar = crear("button", "df-boton", "Copiar");
