@@ -5,7 +5,7 @@
     { en: "lista", titulo: "Lista de simulaciones", texto: "Las simulaciones están ordenadas por capítulo. Junto a cada una se ven los retos que ya resolviste." },
     { en: "resultado", titulo: "Resultado y gráfico", texto: "Las cifras y el gráfico cambian con cada control. Algunos gráficos también se pueden arrastrar." },
     { en: "pestanas", titulo: "Formas de usar la simulación", texto: "Explorar tiene los controles. Paso a paso explica cómo se obtiene el resultado. Retos tiene preguntas y metas." },
-    { en: "codigo", titulo: "Código en R", texto: "El código cambia con los controles y repite en R lo que se ve en el gráfico." },
+    { en: "codigo", titulo: "Código en R", texto: "El código cambia con los controles y repite el cálculo en R. Se puede copiar." },
     { en: "controles", titulo: "Panel", texto: "Para empezar, cambia un valor en Explorar y observa el gráfico. Restablecer valores devuelve los iniciales." },
   ];
   const aLaVista = (en) => [...document.querySelectorAll(`[data-ayuda="${en}"]`)].find((e) => e.getClientRects().length);
