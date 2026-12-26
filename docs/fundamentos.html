@@ -67,7 +67,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-53a37125ef48fd28fdbba7aa6500d071.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/datafora-3.4.0/estadistica.js"></script>
 <script src="site_libs/quarto-contrib/datafora-3.4.0/datos.js"></script>
 <script src="site_libs/quarto-contrib/datafora-3.4.0/base.js"></script>
@@ -108,6 +108,7 @@ div.csl-indent {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<style>#title-block-header { --fondo: #fbecd0; } #title-block-header::after { background-image: url("images/web/capitulo-1.webp") !important; }</style>
 
 
 <link rel="stylesheet" href="estilos/styles.css">
@@ -338,6 +339,20 @@ div.csl-indent {
 <p>Por ejemplo, si realizamos una encuesta sobre la opinión pública respecto a una política gubernamental, en lugar de listar cada respuesta individual, podríamos presentar los resultados mediante un gráfico de barras que muestre el porcentaje de personas a favor, en contra o neutrales. Estos resúmenes visuales y numéricos se denominan <strong>estadísticas descriptivas</strong>. Utilizamos las estadísticas descriptivas para simplificar los datos a una forma más manejable y comprensible para describir el comportamiento de nuestros datos y explorar posibles asociaciones importantes.</p>
 <p>La <strong>inferencia</strong> es el proceso de usar datos para sacar conclusiones sobre algo más amplio. Nos ayuda a entender y generalizar sobre aquello que está sucediendo en el presente y también nos permite predecir cómo podrían comportarse los datos en el futuro o bajo diferentes condiciones. Este enfoque es especialmente útil cuando no podemos observar todas los casos posibles, pero contamos con una muestra representativa.</p>
 <p>Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y descubrimos que el 60% de los participantes apoyan una política, podemos usar esta información para estimar que algo similar podría ocurrir en toda la población. Además, la inferencia puede ayudarnos a predecir cómo cambiarán las ventas de un producto el próximo mes o a entender cómo una nueva medicina podría afectar a los pacientes en un ensayo clínico. Hablaremos más sobre la representatividad en el apartado del muestreo (1.4)</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-etapas-estudio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-etapas-estudio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-etapas-estudio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-etapas-estudio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.1: Diseño, descripción e inferencia en una encuesta (datos de ejemplo)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 </section>
 <section id="datos" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="datos"><span class="header-section-number">1.2</span> Datos</h2>
@@ -368,7 +383,7 @@ div.csl-indent {
 <img src="fundamentos_files/figure-html/fig-observacion-lima-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-observacion-lima-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;1.1: Observación y variable en un conjunto de datos de Lima
+Figura&nbsp;1.2: Observación y variable en un conjunto de datos de Lima
 </figcaption>
 </figure>
 </div>
@@ -416,6 +431,20 @@ Figura&nbsp;1.1: Observación y variable en un conjunto de datos de Lima
 <li><p><strong>Nivel de educación:</strong> Primaria, secundaria, universidad, posgrado.</p></li>
 </ul></li>
 </ol>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-tipos-variables" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tipos-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-tipos-variables-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tipos-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.3: Tipos de variables, con un ejemplo de cada uno
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Es muy importante tener un conocimiento claro de las variables presentes en el estudio y su forma de medición. Finalmente, son el tipo de variables las que determinarán el tipo de análisis que se va a realizar y la herramienta estadística adecuada.</p>
 </section>
 </section>
@@ -424,7 +453,35 @@ Figura&nbsp;1.1: Observación y variable en un conjunto de datos de Lima
 <p>Cuando investigamos fenómenos sociales, una de las primeras preguntas que surge es cómo recolectar datos de una población amplia sin la necesidad de entrevistar a cada uno de sus miembros. Esta tarea puede ser especialmente compleja en ciudades grandes o regiones extensas, donde abarcar a toda la población es prácticamente imposible debido a las limitaciones de tiempo, recursos y logística. Por ello, el&nbsp;<strong>muestreo</strong>&nbsp;es una herramienta indispensable.</p>
 <p>El muestreo permite estudiar a una parte de la población en lugar de examinarla por completo, logrando así simplificar el proceso de recolección de datos. La idea principal es seleccionar un grupo más pequeño, llamado muestra, que refleje las características de la población total. Y, aunque el muestreo tenga ciertas limitaciones que aclararemos en los próximos capítulos, nos ayuda a responder nuestras preguntas sobre la sociedad de manera más rápida, económica y eficiente.</p>
 <p>Al hablar de muestreo, es inevitable considerar la <strong>representatividad</strong>. La representatividad asegura que la muestra refleje las características clave de la población total, como edad, género, nivel socioeconómico y región geográfica. Sin representatividad, las conclusiones obtenidas pueden estar sesgadas y no ser aplicables a toda la población. Si no logramos que la muestra sea representativa, es probable que nuestras conclusiones estén <strong>sesgadas</strong>. Por ejemplo, si en una encuesta sobre transporte público solo incluimos a personas que viven cerca de estaciones principales, no podremos entender las dificultades que enfrentan quienes viven en la periferia. En este caso, los resultados obtenidos no reflejarían la realidad del sistema de transporte para toda la población.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-sesgo-seleccion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sesgo-seleccion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-sesgo-seleccion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sesgo-seleccion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.4: Muestra sesgada: solo personas que viven cerca de la estación
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Para asegurar la representatividad, nuestra selección para la muestra debe ser lo más imparcial posible, y aquí es donde la aleatoriedad juega un papel crucial. Al seleccionar individuos al azar, se minimiza el sesgo. La <strong>aleatoriedad</strong> ayuda a que cada individuo tenga una probabilidad conocida de ser seleccionado (en el caso más simple, la misma para todos), aumentando la probabilidad de que la muestra refleje las características de toda la población. Por ejemplo, si la población tiene un 60% de adultos jóvenes y un 40% de adultos mayores, la aleatoriedad hace probable que la muestra tenga una proporción similar de ambos grupos. De esta manera, logramos que la muestra sea representativa y que las conclusiones obtenidas puedan ser aplicadas al resto de la población con mayor confianza.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-poblacion-muestra" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-poblacion-muestra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-poblacion-muestra-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-poblacion-muestra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.5: Una muestra al azar que conserva la composición de la población
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <section id="tipos-de-muestreo" class="level3" data-number="1.4.1">
 <h3 data-number="1.4.1" class="anchored" data-anchor-id="tipos-de-muestreo"><span class="header-section-number">1.4.1</span> Tipos de muestreo</h3>
 <p>Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo. Para acercarnos a eso, cada sujeto de la población debe tener una probabilidad conocida de ser seleccionado (puede ser distinta entre grupos, si después se corrige con ponderadores) y la muestra debe tener un tamaño suficiente para reflejar la distribución de las variables estudiadas. <span class="citation" data-cites="otzen2017muestreo">Otzen y Manterola (<a href="references.html#ref-otzen2017muestreo" role="doc-biblioref">2017</a>)</span> establecen una clara distinción:</p>
@@ -440,7 +497,7 @@ Figura&nbsp;1.1: Observación y variable en un conjunto de datos de Lima
 <img src="fundamentos_files/figure-html/fig-muestreo-simple-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;1.2: Muestreo aleatorio simple: 8 personas elegidas al azar entre 32
+Figura&nbsp;1.6: Muestreo aleatorio simple: 8 personas elegidas al azar entre 32
 </figcaption>
 </figure>
 </div>
@@ -455,7 +512,7 @@ Figura&nbsp;1.2: Muestreo aleatorio simple: 8 personas elegidas al azar entre 32
 <img src="fundamentos_files/figure-html/fig-muestreo-estratificado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-estratificado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;1.3: Muestreo estratificado: selección al azar de un tercio de cada estrato
+Figura&nbsp;1.7: Muestreo estratificado: selección al azar de un tercio de cada estrato
 </figcaption>
 </figure>
 </div>
@@ -470,7 +527,7 @@ Figura&nbsp;1.3: Muestreo estratificado: selección al azar de un tercio de cada
 <img src="fundamentos_files/figure-html/fig-muestreo-sistematico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-sistematico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;1.4: Muestreo sistemático: una de cada cuatro personas de la lista (k = 4)
+Figura&nbsp;1.8: Muestreo sistemático: una de cada cuatro personas de la lista (k = 4), desde un inicio al azar
 </figcaption>
 </figure>
 </div>
@@ -485,7 +542,7 @@ Figura&nbsp;1.4: Muestreo sistemático: una de cada cuatro personas de la lista 
 <img src="fundamentos_files/figure-html/fig-muestreo-conglomerados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-conglomerados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;1.5: Muestreo por conglomerados: tres distritos elegidos al azar, con todos sus habitantes
+Figura&nbsp;1.9: Muestreo por conglomerados: tres distritos elegidos al azar, con todos sus habitantes
 </figcaption>
 </figure>
 </div>
@@ -495,8 +552,36 @@ Figura&nbsp;1.5: Muestreo por conglomerados: tres distritos elegidos al azar, co
 <p><strong>Técnicas de muestreo no probabilístico</strong></p>
 <p>En el muestreo no probabilístico, la selección de participantes no sigue un principio de aleatoriedad, lo que limita su representatividad. Sin embargo, estas técnicas son útiles en estudios exploratorios o cualitativos.</p>
 <ul>
-<li><p><strong>Por conveniencia:</strong> Se seleccionan participantes accesibles y disponibles. Por ejemplo, un estudio sobre los efectos del alza de precios de los alimentos se realiza entrevistando a las personas que asisten a un mercado local durante un fin de semana. Los participantes son seleccionados por su proximidad al encuestador, lo que permite recolectar datos rápidamente, aunque con un sesgo hacia personas que frecuentan ese mercado en particular o a esa hora en específico.</p></li>
-<li><p><strong>Intencional o de juicio:</strong> Los investigadores seleccionan a participantes que consideran relevantes para el estudio. Por ejemplo, en un estudio sobre líderes comunitarios, se entrevistaría solo a líderes reconocidos en la comunidad.</p></li>
+<li><p><strong>Por conveniencia:</strong> Se seleccionan participantes accesibles y disponibles. Por ejemplo, un estudio sobre los efectos del alza de precios de los alimentos se realiza entrevistando a las personas que asisten a un mercado local durante un fin de semana. Los participantes son seleccionados por su proximidad al encuestador, lo que permite recolectar datos rápidamente, aunque con un sesgo hacia personas que frecuentan ese mercado en particular o a esa hora en específico.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-muestreo-conveniencia" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-muestreo-conveniencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-muestreo-conveniencia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-conveniencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.10: Muestreo por conveniencia: solo participan personas que están en el mercado
+</figcaption>
+</figure>
+</div>
+</div>
+</div></li>
+<li><p><strong>Intencional o de juicio:</strong> Los investigadores seleccionan a participantes que consideran relevantes para el estudio. Por ejemplo, en un estudio sobre líderes comunitarios, se entrevistaría solo a líderes reconocidos en la comunidad.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-muestreo-intencional" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-muestreo-intencional-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-muestreo-intencional-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-intencional-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.11: Muestreo intencional: seis líderes comunitarios
+</figcaption>
+</figure>
+</div>
+</div>
+</div></li>
 </ul>
 <p>En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real.</p>
 <section class="datafora" id="datafora-muestreo" data-sim="muestreo" data-titulo="Métodos de muestreo"><p>Datáfora interactiva: Métodos de muestreo. Esta simulación necesita JavaScript.</p></section>
@@ -588,6 +673,20 @@ Tabla&nbsp;1.1: Métodos de muestreo, ventajas y limitaciones
 <li><p><strong>Intervalos de confianza:</strong> Indican el rango dentro del cual es probable que se encuentre el valor real de la población. Por ejemplo, si calculamos que el 60% de nuestra muestra apoya una determinada política, un intervalo de confianza nos muestra, con cierto grado de seguridad, un rango donde este porcentaje podría estar en la población general, como entre el 57% y el 63%.</p></li>
 <li><p><strong>Modelos de regresión:</strong> Permiten analizar relaciones entre variables. Por ejemplo, podríamos investigar si existe una relación significativa entre el ingreso familiar y el uso de transporte público subsidiado, controlando otras variables como la distancia al trabajo o el género.</p></li>
 </ul>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-descriptiva-inferencial" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-descriptiva-inferencial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-descriptiva-inferencial-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-descriptiva-inferencial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.12: La misma encuesta, descrita y generalizada a la población
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Hay que entender que la estadística descriptiva e inferencial son herramientas complementarias. La descriptiva se encarga de organizar y resumir los datos para hacerlos comprensibles, destacando patrones, tendencias y características principales de un conjunto de datos. La estadística inferencial utiliza esos resúmenes para hacer generalizaciones y responder preguntas sobre una población más amplia. A través de la inferencia, podemos ir más allá de los datos observados para hacer estimaciones, probar hipótesis y explorar relaciones entre variables.</p>
 </section>
 <section id="flor-y-el-transporte-público-en-lima-metropolitana" class="level2" data-number="1.6">
@@ -997,11 +1096,15 @@ Ragin, Charles C. 2007. <em>Construcción de la investigación social: Introducc
   const botonInicio = document.querySelector(".navbar-toggler");
   if (!barra) {
     const fila = (a, texto) => `<li class="sidebar-item"><a class="sidebar-link" href="${a.getAttribute("href")}"><span class="menu-text">${texto}</span></a></li>`;
-    const capitulos = [...document.querySelectorAll(".indice ol a")].map((a) => fila(a,
-      `<span class="chapter-number">${a.querySelector(".indice-numero").textContent}</span><span class="chapter-title">${a.querySelector(".indice-titulo").innerHTML}</span>`));
-    const otras = [...document.querySelectorAll(".indice ul a")].map((a) => fila(a, a.innerHTML));
+    const tarjetas = [...document.querySelectorAll(".indice .tarjeta")].map((a) => {
+      const numero = a.querySelector(".tarjeta-numero")?.textContent.replace(/\D/g, "");
+      const titulo = a.querySelector(".tarjeta-titulo").innerHTML;
+      return { numero, fila: fila(a, numero ? `<span class="chapter-number">${numero}</span><span class="chapter-title">${titulo}</span>` : titulo) };
+    });
+    const capitulos = tarjetas.filter((t) => t.numero).map((t) => t.fila);
+    const otras = tarjetas.filter((t) => !t.numero).map((t) => t.fila);
     if (!botonInicio || !capitulos.length) return;
-    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Otras secciones</li>${otras.join("")}</ul></div></nav>`);
+    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Recursos</li>${otras.join("")}</ul></div></nav>`);
     soltarBootstrap(botonInicio);
     botonInicio.innerHTML = icono("list");
     hoja(document.getElementById("quarto-sidebar"), botonInicio, "Menú del libro", TITULO);

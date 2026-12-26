@@ -102,7 +102,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-53a37125ef48fd28fdbba7aa6500d071.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/datafora-3.4.0/estadistica.js"></script>
 <script src="site_libs/quarto-contrib/datafora-3.4.0/datos.js"></script>
 <script src="site_libs/quarto-contrib/datafora-3.4.0/base.js"></script>
@@ -143,6 +143,7 @@ div.csl-indent {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<style>#title-block-header { --fondo: #f8dfe8; } #title-block-header::after { background-image: url("images/web/capitulo-3.webp") !important; }</style>
 
 
 <link rel="stylesheet" href="estilos/styles.css">
@@ -489,6 +490,20 @@ Figura&nbsp;3.3: Flujo de trabajo con los paquetes del tidyverse
 1,25,Femenino,1500
 2,30,Masculino,2000
 3,45,Femenino,2500</code></pre>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-csv" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-csv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="integración_files/figure-html/fig-csv-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-csv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3.4: Las comas de un archivo CSV separan las columnas
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>El paquete <strong><code>readr</code></strong> es parte del tidyverse y está diseñado para leer archivos CSV.</p>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cargamos el paquete readr</span></span>
@@ -726,6 +741,20 @@ $ edad               &lt;dbl&gt; 34, 25, 55, 63, 47, 19, 29, 75</code></pre>
 <pre><code>[1] "genero"             "medio_comunicación" "edad"              </code></pre>
 </div>
 </div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-funciones-resumen" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-funciones-resumen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="integración_files/figure-html/fig-funciones-resumen-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-funciones-resumen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3.5: Partes de una tabla que muestran <code>head()</code>, <code>tail()</code> y <code>dim()</code>
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.</p>
 </section>
 </section>
@@ -740,7 +769,7 @@ $ edad               &lt;dbl&gt; 34, 25, 55, 63, 47, 19, 29, 75</code></pre>
 <img src="integración_files/figure-html/fig-limpieza-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-limpieza-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.4: Problemas frecuentes en una base y su corrección
+Figura&nbsp;3.6: Problemas frecuentes en una base y su corrección
 </figcaption>
 </figure>
 </div>
@@ -766,6 +795,20 @@ Figura&nbsp;3.4: Problemas frecuentes en una base y su corrección
 <tr><td>Masculino</td><td>Televisión</td><td class="num">34</td></tr>
 </tbody></table>
 <p>10 filas y 3 columnas</p></div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-na-cero" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-na-cero-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="integración_files/figure-html/fig-na-cero-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-na-cero-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3.7: Promedio del ingreso con un valor perdido y con un cero (datos de ejemplo)
+</figcaption>
+</figure>
+</div>
 </div>
 </div>
 <p>En R, puedes detectar estos valores con funciones como&nbsp;<code>is.na()</code>, que devuelve un valor lógico (TRUE o FALSE) indicando si un valor es NA. Seleccionamos la columna.</p>
@@ -983,7 +1026,7 @@ Figura&nbsp;3.4: Problemas frecuentes en una base y su corrección
 <img src="integración_files/figure-html/fig-pipe-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pipe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.5: Paso de los datos de una función a la siguiente con el operador pipe
+Figura&nbsp;3.8: Paso de los datos de una función a la siguiente con el operador pipe
 </figcaption>
 </figure>
 </div>
@@ -1018,7 +1061,7 @@ Figura&nbsp;3.5: Paso de los datos de una función a la siguiente con el operado
 <img src="integración_files/figure-html/fig-filter-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.6: Filas que conserva filter()
+Figura&nbsp;3.9: Filas que conserva filter()
 </figcaption>
 </figure>
 </div>
@@ -1126,7 +1169,7 @@ Figura&nbsp;3.6: Filas que conserva filter()
 <img src="integración_files/figure-html/fig-select-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-select-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.7: Columnas que conserva select()
+Figura&nbsp;3.10: Columnas que conserva select()
 </figcaption>
 </figure>
 </div>
@@ -1162,7 +1205,7 @@ Figura&nbsp;3.7: Columnas que conserva select()
 <img src="integración_files/figure-html/fig-arrange-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arrange-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.8: Filas ordenadas con arrange(), de menor a mayor esperanza de vida
+Figura&nbsp;3.11: Filas ordenadas con arrange(), de menor a mayor esperanza de vida
 </figcaption>
 </figure>
 </div>
@@ -1240,7 +1283,7 @@ Figura&nbsp;3.8: Filas ordenadas con arrange(), de menor a mayor esperanza de vi
 <img src="integración_files/figure-html/fig-mutate-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mutate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.9: Columna nueva creada con mutate()
+Figura&nbsp;3.12: Columna nueva creada con mutate()
 </figcaption>
 </figure>
 </div>
@@ -1345,7 +1388,7 @@ Figura&nbsp;3.9: Columna nueva creada con mutate()
 <img src="integración_files/figure-html/fig-summarise-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-summarise-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.10: Varias filas resumidas en una con summarise()
+Figura&nbsp;3.13: Varias filas resumidas en una con summarise()
 </figcaption>
 </figure>
 </div>
@@ -1426,7 +1469,7 @@ Figura&nbsp;3.10: Varias filas resumidas en una con summarise()
 <img src="integración_files/figure-html/fig-group-by-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-group-by-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.11: Un resumen por cada año con group_by() y summarise()
+Figura&nbsp;3.14: Un resumen por cada año con group_by() y summarise()
 </figcaption>
 </figure>
 </div>
@@ -1645,7 +1688,7 @@ Figura&nbsp;3.11: Un resumen por cada año con group_by() y summarise()
 <img src="integración_files/figure-html/fig-capas-ggplot-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-capas-ggplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.12: Capas de un gráfico de ggplot2
+Figura&nbsp;3.15: Capas de un gráfico de ggplot2 y lo que aporta cada una
 </figcaption>
 </figure>
 </div>
@@ -1662,7 +1705,7 @@ Figura&nbsp;3.12: Capas de un gráfico de ggplot2
 <img src="integración_files/figure-html/fig-capa-datos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-capa-datos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.13: Primera capa: los datos
+Figura&nbsp;3.16: Primera capa: los datos
 </figcaption>
 </figure>
 </div>
@@ -1678,7 +1721,7 @@ Figura&nbsp;3.13: Primera capa: los datos
 <img src="integración_files/figure-html/fig-capa-aes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-capa-aes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.14: Segunda capa: la asignación de variables a los ejes
+Figura&nbsp;3.17: Segunda capa: la asignación de variables a los ejes
 </figcaption>
 </figure>
 </div>
@@ -1695,7 +1738,7 @@ Figura&nbsp;3.14: Segunda capa: la asignación de variables a los ejes
 <img src="integración_files/figure-html/fig-capa-geom-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-capa-geom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.15: Tercera capa: un punto por cada país y año
+Figura&nbsp;3.18: Tercera capa: un punto por cada país y año
 </figcaption>
 </figure>
 </div>
@@ -1715,7 +1758,7 @@ Figura&nbsp;3.15: Tercera capa: un punto por cada país y año
 <img src="integración_files/figure-html/fig-capa-escala-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-capa-escala-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.16: Eje horizontal en escala logarítmica
+Figura&nbsp;3.19: Eje horizontal en escala logarítmica
 </figcaption>
 </figure>
 </div>
@@ -1736,7 +1779,7 @@ Figura&nbsp;3.16: Eje horizontal en escala logarítmica
 <img src="integración_files/figure-html/fig-capa-color-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-capa-color-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.17: Color de los puntos según el continente
+Figura&nbsp;3.20: Color de los puntos según el continente
 </figcaption>
 </figure>
 </div>
@@ -1760,7 +1803,7 @@ Figura&nbsp;3.17: Color de los puntos según el continente
 <img src="integración_files/figure-html/fig-capa-labs-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-capa-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.18: Título y etiquetas de los ejes y de la leyenda
+Figura&nbsp;3.21: Título y etiquetas de los ejes y de la leyenda
 </figcaption>
 </figure>
 </div>
@@ -1786,7 +1829,7 @@ Figura&nbsp;3.18: Título y etiquetas de los ejes y de la leyenda
 <img src="integración_files/figure-html/fig-capa-facet-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-capa-facet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.19: Un panel para cada continente
+Figura&nbsp;3.22: Un panel para cada continente
 </figcaption>
 </figure>
 </div>
@@ -1814,7 +1857,7 @@ Figura&nbsp;3.19: Un panel para cada continente
 <img src="integración_files/figure-html/fig-grafico-objeto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grafico-objeto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.20: Gráfico guardado como objeto
+Figura&nbsp;3.23: Gráfico guardado como objeto
 </figcaption>
 </figure>
 </div>
@@ -1917,7 +1960,7 @@ Figura&nbsp;3.20: Gráfico guardado como objeto
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-themes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.21: El mismo gráfico con seis temas predeterminados
+Figura&nbsp;3.24: El mismo gráfico con seis temas predeterminados
 </figcaption>
 </figure>
 </div>
@@ -1932,6 +1975,20 @@ Figura&nbsp;3.21: El mismo gráfico con seis temas predeterminados
 <section id="tipos-de-gráficos" class="level3" data-number="3.6.2">
 <h3 data-number="3.6.2" class="anchored" data-anchor-id="tipos-de-gráficos"><span class="header-section-number">3.6.2</span> Tipos de gráficos</h3>
 <p>Así como existen diferentes tipos de variables, también hay diversos gráficos que se pueden utilizar para representarlas adecuadamente. A continuación, se presentan algunos de los gráficos más importantes y que se utilizarán en los próximos capítulos.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-elegir-grafico" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-elegir-grafico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="integración_files/figure-html/fig-elegir-grafico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-elegir-grafico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3.25: Gráfico según el tipo y la cantidad de variables
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p><strong>Gráfico de barras</strong></p>
 <p>Un gráfico de barras es útil para visualizar la frecuencia de categorías o la comparación de cantidades entre diferentes categorías.</p>
 <p>Para crear un gráfico de barras en R, podemos usar la función <code>geom_bar()</code>. Si solo queremos contar las observaciones en una sola variable, podemos usar <code>geom_bar()</code> sin especificar ambos ejes:</p>
@@ -1952,7 +2009,7 @@ Figura&nbsp;3.21: El mismo gráfico con seis temas predeterminados
 <img src="integración_files/figure-html/fig-barras-continente-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-barras-continente-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.22: Número de países por continente, 2007
+Figura&nbsp;3.26: Número de países por continente, 2007
 </figcaption>
 </figure>
 </div>
@@ -2000,7 +2057,7 @@ Figura&nbsp;3.22: Número de países por continente, 2007
 <img src="integración_files/figure-html/fig-barras-reorder-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-barras-reorder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.23: Países con esperanza de vida mayor a 75 años por continente, 2007
+Figura&nbsp;3.27: Países con esperanza de vida mayor a 75 años por continente, 2007
 </figcaption>
 </figure>
 </div>
@@ -2020,7 +2077,7 @@ Figura&nbsp;3.23: Países con esperanza de vida mayor a 75 años por continente,
 <img src="integración_files/figure-html/fig-barras-horizontales-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-barras-horizontales-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.24: Barras horizontales con <code>coord_flip()</code>
+Figura&nbsp;3.28: Barras horizontales con <code>coord_flip()</code>
 </figcaption>
 </figure>
 </div>
@@ -2028,6 +2085,20 @@ Figura&nbsp;3.24: Barras horizontales con <code>coord_flip()</code>
 </div>
 <p><strong>Histograma</strong></p>
 <p>Un histograma es útil para visualizar la distribución de una variable numérica. Muestra la frecuencia de valores en intervalos específicos.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-construir-histograma" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-construir-histograma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="integración_files/figure-html/fig-construir-histograma-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-construir-histograma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3.29: Histograma de la edad de 20 personas (datos de ejemplo)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Para crear un histograma en R, usamos la función <code>geom_histogram()</code>:</p>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gapminder, <span class="fu">aes</span>(<span class="at">x =</span> lifeExp)) <span class="sc">+</span></span>
@@ -2041,7 +2112,7 @@ Figura&nbsp;3.24: Barras horizontales con <code>coord_flip()</code>
 <img src="integración_files/figure-html/fig-histograma-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-histograma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.25: Distribución de la esperanza de vida, 1952 a 2007
+Figura&nbsp;3.30: Distribución de la esperanza de vida, 1952 a 2007
 </figcaption>
 </figure>
 </div>
@@ -2091,7 +2162,7 @@ Figura&nbsp;3.25: Distribución de la esperanza de vida, 1952 a 2007
 <img src="integración_files/figure-html/fig-lineas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lineas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.26: Promedio de la esperanza de vida de los países, 1952 a 2007
+Figura&nbsp;3.31: Promedio de la esperanza de vida de los países, 1952 a 2007
 </figcaption>
 </figure>
 </div>
@@ -2112,7 +2183,7 @@ Figura&nbsp;3.26: Promedio de la esperanza de vida de los países, 1952 a 2007
 <img src="integración_files/figure-html/fig-boxplot-continente-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boxplot-continente-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.27: Distribución de la esperanza de vida por continente, 1952 a 2007
+Figura&nbsp;3.32: Distribución de la esperanza de vida por continente, 1952 a 2007
 </figcaption>
 </figure>
 </div>
@@ -2286,7 +2357,7 @@ $ `Acceso a Servicios` &lt;dbl&gt; 73.6, 77.2, 99.5, 95.1, 62.3, 86.9, 79.1, 5�
 <img src="integración_files/figure-html/fig-flor-ingreso-region-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-ingreso-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.28: Ingreso mensual promedio por región
+Figura&nbsp;3.33: Ingreso mensual promedio por región
 </figcaption>
 </figure>
 </div>
@@ -2310,7 +2381,7 @@ Figura&nbsp;3.28: Ingreso mensual promedio por región
 <img src="integración_files/figure-html/fig-flor-ingreso-servicios-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-ingreso-servicios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.29: Acceso a servicios básicos e ingreso mensual por localidad
+Figura&nbsp;3.34: Acceso a servicios básicos e ingreso mensual por localidad
 </figcaption>
 </figure>
 </div>
@@ -2333,7 +2404,7 @@ Figura&nbsp;3.29: Acceso a servicios básicos e ingreso mensual por localidad
 <img src="integración_files/figure-html/fig-flor-ingreso-educacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-ingreso-educacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;3.30: Ingreso mensual por nivel educativo y región
+Figura&nbsp;3.35: Ingreso mensual por nivel educativo y región
 </figcaption>
 </figure>
 </div>
@@ -2710,11 +2781,15 @@ Wickham, Hadley, Davis Vaughan, y Maximilian Girlich. 2024. <em>tidyr: Tidy Mess
   const botonInicio = document.querySelector(".navbar-toggler");
   if (!barra) {
     const fila = (a, texto) => `<li class="sidebar-item"><a class="sidebar-link" href="${a.getAttribute("href")}"><span class="menu-text">${texto}</span></a></li>`;
-    const capitulos = [...document.querySelectorAll(".indice ol a")].map((a) => fila(a,
-      `<span class="chapter-number">${a.querySelector(".indice-numero").textContent}</span><span class="chapter-title">${a.querySelector(".indice-titulo").innerHTML}</span>`));
-    const otras = [...document.querySelectorAll(".indice ul a")].map((a) => fila(a, a.innerHTML));
+    const tarjetas = [...document.querySelectorAll(".indice .tarjeta")].map((a) => {
+      const numero = a.querySelector(".tarjeta-numero")?.textContent.replace(/\D/g, "");
+      const titulo = a.querySelector(".tarjeta-titulo").innerHTML;
+      return { numero, fila: fila(a, numero ? `<span class="chapter-number">${numero}</span><span class="chapter-title">${titulo}</span>` : titulo) };
+    });
+    const capitulos = tarjetas.filter((t) => t.numero).map((t) => t.fila);
+    const otras = tarjetas.filter((t) => !t.numero).map((t) => t.fila);
     if (!botonInicio || !capitulos.length) return;
-    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Otras secciones</li>${otras.join("")}</ul></div></nav>`);
+    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Recursos</li>${otras.join("")}</ul></div></nav>`);
     soltarBootstrap(botonInicio);
     botonInicio.innerHTML = icono("list");
     hoja(document.getElementById("quarto-sidebar"), botonInicio, "Menú del libro", TITULO);

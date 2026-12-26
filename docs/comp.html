@@ -102,7 +102,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-53a37125ef48fd28fdbba7aa6500d071.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/datafora-3.4.0/estadistica.js"></script>
 <script src="site_libs/quarto-contrib/datafora-3.4.0/datos.js"></script>
 <script src="site_libs/quarto-contrib/datafora-3.4.0/base.js"></script>
@@ -143,6 +143,7 @@ div.csl-indent {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<style>#title-block-header { --fondo: #fbecd0; } #title-block-header::after { background-image: url("images/web/capitulo-7.webp") !important; }</style>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -402,6 +403,20 @@ window.Quarto = {
 <li><p>Cualitativa: Si estamos analizando proporciones, como el porcentaje de personas que tienen ingresos por encima de cierto umbral.</p></li>
 </ul>
 <p>La relación entre estas dos variables es lo que define el análisis. Queremos ver cómo la variable respuesta cambia o se distribuye según las categorías de la variable explicativa. Si estamos comparando el apoyo a una política entre votantes rurales y urbanos, podemos calcular directamente las proporciones de apoyo en cada grupo y observar si son distintas. Si queremos analizar los ingresos entre hombres y mujeres, podemos calcular las medias de cada grupo y compararlas.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-elegir-prueba" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-elegir-prueba-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-elegir-prueba-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-elegir-prueba-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.1: Pruebas del capítulo según la variable respuesta y los grupos que se comparan
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Este capítulo explora cómo comparar dos grupos cuando trabajamos con variables cuantitativas y cualitativas, pruebas con más de dos grupos y un acercamiento a herramientas no paramétricas.</p>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
@@ -414,6 +429,21 @@ window.Quarto = {
 <li><p>Estimación: Calculamos la diferencia entre las medias de los dos grupos y <strong>construimos un intervalo de confianza que nos indique un rango plausible para esa diferencia en la población</strong>.</p></li>
 <li><p>Contraste de hipótesis: <strong>Evaluamos si la diferencia observada entre los grupos es lo suficientemente grande como para considerarla estadísticamente significativa</strong>, es decir, si no se debe simplemente al azar.</p></li>
 </ul>
+<p>En cada muestra cambian las dos medias, y con ellas la diferencia. Por eso el error estándar de la diferencia es mayor que el de cada media.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-diferencia-muestral" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-diferencia-muestral-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-diferencia-muestral-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diferencia-muestral-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.2: Media de horas de ocio de mujeres y hombres en cinco muestras de 20 personas por grupo, y diferencia entre ambas (simulación)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <section id="comparación-entre-dos-medias" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="comparación-entre-dos-medias"><span class="header-section-number">7.1</span> Comparación entre dos medias</h2>
 <p>Flor está investigando si existen diferencias en el tiempo de ocio semanal entre hombres y mujeres. Para ello, ha recolectado información sobre la cantidad de horas que cada persona dedica al ocio en una semana y desea comparar las medias de ambos grupos.</p>
@@ -465,7 +495,7 @@ X1 0.23</code></pre>
 <img src="comp_files/figure-html/fig-ocio-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ocio-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.1: Horas de ocio semanales por género
+Figura&nbsp;7.3: Horas de ocio semanales por género
 </figcaption>
 </figure>
 </div>
@@ -513,7 +543,7 @@ Figura&nbsp;7.1: Horas de ocio semanales por género
 <img src="comp_files/figure-html/fig-ocio-diferencia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ocio-diferencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.2: Distribución de las horas de ocio y diferencia entre las medias
+Figura&nbsp;7.4: Distribución de las horas de ocio y diferencia entre las medias
 </figcaption>
 </figure>
 </div>
@@ -610,7 +640,7 @@ EE = \sqrt{(se_1)^2 + (se_2)^2} = \sqrt{\left(\frac{s_1}{\sqrt{n_1}}\right)^2 + 
 <img src="comp_files/figure-html/fig-ic-ocio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ic-ocio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.3: Intervalo de confianza del 95 % para la diferencia de medias
+Figura&nbsp;7.5: Intervalo de confianza del 95 % para la diferencia de medias
 </figcaption>
 </figure>
 </div>
@@ -751,7 +781,7 @@ t = \frac{3.6}{0.338} \approx 10.66
 <img src="comp_files/figure-html/fig-nula-ocio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-ocio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.4: Distribución nula de la diferencia de medias (<span class="math inline">\(H_0\)</span>: no hay diferencia)
+Figura&nbsp;7.6: Distribución nula de la diferencia de medias (<span class="math inline">\(H_0\)</span>: no hay diferencia)
 </figcaption>
 </figure>
 </div>
@@ -824,14 +854,19 @@ $ apoyo &lt;chr&gt; "sí", "no", "sí", "no", "no", "sí", "sí", "no", "sí", "
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>votantes <span class="sc">%&gt;%</span></span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(zona, apoyo) <span class="sc">%&gt;%</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">proporcion =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)) <span class="sc">%&gt;%</span></span>
-<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> zona, <span class="at">y =</span> proporcion, <span class="at">fill =</span> apoyo)) <span class="sc">+</span></span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Esto permite realizar barras apiladas</span></span>
-<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">stat =</span> <span class="st">"identity"</span>, <span class="at">position =</span> <span class="st">"fill"</span>, <span class="at">width =</span> <span class="fl">0.6</span>) <span class="sc">+</span> </span>
-<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">"Proporción"</span>,</span>
-<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Zona"</span>,</span>
-<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">fill =</span> <span class="st">"Apoyo"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Con "drop_last", la proporción se calcula dentro de cada zona</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">"drop_last"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">proporcion =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)) <span class="sc">%&gt;%</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> zona, <span class="at">y =</span> proporcion, <span class="at">fill =</span> apoyo)) <span class="sc">+</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># geom_col() apila las barras de cada zona</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.6</span>) <span class="sc">+</span> </span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste</span>(<span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> proporcion, <span class="dv">1</span>), <span class="st">"%"</span>)),</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">position =</span> <span class="fu">position_stack</span>(<span class="at">vjust =</span> <span class="fl">0.5</span>), </span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>) <span class="sc">+</span></span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"no"</span> <span class="ot">=</span> <span class="st">"#958B90"</span>, <span class="st">"sí"</span> <span class="ot">=</span> <span class="st">"#A0134F"</span>)) <span class="sc">+</span></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">"Proporción"</span>,</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Zona"</span>,</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">fill =</span> <span class="st">"Apoyo"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-apoyo-zona" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
@@ -839,7 +874,7 @@ $ apoyo &lt;chr&gt; "sí", "no", "sí", "no", "no", "sí", "sí", "no", "sí", "
 <img src="comp_files/figure-html/fig-apoyo-zona-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-apoyo-zona-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.5: Proporción de apoyo por zona
+Figura&nbsp;7.7: Proporción de apoyo por zona
 </figcaption>
 </figure>
 </div>
@@ -1011,7 +1046,7 @@ attr(,"conf.level")
 <img src="comp_files/figure-html/fig-ic-apoyo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ic-apoyo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.6: Intervalo de confianza del 95 % para la diferencia de proporciones
+Figura&nbsp;7.8: Intervalo de confianza del 95 % para la diferencia de proporciones
 </figcaption>
 </figure>
 </div>
@@ -1220,7 +1255,7 @@ p_0 \pm z \cdot se_0.
 <img src="comp_files/figure-html/fig-nula-apoyo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-apoyo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.7: Distribución nula de la diferencia de proporciones (<span class="math inline">\(H_0\)</span>: no hay diferencia)
+Figura&nbsp;7.9: Distribución nula de la diferencia de proporciones (<span class="math inline">\(H_0\)</span>: no hay diferencia)
 </figcaption>
 </figure>
 </div>
@@ -1282,7 +1317,21 @@ $ después    &lt;dbl&gt; 53, 56, 78, 67, 60, 88, 57, 47, 35, 32, 76, 60, 62, 5�
 <img src="comp_files/figure-html/fig-puntajes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puntajes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.8: Puntajes antes y después del programa
+Figura&nbsp;7.10: Puntajes antes y después del programa
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-puntajes-pares" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-puntajes-pares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-puntajes-pares-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puntajes-pares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.11: Cambio de cada estudiante y distribución de las diferencias. La línea magenta une los promedios
 </figcaption>
 </figure>
 </div>
@@ -1440,6 +1489,21 @@ Tabla&nbsp;7.2: Escala de satisfacción laboral
 </figure>
 </div>
 <p>ANOVA nos permite comparar las <strong>medias de tres o más grupos</strong> y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar múltiples t-tests (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la <strong>variabilidad entre los grupos</strong> es mayor que la <strong>variabilidad dentro de cada grupo</strong>, lo que indicaría que las diferencias observadas <strong>no se deben al azar</strong>.</p>
+<p>El riesgo crece con cada prueba. Para comparar cinco sectores económicos de dos en dos hacen falta diez pruebas. Si fueran independientes y no existiera ninguna diferencia real, la probabilidad de cometer al menos un error tipo I llegaría al 40 %.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-pruebas-multiples" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pruebas-multiples-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-pruebas-multiples-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pruebas-multiples-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.12: Comparaciones de dos en dos entre dos, tres y cinco sectores, y probabilidad de cometer al menos un error tipo I si las pruebas fueran independientes, con <span class="math inline">\(\alpha = 0.05\)</span>
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>En pruebas anteriores vimos que, cuando comparamos <strong>dos grupos</strong>, usamos la <strong>distribución t</strong> para evaluar la diferencia entre sus medias. La distribución <span class="math inline">\(t\)</span> es útil para comparar dos muestras porque se basa en la diferencia de medias y la variabilidad dentro de cada grupo. En lugar de eso, ANOVA utiliza la <strong>distribución F</strong>, que compara la <strong>variabilidad entre los grupos</strong> con la <strong>variabilidad dentro de los grupos</strong> en una sola prueba.</p>
 <p>El <strong>estadístico F</strong> se define como:</p>
 <p><span class="math display">\[
@@ -1447,6 +1511,35 @@ F = \frac{\text{Variabilidad entre grupos}}{\text{Variabilidad dentro de los gru
 \]</span><br>
 </p>
 <p>¿Pero por qué nos interesa comparar la <strong>variabilidad entre los grupos</strong> con la <strong>variabilidad dentro de los grupos</strong>? Porque esto nos dice si las diferencias observadas son reales o simplemente producto del azar. Si la variabilidad entre los grupos es similar a la variabilidad dentro de ellos, significa que las diferencias en las medias no son mayores que las fluctuaciones normales que ocurren dentro de cada grupo. En otras palabras, aunque haya cierta dispersión en los datos, esta dispersión es comparable en todos los grupos, por lo que no hay razones para pensar que alguno de ellos sea realmente diferente. Sin embargo, si la variabilidad entre los grupos es mucho mayor que la variabilidad dentro de ellos, entonces estamos viendo diferencias que van más allá de la variación esperada dentro de cada grupo. Esto nos sugiere que al menos un grupo tiene una media que se aleja significativamente de los demás. Esa es la clave del ANOVA.</p>
+<p>La distancia entre una persona y la media general se separa en dos partes. La primera va de la media general a la media de su sector y la segunda, de la media de su sector a la persona. ANOVA reúne estas distancias en todas las personas para calcular <span class="math inline">\(F\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-descomposicion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-descomposicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-descomposicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-descomposicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.13: Satisfacción de los empleados de cinco sectores. Las líneas magenta marcan la media de cada sector
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-anova-variabilidad" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-anova-variabilidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-anova-variabilidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-anova-variabilidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.14: Tres grupos con las mismas medias y distinta variabilidad dentro de ellos (datos simulados). La línea discontinua marca la media general
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>La distribución F tiene características particulares que la hacen adecuada para comparar varianzas y analizar relaciones entre grupos. Por un lado, la distribución F <strong>siempre toma valores positivos</strong>. Esto ocurre porque se construye a partir de la razón de dos varianzas, y una varianza nunca puede ser negativa. Por esta razón, su forma es asimétrica y se extiende hacia la derecha, lo que significa que valores grandes de F indican una mayor diferencia entre los grupos analizados.</p>
 <p>Otra propiedad importante es que la forma de la distribución F <strong>cambia según los grados de libertad</strong>. En cada prueba ANOVA, hay dos conjuntos de grados de libertad: uno asociado a la variabilidad entre los grupos y otro a la variabilidad dentro de los grupos. A medida que aumentan los grados de libertad, la distribución F se va pareciendo más a una distribución normal, pero sigue siendo asimétrica.</p>
 <div class="cell" data-layout-align="center">
@@ -1457,7 +1550,7 @@ F = \frac{\text{Variabilidad entre grupos}}{\text{Variabilidad dentro de los gru
 <img src="comp_files/figure-html/fig-distribucion-f-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-distribucion-f-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.9: Distribución F según los grados de libertad entre grupos y dentro de los grupos
+Figura&nbsp;7.15: Distribución F según los grados de libertad entre grupos y dentro de los grupos
 </figcaption>
 </figure>
 </div>
@@ -1529,7 +1622,7 @@ $ nivel_satisfaccion &lt;dbl&gt; 7, 9, 0, 9, 5, 4, 5, 9, 0, 10, 6, 7, 6, 2, 9,�
 <img src="comp_files/figure-html/fig-satisfaccion-sector-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-satisfaccion-sector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.10: Satisfacción laboral por sector económico
+Figura&nbsp;7.16: Satisfacción laboral por sector económico
 </figcaption>
 </figure>
 </div>
@@ -1592,6 +1685,20 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <tr><td>sector</td><td>Tecnología-Salud</td><td class="num">0</td><td class="num">-1.033</td><td class="num">-2.78</td><td class="num">0.72</td></tr>
 </tbody></table>
 <p>10 filas y 7 columnas. Otras columnas: adj.p.value</p></div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-tukey" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tukey-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-tukey-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tukey-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.17: Diferencia entre las medias de cada par de sectores, con el intervalo de confianza del 95 % de la prueba de Tukey
+</figcaption>
+</figure>
+</div>
 </div>
 </div>
 <p>Para interpretar los resultados, observamos cuatro elementos clave. La columna <strong>estimate</strong> muestra la diferencia promedio en satisfacción entre los sectores comparados; un valor positivo indica que el primer sector tiene mayor satisfacción que el segundo, mientras que un valor negativo indica lo contrario. Las columnas <strong>conf.low y conf.high</strong> representan el intervalo de confianza del 95%, lo que significa que, si este intervalo incluye el cero, la diferencia entre los sectores no es estadísticamente significativa. Finalmente, la columna <strong>adj.p.value</strong> nos indica si la diferencia observada es lo suficientemente grande como para ser considerada significativa, siendo relevante cuando es menor a 0.05.</p>
@@ -1683,7 +1790,7 @@ $ tipo_empleo     &lt;chr&gt; "Formal", "Formal", "Informal", "Formal", "Forma�
 <img src="comp_files/figure-html/fig-empleo-educacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-empleo-educacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.11: Tipo de empleo según el nivel educativo
+Figura&nbsp;7.18: Tipo de empleo según el nivel educativo
 </figcaption>
 </figure>
 </div>
@@ -1703,13 +1810,42 @@ Donde:</p>
 <p>En la prueba de Chi-cuadrado para tablas de contingencia, el estadístico <span class="math inline">\(\chi^2\)</span> mide <strong>qué tan grandes son las diferencias entre las frecuencias observadas y las frecuencias esperadas bajo la hipótesis nula</strong>. Si las diferencias son pequeñas, el estadístico <span class="math inline">\(\chi^2\)</span> tomará valores bajos, lo que sugiere que los grupos tienen distribuciones similares. Pero si las diferencias son grandes, el valor de <span class="math inline">\(\chi^2\)</span> será alto, lo que indica que al menos una de las categorías se aleja de lo esperado. La región de rechazo se encuentra en la <strong>cola derecha de la distribución</strong>, ya que valores altos de <span class="math inline">\(\chi^2\)</span> implican una mayor discrepancia entre lo observado y lo esperado.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
+<div id="fig-observados-esperados" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-observados-esperados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-observados-esperados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-observados-esperados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.19: Personas observadas y esperadas en cada combinación. En magenta, la diferencia entre ambas
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>En cada combinación hay más o menos personas que las esperadas si no hubiera relación. Cuanto mayor es esa diferencia respecto a lo esperado, mayor es el aporte a <span class="math inline">\(\chi^2\)</span>. Los mayores aportes vienen de la educación básica.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-aporte-chi" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-aporte-chi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-aporte-chi-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aporte-chi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.20: Diferencia entre las personas observadas y las esperadas en cada combinación, y su aporte a <span class="math inline">\(\chi^2\)</span>. Cada figura equivale a unas cinco personas
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
 <div id="fig-chi-cuadrado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-chi-cuadrado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="comp_files/figure-html/fig-chi-cuadrado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-chi-cuadrado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.12: Distribución chi-cuadrado según los grados de libertad
+Figura&nbsp;7.21: Distribución chi-cuadrado según los grados de libertad
 </figcaption>
 </figure>
 </div>
@@ -1772,6 +1908,20 @@ Figura&nbsp;7.12: Distribución chi-cuadrado según los grados de libertad
 <p>En la comparación de grupos, este supuesto debe cumplirse no solo para cada grupo individual, sino también para la distribución de las diferencias entre los grupos. Si los tamaños de muestra son pequeños (<span class="math inline">\(n \leq 30\)</span>), es necesario verificar explícitamente la normalidad de los datos en cada grupo.</p>
 <p><strong>Homogeneidad de Varianzas</strong></p>
 <p>Adicionalmente, tenemos un supuesto específico de la comparación de grupo. La homogeneidad de las varianzas. Este supuesto establece que la variabilidad dentro de cada grupo debe ser similar. Si las varianzas son significativamente diferentes, el grupo con mayor variabilidad tendrá un impacto desproporcionado en el cálculo del estadístico. Las pruebas que asumen homogeneidad pueden arrojar resultados sesgados.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-varianzas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-varianzas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-varianzas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-varianzas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.22: Grupos con varianzas similares y distintas (datos simulados). Cada banda abarca una desviación estándar (DE) a cada lado de la media
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Para evaluarlo podemos usar la <strong>prueba de Levene</strong>, cuya hipótesis nula es que las varianzas de los grupos son iguales. Veamos qué ocurre con la satisfacción laboral por sector que analizamos con ANOVA:</p>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
@@ -1804,6 +1954,20 @@ F = 15.523, num df = 4.000, denom df = 70.508, p-value =
 <h2 data-number="7.6" class="anchored" data-anchor-id="pruebas-no-paramétricas"><span class="header-section-number">7.6</span> Pruebas no paramétricas</h2>
 <p>Ya vimos que cuando la <strong>prueba de normalidad no se cumple</strong> o cuando las <strong>varianzas son muy desiguales</strong>, las pruebas paramétricas como el <strong>t-test</strong>, el <strong>z-test de proporciones</strong> o el <strong>ANOVA</strong> pueden generar resultados poco confiables. En estos casos, podemos recurrir a <strong>pruebas no paramétricas</strong>, que son más flexibles y robustas frente a distribuciones desconocidas, datos asimétricos o la presencia de valores atípicos.</p>
 <p>Las pruebas no paramétricas <strong>no requieren que los datos sigan una distribución normal</strong>, y en lugar de trabajar directamente con los valores originales, suelen basarse en <strong>rangos, conteos o permutaciones</strong> para evaluar diferencias entre grupos o muestras. Estas pruebas son especialmente útiles en estudios con <strong>muestras pequeñas</strong>, donde la normalidad no puede asumirse con certeza.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-rangos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rangos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-rangos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rangos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.23: Valores y rangos de dos grupos. El valor extremo cambia la media, pero no los rangos
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Aquí las principales <strong>alternativas no paramétricas</strong> para el análisis de <strong>medias y proporciones</strong>, incluyendo una alternativa para <strong>ANOVA</strong>, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos. Ten en cuenta que estas pruebas no comparan las medias directamente. Al trabajar con rangos, lo que evalúan es si los valores de un grupo tienden a ser mayores que los de otro.</p>
 <p><strong>1. Una Muestra: Prueba de Wilcoxon Signed-Rank</strong><br>
 La prueba de Wilcoxon Signed-Rank se usa como alternativa a la prueba <span class="math inline">\(t\)</span>-test para una muestra cuando no se cumple la normalidad.</p>
@@ -1989,15 +2153,57 @@ Tabla&nbsp;7.3: Pruebas paramétricas y sus alternativas no paramétricas
 <p><strong>Bootstrap: Estimación sin supuestos de normalidad</strong></p>
 <p>El <strong>método bootstrap</strong> nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas <strong>con reemplazo</strong> de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.</p>
 <p>El bootstrap es particularmente útil para construir <strong>intervalos de confianza</strong> sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-esquema-bootstrap" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-esquema-bootstrap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-esquema-bootstrap-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-esquema-bootstrap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.24: Remuestreo con reemplazo de una muestra de cinco estaturas. Algunas se repiten y otras no aparecen
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo.</p>
 <section class="datafora" id="datafora-bootstrap" data-sim="bootstrap" data-titulo="Bootstrap"><p>Datáfora interactiva: Bootstrap. Esta simulación necesita JavaScript.</p></section>
 <p><strong>Permutación: Pruebas de hipótesis sin distribuciones teóricas</strong></p>
 <p>El <strong>método de permutación</strong> se usa en pruebas de hipótesis cuando queremos evaluar si dos grupos son realmente diferentes o si la diferencia observada es producto del azar. Para ello, redistribuimos aleatoriamente los valores observados entre los grupos y calculamos la diferencia esperada en cada reordenamiento. Esto nos permite generar una <strong>distribución nula</strong>, es decir, una distribución de diferencias bajo la suposición de que <strong>no hay efecto real</strong>.</p>
 <p>Si la diferencia observada en nuestros datos es mucho mayor que las diferencias obtenidas en las permutaciones aleatorias, entonces podemos concluir que es poco probable que se deba al azar, lo que nos da evidencia para rechazar la hipótesis nula.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-esquema-permutacion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-esquema-permutacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-esquema-permutacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-esquema-permutacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.25: Permutación de las etiquetas de dos grupos. Los valores no cambian de lugar
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula.</p>
 <section class="datafora" id="datafora-permutacion" data-sim="permutacion" data-titulo="Prueba de permutación"><p>Datáfora interactiva: Prueba de permutación. Esta simulación necesita JavaScript.</p></section>
 <p><strong>Draw: Simulación de pruebas para proporciones</strong></p>
 <p>Cuando queremos evaluar hipótesis sobre una proporción, el método <strong>draw</strong> nos permite generar una distribución empírica basada en simulaciones de datos bajo la hipótesis nula. En este caso, en lugar de reorganizar los datos existentes (como en la permutación), generamos nuevos valores aleatorios siguiendo un modelo binomial que representa el escenario nulo.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-esquema-draw" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-esquema-draw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-esquema-draw-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-esquema-draw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.26: Simulación de muestras de diez personas con la proporción de la hipótesis nula
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Para poder realizar todo esto haremos uso del paquete <strong><code>infer</code></strong>. <code>infer</code> nos da una serie de herramientas y metodología que facilita la implementación de estos métodos sin necesidad de escribir código complejo. Nos permite realizar pruebas estadísticas. El análisis con <strong>infer</strong> sigue un proceso estructurado:</p>
 <ol type="1">
 <li><p><strong>Definición del problema:</strong> Con la función <code>specify()</code>, se <strong>establece qué variable o relación entre variables se analizará</strong>. Esto puede incluir, por ejemplo, la evaluación de una media poblacional (<span class="math inline">\(\mu\)</span>), una proporción (<span class="math inline">\(p\)</span>) o una diferencia entre grupos (<span class="math inline">\(\mu_1 - \mu\_2\)</span>).</p></li>
@@ -2005,6 +2211,20 @@ Tabla&nbsp;7.3: Pruebas paramétricas y sus alternativas no paramétricas
 <li><p><strong>Simulación de datos bajo (H0):</strong> Con la función <code>generate()</code>, se <strong>generan datos simulados</strong> que reflejan el escenario donde <span class="math inline">\(H_0\)</span> es verdadera. Para pruebas de hipótesis, esto implica generar una distribución nula a través de permutaciones de los datos observados. Para estimación, el bootstrap genera múltiples muestras con reemplazo a partir de los datos originales. Este argumento es el que genera las múltiples muestras.</p></li>
 <li><p><strong>Cálculo de la estadística de interés:</strong> Finalmente, la función <code>calculate()</code> <strong>evalúa una estadística específica</strong> (como una media, proporción, diferencia, o estadístico t o z) en las distribuciones simuladas. Esto permite comparar el valor observado en los datos con la distribución nula para calcular un p-valor o construir intervalos de confianza.</p></li>
 </ol>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-flujo-infer" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-flujo-infer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="comp_files/figure-html/fig-flujo-infer-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flujo-infer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7.27: Funciones de infer y resultado de cada paso
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>Utilizaremos los ejemplos que llevamos usando estos dos capítulos:</p>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb106"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(infer)</span>
@@ -2075,7 +2295,7 @@ IC_{95\%} \approx [169.3, 171.3]
 <img src="comp_files/figure-html/fig-boot-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boot-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.13: Distribución bootstrap de la media de alturas. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: media observada
+Figura&nbsp;7.28: Distribución bootstrap de la media de alturas. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: media observada
 </figcaption>
 </figure>
 </div>
@@ -2106,7 +2326,7 @@ Figura&nbsp;7.13: Distribución bootstrap de la media de alturas. Líneas discon
 <img src="comp_files/figure-html/fig-nula-media-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-media-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.14: Distribución nula de la media de alturas en 10 000 simulaciones
+Figura&nbsp;7.29: Distribución nula de la media de alturas en 10 000 simulaciones
 </figcaption>
 </figure>
 </div>
@@ -2160,7 +2380,7 @@ Figura&nbsp;7.14: Distribución nula de la media de alturas en 10 000 simulacion
 <img src="comp_files/figure-html/fig-nula-media-observada-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-media-observada-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.15: Distribución nula y media observada. Línea discontinua: media bajo la hipótesis nula (170 cm). Línea azul: media observada
+Figura&nbsp;7.30: Distribución nula y media observada. Línea discontinua: media bajo la hipótesis nula (170 cm). Línea azul: media observada
 </figcaption>
 </figure>
 </div>
@@ -2208,7 +2428,7 @@ Figura&nbsp;7.15: Distribución nula y media observada. Línea discontinua: medi
 <img src="comp_files/figure-html/fig-rechazo-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rechazo-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.16: Distribución nula de la media de alturas. Líneas discontinuas: límites de la zona de rechazo. Línea azul: media observada
+Figura&nbsp;7.31: Distribución nula de la media de alturas. Líneas discontinuas: límites de la zona de rechazo. Línea azul: media observada
 </figcaption>
 </figure>
 </div>
@@ -2277,7 +2497,7 @@ IC_{95\%} \approx [0.549, 0.651]
 <img src="comp_files/figure-html/fig-boot-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boot-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.17: Distribución bootstrap de la proporción de votantes del partido A. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: proporción observada
+Figura&nbsp;7.32: Distribución bootstrap de la proporción de votantes del partido A. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: proporción observada
 </figcaption>
 </figure>
 </div>
@@ -2312,7 +2532,7 @@ Figura&nbsp;7.17: Distribución bootstrap de la proporción de votantes del part
 <img src="comp_files/figure-html/fig-nula-prop-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-prop-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.18: Distribución nula de la proporción de votantes del partido A en 10 000 simulaciones
+Figura&nbsp;7.33: Distribución nula de la proporción de votantes del partido A en 10 000 simulaciones
 </figcaption>
 </figure>
 </div>
@@ -2386,7 +2606,7 @@ Figura&nbsp;7.18: Distribución nula de la proporción de votantes del partido A
 <img src="comp_files/figure-html/fig-rechazo-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rechazo-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.19: Distribución nula de la proporción de votantes del partido A. Líneas discontinuas: límites de la zona de rechazo. Línea azul: proporción observada
+Figura&nbsp;7.34: Distribución nula de la proporción de votantes del partido A. Líneas discontinuas: límites de la zona de rechazo. Línea azul: proporción observada
 </figcaption>
 </figure>
 </div>
@@ -2455,7 +2675,7 @@ IC_{95\%} \approx [2.9, 4.3]
 <img src="comp_files/figure-html/fig-boot-dif-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boot-dif-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.20: Distribución bootstrap de la diferencia de medias. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada
+Figura&nbsp;7.35: Distribución bootstrap de la diferencia de medias. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada
 </figcaption>
 </figure>
 </div>
@@ -2487,7 +2707,7 @@ Figura&nbsp;7.20: Distribución bootstrap de la diferencia de medias. Líneas di
 <img src="comp_files/figure-html/fig-nula-dif-media-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-dif-media-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.21: Distribución nula de la diferencia de medias en 10 000 simulaciones
+Figura&nbsp;7.36: Distribución nula de la diferencia de medias en 10 000 simulaciones
 </figcaption>
 </figure>
 </div>
@@ -2563,7 +2783,7 @@ Figura&nbsp;7.21: Distribución nula de la diferencia de medias en 10 000 simula
 <img src="comp_files/figure-html/fig-rechazo-dif-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rechazo-dif-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.22: Distribución nula de la diferencia de medias. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada
+Figura&nbsp;7.37: Distribución nula de la diferencia de medias. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada
 </figcaption>
 </figure>
 </div>
@@ -2632,7 +2852,7 @@ IC_{95\%} \approx [0.14, 0.34]
 <img src="comp_files/figure-html/fig-boot-dif-prop-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boot-dif-prop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.23: Distribución bootstrap de la diferencia de proporciones. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada
+Figura&nbsp;7.38: Distribución bootstrap de la diferencia de proporciones. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada
 </figcaption>
 </figure>
 </div>
@@ -2665,7 +2885,7 @@ Figura&nbsp;7.23: Distribución bootstrap de la diferencia de proporciones. Lín
 <img src="comp_files/figure-html/fig-nula-dif-prop-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-dif-prop-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.24: Distribución nula de la diferencia de proporciones en 10 000 simulaciones
+Figura&nbsp;7.39: Distribución nula de la diferencia de proporciones en 10 000 simulaciones
 </figcaption>
 </figure>
 </div>
@@ -2741,7 +2961,7 @@ Figura&nbsp;7.24: Distribución nula de la diferencia de proporciones en 10 000 
 <img src="comp_files/figure-html/fig-rechazo-dif-prop-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rechazo-dif-prop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;7.25: Distribución nula de la diferencia de proporciones. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada
+Figura&nbsp;7.40: Distribución nula de la diferencia de proporciones. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada
 </figcaption>
 </figure>
 </div>
@@ -3097,11 +3317,15 @@ Couch, Simon P., Andrew P. Bray, Chester Ismay, Evgeni Chasnovski, Benjamin S. B
   const botonInicio = document.querySelector(".navbar-toggler");
   if (!barra) {
     const fila = (a, texto) => `<li class="sidebar-item"><a class="sidebar-link" href="${a.getAttribute("href")}"><span class="menu-text">${texto}</span></a></li>`;
-    const capitulos = [...document.querySelectorAll(".indice ol a")].map((a) => fila(a,
-      `<span class="chapter-number">${a.querySelector(".indice-numero").textContent}</span><span class="chapter-title">${a.querySelector(".indice-titulo").innerHTML}</span>`));
-    const otras = [...document.querySelectorAll(".indice ul a")].map((a) => fila(a, a.innerHTML));
+    const tarjetas = [...document.querySelectorAll(".indice .tarjeta")].map((a) => {
+      const numero = a.querySelector(".tarjeta-numero")?.textContent.replace(/\D/g, "");
+      const titulo = a.querySelector(".tarjeta-titulo").innerHTML;
+      return { numero, fila: fila(a, numero ? `<span class="chapter-number">${numero}</span><span class="chapter-title">${titulo}</span>` : titulo) };
+    });
+    const capitulos = tarjetas.filter((t) => t.numero).map((t) => t.fila);
+    const otras = tarjetas.filter((t) => !t.numero).map((t) => t.fila);
     if (!botonInicio || !capitulos.length) return;
-    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Otras secciones</li>${otras.join("")}</ul></div></nav>`);
+    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Recursos</li>${otras.join("")}</ul></div></nav>`);
     soltarBootstrap(botonInicio);
     botonInicio.innerHTML = icono("list");
     hoja(document.getElementById("quarto-sidebar"), botonInicio, "Menú del libro", TITULO);
