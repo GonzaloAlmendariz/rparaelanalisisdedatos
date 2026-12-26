@@ -1006,11 +1006,11 @@ La conclusión que se mantiene con ambos modelos es la dirección de la relació
 
 | Ciudad | Pendiente, por kilómetro | Correlación |
 |:--|:-:|:-:|
-| A | -2.2 | -0.66 |
+| A | -2.2 | -0.67 |
 | B | -2.2 | -0.98 |
 
 i)  Cambia solo la correlación. Los puntos se acercan a la recta, pero la recta es la misma.
-ii) Los valores están en la tabla. Al elevar la correlación al cuadrado se obtiene el $R^2$: cerca de 0.4 en la ciudad A y de 0.95 en la B. La ciudad B se ve en la simulación {{< datafora ref correlacion-pendiente x=km queda=20 >}}.
+ii) Los valores están en la tabla. Al elevar la correlación al cuadrado se obtiene el $R^2$: cerca de 0.45 en la ciudad A y de 0.95 en la B. La ciudad B se ve en la simulación {{< datafora ref correlacion-pendiente x=km queda=20 >}}.
 iii) El precio esperado baja lo mismo en ambas: 2.2 unidades, es decir, 22 000 TWD por metro cuadrado, por cada kilómetro más. La predicción es mejor en la ciudad B, donde las viviendas se alejan menos de la recta.
 iv) Esta es una versión posible:
 

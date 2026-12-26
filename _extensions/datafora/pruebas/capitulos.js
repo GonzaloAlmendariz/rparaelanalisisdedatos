@@ -98,7 +98,7 @@ const CASOS = [
   ["solucionario", "comparar-medias", { dif: 0.5, de: 1, n: 100 }, "| A | 0.5 horas | menor que 0.001 | 0.2 a 0.8 horas", ["0.2 a 0.8"]],
   ["solucionario", "comparar-medias", { dif: 2, de: 5 }, "| B | 2 horas | 0.214 | -1.2 a 5.2 horas", ["0.214", "−1.2 a 5.2"]],
   ["solucionario", "comparar-medias", { dif: 2, de: 5, n: 100 }, "El valor p baja a 0.005 y el intervalo va de 0.6 a 3.4 horas", ["0.005", "0.6 a 3.4"]],
-  ["solucionario", "correlacion-pendiente", { x: "km" }, "| A | -2.2 | -0.66", ["−2.2", "−0.66"]],
+  ["solucionario", "correlacion-pendiente", { x: "km" }, "| A | -2.2 | -0.67", ["−2.2", "−0.67"]],
   ["solucionario", "correlacion-pendiente", { x: "km", queda: 20 }, "| B | -2.2 | -0.98", ["−2.2", "−0.98"]],
 ];
 const fallas = [];
