@@ -386,13 +386,13 @@
       const rotuloA = chico ? texto(2, yA + 4, "A", "start", 'font-weight="600"') + texto(2, yB + 4, "B", "start", 'font-weight="600"') : texto(2, yA + 4, "Grupo A") + texto(2, yB + 4, "Grupo B");
       let s = texto(2, 14, "Horas libres por semana", "start", 'class="df-eje"') + rotuloA + capa(1, [0, 20, 40, 60, 80, 100].map((v) => linea(sx(v), ye, sx(v), y1, C.suave) + texto(sx(v), ye - 7, String(v), "middle")).join("") + linea(x0, ye, x1, ye, C.tinta, 1));
       // Rangos: un lugar por persona, a la misma distancia
-      const N = 2 * e.n, yr = y1 + (chico ? 66 : 92), lado = Math.min(chico ? 15 : 30, (x1 - x0) / N - 2), paso = (x1 - x0) / N, rx = (k) => x0 + (k - 0.5) * paso;
+      const N = 2 * e.n, yr = y1 + (chico ? 66 : 92), lado = Math.min(chico ? 18 : 30, (x1 - x0) / N - (chico ? 0.5 : 2)), paso = (x1 - x0) / N, rx = (k) => x0 + (k - 0.5) * paso;
       const grupos = [[d.a, d.ra, yA, C.verde], [d.b, d.rb, yB, C.azul]];
       s += capa(rangos, texto(2, chico ? yr + lado / 2 + 16 : yr + 4, chico ? "Rangos de las " + N + " personas" : "Rangos", "start", chico ? 'class="df-eje"' : ""));
       s += capa(rangos * 0.75, grupos.map(([v, k, y, c]) => v.map((q, i) => linea(sx(q), y + r, mezcla(sx(q), rx(k[i]), rangos), mezcla(y + r, yr - lado / 2, rangos), c, 1.2)).join("")).join(""));
       s += capa(rangos, grupos.map(([v, k, y, c]) => v.map((q, i) => {
         const cx = mezcla(sx(q), rx(k[i]), rangos), cy = mezcla(y, yr, rangos);
-        return `<rect x="${P(cx - lado / 2)}" y="${P(cy - lado / 2)}" width="${P(lado)}" height="${P(lado)}" rx="3" fill="${tinte(c, "#ffffff", 0.7)}" stroke="${c}"/>` + texto(cx, cy + 4, String(k[i]), "middle", chico ? 'style="font-size:11px"' : 'font-weight="600"');
+        return `<rect x="${P(cx - lado / 2)}" y="${P(cy - lado / 2)}" width="${P(lado)}" height="${P(lado)}" rx="3" fill="${tinte(c, "#ffffff", 0.7)}" stroke="${c}"/>` + texto(cx, cy + 4, String(k[i]), "middle", chico ? "" : 'font-weight="600"');
       }).join("")).join(""));
       s += capa(1, grupos.map(([v, k, y, c]) => v.map((q) => punto(sx(q), y, r, c, 'stroke="#fff" stroke-width="1"')).join("") + linea(sx(E.media(v)), y - 12, sx(E.media(v)), y + 12, C.tinta, 3)).join(""));
 

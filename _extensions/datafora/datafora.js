@@ -33,6 +33,31 @@
   const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ");
   const sinEtiquetas = (t) => crear("p", "", t).textContent;
 
+  // Un enlace puede llevar los valores de la simulación: #correlacion?r=0.5&n=100
+  // Solo se aceptan los que sus controles permiten. "semilla" y "total" repiten el mismo azar.
+  const topes = (base) => ({ semilla: 1e6, total: base.tope || 5000 });
+  function escribirValores(base, estado) {
+    const q = new URLSearchParams();
+    for (const k in estado) if (estado[k] !== base.estado[k]) q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
+    return q.size ? `?${q}` : "";
+  }
+  function leerValores(base, consulta) {
+    const q = new URLSearchParams(consulta), estado = { ...base.estado }, valor = (v) => (typeof v === "function" ? v(estado) : v);
+    const controles = base.controles.filter((c) => c.k && q.has(c.k));
+    for (const c of controles) {
+      const t = q.get(c.k), ops = c.tipo === "lista" ? c.grupos.flatMap(([, o]) => o) : c.ops;
+      if (c.tipo === "interruptor") estado[c.k] = t === "true";
+      else if (ops) { const op = ops.find(([v]) => String(v) === t); if (op) estado[c.k] = op[0]; } else continue;
+      if (base.alCambiar) base.alCambiar(estado, c.k);
+    }
+    for (const c of controles) {
+      const v = Number(q.get(c.k));
+      if (c.tipo === "rango" && Number.isFinite(v) && (!c.si || c.si(estado))) estado[c.k] = Math.max(valor(c.min), Math.min(valor(c.max), v));
+    }
+    for (const [k, tope] of Object.entries(topes(base))) if (k in estado && q.has(k)) { const v = Math.round(Number(q.get(k))); if (v >= 0) estado[k] = Math.min(tope, v); }
+    return estado;
+  }
+
   function montar(caja) {
     const base = SIMS[caja.dataset.sim];
     if (!base || caja.dataset.lista) return;
@@ -40,7 +65,8 @@
     const sim = Object.create(base), estado = { ...base.estado }, id = `df${++contador}`;
     // En la página de la Datáfora, recargar conserva los valores y la pestaña
     const enPagina = caja.dataset.nivel === "2", guardado = `datafora-${caja.dataset.sim}`;
-    if (enPagina) try { Object.assign(estado, JSON.parse(sessionStorage.getItem(guardado))); } catch { /* sin almacenamiento se usan los iniciales */ }
+    if (caja.dataset.valores) Object.assign(estado, leerValores(base, caja.dataset.valores));
+    else if (enPagina) try { Object.assign(estado, JSON.parse(sessionStorage.getItem(guardado))); } catch { /* sin almacenamiento se usan los iniciales */ }
     const valor = (v) => (typeof v === "function" ? v(estado) : v);
 
     caja.textContent = "";
@@ -166,7 +192,7 @@
       guia.hidden = modo !== "pasos";
       retos.hidden = modo !== "retos";
       ponerLectura();
-      if (enPagina && location.hash.slice(1).split("/")[0] === SIM) ponerDireccion(direccionActual());
+      if (enPagina && location.hash.slice(1).split(/[/?]/)[0] === SIM) ponerDireccion(direccionActual());
       if (modo === "pasos") irAlPaso(0); else pintar(ancho && medida ? AL_ELEGIR : undefined);
     }
     pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) abrirModo(b.dataset.modo); });
@@ -355,9 +381,28 @@
       }
       seccion.append(p.el);
     }
-    const inicial = crear("button", "df-discreto df-inicial", "Restablecer valores");
+    const inicial = crear("button", "df-discreto", "Restablecer valores");
     reversible(inicial, () => { tocado = false; Object.assign(estado, base.estado); });
-    mandos.append(inicial);
+    const enlazar = crear("button", "df-discreto", "Copiar enlace"), final = crear("div", "df-final");
+    enlazar.type = "button";
+    enlazar.title = "El enlace abre la simulación con los valores elegidos";
+    enlazar.addEventListener("click", async () => {
+      const pagina = enPagina ? location.href.split("#")[0] : new URL("datafora.html", location.href).href, enlace = `${pagina}#${SIM}${escribirValores(base, estado)}`;
+      try { await navigator.clipboard.writeText(enlace); } catch {
+        // Sin permiso para el portapapeles, se copia desde un campo de texto
+        const campo = crear("textarea", "df-oculto");
+        campo.value = enlace;
+        mandos.append(campo);
+        campo.select();
+        document.execCommand("copy");
+        campo.remove();
+        enlazar.focus({ preventScroll: true });
+      }
+      enlazar.textContent = "Enlace con estos valores copiado";
+      setTimeout(() => { enlazar.textContent = "Copiar enlace"; }, 2000);
+    });
+    final.append(inicial, enlazar);
+    mandos.append(final);
 
     // Dibujo
     // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
@@ -492,7 +537,8 @@
     new ResizeObserver(() => { if (medir()) pintar(); }).observe(svg);
     medir();
     abrirModo(modos.some(([k]) => k === caja.dataset.modo) ? caja.dataset.modo : "explorar");
-    caja.datafora = { estado, pintar, sim, abrirModo, direccion: direccionActual };
+    caja.datafora = { estado, pintar, sim, abrirModo, direccion: direccionActual,
+      llevarA(consulta) { cortar(); olvidar(); abrirModo("explorar"); Object.assign(estado, leerValores(base, consulta)); pintar(AL_ELEGIR); } };
   }
 
   // Página de la Datáfora: una portada y una simulación a la vez, cada una con su dirección -------------------
@@ -623,7 +669,7 @@
     const cajas = {};
     let primera = true, altura = 0;
     function abrir() {
-      const [id, modo] = decodeURIComponent(location.hash.slice(1)).split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
+      const [ruta, consulta] = decodeURIComponent(location.hash.slice(1)).split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
       if (s && !portada.hidden) altura = window.scrollY;
       panel.classList.toggle("df-en-portada", !s);
       portada.hidden = Boolean(s);
@@ -635,14 +681,15 @@
       } else {
         if (!cajas[s.id]) {
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
-          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", ...(modo ? { modo } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
+          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
           bloque.append(caja, pie);
           cajas[s.id] = bloque;
           lugar.append(bloque);
           montar(caja);
         } else {
-          const { abrirModo, direccion } = cajas[s.id].querySelector(".datafora").datafora;
+          const { abrirModo, direccion, llevarA } = cajas[s.id].querySelector(".datafora").datafora;
+          if (consulta) llevarA(consulta);
           if (["pasos", "retos"].includes(modo)) abrirModo(modo);
           ponerDireccion(direccion());
         }
