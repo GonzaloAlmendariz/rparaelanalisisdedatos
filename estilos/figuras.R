@@ -1,0 +1,478 @@
+# Figuras conceptuales de los capítulos 1 a 4. Las carga el bloque inicial de
+# cada uno de esos capítulos, después de estilos/configurar.R.
+#
+# Casi todas se dibujan sobre lienzo(): el ancho va de 0 a 10.
+
+# Personas de distintos colores. d tiene x, y (centro) y color.
+gente <- function(d, escala = 1) {
+  lapply(unique(d$color), function(color) {
+    capa <- personas(transform(d[d$color == color, ], elegida = TRUE), escala)
+    capa$aes_params$fill <- color
+    capa
+  })
+}
+
+# Capítulo 1 --------------------------------------------------------------
+
+# Esquema de los tipos de variables, con un dibujo y un ejemplo de cada uno
+fig_tipos_variables <- function() {
+  x <- c(1, 3, 5, 7, 9)
+  nombres <- c("Continua", "Discreta", "Nominal", "Binaria", "Ordinal")
+  detalle <- c("Cualquier valor,\ncon decimales", "Valores contables,\nsin decimales",
+               "Categorías\nsin orden", "Solo dos\ncategorías", "Categorías\ncon orden")
+  ejemplo <- c("Ingreso de\nun hogar", "Delitos en\nuna ciudad", "Nacionalidad",
+               "Respuesta\nsí o no", "Nivel\neducativo")
+  tono <- c(tono_azul, tono_azul, tono_rosa, tono_rosa, tono_rosa)
+  rama <- function(desde, hasta, y1, y2) {
+    medio <- (y1 + y2) / 2
+    list(annotate("segment", x = desde, xend = desde, y = y1, yend = medio, colour = gris),
+         annotate("segment", x = min(hasta), xend = max(hasta), y = medio, yend = medio, colour = gris),
+         annotate("segment", x = hasta, xend = hasta, y = medio, yend = y2, colour = gris))
+  }
+  escalones <- data.frame(x = 8.45 + 0.37 * 0:3, alto = 0.22 * 1:4)
+  lienzo(6) +
+    rama(5, c(2, 7), 5.5, 5.05) + rama(2, x[1:2], 4.5, 4.05) + rama(7, x[3:5], 4.5, 4.05) +
+    caja(5, 5.72, 2.2, 0.5, "Variable", relleno = "#ECE7E9") +
+    caja(2, 4.77, 2.4, 0.55, "Numérica") +
+    caja(7, 4.77, 2.4, 0.55, "Categórica", relleno = tono_rosa) +
+    annotate("rect", xmin = x - 0.93, xmax = x + 0.93, ymin = 0.05, ymax = 4.05,
+             fill = "white", colour = gris, linewidth = 0.4) +
+    annotate("rect", xmin = x - 0.93, xmax = x + 0.93, ymin = 3.55, ymax = 4.05,
+             fill = tono, colour = gris, linewidth = 0.4) +
+    rotulo(x, 3.8, nombres, negrita = TRUE) +
+    # Continua: todo el tramo es posible
+    annotate("segment", x = 0.25, xend = 1.75, y = 2.65, yend = 2.65, colour = azul, linewidth = 2.2) +
+    annotate("segment", x = 0.25 + 0.5 * 0:3, xend = 0.25 + 0.5 * 0:3, y = 2.5, yend = 2.8,
+             colour = tinta, linewidth = 0.4) +
+    annotate("point", x = 1.09, y = 2.65, size = 2.6, colour = magenta) +
+    rotulo(1.09, 3.08, "2000.50", tam = 2.5) +
+    # Discreta: solo los valores enteros
+    annotate("segment", x = 2.25, xend = 3.75, y = 2.65, yend = 2.65, colour = gris, linewidth = 0.4) +
+    annotate("point", x = 2.25 + 0.5 * 0:3, y = 2.65, size = 2.6, colour = azul) +
+    rotulo(2.25 + 0.5 * 0:3, 3.08, 0:3, tam = 2.5) +
+    # Nominal: tres categorías que se pueden cambiar de lugar
+    annotate("point", x = c(4.5, 5.45, 4.95), y = c(2.95, 2.8, 2.35), size = 5,
+             colour = c(magenta, azul, ocre)) +
+    # Binaria
+    annotate("rect", xmin = c(6.25, 7.07), xmax = c(6.93, 7.75), ymin = 2.4, ymax = 2.95,
+             fill = c(magenta, "#CFC5CA")) +
+    annotate("text", x = c(6.59, 7.41), y = 2.675, label = c("Sí", "No"), size = 2.9,
+             colour = c("white", tinta), family = letra, fontface = "bold") +
+    # Ordinal: cada categoría está un escalón más arriba
+    annotate("rect", xmin = escalones$x - 0.16, xmax = escalones$x + 0.16, ymin = 2.25,
+             ymax = 2.25 + escalones$alto, fill = c("#E3B9CA", "#D48AA7", "#C4608A", magenta)) +
+    rotulo(x, 1.65, detalle, tam = 2.45) +
+    annotate("segment", x = x - 0.7, xend = x + 0.7, y = 1.13, yend = 1.13, colour = suave) +
+    rotulo(x, 0.6, ejemplo, tam = 2.6, negrita = TRUE)
+}
+
+# Población y muestra con la misma composición: 60 % de jóvenes y 40 % de mayores
+fig_poblacion_muestra <- function() {
+  poblacion <- expand.grid(x = 0.5 + 0.56 * 0:7, y = 0.98 + 0.6 * 4:0)
+  # Orden fijo que mezcla los dos grupos: 24 jóvenes y 16 mayores
+  mayores <- c(2, 5, 8, 11, 13, 16, 18, 22, 24, 25, 28, 31, 33, 36, 38, 39)
+  poblacion$color <- ifelse(seq_len(40) %in% mayores, ocre, azul)
+  # La muestra: 6 jóvenes y 4 mayores
+  elegidas <- c(3, 5, 9, 14, 18, 20, 27, 31, 36, 40)
+  muestra <- data.frame(expand.grid(x = 7.35 + 0.56 * 0:4, y = c(2.5, 1.9)),
+                        color = poblacion$color[elegidas])
+  lienzo(4.6) +
+    annotate("rect", xmin = 0.05, xmax = 4.85, ymin = 0.55, ymax = 3.8, fill = "#F4F1F2") +
+    annotate("rect", xmin = 6.9, xmax = 9.95, ymin = 1.45, ymax = 2.9, fill = "#F4F1F2",
+             colour = magenta, linewidth = 0.8) +
+    annotate("point", x = poblacion$x[elegidas], y = poblacion$y[elegidas], shape = 21,
+             size = 7, colour = magenta, stroke = 0.7) +
+    gente(poblacion, 0.9) + gente(muestra, 0.9) +
+    rotulo(2.45, 4.32, "Población", negrita = TRUE, tam = 3.2) +
+    rotulo(2.45, 4, "60 % jóvenes y 40 % mayores", tam = 2.6) +
+    rotulo(8.42, 3.42, "Muestra", negrita = TRUE, tam = 3.2) +
+    rotulo(8.42, 3.1, "60 % jóvenes y 40 % mayores", tam = 2.6) +
+    flecha(5, 2.5, 6.75, 2.5, magenta) + rotulo(5.87, 2.78, "Selección al azar", tam = 2.6) +
+    flecha(6.75, 1.85, 5, 1.85, tinta) + rotulo(5.87, 1.57, "Generalización", tam = 2.6) +
+    gente(data.frame(x = c(3, 5.3), y = 0.22, color = c(azul, ocre)), 0.75) +
+    rotulo(c(3.3, 5.6), 0.2, c("Adulto joven", "Adulto mayor"), h = 0)
+}
+
+# Personas de un barrio, de las que solo participan las que están en el mercado
+fig_conveniencia <- function() {
+  d <- expand.grid(x = 0.55 + 0.81 * 0:11, y = 0.98 + 0.7 * 3:0)
+  dentro <- d$x > 3.5 & d$x < 6.5
+  d$elegida <- FALSE
+  d$elegida[which(dentro)[c(2, 5, 8, 11, 13, 14)]] <- TRUE
+  lienzo(4) +
+    annotate("rect", xmin = 3.42, xmax = 6.58, ymin = 0.62, ymax = 3.92, fill = tono_ocre) +
+    annotate("rect", xmin = 0.05, xmax = 9.95, ymin = 0.62, ymax = 3.92, fill = NA,
+             colour = gris, linewidth = 0.4) +
+    rotulo(5, 3.67, "Mercado", negrita = TRUE) +
+    rotulo(c(1.75, 8.25), 3.67, "Resto del distrito") +
+    personas(d, 1) + leyenda_personas(2.6, 0.27)
+}
+
+# La descriptiva resume la muestra y la inferencial estima la población
+fig_descriptiva_inferencial <- function() {
+  cuadros <- expand.grid(col = 0:9, fila = 0:9)
+  cuadros$apoya <- seq_len(100) <= 60
+  x_de <- function(p) 5.9 + (p - 50) * 0.175   # de 50 % a 70 %
+  lienzo(4.7) +
+    ventana(0.05, 4.67, 4.6, 4.62, "Estadística descriptiva", detalle = "Resume la muestra") +
+    ventana(5.35, 4.67, 4.6, 4.62, "Estadística inferencial", detalle = "Estima la población",
+            relleno = tono_rosa) +
+    annotate("rect", xmin = 0.35 + 0.25 * cuadros$col, xmax = 0.57 + 0.25 * cuadros$col,
+             ymin = 0.95 + 0.25 * cuadros$fila, ymax = 1.17 + 0.25 * cuadros$fila,
+             fill = ifelse(cuadros$apoya, azul, "#DDD5D9")) +
+    rotulo(3, 1.7, "60 %", h = 0, negrita = TRUE, tam = 4.6) +
+    rotulo(3, 1.15, "apoya la\npolítica", h = 0, tam = 2.7) +
+    rotulo(2.35, 0.45, "Personas encuestadas", tam = 2.6) +
+    annotate("rect", xmin = x_de(57), xmax = x_de(63), ymin = 1.45, ymax = 2.5, fill = tono_azul) +
+    annotate("segment", x = x_de(50), xend = x_de(70), y = 1.45, yend = 1.45, colour = gris) +
+    annotate("segment", x = x_de(57), xend = x_de(63), y = 1.97, yend = 1.97,
+             colour = azul, linewidth = 1.6) +
+    annotate("segment", x = x_de(c(57, 63)), xend = x_de(c(57, 63)), y = 1.77, yend = 2.17,
+             colour = azul, linewidth = 1) +
+    annotate("point", x = x_de(60), y = 1.97, colour = magenta, size = 2.8) +
+    rotulo(x_de(60), 3.15, "Entre 57 % y 63 %", negrita = TRUE, tam = 3.6) +
+    rotulo(x_de(60), 2.75, "apoyaría la política", tam = 2.7) +
+    rotulo(x_de(c(50, 57, 63, 70)), 1.22, paste(c(50, 57, 63, 70), "%"), tam = 2.5) +
+    rotulo(7.65, 0.45, "Todas las personas de la población", tam = 2.6)
+}
+
+# Capítulo 2 --------------------------------------------------------------
+
+# Fila de celdas. x e y son la esquina superior izquierda.
+celdas <- function(valores, x, y, fondo = "white", ancho = 0.75, alto = 0.5,
+                   color = tinta, tam = 2.8) {
+  xs <- x + ancho * (seq_along(valores) - 1)
+  list(
+    annotate("rect", xmin = xs, xmax = xs + ancho, ymin = y - alto, ymax = y,
+             fill = fondo, colour = gris, linewidth = 0.4),
+    annotate("text", x = xs + ancho / 2, y = y - alto / 2, label = valores,
+             size = tam, colour = color, family = letra)
+  )
+}
+
+# Forma de los cinco tipos de objetos, con los ejemplos del capítulo
+fig_tipos_objetos <- function() {
+  num <- tono_azul; txt <- tono_rosa; niv <- tono_ocre
+  a <- 0.46
+  p <- function(...) celdas(..., ancho = a, alto = 0.42, tam = 2.5)
+  titulo <- function(x, y, nombre, detalle) {
+    list(rotulo(x, y, nombre, h = 0, negrita = TRUE, tam = 3.1),
+         rotulo(x, y - 0.33, detalle, h = 0, tam = 2.5))
+  }
+  tabla <- function(x, y, ...) lapply(1:3, function(i) p(c(i, i + 3, i + 6), x, y - 0.42 * (i - 1), ...))
+  temperaturas <- c("Alta", "Baja", "Alta", "Media", "Baja")
+  lienzo(6.5) +
+    titulo(0.05, 6.3, "Vector", "Una fila de elementos del mismo tipo") +
+    p(1:5, 0.05, 5.6, num) +
+    titulo(5.3, 6.3, "Factor", "Categorías con niveles definidos") +
+    celdas(temperaturas, 5.3, 5.6, niv, ancho = 0.72, alto = 0.42, tam = 2.5) +
+    rotulo(5.3, 4.95, "Niveles: Baja < Media < Alta", h = 0, tam = 2.5) +
+    titulo(0.05, 4.3, "Matriz", "Filas y columnas del mismo tipo") +
+    tabla(0.05, 3.6, num) +
+    titulo(5.3, 4.3, "Data frame", "Columnas que pueden ser de tipos distintos") +
+    dibujar_tabla(data.frame(numeros = 1:3, letras = letters[1:3], temperaturas = temperaturas[1:3]),
+                  5.3, 3.63, c(1.1, 1, 1.5), por_columnas(c(num, txt, niv), 3),
+                  encabezado = "#ECE7E9", alto = 0.4, tam = 2.5) +
+    titulo(0.05, 1.9, "Lista", "Objetos de cualquier tipo y tamaño") +
+    annotate("rect", xmin = 0.05, xmax = 7.95, ymin = 0.05, ymax = 1.35, fill = NA,
+             colour = tinta, linewidth = 0.5, linetype = "22") +
+    p(1:5, 0.25, 0.91, num) + p(letters[1:5], 3.05, 0.91, txt) +
+    lapply(1:3, function(i) celdas(c(i, i + 3, i + 6), 6.1, 1.25 - 0.36 * (i - 1), num,
+                                   ancho = a, alto = 0.36, tam = 2.4)) +
+    annotate("rect", xmin = 8.35, xmax = 8.6, ymin = c(1.1, 0.6, 0.1), ymax = c(1.35, 0.85, 0.35),
+             fill = c(num, txt, niv), colour = gris, linewidth = 0.3) +
+    rotulo(8.72, c(1.225, 0.725, 0.225), c("Número", "Texto", "Factor"), h = 0, tam = 2.6)
+}
+
+# Operaciones elemento por elemento: con un número y con otro vector
+fig_suma_vectores <- function(a, b) {
+  x <- 2.35; ancho <- 0.95
+  fila <- function(v, y, fondo, texto, signo = "") {
+    c(celdas(v, x, y, fondo, ancho), list(mono(x - 0.55, y - 0.25, texto, h = 1, v = 0.5, tam = 2.6),
+                                          rotulo(x - 0.28, y - 0.25, signo, negrita = TRUE, tam = 3.6)))
+  }
+  linea <- function(y) annotate("segment", x = x, xend = x + 6 * ancho, y = y, yend = y, linewidth = 0.7)
+  lienzo(4.9) +
+    fila(a, 4.85, tono_azul, "mi_vector") +
+    fila(rep(1, 6), 4.25, "#F4F1F2", "1", "+") + linea(3.68) +
+    fila(a + 1, 3.6, tono_verde, "", "=") +
+    rotulo(8.25, 4, "El número se repite\nen cada posición", h = 0, tam = 2.4) +
+    fila(a, 2.25, tono_azul, "mi_vector") +
+    fila(b, 1.65, tono_rosa, "otro_vector", "+") + linea(1.08) +
+    fila(a + b, 1, tono_verde, "", "=") +
+    rotulo(8.25, 1.4, "Se suman las\nposiciones iguales", h = 0, tam = 2.4)
+}
+
+# Elementos que devuelve un índice
+#   casos   lista con nombre: el código y las posiciones que selecciona
+fig_seleccion <- function(v, casos) {
+  alto <- 0.95 + 0.95 * length(casos)
+  x <- 3.1; ancho <- 0.72
+  p <- lienzo(alto) +
+    rotulo(x + ancho * (seq_along(v) - 0.5), alto - 0.2, paste0("[", seq_along(v), "]"), tam = 2.6) +
+    rotulo(x - 0.25, alto - 0.2, "Posición", h = 1, tam = 2.6)
+  for (i in seq_along(casos)) {
+    y <- alto - 0.5 - 0.95 * (i - 1)
+    dentro <- seq_along(v) %in% casos[[i]]
+    p <- p +
+      mono(x - 0.25, y - 0.25, names(casos)[i], h = 1, v = 0.5, tam = 2.5) +
+      celdas(v, x, y, ifelse(dentro, tono_rosa, "white"), ancho,
+             color = ifelse(dentro, tinta, "#7F7479")) +
+      flecha(x + 6 * ancho + 0.15, y - 0.25, x + 6 * ancho + 0.6, y - 0.25, magenta) +
+      celdas(v[dentro], x + 6 * ancho + 0.75, y, tono_rosa, 0.45, tam = 2.6)
+  }
+  p
+}
+
+# Vector, resultado de la comparación y elementos que quedan
+fig_condicion <- function(v, limite) {
+  x <- 3.1; ancho <- 1.05
+  cumple <- v > limite
+  centro <- x + ancho * (which(cumple) - 0.5)
+  lienzo(3.3) +
+    celdas(v, x, 3.2, ifelse(cumple, tono_rosa, "white"), ancho) +
+    celdas(cumple, x, 2.1, ifelse(cumple, tono_rosa, "white"), ancho,
+           color = ifelse(cumple, tinta, "#7F7479"), tam = 2.6) +
+    celdas(v[cumple], centro[1] - ancho / 2, 1, tono_rosa, ancho) +
+    flecha(x + ancho * (seq_along(v) - 0.5), 2.62, x + ancho * (seq_along(v) - 0.5), 2.18, gris) +
+    flecha(centro, 1.52, centro, 1.08, magenta) +
+    mono(x - 0.25, c(2.95, 1.85), c("mi_vector", sprintf("mi_vector > %s", limite)), h = 1, v = 0.5, tam = 2.5) +
+    mono(0.05, 0.75, sprintf("mi_vector[mi_vector > %s]", limite), v = 0.5, tam = 2.5)
+}
+
+# Capítulo 3 --------------------------------------------------------------
+
+# group_by() y summarise() en tres pasos: la tabla, los grupos y el resumen
+fig_grupos <- function(datos, resumen, tonos, anchos) {
+  grupos <- split(datos, datos$year)
+  ancho <- sum(anchos)
+  x2 <- 3.85; x3 <- 8.15
+  lienzo(4.1) +
+    rotulo(c(ancho / 2 + 0.05, x2 + ancho / 2, x3 + 0.9), 3.9,
+           c("Tabla original", "Un grupo por año", "Resumen"), negrita = TRUE, tam = 2.7) +
+    dibujar_tabla(datos, 0.05, 3.1, anchos, por_filas(tonos[as.character(datos$year)], 3), alto = 0.46, tam = 2.5) +
+    dibujar_tabla(grupos[[1]], x2, 3.5, anchos, por_filas(rep(tonos[1], 2), 3), alto = 0.46, tam = 2.5) +
+    dibujar_tabla(grupos[[2]], x2, 1.65, anchos, por_filas(rep(tonos[2], 2), 3), alto = 0.46, tam = 2.5) +
+    dibujar_tabla(resumen, x3, 2.65, c(0.8, 1), por_filas(tonos, 2), alto = 0.46, tam = 2.5) +
+    flecha(ancho + 0.12, 2.1, x2 - 0.08, 2.75) + flecha(ancho + 0.12, 1.8, x2 - 0.08, 1.1) +
+    flecha(x2 + ancho + 0.08, 2.75, x3 - 0.08, 2.05) + flecha(x2 + ancho + 0.08, 0.9, x3 - 0.08, 1.5) +
+    mono(c(1.6, x3 + 0.9), 0.15, c("group_by(year)", "summarise(...)"), h = 0.5, v = 0.5, tam = 2.6)
+}
+
+# Capas de ggplot2 como láminas apiladas, cada una con lo que aporta
+fig_capas <- function() {
+  x0 <- 2.7; ancho <- 3.7; sesgo <- 0.95; alto <- 0.8
+  base <- 0.12 + 1.03 * 0:6
+  # Pasa de la lámina (u y v de 0 a 1) al lienzo
+  en <- function(i, u, v) data.frame(x = x0 + ancho * u + sesgo * v, y = base[i] + alto * v)
+  lamina <- function(i, u = c(0, 1), v = c(0, 1), fill = "white", colour = gris, alpha = 0.93) {
+    d <- en(i, u[c(1, 2, 2, 1)], v[c(1, 1, 2, 2)])
+    annotate("polygon", x = d$x, y = d$y, fill = fill, colour = colour, alpha = alpha, linewidth = 0.4)
+  }
+  linea <- function(i, u, v, u2, v2, color = tinta, grosor = 0.5, ...) {
+    a <- en(i, u, v); b <- en(i, u2, v2)
+    annotate("segment", x = a$x, y = a$y, xend = b$x, yend = b$y, colour = color, linewidth = grosor, ...)
+  }
+  punta <- grid::arrow(length = grid::unit(4, "pt"), type = "closed")
+  u <- c(0.14, 0.2, 0.27, 0.31, 0.38, 0.44, 0.56, 0.62, 0.68, 0.75, 0.82, 0.9)
+  v <- c(0.2, 0.36, 0.24, 0.46, 0.38, 0.56, 0.48, 0.7, 0.58, 0.8, 0.66, 0.84)
+  puntos <- function(i, color, tam = 1.3) {
+    d <- en(i, u, v)
+    annotate("point", x = d$x, y = d$y, colour = color, size = tam)
+  }
+  ejes <- en(2, c(0.9, 0.14), c(0.34, 0.84))
+  lienzo(7.3) +
+    # Datos: una tabla
+    lamina(1) + lamina(1, v = c(0.78, 1), fill = tono_azul) +
+    linea(1, 0, c(0.26, 0.52), 1, c(0.26, 0.52), gris, 0.3) +
+    linea(1, 1:3 / 4, 0, 1:3 / 4, 1, gris, 0.3) +
+    # Estética: qué variable va en cada eje
+    lamina(2) + linea(2, 0.08, 0.12, 0.95, 0.12, arrow = punta) + linea(2, 0.08, 0.12, 0.08, 0.92, arrow = punta) +
+    rotulo(ejes$x, ejes$y, c("x", "y"), tam = 2.9, negrita = TRUE) +
+    # Geometría, facetas, estadísticas y coordenadas
+    lamina(3) + puntos(3, magenta) +
+    lamina(4, fill = "#F4F1F2", colour = NA) + lamina(4, c(0, 0.48), alpha = 1) + lamina(4, c(0.52, 1), alpha = 1) +
+    puntos(4, magenta, 1) +
+    lamina(5) + puntos(5, "#D9C9D0", 1) + linea(5, 0.08, 0.2, 0.94, 0.84, azul, 1.1) +
+    lamina(6) + linea(6, 0, 1:3 / 4, 1, 1:3 / 4, gris, 0.4) + linea(6, 1:5 / 6, 0, 1:5 / 6, 1, gris, 0.4) +
+    # Tema: el fondo, los márgenes y el título
+    lamina(7, fill = tono_azul) + lamina(7, c(0.08, 0.95), c(0.14, 0.7), colour = NA) +
+    linea(7, 0.08, 0.85, 0.5, 0.85, tinta, 1.2) +
+    rotulo(2.45, base + alto / 2, c("Datos", "Estética", "Geometría", "Facetas", "Estadísticas",
+                                    "Coordenadas", "Tema"), h = 1, negrita = TRUE, tam = 3.1) +
+    mono(7.55, base + alto / 2, c("ggplot(datos)", "aes()", "geom_*()", "facet_*()", "stat_*()",
+                                  "coord_*()", "theme()"), v = 0.5, tam = 2.7)
+}
+
+# Gráfico que corresponde a cada pregunta
+fig_elegir_grafico <- function() {
+  x <- c(1, 3, 5, 7, 9)
+  izq <- x - 0.7; piso <- 1.6
+  nube <- withr::with_seed(4, {
+    a <- runif(18); data.frame(a, b = 0.12 + 0.76 * a + rnorm(18, 0, 0.09))
+  })
+  altos <- c(0.2, 0.45, 0.8, 1.1, 0.85, 0.5, 0.2)
+  tiempo <- c(0.2, 0.42, 0.55, 0.85, 0.95, 1.15)
+  mitad <- c(0.35, 0.7, 0.95)   # medianas de los tres grupos
+  xc <- izq[4] + c(0.2, 0.7, 1.2)
+  lienzo(4.4) +
+    annotate("rect", xmin = x - 0.93, xmax = x + 0.93, ymin = 0.05, ymax = 4.35, fill = "white",
+             colour = gris, linewidth = 0.4) +
+    annotate("rect", xmin = x - 0.93, xmax = x + 0.93, ymin = 3.3, ymax = 4.35, fill = tono_azul,
+             colour = gris, linewidth = 0.4) +
+    rotulo(x, 3.83, c("Una variable\ncategórica", "Una variable\nnumérica", "Una variable\nen el tiempo",
+                      "Una numérica\nen varios grupos", "Dos variables\nnuméricas"), tam = 2.4) +
+    annotate("segment", x = izq, xend = izq + 1.4, y = piso, yend = piso, colour = gris) +
+    # Barras
+    annotate("rect", xmin = izq[1] + c(0.08, 0.53, 0.98), xmax = izq[1] + c(0.42, 0.87, 1.32), ymin = piso,
+             ymax = piso + c(1.2, 0.8, 0.45), fill = magenta) +
+    # Histograma
+    annotate("rect", xmin = izq[2] + 0.2 * 0:6, xmax = izq[2] + 0.2 * 1:7, ymin = piso, ymax = piso + altos,
+             fill = azul, colour = "white", linewidth = 0.3) +
+    # Líneas
+    annotate("path", x = izq[3] + 0.1 + 0.24 * 0:5, y = piso + tiempo, colour = magenta, linewidth = 0.8) +
+    annotate("point", x = izq[3] + 0.1 + 0.24 * 0:5, y = piso + tiempo, colour = magenta, size = 1.3) +
+    # Cajas
+    annotate("segment", x = xc, xend = xc, y = piso + mitad - 0.3, yend = piso + mitad + 0.4) +
+    annotate("rect", xmin = xc - 0.15, xmax = xc + 0.15, ymin = piso + mitad - 0.15, ymax = piso + mitad + 0.2,
+             fill = tono_azul, colour = tinta, linewidth = 0.4) +
+    annotate("segment", x = xc - 0.15, xend = xc + 0.15, y = piso + mitad, yend = piso + mitad, linewidth = 0.8) +
+    # Dispersión
+    annotate("segment", x = izq[5], xend = izq[5], y = piso, yend = piso + 1.4, colour = gris) +
+    annotate("point", x = izq[5] + 0.1 + 1.2 * nube$a, y = piso + 0.05 + 1.25 * nube$b, colour = magenta, size = 1) +
+    rotulo(x, 1.1, c("Barras", "Histograma", "Líneas", "Cajas", "Dispersión"), negrita = TRUE) +
+    mono(x, 0.55, c("geom_bar()", "geom_histogram()", "geom_line()", "geom_boxplot()", "geom_point()"),
+         h = 0.5, v = 0.5, tam = 2)
+}
+
+# Capítulo 4 --------------------------------------------------------------
+
+# Histograma con los países separados en dos grupos por el color
+histo_grupos <- function(datos, grupo, colores, alto = 47, bajo = 0) {
+  ggplot(datos, aes(x = lifeExp)) +
+    geom_histogram(aes(fill = {{ grupo }}), binwidth = 5, boundary = 40, color = "white") +
+    scale_fill_manual(values = colores, guide = "none") +
+    scale_y_continuous(limits = c(bajo, alto), expand = c(0, 0), breaks = seq(0, 40, 10)) +
+    labs(x = "Esperanza de vida (años)", y = "Número de países")
+}
+
+# La media como punto de apoyo: las distancias de cada lado suman lo mismo
+fig_equilibrio <- function(datos) {
+  media <- mean(datos$lifeExp)
+  datos$lado <- datos$lifeExp > media
+  suma <- tapply(abs(datos$lifeExp - media), datos$lado, sum)
+  texto <- sprintf("%d países que\nsuman %s%.0f años\nde distancia", table(datos$lado),
+                   c("\u2212", "+"), suma)
+  histo_grupos(datos, lado, c("#CFC5CA", gris), bajo = -5.5) +
+    annotate("segment", x = 33, xend = 101, y = 0, yend = 0, colour = tinta, linewidth = 1.2) +
+    annotate("polygon", x = media + c(0, -1.7, 1.7), y = c(-0.3, -5.2, -5.2), fill = magenta) +
+    marca(media, 47, magenta, grosor = 1) +
+    rotulo(media - 0.8, 44, sprintf("Media: %.1f años", media), h = 1, negrita = TRUE) +
+    rotulo(c(34, 86.3), 30, texto, h = 0) +
+    scale_x_continuous(limits = c(32, 102), breaks = seq(40, 80, 10), expand = c(0, 0))
+}
+
+# La mediana como división en dos mitades con la misma cantidad de países
+fig_mitades <- function(datos) {
+  mediana <- median(datos$lifeExp)
+  datos$lado <- datos$lifeExp > mediana
+  n <- table(datos$lado)
+  histo_grupos(datos, lado, c("#CFC5CA", gris)) +
+    marca(mediana, 47, azul, grosor = 1) +
+    rotulo(mediana - 0.8, 44, sprintf("Mediana: %.1f años", mediana), h = 1, negrita = TRUE) +
+    rotulo(c(45, 86.3), 27, sprintf("%d países\n%.0f %% de los datos", n, 100 * n / sum(n)), h = 0) +
+    scale_x_continuous(limits = c(32, 102), breaks = seq(40, 80, 10), expand = c(0, 0))
+}
+
+# Países a menos de una desviación estándar de la media
+fig_desviacion <- function(datos) {
+  media <- mean(datos$lifeExp); de <- sd(datos$lifeExp)
+  datos$cerca <- abs(datos$lifeExp - media) < de
+  n <- sum(datos$cerca)
+  tramo <- function(signo) {
+    list(annotate("segment", x = media, xend = media + signo * de, y = 47, yend = 47, colour = tinta,
+                  linewidth = 0.5, arrow = grid::arrow(length = grid::unit(5, "pt"), type = "closed")),
+         rotulo(media + signo * de / 2, 49.6, sprintf("%s%.1f años", if (signo > 0) "+" else "\u2212", de)))
+  }
+  p <- histo_grupos(datos, cerca, c("#CFC5CA", azul), alto = 58)
+  # La franja va detrás de las barras
+  p$layers <- c(annotate("rect", xmin = media - de, xmax = media + de, ymin = 0, ymax = 53,
+                         fill = tono_azul, alpha = 0.6), p$layers)
+  p + marca(media, 53, magenta, grosor = 1) + tramo(-1) + tramo(1) +
+    rotulo(media, 55.6, sprintf("Media: %.1f", media), negrita = TRUE) +
+    rotulo(81, 40, sprintf("%d de los %d países\n(%.0f %%) están a menos\nde una desviación\nestándar de la media",
+                           n, nrow(datos), 100 * n / nrow(datos)), h = 0) +
+    scale_x_continuous(limits = c(35, 102), breaks = seq(40, 80, 10), expand = c(0, 0))
+}
+
+# Diagrama de caja debajo de los datos de los que sale
+fig_partes_caja <- function(valores) {
+  q <- quantile(valores, c(0.25, 0.5, 0.75), names = FALSE)
+  lejos <- valores < q[1] - 1.5 * (q[3] - q[1]) | valores > q[3] + 1.5 * (q[3] - q[1])
+  bigotes <- range(valores[!lejos])
+  datos <- 2.35   # altura de la fila de datos
+  corchete <- function(x1, x2, y) {
+    list(annotate("segment", x = x1, xend = x2, y = y, yend = y),
+         annotate("segment", x = c(x1, x2), xend = c(x1, x2), y = y, yend = y - 0.13))
+  }
+  ggplot() +
+    annotate("segment", x = c(bigotes, q), xend = c(bigotes, q), y = datos - 0.15, yend = 0.5,
+             colour = gris, linetype = "22", linewidth = 0.35) +
+    annotate("point", x = valores, y = datos, colour = ifelse(lejos, magenta, azul), size = 2.2) +
+    rotulo(0.4, datos + 0.42, "Datos", h = 0, negrita = TRUE) +
+    corchete(q[1], q[3], datos + 0.42) +
+    rotulo(mean(q[c(1, 3)]), datos + 0.72, "50 % central de los datos (IQR)") +
+    annotate("segment", x = c(bigotes[1], q[3]), xend = c(q[1], bigotes[2]), y = 0, yend = 0) +
+    annotate("segment", x = bigotes, xend = bigotes, y = -0.2, yend = 0.2) +
+    annotate("rect", xmin = q[1], xmax = q[3], ymin = -0.45, ymax = 0.45, fill = "#D5DAFA", colour = tinta) +
+    annotate("segment", x = q[2], xend = q[2], y = -0.45, yend = 0.45, linewidth = 1.2) +
+    annotate("point", x = valores[lejos], y = 0, colour = magenta, size = 2.2) +
+    rotulo(q[1] - 0.1, -0.75, "Q1\nPercentil 25", h = 1, v = 1) +
+    rotulo(q[2], -0.75, "Mediana", v = 1, negrita = TRUE) +
+    rotulo(q[3] + 0.1, -0.75, "Q3\nPercentil 75", h = 0, v = 1) +
+    rotulo(bigotes[1], 1.3, "Bigote: dato más lejano\nhasta Q1 \u2212 1.5 × IQR", h = 0) +
+    guia(bigotes[1] + 0.5, 0.95, bigotes[1] + 0.12, 0.25) +
+    rotulo(bigotes[2] - 0.15, 1.3, "Bigote: dato más lejano\nhasta Q3 + 1.5 × IQR", h = 1) +
+    guia(bigotes[2] - 0.5, 0.95, bigotes[2] - 0.12, 0.25) +
+    rotulo(valores[lejos], -0.75, "Valor\natípico", v = 1) +
+    guia(valores[lejos], -0.68, valores[lejos], -0.2) +
+    coord_cartesian(xlim = c(0.3, 14.1), ylim = c(-1.45, 3.3), expand = FALSE) +
+    theme_void()
+}
+
+# Una tercera variable explica la correlación entre otras dos
+fig_variable_oculta <- function() {
+  lienzo(3.9) +
+    caja(5, 3.2, 3, 1.1, "Verano", "Variable oculta", relleno = tono_ocre) +
+    caja(1.9, 0.75, 3.5, 1.1, "Venta de helado", "Aumenta") +
+    caja(8.1, 0.75, 3.5, 1.1, "Accidentes en la playa", "Aumentan") +
+    flecha(3.9, 2.55, 2.4, 1.42) + flecha(6.1, 2.55, 7.6, 1.42) +
+    rotulo(2.85, 2.15, "Causa", h = 1, negrita = TRUE) + rotulo(7.15, 2.15, "Causa", h = 0, negrita = TRUE) +
+    annotate("segment", x = 3.8, xend = 6.2, y = 0.75, yend = 0.75, colour = magenta,
+             linetype = "22", linewidth = 0.7) +
+    rotulo(5, 1.03, "Correlación") + rotulo(5, 0.45, "sin causalidad")
+}
+
+# Proporciones sobre el total y por fila de una tabla de contingencia
+fig_proporciones <- function(tabla) {
+  paneles <- c("Sobre el total: toda la tabla suma 1", "Por fila: cada continente suma 1")
+  partes <- list(prop.table(tabla), prop.table(tabla, margin = 1))
+  d <- do.call(rbind, lapply(1:2, function(i) {
+    data.frame(as.data.frame(partes[[i]], responseName = "p"), panel = paneles[i])
+  }))
+  suma <- aggregate(p ~ Var1 + panel, d, sum)
+  d$panel <- factor(d$panel, paneles); suma$panel <- factor(suma$panel, paneles)
+  d$Var1 <- factor(d$Var1, rev(rownames(tabla)))
+  columnas <- c(colnames(tabla), "Suma")
+  ggplot(d, aes(factor(Var2, columnas), Var1)) +
+    geom_tile(aes(fill = p), colour = "white", linewidth = 0.8) +
+    geom_text(aes(label = sprintf("%.2f", p), colour = p > 0.55), size = 2.7) +
+    geom_text(data = suma, aes(x = "Suma", label = sprintf("%.2f", p)), size = 2.7, fontface = "bold") +
+    facet_wrap(~panel) +
+    scale_fill_gradient(low = "#FBF5F7", high = magenta, limits = c(0, 1), guide = "none") +
+    scale_colour_manual(values = c(tinta, "white"), guide = "none") +
+    scale_x_discrete(limits = columnas, position = "top") +
+    labs(x = NULL, y = NULL) +
+    theme(panel.grid.major = element_blank(), strip.placement = "outside",
+          strip.text = element_text(size = 7.5))
+}

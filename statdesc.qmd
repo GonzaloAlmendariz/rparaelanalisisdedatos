@@ -7,6 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/figuras.R")
 ```
 
 # Estadística descriptiva
@@ -88,8 +89,8 @@ Esto puede observarse en el siguiente gráfico, que muestra la distribución de 
 
 ```{r}
 #| label: fig-media
-#| fig-cap: "Distribución de la esperanza de vida y su media, 2007"
-#| fig-asp: 0.48
+#| fig-cap: "La media como punto de equilibrio de la esperanza de vida, 2007"
+#| fig-asp: 0.52
 #| echo: false
 media_vida <- mean(gapminder_2007$lifeExp)
 mediana_vida <- median(gapminder_2007$lifeExp)
@@ -99,10 +100,7 @@ histo_vida <- ggplot(gapminder_2007, aes(x = lifeExp)) +
   scale_y_continuous(limits = c(0, 47), expand = c(0, 0)) +
   labs(x = "Esperanza de vida (años)", y = "Número de países")
 
-histo_vida +
-  marca(media_vida, 47, magenta, grosor = 1) +
-  rotulo(media_vida - 0.8, 44, sprintf("Media: %.1f años", media_vida),
-         h = 1, negrita = TRUE)
+fig_equilibrio(gapminder_2007)
 ```
 
 **Mediana**
@@ -121,13 +119,10 @@ El siguiente gráfico muestra la distribución de la esperanza de vida en 2007, 
 
 ```{r}
 #| label: fig-mediana
-#| fig-cap: "Distribución de la esperanza de vida y su mediana, 2007"
+#| fig-cap: "La mediana como división de los países en dos mitades, 2007"
 #| fig-asp: 0.48
 #| echo: false
-histo_vida +
-  marca(mediana_vida, 47, azul, grosor = 1) +
-  rotulo(mediana_vida - 0.8, 44, sprintf("Mediana: %.1f años", mediana_vida),
-         h = 1, negrita = TRUE)
+fig_mitades(gapminder_2007)
 ```
 
 La mediana es el punto medio que garantiza que la mitad de los datos está por encima y la otra mitad por debajo, sin tener en cuenta la magnitud de los valores individuales.
@@ -323,6 +318,14 @@ En R, calculamos la desviación estándar usando `sd()`
 
 ```{r}
 sd(gapminder_2007$lifeExp)
+```
+
+```{r}
+#| label: fig-desviacion-estandar
+#| fig-cap: "Países a menos de una desviación estándar de la media, 2007"
+#| fig-asp: 0.55
+#| echo: false
+fig_desviacion(gapminder_2007)
 ```
 
 La desviación estándar junto con la media y la mediana son las medidas más útiles y utilizadas para variables numéricas en el análisis estadístico. Seguiremos viéndolas en contextos más complejos en el transcurso del libro.
@@ -658,30 +661,11 @@ El diagrama de caja es útil para resumir la distribución de los datos mostrand
 
 ```{r}
 #| label: fig-partes-caja
-#| fig-cap: "Partes de un diagrama de caja"
-#| fig-asp: 0.44
+#| fig-cap: "Diagrama de caja de 20 datos y sus partes"
+#| fig-asp: 0.5
 #| echo: false
-ggplot() +
-  annotate("segment", x = c(2, 6.5), xend = c(4, 9.2), y = 0, yend = 0) +
-  annotate("segment", x = c(2, 9.2), xend = c(2, 9.2), y = -0.18, yend = 0.18) +
-  annotate("rect", xmin = 4, xmax = 6.5, ymin = -0.45, ymax = 0.45,
-           fill = "#D5DAFA", colour = tinta) +
-  annotate("segment", x = 5, xend = 5, y = -0.45, yend = 0.45, linewidth = 1.2, colour = tinta) +
-  annotate("point", x = c(11.2, 11.9), y = 0, colour = magenta, size = 2.2) +
-  annotate("segment", x = 4, xend = 6.5, y = 0.75, yend = 0.75) +
-  annotate("segment", x = c(4, 6.5), xend = c(4, 6.5), y = 0.62, yend = 0.75) +
-  rotulo(5.25, 1.22, "Rango intercuartílico (IQR)\n50 % central de los datos", v = 0.5) +
-  rotulo(3.95, -0.75, "Q1\nPercentil 25", h = 1, v = 1) +
-  rotulo(5, -0.75, "Mediana", v = 1, negrita = TRUE) +
-  rotulo(6.1, -0.75, "Q3\nPercentil 75", h = 0, v = 1) +
-  rotulo(0.45, 0.95, "Bigote: dato más lejano\nhasta Q1 \u2212 1.5 × IQR", h = 0) +
-  guia(1.9, 0.6, 2, 0.24) +
-  rotulo(7.75, 0.95, "Bigote: dato más lejano\nhasta Q3 + 1.5 × IQR", h = 0) +
-  guia(9.1, 0.6, 9.2, 0.24) +
-  rotulo(11.55, -0.75, "Valores\natípicos", v = 1) +
-  guia(11.55, -0.68, 11.55, -0.2) +
-  coord_cartesian(xlim = c(0.4, 12.3), ylim = c(-1.45, 1.55), expand = FALSE) +
-  theme_void()
+# Los mismos 20 datos de la figura de los cuartiles
+fig_partes_caja(valores)
 ```
 
 -   La caja representa el rango intercuartílico (IQR), la distancia entre el primer cuartil (Q1) y el tercer cuartil (Q3). Es decir, la caja contiene el 50% central de los datos.
@@ -1102,31 +1086,33 @@ Los colores similares o brillantes pueden dificultar la lectura, donde se necesi
 
 ```{r}
 #| label: fig-evitar-colores
-#| fig-cap: "Colores difíciles de distinguir (evitar)"
-#| fig-asp: 0.5
+#| fig-cap: "Efecto de los colores al distinguir tres categorías"
+#| fig-asp: 0.52
 #| echo: false
-# Colores brillantes y similares (evitar)
-ggplot(mtcars, aes(x = mpg, 
-                   y = hp, 
-                   color = factor(cyl))) +
-  geom_point(size = 3) +
-  scale_color_manual(values = 
-                       c("#FF5038", "#FF1347", "#FF3500")) +
-  labs(x = "Millas por galón", y = "Potencia (caballos de fuerza)",
-       color = "Cilindros")
+g_autos <- ggplot(mtcars, aes(mpg, hp, colour = factor(cyl))) +
+  geom_point(size = 1.8) +
+  labs(x = "Millas por galón", y = "Potencia (caballos)", colour = "Cilindros")
+patchwork::wrap_plots(
+  g_autos + scale_colour_manual(values = c("#FF5038", "#FF1347", "#FF3500")) +
+    labs(title = "Colores similares"),
+  g_autos + scale_colour_manual(values = c(azul, ocre, magenta)) +
+    labs(title = "Colores distintos")
+)
 ```
 
 Los gráficos sin títulos, etiquetas o leyendas son difíciles de interpretar. El público no sabe qué representan las variables o qué significa cada color o forma.
 
 ```{r}
 #| label: fig-evitar-etiquetas
-#| fig-cap: "Ejes con nombres de variables sin explicar (evitar)"
-#| fig-asp: 0.5
+#| fig-cap: "Ejes con nombres de variables y con etiquetas"
+#| fig-asp: 0.46
 #| echo: false
-# Gráfico sin etiquetas ni leyenda (evitar)
-ggplot(mtcars, aes(x = mpg, 
-                   y = hp)) +
-  geom_point()
+g_autos <- ggplot(mtcars, aes(mpg, hp)) + geom_point(colour = tinta, size = 1.4)
+patchwork::wrap_plots(
+  g_autos + labs(title = "Sin etiquetas claras"),
+  g_autos + labs(title = "Con etiquetas claras", x = "Rendimiento (millas por galón)",
+                 y = "Potencia (caballos)")
+)
 ```
 
 ## Análisis exploratorio de datos
@@ -1355,6 +1341,14 @@ g_correlacion +
 
 Es común encontrar estudios o titulares que afirman que "X causa Y", cuando en realidad lo único que muestran es que ambas variables están correlacionadas. Sin embargo, es fundamental comprender que la **correlación, por sí sola, no implica causalidad**. Por poner un ejemplo absurdo, imaginemos que analizamos los datos de una ciudad y notamos una correlación fuerte entre dos variables, a medida que aumenta la venta de helado, también se incrementan los accidentes en la playa. ¿Significa esto que comer más helado aumenta el riesgo de sufrir un accidente en la playa? **Por supuesto que no**. Lo que realmente ocurre es que hay una **variable oculta (lurking variable)** detrás de esta relación: el verano. Cuando las temperaturas suben, más personas compran helado y, al mismo tiempo, más gente acude a la playa, lo que naturalmente incrementa el número de accidentes. Sin considerar esta tercera variable, podríamos llegar a una conclusión errónea. Y aunque este ejemplo pueda parecer exagerado, este tipo de relaciones engañosas son muy comunes y se conocen como **correlaciones espurias**. De hecho, muchas de ellas han sido documentadas de manera entretenida en la página [**Spurious Correlations**](https://www.tylervigen.com/spurious-correlations), donde se encuentran ejemplos llamativos, como la aparente relación entre el consumo de queso y las muertes por enredarse en sábanas.
 
+```{r}
+#| label: fig-variable-oculta
+#| fig-cap: "Una variable oculta detrás de una correlación"
+#| fig-asp: 0.39
+#| echo: false
+fig_variable_oculta()
+```
+
 La correlación es una herramienta muy útil para identificar **asociaciones entre variables**, lo que puede ser clave para formular hipótesis o detectar patrones en los datos. La correlación nos permite entender cómo dos variables se relacionan entre sí, lo que en sí mismo tiene un gran valor analítico. **El problema surge cuando la correlación se interpreta como evidencia de causalidad sin una evaluación adecuada**. Confundir correlación con causalidad puede tener consecuencias serias cuando se reportan resultados sin el debido análisis. Este tipo de errores pueden influir en decisiones políticas, económicas o de salud pública, generando interpretaciones equivocadas de la realidad y como científicos sociales, debemos ser cautelosos al interpretar los datos. En el **capítulo 8**, exploraremos este tema en mayor profundidad.
 
 **Bivariado categórico: Tablas de contingencia**
@@ -1397,6 +1391,14 @@ Muchas veces lo que queremos es comparar los continentes entre sí. Como cada un
 
 ```{r}
 prop.table(tabla_contingencia, margin = 1)
+```
+
+```{r}
+#| label: fig-proporciones
+#| fig-cap: "Proporciones de una misma tabla sobre el total y por fila, 2007"
+#| fig-asp: 0.46
+#| echo: false
+fig_proporciones(tabla_contingencia)
 ```
 
 Ahora cada fila suma 1 y podemos leer, por ejemplo, qué parte de los países de África tiene una esperanza de vida baja.

@@ -7,6 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/figuras.R")
 ```
 
 # Fundamentos de R
@@ -807,6 +808,15 @@ paste0(texto1, texto2)
 
 Una vez establecido que un **elemento** se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres). Ahora nos centraremos en los objetos. Un **objeto** es una estructura de datos que **puede contener uno o más elementos**. Los tipos de objetos principales incluyen **vectores**, **matrices**, **listas**, **data frames** y **factores**.
 
+```{r}
+#| label: fig-tipos-objetos
+#| fig-cap: "Forma de los cinco tipos de objetos. El color indica el tipo de elemento"
+#| fig-asp: 0.65
+#| fig-pos: "H"
+#| echo: false
+fig_tipos_objetos()
+```
+
 1.  **Vectores:**
     -   Son una secuencia de elementos del mismo tipo.
     -   Pueden ser de tipo numérico, lógico, o de caracteres.
@@ -1000,6 +1010,14 @@ mi_vector + otro_vector
 mi_vector * otro_vector
 ```
 
+```{r}
+#| label: fig-suma-vectores
+#| fig-cap: "Suma de un vector con un número y con otro vector"
+#| fig-asp: 0.49
+#| echo: false
+fig_suma_vectores(mi_vector, otro_vector)
+```
+
 Además, R tiene funciones integradas para calcular estadísticas básicas sobre un vector. Estas son algunas de las más comunes:
 
 -   **Suma total de elementos**:
@@ -1088,6 +1106,15 @@ También puedes seleccionar un rango de elementos usando el operador `:`, que ge
 mi_vector[2:5]
 ```
 
+```{r}
+#| label: fig-seleccion-posicion
+#| fig-cap: "Selección de elementos por su posición"
+#| fig-asp: 0.38
+#| echo: false
+fig_seleccion(mi_vector, list("mi_vector[3]" = 3, "mi_vector[c(1, 4)]" = c(1, 4),
+                              "mi_vector[2:5]" = 2:5))
+```
+
 En lugar de acceder a los elementos por su posición, también puedes utilizar **operadores de comparación** para filtrar elementos basándote en condiciones. Los operadores de comparación en R incluyen:
 
 -   `<` para menor que.
@@ -1102,6 +1129,14 @@ Cuando usas un operador de comparación en un vector, R evalúa cada elemento y 
 ```{r}
 # Seleccionar elementos mayores que 10
 mi_vector[mi_vector > 10]
+```
+
+```{r}
+#| label: fig-seleccion-condicion
+#| fig-cap: "Selección de elementos con una condición: quedan los que tienen TRUE"
+#| fig-asp: 0.33
+#| echo: false
+fig_condicion(mi_vector, 10)
 ```
 
 Esto devuelve todos los elementos del vector que son mayores que 10. Si quisieras filtrar los elementos que son menores o iguales a 6, lo harías así:
