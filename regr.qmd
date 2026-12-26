@@ -367,7 +367,7 @@ Ahora inténtalo tú. En la siguiente simulación, la recta empieza horizontal. 
 
 {{< datafora recta-regresion >}}
 
-Con estas 40 viviendas, la recta horizontal da una suma de 694 y la de mínimos cuadrados, 341. Ninguna otra recta da una suma menor, aunque habrás notado que varias rectas parecidas se quedan muy cerca. Con otra muestra de viviendas, la mejor sería una de ellas. Volveremos a esto cuando calculemos el intervalo de confianza de la pendiente.
+Con estas 40 viviendas, la recta horizontal da una suma de 694 y la de mínimos cuadrados, 341. Ninguna otra recta da una suma menor, aunque habrás notado que varias rectas parecidas se quedan muy cerca. Con otra muestra de viviendas, la mejor podría ser una de ellas. Volveremos a esto cuando calculemos el intervalo de confianza de la pendiente.
 
 ### Desviación estándar condicional
 
@@ -1057,7 +1057,7 @@ En la siguiente simulación puedes pasar de la distancia original a su logaritmo
 
 {{< datafora residuos >}}
 
-En las viviendas, los residuos formaban una curva y el logaritmo la reduce. Con la dispersión creciente no hay curva: los residuos se abren, así que lo que falla es la homocedasticidad. Si ahí usamos el logaritmo, aparece una curva que antes no estaba. **Cada patrón señala un problema distinto**, y transformar una variable solo ayuda cuando el problema es la forma de la relación.
+En las viviendas, los residuos formaban una curva y el logaritmo la reduce. Con la dispersión creciente no hay curva: los residuos se abren, así que lo que falla es la homocedasticidad. Si ahí usamos el logaritmo, aparece una curva que antes no estaba. **Cada patrón señala un problema distinto**, y transformar la variable explicativa ayuda cuando el problema es la forma de la relación, no cuando lo que cambia es la dispersión.
 
 La interpretación de la pendiente también cambia. Ahora se refiere a cuántas veces se multiplica la distancia. Para saber cuánto cambia el precio cuando la distancia se duplica, multiplicamos la pendiente por el logaritmo de 2:
 

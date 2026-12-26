@@ -754,7 +754,7 @@ En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar
 
 {{< datafora histograma >}}
 
-Con intervalos de un año aparecen subidas y bajadas que se deben al azar, y con intervalos de 20 se pierde la forma de la distribución. La caja no cambia, porque se construye con los cuartiles. Tampoco nos dice que hay un grupo de países con una esperanza de vida mucho menor, algo que el histograma sí muestra. Por eso conviene mirar los dos gráficos.
+Con intervalos de un año aparecen subidas y bajadas que dependen de unos pocos países, y con intervalos de 20 se pierde la forma de la distribución. La caja no cambia, porque se construye con los cuartiles. Tampoco nos dice que hay un grupo de países con una esperanza de vida mucho menor, algo que el histograma sí muestra. Por eso conviene mirar los dos gráficos.
 
 **Gráficos de dispersión (Scatterplots):**
 
@@ -1333,7 +1333,7 @@ Algo parecido ocurre con los valores atípicos. En la siguiente simulación, act
 
 {{< datafora correlacion >}}
 
-Hay 60 casos con una correlación de 0.70, y agregar uno solo la baja a 0.53. Con menos casos el cambio es todavía mayor. El coeficiente resume la relación en un número, pero **antes de reportarlo hay que mirar el gráfico de dispersión**.
+Hay 60 casos con una correlación de 0.70, y agregar uno solo la baja a 0.53. Con menos casos el cambio es todavía mayor: si hay 20, baja a 0.27. El coeficiente resume la relación en un número, pero **antes de reportarlo hay que mirar el gráfico de dispersión**.
 
 El paquete `dlookr` también puede ayudarnos a realizar este análisis bivariado de manera sencilla y visual.
 

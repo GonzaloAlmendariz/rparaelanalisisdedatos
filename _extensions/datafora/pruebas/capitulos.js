@@ -19,6 +19,7 @@ const CASOS = [
   ["inf", "tipos-error", {}, "reduce el poder de 66.4%", ["66.4 %"]],
   ["inf", "tipos-error", { alfa: 0.01 }, "a 38.0%", ["38.0 %"]],
   ["inf", "tipos-error", { alfa: 0.01, n: 200 }, "sube a 72.5%", ["72.5 %"]],
+  ["statdesc", "correlacion", { n: 20, atipico: true }, "si hay 20, baja a 0.27", ["0.27"]],
   ["comp", "comparar-medias", {}, "el valor p pasa de 0.122", ["0.122", "0.95"]],
   ["comp", "comparar-medias", { n: 40 }, "a 0.028, porque el error estándar baja de 0.95 a 0.67", ["0.028", "0.67"]],
   ["comp", "comparar-medias", { dif: 0.9 }, "un valor p de 0.349", ["0.349"]],
