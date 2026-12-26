@@ -195,7 +195,7 @@
     { texto: "¿Qué probabilidades suma el valor p de la prueba de Fisher?", ops: ["Solo la de la tabla que se observó", "La de la tabla observada y las que son igual o menos probables", "Las de las tablas con conteos esperados menores que 5"], correcta: 1,
       porque: "Es la misma idea de cualquier valor p: qué tan probable es un resultado así de alejado, o más, si la zona no influye." },
     { texto: "Mantén 80 % de apoyo en la zona urbana y 30 % en la rural, y consigue que las dos pruebas sean significativas al 5 %.", cumple: (e, d) => e.a === 80 && e.b === 30 && d.fisher < 0.05 && d.chi < 0.05,
-      porque: "La diferencia es la misma, pero con más personas es menos probable que se deba al azar. Además, las dos pruebas se acercan." },
+      porque: "La diferencia es la misma, pero con más personas sería menos probable obtenerla si la zona no influyera. Además, las dos pruebas se acercan." },
     { texto: "Con 10 personas por zona, consigue que la prueba de Fisher sea significativa al 5 %.", cumple: (e, d) => e.n === 10 && d.fisher < 0.05,
       porque: "Hace falta una diferencia de 50 puntos o más, según el caso. Con tan pocas personas, una diferencia menor no se distingue del azar." },
   ];
