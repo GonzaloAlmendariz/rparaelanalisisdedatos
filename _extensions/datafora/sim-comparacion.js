@@ -129,6 +129,90 @@
     pie: "Los datos son simulados. Con 100 % de diferencia, las distancias entre sectores son las de datos/base_satisfaccion.csv.",
   };
 
+  // Comparaciones múltiples ----------------------------------------------------------------------------------
+  const RAMAS = ["Salud", "Educación", "Comercio", "Industria", "Finanzas", "Transporte"];
+  const AJUSTES = { ninguno: "Sin ajuste", bonferroni: "Bonferroni", tukey: "Tukey" };
+  const RUIDO_RAMAS = (() => { const u = E.azar(41); return Array.from({ length: 60 }, () => u() - 0.5); })();
+  SIMS["comparaciones-multiples"] = {
+    estado: { k: 5, n: 20, ajuste: "ninguno", estudio: 1, semilla: 5 },
+    controles: [
+      { tipo: "rango", k: "k", nombre: "Sectores", min: 3, max: 6, paso: 1 },
+      { tipo: "rango", k: "n", nombre: "Personas por sector", min: 10, max: 60, paso: 5 },
+      { tipo: "opciones", k: "ajuste", grupo: "Prueba", nombre: "Ajuste por comparaciones", ops: Object.entries(AJUSTES) },
+      { tipo: "rango", k: "estudio", grupo: "Simulación", nombre: "Estudio a la vista", min: 1, max: 100, paso: 1 },
+      { tipo: "acciones", ops: [["Generar otros 100 estudios", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const clave = [e.k, e.n, e.semilla].join("|");
+      if (!this.memoria || this.memoria.clave !== clave) {
+        // En todos los estudios los sectores tienen la misma media en la población: cada rechazo es un error tipo I
+        const u = E.azar(e.semilla * 32452843 + e.k * 101 + e.n), gl = e.k * (e.n - 1), pares = [];
+        for (let a = 0; a < e.k; a++) for (let b = a + 1; b < e.k; b++) pares.push([a, b]);
+        const estudios = Array.from({ length: 100 }, () => {
+          const grupos = Array.from({ length: e.k }, () => Array.from({ length: e.n }, () => 5 + 1.5 * E.rnorm(u))), medias = grupos.map(E.media);
+          const cm = grupos.reduce((s, g, i) => s + g.reduce((r, v) => r + (v - medias[i]) ** 2, 0), 0) / gl;
+          return { grupos, medias, ee: Math.sqrt(2 * cm / e.n), dif: pares.map(([a, b]) => medias[a] - medias[b]) };
+        });
+        const m = pares.length, critico = { ninguno: E.qt(0.975, gl), bonferroni: E.qt(1 - 0.025 / m, gl), tukey: E.qtukey(0.95, e.k, gl) / Math.SQRT2 };
+        const alguno = {};
+        for (const a in critico) alguno[a] = 1 - E.ptukey(critico[a] * Math.SQRT2, e.k, gl);
+        this.memoria = { clave, gl, pares, m, estudios, critico, alguno };
+      }
+      const d = this.memoria, c = d.critico[e.ajuste], errores = d.estudios.map((s) => s.dif.filter((v) => Math.abs(v) > c * s.ee).length);
+      return { ...d, errores, actual: d.estudios[e.estudio - 1], con: errores.filter(Boolean).length, propios: errores[e.estudio - 1], prob: d.alguno[e.ajuste] };
+    },
+    preparar: (e, av) => ({ ...e, ajuste: av <= 4 ? "ninguno" : e.ajuste === "ninguno" ? "tukey" : e.ajuste }),
+    pasos: [
+      { titulo: "Los sectores", texto: (e) => `Cada punto es la satisfacción laboral de una persona. En la población simulada, los ${e.k} sectores tienen la misma media. Las muestras difieren solo por azar.` },
+      { titulo: "Una comparación", texto: (e) => `Se comparan dos sectores con el intervalo de confianza de su diferencia. Si no incluye el 0, se rechaza H\u2080. Como las medias son iguales en la población, eso sería un error tipo I, que ocurre en 5\u00a0% de los casos.` },
+      { titulo: "Todas las comparaciones", texto: (e, d) => `Con ${e.k} sectores hay ${d.m} pares. Cada par agrega otra posibilidad de error. En este estudio, ${d.propios === 0 ? "ningún intervalo deja" : d.propios === 1 ? "1 intervalo deja" : `${d.propios} intervalos dejan`} fuera el 0.` },
+      { titulo: "Cien estudios", texto: (e, d) => `Cada cuadrado es un estudio como este. En ${d.con} de los 100 se comete al menos un error tipo I, aunque cada comparación use un \u03b1 de 5\u00a0%.` },
+      { titulo: "El ajuste", texto: (e, d) => `${AJUSTES[e.ajuste]} amplía los intervalos según la cantidad de comparaciones. Ahora ${d.con === 0 ? "ninguno de los 100 estudios tiene" : `${d.con} de los 100 estudios ${d.con === 1 ? "tiene" : "tienen"}`} algún error tipo I.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 600;
+      const fila = chico ? 13 : 19, y0 = chico ? 16 : 26, y1 = y0 + 15 * fila + 4, corte = chico ? W : Math.round(W * 0.66), x0 = chico ? 136 : 158, x1 = corte - 10;
+      const sx = escala(-4, 4, x0, x1), acota = (v) => Math.max(-4, Math.min(4, v)), s1 = d.actual, alto1 = 15 * fila / d.m;
+      const ancho = (guiado ? mezcla(d.critico.ninguno, d.critico[e.ajuste], tramo(av, 4, 4.8)) : d.critico[e.ajuste]) * s1.ee;
+      // Personas de cada sector, al inicio del recorrido
+      const sg = escala(0, 10, x0, x1), hg = 15 * fila / e.k, verG = guiado ? 1 - tramo(av, 1, 1.4) : 0;
+      let g = "";
+      if (verG > 0) g = s1.medias.map((m, i) => { const y = y0 + hg * (i + 0.5);
+        return texto(2, y + 4, RAMAS[i]) + s1.grupos[i].map((v, j) => punto(sg(v), y + RUIDO_RAMAS[j] * hg * 0.55, 3, C.azul, 'fill-opacity="0.6"')).join("") + linea(sg(m), y - hg * 0.36, sg(m), y + hg * 0.36, C.tinta, 3); }).join("") + ejeX(sg, y1, "Satisfacción laboral (0 a 10)", { lista: [0, 5, 10] });
+      let s = capa(verG, g), q = "";
+      const verQ = guiado ? tramo(av, 1.3, 1.6) : 1;
+      q += linea(sx(0), y0 - 6, sx(0), y1, C.tinta, 1.6, 'stroke-dasharray="5 4"') + ejeX(sx, y1, chico ? "Diferencia de medias" : "Diferencia entre las medias, con su intervalo de confianza", { lista: [-4, -2, 0, 2, 4] });
+      d.pares.forEach(([a, b], i) => {
+        const y = y0 + alto1 * (i + 0.5), v = s1.dif[i], fuera = Math.abs(v) > ancho, color = fuera ? C.magenta : C.azul;
+        const ve = !guiado || i === 0 ? 1 : tramo(av, 2 + 0.6 * i / d.m, 2.3 + 0.6 * i / d.m);
+        q += capa(ve, texto(2, y + 4, `${RAMAS[a]} y ${RAMAS[b]}`, "start", fuera ? 'font-weight="600"' : "") + linea(sx(acota(v - ancho)), y, sx(acota(v + ancho)), y, color, fuera ? 3 : 2) + punto(sx(acota(v)), y, 4, color));
+      });
+      s += capa(verQ, q);
+      // Un cuadrado por estudio
+      const col = chico ? 20 : 10, lado = chico ? Math.min(16, (W - 4) / 20) : Math.min(24, (W - corte - 24) / 10), gx = chico ? (W - 20 * lado) / 2 : W - 10 * lado - 2, gy = chico ? y1 + 64 : y0 + 26;
+      let c = chico ? texto(2, gy - 10, `Con error tipo I: ${d.con} de 100 estudios`, "start", 'font-weight="600"') : texto(gx, gy - 28, "Estudios con error tipo I", "start", 'class="df-eje"') + texto(gx, gy - 9, `${d.con} de 100`, "start", 'font-weight="600"');
+      d.errores.forEach((n, i) => {
+        const x = gx + (i % col) * lado, y = gy + Math.floor(i / col) * lado, este = i === e.estudio - 1;
+        c += barra(x + 1, y + 1, lado - 2, lado - 2, n ? C.magenta : C.suave, `rx="3" stroke="${este ? C.tinta : "none"}" stroke-width="2"`);
+      });
+      s += capa(t(3, 3.6), c);
+      return { alto: chico ? gy + 5 * lado + 6 : y1 + 50, svg: s };
+    },
+    leyenda: [[C.azul, "El intervalo incluye el 0"], [C.magenta, "Error tipo I"]],
+    cifras: (e, d) => [["Comparaciones", num(d.m)], ["Errores en este estudio", num(d.propios), C.magenta], ["Probabilidad de al menos uno", pct(d.prob)]],
+    lectura(e, d) {
+      const base = `Las medias son iguales en la población, así que toda diferencia significativa es un error tipo I. Con ${d.m} comparaciones, la probabilidad de cometer al menos uno es de ${pct(d.prob)}.`;
+      return { ninguno: `${base} Cada comparación por separado tiene un \u03b1 de 5\u00a0%.`, bonferroni: `${base} Bonferroni divide el \u03b1 entre el número de comparaciones: ${pct(0.05 / d.m, 2)} para cada una.`,
+        tukey: `${base} Tukey fija en 5\u00a0% la probabilidad de cometer algún error en todo el conjunto.` }[e.ajuste];
+    },
+    codigo(e) {
+      const prueba = { ninguno: 'pairwise.t.test(datos$satisfaccion, datos$sector, p.adjust.method = "none")', bonferroni: 'pairwise.t.test(datos$satisfaccion, datos$sector, p.adjust.method = "bonferroni")', tukey: "TukeyHSD(aov(satisfaccion ~ sector, data = datos))" }[e.ajuste];
+      const p = e.ajuste === "tukey" ? 'TukeyHSD(aov(satisfaccion ~ sector))$sector[, "p adj"]' : `pairwise.t.test(satisfaccion, sector,\n                      p.adjust.method = "${e.ajuste === "ninguno" ? "none" : "bonferroni"}")$p.value`;
+      return `sectores = c(${RAMAS.slice(0, e.k).map((r) => `"${r}"`).join(", ")})\ndatos = data.frame(sector = rep(sectores, each = ${e.n}))\n\n# Todos los sectores tienen la misma media en la población\ndatos$satisfaccion = rnorm(${e.k * e.n}, mean = 5, sd = 1.5)\n${prueba}\n\n# Cien estudios: ¿en cuántos aparece al menos un error tipo I?\nsector = datos$sector\ncon_error = replicate(100, {\n  satisfaccion = rnorm(${e.k * e.n}, mean = 5, sd = 1.5)\n  p = ${p}\n  any(p < 0.05, na.rm = TRUE)\n})\nsum(con_error)`;
+    },
+    pie: "Los datos son simulados. En una investigación no se sabe si las medias son iguales en la población, por eso el ajuste se decide antes de ver los resultados.",
+  };
+
   // Chi-cuadrado -----------------------------------------------------------------------------------------
   const NIVELES = [["Básica", 160], ["Media", 197], ["Superior", 143]];
   SIMS["chi-cuadrado"] = {

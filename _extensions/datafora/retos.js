@@ -121,6 +121,14 @@
     { texto: "Con alguna diferencia entre sectores, consigue un F menor que 1.", cumple: (e, d) => e.entre > 0 && d.f < 1,
       porque: "La diferencia entre las medias es menor que la que produciría el azar con esa variación." },
   ];
+  R["comparaciones-multiples"] = [
+    { texto: "Cinco sectores tienen la misma media en la población. Si se comparan los 10 pares, cada uno con un \u03b1 de 5\u00a0%, ¿cuál es la probabilidad de cometer al menos un error tipo I?", ops: ["5\u00a0%", "Cerca de 28\u00a0%", "50\u00a0%"], correcta: 1,
+      porque: "Cada comparación agrega otra posibilidad de error. No se suman por completo porque los pares comparten sectores y los errores pueden coincidir." },
+    { texto: "Sin ajuste, consigue que la probabilidad de cometer al menos un error tipo I supere 35\u00a0%.", cumple: (e, d) => e.ajuste === "ninguno" && d.prob > 0.35,
+      porque: "Con seis sectores hay 15 pares. El riesgo depende de cuántas comparaciones se hacen y muy poco del número de personas." },
+    { texto: "Encuentra un estudio con algún error tipo I aunque se use la prueba de Tukey.", cumple: (e, d) => e.ajuste === "tukey" && d.propios > 0,
+      porque: "Tukey reduce la probabilidad a 5\u00a0%, no la elimina. En 100 estudios se esperan cerca de 5 con algún error." },
+  ];
   R["chi-cuadrado"] = [
     { texto: "Si se duplica el número de personas y los porcentajes se mantienen, ¿qué pasa con \u03c7²?", ops: ["No cambia", "Se duplica aproximadamente", "Se reduce a la mitad"], correcta: 1,
       porque: "\u03c7² crece con el tamaño de la muestra. Por eso no mide qué tan fuerte es la relación." },
@@ -244,6 +252,10 @@
     "El valor p es 0.013. Se concluye que al menos un sector tiene una satisfacción media distinta, y que falta otra prueba para saber cuál.",
     [VALIDA, "El resultado indica que todos los sectores son distintos entre sí", "Con cinco sectores no se puede usar ANOVA"], 0,
     "El ANOVA evalúa si todas las medias son iguales. Para saber qué sectores difieren se hacen comparaciones posteriores.", (e, d, c) => c.includes("0.013"));
+  revision("comparaciones-multiples", { k: 5, n: 20, ajuste: "ninguno", estudio: 1, semilla: 5 },
+    "Un informe compara 10 pares de sectores sin ajuste. Solo un par resulta significativo, y concluye que esos dos sectores tienen una satisfacción distinta en la población.",
+    [VALIDA, "Con 10 comparaciones, un resultado así puede aparecer solo por azar", "Con un ANOVA significativo, los 10 pares deberían diferir"], 1,
+    "Aquí las medias son iguales en la población. Al aplicar Tukey o Bonferroni, ese par deja de ser significativo.", (e, d) => d.propios === 1 && d.m === 10 && Math.abs(d.prob - 0.28) < 0.01);
   revision("chi-cuadrado", { a: 58.5, b: 47.5, c: 40.5, n: 500 },
     "El valor p es 0.006. Se concluye que estudiar más hace que una persona consiga un empleo formal.",
     ["El valor p es muy bajo para hablar de una relación", "La prueba muestra una relación, no que una variable cause la otra", VALIDA], 1,
@@ -324,6 +336,9 @@
   pistas("anova",
     ["F divide la variación entre los grupos por la variación dentro de ellos. Piensa cuál de las dos aumenta.", null, "F usa la variación dentro de los grupos en su cálculo."],
     [null, "Basta con que un sector sea distinto de los demás para que el valor p sea bajo.", "El ANOVA se usa justamente con tres grupos o más."]);
+  pistas("comparaciones-multiples",
+    ["Ese es el riesgo de una sola comparación, y aquí se hacen 10.", null, "Sumar 5\u00a0% por cada par supone que los errores nunca coinciden en un mismo estudio."],
+    ["Aplica un ajuste y mira si ese par sigue siendo significativo.", null, "Un ANOVA significativo indica que al menos una media difiere, no que todas difieran."]);
   pistas("chi-cuadrado",
     ["Los porcentajes son iguales, pero la diferencia en número de personas entre lo observado y lo esperado se duplica.", null, "Con más personas hay más evidencia, no menos."],
     ["Un valor p bajo sí indica una relación. Falta ver de qué tipo.", null, "Piensa si otra característica de las personas puede influir en su educación y en su empleo."]);

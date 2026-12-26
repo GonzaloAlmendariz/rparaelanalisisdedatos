@@ -89,4 +89,13 @@ for (const motivo of ["azar", "educacion", "ingreso"]) {
   probar(`${estima}mean(w)`, z.media);
   probar(`${estima}sd(w)`, z.de);
 }
+// Comparaciones múltiples: valores críticos y probabilidad de al menos un error. La integral se compara con seis decimales.
+require("../sim-comparacion.js");
+for (const [k, n] of [[3, 10], [4, 30], [5, 20], [6, 60]]) {
+  const m = calcular("comparaciones-multiples", { k, n }), seis = (v) => Math.round(v * 1e6) / 1e6, est = m.actual;
+  probar(`round(ptukey(qt(0.975, ${m.gl}) * sqrt(2), ${k}, ${m.gl}), 6)`, seis(1 - m.alguno.ninguno));
+  probar(`round(qtukey(0.95, ${k}, ${m.gl}) / sqrt(2), 6)`, seis(m.critico.tukey));
+  probar(`qt(1 - 0.025 / choose(${k}, 2), ${m.gl})`, m.critico.bonferroni);
+  probar(`y = c(${est.grupos.flat()}); g = factor(rep(1:${k}, each = ${n})); sigma(lm(y ~ g)) * sqrt(2 / ${n})`, est.ee);
+}
 console.log(JSON.stringify(casos));
