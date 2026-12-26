@@ -115,8 +115,8 @@
       return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${capa(1, barras)}${capa(mezcla(0.35, 1, tramo(av ?? 9, 1, 1.3)), s)}</g>` };
     },
     leyenda: [[C.tinta, "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
-    cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió 3", num(d.conteo[2])],
-      ["Proporción de 3", pct(d.prop), C.magenta]],
+    cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió\u00a03", num(d.conteo[2])],
+      ["Proporción de\u00a03", pct(d.prop), C.magenta]],
     lectura(e, d) {
       const dif = Math.abs(d.prop - DADO[e.dado][2]) * 100;
       if (e.dado === "trucado") {

@@ -63,7 +63,7 @@
   ];
   R["grandes-numeros"] = [
     { texto: "El 3 no ha salido en los últimos diez lanzamientos de un dado justo. ¿Qué pasa con su probabilidad en el siguiente?", ops: ["Sube, porque el 3 está atrasado", "Sigue siendo 1 de 6", "Baja, porque el dado evita el 3"], correcta: 1,
-      porque: "El dado no tiene memoria. La proporción se acerca a su valor porque cada racha pesa menos entre muchos lanzamientos." },
+      porque: "Cada lanzamiento es independiente de los anteriores. La proporción se acerca a su valor porque cada racha pesa menos entre muchos lanzamientos." },
     { texto: "Lanza el dado trucado las veces necesarias para distinguirlo del justo: 1000 o más.", cumple: (e) => e.dado === "trucado" && e.total >= 1000,
       porque: "Con pocos lanzamientos, los dos dados se confunden. Con muchos, el 3 se acerca a 25\u00a0%." },
     { texto: "Se lanza un dado justo 10\u00a0000 veces. ¿Cuántas veces saldrá el 3?", ops: ["Exactamente 1667, porque son muchos lanzamientos", "Cerca de 1667, con una diferencia de decenas", "Cualquier cantidad entre 1000 y 2500 es posible"], correcta: 1,

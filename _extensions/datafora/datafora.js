@@ -589,7 +589,7 @@
       <p>Cambia un valor y observa qué ocurre. Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
       <p class="df-avance"></p></div></div>
       <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>` +
-      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><h2>${g}</h2></div>
+      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2>${g}</h2><p class="df-grupo-avance" hidden></p></div></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
     const ver = new IntersectionObserver((entradas) => {
@@ -616,11 +616,16 @@
     quitar.addEventListener("click", () => { campo.value = ""; filtrar(); campo.focus(); });
     portada.actualizar = () => {
       let hechos = 0, total = 0;
+      const partes = new Map(); // capítulo: [resueltos, total]
       for (const s of lista) {
         const t = (RETOS[s.id] || []).length, h = Math.min(t, cuantos(s.id));
         hechos += h; total += t;
+        const [a, b] = partes.get(s.capitulo) || [0, 0];
+        partes.set(s.capitulo, [a + h, b + t]);
         portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : `${t} retos`;
       }
+      // El avance de un capítulo aparece desde su primer reto resuelto
+      portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.textContent = `Retos resueltos: ${h} de ${t}`; });
       portada.querySelector(".df-avance").textContent = `${lista.length} simulaciones. Retos resueltos: ${hechos} de ${total}.`;
     };
     return portada;
