@@ -53,9 +53,11 @@
     });
     d.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") mostrar(i + 1); if (e.key === "ArrowLeft") mostrar(i - 1); });
     window.addEventListener("resize", ubicar);
-    d.addEventListener("close", () => { window.removeEventListener("resize", ubicar); d.remove(); });
+    d.addEventListener("close", () => { window.removeEventListener("resize", ubicar); panel.classList.remove("df-en-recorrido"); d.remove(); });
     // Dentro del panel, para usar sus colores y tamaños
-    document.querySelector(".datafora-panel").append(d);
+    const panel = document.querySelector(".datafora-panel");
+    panel.classList.add("df-en-recorrido");
+    panel.append(d);
     d.showModal();
     mostrar(0);
   }
