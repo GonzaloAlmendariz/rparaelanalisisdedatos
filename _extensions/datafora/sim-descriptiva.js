@@ -569,9 +569,9 @@
       s += capa(torta, p);
 
       // Cuántas veces mayor es un valor y cuántas veces lo parece
-      const rx0 = chico ? 2 : x1 + 34, rx1 = W - 6, ry = chico ? y1 + 58 : y0 + 40, alto1 = chico ? 38 : 62, vista = (v[d.mayor] - inicio) / (v[d.menor] - inicio);
+      const rx0 = chico ? 2 : x1 + 34, rx1 = W - 6, ry = chico ? y1 + 61 : y0 + 40, alto1 = chico ? 38 : 62, vista = (v[d.mayor] - inicio) / (v[d.menor] - inicio);
       const barrasNo = guiado ? tramo(av, 2, 2.4) : e.forma === "barras" ? 0 : 1, largo = (q) => ((rx1 - rx0 - 80) * q) / Math.max(4, d.razon, barrasNo < 1 ? vista : 0);
-      let q = texto(rx0, ry - (chico ? 16 : 44), chico ? `${CONTINENTES[d.mayor]} respecto de ${CONTINENTES[d.menor]}` : CONTINENTES[d.mayor], "start", 'class="df-eje"') + (chico ? "" : texto(rx0, ry - 27, `respecto de ${CONTINENTES[d.menor]}`, "start", 'class="df-eje"'));
+      let q = texto(rx0, ry - (chico ? 21 : 44), chico ? `${CONTINENTES[d.mayor]} respecto de ${CONTINENTES[d.menor]}` : CONTINENTES[d.mayor], "start", 'class="df-eje"') + (chico ? "" : texto(rx0, ry - 27, `respecto de ${CONTINENTES[d.menor]}`, "start", 'class="df-eje"'));
       const fila = (i, nombre, valor, c) => { const y = ry + i * alto1 + (chico ? 0 : 6); return texto(rx0, y + (chico ? 0 : -2), nombre) + barra(rx0, y + 6, largo(valor), 13, c, 'rx="3"') + texto(rx0 + largo(valor) + 7, y + 17, `${num(valor, 1)} veces`, "start", 'font-weight="600"'); };
       q += fila(0, "Según los valores", d.razon, C.petroleo) + capa(1 - barrasNo, fila(1, "Según las barras", vista, C.magenta));
       s += capa(1, q);

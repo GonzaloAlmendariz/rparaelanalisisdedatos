@@ -72,7 +72,8 @@
     caja.textContent = "";
     const cabeza = crear("div", "df-cabeza", `<p class="df-marca">Datáfora interactiva</p><div class="df-titulo" role="heading" aria-level="${caja.dataset.nivel || 3}" id="${id}-t">${caja.dataset.titulo}</div>`);
     if (caja.dataset.enlace) {
-      const a = crear("a", "df-enlace", caja.dataset.enlaceTexto);
+      const a = crear("a", "df-enlace", caja.dataset.enlaceTexto.replace(" en el libro", "<span>&nbsp;en el libro</span>"));
+      a.setAttribute("aria-label", caja.dataset.enlaceTexto);
       a.href = caja.dataset.enlace;
       cabeza.append(a);
     }
@@ -565,6 +566,7 @@
     "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba",
     "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
     "comparar-medias": "prueba t Student Welch t.test dos grupos independientes",
+    varianzas: "homogeneidad homocedasticidad Levene leveneTest var.equal t.test supuestos error tipo I Student",
     "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia",
     "muestras-relacionadas": "pareadas apareadas dependientes prueba t antes después t.test paired",
     anova: "análisis de varianza F aov tres grupos o más",

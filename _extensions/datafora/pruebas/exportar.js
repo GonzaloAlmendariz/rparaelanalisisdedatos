@@ -92,10 +92,11 @@ for (const motivo of ["azar", "educacion", "ingreso"]) {
 // Comparaciones múltiples: valores críticos y probabilidad de al menos un error. La integral se compara con seis decimales.
 require("../sim-comparacion.js");
 for (const [k, n] of [[3, 10], [4, 30], [5, 20], [6, 60]]) {
-  const m = calcular("comparaciones-multiples", { k, n }), seis = (v) => Math.round(v * 1e6) / 1e6, est = m.actual;
+  const [m] = ["ninguno", "bonferroni", "tukey"].map((ajuste) => calcular("comparaciones-multiples", { k, n, ajuste })), seis = (v) => Math.round(v * 1e6) / 1e6, est = m.actual;
   probar(`round(ptukey(qt(0.975, ${m.gl}) * sqrt(2), ${k}, ${m.gl}), 6)`, seis(1 - m.alguno.ninguno));
   probar(`round(qtukey(0.95, ${k}, ${m.gl}) / sqrt(2), 6)`, seis(m.critico.tukey));
   probar(`qt(1 - 0.025 / choose(${k}, 2), ${m.gl})`, m.critico.bonferroni);
+  probar(`round(ptukey(qt(1 - 0.025 / choose(${k}, 2), ${m.gl}) * sqrt(2), ${k}, ${m.gl}), 6)`, seis(1 - m.alguno.bonferroni));
   probar(`y = c(${est.grupos.flat()}); g = factor(rep(1:${k}, each = ${n})); sigma(lm(y ~ g)) * sqrt(2 / ${n})`, est.ee);
 }
 // Interacción: los tres modelos con la base del capítulo 8 y con datos simulados
@@ -132,5 +133,11 @@ probar('with(read.csv("datos/votantes.csv"), sum(zona == "rural" & apoyo != "no"
 for (const caso of [{}, { a: 60, b: 50, na: 200, nb: 200 }, { a: 30, b: 45, na: 60, nb: 900 }, { a: 50, b: 50, na: 100, nb: 100 }]) {
   const d = calcular("comparar-proporciones", caso), prueba = `prop.test(c(${d.u.x}, ${d.r.x}), c(${d.u.n}, ${d.r.n}), correct = FALSE)`;
   probar(`${prueba}$p.value`, d.p); probar(`${prueba}$conf.int[1]`, d.desde); probar(`${prueba}$conf.int[2]`, d.hasta);
+}
+// Prueba t clásica y de Welch en el estudio a la vista
+for (const caso of [{}, { na: 45, nb: 10, semilla: 3 }, { na: 5, nb: 60, da: 4, db: 20 }]) {
+  const d = calcular("varianzas", caso), datos = `c(${d.a}), c(${d.b})`;
+  probar(`t.test(${datos}, var.equal = TRUE)$p.value`, d.visto.clasica.p); probar(`t.test(${datos}, var.equal = TRUE)$stderr`, d.visto.clasica.ee);
+  probar(`t.test(${datos})$p.value`, d.visto.welch.p); probar(`t.test(${datos})$stderr`, d.visto.welch.ee);
 }
 console.log(JSON.stringify(casos));

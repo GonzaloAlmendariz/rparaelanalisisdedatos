@@ -134,6 +134,14 @@
     { texto: "Deja el apoyo en 55 % y 50 %. Consigue que esa diferencia sea estadísticamente significativa.", cumple: (e, d) => e.a === 55 && e.b === 50 && d.p <= 0.05,
       porque: "Hacen falta cerca de 770 personas por zona. Una muestra grande detecta diferencias pequeñas, y queda por decidir si 5 puntos importan en la práctica." },
   ];
+  R.varianzas = [
+    { texto: "La prueba t clásica supone varianzas iguales. Si no lo son, ¿cuándo comete más errores tipo I que el 5\u00a0% elegido?", ops: ["Cuando los dos grupos tienen el mismo tamaño", "Cuando el grupo más disperso es el más pequeño", "Cuando el grupo más disperso es el más grande"], correcta: 1,
+      porque: "La varianza combinada se parece a la del grupo grande, que aquí es la menor. El error estándar queda subestimado y se rechaza de más." },
+    { texto: "Consigue que la prueba clásica cometa el error tipo I en más de 20\u00a0% de los estudios.", cumple: (e, d) => e.prueba === "clasica" && d.clasica > 0.2,
+      porque: "El \u03b1 elegido sigue siendo 5\u00a0%, pero la prueba no lo respeta cuando su supuesto no se cumple." },
+    { texto: "Consigue que la prueba clásica cometa el error tipo I en menos de 1\u00a0% de los estudios.", cumple: (e, d) => e.prueba === "clasica" && d.clasica < 0.01,
+      porque: "Parece una ventaja, pero el error estándar está sobrestimado: la prueba también pasa por alto diferencias que sí existen." },
+  ];
   R["muestras-relacionadas"] = [
     { texto: "Los mismos 50 estudiantes rinden una prueba antes y después de un programa. Si se analizan como si fueran dos grupos distintos, ¿qué cambia?", ops: ["La diferencia de medias", "El error estándar", "Los dos valores"], correcta: 1,
       porque: "La diferencia de medias es la misma. El error estándar aumenta porque incluye las diferencias entre estudiantes, que al comparar a cada uno consigo mismo no intervienen." },
@@ -311,6 +319,10 @@
     "Un informe observa que los intervalos de confianza de las dos zonas se superponen y concluye que no hay una diferencia significativa.",
     ["La diferencia se evalúa con su propio intervalo, y ese no incluye el 0", VALIDA, "Las muestras tienen el mismo tamaño y sus intervalos no se pueden comparar"], 0,
     "El intervalo de la diferencia va de 0.3 a 19.7 puntos porcentuales. Está muy cerca del 0, así que el resultado también debe leerse con cuidado.", (e, d) => d.juntos && Math.abs(d.desde - 0.003) < 0.0005 && Math.abs(d.hasta - 0.197) < 0.0005);
+  revision("varianzas", { da: 6, db: 18, na: 45, nb: 10, prueba: "clasica", semilla: 3 },
+    "Con la prueba t clásica, el valor p es 0.022. Un informe concluye que los dos grupos tienen medias distintas en la población.",
+    ["La prueba supone varianzas iguales, y el grupo pequeño es mucho más disperso", "Los grupos tienen tamaños distintos y no se pueden comparar con una prueba t", VALIDA], 0,
+    "Con la prueba de Welch, el valor p de los mismos datos es 0.246 y no se rechaza la igualdad. Puedes comprobarlo al cambiar de prueba.", (e, d, c) => c.includes("0.022") && Math.abs(d.visto.welch.p - 0.246) < 0.0005);
   revision("muestras-relacionadas", { datos: "libro", analisis: "pares" },
     "El puntaje medio sube 9.3 puntos y el valor p es menor que 0.001. Se concluye que el programa causó la mejora.",
     ["Falta comparar con estudiantes que no recibieron el programa", "Debió usarse la prueba t para muestras independientes", VALIDA], 0,
@@ -415,6 +427,9 @@
   pistas("comparar-proporciones",
     [null, "Un aumento de 10 % sobre 40 daría 44, no 50.", "25 % es cuánto crece 40 para llegar a 50. No es la resta entre los dos porcentajes."],
     [null, "Revisa el intervalo de la diferencia, en la parte inferior del gráfico.", "La fórmula admite muestras de igual o distinto tamaño."]);
+  pistas("varianzas",
+    ["Con 25 personas en cada grupo y desviaciones de 6 y 18, el error tipo I sigue cerca de 5\u00a0%.", null, "En ese caso la varianza combinada resulta demasiado grande, y la prueba rechaza menos de lo debido."],
+    [null, "Las dos pruebas t admiten grupos de distinto tamaño. Compara también las desviaciones estándar.", "Compara las desviaciones estándar y los tamaños de los dos grupos, y luego elige la prueba de Welch."]);
   pistas("muestras-relacionadas",
     ["Las medias de antes y de después son las mismas en los dos análisis.", null, "Uno de los dos no cambia: compara las medias de ambos momentos."],
     [null, "Son los mismos estudiantes en dos momentos, así que las muestras están relacionadas.", "El valor p descarta el azar como explicación. Piensa en qué otras cosas pudieron cambiar entre las dos pruebas."]);
