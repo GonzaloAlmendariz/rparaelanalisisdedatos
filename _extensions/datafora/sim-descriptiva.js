@@ -436,7 +436,7 @@
       const dif = d.media - d.mediana;
       if (d.de === 0) return "Todas las personas ganan lo mismo: la media y la mediana coinciden, y la desviación estándar es 0.";
       if (Math.abs(dif) < 60) return "La media y la mediana casi coinciden, porque los ingresos se reparten de forma parecida a ambos lados.";
-      return `La media está ${num(Math.abs(dif))} soles por ${dif > 0 ? "encima" : "debajo"} de la mediana. Los ingresos ${dif > 0 ? "altos" : "bajos"} arrastran a la media, mientras que la mediana solo depende del orden.`;
+      return `La media está ${num(Math.abs(dif))} soles por ${dif > 0 ? "encima" : "debajo"} de la mediana. Los ingresos ${dif > 0 ? "altos" : "bajos"} cambian mucho la media, mientras que la mediana solo depende del orden.`;
     },
     codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\nmean(ingresos)\nmedian(ingresos)\nsd(ingresos)`,
   };
@@ -499,7 +499,7 @@
     ],
     cifras: (e, d) => { const f = (v) => num(v, SERIES[e.serie].dec); return [["Primer cuartil", f(d.q1), C.magenta], ["Mediana", f(d.q2), C.magenta], ["Tercer cuartil", f(d.q3), C.magenta], ["Media", f(d.media), C.ocre], ["Atípicos", num(d.fuera.length)]]; },
     lectura(e, d) {
-      const n = d.barras.length, forma = { vida: "La media queda a la izquierda de la mediana, porque un grupo de países con esperanza de vida baja la arrastra.", pib: "La media queda muy a la derecha de la mediana, porque pocos países concentran los valores altos.", alturas: "La distribución es casi simétrica, por eso la media y la mediana están muy cerca." }[e.serie];
+      const n = d.barras.length, forma = { vida: "La media queda a la izquierda de la mediana, porque la reducen los países con una esperanza de vida baja.", pib: "La media queda muy a la derecha de la mediana, porque pocos países concentran los valores altos.", alturas: "La distribución es casi simétrica, por eso la media y la mediana están muy cerca." }[e.serie];
       const vista = n <= 4 ? "Con tan pocos intervalos se pierde la forma de la distribución. " : n >= 40 ? "Con intervalos tan angostos caen pocos casos en cada uno, y las barras suben y bajan sin mostrar la forma general. " : "";
       return `${vista}${forma} El diagrama de caja no cambia con el ancho de los intervalos.`;
     },

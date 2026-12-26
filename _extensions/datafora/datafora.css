@@ -283,6 +283,12 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 .df-buscar button:hover { border-color: var(--df-magenta); background: var(--df-suave); }
 .df-buscar [role="status"] { font-size: var(--df-t-control); color: var(--df-tinta-2); }
 .df-buscar [hidden], .df-tarjeta[hidden] { display: none !important; }
+.df-capitulos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -20px; }
+.df-capitulos .df-boton { flex: 1 1 auto; padding: 0 10px; font-size: var(--df-t-apoyo); }
+.df-buscando .df-capitulos { display: none; }
+.df-grupo h2:focus { outline: none; }
+.df-grupo h2:focus-visible { outline: 2px solid var(--df-magenta); outline-offset: 4px; border-radius: var(--df-r-1); }
+.df-grupo { scroll-margin-top: 12px; }
 .df-grupo { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .df-grupo-cabeza { display: flex; align-items: center; gap: 12px; min-height: 72px; }
 .datafora-panel .df-grupo-avance { margin: 4px 0 0; font-size: var(--df-t-apoyo); line-height: 1.3; color: var(--df-tinta-2); font-variant-numeric: tabular-nums; }
@@ -299,10 +305,11 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 .df-tarjeta-retos { margin-top: auto; padding: 8px 14px 12px; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
 @container (max-width: 519px) {
   /* En el teléfono, los resultados aparecen justo debajo del campo */
-  .df-buscar { order: -1; }
+  .df-buscar, .df-capitulos { order: -1; }
+  .df-capitulos .df-boton { min-height: 44px; }
   .df-buscando .df-bienvenida { display: none; }
-  .df-bienvenida { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .df-bienvenida img { height: 170px; }
+  .df-bienvenida { gap: 14px; }
+  .df-bienvenida img { height: 128px; }
   .df-tarjetas { gap: 10px; }
   .df-tarjeta { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-content: center; }
   .df-mini { grid-row: 1 / span 3; aspect-ratio: auto; height: 100%; min-height: 96px; border: 0; border-right: 1px solid var(--df-linea); }
@@ -318,7 +325,7 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 }
 @container (min-width: 520px) {
   .df-portada { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .df-bienvenida, .df-buscar, .df-grupo { grid-column: 1 / -1; }
+  .df-bienvenida, .df-buscar, .df-capitulos, .df-grupo { grid-column: 1 / -1; }
   .df-grupo[data-cantidad="1"] { grid-column: auto; }
   .df-grupo[data-cantidad="2"] { grid-column: span 2; }
 }
