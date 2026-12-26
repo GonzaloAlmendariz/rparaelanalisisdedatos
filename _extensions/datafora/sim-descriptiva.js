@@ -74,11 +74,12 @@
       const lejos = Object.fromEntries(Object.entries(todas).map(([k, v]) => [k, E.media(v.map((x) => Math.abs(x - REAL)))]));
       return { muestra, est: prop(muestra), todas, lejos };
     },
-    dibujar(e, d, W) {
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
       const chico = this.compacto, c = Math.min(chico ? 8.6 : 12, (W - 8) / 31.8), ox = (W - 31.6 * c) / 2 + c / 2, oy = chico ? 18 : 24;
       const px = (p) => ox + p.x * c, py = (p) => oy + (p.y + 0.6) * c;
       // Al extraer una muestra, las personas se eligen una tras otra
-      const elegidas = new Set(d.muestra.slice(0, Math.round((this.cae ?? 1) * d.muestra.length)));
+      const elegidas = new Set(d.muestra.slice(0, Math.round((av === undefined ? this.cae ?? 1 : tramo(av, 1, 1.9)) * d.muestra.length)));
       let s = "";
       BARRIOS.forEach((b, i) => {
         const x = ox + (i % 3) * 10.8 * c - c / 2, y = oy + Math.floor(i / 3) * 12 * c;
@@ -91,26 +92,44 @@
         }
       }
       if (e.metodo === "conveniencia") s += punto(ox + PLAZA.x * c, oy + (PLAZA.y + 0.6) * c, 1.3 * c, C.ocre, 'fill-opacity="0.5"');
-      PERSONAS.forEach((p, i) => {
-        const si = elegidas.has(i), color = p.apoya ? C.magenta : C.petroleo;
-        s += si ? punto(px(p), py(p), c * 0.42, color, 'stroke="#331723" stroke-width="1.2"') : punto(px(p), py(p), c * 0.22, color, 'fill-opacity="0.35"');
+      // Toda la población, en pocas piezas. En la explicación aparece barrio por barrio y se atenúa al elegir la muestra.
+      BARRIOS.forEach((_, i) => {
+        const grupo = PERSONAS.slice(100 * i, 100 * i + 100);
+        const nube = (apoya, color) => `<path d="${grupo.filter((q) => q.apoya === apoya).map((q) => `M${P(px(q))} ${P(py(q))}h0.01`).join("")}" fill="none" stroke="${color}" stroke-width="${P(c * 0.44)}" stroke-linecap="round"/>`;
+        s += capa(av === undefined ? 0.35 : mezcla(tramo(av, 0.13 * i, 0.13 * i + 0.3), 0.35, p(1)), nube(true, C.magenta) + nube(false, C.petroleo));
       });
+      PERSONAS.forEach((q, i) => { s += punto(px(q), py(q), elegidas.has(i) ? P(c * 0.42) : 0, q.apoya ? C.magenta : C.petroleo, `stroke="#331723" stroke-width="${elegidas.has(i) ? 1.2 : 0}"`); });
       // Las 200 estimaciones de cada método
       const y0 = oy + 22 * c + (chico ? 34 : 44), paso = chico ? 18 : 24, claves = Object.keys(METODOS), x0 = 132, x1 = W - 12;
       const sx = escala(0.1, 1, x0, x1), y1 = y0 + claves.length * paso;
-      s += texto(2, y0 - 14, `Estimaciones de ${REPETICIONES} muestras con cada método`, "start", 'class="df-eje"');
+      const grafico = s;
+      s = texto(2, y0 - 14, `Estimaciones de ${REPETICIONES} muestras con cada método`, "start", 'class="df-eje"');
       s += ejeX(sx, y1, chico ? "" : "Apoyo estimado", { fmt: (v) => pct(v, 0), arriba: y0 - 4, lista: [0.2, 0.4, 0.6, 0.8] });
       claves.forEach((k, j) => {
         const y = y0 + paso * (j + 0.5), activo = k === e.metodo, u = E.azar(j + 1);
         s += texto(2, y + 4, METODOS[k].nombre, "start", activo ? 'font-weight="600"' : "");
-        s += quieta(d.todas[k].map((v) => punto(sx(v), y + (u() - 0.5) * (paso - 9), chico ? 2 : 2.4, activo ? C.verde : C.gris, `fill-opacity="${activo ? 0.55 : 0.35}"`)).join(""));
+        const puntos = d.todas[k].map((v) => punto(sx(v), y + (u() - 0.5) * (paso - 9), chico ? 2 : 2.4, activo ? C.verde : C.gris, `fill-opacity="${activo ? 0.55 : 0.35}"`));
+        // En la explicación, las estimaciones del método elegido llegan de veinte en veinte y las demás, después
+        for (let g = 0; g < 10; g++) s += capa(activo ? tramo(av ?? 9, 3 + 0.08 * g, 3.2 + 0.08 * g) : tramo(av ?? 9, 4 + 0.12 * j, 4.4 + 0.12 * j), quieta(puntos.slice(20 * g, 20 * g + 20).join("")));
       });
-      s += linea(sx(REAL), y0 - 6, sx(REAL), y1, C.tinta, 1.6, 'stroke-dasharray="4 3"');
-      const j = claves.indexOf(e.metodo);
-      s += punto(sx(d.est), y0 + paso * (j + 0.5), 6, C.verde, 'stroke="#331723" stroke-width="1.6"');
-      return { alto: y1 + (chico ? 24 : 48), svg: s };
+      s += capa(p(2), linea(sx(REAL), y0 - 6, sx(REAL), y1, C.tinta, 1.6, 'stroke-dasharray="4 3"'));
+      // El punto parte del valor real: el tramo que recorre es el error de la muestra
+      const yj = y0 + paso * (claves.indexOf(e.metodo) + 0.5), xe = mezcla(sx(REAL), sx(d.est), av === undefined ? 1 : tramo(av, 2.4, 3));
+      s += capa(av === undefined ? 0 : p(2) * (1 - p(3)), linea(sx(REAL), yj, xe, yj, C.verde, 3));
+      s += capa(av === undefined ? 1 : tramo(av, 2, 2.4), punto(xe, yj, 6, C.verde, 'stroke="#331723" stroke-width="1.6"'));
+      return { alto: y1 + (chico ? 24 : 48), svg: capa(1, grafico) + capa(av === undefined ? 1 : mezcla(0.35, 1, tramo(av, 2, 2.3)), s) };
     },
     leyenda: [[C.magenta, "Apoya la propuesta"], [C.petroleo, "No la apoya"], [C.verde, "Estimación de una muestra"]],
+    pasos: [
+      { titulo: "Población", texto: `Cada punto es una de las 600 personas del distrito. El ${pct(REAL)} apoya la propuesta. En un estudio real, ese porcentaje no se conoce y por eso se estima con una muestra.` },
+      { titulo: "Selección de la muestra", texto: (e) => { const t = METODOS[e.metodo].dice; return typeof t === "function" ? t(e.n) : t; } },
+      { titulo: "Error de la estimación", texto: (e, d) => `En la muestra, ${Math.round(d.est * e.n)} de ${e.n} personas apoyan la propuesta (${pct(d.est)}). La estimación queda a ${num(100 * Math.abs(d.est - REAL), 1)} puntos porcentuales del valor real, la línea punteada.` },
+      { titulo: "Repetición del muestreo", texto: (e, d) => `Otra muestra del mismo tamaño daría otra estimación. Aquí hay ${REPETICIONES}, obtenidas con el mismo método. En promedio, se alejan ${num(100 * d.lejos[e.metodo], 1)} puntos del valor real.` },
+      { titulo: "Comparación de métodos", texto: (e, d) => {
+        const orden = Object.keys(METODOS).sort((a, b) => d.lejos[a] - d.lejos[b]), dato = (k) => `${METODOS[k].nombre.toLowerCase()} (${num(100 * d.lejos[k], 1)} puntos)`;
+        return `Con ${e.n} personas, el método con menor distancia media al valor real es el ${dato(orden[0])}. El de mayor distancia es el muestreo ${dato(orden[4])}: sus estimaciones se concentran lejos de la línea, así que repetirlo no corrige el error.`;
+      } },
+    ],
     cifras: (e, d) => [["Apoyo en la población", pct(REAL)], ["Apoyo en esta muestra", pct(d.est), C.verde],
       ["Distancia media al valor real", `${num(100 * d.lejos[e.metodo], 1)} puntos`]],
     lectura: (e) => { const t = METODOS[e.metodo].dice; return typeof t === "function" ? t(e.n) : t; },
@@ -134,26 +153,39 @@
     return ["paises", `filter(${FILTROS[e.filtro][0]})`, "mutate(pib_miles = gdpPercap / 1000)", "select(-gdpPercap)", "group_by(continent)",
       `summarise(${col} = ${fun})`, `arrange(${e.orden === "desc" ? `desc(${col})` : col})`];
   };
+  // Efecto de cada función sobre la tabla. La posición 0 es la tabla inicial.
+  const efectoDplyr = (d, k) => {
+    const [, col, fun] = d.res, primero = d.ordenados[0];
+    return ["La tabla tiene nueve países de gapminder en 2007. Cada función recibe la tabla que dejó la anterior.",
+      `<code>filter()</code> conserva las filas que cumplen la condición y retira ${plural(9 - d.filas.length, "país", "países")}.`,
+      "<code>mutate()</code> agrega una columna calculada a partir de otra. Las filas no cambian.",
+      "<code>select()</code> elige columnas. El signo menos retira <code>gdpPercap</code>.",
+      `<code>group_by()</code> no cambia los valores: marca a qué grupo pertenece cada fila. Aquí hay ${d.grupos.length} grupos.`,
+      `<code>summarise()</code> reduce cada grupo a una fila con <code>${fun}</code>. Las columnas que no son el grupo ni el resumen desaparecen.`,
+      `<code>arrange()</code> ordena las filas por <code>${col}</code>. Primero queda ${primero.g}.`][k];
+  };
   SIMS["verbos-dplyr"] = {
     miniatura: { av: 4, soloTabla: true },
     estado: { av: 0, filtro: "vida50", resumen: "media", orden: "desc" },
     controles: [
-      { tipo: "rango", k: "av", nombre: "Paso", min: 0, max: 6, paso: 1, fmt: (v) => `${num(Math.round(v))} de 6` },
-      { tipo: "acciones", principal: 1, ops: [
-        ["Anterior", (e, a) => a.llevar({ av: Math.max(0, Math.ceil(e.av - 0.01) - 1) })],
-        ["Siguiente función", (e, a) => a.llevar({ av: Math.min(6, Math.floor(e.av + 0.01) + 1) })]] },
+      { tipo: "rango", k: "av", nombre: "Funciones aplicadas", min: 0, max: 6, paso: 1, fmt: (v) => `${num(Math.round(v))} de 6` },
       { tipo: "lista", k: "filtro", grupo: "Opciones de las funciones", nombre: "Condición de filter()", grupos: [[null, Object.entries(FILTROS).map(([k, v]) => [k, v[0].replaceAll('"', "&quot;")])]] },
       { tipo: "opciones", k: "resumen", nombre: "Resumen de summarise()", ops: Object.entries(RESUMENES).map(([k, v]) => [k, v[0]]) },
       { tipo: "opciones", k: "orden", nombre: "Orden de arrange()", ops: [["asc", "Ascendente"], ["desc", "Descendente"]] },
     ],
+    // Al cambiar una opción, la tabla avanza hasta su función para que se vea el efecto
+    alCambiar(e, k) { e.av = Math.max(e.av, { filtro: 1, resumen: 5, orden: 6 }[k] || 0); },
+    preparar: (e, av) => ({ ...e, av }),
+    pasos: ["Filtro de filas", "Columna nueva", "Selección de columnas", "Grupos", "Resumen por grupo", "Orden de las filas"].map((titulo, i) =>
+      ({ titulo, texto: (e, d) => (i ? "" : `${efectoDplyr(d, 0)} `) + efectoDplyr(d, i + 1) })),
     calcular(e) {
       const filas = D.paises.filter(FILTROS[e.filtro][1]), res = RESUMENES[e.resumen];
       const grupos = [...new Set(filas.map((p) => p[1]))].sort().map((g) => ({ g, valor: res[3](filas.filter((p) => p[1] === g)) }));
       const ordenados = [...grupos].sort((a, b) => (e.orden === "desc" ? b.valor - a.valor : a.valor - b.valor));
       return { filas, grupos, ordenados, res };
     },
-    dibujar(e, d, W) {
-      const lineas = lineasDplyr(e), lado = W >= 690, hoy = Math.round(e.av), chico = this.compacto, alto1 = chico ? 17 : 21, letra = P(Math.min(12, (W - 24) / 25));
+    dibujar(e, d, W, av) {
+      const lineas = lineasDplyr(e), lado = W >= 690, hoy = av === undefined ? Math.round(e.av) : Math.min(6, Math.ceil(av - 0.001)), chico = this.compacto, alto1 = chico ? 17 : 21, letra = P(Math.min(12, (W - 24) / 25));
       let s = "";
       // Código, con la función que se está aplicando
       if (!e.soloTabla) lineas.forEach((t, i) => {
@@ -164,10 +196,12 @@
       const x0 = lado ? 344 : 0, y0 = lado || e.soloTabla ? 0 : (chico ? 10 : 20) + 7 * alto1, ancho = W - x0, hf = chico ? 22 : 27, ht = hf / 2 + 4.5;
       // Estado de la tabla en el paso k: lugar y opacidad de cada columna y cada fila
       const COLS = ["country", "continent", "lifeExp", "gdpPercap", "pib_miles", d.res[1]];
+      const PESO = [1.02, 1.02, 0.85, 1.12, 1, 1];
       const visibles = [[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 4], [0, 1, 2, 4], [1, 5], [1, 5]];
       const columna = (k, c) => {
-        const v = visibles[k], i = v.indexOf(c), w = Math.min(ancho / v.length, 120);
-        return { x: i >= 0 ? i * w : v.filter((q) => q < c).length * w, w, op: i >= 0 ? 1 : 0 };
+        // Las columnas con nombres largos son más anchas
+        const v = visibles[k], pesos = v.map((q) => PESO[q]), uno = Math.min(ancho / pesos.reduce((a, b) => a + b, 0), 120), i = v.indexOf(c);
+        return { x: v.reduce((x, q, j) => (q < c ? x + pesos[j] * uno : x), 0), w: PESO[c] * uno, op: i >= 0 ? 1 : 0 };
       };
       const lugar = (k, p) => {
         const dentro = d.filas.includes(p);
@@ -208,16 +242,7 @@
       const k = Math.round(e.av);
       return [["Filas", num(k === 0 ? 9 : k < 5 ? d.filas.length : d.grupos.length)], ["Columnas", num([4, 4, 5, 4, 4, 2, 2][k])]];
     },
-    lectura(e, d) {
-      const [, col, fun] = d.res, primero = d.ordenados[0];
-      return ["La tabla tiene nueve países de gapminder en 2007. Cada función recibe la tabla que dejó la anterior.",
-        `<code>filter()</code> conserva las filas que cumplen la condición y retira ${plural(9 - d.filas.length, "país", "países")}.`,
-        "<code>mutate()</code> agrega una columna calculada a partir de otra. Las filas no cambian.",
-        "<code>select()</code> elige columnas. El signo menos retira <code>gdpPercap</code>.",
-        `<code>group_by()</code> no cambia los valores: marca a qué grupo pertenece cada fila. Aquí hay ${d.grupos.length} grupos.`,
-        `<code>summarise()</code> reduce cada grupo a una fila con <code>${fun}</code>. Las columnas que no son el grupo ni el resumen desaparecen.`,
-        `<code>arrange()</code> ordena las filas por <code>${col}</code>. Primero queda ${primero.g}.`][Math.round(e.av)];
-    },
+    lectura: (e, d) => efectoDplyr(d, Math.round(e.av)),
     codigo(e) {
       const l = lineasDplyr(e).slice(0, Math.round(e.av) + 1);
       return `paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007,\n         country %in% c("Peru", "India", "Germany", "Nigeria", "Chile",\n                        "Japan", "France", "Kenya", "Brazil")) %>%\n  select(country, continent, lifeExp, gdpPercap)\n\n${l.join(" %>%\n  ")}`;
