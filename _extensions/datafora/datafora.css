@@ -286,7 +286,7 @@ main.content .datafora-panel p { text-align: left; hyphens: manual; }
 .df-fija .df-vista { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--df-linea); }
 /* Debajo del encabezado del libro cuando este reaparece, y en su lugar durante el recorrido */
 .df-fija .df-vista { transition: top 200ms ease-out; }
-body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .df-fija .df-vista { top: 57px; }
+body:has(#quarto-header.fixed-top) .df-fija .df-vista { top: 57px; }
 .df-en-recorrido .df-fija .df-vista { position: static; }
 .df-fija .df-apoyo { padding-top: 8px; }
 @container (max-width: 519px) {
