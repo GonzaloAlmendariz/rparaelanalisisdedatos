@@ -1891,6 +1891,8 @@ La regresión múltiple extiende el modelo lineal para incluir varias variables 
 
 Existen otros modelos de regresión para otros tipos de datos: regresión logística para variables binarias, ordinal para escalas tipo Likert, multinomial para respuestas sin orden, Poisson para conteos, polinómica para relaciones curvas, y modelos multinivel para datos jerárquicos. Varios de ellos se agrupan dentro de la familia de los Modelos Lineales Generalizados (GLM), que permiten adaptar la regresión a diferentes tipos de distribución y estructura de datos. La elección del modelo debe hacerse en función del tipo de variable respuesta y de los supuestos que se puedan sostener en el análisis.
 
+{{< datafora lista regr >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios con datos usan `taiwan_casas.csv`, `satisfaccion.csv`, `glosario.csv` y `gapminder.csv`.

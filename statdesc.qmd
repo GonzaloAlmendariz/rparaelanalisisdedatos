@@ -1640,6 +1640,8 @@ En este capítulo hemos introducido también el análisis exploratorio de datos 
 
 En el análisis **univariado**, se describe cada variable por separado. En el **bivariado**, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la **correlación de Pearson**, reportada con `correlate()` y visualizada mediante `plot_correlate()` o gráficos de dispersión con línea de tendencia (`geom_smooth(method = "lm")`). Es sumamente importante recordar que la correlación no implica causalidad. Para variables categóricas, se construyen **tablas de contingencia** que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.
 
+{{< datafora lista statdesc >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios de código usan `gapminder.csv` y `educacion_emp.csv`.

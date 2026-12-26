@@ -385,6 +385,8 @@ La **Estadística Descriptiva** ayuda a describir las características básicas 
 
 La **Estadística Inferencial** generaliza los hallazgos de la muestra a la población utilizando principios de probabilidad y haciendo uso de intervalos de confianza, pruebas de hipótesis y modelos de relación entre las variables.
 
+{{< datafora lista fundamentos >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro.

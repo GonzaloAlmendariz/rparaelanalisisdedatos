@@ -2,6 +2,7 @@
 --
 --   {{< datafora correlacion >}}   una simulación dentro de un capítulo
 --   {{< datafora ref correlacion >}}  mención dentro de un párrafo, con enlace
+--   {{< datafora lista prob >}}    las simulaciones de un capítulo, para repasar
 --   {{< datafora panel >}}         la página que las reúne todas
 --
 -- En la web aparece la simulación. En el PDF y el EPUB, que no son
@@ -71,11 +72,11 @@ local SIMULACIONES = {
   { id = "correlacion-pendiente", titulo = "Correlación y pendiente",
     resumen = "El efecto de cambiar las unidades",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
-  { id = "plano-regresion", titulo = "Plano de regresión",
-    resumen = "Dos variables explicativas en un gráfico que gira",
-    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "residuos", titulo = "Residuos y supuestos",
     resumen = "Los patrones que revelan un modelo inadecuado",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "plano-regresion", titulo = "Plano de regresión",
+    resumen = "Dos variables explicativas en un gráfico que gira",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "variables-control", titulo = "Variables de control",
     resumen = "El efecto de agregar una tercera variable",
@@ -181,12 +182,30 @@ end
 -- la simulación, y en el PDF, a la página donde está su código QR.
 local function mencion(s)
   if quarto.doc.is_format("html:js") then
-    return pandoc.Link(s.titulo, s.pagina .. ".html#datafora-" .. s.id)
+    return pandoc.Link(pandoc.Emph(s.titulo), s.pagina .. ".html#datafora-" .. s.id)
   elseif quarto.doc.is_format("latex") then
     return pandoc.RawInline("latex", string.format(
-      "\\hyperref[datafora-%s]{%s} (página~\\pageref{datafora-%s})", s.id, s.titulo, s.id))
+      "\\hyperref[datafora-%s]{\\emph{%s}} (página~\\pageref{datafora-%s})", s.id, s.titulo, s.id))
   end
-  return pandoc.Link(s.titulo, direccion(s))
+  return pandoc.Link(pandoc.Emph(s.titulo), direccion(s))
+end
+
+-- Las simulaciones de un capítulo en una oración, para el final de su resumen
+local function lista(pagina)
+  local menciones = pandoc.List()
+  for _, s in ipairs(SIMULACIONES) do
+    if s.pagina == pagina then menciones:insert(mencion(s)) end
+  end
+  assert(#menciones > 0, "No hay simulaciones en " .. pagina)
+  local texto = pandoc.List({ pandoc.Strong(pandoc.Inlines(
+    #menciones > 1 and "Simulaciones del capítulo:" or "Simulación del capítulo:")), pandoc.Space() })
+  for i, m in ipairs(menciones) do
+    if i > 1 then texto:extend(i == #menciones and { pandoc.Space(), pandoc.Str("y"), pandoc.Space() }
+      or { pandoc.Str(","), pandoc.Space() }) end
+    texto:insert(m)
+  end
+  texto:insert(pandoc.Str("."))
+  return pandoc.Para(texto)
 end
 
 local function panel_web()
@@ -215,6 +234,7 @@ return {
       return bloques
     end
 
+    if id == "lista" then return lista(pandoc.utils.stringify(args[2] or "")) end
     if id == "ref" then return mencion(buscar(pandoc.utils.stringify(args[2] or ""))) end
 
     local s = buscar(id)

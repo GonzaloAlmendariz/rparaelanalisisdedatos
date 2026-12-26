@@ -2301,6 +2301,8 @@ Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza
 
 Si los grupos son pequeños y sus datos se alejan de la normalidad, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
 
+{{< datafora lista comp >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro.

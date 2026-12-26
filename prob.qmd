@@ -1497,6 +1497,8 @@ Este valor indica la variabilidad esperada en la media muestral si se tomaran m�
 
 En estudios aplicados, la inferencia estadística se basa en la distribución muestral para estimar parámetros poblacionales y hacer afirmaciones sobre una población a partir de una muestra. Gracias al **Teorema del Límite Central**, se puede asumir que la distribución de las medias muestrales es aproximadamente normal, lo que permite calcular intervalos de confianza y realizar pruebas de hipótesis con fundamentos matemáticos sólidos.
 
+{{< datafora lista prob >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro.

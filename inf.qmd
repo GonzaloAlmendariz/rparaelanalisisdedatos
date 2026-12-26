@@ -1274,6 +1274,8 @@ El error tipo I se comete cuando se rechaza una hipótesis nula verdadera, mient
 
 La validez de estos métodos depende del cumplimiento de ciertos supuestos, como la aleatoriedad en el muestreo y la independencia de las observaciones. Además, la normalidad de los datos importa sobre todo en muestras pequeñas, ya que en las grandes el Teorema del Límite Central cubre a la media. Para evaluarla se puede usar la prueba de Shapiro-Wilk junto con el histograma y el tamaño de la muestra. Si la muestra es pequeña y los datos se alejan de la normal, se pueden emplear métodos no paramétricos, como la prueba de los rangos con signo de Wilcoxon, que no asumen una distribución específica.
 
+{{< datafora lista inf >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro.
