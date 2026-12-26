@@ -13,6 +13,10 @@
 \definecolor{fondolibro}{HTML}{F6F2F0}
 \definecolor{notalibro}{HTML}{75686D}
 
+% Conserva las letras de cada gráfico. Sin esto LaTeX las cambia por las suyas
+% y pierde símbolos como el cuadrado de m². Debe ir antes de los paquetes.
+\pdfinclusioncopyfonts=1
+
 % --- Letras ------------------------------------------------------
 \usepackage[nomath,scaled=0.88]{inter}      % Títulos, leyendas y encabezados
 \edef\letratitulos{\sfdefault}
@@ -131,9 +135,6 @@
 
 % --- Figuras y tablas --------------------------------------------
 \usepackage{graphicx}
-% Conserva las letras de cada gráfico. Sin esto LaTeX las cambia por las suyas
-% y pierde símbolos como el cuadrado de m².
-\pdfinclusioncopyfonts=1
 \usepackage{float}
 % Las figuras pueden pasar a la página siguiente, pero no salen de su sección
 \usepackage[section]{placeins}

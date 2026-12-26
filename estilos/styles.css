@@ -168,6 +168,7 @@ pre code { background: none; border: 0; padding: 0; }
    ============================================================ */
 main.content table { font-size: .95rem; }
 main.content table td, main.content table th { text-align: left; }
+.ficha-rotulo { display: none; }
 main.content table:not(.resultado table) thead { background: #e4e8fc; }
 
 /* Data frames que devuelve el código (estilos/resultados.R) */
@@ -192,7 +193,18 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
     overflow-x: auto;
     max-width: 100%;
   }
-  main.content table td, main.content table th { min-width: 7rem; }
+  main.content table:not(.resultado table) { font-size: .875rem; }
+
+  /* Tablas que no caben: una ficha por fila (estilos/tablas-celular.html) */
+  main.content table.en-fichas,
+  .en-fichas tbody, .en-fichas tr, .en-fichas td { display: block; width: 100%; }
+  .en-fichas thead { display: none; }
+  .en-fichas tbody tr { padding: .75rem 0; border-bottom: 1px solid #d9d2d5; }
+  main.content .en-fichas td { padding: .15rem 0; border: 0; }
+  main.content .en-fichas td:first-child { font-weight: 600; font-size: .95rem; }
+  .en-fichas td:not(:first-child) { display: grid; grid-template-columns: 7.5rem 1fr; gap: .75rem; }
+  .en-fichas td:not(:first-child) > .ficha-rotulo { display: block; color: #75686d; }
+  main.content .en-fichas .ficha-rotulo strong { font-weight: 400; }
 }
 
 /* ============================================================

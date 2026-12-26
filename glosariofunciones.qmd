@@ -1274,7 +1274,7 @@ Establecemos la relación entre color y continente:
 colores_continente = c(
   Africa = "#A0134F",
   Americas = "#7486EE",
-  Asia = "#D99A2B",
+  Asia = "#B87A14",
   Europe = "#4FA070",
   Oceania = "#0B5E90"
 )
@@ -1525,6 +1525,7 @@ Para visualizar las correlaciones, utilizamos `plot_correlate()`:
 #| label: fig-dlookr-correlacion
 #| fig-cap: "Correlaciones entre las variables numéricas"
 #| fig-asp: 0.6
+#| fig-width: 7
 # Gráfico de correlaciones
 encuesta %>% 
   select(Edad, Ingreso, Satisfaccion) %>% 
