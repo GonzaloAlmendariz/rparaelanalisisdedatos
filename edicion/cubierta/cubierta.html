@@ -7,12 +7,10 @@
 /* Medidas en milímetros. generar.py escribe el ancho del lomo en --lomo. */
 @font-face { font-family: Literata; src: url(letras/literata-400.woff2); font-weight: 400; }
 @font-face { font-family: Literata; src: url(letras/literata-600.woff2); font-weight: 600; }
-@font-face { font-family: Literata; src: url(letras/literata-800.woff2); font-weight: 800; }
 @font-face { font-family: Inter; src: url(letras/inter-500.woff2); font-weight: 500; }
-@font-face { font-family: Inter; src: url(letras/inter-600.woff2); font-weight: 600; }
 :root {
   --lomo: 28mm; --sangre: 3mm;
-  --vino: #4A0C2B; --carmesi: #A80F48; --crema: #F6E3AE; --azul: #7380F3; --tinta: #2A0F2E;
+  --vino: #4A0C2B; --crema: #F6E3AE;
 }
 @page { size: calc(346mm + var(--lomo)) 246mm; margin: 0; }
 * { box-sizing: border-box; margin: 0; }
@@ -23,8 +21,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .cara img { position: absolute; display: block; }
 .lomo { position: absolute; top: 0; left: 173mm; width: var(--lomo); height: 246mm; }
 .lomo div { position: absolute; top: 14mm; left: 50%; width: 218mm; height: 12mm; margin-left: 6mm;
-  transform: rotate(90deg); transform-origin: 0 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-.lomo .a:last-child { justify-self: end; }
+  transform: rotate(90deg); transform-origin: 0 0; display: grid; grid-template-columns: 1fr auto; align-items: center; }
 .lomo .t { font: 600 17pt Literata; } .lomo .a { font: 500 10.5pt Inter; }
 .texto { position: absolute; }
 .texto p { font: 400 9.6pt/4.9mm Literata; text-wrap: pretty; }
@@ -32,77 +29,31 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .texto .credito { font: 500 7.4pt/3.8mm Inter; margin-top: 3.2mm; }
 .isbn { position: absolute; right: 15mm; bottom: 16mm; width: 39mm; height: 27mm; background: #fff; color: #333;
   font: 500 7pt/3.6mm Inter; display: flex; align-items: center; justify-content: center; text-align: center; }
-.titulo, .autor, .ed { position: absolute; }
-.titulo { font-family: Literata; }
+/* Portada: la ilustración original completa, sin agregados */
+.frente img { height: 246mm; right: 0; top: 0; }
 
-/* Ilustraciones completas */
-.frente img { height: 246mm; left: 0; top: 0; }
-.atras img { height: 246mm; right: 0; top: 0; }
-
-/* A. Título original */
-.A, .B { background: var(--vino); } .C { background: var(--crema); }
-.A .lomo { background: var(--vino); color: var(--crema); }
-.A .atras .marco { position: absolute; inset: 0 0 70mm 0; overflow: hidden; }
-.A .atras img { top: -24mm; }
-.A .franja { position: absolute; left: 0; right: 0; bottom: 0; height: 70mm; background: var(--vino); }
-.A .texto { left: 18mm; top: 8mm; width: 96mm; color: #FFF4DC; }
-.A .ed { right: 22.8mm; top: 68.4mm; font: 600 13pt Literata; color: var(--tinta); }
-
-/* B. Franja superior: la ilustración empieza debajo del nombre original */
-.B .frente img { top: auto; bottom: 0; height: auto; width: 173mm; }
-.B .frente .marco { position: absolute; left: 0; right: 0; bottom: 0; height: 174mm; overflow: hidden; }
-.B .franja { position: absolute; left: 0; right: 0; top: 0; height: 72mm; background: var(--vino); }
-.B .titulo { left: 15mm; top: 11.5mm; color: var(--crema); display: flex; align-items: center; gap: 7mm; }
-.B .titulo b { font: 800 145pt/40mm Literata; color: #F0668F; }
-.B .titulo span { font: 600 34pt/12.8mm Literata; }
-.B .autor { left: 16mm; bottom: 7mm; font: 500 12.5pt Inter; color: #fff; }
-.B .ed { right: 15mm; bottom: 7mm; font: 500 12.5pt Inter; color: var(--crema); }
-.B .lomo { background: var(--vino); color: var(--crema); }
-.B .atras .marco { position: absolute; left: 0; right: 0; bottom: 0; height: 174mm; overflow: hidden; }
-.B .atras img { top: auto; bottom: 0; }
-.B .texto { left: 18mm; right: 15mm; top: 14mm; color: #FFF4DC; }
-
-/* C. Etiqueta: cubre solo el título y el nombre originales */
-.C .ficha { position: absolute; top: 0; background: var(--crema); color: var(--tinta); }
-.C .frente .ficha { left: 38mm; width: 117mm; height: 72.5mm; }
-.C .titulo { left: 9mm; top: 12mm; display: flex; align-items: center; gap: 6mm; }
-.C .titulo b { font: 800 128pt/36mm Literata; color: var(--carmesi); }
-.C .titulo span { font: 600 27pt/10.4mm Literata; }
-.C .autor { left: 9.5mm; bottom: 6mm; font: 600 10.5pt Inter; }
-.C .ed { right: 8mm; bottom: 6mm; font: 600 10.5pt Inter; color: var(--carmesi); }
-.C .lomo { background: var(--crema); color: var(--tinta); }
-.C .lomo .t { color: var(--carmesi); }
-.C .atras .ficha { left: 14mm; width: 121mm; height: 72.5mm; }
-.C .texto { left: 9mm; right: 9mm; top: 15mm; }
-.C .texto p:not(.credito) { font-size: 9.2pt; line-height: 4.6mm; }
+/* Contraportada: ilustración arriba y franja con el texto abajo */
+.atras .marco { position: absolute; inset: 0 0 70mm 0; overflow: hidden; }
+.atras img { height: 246mm; right: 0; top: -24mm; }
+.franja { position: absolute; left: 0; right: 0; bottom: 0; height: 70mm; background: var(--vino); }
+.cubierta { background: var(--vino); }
+.lomo { background: var(--vino); color: var(--crema); }
+.texto { left: 18mm; top: 8mm; width: 96mm; color: #FFF4DC; }
 </style>
 </head>
 <body>
-<template id="texto">
+<div class="cubierta">
+  <div class="cara atras">
+    <div class="marco"><img src="ilustraciones/contraportada.jpg" alt=""></div>
+    <div class="franja"><div class="texto">
   <p>Este libro es una introducción a la estadística aplicada con R, concebida desde la Ciencia Política y orientada a un público amplio.</p>
   <p>El recorrido va de los fundamentos de la estadística y de R al análisis descriptivo, la probabilidad, la inferencia, la comparación de grupos y la regresión. Incluye ejercicios con solucionario, un glosario de funciones y la Datáfora interactiva.</p>
   <p class="credito">Libro de libre acceso: gonzaloalmendariz.github.io/rparaelanalisisdedatos<br>Ilustraciones: Rafaela Prado</p>
-</template>
-<script>
-const opcion = new URLSearchParams(location.search).get("opcion") || "A";
-const texto = document.getElementById("texto").innerHTML;
-const frente = '<img src="ilustraciones/portada.jpg" alt="">';
-const atras = '<img src="ilustraciones/contraportada.jpg" alt="">';
-const titulo = '<div class="titulo"><b>R</b><span>para<br>el análisis<br>de datos</span></div>';
-const autor = '<div class="autor">Gonzalo Almendariz Villanueva</div>';
-const ed = '<div class="ed">Segunda edición</div>';
-const isbn = '<div class="isbn">Espacio para el<br>código de barras<br>de la segunda edición</div>';
-const caras = {
-  A: [`<div class="marco">${atras}</div><div class="franja"><div class="texto">${texto}</div></div>`, frente + ed],
-  B: [`<div class="marco">${atras}</div><div class="franja"><div class="texto">${texto}</div></div>`,
-      `<div class="marco">${frente}</div><div class="franja">${titulo}${autor}${ed}</div>`],
-  C: [`${atras}<div class="ficha"><div class="texto">${texto}</div></div>`,
-      `${frente}<div class="ficha">${titulo}${autor}${ed}</div>`]
-}[opcion];
-document.body.insertAdjacentHTML("beforeend", `<div class="cubierta ${opcion}">
-  <div class="cara atras">${caras[0]}${isbn}</div>
-  <div class="lomo"><div><span class="a">Gonzalo Almendariz Villanueva</span><span class="t">R para el análisis de datos</span><span class="a">2.ª edición</span></div></div>
-  <div class="cara frente">${caras[1]}</div></div>`);
-</script>
+    </div></div>
+    <div class="isbn">Espacio para el<br>código de barras<br>de la segunda edición</div>
+  </div>
+  <div class="lomo"><div><span class="t">R para el análisis de datos</span><span class="a">Gonzalo Almendariz Villanueva</span></div></div>
+  <div class="cara frente"><img src="ilustraciones/portada.jpg" alt=""></div>
+</div>
 </body>
 </html>

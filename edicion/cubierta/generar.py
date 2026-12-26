@@ -1,10 +1,10 @@
 """Genera la cubierta del libro: contraportada, lomo y portada en un solo PDF.
 
 Uso, desde la raíz del repositorio:
-    python edicion/cubierta/generar.py --opcion A --paginas 530 --salida carpeta
+    python edicion/cubierta/generar.py --paginas 530 --salida carpeta
 
 El lomo es (páginas / 2) x grosor de la hoja. El grosor lo confirma la imprenta.
-Requiere Google Chrome o Chromium, pdftoppm y el paquete pypdf.
+Requiere Google Chrome o Chromium y el paquete pypdf.
 """
 import argparse
 import os
@@ -21,7 +21,6 @@ MM = 72 / 25.4
 SANGRE, ANCHO, ALTO = 3, 170, 240
 
 p = argparse.ArgumentParser()
-p.add_argument("--opcion", choices="ABC", default="A")
 p.add_argument("--paginas", type=int, default=530)
 p.add_argument("--grosor", type=float, default=0.106, help="milímetros por hoja")
 p.add_argument("--salida", type=Path, default=Path("."))
@@ -29,7 +28,7 @@ a = p.parse_args()
 
 lomo = round(a.paginas / 2 * a.grosor, 1)
 a.salida.mkdir(parents=True, exist_ok=True)
-pdf = a.salida / f"cubierta-{a.opcion}.pdf"
+pdf = a.salida / "cubierta.pdf"
 chrome = os.environ.get("CHROME") or next(
     filter(None, map(shutil.which, ["google-chrome", "chromium", "chrome"])))
 
@@ -43,7 +42,7 @@ with tempfile.NamedTemporaryFile("w", suffix=".html", dir=AQUI, delete=False,
 try:
     subprocess.run([chrome, "--headless", "--no-sandbox", "--no-pdf-header-footer",
                     "--virtual-time-budget=5000", f"--print-to-pdf={pdf}",
-                    f"{Path(f.name).as_uri()}?opcion={a.opcion}"],
+                    Path(f.name).as_uri()],
                    check=True, stderr=subprocess.DEVNULL)
 finally:
     os.unlink(f.name)
@@ -62,10 +61,4 @@ w.add_metadata({"/Title": "R para el análisis de datos. Cubierta",
                 "/Author": "Gonzalo Almendariz Villanueva"})
 w.write(pdf)
 
-# Portada sola, ya cortada, para el EPUB y la web
-ppp = 254  # 10 píxeles por milímetro
-x = round((SANGRE + ANCHO + lomo) * 10)
-subprocess.run(["pdftoppm", "-jpeg", "-jpegopt", "quality=90", "-r", str(ppp), "-singlefile",
-                "-x", str(x), "-y", "30", "-W", "1700", "-H", "2400",
-                str(pdf), str(a.salida / f"portada-{a.opcion}")], check=True)
 print(f"{pdf}: lomo de {lomo} mm, {total / MM:.1f} x {alto / MM:.1f} mm con sangre")
