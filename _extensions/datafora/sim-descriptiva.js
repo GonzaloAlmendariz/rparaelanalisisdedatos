@@ -569,7 +569,7 @@
       s += capa(d.zx ? 1 : 0, punto(sx(d.zx), y1 - 6, 5.5, C.tinta, 'stroke="#fff" stroke-width="1.5"') + texto(sx(d.zx), y1 - 18, "Caso agregado", d.zx > 0 ? "end" : "start"));
       s += ejeX(sx, y1, "", { lista: ticks });
       // Aporte de cada intervalo
-      s += capa(t(1, 1.3), ejeY(sc, x0, x1, g > 0.5 ? "Aporte a la curtosis" : "Aporte a la asimetría", { cantidad: 3 }) + capa(1, abajo) + linea(x0, sc(0), x1, sc(0), C.tinta, 1.2));
+      s += capa(t(1, 1.3), ejeY(sc, x0, x1, g > 0.5 ? "Aporte a la curtosis" : "Aporte a la asimetría", { cantidad: 4 }) + capa(1, abajo) + linea(x0, sc(0), x1, sc(0), C.tinta, 1.2));
       s += capa(t(2, 2.6) * (1 - g), texto(x0 + 8, y2 + 12, `Izquierda: ${num(d.izq, 2)}`, "start", 'font-weight="600"') + texto(x1 - 2, y2 + 12, `Derecha: ${num(d.der, 2)}`, "end", 'font-weight="600"'));
       s += capa(g * (guiado ? tramo(av, 3.6, 3.95) : 1), [-2, 2].map((v) => linea(sx(v), y2 + 8, sx(v), y3, C.tinta, 1.2, 'stroke-dasharray="3 4"')).join("") + texto(x1 - 2, y2 + 4, `A más de 2 desviaciones: ${pct(d.aporte)}`, "end", 'font-weight="600"'));
       s += ejeX(sx, y3, chico ? "Desviaciones estándar desde la media" : "Distancia a la media, en desviaciones estándar", { lista: ticks });
@@ -585,7 +585,7 @@
       return `La asimetría es ${A > 0 ? "positiva: los casos más alejados están por encima de la media" : "negativa: los casos más alejados están por debajo de la media"}.${clara ? ` La media queda por ${dif > 0 ? "encima" : "debajo"} de la mediana.` : ""}${caso}`;
     },
     codigo: (e, d) => `datos = ${d.S.r}\n\nx = datos$valor\n${e.extra ? `# Un caso a ${e.extra} desviaciones estándar de la media\nx = c(x, mean(x) + ${e.extra} * sqrt(mean((x - mean(x))^2)))\n` : ""}\n# Distancia a la media, en desviaciones estándar\nz = (x - mean(x)) / sqrt(mean((x - mean(x))^2))\n\nmean(z^3)  # asimetría, igual que skewness() de dlookr\nmean(z^4)  # curtosis, igual que kurtosis() de dlookr`,
-    pie: "Las distribuciones simuladas tienen 1000 valores. La desviación estándar divide entre el número de casos, como en las fórmulas de estas dos medidas.",
+    pie: "Las distribuciones simuladas tienen 1000 valores. La desviación estándar divide entre el número de casos, como en las fórmulas de estas dos medidas. El caso agregado puede tomar un valor imposible, como ocurre con un error de registro.",
   };
 
   // Gráficos y escalas -----------------------------------------------------------------------------------------

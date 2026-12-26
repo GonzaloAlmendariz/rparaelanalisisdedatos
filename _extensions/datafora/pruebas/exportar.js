@@ -148,6 +148,11 @@ for (const [datos, x] of [["vida", 'subset(read.csv("datos/gapminder.csv"), year
   const m = `x = ${x}; ${M ? `x = round(x, ${datos === "pib" ? 0 : 1}); ` : ""}s = sqrt(mean((x - mean(x))^2)); ${extra ? `x = c(x, mean(x) + ${extra} * s); ` : ""}z = (x - mean(x)) / sqrt(mean((x - mean(x))^2)); `;
   probar(`${m}mean(z^3)`, d.f.A); probar(`${m}mean(z^4)`, d.f.K); probar(`${m}sum(z[z < 0]^3) / length(z)`, d.izq); probar(`${m}sum(z[abs(z) > 2]^4) / sum(z^4)`, d.aporte);
 }
+// Prueba exacta de Fisher y la aproximación del chi-cuadrado
+for (const [a, b, n] of [[80, 30, 10], [90, 30, 10], [40, 40, 10], [10, 0, 30], [60, 50, 100], [80, 30, 50], [20, 40, 100]]) {
+  const d = calcular("prueba-fisher", { a, b, n }), m = `m = matrix(c(${d.a}, ${n - d.a}, ${d.b}, ${n - d.b}), 2, byrow = TRUE); `;
+  probar(`${m}fisher.test(m)$p.value`, d.fisher); probar(`${m}suppressWarnings(chisq.test(m, correct = FALSE)$p.value)`, d.chi); probar(`${m}suppressWarnings(chisq.test(m)$p.value)`, d.corregido); probar(`${m}min(suppressWarnings(chisq.test(m))$expected)`, d.minimo);
+}
 // Tablas de contingencia: conteos y porcentajes con varios límites
 for (const [baja, alta] of [[50, 70], [45, 80], [60, 65], [55, 75]]) {
   const d = calcular("tablas-contingencia", { baja, alta, continente: "2", nivel: "1" });

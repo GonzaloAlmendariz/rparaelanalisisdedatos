@@ -574,6 +574,7 @@
     anova: "análisis de varianza F aov tres grupos o más",
     "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD",
     rangos: "no paramétrica Mann-Whitney Wilcoxon wilcox.test atípico extremo Kruskal",
+    "prueba-fisher": "fisher.test exacta hipergeométrica tabla 2x2 conteos pequeños no paramétrica corrección por continuidad Yates",
     "chi-cuadrado": "ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
     bootstrap: "remuestreo reemplazo intervalo",
     permutacion: "aleatorización remuestreo etiquetas valor p",

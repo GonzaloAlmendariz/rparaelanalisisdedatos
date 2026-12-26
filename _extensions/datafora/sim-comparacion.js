@@ -552,6 +552,74 @@
     codigo: (e, d) => `tabla = matrix(c(${d.tabla.map((f) => f.join(", ")).join(",\n                 ")}),\n               ncol = 2, byrow = TRUE,\n               dimnames = list(c("Básica", "Media", "Superior"),\n                               c("Informal", "Formal")))\n\nprueba = chisq.test(tabla, correct = FALSE)\nprueba\nprueba$expected`,
   };
 
+  // Prueba exacta de Fisher ----------------------------------------------------------------------------------------
+  const valorP = (p) => (Number.isNaN(p) ? "\u2013" : p < 0.001 ? "&lt; 0.001" : num(p, 3));
+  SIMS["prueba-fisher"] = {
+    estado: { a: 80, b: 30, n: 10 },
+    controles: [
+      { tipo: "rango", k: "a", grupo: "Apoyo a una propuesta", nombre: "Zona urbana", min: 0, max: 100, paso: 10, fmt: (v) => `${num(v)}\u00a0%` },
+      { tipo: "rango", k: "b", nombre: "Zona rural", min: 0, max: 100, paso: 10, fmt: (v) => `${num(v)}\u00a0%` },
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas por zona", min: 10, max: 100, paso: 10 },
+    ],
+    calcular(e) {
+      const { n } = e, a = Math.round(n * e.a / 100), b = Math.round(n * e.b / 100), M = a + b, lo = Math.max(0, M - n), hi = Math.min(n, M);
+      const com = (k, j) => E.lnGamma(k + 1) - E.lnGamma(j + 1) - E.lnGamma(k - j + 1);
+      // Tablas posibles con las mismas personas por zona y el mismo total de apoyo
+      const prob = Array.from({ length: hi - lo + 1 }, (_, i) => Math.exp(com(n, lo + i) + com(n, M - lo - i) - com(2 * n, M)));
+      const po = prob[a - lo], cuenta = prob.map((p) => p <= po * (1 + 1e-7)), fisher = Math.min(1, prob.reduce((s, p, i) => s + (cuenta[i] ? p : 0), 0));
+      const media = M / 2, de = Math.sqrt(M * (2 * n - M) / (8 * n)), dist = Math.abs(a - media), chi = (q) => (de ? 2 * E.pnorm(-Math.max(0, dist - q) / de) : NaN);
+      return { n, a, b, M, lo, hi, prob, cuenta, po, fisher, media, de, dist, chi: chi(0), corregido: de ? chi(Math.min(0.5, dist)) : NaN, minimo: Math.min(M, 2 * n - M) / 2 };
+    },
+    // Si todas las respuestas son iguales no hay tablas que comparar: el recorrido usa los valores iniciales
+    preparar: (e) => (e.a + e.b === 0 || e.a + e.b === 200 ? { ...e, a: 80, b: 30 } : e),
+    pasos: [
+      { titulo: "Los conteos", texto: (e, d) => `Cada punto es una persona. En la zona urbana, ${d.a} de ${d.n} apoyan la propuesta. En la rural, ${d.b} de ${d.n}.` },
+      { titulo: "Las tablas posibles", texto: (e, d) => `En total, ${d.M} personas apoyan la propuesta. Si la zona no influyera, podrían repartirse de varias maneras: en la zona urbana habría entre ${d.lo} y ${d.hi}.` },
+      { titulo: "La probabilidad de cada tabla", texto: (e, d) => `Si la zona no influyera, los repartos parejos serían los más probables. El que se observó, con ${d.a} en la zona urbana, tendría una probabilidad de ${num(d.po, 3)}.` },
+      { titulo: "El valor p de Fisher", texto: (e, d) => `Se suman las probabilidades de todas las tablas que son igual o menos probables que la observada. El valor p es ${valorP(d.fisher)}.` },
+      { titulo: "La aproximación del chi-cuadrado", texto: (e, d) => `El chi-cuadrado usa una curva y cuenta el área a partir de ${d.a}, así que deja fuera la mitad de esa barra. Con pocos casos, eso importa: su valor p es ${valorP(d.chi)}. La corrección cuenta la barra entera y da ${valorP(d.corregido)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, col = d.n <= 10 ? 10 : d.n <= 50 ? 25 : chico ? 25 : 50, filas = Math.ceil(d.n / col);
+      const rot = chico ? 58 : 110, fin = chico ? 58 : 92, cel = Math.min(chico ? 17 : 21, (W - rot - fin) / col), alto = chico ? 40 : 46, r = Math.min(7, cel * 0.4, alto / filas * 0.42), paso = Math.min(cel, alto / filas);
+      let s = "";
+      [["Zona urbana", d.a], ["Zona rural", d.b]].forEach(([nombre, k], g) => {
+        const yc = 26 + g * (alto + 8), si = [], no = [];
+        for (let i = 0; i < d.n; i++) (i < k ? si : no).push(`M${P(rot + 8 + (i % col) * cel)} ${P(yc + (Math.floor(i / col) - (filas - 1) / 2) * paso)}h0.01`);
+        s += texto(2, yc + 4, chico ? nombre.slice(5, 6).toUpperCase() + nombre.slice(6) : nombre) + capa(1, `<path d="${no.join("") || "M0 0"}" fill="none" stroke="#CFC7CC" stroke-width="${P(2 * r)}" stroke-linecap="${no.length ? "round" : "butt"}"/><path d="${si.join("") || "M0 0"}" fill="none" stroke="${C.azul}" stroke-width="${P(2 * r)}" stroke-linecap="${si.length ? "round" : "butt"}"/>`)
+          + texto(W - 2, yc + 4, `${k} de ${d.n}`, "end", 'font-weight="600"');
+      });
+      const y0 = 26 + 2 * alto + (chico ? 40 : 50), y1 = y0 + (chico ? 118 : 170), x0 = 44, x1 = W - 10;
+      const lejos = Math.max(4.2 * d.de, d.dist + 1.2, 3), sx = escala(Math.max(d.lo - 0.7, d.media - lejos), Math.min(d.hi + 0.7, d.media + lejos), x0, x1), tope = Math.max(...d.prob, d.de ? E.dnorm(d.media, d.media, d.de) : 0) * 1.24, sy = escala(0, tope, y1, y0);
+      const cada = sx(1) - sx(0), ancho = Math.min(46, cada * 0.78), dens = (x) => (d.de ? E.dnorm(x, d.media, d.de) : 0), [ini, ter] = sx.dominio;
+      s += capa(t(1, 1.3), ejeY(sy, x0, x1, "Probabilidad si la zona no influye", { cantidad: 3 }));
+      const sube = t(2, 2.8), marca = t(3, 3.6);
+      let barras = "", nums = "";
+      for (let i = 0; i <= 100; i++) {
+        const x = d.lo + i, ve = i < d.prob.length && x > ini && x < ter, h = ve ? Math.max(0, sy(0) - sy(d.prob[i])) * sube : 0;
+        barras += barra(ve ? sx(x) - ancho / 2 : x0, y1 - h, ve ? ancho : 0, h, ve && d.cuenta[i] ? tinte(C.gris, C.magenta, marca) : C.gris, 'fill-opacity="0.8"');
+      }
+      s += capa(1, barras);
+      // Curva que usa el chi-cuadrado, con sus dos colas
+      const c = t(4, 4.6), cola = (a, b) => (d.de && b > a ? area(dens, sx, sy, a, b, C.ocre, 0.7) : "");
+      s += capa(c, capa(1, cola(ini, Math.min(ter, d.media - d.dist))) + capa(1, cola(Math.max(ini, d.media + d.dist), ter)) + capa(1, d.de ? camino(Array.from({ length: 121 }, (_, i) => { const x = ini + (ter - ini) * i / 120; return [sx(x), sy(dens(x))]; }), C.ocre, 2.4) : ""));
+      s += capa(t(1.4, 1.9), linea(sx(d.a), y0 + 2, sx(d.a), y1, C.tinta, 1.6, 'stroke-dasharray="4 4"') + texto(sx(d.a) + (sx(d.a) > (x0 + x1) / 2 ? -7 : 7), y0 + 10, `Observado: ${d.a}`, sx(d.a) > (x0 + x1) / 2 ? "end" : "start", 'font-weight="600"'));
+      const enteros = marcas(ini, ter, Math.max(3, (x1 - x0) / 60)).filter((v) => Number.isInteger(v) && v >= d.lo && v <= d.hi);
+      s += ejeX(sx, y1, "Personas que apoyan en la zona urbana", { lista: enteros.length > 1 ? enteros : [d.a], fmt: (v) => num(v) });
+      return { alto: y1 + 50, svg: s };
+    },
+    leyenda: [[C.magenta, "Igual o menos probable que lo observado"], [C.ocre, "Aproximación del chi-cuadrado"]],
+    cifras: (e, d) => [["Valor p, Fisher", valorP(d.fisher), C.magenta], ["Valor p, chi-cuadrado", valorP(d.chi), C.ocre], ["Con corrección", valorP(d.corregido)], ["Mínimo esperado", num(d.minimo, 1)]],
+    lectura(e, d) {
+      if (!d.de) return `${d.M ? "Todas las personas apoyan" : "Nadie apoya"} la propuesta en las dos zonas. Solo hay una tabla posible y no hay una diferencia que evaluar.`;
+      const distinta = (d.fisher < 0.05) !== (d.chi < 0.05), decir = (p) => (p < 0.001 ? "menor que 0.001" : `de ${num(p, 3)}`), base = `La prueba de Fisher da un valor p ${decir(d.fisher)} y el chi-cuadrado, uno ${decir(d.chi)}.`;
+      if (distinta) return `${base} Con un nivel de 5\u00a0% llevan a decisiones distintas.${d.minimo < 5 ? " Hay conteos esperados menores que 5, así que conviene usar la prueba de Fisher." : ""}`;
+      return `${base} ${d.minimo < 5 ? "Llevan a la misma decisión con un nivel de 5\u00a0%, pero hay conteos esperados menores que 5 y la aproximación del chi-cuadrado puede fallar." : "Llevan a la misma decisión con un nivel de 5\u00a0%. Con más personas por zona, los dos valores se acercan."}`;
+    },
+    codigo: (e, d) => `tabla = matrix(c(${d.a}, ${d.n - d.a}, ${d.b}, ${d.n - d.b}), nrow = 2, byrow = TRUE,\n               dimnames = list(zona = c("urbana", "rural"),\n                               apoyo = c("sí", "no")))\n\nfisher.test(tabla)\n\n# Con correct = FALSE se quita la corrección por continuidad\nchisq.test(tabla, correct = FALSE)\nchisq.test(tabla)\n\n# Conteos esperados\nchisq.test(tabla)$expected`,
+    pie: "El mínimo esperado es el menor de los conteos que habría si la zona no influyera. En una tabla de dos por dos, chisq.test() aplica una corrección por continuidad si no se indica lo contrario. La cifra \"Con corrección\" es la que muestra R.",
+  };
+
   // Remuestreo -----------------------------------------------------------------------------------------------
   const TOPE_REMUESTRAS = 5000;
   // Puntos apilados por intervalos: devuelve la altura de cada valor

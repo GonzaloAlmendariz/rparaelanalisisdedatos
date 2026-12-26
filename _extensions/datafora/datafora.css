@@ -313,7 +313,7 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 @container (min-width: 520px) and (max-width: 859px) {
   .df-tarjetas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .df-tarjeta { grid-column: span 2; }
-  .df-grupo:is([data-cantidad="2"], [data-cantidad="4"]) .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2), .df-grupo[data-cantidad="7"] .df-tarjeta:nth-child(n + 4), .df-grupo:is([data-cantidad="8"], [data-cantidad="10"]) .df-tarjeta:nth-child(n + 7) { grid-column: span 3; }
+  .df-grupo:is([data-cantidad="2"], [data-cantidad="4"]) .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2), .df-grupo[data-cantidad="7"] .df-tarjeta:nth-child(n + 4), .df-grupo[data-cantidad="11"] .df-tarjeta:nth-child(n + 10), .df-grupo:is([data-cantidad="8"], [data-cantidad="10"]) .df-tarjeta:nth-child(n + 7) { grid-column: span 3; }
   .df-grupo[data-cantidad="1"] .df-tarjeta { grid-column: 1 / -1; }
 }
 @container (min-width: 520px) {
@@ -329,9 +329,9 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 }
 @container (min-width: 860px) {
   .df-tarjetas { grid-template-columns: repeat(var(--df-columnas), minmax(0, 1fr)); }
-  .df-grupo:is([data-cantidad="7"], [data-cantidad="8"], [data-cantidad="10"]) .df-tarjetas { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .df-grupo:is([data-cantidad="7"], [data-cantidad="8"], [data-cantidad="10"]) .df-tarjeta, .df-grupo[data-cantidad="8"] .df-tarjeta:nth-child(n) { grid-column: span 3; }
-  .df-grupo:is([data-cantidad="7"], [data-cantidad="10"]) .df-tarjeta:nth-child(n + 5) { grid-column: span 4; }
+  .df-grupo:is([data-cantidad="7"], [data-cantidad="8"], [data-cantidad="10"], [data-cantidad="11"]) .df-tarjetas { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .df-grupo:is([data-cantidad="7"], [data-cantidad="8"], [data-cantidad="10"], [data-cantidad="11"]) .df-tarjeta, .df-grupo[data-cantidad="8"] .df-tarjeta:nth-child(n) { grid-column: span 3; }
+  .df-grupo:is([data-cantidad="7"], [data-cantidad="10"]) .df-tarjeta:nth-child(n + 5), .df-grupo[data-cantidad="11"] .df-tarjeta:nth-child(n + 9) { grid-column: span 4; }
   .df-grupo[data-cantidad="5"] .df-tarjetas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .df-grupo[data-cantidad="5"] .df-tarjeta { grid-column: span 2; }
   .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2) { grid-column: span 3; }
