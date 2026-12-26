@@ -542,17 +542,20 @@
       llevarA(consulta) { cortar(); olvidar(); abrirModo("explorar"); Object.assign(estado, leerValores(base, consulta)); pintar(AL_ELEGIR); } };
   }
 
-  // Al imprimir, los controles no salen: sus valores, o el texto del paso, pasan a un párrafo
+  // Al imprimir, los controles no salen: sus valores, el texto del paso o el reto pasan a un bloque que solo se ve en papel
   function valoresElegidos(caja) {
     const guia = caja.querySelector(".df-guia");
     if (guia && !guia.hidden) return `<b>${guia.querySelector(".df-guia-titulo").innerHTML}.</b> ${guia.querySelector(".df-guia-detalle").innerHTML}`;
+    const retos = caja.querySelector(".df-retos");
+    const reto = retos && !retos.hidden ? `<div><b>Reto ${retos.querySelector("[aria-current]").textContent}.</b> ${retos.querySelector(".df-reto-texto").innerHTML}</div>` +
+      [...retos.querySelectorAll("[data-opcion]")].map((b, i) => `<div>${"abcd"[i]}) ${b.innerHTML}</div>`).join("") : "";
     const campos = (seccion) => [...seccion.querySelectorAll(".df-campo")].filter((c) => !c.closest("[hidden]")).map((c) => {
       const casilla = c.querySelector("input[type=checkbox]");
       if (casilla) return `${c.querySelector("label").textContent.trim()}: ${casilla.checked ? "sí" : "no"}.`;
       const elegida = c.querySelector("select")?.selectedOptions[0].textContent ?? (c.querySelector("input:checked + span") || c.querySelector("output"))?.innerHTML;
       return elegida ? `${c.querySelector("legend, label").innerHTML}: ${elegida}.` : "";
     }).filter(Boolean).join(" ");
-    return [...caja.querySelectorAll(".df-mandos:not([hidden]) .df-seccion")].map((seccion) => {
+    return reto + [...caja.querySelectorAll(".df-mandos:not([hidden]) .df-seccion")].map((seccion) => {
       const valores = campos(seccion), grupo = seccion.querySelector(".df-sobre");
       return valores && grupo ? `<b>${grupo.innerHTML}.</b> ${valores}` : valores;
     }).filter(Boolean).join(" ");
@@ -560,7 +563,7 @@
   window.addEventListener("beforeprint", () => document.querySelectorAll(".datafora").forEach((caja) => {
     const lectura = caja.querySelector(".df-lectura");
     if (!lectura) return;
-    const papel = caja.querySelector(".df-papel") || lectura.parentNode.insertBefore(crear("p", "df-papel"), lectura);
+    const papel = caja.querySelector(".df-papel") || lectura.parentNode.insertBefore(crear("div", "df-papel"), lectura);
     papel.innerHTML = valoresElegidos(caja);
   }));
 
