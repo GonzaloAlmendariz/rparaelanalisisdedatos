@@ -23,33 +23,40 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .lomo div { position: absolute; top: 14mm; left: 50%; width: 218mm; height: 12mm; margin-left: 6mm;
   transform: rotate(90deg); transform-origin: 0 0; display: grid; grid-template-columns: 1fr auto; align-items: center; }
 .lomo .t { font: 600 17pt Literata; } .lomo .a { font: 500 10.5pt Inter; }
-.texto { position: absolute; }
-.texto p { font: 400 9.6pt/4.9mm Literata; text-wrap: pretty; }
+.texto { position: absolute; left: 18mm; right: 15mm; top: 8.5mm; color: #FFF4DC; }
+.texto p { font: 400 9.8pt/4.9mm Literata; text-wrap: pretty; }
 .texto p + p { margin-top: 2.2mm; }
-.texto .credito { font: 500 7.4pt/3.8mm Inter; margin-top: 3.2mm; }
-.isbn { position: absolute; right: 15mm; bottom: 16mm; width: 39mm; height: 27mm; background: #fff; color: #333;
+.cierre { position: absolute; left: 18mm; bottom: 15mm; width: 90mm; color: #FFF4DC; font: 500 7.8pt/4mm Inter; }
+.cierre p + p { margin-top: 2mm; }
+.isbn { position: absolute; right: 15mm; bottom: 15mm; width: 39mm; height: 27mm; background: #fff; color: #333;
   font: 500 7pt/3.6mm Inter; display: flex; align-items: center; justify-content: center; text-align: center; }
 /* Portada: la ilustración original completa, sin agregados */
 .frente img { height: 246mm; right: 0; top: 0; }
 
 /* Contraportada: ilustración arriba y franja con el texto abajo */
-.atras .marco { position: absolute; inset: 0 0 70mm 0; overflow: hidden; }
-.atras img { height: 246mm; right: 0; top: -24mm; }
-.franja { position: absolute; left: 0; right: 0; bottom: 0; height: 70mm; background: var(--vino); }
+.atras .marco { position: absolute; inset: 0 0 120mm 0; overflow: hidden; }
+.atras img { height: 246mm; right: 0; top: -70.5mm; }
+.franja { position: absolute; left: 0; right: 0; bottom: 0; height: 120mm; background: var(--vino); }
 .cubierta { background: var(--vino); }
 .lomo { background: var(--vino); color: var(--crema); }
-.texto { left: 18mm; top: 8mm; width: 96mm; color: #FFF4DC; }
 </style>
 </head>
 <body>
 <div class="cubierta">
   <div class="cara atras">
     <div class="marco"><img src="ilustraciones/contraportada.jpg" alt=""></div>
-    <div class="franja"><div class="texto">
-  <p>Este libro es una introducción a la estadística aplicada con R, concebida desde la Ciencia Política y orientada a un público amplio.</p>
-  <p>El recorrido va de los fundamentos de la estadística y de R al análisis descriptivo, la probabilidad, la inferencia, la comparación de grupos y la regresión. Incluye ejercicios con solucionario, un glosario de funciones y la Datáfora interactiva.</p>
-  <p class="credito">Libro de libre acceso: gonzaloalmendariz.github.io/rparaelanalisisdedatos<br>Ilustraciones: Rafaela Prado</p>
-    </div></div>
+    <div class="franja">
+      <div class="texto">
+        <p>Con una encuesta bien diseñada, basta preguntar a unas mil personas para estimar qué opina todo un país y con qué margen de error. La estadística explica por qué es posible y hasta dónde se puede confiar en el resultado.</p>
+        <p>Este libro la enseña desde el principio, junto con R, un programa gratuito que hace los cálculos y los gráficos a partir de instrucciones escritas. Explica cómo instalarlo y no exige saber programar.</p>
+        <p>Flor, una joven investigadora social que también está empezando, acompaña al lector. Con sus casos se aprende a ordenar datos, resumirlos en tablas y gráficos, y evaluar si una diferencia entre dos grupos puede deberse al azar.</p>
+        <p>Los ejercicios tienen sus respuestas explicadas al final. La web del libro ofrece, además, simulaciones en las que se cambian los valores y se observa qué ocurre con los resultados.</p>
+      </div>
+      <div class="cierre">
+        <p>Gonzalo Almendariz Villanueva es politólogo. Escribió este libro como un recurso de libre acceso para quienes quieren aprender estadística en español.</p>
+        <p>Lectura gratuita: gonzaloalmendariz.github.io/rparaelanalisisdedatos<br>Ilustraciones: Rafaela Prado</p>
+      </div>
+    </div>
     <div class="isbn">Espacio para el<br>código de barras<br>de la segunda edición</div>
   </div>
   <div class="lomo"><div><span class="t">R para el análisis de datos</span><span class="a">Gonzalo Almendariz Villanueva</span></div></div>
