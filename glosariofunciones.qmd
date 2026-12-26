@@ -7,6 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/figuras.R")
 ```
 
 # Glosario de funciones y operaciones útiles en R
@@ -14,6 +15,24 @@ source("estilos/configurar.R")
 ## Vectores
 
 Los vectores son estructuras básicas en R que almacenan datos del mismo tipo.
+
+```{r}
+#| label: fig-glos-vectores
+#| fig-cap: "Un vector antes y después de cinco funciones"
+#| fig-asp: 0.375
+#| echo: false
+dos <- function(n1, n2) rep(c(tono_azul, tono_rosa), c(n1, n2))
+rampa <- c("#F6E7ED", "#E9C3D1", "#D797B0", "#C98BA3", "#C4708F")
+fig_funciones_vector(list(
+  list(codigo = "append(x, c(4, 5))", antes = 1:3, despues = 1:5, fondo_despues = dos(3, 2)),
+  list(codigo = "rev(x)", antes = 1:5, despues = 5:1, fondo_antes = rampa, fondo_despues = rev(rampa)),
+  list(codigo = "sort(x)", antes = c(3, 1, 4, 2, 5), despues = 1:5,
+       fondo_antes = rampa[c(3, 1, 4, 2, 5)], fondo_despues = rampa),
+  list(codigo = "unique(x)", antes = c(1, 1, 2, 3, 3, 4), despues = 1:4,
+       fondo_antes = c(tono_azul, "white", tono_azul, tono_azul, "white", tono_azul)),
+  list(codigo = "diff(x)", antes = c(1, 2, 4, 8, 16, 32), despues = c(1, 2, 4, 8, 16), fondo_despues = tono_verde)
+))
+```
 
 **Funciones comunes**
 
@@ -94,6 +113,20 @@ c(vector1, vector2)
 ```{r}
 rep(1:3, times = 2)  # Repite la secuencia completa 1, 2, 3 dos veces
 rep(1:3, each = 2)   # Repite cada elemento (1, 2, 3) dos veces
+```
+
+```{r}
+#| label: fig-glos-rep
+#| fig-cap: "Diferencia entre los argumentos `times` y `each`"
+#| fig-asp: 0.15
+#| echo: false
+tres <- c(tono_azul, tono_rosa, tono_ocre)
+fig_funciones_vector(list(
+  list(codigo = "rep(1:3, times = 2)", antes = 1:3, despues = rep(1:3, times = 2),
+       fondo_antes = tres, fondo_despues = rep(tres, times = 2)),
+  list(codigo = "rep(1:3, each = 2)", antes = 1:3, despues = rep(1:3, each = 2),
+       fondo_antes = tres, fondo_despues = rep(tres, each = 2))
+))
 ```
 
 3.  **Generación de números aleatorios**\
@@ -214,6 +247,14 @@ mi_dataframe[, c("Nombre", "Ciudad")]
 mi_dataframe[1:2, ] 
 ```
 
+```{r}
+#| label: fig-glos-corchetes
+#| fig-cap: "Partes de un data frame que se obtienen con `[fila, columna]`"
+#| fig-asp: 0.32
+#| echo: false
+fig_corchetes(head(mi_dataframe, 4))
+```
+
 **Filtrado de datos**
 
 8.  **Filtrar filas por condiciones** Puedes usar operadores lógicos para filtrar filas.
@@ -281,6 +322,14 @@ nueva_columna = data.frame(Salario = c(1200, 2340, 1300, 2250,
                          3000, 2600, 1850, 2300))
 mi_dataframe = cbind(mi_dataframe, nueva_columna)
 mi_dataframe
+```
+
+```{r}
+#| label: fig-glos-unir
+#| fig-cap: "Unión de tablas por filas y por columnas"
+#| fig-asp: 0.41
+#| echo: false
+fig_unir_tablas()
 ```
 
 15. **Eliminar filas** Usa índices negativos para eliminar filas.
@@ -555,6 +604,14 @@ df %>%
 
 Esto reduce el tamaño de la base pero garantiza integridad completa. Sin embargo, no siempre es deseable perder datos. En esos casos, se puede imputar.
 
+```{r}
+#| label: fig-glos-perdidos
+#| fig-cap: "Eliminación e imputación de valores perdidos (datos de ejemplo)"
+#| fig-asp: 0.36
+#| echo: false
+fig_perdidos()
+```
+
 El paquete `mice` (*Multivariate Imputation by Chained Equations*) permite realizar una **imputación más inteligente**, modelando los valores ausentes con base en otras variables.
 
 ```{r}
@@ -608,6 +665,14 @@ df = df %>%
   separate(nombre_completo, into = c("nombre", "apellido"), sep = " ", extra = "merge", remove = FALSE)
 ```
 
+```{r}
+#| label: fig-glos-separar
+#| fig-cap: "Una columna separada en dos con `separate()`"
+#| fig-asp: 0.21
+#| echo: false
+fig_separar()
+```
+
 -   `sep = " "`: se separa por el primer espacio en blanco.
 -   `extra = "merge"`: en caso haya más de dos componentes (ej. "Maria del Carmen"), los combina en `apellido`.
 -   `remove = FALSE`: conservamos la columna original por trazabilidad.
@@ -626,6 +691,14 @@ df = df %>%
   pivot_longer(cols = starts_with("puntaje_"),
                names_to = "pregunta",
                values_to = "puntaje")
+```
+
+```{r}
+#| label: fig-glos-formato-largo
+#| fig-cap: "Paso de formato ancho a formato largo con `pivot_longer()` (datos de ejemplo)"
+#| fig-asp: 0.375
+#| echo: false
+fig_formato_largo()
 ```
 
 Ahora cada persona aparece tres veces (una por pregunta), lo cual permite comparar puntuaciones medias entre preguntas o agrupar por categorías ahora que tenemos la variable categórica `pregunta`.
@@ -821,6 +894,14 @@ encuesta %>%
   slice(5)
 ```
 
+```{r}
+#| label: fig-glos-otros-verbos
+#| fig-cap: "Resultado de `distinct()`, `count()` y `slice()` en una misma tabla (datos de ejemplo)"
+#| fig-asp: 0.485
+#| echo: false
+fig_otros_verbos()
+```
+
 11. `case_when()`: Crear variables con múltiples condiciones
 
     Es una versión más potente de `ifelse()`, útil cuando tienes muchas condiciones.\
@@ -834,6 +915,14 @@ encuesta %>%
     TRUE ~ "Baja"
   )) %>% 
   head(10)
+```
+
+```{r}
+#| label: fig-glos-case-when
+#| fig-cap: "Categoría que asigna `case_when()` a cada valor"
+#| fig-asp: 0.26
+#| echo: false
+fig_casos()
 ```
 
 ## Ggplot para la elaboración de gráficos
@@ -859,6 +948,14 @@ Hay algunos argumentos generales que pueden usarse en la mayoría de gráficos
 | `stroke`      | Grosor del borde en puntos                        |
 
 : Argumentos visuales de ggplot2 {#tbl-argumentos}
+
+```{r}
+#| label: fig-glos-argumentos
+#| fig-cap: "Efecto de los argumentos visuales, con tres valores de cada uno"
+#| fig-asp: 0.48
+#| echo: false
+fig_argumentos()
+```
 
 1.  Gráfico de Dispersión (`geom_point()`)
 
@@ -1174,6 +1271,14 @@ Puede consultar las paletas usando `?scale_fill_viridis`
 Este paquete permite combinar múltiples gráficos generados con `ggplot2` de forma intuitiva mediante operadores aritméticos. Es especialmente útil para mostrar comparaciones o construir narrativas visuales.
 
 -   Los gráficos se combinan con `/` (vertical), `|` (horizontal), y `+` para anotaciones conjuntas.
+    ```{r}
+    #| label: fig-glos-operadores
+    #| fig-cap: "Combinación de gráficos con los operadores de `patchwork`"
+    #| fig-asp: 0.295
+    #| echo: false
+    fig_operadores()
+    ```
+
 -   No requiere transformar los gráficos en objetos de grid. Basta con construir gráficos individuales y luego combinarlos directamente.
 
 ```{r, fig.width=6, fig.height=4}

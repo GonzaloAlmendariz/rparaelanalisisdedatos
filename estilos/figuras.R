@@ -1,4 +1,4 @@
-# Figuras conceptuales de los capítulos 1 a 4. Las carga el bloque inicial de
+# Figuras conceptuales de los capítulos 1 a 4 y 9. Las carga el bloque inicial de
 # cada uno de esos capítulos, después de estilos/configurar.R.
 #
 # Casi todas se dibujan sobre lienzo(): el ancho va de 0 a 10.
@@ -475,4 +475,180 @@ fig_proporciones <- function(tabla) {
     labs(x = NULL, y = NULL) +
     theme(panel.grid.major = element_blank(), strip.placement = "outside",
           strip.text = element_text(size = 7.5))
+}
+
+# Capítulo 9 --------------------------------------------------------------
+
+# Vector antes y después de una función, una fila por función
+#   casos   lista con codigo, antes y despues, y los fondos de las celdas
+fig_funciones_vector <- function(casos, ancho = 0.5, x_antes = 2.35, x_despues = 6.3, paso = 0.75) {
+  alto <- paso * length(casos)
+  fondo <- function(f) if (is.null(f)) tono_azul else f
+  p <- lienzo(alto)
+  for (i in seq_along(casos)) {
+    k <- casos[[i]]
+    y <- alto - 0.12 - paso * (i - 1)
+    fin <- x_antes + ancho * length(k$antes)
+    p <- p + mono(0.05, y - 0.25, k$codigo, v = 0.5, tam = 2.4) +
+      celdas(k$antes, x_antes, y, fondo(k$fondo_antes), ancho, tam = 2.6) +
+      flecha(fin + 0.12, y - 0.25, x_despues - 0.12, y - 0.25) +
+      celdas(k$despues, x_despues, y, fondo(k$fondo_despues), ancho, tam = 2.6)
+  }
+  p
+}
+
+# Lo que devuelven los corchetes en un data frame
+fig_corchetes <- function(datos) {
+  anchos <- c(0.85, 0.6, 0.95)
+  casos <- list("[2, ]" = list(2, 1:3, "Una fila"),
+                "[, c(1, 3)]" = list(seq_len(nrow(datos)), c(1, 3), "Dos columnas"),
+                "[2, 3]" = list(2, 3, "Una celda"))
+  alto <- 0.95 + 0.45 * (nrow(datos) + 1)
+  p <- lienzo(alto)
+  for (i in 1:3) {
+    k <- casos[[i]]; x <- 0.1 + 3.7 * (i - 1)
+    fondos <- matrix(NA, nrow(datos), 3); fondos[k[[1]], k[[2]]] <- tono_rosa
+    p <- p + mono(x + 1.2, alto - 0.2, names(casos)[i], h = 0.5, v = 0.5, tam = 2.9, negrita = TRUE) +
+      rotulo(x + 1.2, alto - 0.55, k[[3]], tam = 2.6) +
+      dibujar_tabla(datos, x, alto - 0.85, anchos, fondos, is.na(fondos), alto = 0.45, tam = 2.5)
+  }
+  p
+}
+
+# rbind() agrega filas y cbind() agrega columnas
+fig_unir_tablas <- function() {
+  base <- data.frame(Nombre = c("Ana", "Luis"), Edad = c(23, 36))
+  tabla <- function(d, x, y, anchos, fondo, ...) {
+    dibujar_tabla(d, x, y, anchos, matrix(fondo, nrow(d), ncol(d)), encabezado = fondo, alto = 0.45, tam = 2.5)
+  }
+  a <- c(0.95, 0.7)
+  signo <- function(x, y, s) rotulo(x, y, s, negrita = TRUE, tam = 4)
+  juntas <- c(tono_azul, tono_azul, tono_rosa)
+  oscar <- data.frame(Nombre = "Oscar", Edad = 28)
+  salario <- data.frame(Salario = c(1200, 2340))
+  lienzo(4.1) +
+    mono(c(2.4, 7.6), 3.9, c("rbind()", "cbind()"), h = 0.5, v = 0.5, tam = 2.9, negrita = TRUE) +
+    rotulo(c(2.4, 7.6), 3.55, c("Agrega filas", "Agrega columnas"), tam = 2.6) +
+    annotate("segment", x = 5, xend = 5, y = 0.05, yend = 3.7, colour = suave) +
+    # Filas: una tabla debajo de la otra
+    tabla(base, 0.1, 3.1, a, tono_azul) + signo(0.92, 1.5, "+") +
+    tabla(oscar, 0.1, 1.25, a, tono_rosa) + flecha(2, 1.72, 2.75, 1.72) +
+    dibujar_tabla(rbind(base, oscar), 3, 2.62, a, por_filas(juntas, 2), alto = 0.45, tam = 2.5) +
+    # Columnas: una tabla al lado de la otra
+    tabla(base, 5.95, 3.25, a, tono_azul) + signo(7.9, 2.57, "+") +
+    tabla(salario, 8.2, 3.25, 1.05, tono_rosa) + flecha(7.6, 1.83, 7.6, 1.47) +
+    dibujar_tabla(cbind(base, salario), 6.25, 1.4, c(a, 1.05), por_columnas(juntas, 2), alto = 0.45, tam = 2.5)
+}
+
+# Eliminar las filas con valores perdidos o imputarlos
+fig_perdidos <- function() {
+  d <- data.frame(edad = c("25", "31", NA, "42"), ingreso = c("1500", NA, "2000", "2500"))
+  a <- c(0.9, 1.1)
+  vacias <- matrix(NA, 4, 2); vacias[is.na(as.matrix(d))] <- tono_rosa
+  lleno <- d; lleno$edad[3] <- "34"; lleno$ingreso[2] <- "1800"
+  puestas <- vacias; puestas[!is.na(puestas)] <- tono_verde
+  lienzo(3.6) +
+    rotulo(1.05, 3.35, "Datos con NA", negrita = TRUE) + dibujar_tabla(d, 0.05, 2.85, a, vacias, alto = 0.45) +
+    flecha(2.2, 2.05, 3.4, 2.55) + flecha(2.2, 1.35, 3.4, 0.95) +
+    mono(3.6, c(2.75, 1.08), c("drop_na()", "mice()"), v = 0.5, tam = 2.9, negrita = TRUE) +
+    rotulo(3.6, c(2.4, 0.73), c("Quita las filas\nincompletas", "Completa los valores\nperdidos"), h = 0, v = 0.8, tam = 2.6) +
+    flecha(5.9, 2.6, 6.6, 2.6) + flecha(5.9, 0.95, 6.6, 0.95) +
+    dibujar_tabla(d[c(1, 4), ], 6.8, 3.4, a, alto = 0.4) +
+    dibujar_tabla(lleno, 6.8, 2.05, a, puestas, alto = 0.4) +
+    rotulo(9, c(2.8, 1.05), c("2 filas", "4 filas"), h = 0, negrita = TRUE)
+}
+
+# Una columna de texto separada en dos
+fig_separar <- function() {
+  d <- data.frame(nombre_completo = c("Ana Perez", "Mario Vargas", "Lucia Huerta"))
+  partes <- data.frame(nombre = c("Ana", "Mario", "Lucia"), apellido = c("Perez", "Vargas", "Huerta"))
+  lienzo(2.1) +
+    dibujar_tabla(d, 0.05, 2.05, 2.7) + flecha(2.95, 1.05, 5.6, 1.05) +
+    mono(4.27, 1.35, "separate()", h = 0.5, v = 0.5, tam = 2.9, negrita = TRUE) +
+    dibujar_tabla(partes, 5.8, 2.05, c(1.9, 1.9), por_columnas(c(tono_azul, tono_rosa), 3))
+}
+
+# De una columna por pregunta a una fila por pregunta
+fig_formato_largo <- function() {
+  ancho <- data.frame(nombre = c("Ana", "Mario"), puntaje_1 = c(4, 2), puntaje_2 = c(5, 3), puntaje_3 = c(3, 4))
+  largo <- data.frame(nombre = rep(ancho$nombre, each = 3), pregunta = rep(names(ancho)[-1], 2),
+                      puntaje = c(t(ancho[-1])))
+  tonos <- c(tono_azul, tono_rosa, tono_ocre)
+  fondos <- cbind(NA, rep(tonos, 2), rep(tonos, 2))
+  lienzo(3.75) +
+    rotulo(2.3, 3.55, "Formato ancho: una fila por persona", negrita = TRUE, tam = 2.6) +
+    dibujar_tabla(ancho, 0.05, 2.55, c(0.95, 1.18, 1.18, 1.18), por_columnas(c(NA, tonos), 2), encabezado = "#ECE7E9",
+                  alto = 0.45, tam = 2.4) +
+    flecha(4.7, 1.9, 5.9, 1.9) + mono(4.55, 0.85, "pivot_longer()", h = 0.5, v = 0.5, tam = 2.7, negrita = TRUE) +
+    guia(5.05, 1.05, 5.3, 1.75) +
+    rotulo(8, 3.55, "Formato largo: una fila por respuesta", negrita = TRUE, tam = 2.6) +
+    dibujar_tabla(largo, 6.1, 3.3, c(1.1, 1.5, 1.2), fondos, encabezado = "#ECE7E9", alto = 0.45, tam = 2.4)
+}
+
+# distinct(), count() y slice() sobre la misma tabla
+fig_otros_verbos <- function() {
+  d <- data.frame(ID = c(1, 2, 2, 3), Educacion = c("Primaria", "Superior", "Superior", "Superior"))
+  a <- c(0.6, 1.4); n <- 0.42
+  y <- c(4.75, 2.75, 1.25)
+  lienzo(4.85) +
+    rotulo(1.05, 3.85, "Datos", negrita = TRUE) +
+    dibujar_tabla(d, 0.05, 3.55, a, por_filas(c(NA, tono_rosa, tono_rosa, NA), 2), alto = 0.46) +
+    flecha(2.2, 2.9, 3.05, 3.8) + flecha(2.2, 2.4, 3.05, 2.2) + flecha(2.2, 1.9, 3.05, 0.75) +
+    mono(3.2, c(4.05, 2.3, 0.8), c("distinct()", "count(Educacion)", "slice(1:2)"), v = 0.5, tam = 2.6, negrita = TRUE) +
+    rotulo(3.2, c(3.7, 1.95, 0.45), c("Quita las filas repetidas", "Cuenta las filas por categoría", "Toma filas por su posición"),
+           h = 0, tam = 2.6) +
+    dibujar_tabla(d[-3, ], 7.6, y[1], a, por_filas(c(NA, tono_rosa, NA), 2), alto = n) +
+    dibujar_tabla(data.frame(Educacion = c("Primaria", "Superior"), n = c(1, 3)), 7.6, y[2], c(1.4, 0.6), alto = n) +
+    dibujar_tabla(d[1:2, ], 7.6, y[3], a, por_filas(c(NA, tono_rosa), 2), alto = 0.4)
+}
+
+# Condiciones de case_when() evaluadas en orden para cada valor
+fig_casos <- function() {
+  x <- 3.2 + 1.3 * 0:4
+  grupo <- c("Baja", "Baja", "Media", "Alta", "Alta")
+  tono <- c(Baja = "#F6E7ED", Media = "#E3B9CA", Alta = "#C4708F")[grupo]
+  lienzo(2.6) +
+    rotulo(2.9, c(2.25, 0.35), c("Satisfaccion", "Satisfaccion_Categoria"), h = 1, negrita = TRUE, tam = 2.6) +
+    celdas(1:5, x[1], 2.5, tono, 1.3) +
+    flecha(c(3.2 + 1.3, x[3] + 0.65, x[4] + 1.3), 1.95, c(3.2 + 1.3, x[3] + 0.65, x[4] + 1.3), 0.7) +
+    annotate("label", x = c(4.5, 6.45, 8.4), y = 1.38, label = c("TRUE", "== 3", ">= 4"), family = "mono",
+             size = 2.6, colour = tinta, fill = "white", linewidth = 0) +
+    annotate("rect", xmin = c(3.2, x[3], x[4]), xmax = c(x[3], x[4], 9.7), ymin = 0.1, ymax = 0.6,
+             fill = unique(tono), colour = gris, linewidth = 0.4) +
+    rotulo(c(4.5, 6.45, 8.4), 0.35, unique(grupo), negrita = TRUE)
+}
+
+# Efecto de cada argumento visual de ggplot2, con tres valores de ejemplo
+fig_argumentos <- function() {
+  nombres <- c("color", "fill", "alpha", "size", "linewidth", "shape", "linetype", "stroke")
+  valores <- list(c("magenta", "azul", "ocre"), c("magenta", "azul", "ocre"), c("0.2", "0.5", "1"), c("1", "3", "5"),
+                  c("0.3", "1", "2"), c("16", "17", "15"), c("solid", "dashed", "dotted"), c("0.3", "1", "2"))
+  tres <- c(magenta, azul, ocre)
+  col <- (seq_along(nombres) - 1) %/% 4; fila <- (seq_along(nombres) - 1) %% 4
+  x0 <- 0.05 + 5.05 * col; y0 <- 4.75 - 1.2 * fila
+  px <- function(i) x0[i] + c(1.95, 3.05, 4.15); py <- function(i) rep(y0[i] - 0.42, 3)
+  punto <- function(i, ...) annotate("point", x = px(i), y = py(i), ...)
+  trazo <- function(i, ...) annotate("segment", x = px(i) - 0.38, xend = px(i) + 0.38, y = py(i), yend = py(i), ...)
+  barra <- function(i, ...) annotate("rect", xmin = px(i) - 0.26, xmax = px(i) + 0.26, ymin = py(i) - 0.22, ymax = py(i) + 0.22, ...)
+  lienzo(4.8) +
+    annotate("rect", xmin = x0, xmax = x0 + 4.8, ymin = y0 - 1.1, ymax = y0, fill = "white", colour = gris, linewidth = 0.4) +
+    mono(x0 + 0.12, y0 - 0.55, nombres, v = 0.5, tam = 2.8, negrita = TRUE) +
+    barra(1, fill = "white", colour = tres, linewidth = 1) + barra(2, fill = tres) +
+    punto(3, colour = magenta, alpha = c(0.2, 0.5, 1), size = 5) + punto(4, colour = magenta, size = c(1, 3, 5)) +
+    trazo(5, colour = magenta, linewidth = c(0.3, 1, 2)) + punto(6, colour = magenta, shape = c(16, 17, 15), size = 3.4) +
+    trazo(7, colour = magenta, linewidth = 0.8, linetype = c("solid", "dashed", "dotted")) +
+    punto(8, colour = magenta, fill = tono_rosa, shape = 21, size = 4, stroke = c(0.3, 1, 2)) +
+    lapply(seq_along(nombres), function(i) rotulo(px(i), y0[i] - 0.88, valores[[i]], tam = 2.4))
+}
+
+# Combinación de gráficos con los operadores de patchwork
+fig_operadores <- function() {
+  panel <- function(x, y, ancho, alto, nombre, fondo) caja(x + ancho / 2, y + alto / 2, ancho, alto, nombre, relleno = fondo)
+  x <- c(0.05, 3.6, 7.15); w <- 2.8
+  lienzo(2.95) +
+    mono(x + w / 2, 2.75, c("p1 | p2", "p1 / p2", "(p1 | p2) / p3"), h = 0.5, v = 0.5, tam = 2.9, negrita = TRUE) +
+    panel(x[1], 0.05, 1.35, 2.4, "p1", tono_azul) + panel(x[1] + 1.45, 0.05, 1.35, 2.4, "p2", tono_rosa) +
+    panel(x[2], 1.3, w, 1.15, "p1", tono_azul) + panel(x[2], 0.05, w, 1.15, "p2", tono_rosa) +
+    panel(x[3], 1.3, 1.35, 1.15, "p1", tono_azul) + panel(x[3] + 1.45, 1.3, 1.35, 1.15, "p2", tono_rosa) +
+    panel(x[3], 0.05, w, 1.15, "p3", tono_ocre)
 }
