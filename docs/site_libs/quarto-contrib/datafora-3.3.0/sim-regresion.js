@@ -1,0 +1,290 @@
+// Datáfora interactiva: simulaciones del capítulo 8 (regresión)
+(function () {
+  "use strict";
+  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, texto, camino, curva, area,
+    ejeX, ejeY, tirador, tramo, mezcla, capa, intervalos } = window.Datafora;
+
+  const f1 = (v) => num(v, 1);
+
+  // Datos de las viviendas del capítulo 8 ----------------------------------------
+  // 40 de las 414 filas de datos/taiwan_casas.csv: [distancia en metros, precio].
+  // Su recta y su correlación casi coinciden con las de la base completa.
+  const CASAS = [[393, 2.3], [1867, 10.77], [942, 13.16], [208, 13.83], [368, 12.8], [1406, 14.52],
+    [1713, 8.71], [472, 11.04], [4082, 4.81], [251, 12.53], [2175, 9.71], [4067, 3.51], [391, 11.92],
+    [1402, 12.8], [492, 12.13], [2185, 7.75], [4067, 6.26], [641, 11.35], [1940, 9.47], [415, 9.83],
+    [617, 12.8], [1159, 4.18], [124, 13.4], [515, 11.32], [718, 16.73], [3948, 7.66], [289, 15.55],
+    [578, 12.59], [1360, 8.59], [90, 17.03], [293, 19.15], [330, 15.67], [184, 13.74], [105, 14.22],
+    [2409, 7.47], [205, 16.67], [384, 17.79], [217, 12.41], [176, 12.38], [816, 10.77]];
+  const KM = CASAS.map((c) => c[0] / 1000), PRECIO = CASAS.map((c) => c[1]);
+  const AJUSTE = E.regresion(KM, PRECIO);
+
+
+  // Recta de regresión -------------------------------------------------------------------------------------------
+  const XR = 3.6; // lugar del segundo punto de apoyo de la recta, en kilómetros
+  SIMS["recta-regresion"] = {
+    estado: { a: 10, b: 0, ver: "residuos" },
+    controles: [
+      { tipo: "rango", k: "a", nombre: "Intercepto (\u03b1)", min: 0, max: 20, paso: 0.1, fmt: f1 },
+      { tipo: "rango", k: "b", nombre: "Pendiente (\u03b2)", min: -5, max: 5, paso: 0.1, fmt: f1 },
+      { tipo: "acciones", principal: 0, ops: [["Ajustar por mínimos cuadrados", (e, a) => a.llevar({ a: AJUSTE.intercepto, b: AJUSTE.pendiente })]] },
+      { tipo: "opciones", k: "ver", nombre: "Errores", ops: [["nada", "Ninguno"], ["residuos", "Residuos"], ["cuadrados", "Cuadrados"]] },
+    ],
+    calcular(e) {
+      const res = KM.map((x, i) => PRECIO[i] - e.a - e.b * x);
+      return { res, sce: res.reduce((s, r) => s + r * r, 0), minima: AJUSTE.sce };
+    },
+    preparar(e, av) {
+      const t = tramo(av, 3, 4), lejos = Math.abs(e.a - AJUSTE.intercepto) + Math.abs(e.b - AJUSTE.pendiente) < 0.6;
+      const a = lejos ? 10 : e.a, b = lejos ? 0 : e.b;
+      return { ...e, ver: av < 1 ? "nada" : av < 2 ? "residuos" : "cuadrados", a: mezcla(a, AJUSTE.intercepto, t), b: mezcla(b, AJUSTE.pendiente, t) };
+    },
+    pasos: [
+      { titulo: "Una recta", texto: "Cada punto es una vivienda. La recta da un precio esperado para cada distancia, y esta todavía no es la mejor." },
+      { titulo: "Los residuos", texto: "El residuo de cada vivienda es la distancia vertical entre su precio y el que espera la recta." },
+      { titulo: "Los cuadrados", texto: (e, d) => `Cada residuo se eleva al cuadrado. La suma de todas las áreas es ${num(d.sce)}.` },
+      { titulo: "Los mínimos cuadrados", texto: (e, d) => `La recta gira hasta que la suma de las áreas es la menor posible: ${num(d.sce)}. Ninguna otra recta da una suma más baja.` },
+    ],
+    dibujar(e, d, W, av) {
+      const crece = av === undefined ? 1 : av < 2 ? tramo(av, 1, 1.8) : 1, cuadro = av === undefined ? 1 : tramo(av, 2, 2.8);
+      const alto = Math.min(420, Math.max(320, W * 0.62)), x0 = 40, x1 = W - 12, y0 = 38, y1 = alto - 50;
+      const sx = escala(0, 4.4, x0, x1), sy = escala(0, 21, y1, y0);
+      let s = ejeY(sy, x0, x1, "Precio (10\u00a0000 TWD/m²)", { aire: 15 }) + ejeX(sx, y1, "Distancia al metro (kilómetros)");
+      const id = "df-recorte";
+      s += `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/></clipPath><g clip-path="url(#${id})">`;
+      KM.forEach((x, i) => {
+        const px = sx(x), pr = sy(e.a + e.b * x), py = sy(PRECIO[i]);
+        if (e.ver === "residuos") s += linea(px, pr, px, mezcla(pr, py, crece), C.ocre, 1.6);
+        if (e.ver === "cuadrados") {
+          const l = Math.abs(pr - py), izq = d.res[i] < 0;
+          s += linea(px, pr, px, py, C.ocre, 1.6);
+          s += barra(izq ? px - l * cuadro : px, Math.min(pr, py), l * cuadro, l, C.ocre, `fill-opacity="0.16" stroke="${C.ocre}" stroke-opacity="0.7"`);
+        }
+      });
+      s += camino([[sx(0), sy(e.a)], [sx(4.4), sy(e.a + 4.4 * e.b)]], C.magenta, 2.6) + "</g>";
+      KM.forEach((x, i) => { s += punto(sx(x), sy(PRECIO[i]), 4, C.azul, 'fill-opacity="0.85"'); });
+      const yb = Math.max(0, Math.min(21, e.a + XR * e.b));
+      s += tirador(sx(0), sy(e.a), C.magenta) + tirador(sx(XR), sy(yb), C.magenta);
+      this.g = { sx, sy, yb };
+      return { alto, svg: s };
+    },
+    arrastre: {
+      empieza(e, g, x, y) {
+        const da = Math.hypot(x - g.sx(0), y - g.sy(e.a)), db = Math.hypot(x - g.sx(XR), y - g.sy(g.yb));
+        if (Math.min(da, db) > 28) return false;
+        g.cual = da < db ? "a" : "b"; g.fijo = e.a + XR * e.b;
+        return true;
+      },
+      mueve(e, g, x, y) {
+        const v = Math.max(0, Math.min(21, g.sy.inversa(y)));
+        const lim = (n, t) => Math.max(-t, Math.min(t, Math.round(n * 10) / 10));
+        if (g.cual === "a") { e.a = Math.min(20, Math.max(0, Math.round(v * 10) / 10)); e.b = lim((g.fijo - e.a) / XR, 5); }
+        else e.b = lim((v - e.a) / XR, 5);
+      },
+    },
+    nota: () => "Los dos puntos de la recta se pueden arrastrar.",
+    cifras: (e, d) => [["Ecuación", `<i>y</i> = ${num(e.a, 1)} ${e.b < -0.049 ? "\u2212" : "+"} ${num(Math.abs(e.b), 1)}<i>x</i>`, C.magenta],
+      ["Suma de cuadrados", num(d.sce), C.ocre], ["Mínima posible", num(AJUSTE.sce)]],
+    lectura(e, d) {
+      const mas = d.sce / AJUSTE.sce - 1;
+      if (mas < 0.002) return `Esta es la recta de mínimos cuadrados. Por cada kilómetro más de distancia, el precio esperado baja ${num(-AJUSTE.pendiente, 1)} unidades, es decir, ${num(Math.round(-AJUSTE.pendiente * 100) * 100)} TWD por metro cuadrado.`;
+      if (mas < 0.05) return "La recta está muy cerca de la de mínimos cuadrados.";
+      return `Los residuos son las distancias verticales entre cada vivienda y la recta. La suma de sus cuadrados es ${num(d.sce / AJUSTE.sce, 1)} veces la mínima posible.`;
+    },
+    codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n\n# Suma de cuadrados de la recta elegida\nresiduos = casas$price_twd_msq -\n  (${Number(e.a.toFixed(1))} + ${e.b < 0 ? `(${Number(e.b.toFixed(1))})` : Number(e.b.toFixed(1))} * casas$distancia_km)\nsum(residuos^2)\n\n# Recta de mínimos cuadrados\nlm(price_twd_msq ~ distancia_km, data = casas)`,
+    pie: "La simulación usa 40 de las 414 viviendas del capítulo 8. Con la base completa, las sumas de cuadrados son mayores.",
+  };
+
+  // Correlación y pendiente ------------------------------------------------------------------------------------------
+  const DIST_U = { m: ["Metros", 1000, "metros", 0, "metro más"], km: ["Kilómetros", 1, "kilómetros", 0, "kilómetro más"] };
+  const PRECIO_U = { diez: ["10\u00a0000 TWD", 1, "10\u00a0000 TWD/m²", "decenas de miles de TWD"], uno: ["TWD", 10000, "TWD/m²", "TWD"] };
+  SIMS["correlacion-pendiente"] = {
+    estado: { x: "m", y: "diez" },
+    controles: [
+      { tipo: "opciones", k: "x", nombre: "Unidad de la distancia", ops: Object.entries(DIST_U).map(([k, v]) => [k, v[0]]) },
+      { tipo: "opciones", k: "y", nombre: "Unidad del precio por m²", ops: Object.entries(PRECIO_U).map(([k, v]) => [k, v[0]]) },
+    ],
+    calcular(e) {
+      const fx = DIST_U[e.x][1], fy = PRECIO_U[e.y][1];
+      return { fx, fy, ...E.regresion(KM.map((v) => v * fx), PRECIO.map((v) => v * fy)) };
+    },
+    dibujar(e, d, W) {
+      const alto = 330, x0 = 62, x1 = W - 14, y0 = 38, y1 = alto - 50;
+      const sx = escala(0, 4.4 * d.fx, x0, x1), sy = escala(0, 21 * d.fy, y1, y0);
+      let s = ejeY(sy, x0, x1, `Precio (${PRECIO_U[e.y][2]})`) + ejeX(sx, y1, `Distancia al metro (${DIST_U[e.x][2]})`);
+      KM.forEach((x, i) => { s += punto(sx(x * d.fx), sy(PRECIO[i] * d.fy), 4, C.azul, 'fill-opacity="0.8"'); });
+      const y = (x) => d.intercepto + d.pendiente * x;
+      s += camino([[sx(0), sy(y(0))], [sx(4.4 * d.fx), sy(y(4.4 * d.fx))]], C.magenta, 2.6);
+      return { alto, svg: s };
+    },
+    decimales: (d) => (Math.abs(d.pendiente) < 0.1 ? 4 : Math.abs(d.pendiente) < 100 ? 1 : 0),
+    cifras(e, d) { return [["Pendiente (\u03b2)", num(d.pendiente, this.decimales(d)), C.magenta], ["Correlación (<i>r</i>)", num(d.r, 2), C.azul]]; },
+    lectura(e, d) {
+      return `Por cada ${DIST_U[e.x][4]}, el precio esperado baja ${num(-d.pendiente, this.decimales(d))} ${PRECIO_U[e.y][3]} por metro cuadrado. Al cambiar la unidad cambia la pendiente, pero no la nube de puntos ni la correlación.`;
+    },
+    codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia = dist_to_mrt_m${e.x === "km" ? " / 1000" : ""},\n         precio = price_twd_msq${e.y === "uno" ? " * 10000" : ""})\n\ncoef(lm(precio ~ distancia, data = casas))\ncor(casas$precio, casas$distancia)`,
+    pie: "La simulación usa 40 de las 414 viviendas del capítulo 8. Con la base completa, los resultados cambian ligeramente.",
+  };
+
+  // Plano de regresión ------------------------------------------------------------------------------------------------
+  // 60 de las 414 viviendas: [distancia en metros, tiendas cercanas, precio]. Sus coeficientes, en el modelo
+  // simple y en el múltiple, casi coinciden con los de la base completa.
+  const CASAS_3D = [[2185, 3, 6.9], [330, 5, 15.67], [3171, 0, 14.1], [4082, 0, 4.66], [171, 7, 14.67],
+    [258, 9, 10.98], [279, 7, 14.49], [4067, 0, 5.54], [640, 5, 12.34], [1009, 0, 6.29], [384, 5, 18.37],
+    [279, 7, 17.37], [1806, 2, 9.41], [4067, 0, 3.9], [462, 0, 10.8], [1717, 2, 6.96], [384, 5, 17.79],
+    [202, 8, 16.91], [1485, 4, 9.29], [2707, 3, 5.36], [2147, 3, 10.11], [371, 8, 12.68], [289, 5, 16.04],
+    [1159, 0, 4.18], [90, 9, 15.95], [3085, 0, 12.47], [967, 4, 12.1], [425, 7, 9.08], [2176, 3, 8.38],
+    [325, 6, 13.92], [750, 2, 11.44], [557, 4, 14.22], [4082, 0, 5.69], [601, 5, 9.35], [4067, 0, 6.2],
+    [373, 6, 12.34], [274, 1, 13.74], [1828, 2, 6.32], [1265, 0, 5.54], [274, 1, 13.16], [1498, 3, 7.14],
+    [578, 6, 12.59], [1802, 1, 7.5], [330, 8, 13.13], [391, 5, 15.79], [185, 0, 13.77], [2409, 0, 6.75],
+    [4082, 0, 6.05], [757, 3, 11.1], [1736, 2, 7.84], [519, 5, 10.5], [1415, 1, 8.02], [289, 5, 12.74],
+    [373, 8, 11.95], [105, 5, 15.67], [339, 9, 13.59], [217, 7, 12.41], [170, 1, 11.29], [2288, 3, 7.02], [431, 10, 14.67]];
+  const D3 = CASAS_3D.map((c) => c[0] / 1000), T3 = CASAS_3D.map((c) => c[1]), P3 = CASAS_3D.map((c) => c[2]);
+  const PLANO = E.plano(D3, T3, P3), SIMPLE = E.regresion(D3, P3);
+  const KM_MAX = 4.4, TIENDAS_MAX = 10, PRECIO_MAX = 21, ALTO_3D = 1.7; // el piso mide 2 de lado
+  const RAD = Math.PI / 180;
+  const esperado = (km, t) => PLANO.a + PLANO.b1 * km + PLANO.b2 * t;
+  // Pendientes del plano en las unidades del dibujo
+  const PU = PLANO.b1 * KM_MAX / 2 * ALTO_3D / PRECIO_MAX, PV = PLANO.b2 * TIENDAS_MAX / 2 * ALTO_3D / PRECIO_MAX;
+  // Qué tanto se ve el plano de frente: 0 cuando se ve como una recta
+  const frente = (e) => {
+    const g = e.giro * RAD, h = e.altura * RAD;
+    return (-PU * Math.sin(g) * Math.cos(h) + PV * Math.cos(g) * Math.cos(h) + Math.sin(h)) / Math.hypot(PU, PV, 1);
+  };
+  const cerca = (e, giro, altura = 0) => Math.abs(e.giro - giro) < 3 && Math.abs(e.altura - altura) < 3;
+  const VISTA = { giro: -40, altura: 22 };
+  const vuelta = (g) => ((g + 180) % 360 + 360) % 360 - 180;
+  const grados = (v) => `${num(v)}\u00b0`;
+
+  SIMS["plano-regresion"] = {
+    estado: { ...VISTA, residuos: true, fija: "ninguna", tiendas: 5, km: 2 },
+    vista: ["giro", "altura"],
+    controles: [
+      { tipo: "acciones", nombre: "Vistas", ops: [
+        ["Distancia", (e, a) => a.llevar({ giro: 0, altura: 0 }), "Ver de frente la distancia y el precio"],
+        ["Tiendas", (e, a) => a.llevar({ giro: 90, altura: 0 }), "Ver de frente las tiendas y el precio"],
+        ["En 3D", (e, a) => a.llevar(VISTA), "Volver a la vista en tres dimensiones"]] },
+      { tipo: "rango", k: "giro", nombre: "Giro", min: -180, max: 180, paso: 1, fmt: grados },
+      { tipo: "rango", k: "altura", nombre: "Inclinación", min: 0, max: 90, paso: 1, fmt: grados },
+      { tipo: "opciones", k: "fija", grupo: "Modelo", nombre: "Variable constante", ops: [["ninguna", "Ninguna"], ["tiendas", "Tiendas"], ["km", "Distancia"]] },
+      { tipo: "rango", k: "tiendas", nombre: "Tiendas cercanas", min: 0, max: 10, paso: 1, fmt: (v) => num(v), si: (e) => e.fija === "tiendas" },
+      { tipo: "rango", k: "km", nombre: "Distancia al metro (km)", min: 0, max: 4.4, paso: 0.1, fmt: f1, si: (e) => e.fija === "km" },
+      { tipo: "interruptor", k: "residuos", nombre: "Mostrar los residuos" },
+    ],
+    calcular: (e) => ({ frente: frente(e) }),
+    preparar(e, av) {
+      const sube = tramo(av, 1, 1.9), corte = av > 4;
+      return { ...e, giro: mezcla(0, VISTA.giro, sube), altura: mezcla(90, VISTA.altura, sube), residuos: av >= 3,
+        fija: corte ? "tiendas" : "ninguna", tiendas: 10 * tramo(av, 4.1, 5) };
+    },
+    pasos: [
+      { titulo: "Dos variables explicativas", texto: "Cada punto es una vivienda vista desde arriba. Su lugar indica la distancia al metro y las tiendas cercanas. Las viviendas alejadas tienen menos tiendas." },
+      { titulo: "El precio", texto: "El precio es la altura de cada punto. Las viviendas cercanas al metro y con más tiendas quedan más arriba." },
+      { titulo: "El plano", texto: "Con dos variables explicativas, la recta de regresión se convierte en un plano. El plano da un precio esperado para cada combinación de distancia y tiendas." },
+      { titulo: "Los residuos", texto: "El residuo es la distancia vertical entre cada vivienda y el plano. El plano de mínimos cuadrados hace menor la suma de los residuos al cuadrado." },
+      { titulo: "Una variable constante", texto: () => `La línea recorre las viviendas con el mismo número de tiendas. Sube cuando hay más tiendas, pero su pendiente es siempre ${num(PLANO.b1, 1)} por kilómetro. Ese es el coeficiente de la distancia.` },
+    ],
+    dibujar(e, d, W, av) {
+      const alza = av === undefined ? 1 : tramo(av, 1.2, 2), verPlano = av === undefined ? 1 : tramo(av, 2, 2.6);
+      const crece = av === undefined ? 1 : tramo(av, 3, 3.8);
+      const alto = Math.min(470, Math.max(330, W * 0.78)), g = e.giro * RAD, h = e.altura * RAD;
+      const [sg, cg, sh, ch] = [Math.sin(g), Math.cos(g), Math.sin(h), Math.cos(h)];
+      const s = Math.min((W - 76) / 2.84, (alto - 96) / (2.84 * sh + ALTO_3D * ch));
+      const cx = W / 2 + 10, cy = 34 + (alto - 96) / 2;
+      // u y v van de -1 a 1 en el piso, y w es la altura. Sin perspectiva, para que las vistas de frente sean exactas
+      const ver = (u, v, w) => [cx + s * (u * cg + v * sg), cy - s * ((w - ALTO_3D / 2) * ch + (v * cg - u * sg) * sh)];
+      const lejos = (u, v) => v * cg - u * sg;
+      const U = (km) => 2 * km / KM_MAX - 1, V = (t) => 2 * t / TIENDAS_MAX - 1, Z = (p) => ALTO_3D * p / PRECIO_MAX;
+      const lado = (pts, color, opacidad, extra = "") => `<path d="${pts.map((p, i) => `${i ? "L" : "M"}${P(p[0])} ${P(p[1])}`).join("")}Z" fill="${color}" fill-opacity="${opacidad}" ${extra}/>`;
+      const une = (a, b, color, grosor, extra) => linea(...a, ...b, color, grosor, extra);
+      const uf = sg > 0 ? -1 : 1, vf = cg > 0 ? 1 : -1; // paredes del fondo
+      let q = lado([ver(-1, -1, 0), ver(1, -1, 0), ver(1, 1, 0), ver(-1, 1, 0)], C.suave, 0.45);
+      for (const km of [0, 1, 2, 3, 4]) q += une(ver(U(km), -1, 0), ver(U(km), 1, 0), "#ddd3d8", 1);
+      for (const t of [0, 2, 4, 6, 8, 10]) q += une(ver(-1, V(t), 0), ver(1, V(t), 0), "#ddd3d8", 1);
+      for (const p of [0, 5, 10, 15, 20]) {
+        q += une(ver(-1, vf, Z(p)), ver(1, vf, Z(p)), C.suave, 1) + une(ver(uf, -1, Z(p)), ver(uf, 1, Z(p)), C.suave, 1);
+      }
+      // Rótulos: cada eje aparece cuando se ve lo bastante largo
+      const eje = (largo) => tramo(largo, 0.35, 0.6), rotulos = [];
+      const ancho = (t) => t.length * 3.4 + 4, cabe = (x, t) => Math.max(ancho(t), Math.min(W - ancho(t), x));
+      const ejePiso = (lista, a, b, nombre) => {
+        // Los rótulos se alejan del piso en perpendicular al borde
+        const medio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], largo = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, lado = Math.sign(medio[0] - cx) || 1;
+        const ny = Math.abs(b[0] - a[0]) / largo, nx = lado * Math.sqrt(1 - ny * ny), aparte = lado * 9 * ny * Math.min(1, Math.abs(medio[0] - cx) / 40);
+        let r = "";
+        for (const [t, p] of lista) r += texto(p[0] + nx * 16 + aparte, p[1] + ny * 14 + 4, t, "middle");
+        const d = 36 + ancho(nombre) * Math.abs(nx);
+        r += texto(cabe(medio[0] + nx * d + aparte, nombre), medio[1] + ny * d + 4, nombre, "middle", 'class="df-eje"');
+        rotulos.push(capa(eje(largo / (2 * s)), r));
+      };
+      ejePiso([0, 1, 2, 3, 4].map((km) => [num(km), ver(U(km), -vf, 0)]), ver(-1, -vf, 0), ver(1, -vf, 0), "Distancia (km)");
+      ejePiso([0, 2, 4, 6, 8, 10].map((t) => [num(t), ver(-uf, V(t), 0)]), ver(-uf, -1, 0), ver(-uf, 1, 0), "Tiendas cercanas");
+      const [ui, vi] = [cg > 0 ? -1 : 1, sg > 0 ? -1 : 1]; // esquina que queda a la izquierda
+      let precio = une(ver(ui, vi, 0), ver(ui, vi, ALTO_3D), C.tinta, 1);
+      for (const p of [0, 5, 10, 15, 20]) { const a = ver(ui, vi, Z(p)); precio += texto(a[0] - 8, a[1] + 4, num(p), "end"); }
+      rotulos.push(capa(eje(ch), precio + texto(2, 14, "Precio (10\u00a0000 TWD/m²)", "start", 'class="df-eje"')));
+      q += une(ver(-1, -vf, 0), ver(1, -vf, 0), C.tinta, 1) + une(ver(-uf, -1, 0), ver(-uf, 1, 0), C.tinta, 1);
+      // Cada vivienda queda entera a un lado del plano: las de atrás se dibujan antes y las de adelante, después
+      const fija = e.fija !== "ninguna", atenua = av === undefined ? 1 : tramo(av, 4, 4.15);
+      // Las viviendas que no tienen el valor constante se ven tenues
+      const visible = (i) => (!fija ? 1 : 1 - 0.78 * atenua * (e.fija === "tiendas" ? tramo(Math.abs(T3[i] - e.tiendas), 0.3, 0.9) : Math.abs(D3[i] - e.km) <= 0.25 ? 0 : 1));
+      const viviendas = D3.map((km, i) => {
+        const u = U(km), v = V(T3[i]), esp = esperado(km, T3[i]), res = P3[i] - esp, a = ver(u, v, Z(P3[i]) * alza);
+        const r = (e.residuos && verPlano ? une(ver(u, v, Z(esp)), ver(u, v, Z(mezcla(esp, P3[i], crece))), C.ocre, 1.6) : "") +
+          punto(a[0], a[1], P(4.3 - 0.7 * lejos(u, v)), C.azul, 'stroke="#fff" stroke-width="0.8"');
+        return { fondo: lejos(u, v), delante: res * d.frente > 0, svg: capa(visible(i), r) };
+      }).sort((a, b) => b.fondo - a.fondo);
+      let guias = "";
+      if (av !== undefined && av > 1 && alza < 1) D3.forEach((km, i) => { guias += une(ver(U(km), V(T3[i]), 0), ver(U(km), V(T3[i]), Z(P3[i]) * alza), C.gris, 1); });
+      q += capa(1 - tramo(alza, 0.8, 1), guias);
+      q += viviendas.filter((x) => !x.delante).map((x) => x.svg).join("");
+      const sobre = (km, t) => ver(U(km), V(t), Z(esperado(km, t)));
+      let plano = lado([sobre(0, 0), sobre(KM_MAX, 0), sobre(KM_MAX, TIENDAS_MAX), sobre(0, TIENDAS_MAX)], C.magenta, 0.16, `stroke="${C.magenta}" stroke-width="1.6" stroke-linejoin="round"`);
+      for (const km of [1, 2, 3, 4]) plano += une(sobre(km, 0), sobre(km, TIENDAS_MAX), C.magenta, 0.7, 'stroke-opacity="0.45"');
+      for (const t of [2, 4, 6, 8]) plano += une(sobre(0, t), sobre(KM_MAX, t), C.magenta, 0.7, 'stroke-opacity="0.45"');
+      if (fija) {
+        const [a, b] = e.fija === "tiendas" ? [[0, e.tiendas], [KM_MAX, e.tiendas]] : [[e.km, 0], [e.km, TIENDAS_MAX]];
+        plano += lado([ver(U(a[0]), V(a[1]), 0), ver(U(b[0]), V(b[1]), 0), sobre(...b), sobre(...a)], C.petroleo, 0.12);
+        plano += une(sobre(...a), sobre(...b), C.petroleo, 3.4, 'stroke-linecap="round"');
+      }
+      q += capa(verPlano, plano) + viviendas.filter((x) => x.delante).map((x) => x.svg).join("") + rotulos.join("");
+      this.g = { s };
+      return { alto, svg: q };
+    },
+    arrastre: {
+      libre: true,
+      empieza(e, g, x, y) { g.fijo = { x, y, giro: e.giro, altura: e.altura }; return true; },
+      mueve(e, g, x, y) {
+        const f = g.fijo;
+        e.giro = vuelta(f.giro - (x - f.x) * 0.5);
+        e.altura = Math.max(0, Math.min(90, f.altura + (y - f.y) * 0.4));
+      },
+      // Velocidad en píxeles por milisegundo al soltar
+      impulso(e, vx, vy) {
+        if (Math.hypot(vx, vy) < 0.1) return null;
+        const lim = (v) => Math.max(-1.5, Math.min(1.5, v)), giro = e.giro, altura = e.altura;
+        return (t) => {
+          const resto = 1 - (1 - t) ** 3;
+          e.giro = vuelta(giro - lim(vx) * 0.5 * 300 * resto);
+          e.altura = Math.max(0, Math.min(90, altura + lim(vy) * 0.4 * 300 * resto));
+        };
+      },
+    },
+    nota: () => "El gráfico gira al arrastrarlo.",
+    leyenda: [[C.azul, "Vivienda"], [C.magenta, "Plano de regresión"], [C.ocre, "Residuo"]],
+    cifras: () => [["Distancia (\u03b2\u2081)", num(PLANO.b1, 1), C.magenta], ["Tiendas (\u03b2\u2082)", num(PLANO.b2, 1), C.magenta], ["<i>R</i>²", num(PLANO.r2, 2)]],
+    lectura(e, d) {
+      if (e.fija === "tiendas") return `Entre las viviendas con ${plural(Math.round(e.tiendas), "tienda cercana", "tiendas cercanas")}, el precio esperado baja ${num(-PLANO.b1, 1)} por cada kilómetro más. La línea sube o baja según las tiendas, pero su pendiente no cambia.`;
+      if (e.fija === "km") return `Entre las viviendas a ${num(e.km, 1)} km del metro, el precio esperado sube ${num(PLANO.b2, 1)} por cada tienda más. La línea sube o baja según la distancia, pero su pendiente no cambia.`;
+      if (Math.abs(d.frente) < 0.035) return "Desde aquí el plano se ve como una recta, y los residuos son las distancias verticales a esa recta.";
+      if (cerca(e, 0)) return `De frente solo se ven la distancia y el precio, como en la regresión simple. Sin las tiendas en el modelo, la pendiente de la distancia sería ${num(SIMPLE.pendiente, 1)}.`;
+      if (cerca(e, 90)) return "De frente solo se ven las tiendas y el precio, como en la regresión simple.";
+      return `El plano da un precio esperado para cada combinación de distancia y tiendas. A 1 km del metro y con 5 tiendas cercanas, es de ${num(esperado(1, 5), 1)} decenas de miles de TWD por metro cuadrado.`;
+    },
+    codigo(e) {
+      const nuevas = e.fija === "tiendas" ? `\n\n# Precio esperado con el mismo número de tiendas\npredict(modelo, data.frame(distancia_km = 0:4, n_convenience = ${Math.round(e.tiendas)}))`
+        : e.fija === "km" ? `\n\n# Precio esperado a la misma distancia\npredict(modelo, data.frame(distancia_km = ${Number(e.km.toFixed(1))}, n_convenience = 0:10))` : "";
+      return `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n\nmodelo = lm(price_twd_msq ~ distancia_km + n_convenience, data = casas)\ncoef(modelo)${nuevas}\n\n# Gráfico que gira al arrastrarlo\nlibrary(plotly)\nplot_ly(casas, x = ~distancia_km, y = ~n_convenience, z = ~price_twd_msq,\n        type = "scatter3d", mode = "markers", marker = list(size = 3))`;
+    },
+    pie: "La simulación usa 60 de las 414 viviendas del capítulo 8. Con la base completa, los coeficientes cambian ligeramente.",
+  };
+})();

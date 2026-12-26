@@ -75,5 +75,6 @@ format:
     toc: true
     number-sections: true
     cover-image: edicion/portada.jpg
+    css: estilos/epub.css
 
 editor: visual
