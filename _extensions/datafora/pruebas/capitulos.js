@@ -42,6 +42,8 @@ const CASOS = [
   ["regr", "plano-regresion", {}, "baja 1.7 por cada kilómetro", ["−1.7"]],
   ["regr", "variables-control", {}, "la pendiente pasa de 0.09 a 0.32", ["0.09", "0.32"]],
   ["regr", "variables-control", { tercera: "consecuencia" }, "es 0.33 y al controlar cae a 0.07", ["0.33", "0.07"]],
+  ["comp", "muestras-relacionadas", {}, "9.3 puntos, pero el error estándar pasa de 1.11", ["9.3", "1.11"]],
+  ["comp", "muestras-relacionadas", { analisis: "grupos" }, "pasa de 1.11 a 2.56", ["9.3", "2.56"]],
   ["regr", "interaccion", { modelo: "aditivo", ref: 1 }, "es de 1.73 puntos con cualquier ingreso", ["1.73 puntos"]],
   ["regr", "interaccion", { ref: 1 }, "es de 0.38 puntos entre quienes ganan 1000", ["0.38 puntos"]],
   ["regr", "interaccion", { ref: 5 }, "de 3.13 entre quienes ganan 5000", ["3.13 puntos"]],
