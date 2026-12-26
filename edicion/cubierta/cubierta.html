@@ -23,7 +23,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .lomo div { position: absolute; top: 14mm; left: 50%; width: 218mm; height: 12mm; margin-left: 6mm;
   transform: rotate(90deg); transform-origin: 0 0; display: grid; grid-template-columns: 1fr auto; align-items: center; }
 .lomo .t { font: 600 17pt Literata; } .lomo .a { font: 500 10.5pt Inter; }
-.texto { position: absolute; left: 18mm; right: 15mm; top: 8.5mm; color: #FFF4DC; }
+.texto { position: absolute; left: 18mm; right: 15mm; top: 7.5mm; color: #FFF4DC; }
 .texto p { font: 400 9.3pt/4.5mm Literata; text-align: justify; hyphens: auto; }
 .texto p + p { margin-top: 2mm; }
 .cierre { position: absolute; left: 18mm; bottom: 14mm; width: 91mm; color: #FFF4DC; font: 500 7.6pt/3.8mm Inter; text-align: justify; hyphens: auto; }
@@ -34,9 +34,9 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .frente img { height: 246mm; right: 0; top: 0; }
 
 /* Contraportada: ilustración arriba y franja con el texto abajo */
-.atras .marco { position: absolute; inset: 0 0 124mm 0; overflow: hidden; }
-.atras img { height: 246mm; right: 0; top: -74mm; }
-.franja { position: absolute; left: 0; right: 0; bottom: 0; height: 124mm; background: var(--vino); }
+.atras .marco { position: absolute; inset: 0 0 128mm 0; overflow: hidden; }
+.atras img { height: 246mm; right: 0; top: -78mm; }
+.franja { position: absolute; left: 0; right: 0; bottom: 0; height: 128mm; background: var(--vino); }
 .cubierta { background: var(--vino); }
 .lomo { background: var(--vino); color: var(--crema); }
 </style>
@@ -47,10 +47,10 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
     <div class="marco"><img src="ilustraciones/contraportada.jpg" alt=""></div>
     <div class="franja">
       <div class="texto">
-        <p>Este libro propone un camino para comprender la estadística y aplicarla en R, un lenguaje de programación gratuito y de uso extendido. Enseña a razonar con datos: qué preguntas permiten responder, cuánta certeza ofrecen y qué conclusiones pueden sostener.</p>
-        <p>El camino empieza por observar los datos, describirlos y representarlos en gráficos. Después aparece la probabilidad, y con ella la posibilidad de conocer una población a partir de una muestra. Cada capítulo se apoya en el anterior, hasta llegar a comparar grupos y a estudiar cómo se relacionan las variables.</p>
-        <p>Los conceptos ocupan el primer lugar. La estadística tiene una base matemática, y aquí se llega a ella desde la intuición, con ejemplos y gráficos que dan sentido a las fórmulas. R se enseña del mismo modo, desde su instalación y sin suponer experiencia previa.</p>
-        <p>Está dirigido a toda persona que quiera entender la estadística, ya sea que estudie ciencias sociales, psicología, educación, economía u otra carrera. Es de libre acceso, porque la educación debe estar al servicio de todas y todos.</p>
+        <p>La estadística permite obtener conclusiones a partir de datos y saber cuánta certeza tienen. Este libro te invita a aprenderla desde sus conceptos fundamentales y a ponerla en práctica con R, un lenguaje de programación gratuito y de uso extendido.</p>
+        <p>El recorrido comienza con el planteamiento de un estudio y con una idea central: una muestra bien elegida puede representar a toda una población. Una vez reunidos los datos, aprenderás a resumirlos y a reconocer cuánto varían. Esa variación da paso a la probabilidad, con la que podrás estimar lo que ocurre en la población, evaluar si la diferencia entre dos grupos podría deberse al azar y, finalmente, estudiar la relación entre variables.</p>
+        <p>El libro está pensado como una clase: los conceptos se explican a partir de ejemplos y gráficos, y desde ellos se llega a las fórmulas. En ese camino te acompaña Flor, un personaje que aplica lo aprendido en cada capítulo para investigar quiénes confían en el Congreso del Perú. Y para explorar los conceptos por tu cuenta tendrás la Datáfora interactiva, una página web con simulaciones donde modificas los datos y observas cómo cambia el resultado.</p>
+        <p>Está dirigido a estudiantes de cualquier carrera y a toda persona que quiera entender la estadística y, al terminar, emprender sus propios análisis.</p>
       </div>
       <div class="cierre">
         <p>Gonzalo Almendariz Villanueva es bachiller en Ciencia Política por la Universidad Nacional Mayor de San Marcos. Trabaja en el diseño y el análisis de estudios por encuesta, y ha dictado cursos de estadística y R en la misma universidad y en otros espacios de formación.</p>
