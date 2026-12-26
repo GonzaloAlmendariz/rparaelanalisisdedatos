@@ -121,6 +121,18 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
   .df-cifras dd { white-space: nowrap; }
 }
 @container (min-width: 900px) { .df-cuerpo { grid-template-columns: minmax(0, 1fr) 330px; } }
+/* Teléfono en horizontal: el panel va al lado del gráfico para que los dos se vean a la vez */
+@media (max-height: 480px) {
+  @container (min-width: 540px) and (max-width: 699px) {
+    .df-cuerpo { grid-template-columns: minmax(0, 1fr) 270px; grid-template-rows: auto auto auto 1fr; }
+    .df-cuerpo > * { grid-column: 1; }
+    .df-cuerpo > .df-panel { grid-column: 2; grid-row: 1 / span 4; border-block: 0; border-left: 1px solid var(--df-linea); }
+    .df-pestanas button { padding: 0 4px; font-size: var(--df-t-apoyo); }
+    .df-navegar { gap: 6px; }
+    .df-navegar .df-sobre { white-space: nowrap; }
+    .df-navegar .df-boton { padding: 0 5px; }
+  }
+}
 
 /* Explicación paso a paso */
 .df-navegar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
