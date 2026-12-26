@@ -161,8 +161,8 @@
   };
 
   // Plano de regresión ------------------------------------------------------------------------------------------------
-  // 60 de las 414 viviendas: [distancia en metros, tiendas cercanas, precio]. Sus coeficientes, en el modelo
-  // simple y en el múltiple, casi coinciden con los de la base completa.
+  // El gráfico muestra 60 de las 414 viviendas: [distancia en metros, tiendas cercanas, precio].
+  // El plano se calcula con las 414, para obtener los coeficientes y el R² del capítulo 8.
   const CASAS_3D = [[2185, 3, 6.9], [330, 5, 15.67], [3171, 0, 14.1], [4082, 0, 4.66], [171, 7, 14.67],
     [258, 9, 10.98], [279, 7, 14.49], [4067, 0, 5.54], [640, 5, 12.34], [1009, 0, 6.29], [384, 5, 18.37],
     [279, 7, 17.37], [1806, 2, 9.41], [4067, 0, 3.9], [462, 0, 10.8], [1717, 2, 6.96], [384, 5, 17.79],
@@ -174,7 +174,7 @@
     [4082, 0, 6.05], [757, 3, 11.1], [1736, 2, 7.84], [519, 5, 10.5], [1415, 1, 8.02], [289, 5, 12.74],
     [373, 8, 11.95], [105, 5, 15.67], [339, 9, 13.59], [217, 7, 12.41], [170, 1, 11.29], [2288, 3, 7.02], [431, 10, 14.67]];
   const D3 = CASAS_3D.map((c) => c[0] / 1000), T3 = CASAS_3D.map((c) => c[1]), P3 = CASAS_3D.map((c) => c[2]);
-  const PLANO = E.plano(D3, T3, P3), SIMPLE = E.regresion(D3, P3);
+  const PLANO = E.plano(KM_414, window.DataforaDatos.casasTiendas, PRECIO_414), SIMPLE = RECTA_414;
   const KM_MAX = 4.4, TIENDAS_MAX = 10, PRECIO_MAX = 21, ALTO_3D = 1.7; // el piso mide 2 de lado
   const RAD = Math.PI / 180;
   const esperado = (km, t) => PLANO.a + PLANO.b1 * km + PLANO.b2 * t;
@@ -330,6 +330,6 @@
         : e.fija === "km" ? `\n\n# Precio esperado a la misma distancia\npredict(modelo, data.frame(distancia_km = ${Number(e.km.toFixed(1))}, n_convenience = 0:10))` : "";
       return `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n\nmodelo = lm(price_twd_msq ~ distancia_km + n_convenience, data = casas)\ncoef(modelo)${nuevas}\n\n# Gráfico que gira al arrastrarlo\nlibrary(plotly)\nplot_ly(casas, x = ~distancia_km, y = ~n_convenience, z = ~price_twd_msq,\n        type = "scatter3d", mode = "markers", marker = list(size = 3))`;
     },
-    pie: "La simulación usa 60 de las 414 viviendas del capítulo 8. Con la base completa, los coeficientes cambian ligeramente.",
+    pie: "El plano se calcula con las 414 viviendas del capítulo 8. El gráfico muestra 60 para que se distingan los residuos.",
   };
 })();
