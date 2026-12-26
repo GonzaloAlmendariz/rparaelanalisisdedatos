@@ -634,7 +634,7 @@ Si la aprobación fuera del 50% en los 20 distritos, esperaríamos un valor p me
 
 > Se evaluó la aprobación de los alcaldes en 20 distritos. En 19 no se encontró evidencia de que fuera distinta del 50%. En el distrito restante el valor p fue de 0.03. Al realizar 20 contrastes, un resultado como este puede aparecer por azar, así que debe tomarse como un indicio. Para comprobarlo se propone realizar una nueva encuesta en ese distrito, con una muestra más grande.
 
-Informar solo el resultado significativo oculta los otros 19, que son necesarios para interpretarlo. Otra opción es usar un nivel de significancia más exigente. La corrección de Bonferroni, por ejemplo, divide 0.05 entre los 20 contrastes, y 0.03 queda muy por encima de 0.0025. La simulación {{< datafora ref comparaciones-multiples k=7 >}} del capítulo 7 muestra el mismo problema: al comparar siete grupos de dos en dos, la probabilidad de cometer al menos un error tipo I es de 43.4%.
+Informar solo el resultado significativo oculta los otros 19, que son necesarios para interpretarlo. Otra opción es usar un nivel de significancia más exigente. La corrección de Bonferroni, por ejemplo, divide 0.05 entre los 20 contrastes, y 0.03 queda muy por encima de 0.0025. La simulación {{< datafora ref comparaciones-multiples k=6 >}} del capítulo 7 muestra el mismo problema: al comparar seis grupos de dos en dos, la probabilidad de cometer al menos un error tipo I es de 36.0%.
 
 ## Capítulo 7: Comparación de grupos {.unnumbered}
 

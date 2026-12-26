@@ -57,7 +57,7 @@ const CASOS = [
   ["regr", "interaccion", { ref: 1 }, "es de 0.38 puntos entre quienes ganan 1000", ["0.38 puntos"]],
   ["regr", "interaccion", { ref: 5 }, "de 3.13 entre quienes ganan 5000", ["3.13 puntos"]],
   ["solucionario", "datos-faltantes", { motivo: "azar", trato: "media" }, "baja de 831 a 693 soles", ["831", "693"]],
-  ["solucionario", "comparaciones-multiples", { k: 7 }, "error tipo I es de 43.4%", ["43.4 %"]],
+  ["solucionario", "comparaciones-multiples", { k: 6 }, "error tipo I es de 36.0%", ["36.0 %"]],
   ["solucionario", "comparar-proporciones", { b: 60.5 }, "va de -0.2 a 19.9 puntos", ["−0.2 a 19.9"]],
   ["solucionario", "tipos-error", { h1: 0.65 }, "de 73.9%", ["73.9 %"]],
   ["solucionario", "tipos-error", { h1: 0.65, n: 400 }, "a 34.2%", ["34.2 %"]],
@@ -66,6 +66,14 @@ const fallas = [];
 for (const [archivo, id, cambios, frase, cifras] of CASOS) {
   if (!fs.readFileSync(`${archivo}.qmd`, "utf8").includes(frase)) fallas.push(`${archivo}: ya no dice "${frase}"`);
   const sim = Object.create(SIMS[id]), e = { ...SIMS[id].estado, ...cambios };
+  // El lector tiene que poder llegar a esos valores con los controles
+  const valor = (v) => (typeof v === "function" ? v(e) : v);
+  for (const k in cambios) {
+    const c = sim.controles.find((x) => x.k === k), ops = c && (c.ops || (c.grupos && c.grupos.flatMap((g) => g[1])));
+    const pasos = c && c.tipo === "rango" ? (cambios[k] - valor(c.min)) / (valor(c.paso) || 1) : 0;
+    if (ops ? !ops.some((o) => o[0] === cambios[k]) : cambios[k] > valor(c && c.max) || pasos < 0 || Math.abs(pasos - Math.round(pasos)) > 1e-6)
+      fallas.push(`${archivo}, ${id}: los controles no llegan a ${k} = ${cambios[k]}`);
+  }
   const d = sim.calcular(e), vistas = sim.cifras(e, d).map((c) => String(c[1]).replaceAll("\u00a0", " ").trim());
   const lectura = sim.lectura(e, d).replaceAll("\u00a0", " ");
   for (const c of cifras) if (!vistas.includes(c) && !lectura.includes(c)) fallas.push(`${archivo}, ${id} ${JSON.stringify(cambios)}: el texto cita ${c} y la simulación muestra ${vistas.join(", ")}`);
