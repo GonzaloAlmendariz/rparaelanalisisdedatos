@@ -573,7 +573,7 @@
     new ResizeObserver(() => { if (medir()) pintar(); }).observe(svg);
     medir();
     abrirModo(modos.some(([k]) => k === caja.dataset.modo) ? caja.dataset.modo : "explorar");
-    caja.datafora = { estado, pintar, sim, abrirModo, direccion: direccionActual,
+    caja.datafora = { estado, pintar, sim, abrirModo, mostrarHoja, direccion: direccionActual,
       llevarA(consulta) { cortar(); olvidar(); abrirModo("explorar"); Object.assign(estado, leerValores(base, consulta)); pintar(AL_ELEGIR); } };
   }
 
@@ -768,7 +768,7 @@
       if (!s) {
         portada.actualizar();
         document.title = titulo;
-        if (!primera) window.scrollTo(0, altura);
+        if (!primera) window.scrollTo({ top: altura, behavior: "instant" });
         // La tarjeta de la que se vuelve queda a la vista
         const tarjeta = anterior && portada.querySelector(`.df-tarjeta[href="#${anterior}"]`), r = tarjeta && tarjeta.getBoundingClientRect();
         if (r && r.height && (r.top < 60 || r.bottom > window.innerHeight)) tarjeta.scrollIntoView({ block: "center", behavior: "instant" });
@@ -790,7 +790,9 @@
         document.title = `${s.titulo}. ${titulo}`;
         // Al pasar de una simulación a otra se vuelve al comienzo
         const y = panel.getBoundingClientRect().top + window.scrollY - 90;
-        if (!primera && window.scrollY > y) window.scrollTo(0, y);
+        if (!primera && window.scrollY > y) window.scrollTo({ top: y, behavior: "instant" });
+        // Un acceso a los retos termina en el enunciado, que en el teléfono queda bajo el gráfico
+        if (!primera && modo) requestAnimationFrame(() => requestAnimationFrame(() => cajas[s.id].querySelector(".datafora").datafora.mostrarHoja()));
       }
       if (s) {
         abridor.querySelector("small").textContent = s.capitulo;
