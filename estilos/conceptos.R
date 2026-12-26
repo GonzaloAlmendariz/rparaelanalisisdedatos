@@ -630,10 +630,8 @@ curvita <- function(x, y, ancho, alto, zonas = list(), lim = 3.4) {
 }
 
 # Personas de un mismo color. x e y son los centros.
-gente_color <- function(x, y, color, escala = 1) {
-  capa <- dibujar_personas(data.frame(x = x, y = y, elegida = TRUE), escala)
-  capa$aes_params$fill <- color
-  capa
+gente_color <- function(x, y, color, escala = 1, tipo = seq_along(x)) {
+  dibujar_personas(data.frame(x = x, y = y, color = color, tipo = tipo), escala)
 }
 
 # Capítulo 6: inferencia --------------------------------------------------
@@ -761,7 +759,7 @@ fig_supuestos <- function() {
   }
   familia <- function(cx, y) {
     list(annotate("segment", x = cx - 0.35, xend = cx + 0.35, y = y, yend = y, colour = magenta, linewidth = 0.8),
-         gente_color(cx + c(-0.35, 0, 0.35), rep(y, 3), magenta, 0.8))
+         gente_color(cx + c(-0.35, 0, 0.35), rep(y, 3), magenta, 0.74))
   }
   p <- lienzo(5)
   titulos <- c("Independencia", "Tamaño de la muestra", "Normalidad")
@@ -879,7 +877,7 @@ fig_esquema_draw <- function(n = 10, muestras = 3, semilla = 5) {
   for (i in seq_len(muestras)) {
     y <- 2.65 - 0.72 * (i - 1)
     p <- p + rotulo(0.05, y, paste("Muestra simulada", i), h = 0) +
-      dibujar_personas(data.frame(x = x, y = y, elegida = votos[i, ]), 1.15) +
+      dibujar_personas(data.frame(x = x, y = y, elegida = votos[i, ]), 1.05) +
       rotulo(7.75, y, sprintf("Proporción: %.1f", mean(votos[i, ])), h = 0)
   }
   p + rotulo(8.65, 0.62, "\u22ee", tam = 4) +
@@ -1038,16 +1036,6 @@ campana <- function(px, media, ee, y, alto, lim, zonas = list()) {
   c(areas, list(linea(px(lim), c(y, y), gris, 0.4), linea(px(v), f(v), tinta, 0.7)))
 }
 
-# Personas de pie con su altura. py lleva los centímetros al eje del lienzo.
-siluetas <- function(x, altura, py, color) {
-  s <- seq(0, pi, length.out = 20); t <- seq(0, 2 * pi, length.out = 30)
-  lapply(seq_along(x), function(i) {
-    cima <- py(altura[i])
-    list(annotate("polygon", x = x[i] + 0.13 * cos(t), y = cima - 0.15 + 0.15 * sin(t), fill = color[i]),
-         annotate("polygon", x = c(x[i] + 0.165 * cos(s), x[i] - 0.165, x[i] + 0.165), y = c(cima - 0.52 + 0.17 * sin(s), 0.35, 0.35), fill = color[i]))
-  })
-}
-
 # Capítulo 6 --------------------------------------------------------------
 
 # La misma distancia medida desde la media de la población y desde la media de la muestra
@@ -1080,28 +1068,31 @@ fig_ancho_intervalo <- function(n = c(25, 100, 400), media = 170, de = 10) {
   p
 }
 
-# Altura de cada persona e intervalo de la altura media
-fig_ic_personas <- function(cuantas = 24, media = 170.3, de = 9.57, n = 350, semilla = 5) {
-  h <- withr::with_seed(semilla, sample(media + de * qnorm(ppoints(cuantas))))
-  m <- 1.96 * de / sqrt(n); py <- function(v) 0.35 + (v - 143) * 0.082
+# Altura de cada persona e intervalo de la altura media. El eje empieza en 0 cm
+# para que las personas conserven su proporción.
+fig_ic_personas <- function(cuantas = 12, media = 170.3, de = 9.57, n = 350, semilla = 5) {
+  h <- withr::with_seed(semilla, sample(media + de * qnorm((seq_len(cuantas) - 0.4) / cuantas)))
+  m <- 1.96 * de / sqrt(n); py <- function(v) 0.3 + v * 0.0205
   dentro <- abs(h - media) <= m
   p <- lienzo(5.3)
-  for (v in seq(150, 190, 10)) p <- p + linea(c(0.75, 9.95), py(c(v, v)), "#E4DDE0", 0.4) + rotulo(0.65, py(v), paste(v, "cm"), h = 1, tam = 2.5)
-  p + siluetas(1.05 + 0.375 * (seq_len(cuantas) - 1), h, py, ifelse(dentro, magenta, "#BDB2B7")) +
-    annotate("rect", xmin = 0.75, xmax = 9.95, ymin = py(media - m), ymax = py(media + m), fill = azul, alpha = 0.6) +
-    linea(c(0.75, 9.95), c(0.35, 0.35), gris, 0.6) +
-    rotulo_color(0.8, 5.05, sprintf("Intervalo de la media: %.0f a %.0f cm", media - m, media + m), "#4A5BC4", h = 0, tam = 3.1) +
-    rotulo_color(0.8, 4.65, sprintf("%d de %d personas dentro", sum(dentro), cuantas), magenta, h = 0, tam = 3.1)
+  for (v in seq(50, 200, 50)) p <- p + linea(c(0.75, 9.95), py(c(v, v)), "#E4DDE0", 0.4)
+  p + rotulo(0.7, py(seq(0, 200, 50)), paste(seq(0, 200, 50), "cm"), h = 1, tam = 2.4) +
+    personas_de_pie(1.17 + 0.76 * (seq_len(cuantas) - 1), py(0), py(h) - py(0), ifelse(dentro, magenta, color_contexto),
+                    tipo = c(1, 2, 3, 4, 5, 8, 7, 10, 9, 12, 11, 13), ancho = 0.8) +
+    annotate("rect", xmin = 0.75, xmax = 9.95, ymin = py(media - m), ymax = py(media + m), fill = azul, alpha = 0.75) +
+    linea(c(0.75, 9.95), py(c(0, 0)), gris, 0.6) +
+    rotulo_color(0.8, 5.1, sprintf("Intervalo de la media: %.0f a %.0f cm", media - m, media + m), "#4A5BC4", h = 0, tam = 3.1) +
+    rotulo_color(0.8, 4.72, sprintf("%d de %d personas dentro", sum(dentro), cuantas), magenta, h = 0, tam = 3.1)
 }
 
 # Con una media fija, la última altura queda determinada
 fig_grados_libertad <- function(libres = list(c(165, 178, 160), c(172, 158, 181)), media = 170) {
-  py <- function(v) 0.35 + (v - 143) * 0.075; p <- lienzo(4.55)
+  py <- function(v) 0.35 + v * 0.0175; p <- lienzo(4.55)
   for (i in 1:2) {
     h <- c(libres[[i]], 4 * media - sum(libres[[i]])); x0 <- c(0, 5.25)[i]; x <- x0 + c(0.55, 1.6, 2.65, 4.05)
     p <- p + annotate("rect", xmin = x0 + 3.45, xmax = x0 + 4.65, ymin = 0.35, ymax = 3.75, fill = tono_ocre, alpha = 0.7) +
-      linea(c(x0 + 0.1, x0 + 4.65), py(c(media, media)), tinta, 0.5, linetype = "22") +
-      siluetas(x, h, py, c(rep(azul, 3), ocre)) + linea(c(x0 + 0.1, x0 + 4.65), c(0.35, 0.35), gris, 0.6) +
+      personas_de_pie(x, py(0), py(h) - py(0), c(rep(azul, 3), ocre), tipo = list(c(2, 1, 4, 5), c(9, 8, 7, 12))[[i]]) +
+      linea(c(x0 + 0.1, x0 + 4.65), py(c(media, media)), tinta, 0.5, linetype = "22") + linea(c(x0 + 0.1, x0 + 4.65), c(0.35, 0.35), gris, 0.6) +
       rotulo(x, 0.12, paste(h, "cm"), negrita = TRUE) +
       rotulo(x0 + 1.6, 4, "Libres", negrita = TRUE, tam = 3.1) + rotulo(x0 + 4.05, 4, "Fija", negrita = TRUE, tam = 3.1) +
       rotulo(x0 + 0.1, 4.4, sprintf("Muestra %d, media de %d cm", i, media), h = 0)
@@ -1185,7 +1176,7 @@ fig_significancia_tamano <- function(n = c(100, 1000, 10000), nula = 50, observa
   ee <- 50 / sqrt(n); lim <- c(41, 59); px <- function(v) 3.7 + (v - lim[1]) / diff(lim) * 4.3; y <- c(3.95, 2.15, 0.35)
   g <- expand.grid(c = 0:9, f = 0:9)
   p <- lienzo(5.8) + rotulo_color(1.5, 4.75, "52 de cada 100\na favor", magenta, tam = 3.4) +
-    dibujar_personas(data.frame(x = 0.2 + 0.29 * g$c, y = 4.05 - 0.36 * g$f, elegida = seq_len(100) <= observado), 0.66)
+    dibujar_personas(data.frame(x = 0.2 + 0.29 * g$c, y = 4.05 - 0.36 * g$f, elegida = seq_len(100) <= observado), 0.62)
   for (i in 1:3) {
     m <- 1.96 * ee[i]; fuera <- observado > nula + m
     zonas <- if (nula + m < lim[2]) list("#A0134F" = c(-Inf, nula - m), "#A0134F" = c(nula + m, Inf)) else list()
@@ -1207,7 +1198,7 @@ fig_diferencia_muestral <- function(horas, genero, muestras = 5, semilla = 6) {
   for (i in seq_len(muestras)) {
     a <- px(m[i, "mujer"]); b <- px(m[i, "hombre"])
     p <- p + rotulo(0.05, y[i], paste("Muestra", i), h = 0) + linea(px(c(10.9, 17.2)), c(y[i], y[i]) - 0.22, "#E4DDE0", 0.5) +
-      flecha_doble(a + 0.28, b - 0.28, y[i]) + gente_color(a, y[i], magenta, 1) + gente_color(b, y[i], azul, 1) +
+      flecha_doble(a + 0.28, b - 0.28, y[i]) + gente_color(a, y[i], magenta, 1, c(2, 4, 6, 8, 12)[i]) + gente_color(b, y[i], azul, 1, c(1, 5, 7, 9, 13)[i]) +
       rotulo(9.2, y[i], sprintf("%.1f horas", m[i, "hombre"] - m[i, "mujer"]), negrita = TRUE, tam = 3.2)
   }
   p + rotulo(px(seq(11, 17, 2)), 0.6, seq(11, 17, 2)) + rotulo(px(14), 0.2, "Media de horas de ocio a la semana")

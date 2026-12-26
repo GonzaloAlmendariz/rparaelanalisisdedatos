@@ -185,7 +185,7 @@ El intervalo describe la media de la población, no a las personas. Con una mues
 
 ```{r}
 #| label: fig-intervalo-personas
-#| fig-cap: "Alturas de 24 personas e intervalo de confianza del 95 % para la media, con una muestra de 350 personas (datos simulados)"
+#| fig-cap: "Alturas de 12 personas e intervalo de confianza del 95 % para la media, con una muestra de 350 personas (datos simulados)"
 #| fig-asp: 0.53
 #| echo: false
 fig_ic_personas()
