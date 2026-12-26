@@ -7,13 +7,7 @@
 dibujar_personas <- personas
 
 # Personas de distintos colores. d tiene x, y (centro) y color.
-gente <- function(d, escala = 1) {
-  lapply(unique(d$color), function(color) {
-    capa <- dibujar_personas(transform(d[d$color == color, ], elegida = TRUE), escala)
-    capa$aes_params$fill <- color
-    capa
-  })
-}
+gente <- function(d, escala = 1) dibujar_personas(d, escala)
 
 # Capítulo 1 --------------------------------------------------------------
 
@@ -78,7 +72,9 @@ fig_poblacion_muestra <- function() {
   # La muestra: 6 jóvenes y 4 mayores
   elegidas <- c(3, 5, 9, 14, 18, 20, 27, 31, 36, 40)
   muestra <- data.frame(expand.grid(x = 7.35 + 0.56 * 0:4, y = c(2.5, 1.9)),
-                        color = poblacion$color[elegidas])
+                        color = poblacion$color[elegidas], tipo = elegidas)
+  # La muestra repite a las mismas personas. Los mayores llevan el pelo cano.
+  poblacion$mayor <- poblacion$color == ocre; muestra$mayor <- muestra$color == ocre
   lienzo(4.6) +
     annotate("rect", xmin = 0.05, xmax = 4.85, ymin = 0.55, ymax = 3.8, fill = "#F4F1F2") +
     annotate("rect", xmin = 6.9, xmax = 9.95, ymin = 1.45, ymax = 2.9, fill = "#F4F1F2",
@@ -92,7 +88,7 @@ fig_poblacion_muestra <- function() {
     rotulo(8.42, 3.1, "60 % jóvenes y 40 % mayores", tam = 2.6) +
     flecha(5, 2.5, 6.75, 2.5, magenta) + rotulo(5.87, 2.78, "Selección al azar", tam = 2.6) +
     flecha(6.75, 1.85, 5, 1.85, tinta) + rotulo(5.87, 1.57, "Generalización", tam = 2.6) +
-    gente(data.frame(x = c(3, 5.3), y = 0.22, color = c(azul, ocre)), 0.75) +
+    gente(data.frame(x = c(3, 5.3), y = 0.22, color = c(azul, ocre), mayor = c(FALSE, TRUE)), 0.75) +
     rotulo(c(3.3, 5.6), 0.2, c("Adulto joven", "Adulto mayor"), h = 0)
 }
 

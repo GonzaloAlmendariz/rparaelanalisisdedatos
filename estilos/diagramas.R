@@ -86,21 +86,124 @@ fig_observacion <- function(nombre, valores) {
 
 # Personas ----------------------------------------------------------------
 
-# Una figura por persona. Las seleccionadas van en magenta.
-#   d      data.frame con x, y (centro) y elegida
-personas <- function(d, escala = 1) {
-  t <- seq(0, 2 * pi, length.out = 40)
-  s <- seq(0, pi, length.out = 24)
-  partes <- do.call(rbind, lapply(seq_len(nrow(d)), function(i) {
-    cabeza <- data.frame(x = 0.115 * cos(t), y = 0.15 + 0.115 * sin(t), parte = "a")
-    cuerpo <- data.frame(x = c(0.2 * cos(s), -0.2, 0.2),
-                         y = c(-0.19 + 0.2 * sin(s), -0.23, -0.23), parte = "b")
-    p <- rbind(cabeza, cuerpo)
-    data.frame(x = d$x[i] + escala * p$x, y = d$y[i] + escala * p$y,
-               grupo = paste(i, p$parte), elegida = d$elegida[i])
+# Cada persona se dibuja con pelo, piel y ropa. El color que tiene significado va
+# en la ropa. Las personas de contexto van en grises.
+color_contexto <- "#CFC5CA"
+
+# Combinaciones de peinado, piel y pelo. Se asignan por orden, para que la figura
+# salga siempre igual.
+aspectos <- data.frame(
+  peinado = c("corto", "largo", "rizado", "melena", "corto", "mono", "corto", "largo", "raya", "melena", "rizado", "largo", "raya"),
+  piel    = c("#D9A27C", "#C68A62", "#8A5638", "#EBC2A0", "#A9704B", "#D9A27C", "#EBC2A0", "#A9704B", "#C68A62", "#D9A27C", "#C68A62", "#EBC2A0", "#8A5638"),
+  pelo    = c("#2E1D1A", "#2E1D1A", "#241716", "#6B4128", "#241716", "#3D2620", "#6B4128", "#241716", "#2E1D1A", "#2E1D1A", "#3D2620", "#4A2C20", "#241716")
+)
+
+# Contorno suave a partir de pocos puntos. Un punto repetido conserva la esquina.
+suavizar <- function(x, y, veces = 3) {
+  for (i in seq_len(veces)) {
+    xs <- c(x[-1], x[1]); ys <- c(y[-1], y[1])
+    x <- c(rbind(0.75 * x + 0.25 * xs, 0.25 * x + 0.75 * xs))
+    y <- c(rbind(0.75 * y + 0.25 * ys, 0.25 * y + 0.75 * ys))
+  }
+  data.frame(x, y)
+}
+simetrico <- function(x, y) suavizar(c(x, -rev(x)), c(y, rev(y)))
+elipse <- function(x, y, rx, ry, t = seq(0, 2 * pi, length.out = 28)) {
+  data.frame(x = x + rx * cos(t), y = y + ry * sin(t))
+}
+
+# Cabeza con su pelo, centrada en (0, 0). Mide 0.19 de ancho y 0.22 de alto.
+# atras se dibuja antes que el cuerpo y delante, después.
+pelo_de <- function(peinado) {
+  casco <- function(corte) {
+    arriba <- elipse(0, 0.005, 0.106, 0.122, seq(-0.1, pi + 0.1, length.out = 24))
+    rbind(arriba, corte)
+  }
+  curva <- function(x, y) as.data.frame(stats::spline(x, y, n = 12))
+  flequillo <- casco(curva(c(-0.088, -0.05, 0.03, 0.088), c(0.01, 0.052, 0.062, 0.01)))
+  raya <- casco(curva(c(-0.09, -0.055, 0.02, 0.09), c(0.0, 0.035, 0.085, 0.0)))
+  medio <- casco(data.frame(x = c(-0.09, -0.075, -0.04, 0, 0.04, 0.075, 0.09), y = c(-0.02, 0.03, 0.065, 0.088, 0.065, 0.03, -0.02)))
+  caida <- function(abajo, ancho) simetrico(c(0.03, 0.1, ancho, ancho, ancho * 0.8, 0.03), c(0.13, 0.11, 0.02, abajo + 0.03, abajo, abajo))
+  t <- seq(-0.35, pi + 0.35, length.out = 9)
+  switch(peinado,
+    corto  = list(atras = NULL, delante = list(flequillo)),
+    raya   = list(atras = NULL, delante = list(raya)),
+    largo  = list(atras = list(caida(-0.225, 0.145)), delante = list(medio)),
+    melena = list(atras = list(caida(-0.12, 0.14)), delante = list(raya)),
+    mono   = list(atras = list(elipse(0, 0.145, 0.052, 0.045)), delante = list(medio)),
+    rizado = list(atras = lapply(t, function(a) elipse(0.095 * cos(a), 0.025 + 0.1 * sin(a), 0.045, 0.045)), delante = list(flequillo)))
+}
+
+# Partes de una persona, de atrás hacia delante. Las medidas son para escala 1 y
+# el centro está en (0, 0).
+partes_persona <- function(peinado, piel, pelo, ropa, sombra) {
+  mover <- function(l) lapply(l, function(p) data.frame(x = p$x, y = p$y + 0.125))
+  h <- pelo_de(peinado)
+  hombros <- simetrico(c(0.02, 0.07, 0.155, 0.205, 0.205, 0.205, 0.205), c(-0.025, -0.025, -0.05, -0.115, -0.23, -0.23, -0.23))
+  cuello <- rbind(data.frame(x = c(-0.042, -0.042), y = c(0.06, -0.025)),
+                  elipse(0, -0.028, 0.062, 0.042, seq(pi, 2 * pi, length.out = 14)),
+                  data.frame(x = c(0.042, 0.042), y = c(-0.025, 0.06)))
+  formas <- c(mover(h$atras), list(hombros, cuello, elipse(0, 0.125, 0.093, 0.11)), mover(h$delante))
+  colores <- c(rep(pelo, length(h$atras)), ropa, sombra, piel, rep(pelo, length(h$delante)))
+  list(formas = formas, colores = colores)
+}
+
+# Persona de cuerpo entero. Mide 1 de alto y los pies están en y = 0.
+partes_de_pie <- function(peinado, piel, pelo, ropa, sombra, pantalon) {
+  k <- 0.63   # tamaño de la cabeza respecto a la del busto
+  tope <- 1 - max(sapply(pelo_de(peinado)$delante, function(p) max(p$y))) * k
+  mover <- function(l) lapply(l, function(p) data.frame(x = k * p$x, y = tope + k * p$y))
+  h <- pelo_de(peinado)
+  espejo <- function(p) data.frame(x = -p$x, y = p$y)
+  brazo <- suavizar(c(0.07, 0.112, 0.128, 0.135, 0.108, 0.1, 0.085), c(0.815, 0.8, 0.7, 0.475, 0.475, 0.64, 0.72))
+  mano <- elipse(0.121, 0.465, 0.0165, 0.026)
+  pierna <- suavizar(c(0.002, 0.002, 0.088, 0.088, 0.082, 0.072, 0.072, 0.026, 0.026, 0.012), c(0.5, 0.5, 0.5, 0.5, 0.3, 0.02, 0.02, 0.02, 0.02, 0.3))
+  zapato <- suavizar(c(0.022, 0.022, 0.09, 0.09, 0.07, 0.024), c(0, 0, 0, 0.012, 0.035, 0.035))
+  torso <- simetrico(c(0.02, 0.05, 0.098, 0.1, 0.088, 0.092, 0.092), c(0.833, 0.833, 0.808, 0.72, 0.6, 0.465, 0.465))
+  cuello <- rbind(data.frame(x = c(-0.027, -0.027), y = c(0.88, 0.832)), elipse(0, 0.832, 0.038, 0.026, seq(pi, 2 * pi, length.out = 14)),
+                  data.frame(x = c(0.027, 0.027), y = c(0.832, 0.88)))
+  formas <- c(mover(h$atras), list(mano, espejo(mano), zapato, espejo(zapato), pierna, espejo(pierna), brazo, espejo(brazo), torso, cuello),
+              mover(c(list(elipse(0, 0, 0.093, 0.11)), h$delante)))
+  colores <- c(rep(pelo, length(h$atras)), piel, piel, pelo, pelo, pantalon, pantalon, ropa, ropa, ropa, sombra, piel, rep(pelo, length(h$delante)))
+  list(formas = formas, colores = colores)
+}
+
+# Une las partes de todas las personas en una sola capa
+capa_personas <- function(d, partes, ancho, alto) {
+  n <- nrow(d)
+  color <- rep_len(d$color, n)
+  gris <- color %in% c(color_contexto, "#BDB2B7", "#DDD5D9")
+  a <- aspectos[(if (is.null(d$tipo)) seq_len(n) - 1 else d$tipo - 1) %% nrow(aspectos) + 1, ]
+  if (!is.null(d$mayor)) a$pelo[d$mayor] <- "#D5CFD1"
+  oscurecer <- function(col, k) grDevices::rgb(t(grDevices::col2rgb(col) * k), maxColorValue = 255)
+  puntos <- do.call(rbind, lapply(seq_len(n), function(i) {
+    p <- if (gris[i]) partes(a$peinado[i], "#E9E3E6", "#B5AAAF", color_contexto, "#DCD4D8", "#BDB2B7")
+         else partes(a$peinado[i], a$piel[i], a$pelo[i], color[i], oscurecer(a$piel[i], 0.88), "#4A3A44")
+    do.call(rbind, lapply(seq_along(p$formas), function(j) {
+      data.frame(x = d$x[i] + ancho[i] * p$formas[[j]]$x, y = d$y[i] + alto[i] * p$formas[[j]]$y,
+                 grupo = 100 * i + j, relleno = p$colores[j])
+    }))
   }))
-  geom_polygon(data = partes, aes(x, y, group = grupo),
-               fill = ifelse(partes$elegida, magenta, "#CFC5CA"))
+  # El borde fino del mismo color suaviza el contorno en la web
+  geom_polygon(data = puntos, aes(x, y, group = grupo), fill = puntos$relleno, colour = puntos$relleno,
+               linewidth = 0.1, inherit.aes = FALSE)
+}
+
+# Una figura por persona. Las seleccionadas van en magenta y las demás, en gris.
+#   d       data.frame con x, y (centro) y elegida o color
+#           tipo (opcional): aspecto de la persona, para repetirla en otra parte
+#           mayor (opcional): TRUE si tiene el pelo cano
+personas <- function(d, escala = 1) {
+  if (is.null(d$color)) d$color <- ifelse(d$elegida, magenta, color_contexto)
+  capa_personas(d, function(peinado, piel, pelo, ropa, sombra, pantalon) partes_persona(peinado, piel, pelo, ropa, sombra),
+                rep(escala, nrow(d)), rep(escala, nrow(d)))
+}
+
+# Personas de cuerpo entero, con los pies en y y la altura indicada en unidades del
+# eje. ancho = 1 conserva la proporción y un valor menor las hace más delgadas.
+personas_de_pie <- function(x, y, altura, color, tipo = seq_along(x), ancho = 1) {
+  d <- data.frame(x = x, y = y, color = color, tipo = tipo)
+  capa_personas(d, partes_de_pie, rep_len(ancho * altura, nrow(d)), rep_len(altura, nrow(d)))
 }
 
 leyenda_personas <- function(x, y) {
