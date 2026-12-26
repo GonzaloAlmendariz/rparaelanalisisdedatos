@@ -257,6 +257,14 @@
     { texto: "Con la relación curva y la variable original, consigue un <i>R</i>² de 65\u00a0% o más sin que desaparezca la curva de los residuos.", cumple: (e, d) => e.datos === "curva" && e.escala === "original" && d.r2 >= 0.65 && d.curvo,
       porque: "Un <i>R</i>² alto no descarta que la forma del modelo sea inadecuada." },
   ];
+  R["valores-influyentes"] = [
+    { texto: "Un caso tiene muchas más horas de estudio que el resto y su puntaje está sobre la recta. ¿Qué ocurre al quitarlo?", ops: ["La pendiente casi no cambia", "La pendiente cambia de signo", "La recta deja de ser válida"], correcta: 0,
+      porque: "Un apalancamiento alto da la posibilidad de mover la recta. El caso la mueve solo si además se aleja de la relación que siguen los demás." },
+    { texto: "Coloca el caso agregado de modo que la pendiente sea negativa.", cumple: (e, d) => d.con.pendiente < 0,
+      porque: "Un solo caso puede invertir la relación que muestran todos los demás. Al reportar solo la pendiente, eso no se nota." },
+    { texto: "Deja el caso en 19 horas y 30 puntos, y consigue que la pendiente con el caso sea de 1.5 o más.", cumple: (e, d) => e.x === 19 && e.y === 30 && d.con.pendiente >= 1.5,
+      porque: "Con más casos, cada uno pesa menos en la recta. La distancia de Cook sigue siendo alta, porque el caso todavía es muy distinto del resto." },
+  ];
   R["variables-control"] = [
     { texto: "Interesa toda la relación entre la educación y la participación. ¿Por cuál variable conviene controlar?", ops: ["Edad", "Interés político", "Conocimiento de los resultados"], correcta: 0,
       porque: "La edad influye en las otras dos. El interés es parte del camino entre ellas, y el conocimiento es una consecuencia de ambas." },
@@ -266,6 +274,14 @@
       porque: "Controlar por más variables no siempre acerca el resultado al valor real. Depende del lugar que ocupa cada una." },
   ];
 
+  R.multicolinealidad = [
+    { texto: "El VIF de una variable es 4. ¿Qué indica?", ops: ["Su efecto es 4 veces mayor que el de las demás variables", "La varianza de su coeficiente es 4 veces la que tendría sin correlación", "La variable explica un 4 % de la variación del resultado"], correcta: 1,
+      porque: "El VIF mide la precisión que se pierde porque las variables comparten información. No mide la importancia de una variable." },
+    { texto: "Con una correlación de 0.90, consigue que los dos coeficientes sean significativos al 5 %.", cumple: (e, d) => e.r === 0.9 && d.p1 < 0.05 && d.p2 < 0.05,
+      porque: "El VIF es el mismo, pero una muestra más grande reduce el error estándar. La correlación entre las variables no impide estimarlas, solo exige más datos." },
+    { texto: "Consigue un VIF mayor que 10 y observa el intervalo de la suma.", cumple: (e, d) => d.vif > 10,
+      porque: "Los intervalos de cada coeficiente se amplían, pero el de la suma no. El modelo sirve para estimar el puntaje, aunque no separe bien el aporte de cada variable." },
+  ];
   R["variables-categoricas"] = [
     { texto: "En una regresión, la categoría de referencia es 0 a 15 años. ¿Qué indica el coeficiente de 15 a 30 años?", ops: ["El precio medio de las viviendas de 15 a 30 años", "La diferencia de precio con las viviendas de 0 a 15 años", "La diferencia de precio con todas las demás viviendas"], correcta: 1,
       porque: "Cada coeficiente compara una categoría con la de referencia, que no aparece en la tabla." },
@@ -411,11 +427,19 @@
     "La recta tiene un <i>R</i>² de 45.4\u00a0% y un valor p menor que 0.001. Se concluye que sus errores se deben solo al azar.",
     ["El <i>R</i>² debe superar 50\u00a0% para concluir eso", "Los residuos siguen una curva, así que parte del error viene de la forma del modelo", VALIDA], 1,
     "Entre 1000 y 2000 metros la recta estima precios mayores que los reales en la mayoría de las viviendas. Un error debido al azar no tendría ese orden.", (e, d, c) => c.includes("45.4"));
+  revision("valores-influyentes", { x: 19, y: 30, casos: 20, semilla: 4 },
+    "Un caso tiene una distancia de Cook mayor que 1. Se elimina de la base y se reporta solo la pendiente sin él, porque así el modelo se ajusta mejor.",
+    ["La distancia de Cook debe ser mayor que 5 para eliminar un caso", "Falta revisar por qué es distinto y mostrar el resultado con él", VALIDA], 1,
+    "La distancia de Cook indica qué caso revisar. Si es un error de registro se corrige, y si es un dato real, quitarlo sin decirlo oculta información.", (e, d) => d.cook > 1);
   revision("variables-control", { tercera: "consecuencia", controla: true, fuerza: 0.8 },
     "Al agregar el conocimiento de los resultados, el <i>R</i>² ajustado sube y la pendiente de la educación queda cerca de 0. Se concluye que la educación casi no se relaciona con la participación.",
     [VALIDA, "El <i>R</i>² ajustado debía bajar", "Se controló por una consecuencia de las dos variables"], 2,
     "El valor real es 0.32. El <i>R</i>² ajustado indica qué tan bien se predice la participación, no qué variables hacen falta para interpretar una pendiente.", (e, d) => d.r2[1] > d.r2[0] && d.dentro.pendiente < 0.12);
 
+  revision("multicolinealidad", { r: 0.9, n: 60, semilla: 8 },
+    "Ningún coeficiente es significativo al 5 %. Se concluye que ni las horas de estudio ni las de clase se relacionan con el puntaje.",
+    ["Las dos comparten información y el modelo no separa sus efectos", "Un coeficiente que no es significativo demuestra que el efecto es 0", VALIDA], 0,
+    "Juntas explican una parte importante del puntaje. Con un VIF de 5.3, los intervalos de cada una son demasiado amplios para distinguir sus efectos.", (e, d) => d.p1 > 0.05 && d.p2 > 0.05 && d.f < 0.001 && d.vif.toFixed(1) === "5.3");
   revision("variables-categoricas", { modelo: "control", ref: "0" },
     "Los coeficientes son \u22121.59 para 15 a 30 años y \u22121.76 para 30 a 45, y los dos son significativos. Se concluye que las viviendas de 30 a 45 años son más baratas que las de 15 a 30.",
     ["Un coeficiente negativo indica que el modelo estima precios negativos", "Cada coeficiente se compara con la referencia, no con el otro grupo", VALIDA], 1,
@@ -520,9 +544,15 @@
   pistas("residuos",
     ["Un valor p bajo dice que la pendiente es distinta de 0. Mira si los residuos se reparten sin orden.", null],
     ["No hay un <i>R</i>² mínimo que garantice eso. Mira el gráfico de residuos.", null, "Si fueran solo azar, los residuos no tendrían un patrón."]);
+  pistas("valores-influyentes",
+    [null, "Eso puede ocurrir si el caso se aleja de la recta. Prueba a moverlo hacia arriba y hacia abajo.", "La recta se puede calcular con el caso o sin él. Compara las dos pendientes."],
+    ["No hay un valor que obligue a eliminar un caso. Los límites de 0.5 y 1 señalan cuáles revisar.", null, "Un mejor ajuste no justifica quitar un dato. Piensa qué información le faltaría a quien lee el resultado."]);
   pistas("variables-control",
     [null, "La educación influye en el interés, y el interés en la participación. Controlarlo quita una parte de la relación.", "Es una consecuencia de las otras dos. Controlarlo altera la relación que se quiere medir."],
     ["Compara la pendiente que se obtiene con el valor real.", "El <i>R</i>² ajustado puede subir aunque la pendiente quede mal estimada.", null]);
+  pistas("multicolinealidad",
+    ["El VIF no compara los efectos. Depende de cuánto se relaciona la variable con las demás explicativas.", null, "Eso lo mide el <i>R</i>², que se calcula con el resultado. El VIF solo usa las variables explicativas."],
+    [null, "Un valor p alto indica que los datos no bastan para descartar el 0. No demuestra que el efecto sea 0.", "Compara los dos valores p con el <i>R</i>² y con el intervalo de la suma."]);
   pistas("variables-categoricas",
     ["El precio medio de ese grupo se obtiene al sumar el coeficiente al de la referencia.", null, "La comparación es con una sola categoría, la que se eligió como referencia."],
     ["Es una diferencia: el precio esperado de esos grupos es menor que el de la referencia, pero sigue siendo positivo.", null, "Cambia la referencia a 15 a 30 años y mira el intervalo de las viviendas de 30 a 45."]);

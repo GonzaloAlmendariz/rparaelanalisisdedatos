@@ -584,6 +584,8 @@
     residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo",
     "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo",
     "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",
+    "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico",
+    multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple",
     interaccion: "moderación moderadora efecto regresión múltiple",
   };
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

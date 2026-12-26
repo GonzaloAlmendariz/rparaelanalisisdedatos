@@ -153,6 +153,17 @@ for (const [a, b, n] of [[80, 30, 10], [90, 30, 10], [40, 40, 10], [10, 0, 30], 
   const d = calcular("prueba-fisher", { a, b, n }), m = `m = matrix(c(${d.a}, ${n - d.a}, ${d.b}, ${n - d.b}), 2, byrow = TRUE); `;
   probar(`${m}fisher.test(m)$p.value`, d.fisher); probar(`${m}suppressWarnings(chisq.test(m, correct = FALSE)$p.value)`, d.chi); probar(`${m}suppressWarnings(chisq.test(m)$p.value)`, d.corregido); probar(`${m}min(suppressWarnings(chisq.test(m))$expected)`, d.minimo);
 }
+// Valores influyentes: apalancamiento, residuo estandarizado y distancia de Cook
+for (const [x, y, casos] of [[19, 30, 20], [7, 98, 10], [0, 40, 50]]) {
+  const d = calcular("valores-influyentes", { x, y, casos, semilla: 4 }), m = `x = c(${[...d.x, x].join(",")}); y = c(${[...d.y, y].join(",")}); m = lm(y ~ x); `;
+  probar(`${m}coef(m)[2]`, d.con.pendiente); probar(`${m}tail(hatvalues(m), 1)`, d.h); probar(`${m}tail(rstandard(m), 1)`, d.res); probar(`${m}tail(cooks.distance(m), 1)`, d.cook);
+}
+// Multicolinealidad: coeficientes, errores, valores p y VIF con los datos simulados
+for (const [r, n, semilla] of [[0.9, 60, 1], [0, 30, 2], [0.95, 90, 3]]) {
+  const s = Datafora.SIMS.multicolinealidad, d = calcular("multicolinealidad", { r, n, semilla }), y = d.x1.map((v, i) => 20 + 2 * v + 2 * d.x2[i] + s.memoria.ruido[i]);
+  const m = `a = c(${d.x1.join(",")}); b = c(${d.x2.join(",")}); y = c(${y.join(",")}); m = lm(y ~ a + b); k = coef(summary(m)); `;
+  probar(`${m}k[2, 1]`, d.b1); probar(`${m}k[3, 1]`, d.b2); probar(`${m}k[2, 2]`, d.ee); probar(`${m}k[2, 4]`, d.p1); probar(`${m}summary(m)$r.squared`, d.r2); probar(`${m}1 / (1 - cor(a, b)^2)`, d.vif); probar(`${m}sqrt(sum(vcov(m)[2:3, 2:3]))`, d.eeSuma);
+}
 // Tablas de contingencia: conteos y porcentajes con varios límites
 for (const [baja, alta] of [[50, 70], [45, 80], [60, 65], [55, 75]]) {
   const d = calcular("tablas-contingencia", { baja, alta, continente: "2", nivel: "1" });
