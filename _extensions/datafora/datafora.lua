@@ -129,20 +129,35 @@ local function agregar_archivos()
   })
 end
 
-local function direccion(s) return DIRECCION .. "#" .. s.id end
+-- Valores que lleva un enlace: ?n=50&prueba=rangos. Los lee leerValores() en datafora.js
+local function consulta(valores)
+  local partes = {}
+  for k, v in pairs(valores or {}) do
+    v = type(v) == "table" and pandoc.utils.stringify(v) or tostring(v)
+    if v ~= "" then partes[#partes + 1] = k .. "=" .. v end
+  end
+  table.sort(partes)
+  return #partes > 0 and "?" .. table.concat(partes, "&") or ""
+end
+
+local function direccion(s, valores) return DIRECCION .. "#" .. s.id .. consulta(valores) end
 local function vistas(s) return "images/datafora/" .. s.id .. ".png" end
 local INDICACION = "Dos resultados de la simulación. Para probar otros valores, ábrela en el navegador."
 local function qr(s) return "images/qr/" .. s.id .. ".png" end
 
--- Texto alternativo de la imagen: los rótulos de los dos resultados (vistas.json)
+-- Los dos resultados de la imagen, cada uno con su rótulo y sus valores (vistas.json)
 local ESTADOS
-local function descripcion(s)
+local function resultados(s)
   if not ESTADOS then
     local archivo = assert(io.open(quarto.utils.resolve_path("vistas.json"), "r"))
     ESTADOS = quarto.json.decode(archivo:read("a"))
     archivo:close()
   end
-  local v = ESTADOS[s.id]
+  return ESTADOS[s.id]
+end
+
+local function descripcion(s)
+  local v = resultados(s)
   return string.format("Dos resultados de la simulación %s. A la izquierda: %s. A la derecha: %s.",
     s.titulo, v[1][1], v[2][1])
 end
@@ -161,7 +176,7 @@ end
 local function impreso_latex(s, en_capitulo, fijo)
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
-  local function latex(t) return (t:gsub("#", "\\#")) end
+  local function latex(t) return (t:gsub("[#&%%]", "\\%0")) end
   local ficha = string.format([[
 \begin{minipage}[c]{2.4cm}\href{%s}{\includegraphics[width=2.2cm]{%s}}\end{minipage}\hfill
 \begin{minipage}[c]{\dimexpr\linewidth-2.7cm\relax}\raggedright
@@ -174,13 +189,17 @@ local function impreso_latex(s, en_capitulo, fijo)
   if not en_capitulo then
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
   end
+  -- Cada mitad de la imagen enlaza a la simulación con los valores de ese resultado
+  local v = resultados(s)
   return pandoc.RawBlock("latex", string.format([[
 %s
 \phantomsection\label{datafora-%s}\noindent
 %s
-\par\medskip\noindent\includegraphics[width=\linewidth]{%s}
+\par\medskip\noindent\sbox0{\includegraphics[width=\linewidth]{%s}}\rlap{\usebox0}%%
+\href{%s}{\rule{0pt}{\ht0}\hspace*{.5\linewidth}}\href{%s}{\rule{0pt}{\ht0}\hspace*{.5\linewidth}}
 \end{figure}
-]], fijo and "\\FloatBarrier\n\\hbox{}\\vfil\\penalty0\\vfilneg\n\\begin{figure}[H]" or "\\begin{figure}[!htbp]", s.id, ficha, vistas(s)))
+]], fijo and "\\FloatBarrier\n\\hbox{}\\vfil\\penalty0\\vfilneg\n\\begin{figure}[H]" or "\\begin{figure}[!htbp]", s.id, ficha, vistas(s),
+    latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2]))))
 end
 
 local function impreso_general(s, en_capitulo)
@@ -195,20 +214,27 @@ local function impreso_general(s, en_capitulo)
   if en_capitulo then
     bloques:insert(2, pandoc.Para({ pandoc.Image(descripcion(s), vistas(s)) }))
     bloques:insert(2, pandoc.Para({ pandoc.Str(INDICACION) }))
+    local v = resultados(s)
+    bloques:insert(4, pandoc.Para({ pandoc.Str("Abrir con estos valores: "),
+      pandoc.Link(v[1][1], direccion(s, v[1][2])), pandoc.Str(" o "),
+      pandoc.Link(v[2][1], direccion(s, v[2][2])), pandoc.Str(".") }))
   end
   return pandoc.Div(bloques)
 end
 
 -- Mención de una simulación que está en otra parte del libro. En la web enlaza a
--- la simulación, y en el PDF, a la página donde está su código QR.
-local function mencion(s)
+-- la simulación, y en el PDF, a la página donde está su código QR. Con valores, como en
+-- {{< datafora ref muestreo n=120 >}}, el enlace de la web y el EPUB la abre con ellos.
+local function mencion(s, valores)
   if quarto.doc.is_format("html:js") then
-    return pandoc.Link(pandoc.Emph(s.titulo), s.pagina .. ".html#datafora-" .. s.id)
+    local q = consulta(valores)
+    return pandoc.Link(pandoc.Emph(s.titulo),
+      q == "" and s.pagina .. ".html#datafora-" .. s.id or "datafora.html#" .. s.id .. q)
   elseif quarto.doc.is_format("latex") then
     return pandoc.RawInline("latex", string.format(
       "\\hyperref[datafora-%s]{\\emph{%s}} (página~\\pageref{datafora-%s})", s.id, s.titulo, s.id))
   end
-  return pandoc.Link(pandoc.Emph(s.titulo), direccion(s))
+  return pandoc.Link(pandoc.Emph(s.titulo), direccion(s, valores))
 end
 
 -- Las simulaciones de un capítulo en una oración, para el final de su resumen
@@ -241,7 +267,7 @@ local function panel_web()
 end
 
 return {
-  ["datafora"] = function(args)
+  ["datafora"] = function(args, kwargs)
     local id = pandoc.utils.stringify(args[1] or "")
     local es_web = quarto.doc.is_format("html:js")
     if es_web then agregar_archivos() end
@@ -256,7 +282,7 @@ return {
     end
 
     if id == "lista" then return lista(pandoc.utils.stringify(args[2] or "")) end
-    if id == "ref" then return mencion(buscar(pandoc.utils.stringify(args[2] or ""))) end
+    if id == "ref" then return mencion(buscar(pandoc.utils.stringify(args[2] or "")), kwargs) end
 
     local s = buscar(id)
     if es_web then return web(s) end
