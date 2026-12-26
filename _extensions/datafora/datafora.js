@@ -546,11 +546,15 @@
   function valoresElegidos(caja) {
     const guia = caja.querySelector(".df-guia");
     if (guia && !guia.hidden) return `<b>${guia.querySelector(".df-guia-titulo").innerHTML}.</b> ${guia.querySelector(".df-guia-detalle").innerHTML}`;
-    return [...caja.querySelectorAll(".df-mandos:not([hidden]) .df-campo")].filter((c) => !c.closest("[hidden]")).map((c) => {
+    const campos = (seccion) => [...seccion.querySelectorAll(".df-campo")].filter((c) => !c.closest("[hidden]")).map((c) => {
       const casilla = c.querySelector("input[type=checkbox]");
       if (casilla) return `${c.querySelector("label").textContent.trim()}: ${casilla.checked ? "sí" : "no"}.`;
       const elegida = c.querySelector("select")?.selectedOptions[0].textContent ?? (c.querySelector("input:checked + span") || c.querySelector("output"))?.innerHTML;
       return elegida ? `${c.querySelector("legend, label").innerHTML}: ${elegida}.` : "";
+    }).filter(Boolean).join(" ");
+    return [...caja.querySelectorAll(".df-mandos:not([hidden]) .df-seccion")].map((seccion) => {
+      const valores = campos(seccion), grupo = seccion.querySelector(".df-sobre");
+      return valores && grupo ? `<b>${grupo.innerHTML}.</b> ${valores}` : valores;
     }).filter(Boolean).join(" ");
   }
   window.addEventListener("beforeprint", () => document.querySelectorAll(".datafora").forEach((caja) => {
