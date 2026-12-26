@@ -499,10 +499,14 @@
       apoyo.hidden = !sim.leyenda && !ayuda;
       const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
       if (pre.textContent !== codigoR) pre.textContent = codigoR;
-      archivo.hidden = !tabla;
-      if (tabla && archivo.dataset.base !== tabla) {
-        archivo.dataset.base = tabla;
-        archivo.innerHTML = `<a class="df-boton" href="https://github.com/gonzaloalmendariz/rparaelanalisisdedatos/blob/main/datos/${tabla}" target="_blank" rel="noopener">Obtener ${tabla}</a><span>El archivo se guarda en la carpeta <code>datos</code> del proyecto.</span>`;
+      // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
+      const alAzar = /\b(rnorm|runif|rexp|rbinom|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
+      const clave = `${tabla || ""} ${alAzar}`;
+      archivo.hidden = !tabla && !alAzar;
+      if (archivo.dataset.base !== clave) {
+        archivo.dataset.base = clave;
+        archivo.innerHTML = (tabla ? `<a class="df-boton" href="https://github.com/gonzaloalmendariz/rparaelanalisisdedatos/blob/main/datos/${tabla}" target="_blank" rel="noopener">Obtener ${tabla}</a><span>El archivo se guarda en la carpeta <code>datos</code> del proyecto.</span>` : "") +
+          (alAzar ? "<span>El código usa valores al azar y su resultado cambia en cada ejecución. Con <code>set.seed(123)</code> en la primera línea, se repite.</span>" : "");
       }
       comprobarRetos(d);
       svg.setAttribute("aria-label", lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : `Gráfico. ${lectura.textContent}`);
