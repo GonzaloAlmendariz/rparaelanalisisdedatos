@@ -67,6 +67,86 @@
     pie: "Los datos son simulados. El botón Usar datos del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
   };
 
+  // Prueba t clásica y de Welch ---------------------------------------------------------------------------------
+  // Mil estudios en los que los dos grupos tienen la misma media en la población: cada rechazo es un error tipo I
+  const ESTUDIOS = 1000, MEDIA_COMUN = 50, MAXIMO = 60;
+  SIMS.varianzas = {
+    estado: { da: 6, db: 18, na: 25, nb: 25, prueba: "clasica", semilla: 12 },
+    miniatura: { na: 45, nb: 10 },
+    controles: [
+      { tipo: "rango", k: "na", grupo: "Grupo A", nombre: "Personas del grupo A", min: 5, max: MAXIMO, paso: 5 },
+      { tipo: "rango", k: "da", nombre: "Desviación estándar de A", min: 4, max: 20, paso: 1 },
+      { tipo: "rango", k: "nb", grupo: "Grupo B", nombre: "Personas del grupo B", min: 5, max: MAXIMO, paso: 5 },
+      { tipo: "rango", k: "db", nombre: "Desviación estándar de B", min: 4, max: 20, paso: 1 },
+      { tipo: "opciones", k: "prueba", grupo: "Prueba", nombre: "Prueba t", ops: [["clasica", "Clásica"], ["welch", "Welch"]] },
+      { tipo: "acciones", ops: [["Generar otros 1000 estudios", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      if (!this.memoria || this.memoria.semilla !== e.semilla) {
+        const u = E.azar(e.semilla * 49979687 + 3);
+        this.memoria = { semilla: e.semilla, z: Float64Array.from({ length: ESTUDIOS * 2 * MAXIMO }, () => E.rnorm(u)) };
+      }
+      const { z } = this.memoria, { na, nb } = e, gl = na + nb - 2, critico = E.qt(0.975, gl);
+      const resumen = (desde, n, de) => { let s = 0, c = 0; for (let i = desde; i < desde + n; i++) { s += z[i]; c += z[i] * z[i]; } const m = s / n; return [m * de, ((c - n * m * m) / (n - 1)) * de * de]; };
+      let clasica = 0, welch = 0, visto;
+      for (let k = 0; k < ESTUDIOS; k++) {
+        const [ma, va] = resumen(2 * MAXIMO * k, na, e.da), [mb, vb] = resumen(2 * MAXIMO * k + MAXIMO, nb, e.db), dif = ma - mb;
+        const ec = Math.sqrt((((na - 1) * va + (nb - 1) * vb) / gl) * (1 / na + 1 / nb)), a = va / na, b = vb / nb, ew = Math.sqrt(a + b), gw = (a + b) ** 2 / (a * a / (na - 1) + b * b / (nb - 1));
+        const pw = Math.abs(dif / ew) < 1.9 ? 1 : 2 * E.pt(-Math.abs(dif / ew), gw);
+        clasica += Math.abs(dif / ec) >= critico; welch += pw <= 0.05;
+        if (!k) visto = { dif, clasica: { ee: ec, p: 2 * E.pt(-Math.abs(dif / ec), gl) }, welch: { ee: ew, p: 2 * E.pt(-Math.abs(dif / ew), gw) } };
+      }
+      const grupo = (desde, n, de) => Array.from({ length: n }, (_, i) => MEDIA_COMUN + de * z[desde + i]);
+      return { a: grupo(0, na, e.da), b: grupo(MAXIMO, nb, e.db), visto, clasica: clasica / ESTUDIOS, welch: welch / ESTUDIOS, tasa: (e.prueba === "clasica" ? clasica : welch) / ESTUDIOS };
+    },
+    preparar(e, av) {
+      const t = tramo(av, 4, 5);
+      return { ...e, da: 6, db: 18, na: Math.round(mezcla(45, 25, t)), nb: Math.round(mezcla(10, 25, t)), prueba: av > 3 && av <= 4 ? "welch" : "clasica" };
+    },
+    pasos: [
+      { titulo: "Los dos grupos", texto: (e) => `En la población los dos grupos tienen la misma media, ${MEDIA_COMUN} puntos. El grupo B es más disperso y tiene menos personas: ${e.nb} frente a ${e.na}.` },
+      { titulo: "La varianza combinada", texto: (e, d) => `La prueba t clásica supone varianzas iguales y las combina en una sola. El grupo grande pesa más, y el error estándar resulta ${num(d.visto.clasica.ee, 1)}. Sin combinarlas, es ${num(d.visto.welch.ee, 1)}.` },
+      { titulo: "Los mil estudios", texto: (e, d) => `Se repite el estudio 1000 veces. Con un \u03b1 de 5\u00a0%, unos 50 deberían rechazar la igualdad por azar. La prueba clásica la rechaza en ${num(1000 * d.clasica)}.` },
+      { titulo: "La prueba de Welch", texto: (e, d) => `La prueba de Welch usa la varianza de cada grupo por separado y rechaza en ${num(1000 * d.welch)} de los mismos 1000 estudios.` },
+      { titulo: "Grupos del mismo tamaño", texto: (e, d) => `Con 25 personas en cada grupo, las varianzas siguen siendo distintas, pero la prueba clásica rechaza en ${num(1000 * d.clasica)} estudios. El problema aparece sobre todo cuando también difieren los tamaños.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 600, x0 = 12, x1 = W - 14, sx = escala(0, 100, x0, x1), acota = (v) => Math.max(0, Math.min(100, v));
+      const alto = chico ? 34 : 48, y0 = chico ? 42 : 50, cada = alto + (chico ? 24 : 30);
+      let s = "";
+      [["Grupo A", d.a, e.da, C.petroleo], ["Grupo B", d.b, e.db, C.azul]].forEach(([nombre, v, de, c], g) => {
+        const y = y0 + g * cada, m = E.media(v);
+        s += texto(2, y - alto / 2 - 5, `${nombre}: ${plural(v.length, "persona", "personas")}`, "start", 'font-weight="600"') + texto(x1, y - alto / 2 - 5, `Desviación: ${num(de)}`, "end", 'class="df-eje"');
+        s += barra(sx(MEDIA_COMUN - de), y - alto / 2, sx(MEDIA_COMUN + de) - sx(MEDIA_COMUN - de), alto, c, 'rx="3" fill-opacity="0.14"');
+        s += v.map((q, i) => punto(sx(acota(q)), y + DISPERSO[i + 100 * g] * (alto - 10), chico ? 3 : 3.8, c, 'fill-opacity="0.7" stroke="#fff" stroke-width="0.6"')).join("");
+        s += linea(sx(m), y - alto / 2, sx(m), y + alto / 2, C.tinta, 3);
+      });
+      const y1 = y0 + cada + alto / 2 + 8;
+      s += ejeX(sx, y1, chico ? "Puntaje" : "Puntaje en el primer estudio. Cada banda abarca una desviación estándar a cada lado", { lista: [0, 25, 50, 75, 100] });
+      // Porcentaje de estudios que rechazan la igualdad
+      const xb = chico ? 62 : 84, sb = escala(0, 0.4, xb, x1 - 48), yb = y1 + (chico ? 92 : 108), paso = chico ? 26 : 34, grueso = chico ? 15 : 18, fin = yb + 2 * paso;
+      const fila = (i, nombre, v, activa, ver) => {
+        const y = yb + i * paso;
+        return texto(2, y + grueso - 3, nombre, "start", activa ? 'font-weight="600"' : "") + capa(ver, barra(xb, y, Math.max(1, (sb(Math.min(0.4, v)) - xb) * ver), grueso, activa ? C.magenta : C.gris, 'rx="3"') + texto(Math.max(sb(Math.min(0.4, v)), sb(0.05)) + 8, y + grueso - 3, pct(v), "start", 'font-weight="600"'));
+      };
+      s += capa(t(2, 2.4), texto(2, yb - (chico ? 22 : 26), chico ? "Estudios que rechazan la igualdad" : "Estudios que rechazan la igualdad de medias, de un total de 1000", "start", 'class="df-eje"') + fila(0, "Clásica", d.clasica, guiado ? av <= 3 || av > 4 : e.prueba === "clasica", t(2.2, 3)) + fila(1, "Welch", d.welch, guiado ? av > 3 && av <= 4 : e.prueba === "welch", t(3, 3.8)) +
+        linea(sb(0.05), yb - 8, sb(0.05), fin, "#fff", 4) + linea(sb(0.05), yb - 8, sb(0.05), fin, C.tinta, 1.6, 'stroke-dasharray="4 4"') + texto(sb(0.05) + 5, yb - 6, "Esperado: 5\u00a0%", "start") + ejeX(sb, fin, "", { lista: [0, 0.1, 0.2, 0.3, 0.4], fmt: (v) => pct(v, 0) }));
+      return { alto: fin + 28, svg: s };
+    },
+    leyenda: [[C.petroleo, "Grupo A"], [C.azul, "Grupo B"], [C.tinta, "Media de la muestra"]],
+    cifras: (e, d) => { const q = d.visto[e.prueba]; return [["Diferencia de medias", num(d.visto.dif, 1)], ["Error estándar", num(q.ee, 1)], ["Valor p", q.p < 0.001 ? "&lt; 0.001" : num(q.p, 3)], ["Error tipo I", pct(d.tasa), C.magenta]]; },
+    lectura(e, d) {
+      const parecidas = Math.abs(Math.log(e.da / e.db)) < 0.2, c = d.clasica, orden = Math.sign(e.da - e.db) * Math.sign(e.na - e.nb);
+      if (e.prueba === "welch") return `Las medias son iguales en la población, así que cada rechazo es un error tipo I. La prueba de Welch lo comete en ${pct(d.welch)} de los estudios${d.welch >= 0.03 && d.welch <= 0.07 ? ", cerca del 5\u00a0% elegido, porque no supone varianzas iguales" : ""}.`;
+      const base = `Las medias son iguales en la población, así que cada rechazo es un error tipo I. La prueba clásica lo comete en ${pct(c)} de los estudios`;
+      if (c > 0.07) return `${base}, más que el 5\u00a0% elegido. ${orden < 0 ? "El grupo más disperso es el más pequeño, y el error estándar queda subestimado." : orden || parecidas ? "" : "Con tan pocas personas, la diferencia entre las varianzas influye aunque los grupos tengan el mismo tamaño."}`;
+      if (c < 0.03) return `${base}, menos que el 5\u00a0% elegido. ${orden > 0 ? "El grupo más disperso es el más grande, y el error estándar queda sobrestimado. La prueba también detecta menos diferencias reales." : ""}`;
+      return `${base}, cerca del 5\u00a0% elegido. ${parecidas ? "Las varianzas son parecidas, como supone la prueba." : orden ? "" : "Las varianzas son distintas, pero los grupos tienen el mismo tamaño y el efecto es pequeño."}`;
+    },
+    codigo: (e) => `estudio = function() {\n  a = rnorm(${e.na}, mean = ${MEDIA_COMUN}, sd = ${e.da})\n  b = rnorm(${e.nb}, mean = ${MEDIA_COMUN}, sd = ${e.db})\n  c(clasica = t.test(a, b, var.equal = TRUE)$p.value,\n    welch = t.test(a, b)$p.value)\n}\n\n# Proporción de estudios que rechazan la igualdad\nvalores_p = replicate(1000, estudio())\nrowMeans(valores_p <= 0.05)`,
+    pie: "En R, <code>t.test()</code> usa la prueba de Welch si no se indica otra cosa. Con pocos casos, la prueba de Levene puede no detectar varianzas distintas.",
+  };
+
   // Comparación de proporciones ----------------------------------------------------------------------------
   // Empieza con datos/votantes.csv: 141 de 200 personas en la zona urbana y 70 de 150 en la rural
   const PUNTOS = (v, d = 1) => `${num(100 * v, d)}\u00a0puntos porcentuales`;
@@ -293,12 +373,15 @@
           const cm = grupos.reduce((s, g, i) => s + g.reduce((r, v) => r + (v - medias[i]) ** 2, 0), 0) / gl;
           return { grupos, medias, ee: Math.sqrt(2 * cm / e.n), dif: pares.map(([a, b]) => medias[a] - medias[b]) };
         });
-        const m = pares.length, critico = { ninguno: E.qt(0.975, gl), bonferroni: E.qt(1 - 0.025 / m, gl), tukey: E.qtukey(0.95, e.k, gl) / Math.SQRT2 };
-        const alguno = {};
-        for (const a in critico) alguno[a] = 1 - E.ptukey(critico[a] * Math.SQRT2, e.k, gl);
-        this.memoria = { clave, gl, pares, m, estudios, critico, alguno };
+        this.memoria = { clave, gl, pares, m: pares.length, estudios, critico: { ninguno: E.qt(0.975, gl) }, alguno: {} };
       }
-      const d = this.memoria, c = d.critico[e.ajuste], errores = d.estudios.map((s) => s.dif.filter((v) => Math.abs(v) > c * s.ee).length);
+      const d = this.memoria;
+      // La distribución de Tukey es lenta de calcular: solo se obtiene el ajuste elegido
+      if (d.alguno[e.ajuste] === undefined) {
+        if (e.ajuste !== "ninguno") d.critico[e.ajuste] = e.ajuste === "tukey" ? E.qtukey(0.95, e.k, d.gl) / Math.SQRT2 : E.qt(1 - 0.025 / d.m, d.gl);
+        d.alguno[e.ajuste] = e.ajuste === "tukey" ? 0.05 : 1 - E.ptukey(d.critico[e.ajuste] * Math.SQRT2, e.k, d.gl);
+      }
+      const c = d.critico[e.ajuste], errores = d.estudios.map((s) => s.dif.filter((v) => Math.abs(v) > c * s.ee).length);
       return { ...d, errores, actual: d.estudios[e.estudio - 1], con: errores.filter(Boolean).length, propios: errores[e.estudio - 1], prob: d.alguno[e.ajuste] };
     },
     preparar: (e, av) => ({ ...e, ajuste: av <= 4 ? "ninguno" : e.ajuste === "ninguno" ? "tukey" : e.ajuste }),

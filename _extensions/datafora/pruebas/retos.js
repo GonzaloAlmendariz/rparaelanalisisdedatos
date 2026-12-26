@@ -23,6 +23,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomia
   "tipos-error": [,{n:150},{n:300,alfa:.045}],
 "comparar-medias":[,{dif:1,n:75},{dif:3,n:5,de:5}],
   "comparar-proporciones": [, { a: 60, b: 50, na: 200, nb: 200 }, { a: 55, b: 50, na: 1000, nb: 1000 }],
+  varianzas: [, { na: 45, nb: 10 }, { na: 10, nb: 45 }],
   "muestras-relacionadas": [, { datos: "simulados", cambio: 4, r: 0.8 }, { datos: "simulados", r: 0, n: 100, semilla: 3 }],
   anova: [,{n:5,entre:1.2,dentro:.8},{entre:.1,dentro:1.6}],
   "comparaciones-multiples": [, { k: 6 }, { ajuste: "tukey", estudio: 19 }],
