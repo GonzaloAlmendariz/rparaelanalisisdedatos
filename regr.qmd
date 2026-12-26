@@ -1692,6 +1692,12 @@ ggplot(stf, aes(x = ingreso, y = satisfaccion, color = zona)) +
 
 Esta diferencia no es solo visual, tiene una implicancia estadística importante: en el modelo aditivo estamos **forzando una media** entre dos relaciones distintas, lo que puede resultar algo simplista. En cambio, el modelo con interacción **permite que cada grupo siga su propia relación**. No siempre es necesario usar interacciones, pero cuando las diferencias entre grupos son significativas, incluirlas **mejora la interpretación y la precisión del análisis**.
 
+La siguiente simulación usa las mismas 200 personas. Elige el modelo aditivo, mueve el *Ingreso de comparación* de 1000 a 5000 soles y observa la distancia entre las dos rectas. Repítelo con el modelo con interacción. ¿En cuál de los dos tiene sentido hablar de una sola diferencia entre zonas?
+
+{{< datafora interaccion >}}
+
+En el modelo aditivo la diferencia es de 1.73 puntos con cualquier ingreso. En el modelo con interacción es de 0.38 puntos entre quienes ganan 1000 soles y de 3.13 entre quienes ganan 5000. Por eso, **cuando hay una interacción, la diferencia entre los grupos se informa para valores concretos de la otra variable**. Elige valores que existan en los datos, porque con un ingreso de 0 soles el modelo también da un resultado y no describe a nadie.
+
 ## Flor y los factores asociados con la confianza
 
 Flor vuelve a su hipótesis: las personas que evalúan mejor la economía del país confían más en las instituciones. Para evaluarla necesita una **VARIABLE RESPUESTA** numérica, así que usa el **índice de confianza** del capítulo 6, el promedio de las respuestas sobre las nueve instituciones, entre ellas el Congreso. Va de 1 (ninguna confianza) a 4 (mucha). Su primera **VARIABLE EXPLICATIVA** es la evaluación de la economía.

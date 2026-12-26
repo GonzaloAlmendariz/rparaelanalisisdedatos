@@ -42,6 +42,9 @@ const CASOS = [
   ["regr", "plano-regresion", {}, "baja 1.7 por cada kilómetro", ["−1.7"]],
   ["regr", "variables-control", {}, "la pendiente pasa de 0.09 a 0.32", ["0.09", "0.32"]],
   ["regr", "variables-control", { tercera: "consecuencia" }, "es 0.33 y al controlar cae a 0.07", ["0.33", "0.07"]],
+  ["regr", "interaccion", { modelo: "aditivo", ref: 1 }, "es de 1.73 puntos con cualquier ingreso", ["1.73 puntos"]],
+  ["regr", "interaccion", { ref: 1 }, "es de 0.38 puntos entre quienes ganan 1000", ["0.38 puntos"]],
+  ["regr", "interaccion", { ref: 5 }, "de 3.13 entre quienes ganan 5000", ["3.13 puntos"]],
   ["solucionario", "tipos-error", { h1: 0.65 }, "de 73.9%", ["73.9 %"]],
   ["solucionario", "tipos-error", { h1: 0.65, n: 400 }, "a 34.2%", ["34.2 %"]],
 ];
@@ -49,8 +52,9 @@ const fallas = [];
 for (const [archivo, id, cambios, frase, cifras] of CASOS) {
   if (!fs.readFileSync(`${archivo}.qmd`, "utf8").includes(frase)) fallas.push(`${archivo}: ya no dice "${frase}"`);
   const sim = Object.create(SIMS[id]), e = { ...SIMS[id].estado, ...cambios };
-  const vistas = sim.cifras(e, sim.calcular(e)).map((c) => String(c[1]).replaceAll("\u00a0", " ").trim());
-  for (const c of cifras) if (!vistas.includes(c)) fallas.push(`${archivo}, ${id} ${JSON.stringify(cambios)}: el texto cita ${c} y la simulación muestra ${vistas.join(", ")}`);
+  const d = sim.calcular(e), vistas = sim.cifras(e, d).map((c) => String(c[1]).replaceAll("\u00a0", " ").trim());
+  const lectura = sim.lectura(e, d).replaceAll("\u00a0", " ");
+  for (const c of cifras) if (!vistas.includes(c) && !lectura.includes(c)) fallas.push(`${archivo}, ${id} ${JSON.stringify(cambios)}: el texto cita ${c} y la simulación muestra ${vistas.join(", ")}`);
 }
 // Cada simulación se inserta una sola vez en los capítulos y tiene sus dos resultados para el PDF
 const todo = fs.readdirSync(".").filter((f) => f.endsWith(".qmd")).map((f) => fs.readFileSync(f, "utf8")).join("\n");

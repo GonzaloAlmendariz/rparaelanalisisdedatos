@@ -22,5 +22,6 @@
   "correlacion-pendiente": [["Distancia en metros", {}], ["Distancia en kilómetros", {"x": "km"}]],
   "plano-regresion": [["Con 1 tienda cercana", {"fija": "tiendas", "tiendas": 1, "residuos": false}], ["Con 9 tiendas cercanas", {"fija": "tiendas", "tiendas": 9, "residuos": false}]],
   "residuos": [["Distancia original", {}], ["Logaritmo de la distancia", {"escala": "log"}]],
-  "variables-control": [["Sin controlar por la edad", {}], ["Controlando por la edad", {"controla": true}]]
+  "variables-control": [["Sin controlar por la edad", {}], ["Controlando por la edad", {"controla": true}]],
+  "interaccion": [["Modelo aditivo", {"modelo": "aditivo"}], ["Modelo con interacción", {}]]
 }
