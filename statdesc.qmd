@@ -188,7 +188,7 @@ Sin embargo, la **mediana** también tiene sus propias limitaciones. Su cálcul
 ```{r}
 #| label: fig-escala
 #| fig-cap: "Media y mediana de 1000 respuestas en una escala de 1 a 4"
-#| fig-asp: 0.41
+#| fig-asp: 0.555
 #| echo: false
 fig_escala()
 ```
@@ -404,8 +404,8 @@ quantile(gapminder_2007$lifeExp, 0.90)
 
 ```{r}
 #| label: fig-percentil
-#| fig-cap: "Percentil 90 de la esperanza de vida, 2007. Cada punto es un país"
-#| fig-asp: 0.42
+#| fig-cap: "Percentil 90 de la esperanza de vida, 2007"
+#| fig-asp: 0.465
 #| echo: false
 fig_percentil(gapminder_2007$lifeExp, 0.90)
 ```
@@ -424,8 +424,8 @@ El rango intercuartílico es especialmente útil cuando los datos contienen valo
 
 ```{r}
 #| label: fig-rango-iqr
-#| fig-cap: "Efecto de un valor atípico en el rango y en el rango intercuartílico (datos de ejemplo)"
-#| fig-asp: 0.42
+#| fig-cap: "Efecto de una persona que se aleja en el rango y en el rango intercuartílico (datos de ejemplo)"
+#| fig-asp: 0.475
 #| echo: false
 fig_rango_iqr()
 ```
@@ -625,8 +625,8 @@ La **moda** de la variable `nivel_esp` es **medio**, ya que es la categorí
 
 ```{r}
 #| label: fig-frecuencias
-#| fig-cap: "Frecuencia, proporción y moda del nivel de esperanza de vida, 2007. Cada cuadro es un país"
-#| fig-asp: 0.385
+#| fig-cap: "Frecuencia, proporción y moda del nivel de esperanza de vida, 2007. Cada bolita es un país"
+#| fig-asp: 0.415
 #| echo: false
 fig_frecuencias(table(gapminder_mod$nivel_esp))
 ```
@@ -1317,8 +1317,8 @@ Debes ser consciente de que la correlación solo captura relaciones lineales. Si
 
 ```{r}
 #| label: fig-no-lineal
-#| fig-cap: "Correlación en una relación lineal y en una relación curva (datos simulados)"
-#| fig-asp: 0.5
+#| fig-cap: "Una relación clara que la correlación no detecta (datos de ejemplo)"
+#| fig-asp: 0.44
 #| echo: false
 fig_no_lineal()
 ```

@@ -171,8 +171,8 @@ ID,Edad,Género,Ingreso
 
 ```{r}
 #| label: fig-csv
-#| fig-cap: "De un archivo CSV a una tabla en R"
-#| fig-asp: 0.29
+#| fig-cap: "Las comas de un archivo CSV indican dónde termina cada columna"
+#| fig-asp: 0.46
 #| echo: false
 fig_csv()
 ```
@@ -309,14 +309,10 @@ colnames(encuesta_csv)
 
 ```{r}
 #| label: fig-funciones-resumen
-#| fig-cap: "Lo que muestra cada función resumen de una tabla (datos de ejemplo)"
-#| fig-asp: 0.395
+#| fig-cap: "Partes de una tabla que muestran `head()`, `tail()` y `dim()`"
+#| fig-asp: 0.41
 #| echo: false
-fig_funciones_resumen(data.frame(
-  genero = c("Masculino", "Femenino", "Femenino", "Masculino", "Femenino", "Masculino"),
-  medio = c("Televisión", "Redes sociales", "Radio", "Periódico", "Televisión", "Radio"),
-  edad = c(34, 25, 55, 41, 29, 62)
-))
+fig_funciones_resumen()
 ```
 
 Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
@@ -364,8 +360,8 @@ encuesta_excel
 
 ```{r}
 #| label: fig-na-cero
-#| fig-cap: "Diferencia entre un valor perdido y un cero (datos de ejemplo)"
-#| fig-asp: 0.32
+#| fig-cap: "Valor perdido y cero, como una caja cerrada y una vacía (datos de ejemplo)"
+#| fig-asp: 0.44
 #| echo: false
 fig_na_cero()
 ```
@@ -1241,8 +1237,8 @@ Un histograma es útil para visualizar la distribución de una variable numéric
 
 ```{r}
 #| label: fig-construir-histograma
-#| fig-cap: "Construcción de un histograma con 20 edades (datos de ejemplo)"
-#| fig-asp: 0.37
+#| fig-cap: "Un histograma hecho con 20 personas (datos de ejemplo)"
+#| fig-asp: 0.5
 #| echo: false
 fig_construir_histograma()
 ```

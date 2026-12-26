@@ -64,8 +64,8 @@ Para trabajar con R necesitamos dos programas: R y un entorno de desarrollo desd
 
 ```{r}
 #| label: fig-r-entorno
-#| fig-cap: "Trabajo conjunto de R y del entorno de desarrollo"
-#| fig-asp: 0.33
+#| fig-cap: "R y el entorno de desarrollo, comparados con un auto"
+#| fig-asp: 0.41
 #| echo: false
 fig_r_entorno()
 ```
@@ -653,8 +653,8 @@ Proporciona un resumen estadístico de los datos: media, desviación estándar, 
 
 ```{r}
 #| label: fig-instalar-cargar
-#| fig-cap: "Instalar un paquete, cargarlo e importar una de sus funciones"
-#| fig-asp: 0.46
+#| fig-cap: "Instalar y cargar un paquete, comparado con una caja de herramientas"
+#| fig-asp: 0.45
 #| echo: false
 fig_instalar_cargar()
 ```
@@ -1082,8 +1082,8 @@ sum(mi_vector > 3)
 
 ```{r}
 #| label: fig-contar-condicion
-#| fig-cap: "Conteo de los elementos que cumplen una condición"
-#| fig-asp: 0.33
+#| fig-cap: "Conteo de los elementos que cumplen una condición, como focos encendidos"
+#| fig-asp: 0.32
 #| echo: false
 fig_contar(mi_vector, 3)
 ```
@@ -1206,8 +1206,8 @@ mi_vector[mi_vector < 5 | mi_vector > 10]
 
 ```{r}
 #| label: fig-condiciones-y-o
-#| fig-cap: "Elementos que quedan con `&` y con `|`"
-#| fig-asp: 0.39
+#| fig-cap: "Elementos que pasan las condiciones con `&` y con `|`"
+#| fig-asp: 0.55
 #| echo: false
 fig_y_o(mi_vector)
 ```

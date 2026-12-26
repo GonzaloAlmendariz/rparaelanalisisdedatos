@@ -38,8 +38,8 @@ Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y 
 
 ```{r}
 #| label: fig-etapas-estudio
-#| fig-cap: "Diseño, descripción e inferencia en una encuesta (datos de ejemplo)"
-#| fig-asp: 0.41
+#| fig-cap: "Diseño, descripción e inferencia, como al probar una sopa"
+#| fig-asp: 0.445
 #| echo: false
 fig_etapas_estudio()
 ```
@@ -143,7 +143,7 @@ Al hablar de muestreo, es inevitable considerar la **representatividad**. La rep
 ```{r}
 #| label: fig-sesgo-seleccion
 #| fig-cap: "Tiempo de viaje según la forma de elegir la muestra (datos de ejemplo)"
-#| fig-asp: 0.395
+#| fig-asp: 0.445
 #| echo: false
 fig_sesgo_seleccion()
 ```
@@ -273,7 +273,7 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
     ```{r}
     #| label: fig-muestreo-intencional
     #| fig-cap: "Muestreo intencional: se elige a quien lidera cada organización"
-    #| fig-asp: 0.395
+    #| fig-asp: 0.33
     #| echo: false
     fig_intencional()
     ```

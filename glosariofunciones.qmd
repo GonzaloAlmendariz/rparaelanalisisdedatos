@@ -472,8 +472,8 @@ Con estas transformaciones, se evita que registros iguales aparezcan como difere
 
 ```{r}
 #| label: fig-glos-texto
-#| fig-cap: "Un nombre después de cada paso de limpieza. En gris, los espacios"
-#| fig-asp: 0.415
+#| fig-cap: "Un nombre después de cada paso de limpieza"
+#| fig-asp: 0.445
 #| echo: false
 fig_limpiar_texto()
 ```
@@ -727,8 +727,8 @@ library(dplyr)
 
 ```{r}
 #| label: fig-glos-verbos
-#| fig-cap: "Efecto de seis funciones de dplyr en una tabla"
-#| fig-asp: 0.4
+#| fig-cap: "Seis funciones de dplyr, si cada fila fuera una persona"
+#| fig-asp: 0.625
 #| echo: false
 fig_verbos()
 ```
