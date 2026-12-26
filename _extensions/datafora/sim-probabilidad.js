@@ -351,7 +351,7 @@
       s += ejeX(sx, y1, "");
       // Segundo eje: la misma escala en desviaciones estándar
       const yz = y1 + 42;
-      const cada = sx(e.s) - sx(0) < 34 ? 2 : 1;
+      const cada = Math.ceil(34 / (sx(e.s) - sx(0)));
       let escalaZ = "";
       for (let z = -6; z <= 6; z++) {
         const v = e.m + z * e.s;

@@ -376,7 +376,7 @@
           return punto(sx(v), mezcla(y1 - 5 - 14 * u(), sy(r + 0.5), sube), 3, C.azul, `fill-opacity="${(0.6 * p(0)).toFixed(2)}"`);
         }).join(""));
       }
-      const yc = y1 + (chico ? 44 : 60), h = chico ? 24 : 30, corte = (v, t, ancla, dx) => linea(sx(v), y0, sx(v), yc + h / 2, C.magenta, 1.4, 'stroke-dasharray="4 3"') + (t ? texto(sx(v) + dx, y0 - 6, t, ancla) : "");
+      const yc = y1 + (chico ? 44 : 60), h = chico ? 24 : 30, corte = (v, t, ancla, dx) => linea(sx(v), y0, sx(v), yc + h / 2, C.magenta, 1.4, 'stroke-dasharray="4 3"') + (t ? texto(sx(v) + dx, y0 + (dx > 0 && sx(v) < x0 + 110 ? 10 : -6), t, ancla) : "");
       s += ejeX(sx, y1, "", { fmt: (v) => num(v) });
       s += capa(p(2), corte(d.q1) + corte(d.q2, "Mediana", d.q2 > (S.dom[0] + S.dom[1]) / 2 ? "end" : "start", d.q2 > (S.dom[0] + S.dom[1]) / 2 ? -5 : 5) + corte(d.q3));
       let caja = barra(sx(d.q1), yc - h / 2, sx(d.q3) - sx(d.q1), h, C.magenta, `fill-opacity="0.22" stroke="${C.magenta}" stroke-width="1.6" rx="3"`);

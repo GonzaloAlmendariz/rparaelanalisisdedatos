@@ -23,7 +23,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }],
   bootstrap: [,{n:350}],
   permutacion: [,{n:20}],
   "recta-regresion": [,{a:13.7,b:-2}],
-  "correlacion-pendiente": [,{x:"km",y:"uno"}],
+  "correlacion-pendiente": [,{x:"km",y:"uno"},{queda:40}],
   "plano-regresion": [,{giro:-26,altura:0},{fija:"tiendas",tiendas:9}],
   residuos: [, { escala: "log" }, { datos: "curva", fuerza: 0.6 }],
   "variables-control": [, { fuerza: 1, n: 300 }, { tercera: "intermedia", controla: true }]};
