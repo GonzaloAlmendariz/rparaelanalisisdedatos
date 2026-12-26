@@ -128,7 +128,7 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
     .df-cuerpo > * { grid-column: 1; }
     .df-cuerpo > .df-panel { grid-column: 2; grid-row: 1 / span 4; border-block: 0; border-left: 1px solid var(--df-linea); }
     .df-pestanas button { padding: 0 4px; font-size: var(--df-t-apoyo); }
-    .df-navegar { gap: 6px; }
+    .df-navegar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; text-align: center; }
     .df-navegar .df-sobre { white-space: nowrap; }
     .df-navegar .df-boton { padding: 0 5px; }
   }
@@ -268,6 +268,7 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
 .df-globo footer span { margin-right: auto; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
 .df-cerrar { position: absolute; top: 8px; right: 8px; width: var(--df-alto); height: var(--df-alto); border: 0; border-radius: var(--df-r-2); background: none; color: var(--df-tinta-2); font-size: var(--df-t-titulo); line-height: 1; cursor: pointer; }
 .df-cerrar:hover { background: var(--df-suave); }
+@media (max-height: 480px) and (min-width: 560px) { .df-globo { width: 264px; padding: 14px; } .df-globo footer { gap: 6px; margin-top: 10px; } .df-globo footer span { white-space: nowrap; } .df-globo .df-boton { padding-inline: 7px; } }
 @media (prefers-reduced-motion: reduce) { .df-foco, .df-globo { transition: none; } .df-menu, .df-guia-detalle:not(:empty) { animation: none; } }
 
 @container (max-width: 699px) {
