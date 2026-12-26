@@ -10,6 +10,7 @@ execute:
 #| include: false
 library(tidyverse)
 source("estilos/configurar.R")
+source("estilos/conceptos.R")
 ```
 
 Ya hemos visto cómo el **Teorema del Límite Central** nos ayuda a entender el comportamiento de las medias de múltiples muestras aleatorias. En otras palabras, si extraemos muchas muestras de una población y calculamos sus medias, los valores obtenidos formarán una nueva distribución, conocida como **distribución muestral de la media**. A medida que aumenta el tamaño de cada muestra, esta distribución tenderá a parecerse cada vez más a una **distribución normal**, sin importar la forma de la distribución original de los datos.
@@ -60,6 +61,14 @@ Entre los métodos inferenciales que utilizamos están:
 
 -   **Contraste de hipótesis**: Nos permite evaluar afirmaciones o suposiciones sobre la población. Para ello, planteamos una hipótesis inicial (la hipótesis nula) y la comparamos con una hipótesis alternativa. Usamos los datos de nuestra muestra (estadístico observado) para decidir si tenemos evidencia suficiente para rechazar la hipótesis nula en favor de la alternativa.
 
+```{r}
+#| label: fig-estimacion-contraste
+#| fig-cap: "Estimación y contraste de hipótesis con una misma encuesta de 350 personas"
+#| fig-asp: 0.72
+#| echo: false
+fig_estimacion_contraste()
+```
+
 Ambos métodos aprovechan la idea de la distribución muestral. Gracias al Teorema del Límite Central, sabemos que al recolectar los estadísticos de múltiples muestras estos siguen una distribución aproximadamente normal, bajo ciertas condiciones [@casella2024inference]. En este capítulo, exploraremos cómo aplicar estas técnicas para extraer conclusiones sobre una población basándonos en una muestra aleatoria representativa.
 
 ## Estimación
@@ -73,6 +82,16 @@ Para cuantificar esta incertidumbre, utilizamos el **intervalo de confianza**, q
 La estimación es el proceso de construir un intervalo que, a partir de un estadístico calculado en una muestra, nos permite aproximarnos al valor del parámetro poblacional desconocido. Gracias al Teorema del Límite Central (TLC), sabemos que, bajo ciertas condiciones, la distribución de este estadístico tenderá a seguir una distribución normal.
 
 Entonces, utilizando las características de la distribución normal podemos construir intervalos de confianza. En particular, la **regla empírica (68-95-99.7)** nos dice que aproximadamente el **68%**, **95%** y **99.7%** de los valores de una distribución normal se encuentran dentro de **uno, dos o tres desviaciones estándar** de la media, respectivamente (5.3). Utilizando esta información, podemos calcular intervalos que reflejen con un grado de confianza el rango en el que es probable que se encuentre el parámetro poblacional.
+
+El 95 % de las medias muestrales está a menos de 1.96 errores estándar de la media de la población. En nuestro ejemplo esa distancia es de 1 cm. Si medimos la misma distancia alrededor de la media de nuestra muestra, el intervalo alcanza la media de la población. Eso ocurre en el 95 % de las muestras.
+
+```{r}
+#| label: fig-misma-distancia
+#| fig-cap: "Distribución de las medias muestrales e intervalo de confianza del 95 % de una muestra, con una altura media poblacional de 170 cm"
+#| fig-asp: 0.63
+#| echo: false
+fig_misma_distancia()
+```
 
 Habíamos visto que, en la distribución muestral, la desviación estándar se convierte en el **error estándar**, por lo que debemos calcularlo primero. Su fórmula varía según el tipo de variable y el estadístico que estemos analizando.
 
@@ -102,6 +121,14 @@ donde:
 
 En ambos casos, el error estándar nos indica cuánto esperaríamos que varíe el estadístico muestral (ya sea la media o la proporción de una muestra) respecto al valor real del parámetro poblacional.
 
+```{r}
+#| label: fig-ee-muestra
+#| fig-cap: "El error estándar de la media según el tamaño de la muestra, con una desviación estándar de 10"
+#| fig-asp: 0.75
+#| echo: false
+fig_error_por_muestra(50, 10, c(25, 100, 400), "Media de cada muestra")
+```
+
 Observa como el tamaño de la muestra ($n$) aparece en el denominador de ambas fórmula. Esto significa que **a medida que la muestra crece, el error estándar disminuye**. En términos intuitivos, cuanto más grande sea la muestra, más información tendremos sobre la población, lo que reduce la variabilidad entre las estimaciones obtenidas a partir de diferentes muestras.
 
 ### Nivel de Confianza y Alfa
@@ -118,6 +145,16 @@ Esta relación inversa nos obliga a elegir un nivel de confianza que equilibre n
 
 **99%** (mayor certeza, pero con un intervalo más amplio).
 
+Para obtener un intervalo más angosto con la misma confianza hace falta una muestra más grande. Si cuadruplicamos el número de personas, el ancho del intervalo se reduce a la mitad.
+
+```{r}
+#| label: fig-ancho-intervalo
+#| fig-cap: "Intervalo de confianza del 95 % para la altura media con muestras de distinto tamaño. Cada punto es una persona"
+#| fig-asp: 0.59
+#| echo: false
+fig_ancho_intervalo()
+```
+
 Este nivel de confianza se relaciona directamente con **alfa** ($\alpha$), que es el complemento del nivel de confianza. $\alpha$ representa la **probabilidad de error** o el **riesgo de equivocación** que estamos dispuestos a aceptar (ver *Tipos de error*)
 
 $$ \alpha = 1 - \text{Nivel de Confianza} $$
@@ -131,6 +168,24 @@ Por ejemplo:
 -   Si optamos por un nivel de confianza del **99%**, entonces $\alpha = 0.01$.
 
 En el caso de un intervalo de confianza del 95%, $\alpha = 0.05$, lo que significa que, de cada 100 intervalos construidos con este método, unos 5 no contendrían el verdadero valor poblacional. El intervalo que ya calculamos lo contiene o no lo contiene; el porcentaje habla del método. Este margen de error del 5% normalmente se reparte en ambos extremos de la distribución (2.5% a la izquierda y 2.5% a la derecha) pero en algunas pruebas también puede distribuirse a un solo lado.
+
+```{r}
+#| label: fig-cien-intervalos
+#| fig-cap: "Intervalos de confianza del 95 % de cien muestras de la misma población (simulación). La línea marca la media de la población"
+#| fig-asp: 0.62
+#| echo: false
+fig_cien_intervalos(170, 10, 50, semilla = 12, "Altura media (cm)")
+```
+
+El intervalo describe la media de la población, no a las personas. Con una muestra de 350, la media se estima en un rango de unos 2 cm, pero muy pocas personas tienen una altura dentro de ese rango.
+
+```{r}
+#| label: fig-intervalo-personas
+#| fig-cap: "Alturas de 24 personas e intervalo de confianza del 95 % para la media, con una muestra de 350 personas (datos simulados)"
+#| fig-asp: 0.53
+#| echo: false
+fig_ic_personas()
+```
 
 Para construir un **intervalo de confianza** al estimar una proporción, debemos determinar **cuántos errores estándar** debemos desplazarnos a la izquierda y a la derecha de la media de la distribución muestral para capturar un área de la distribución que corresponda al nivel de confianza seleccionado. ¿Recuerdas el **valor z** en la distribución normal? (5.5). La distribución de las proporciones muestrales sigue aproximadamente una **distribución normal**, lo que nos permite utilizar los **valores críticos** $z$ para definir los límites del intervalo.
 
@@ -151,6 +206,16 @@ Esta estimación introduce **incertidumbre adicional**, lo que nos obliga a usar
 La diferencia entre la distribución t y la normal es más notable en muestras pequeñas. A medida que el tamaño de la muestra aumenta, la estimación de la desviación estándar poblacional mejora, y la distribución t se aproxima cada vez más a la normal. Generalmente, cuando el tamaño muestral es mayor a **30 observaciones**, la diferencia entre ambas distribuciones es mínima.
 
 La forma de la distribución t está determinada por un parámetro llamado **grados de libertad** ($df$, **d**egrees of **f**reedom), que refleja cuánta información útil tenemos en los datos para estimar la variabilidad. Los grados de libertad indican **cuántos valores en la muestra pueden variar libremente antes de que el resto esté completamente determinado**. Por ejemplo, si tenemos una muestra de $n$ datos **solo** $n - 1$ **valores pueden tomar cualquier valor antes de que el último quede determinado automáticamente**. Entonces, los grados de libertad se calculan como $df = n - 1$.
+
+Tomemos cuatro personas con una altura media de 170 cm. Tres de ellas pueden tener cualquier altura, pero la cuarta queda fija, porque las cuatro alturas deben sumar 680 cm. Hay tres grados de libertad.
+
+```{r}
+#| label: fig-grados-libertad
+#| fig-cap: "Grados de libertad en dos muestras de cuatro personas con la misma altura media"
+#| fig-asp: 0.455
+#| echo: false
+fig_grados_libertad()
+```
 
 Cuando el número de grados de libertad es bajo, la distribución t tiene colas más gruesas que la normal, reflejando la mayor incertidumbre en la estimación de la variabilidad. A medida que los grados de libertad aumentan, la distribución t se estrecha y se parece más a la normal.
 
@@ -186,6 +251,14 @@ donde:
 -   $z$ o $t$ es el valor correspondiente al nivel de confianza deseado de la distribución normal ($z$) o t de Student($t$),
 
 -   $\text{EE}$ es el error estándar.
+
+```{r}
+#| label: fig-partes-intervalo
+#| fig-cap: "Partes de un intervalo de confianza del 95 % para una media"
+#| fig-asp: 0.46
+#| echo: false
+fig_partes_intervalo()
+```
 
 Este intervalo nos da un rango dentro del cual esperamos que se encuentre la verdadera media poblacional con el nivel de confianza seleccionado. Por ejemplo, para una distribución normal.
 
@@ -566,6 +639,14 @@ Aunque existen diversas pruebas, todas siguen un **proceso estructurado y sistem
 
 ### Pasos del Contraste de Hipótesis
 
+```{r}
+#| label: fig-pasos-contraste
+#| fig-cap: "Los cinco pasos del contraste, con una encuesta en la que el 60 % apoya a un partido"
+#| fig-asp: 0.41
+#| echo: false
+fig_pasos_contraste()
+```
+
 **I. Planteamiento de Hipótesis**:
 
 Comenzamos formulando dos hipótesis opuestas:
@@ -586,6 +667,16 @@ Dependiendo de la dirección en la que buscamos evidencia contra $H_0$ el análi
 Incluso si $H_0$ es cierta, los resultados de una muestra pueden fluctuar debido a la variación aleatoria. Sin embargo, estas fluctuaciones siguen un patrón: la mayoría de los valores observados estarán cerca de la media de la distribución nula, y conforme nos alejamos de esta media, los valores se vuelven menos probables. Esto significa que, en cualquier prueba de hipótesis, necesitamos un criterio que nos ayude a determinar **cuándo un resultado es lo suficientemente diferente de lo esperado bajo** $H_0$ **como para considerarlo significativo**. Para hacer esta comparación, necesitamos una **distribución de referencia** que nos muestre cómo se comportaría nuestro estadístico (como la media o la proporción) **si la hipótesis nula fuera verdadera**.
 
 Al igual que podemos construir una distribución de posibles valores para el estadístico observado, podemos construir una **distribución para la hipótesis nula**. Recordando el Teorema del Límite Central (TLC), sabemos que, si tomamos muchas muestras de una población y calculamos su estadístico (como la media), los resultados tienden a seguir una distribución aproximadamente normal alrededor del valor supuesto por la hipótesis nula. Esta distribución para la hipótesis nula nos indica **qué tan probable es obtener diferentes valores del estadístico bajo la suposición de que no hay efecto o diferencia real**.
+
+Partamos de una población donde el apoyo es exactamente del 50 %, como plantea $H_0$. En cada encuesta elegimos diez personas al azar y anotamos el porcentaje de apoyo. Al repetirla cien veces se forma la distribución nula.
+
+```{r}
+#| label: fig-mundo-nulo
+#| fig-cap: "Formación de la distribución nula con cien encuestas simuladas de diez personas. En magenta, quienes apoyan. Cada punto es una encuesta"
+#| fig-asp: 0.475
+#| echo: false
+fig_mundo_nulo()
+```
 
 ```{r}
 #| label: fig-distribucion-nula
@@ -719,11 +810,39 @@ $$
   \text{Región de rechazo: } |t| > t_{\text{crítico}} \quad \text{o} \quad |z| > z_{\text{crítico}}
 $$
 
+El valor $z$ indica cuántos errores estándar hay entre la hipótesis nula y el valor observado. En una encuesta de 350 personas, un error estándar equivale a 2.67 puntos porcentuales. Por eso los 10 puntos entre 50 % y 60 % son 3.74 errores estándar.
+
+```{r}
+#| label: fig-distancia-ee
+#| fig-cap: "Distancia entre la hipótesis nula y el resultado de una encuesta de 350 personas, medida en errores estándar (EE)"
+#| fig-asp: 0.475
+#| echo: false
+fig_distancia_ee()
+```
+
 El valor $t$ o $z$ observado puede estar tanto a la izquierda como a la derecha, por ello su valor absoluto.
 
 En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado.
 
 {{< datafora valor-p >}}
+
+```{r}
+#| label: fig-valor-p
+#| fig-cap: 'Valor p de tres resultados en una prueba bilateral: área de la distribución nula igual de alejada que el resultado observado o más. Decisión con $\alpha = 0.05$'
+#| fig-asp: 0.85
+#| echo: false
+fig_valor_p()
+```
+
+El valor p también se puede contar. Simulamos 200 encuestas de 100 personas con $H_0$ cierta y las comparamos con una encuesta donde el apoyo es del 61 %. Solo siete se alejan del 50 % tanto como ella, o más. Esa proporción, 0.035, es una aproximación del valor p.
+
+```{r}
+#| label: fig-valor-p-conteo
+#| fig-cap: "Valor p como proporción de encuestas simuladas igual de alejadas del 50 % que la observada, o más. Cada punto es una encuesta de 100 personas"
+#| fig-asp: 0.53
+#| echo: false
+fig_valor_p_conteo()
+```
 
 Hay que ser cautelosos ya que con este proceso es que no estamos diciendo que $H_0$ sea absolutamente falsa, sino que el resultado observado en nuestra muestra es **lo suficientemente improbable** como para justificar dudar de ella y considerar que $H_1$ es más plausible.
 
@@ -915,6 +1034,26 @@ fig_nula(function(x) dnorm(x, p_nula, error_estandar),
 
 Dado que la proporción muestral observada (0.6) cae claramente dentro de la región de rechazo, por encima de 0.552, el p-valor es extremadamente pequeño (0.000226), lo que indica que es altamente improbable obtener una proporción muestral tan distante de 0.5 solo por azar. Por lo tanto, **rechazamos** $H_0$: la proporción de personas que votarían por el partido A es distinta de 50%.
 
+El intervalo de confianza del 95 % y el contraste bilateral con $\alpha = 0.05$ suelen llevar a la misma decisión. En la altura media, el valor de $H_0$ está dentro del intervalo y no se rechaza. En el voto por el partido A está fuera y se rechaza.
+
+```{r}
+#| label: fig-ic-contraste
+#| fig-cap: "Intervalos de confianza del 95 % y valor de la hipótesis nula en los dos ejemplos del capítulo"
+#| fig-asp: 0.57
+#| echo: false
+fig_ic_contraste()
+```
+
+Un resultado significativo no siempre es importante. Un apoyo del 52 % no permite rechazar que sea del 50 % con 100 ni con 1000 personas, pero sí con 10 000. La diferencia es de dos puntos en los tres casos, por lo que conviene interpretar su tamaño además del valor p.
+
+```{r}
+#| label: fig-significancia-tamano
+#| fig-cap: "Un apoyo del 52 % frente a una hipótesis nula de 50 %, con tres tamaños de muestra"
+#| fig-asp: 0.58
+#| echo: false
+fig_significancia_tamano()
+```
+
 ### Tipos de error
 
 Debemos ser conscientes de que al realizar una prueba estadística estamos **tomando una decisión**. Al generar una zona de rechazo, estamos marcando un límite que determina si los resultados son o no significativos. Esta decisión es dicotómica (si/no) y, por tanto, tiene sus **limitaciones**. Para empezar, muchas veces la realidad no es tan simple, y otras veces la intrínseca variabilidad aleatoria de nuestra muestra puede llevarnos a cometer errores al momento de tomar la decisión.
@@ -950,6 +1089,14 @@ Para desglosar la tabla. En el veredicto pueden suceder **cuatro situaciones dis
 
 -   **Decisión correcta: Se absuelve a un inocente**\
     Ocurre cuando no se rechaza la hipótesis nula ($H_0$) y esta es verdadera. En el juicio, esto significa que el acusado es realmente inocente y la decisión tomada es declararlo inocente. En términos estadísticos, corresponde a un verdadero negativo, lo que implica que no se comete un error.
+
+```{r}
+#| label: fig-juicio
+#| fig-cap: 'Resultados esperados de 200 juicios con $\alpha = 0.05$ y un poder del 80 %. En magenta, el error tipo I, y en ocre, el error tipo II'
+#| fig-asp: 0.63
+#| echo: false
+fig_juicio()
+```
 
 Existe una relación directa entre los tipos de error y el poder de la prueba. Si reducimos la probabilidad de cometer un error tipo I ($\alpha$), generalmente aumentamos la probabilidad de cometer un error tipo II ($\beta$), y viceversa. Recuerda que somos nosotros quienes elegimos el nivel de confianza que queremos tener y que $1 - \text{Nivel de confianza} = \alpha$. Por lo que el nivel de confianza que escojamos también determina el nivel de error tipo I ($\alpha$) que estamos dispuestos a aceptar.
 
@@ -1068,8 +1215,9 @@ De la misma forma, el **tamaño de la muestra (**$n$) afecta la precisión de nu
 #| fig-cap: "Poder de la prueba según el tamaño de la muestra"
 #| fig-asp: 0.85
 #| echo: false
-fig_errores(data.frame(panel = c("Muestra pequeña", "Muestra grande"),
-                       h0 = 0.60, h1 = 0.72, ee = c(0.08, 0.03)))
+# Error estándar de una proporción de 60 % con cada tamaño de muestra
+fig_errores(data.frame(panel = c("Muestra de 40 personas", "Muestra de 160 personas"),
+                       h0 = 0.60, h1 = 0.72, ee = sqrt(0.6 * 0.4 / c(40, 160))))
 ```
 
 La diferencia real que suponemos entre la media bajo la hipótesis alternativa ($H_1$) y la media bajo la hipótesis nula ($H_0$) también influye en la probabilidad de cometer errores y en la capacidad de detectar un efecto real. Cuando la diferencia entre $H_0$ y $H_1$ es pequeña, las distribuciones se superponen significativamente, lo que dificulta distinguir entre ambas y **aumenta la probabilidad de cometer un error tipo II** ($\beta$), es decir, no rechazar $H_0$ cuando en realidad $H_1$ es verdadera. En este caso, el poder de la prueba ($1 - \beta$) es menor, lo que significa que la prueba tiene menos capacidad para detectar cambios reales. En contraste, cuando la media de $H_1$ está más alejada de $H_0$, la superposición entre las distribuciones disminuye, facilitando la detección de diferencias y **reduciendo la probabilidad de error tipo II**, aumentando así el poder de la prueba.
@@ -1091,6 +1239,14 @@ fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 pun
 ## Supuestos en la inferencia
 
 Todo esto suena muy bien, pero cuidado: **Hacer inferencia estadística implica asumir ciertos supuestos sobre los datos y la forma en que fueron recolectados**. Estos supuestos no son simples formalidades, sino condiciones necesarias para que los métodos sean válidos y los resultados confiables. Si alguno de estos supuestos no se cumple, las conclusiones pueden ser erróneas o, peor aún, engañosas.
+
+```{r}
+#| label: fig-supuestos
+#| fig-cap: "Supuestos de la inferencia, con un ejemplo en el que se cumplen y otro en el que no"
+#| fig-asp: 0.5
+#| echo: false
+fig_supuestos()
+```
 
 **Muestreo aleatorio e independencia de las observaciones**
 
