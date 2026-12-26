@@ -433,6 +433,12 @@ sd(ingresos_imputados)
 
 El promedio sigue siendo 2000 soles, pero la desviación estándar, que mide cuánto se alejan los datos del promedio y que veremos en el siguiente capítulo, baja de 1360 a 1111. Las dos personas sin respuesta recibieron el mismo ingreso, así que los datos parecen variar menos de lo que varían. Cuantos más valores se reemplazan de esta manera, mayor es la distorsión.
 
+En la siguiente simulación conocemos los ingresos que faltan, así que podemos comparar cada opción con el valor real. Al inicio, las personas que más ganan son las que menos responden. En *Tratamiento*, pasa de *Eliminar* a *Media* y observa qué ocurre con la media y con la desviación estándar. Después cambia el motivo a *Pérdida al azar*.
+
+{{< datafora datos-faltantes >}}
+
+Cuando faltan sobre todo los ingresos altos, la media obtenida es de 2118 soles y la real, de 2471. Reemplazar por la media deja ese resultado igual y baja la desviación estándar de 645 a 538, todavía más lejos de la real, que es 831. Si los datos se pierden al azar, la media de quienes respondieron es de 2475 soles, casi la real. La tercera opción, *Regresión*, estima cada ingreso a partir de los años de educación, con una técnica que veremos en el capítulo 8. Con los datos iniciales la media sube a 2296, así que corrige solo una parte. **Lo que conviene hacer depende del motivo por el que faltan los datos**, y en una encuesta real ese motivo no se conoce con seguridad.
+
 Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la **imputación múltiple** del paquete `mice`, que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.
 
 Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.

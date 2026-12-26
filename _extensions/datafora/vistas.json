@@ -1,6 +1,7 @@
 {
   "muestreo": [["Aleatorio simple, 60 personas", {}], ["Por conveniencia, 120 personas", {"metodo": "conveniencia", "n": 120}]],
   "verbos-dplyr": [["Tabla inicial", {}], ["Tabla final", {"av": 6}]],
+  "datos-faltantes": [["Eliminar las filas sin ingreso", {}], ["Reemplazar por la media", {"trato": "media"}]],
   "centro-dispersion": [["Ingreso de la persona 7: 2200", {}], ["Ingreso de la persona 7: 9000", {"x7": 9000}]],
   "histograma": [["Intervalos de 1 año", {"ancho": 1}], ["Intervalos de 20 años", {"ancho": 20}]],
   "correlacion": [["Sin el caso atípico", {}], ["Con el caso atípico", {"atipico": true}]],
