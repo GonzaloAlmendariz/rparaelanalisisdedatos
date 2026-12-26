@@ -79,7 +79,8 @@
     const codigo = crear("details", "df-codigo", "<summary>Código en R</summary>");
     const pre = crear("pre"), copiar = crear("button", "df-boton", "Copiar");
     copiar.type = "button";
-    codigo.append(pre, copiar);
+    const archivo = crear("div", "df-archivo");
+    codigo.append(pre, copiar, archivo);
     codigo.dataset.ayuda = "codigo";
     caja.append(cabeza, cuerpo, aviso);
     if (sim.pie) lectura.after(crear("p", "df-pie", sim.pie));
@@ -427,7 +428,13 @@
       nota.textContent = ayuda;
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
-      pre.textContent = sim.codigo(e, d);
+      const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
+      if (pre.textContent !== codigoR) pre.textContent = codigoR;
+      archivo.hidden = !tabla;
+      if (tabla && archivo.dataset.base !== tabla) {
+        archivo.dataset.base = tabla;
+        archivo.innerHTML = `<a class="df-boton" href="https://github.com/gonzaloalmendariz/rparaelanalisisdedatos/blob/main/datos/${tabla}" target="_blank" rel="noopener">Obtener ${tabla}</a><span>El archivo se guarda en la carpeta <code>datos</code> del proyecto.</span>`;
+      }
       comprobarRetos(d);
       svg.setAttribute("aria-label", lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : `Gráfico. ${lectura.textContent}`);
       if (enPagina && !guiado) {

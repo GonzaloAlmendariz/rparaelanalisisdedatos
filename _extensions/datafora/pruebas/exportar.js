@@ -98,4 +98,14 @@ for (const [k, n] of [[3, 10], [4, 30], [5, 20], [6, 60]]) {
   probar(`qt(1 - 0.025 / choose(${k}, 2), ${m.gl})`, m.critico.bonferroni);
   probar(`y = c(${est.grupos.flat()}); g = factor(rep(1:${k}, each = ${n})); sigma(lm(y ~ g)) * sqrt(2 / ${n})`, est.ee);
 }
+// Interacción: los tres modelos con la base del capítulo 8 y con datos simulados
+for (const datos of ["libro", "simulados"]) for (const [modelo, f] of [["una", "i"], ["aditivo", "i + z"], ["interaccion", "i * z"]]) {
+  const m = calcular("interaccion", { datos, modelo, ref: 2, n: 80 }), A = m.ajuste[modelo];
+  const d = `d = data.frame(i = c(${m.x}), y = c(${m.y}), z = factor(c(${m.z}))); m = lm(y ~ ${f}, d); `;
+  probar(`${d}unname(diff(predict(m, data.frame(i = 2, z = factor(0:1)))))`, m.brecha);
+  probar(`${d}summary(m)$adj.r.squared`, A.r2);
+  probar(`${d}summary(m)$coefficients["i", 1]`, m.R[0].b);
+  probar(`${d}summary(m)$coefficients["i", 2]`, A.ee[0]);
+  if (modelo === "interaccion") { probar(`${d}summary(m)$coefficients["i:z1", 2]`, m.eeInter); probar(`${d}summary(m)$coefficients["i:z1", 4]`, m.p); }
+}
 console.log(JSON.stringify(casos));
