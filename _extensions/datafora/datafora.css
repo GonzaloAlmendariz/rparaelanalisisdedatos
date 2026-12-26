@@ -249,7 +249,7 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
   .df-ayuda span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
-/* Portada: cuatro columnas que comparten la bienvenida y los capítulos */
+/* Portada: tres columnas. Un capítulo con una simulación y otro con dos comparten la fila. */
 .df-portada { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 16px; }
 .df-bienvenida { display: flex; align-items: center; gap: 20px; }
 .datafora-panel .df-bienvenida img, .datafora-panel .df-grupo img { margin: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -282,19 +282,23 @@ main.content .datafora-panel p { text-align: left; hyphens: manual; }
 }
 /* Con dos filas, la segunda también ocupa todo el ancho */
 @container (min-width: 520px) and (max-width: 859px) {
-  .df-portada { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .df-bienvenida, .df-grupo { grid-column: 1 / -1; }
-  .df-grupo[data-cantidad="1"] { grid-column: auto; }
   .df-tarjetas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .df-tarjeta { grid-column: span 2; }
   .df-grupo:is([data-cantidad="2"], [data-cantidad="4"]) .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(n + 4) { grid-column: span 3; }
   .df-grupo[data-cantidad="1"] .df-tarjeta { grid-column: 1 / -1; }
 }
-@container (min-width: 860px) {
-  .df-portada { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .df-bienvenida { grid-column: span 2; }
-  .df-grupo { grid-column: 1 / -1; }
+@container (min-width: 520px) {
+  .df-portada { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .df-bienvenida, .df-grupo { grid-column: 1 / -1; }
   .df-grupo[data-cantidad="1"] { grid-column: auto; }
+  .df-grupo[data-cantidad="2"] { grid-column: span 2; }
+}
+@container (min-width: 520px) and (max-width: 719px) {
+  .df-grupo:is([data-cantidad="1"], [data-cantidad="2"]) .df-grupo-cabeza { gap: 8px; }
+  .df-grupo:is([data-cantidad="1"], [data-cantidad="2"]) .df-grupo-cabeza img { width: 44px; height: 60px; }
+  .datafora-panel .df-grupo:is([data-cantidad="1"], [data-cantidad="2"]) h2 { font-size: var(--df-t-seccion); }
+}
+@container (min-width: 860px) {
   .df-tarjetas { grid-template-columns: repeat(var(--df-columnas), minmax(0, 1fr)); }
 }
 
