@@ -175,6 +175,16 @@
     // Una pregunta se responde antes de probar: los controles aparecen después de la primera respuesta
     const porResponder = () => modo === "retos" && Boolean(lista[actual].ops) && respuestas[actual] === undefined && !(logrados[SIM] || []).includes(actual);
     const ponerLectura = () => { lectura.hidden = modo === "pasos" || enRevision() || porResponder(); mandos.hidden = modo === "pasos" || porResponder(); };
+    // Desplaza la página lo necesario para ver desde un elemento hasta otro, debajo del gráfico cuando este se mantiene fijo
+    function dejarALaVista(desde, hasta) {
+      if (!desde || desde.closest("[hidden]")) return;
+      const vista = caja.querySelector(".df-vista"), fijo = caja.classList.contains("df-fija") && getComputedStyle(vista).position === "sticky";
+      const limite = (fijo ? parseFloat(getComputedStyle(vista).top) + vista.offsetHeight : 64) + 8;
+      const inicio = desde.getBoundingClientRect().top, fin = (hasta || desde).getBoundingClientRect().bottom + 12;
+      const salto = inicio < limite ? inicio - limite : fin > window.innerHeight ? Math.min(fin - window.innerHeight, inicio - limite) : 0;
+      if (Math.abs(salto) > 2) window.scrollBy({ top: salto, behavior: quieto.matches ? "auto" : "smooth" });
+    }
+    const mostrarHoja = () => { if (modo === "pasos") dejarALaVista(guia.querySelector(".df-navegar"), guia.querySelector(".df-guia-texto")); else if (modo === "retos") dejarALaVista(retos.querySelector(".df-lugares"), retos.querySelector(".df-alternativas") || retos.querySelector(".df-reto-nota")); };
     // Pestañas: explorar con los controles, seguir la explicación o resolver los retos
     let modo = "";
     const direccionActual = () => `#${SIM}${modo === "explorar" ? "" : `/${modo}`}`;
@@ -196,7 +206,7 @@
       if (enPagina && location.hash.slice(1).split(/[/?]/)[0] === SIM) ponerDireccion(direccionActual());
       if (modo === "pasos") irAlPaso(0); else pintar(ancho && medida ? AL_ELEGIR : undefined);
     }
-    pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) abrirModo(b.dataset.modo); });
+    pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) { abrirModo(b.dataset.modo); mostrarHoja(); } });
     pestanas.addEventListener("keydown", (ev) => {
       const salto = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
       if (!salto) return;
@@ -228,7 +238,7 @@
     }
     guia.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-ir]");
-      if (b) irAlPaso(paso + Number(b.dataset.ir));
+      if (b) { irAlPaso(paso + Number(b.dataset.ir)); mostrarHoja(); }
     });
 
     // Retos: preguntas para anticipar el resultado y metas que se comprueban con la simulación. Se ve uno a la vez
@@ -269,6 +279,7 @@
           actual = Number(b.dataset.ver);
           ponerRetos();
           retos.querySelector("[aria-current]").focus({ preventScroll: true });
+          mostrarHoja();
           return;
         }
         const j = Number(b.dataset.opcion), reto = lista[actual], bien = j === reto.correcta;
@@ -300,15 +311,7 @@
       pulsado = false;
       if (porMostrar) { porMostrar = false; ponerRetos(); mostrarNota(); }
     });
-    // La respuesta a un reto queda a la vista, debajo del gráfico cuando este se mantiene fijo
-    function mostrarNota() {
-      const nota = retos.querySelector(".df-reto-nota");
-      if (!nota || modo !== "retos") return;
-      const vista = caja.querySelector(".df-vista"), arriba = (caja.classList.contains("df-fija") && getComputedStyle(vista).position === "sticky" ? vista.getBoundingClientRect().bottom : 64) + 10;
-      const r = nota.getBoundingClientRect(), fin = (retos.querySelector(".df-principal") || nota).getBoundingClientRect().bottom + 12;
-      const salto = r.top < arriba ? r.top - arriba : fin > window.innerHeight ? Math.min(fin - window.innerHeight, r.top - arriba) : 0;
-      if (salto) window.scrollBy({ top: salto, behavior: quieto.matches ? "auto" : "smooth" });
-    }
+    const mostrarNota = () => dejarALaVista(retos.querySelector(".df-reto-nota"), retos.querySelector(".df-principal"));
 
     const acciones = {
       // Agrega casos poco a poco para que se vea cómo se forma el resultado
