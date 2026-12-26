@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control, variables categóricas e interacción)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, valorP, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, valorP, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube } = window.Datafora;
 
   // Residuos y supuestos -------------------------------------------------------------------------------------------
   const CASAS = window.DataforaDatos.casas;
@@ -43,14 +43,6 @@
       linea.push([v, det > 1e-9 ? (sxx * sy - sx * sxy) / det : sy / w]);
     }
     return linea;
-  }
-  // Muchos trazos en una sola pieza. Con cientos de casos, así el movimiento es continuo también en el celular.
-  const trazos = (d, color, grosor, opacidad) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${grosor}" stroke-opacity="${opacidad}" stroke-linecap="round"/>`;
-  function nube(puntos, r) {
-    // Varias piezas, para que se note dónde se acumulan los puntos
-    const partes = Array(8).fill("");
-    puntos.forEach(([x, y], i) => { partes[i % 8] += `M${P(x)} ${P(y)}h0.01`; });
-    return partes.map((d) => trazos(d, C.azul, 2 * r, 0.62)).join("");
   }
   const transforma = (e, x) => (e.escala === "log" ? Math.log(x) : x);
   const donde = (e) => { const [a, b] = CONJUNTOS[e.datos].valor; return Math.round(a + (b - a) * e.donde); };

@@ -418,7 +418,7 @@
   revision("correlacion-pendiente", { x: "km", y: "diez" },
     "En metros la pendiente es \u22120.0022 y en kilómetros es \u22122.2. Se concluye que la relación es igual de fuerte en ambos casos.",
     ["La relación es mil veces más fuerte en kilómetros", VALIDA, "No se puede saber sin el intercepto"], 1,
-    "Cambia la unidad de la pendiente, pero la correlación es la misma: \u22120.66.", (e, d, c) => c.includes("2.2") && c.includes("0.66"));
+    "Cambia la unidad de la pendiente, pero la correlación es la misma: \u22120.67.", (e, d, c) => c.includes("2.2") && c.includes("0.67"));
   revision("plano-regresion", { fija: "tiendas", tiendas: 5 },
     "Se concluye que, entre viviendas con el mismo número de tiendas cercanas, el precio esperado baja 1.7 decenas de miles de TWD por cada kilómetro más.",
     [VALIDA, "Falta sumar el coeficiente de las tiendas", "El 1.7 se cumple solo en las viviendas sin tiendas"], 0,
