@@ -437,3 +437,10 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
   .datafora .df-lectura { min-height: 0; }
   .df-cabeza, .df-color { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Lugar reservado mientras carga la página, para que el texto que sigue no se mueva */
+@media (scripting: enabled) {
+  .datafora:not([data-lista]) { min-height: 740px; }
+  .datafora-panel:not(:has(.df-portada)) { min-height: 100vh; }
+  @media (max-width: 767px) { .datafora:not([data-lista]) { min-height: 1100px; } }
+}
