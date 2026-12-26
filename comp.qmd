@@ -7,6 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/conceptos.R")
 ```
 
 # Comparando grupos
@@ -478,11 +479,16 @@ Visualizamos las proporciones de cada grupo, al ser variables categóricas utili
 #| fig-asp: 0.5
 votantes %>%
   group_by(zona, apoyo) %>%
-  summarise(n = n(), .groups = "drop") %>%
+  # Con "drop_last", la proporción se calcula dentro de cada zona
+  summarise(n = n(), .groups = "drop_last") %>%
   mutate(proporcion = n / sum(n)) %>%
   ggplot(aes(x = zona, y = proporcion, fill = apoyo)) +
-  # Esto permite realizar barras apiladas
-  geom_bar(stat = "identity", position = "fill", width = 0.6) + 
+  # geom_col() apila las barras de cada zona
+  geom_col(width = 0.6) + 
+  geom_text(aes(label = paste(round(100 * proporcion, 1), "%")),
+            position = position_stack(vjust = 0.5), 
+            color = "white", fontface = "bold") +
+  scale_fill_manual(values = c("no" = "#958B90", "sí" = "#A0134F")) +
   labs(y = "Proporción",
        x = "Zona",
        fill = "Apoyo")
@@ -893,6 +899,14 @@ rendimiento %>%
   labs(x = "", y = "Puntaje")
 ```
 
+```{r}
+#| label: fig-puntajes-pares
+#| fig-cap: "Cambio de cada estudiante y distribución de las diferencias. La línea magenta une los promedios"
+#| fig-asp: 0.6
+#| echo: false
+fig_pares(rendimiento$antes, rendimiento$después, "Puntaje")
+```
+
 Vemos que efectivamente hay una diferencia. La clave aquí es determinar **qué tan grande es la diferencia y si puede explicarse solo por el azar**.
 
 Dado que estamos trabajando con **muestras pareadas**, en lugar de comparar las medias de dos grupos independientes, calculamos **las diferencias dentro de cada individuo**
@@ -1029,6 +1043,14 @@ $$\
 
 ¿Pero por qué nos interesa comparar la **variabilidad entre los grupos** con la **variabilidad dentro de los grupos**? Porque esto nos dice si las diferencias observadas son reales o simplemente producto del azar. Si la variabilidad entre los grupos es similar a la variabilidad dentro de ellos, significa que las diferencias en las medias no son mayores que las fluctuaciones normales que ocurren dentro de cada grupo. En otras palabras, aunque haya cierta dispersión en los datos, esta dispersión es comparable en todos los grupos, por lo que no hay razones para pensar que alguno de ellos sea realmente diferente. Sin embargo, si la variabilidad entre los grupos es mucho mayor que la variabilidad dentro de ellos, entonces estamos viendo diferencias que van más allá de la variación esperada dentro de cada grupo. Esto nos sugiere que al menos un grupo tiene una media que se aleja significativamente de los demás. Esa es la clave del ANOVA.
 
+```{r}
+#| label: fig-anova-variabilidad
+#| fig-cap: "Tres grupos con las mismas medias y distinta variabilidad dentro de ellos (datos simulados). La línea discontinua marca la media general"
+#| fig-asp: 0.6
+#| echo: false
+fig_variabilidad()
+```
+
 La distribución F tiene características particulares que la hacen adecuada para comparar varianzas y analizar relaciones entre grupos. Por un lado, la distribución F **siempre toma valores positivos**. Esto ocurre porque se construye a partir de la razón de dos varianzas, y una varianza nunca puede ser negativa. Por esta razón, su forma es asimétrica y se extiende hacia la derecha, lo que significa que valores grandes de F indican una mayor diferencia entre los grupos analizados.
 
 Otra propiedad importante es que la forma de la distribución F **cambia según los grados de libertad**. En cada prueba ANOVA, hay dos conjuntos de grados de libertad: uno asociado a la variabilidad entre los grupos y otro a la variabilidad dentro de los grupos. A medida que aumentan los grados de libertad, la distribución F se va pareciendo más a una distribución normal, pero sigue siendo asimétrica.
@@ -1137,6 +1159,14 @@ tukey = TukeyHSD(anova_resultado)
 tidy(tukey)
 ```
 
+```{r}
+#| label: fig-tukey
+#| fig-cap: "Diferencia entre las medias de cada par de sectores, con el intervalo de confianza del 95 % de la prueba de Tukey"
+#| fig-asp: 0.62
+#| echo: false
+fig_tukey(tukey, "Diferencia en el nivel de satisfacción")
+```
+
 Para interpretar los resultados, observamos cuatro elementos clave. La columna **estimate** muestra la diferencia promedio en satisfacción entre los sectores comparados; un valor positivo indica que el primer sector tiene mayor satisfacción que el segundo, mientras que un valor negativo indica lo contrario. Las columnas **conf.low y conf.high** representan el intervalo de confianza del 95%, lo que significa que, si este intervalo incluye el cero, la diferencia entre los sectores no es estadísticamente significativa. Finalmente, la columna **adj.p.value** nos indica si la diferencia observada es lo suficientemente grande como para ser considerada significativa, siendo relevante cuando es menor a 0.05.
 
 En nuestra muestra, los resultados muestran que **manufactura tiene una satisfacción laboral significativamente menor** que Educación, Salud y Tecnología, con p-valores menores a 0.05. Frente a Finanzas también es menor, pero esa diferencia no llega a ser significativa (p = 0.080). Además, Salud supera de forma significativa a Finanzas (p = 0.0225). Entre los demás pares no hay diferencias significativas. Esto nos puede hacer sospechar que buena parte de la variabilidad detectada en el ANOVA se debe a Manufactura, aunque no toda.
@@ -1241,6 +1271,14 @@ Donde:
 Al igual que ANOVA utiliza la **distribución F** para comparar **varianzas entre grupos**, la **prueba de Chi-cuadrado** ($\chi^2$) se basa en la **distribución Chi-cuadrado** para comparar **frecuencias observadas y esperadas**. Esta distribución **siempre toma valores positivos**, porque está basada en la suma de cuadrados de las diferencias entre frecuencias observadas y esperadas. Además, la forma de la distribución $\chi^2$ depende del **número de grados de libertad** ($k$), que en este caso están determinados por el número de categorías en la tabla de contingencia. Cuando hay pocos grados de libertad, la distribución es altamente asimétrica y sesgada hacia la derecha. A medida que los grados de libertad aumentan, la distribución se va pareciendo más a una normal, lo que permite que los valores críticos sean más estables.
 
 En la prueba de Chi-cuadrado para tablas de contingencia, el estadístico $\chi^2$ mide **qué tan grandes son las diferencias entre las frecuencias observadas y las frecuencias esperadas bajo la hipótesis nula**. Si las diferencias son pequeñas, el estadístico $\chi^2$ tomará valores bajos, lo que sugiere que los grupos tienen distribuciones similares. Pero si las diferencias son grandes, el valor de $\chi^2$ será alto, lo que indica que al menos una de las categorías se aleja de lo esperado. La región de rechazo se encuentra en la **cola derecha de la distribución**, ya que valores altos de $\chi^2$ implican una mayor discrepancia entre lo observado y lo esperado.
+
+```{r}
+#| label: fig-observados-esperados
+#| fig-cap: "Personas observadas y esperadas en cada combinación. En magenta, la diferencia entre ambas"
+#| fig-asp: 0.58
+#| echo: false
+fig_observados_esperados(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo), "Nivel educativo")
+```
 
 ```{r}
 #| label: fig-chi-cuadrado
@@ -1432,6 +1470,14 @@ El **método bootstrap** nos permite estimar la variabilidad de un estadístico 
 
 El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
 
+```{r}
+#| label: fig-esquema-bootstrap
+#| fig-cap: "Remuestreo con reemplazo de una muestra de cinco estaturas. Algunas se repiten y otras no aparecen"
+#| fig-asp: 0.435
+#| echo: false
+fig_esquema_bootstrap()
+```
+
 En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo.
 
 {{< datafora bootstrap >}}
@@ -1441,6 +1487,14 @@ En la siguiente simulación puedes extraer remuestras de una muestra de estatura
 El **método de permutación** se usa en pruebas de hipótesis cuando queremos evaluar si dos grupos son realmente diferentes o si la diferencia observada es producto del azar. Para ello, redistribuimos aleatoriamente los valores observados entre los grupos y calculamos la diferencia esperada en cada reordenamiento. Esto nos permite generar una **distribución nula**, es decir, una distribución de diferencias bajo la suposición de que **no hay efecto real**.
 
 Si la diferencia observada en nuestros datos es mucho mayor que las diferencias obtenidas en las permutaciones aleatorias, entonces podemos concluir que es poco probable que se deba al azar, lo que nos da evidencia para rechazar la hipótesis nula.
+
+```{r}
+#| label: fig-esquema-permutacion
+#| fig-cap: "Permutación de las etiquetas de dos grupos. Los valores no cambian de lugar"
+#| fig-asp: 0.435
+#| echo: false
+fig_esquema_permutacion()
+```
 
 En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula.
 

@@ -7,6 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/conceptos.R")
 ```
 
 # Regresión
@@ -321,6 +322,13 @@ ggplot(puntos, aes(x, y)) +
   scale_x_continuous(breaks = 1:10) +
   labs(x = "Variable independiente (x)", y = "Variable dependiente (y)")
 ```
+```{r}
+#| label: fig-cuadrados
+#| fig-cap: "El cuadrado de cada error en dos rectas. La de mínimos cuadrados tiene la menor suma posible (datos de ejemplo)"
+#| fig-asp: 0.5
+#| echo: false
+fig_cuadrados(puntos, otra = c(1.7, 0.62))
+```
 
 Si un punto está exactamente sobre la línea, el error es cero, si está por encima o por debajo, el error indica cuánto el modelo subestimó o sobreestimó el valor real. El error captura las imperfecciones del modelo. Es decir:
 
@@ -413,6 +421,16 @@ Es importante notar que este cambio en la pendiente no altera la relación entre
 
 Aquí es donde el *coeficiente de correlación* ($r$) se vuelve especialmente útil. A diferencia de la pendiente ($\beta$), el valor de ($r$) no depende de las unidades de medición. Esto significa que, sin importar cómo midamos las variables ($x$) e ($y$), ya sea en porcentajes, tasas o cantidades absolutas, el coeficiente de correlación siempre será el mismo. Aunque el cálculo detrás de ($r$) implica ciertos ajustes matemáticos para tomar en cuenta la variabilidad de las variables, no es necesario conocer esos detalles para entender su utilidad. Por lo tanto, aunque la pendiente es útil para interpretar el efecto de ($x$) sobre ($y$) en términos absolutos, el coeficiente de correlación proporciona una medida estándar que nos permite comparar la fuerza de las relaciones entre diferentes pares de variables, independientemente de sus unidades.
 
+```{r}
+#| label: fig-unidades
+#| fig-cap: "Las mismas viviendas con la distancia en metros y en kilómetros"
+#| fig-asp: 0.5
+#| echo: false
+fig_unidades(casas$dist_to_mrt_m, casas$price_twd_msq, 1 / 1000, 
+             c("Distancia al metro (metros)", "Distancia al metro (kilómetros)"), 
+             "Precio (10 000 TWD/m²)")
+```
+
 {{< datafora correlacion-pendiente >}}
 
 ### Coeficiente de determinación
@@ -448,7 +466,8 @@ set.seed(42)
 x <- seq(0, 10, length.out = 50)
 y <- 2.5 * x + rnorm(50, mean = 0, sd = 5)
 ajuste <- lm(y ~ x)
-paneles <- c("Predicción con la media (TSS)", "Predicción con la recta (SSE)")
+paneles <- sprintf(c("Con la media: TSS = %.0f", "Con la recta: SSE = %.0f"), 
+                   c(sum((y - mean(y))^2), sum(resid(ajuste)^2)))
 
 errores <- rbind(
   data.frame(x, y, prediccion = mean(y), panel = paneles[1]),
@@ -799,6 +818,14 @@ Por eso, **el análisis de residuos es una herramienta clave de diagnóstico**, 
     Este gráfico nos permite evaluar la **validez del supuesto de linealidad**. Si el modelo es adecuado, deberíamos observar una **nube de puntos dispersa alrededor de la línea horizontal en cero**, sin patrones definidos. Ondas, curvas o estructuras indican que el modelo lineal no está capturando adecuadamente la forma real de la relación entre $x$ e $y$.
 
 ```{r}
+#| label: fig-patrones-residuos
+#| fig-cap: "Tres patrones de residuos: uno adecuado y dos que indican un problema (datos simulados)"
+#| fig-asp: 0.42
+#| echo: false
+fig_patrones_residuos()
+```
+
+```{r}
 #| label: fig-diagnostico-1
 #| fig-cap: "Residuos frente a valores ajustados"
 #| fig-asp: 0.65
@@ -1068,6 +1095,13 @@ casas %>%
        color = "Tiendas cercanas") +
   theme(legend.key.width = unit(1, "cm"))
 ```
+```{r}
+#| label: fig-rectas-control
+#| fig-cap: "Precio esperado con 0, 5 y 10 tiendas cercanas según el modelo múltiple, junto a la recta del modelo simple"
+#| fig-asp: 0.72
+#| echo: false
+fig_rectas_control(casas, modelo_multiple, modelo)
+```
 
 Una observación importante que surge al visualizar nuestros datos es que **la distancia a la estación de metro y el número de tiendas cercanas no son independientes entre sí**. Más bien, van en sentido contrario: a menor distancia al metro, mayor cantidad de tiendas de conveniencia alrededor de las viviendas. Comprender esta lógica es fundamental para interpretar correctamente los resultados y para diseñar modelos sólidos. No controlar por ciertas variables puede llevarnos a **sobreestimar o subestimar efectos**, o incluso a encontrar relaciones que se revierten cuando se incorpora más información.
 
@@ -1176,6 +1210,14 @@ summary(modelo_multiple)$adj.r.squared
 
 summary(modelo_completo)$r.squared
 summary(modelo_completo)$adj.r.squared
+```
+```{r}
+#| label: fig-r2-modelos
+#| fig-cap: 'Porcentaje de la variación del precio que explica cada modelo ($R^2$)'
+#| fig-asp: 0.38
+#| echo: false
+fig_r2(list("Distancia" = modelo, "Distancia y tiendas" = modelo_multiple,
+            "Distancia, tiendas\ny antigüedad" = modelo_completo))
 ```
 
 Con esto obtenemos una lectura clara de **cuánto mejora el ajuste al incluir más variables**. Si vemos que el $R^2$ crece ligeramente pero el $R^2$ ajustado no cambia o incluso cae, eso sugiere que **la variable añadida está “adornando” el modelo pero no explicando realmente más**. Por el contrario, si ambos crecen de manera consistente, estamos ante una variable que **sí aporta a la capacidad predictiva del modelo**.
@@ -1453,6 +1495,13 @@ MASS::polr(confianza ~ edad + educacion, data = encuesta)
 
 # Regresión multinomial
 nnet::multinom(partido ~ edad + educacion, data = encuesta)
+```
+```{r}
+#| label: fig-otros-modelos
+#| fig-cap: "Una recta y el modelo adecuado para una respuesta binaria y para un conteo (datos simulados)"
+#| fig-asp: 0.55
+#| echo: false
+fig_otros_modelos()
 ```
 
 De hecho, muchas veces, cuando el modelo lineal clásico falla (por violaciones de normalidad, varianza desigual, o variable respuesta inapropiada), el camino no es abandonar la regresión, sino **moverse dentro de la familia GLM** hacia un modelo más adecuado.

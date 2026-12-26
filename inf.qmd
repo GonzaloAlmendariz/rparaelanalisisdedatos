@@ -10,6 +10,7 @@ execute:
 #| include: false
 library(tidyverse)
 source("estilos/configurar.R")
+source("estilos/conceptos.R")
 ```
 
 Ya hemos visto cómo el **Teorema del Límite Central** nos ayuda a entender el comportamiento de las medias de múltiples muestras aleatorias. En otras palabras, si extraemos muchas muestras de una población y calculamos sus medias, los valores obtenidos formarán una nueva distribución, conocida como **distribución muestral de la media**. A medida que aumenta el tamaño de cada muestra, esta distribución tenderá a parecerse cada vez más a una **distribución normal**, sin importar la forma de la distribución original de los datos.
@@ -102,6 +103,14 @@ donde:
 
 En ambos casos, el error estándar nos indica cuánto esperaríamos que varíe el estadístico muestral (ya sea la media o la proporción de una muestra) respecto al valor real del parámetro poblacional.
 
+```{r}
+#| label: fig-ee-muestra
+#| fig-cap: "El error estándar de la media según el tamaño de la muestra, con una desviación estándar de 10"
+#| fig-asp: 0.75
+#| echo: false
+fig_error_por_muestra(50, 10, c(25, 100, 400), "Media de cada muestra")
+```
+
 Observa como el tamaño de la muestra ($n$) aparece en el denominador de ambas fórmula. Esto significa que **a medida que la muestra crece, el error estándar disminuye**. En términos intuitivos, cuanto más grande sea la muestra, más información tendremos sobre la población, lo que reduce la variabilidad entre las estimaciones obtenidas a partir de diferentes muestras.
 
 ### Nivel de Confianza y Alfa
@@ -131,6 +140,14 @@ Por ejemplo:
 -   Si optamos por un nivel de confianza del **99%**, entonces $\alpha = 0.01$.
 
 En el caso de un intervalo de confianza del 95%, $\alpha = 0.05$, lo que significa que, de cada 100 intervalos construidos con este método, unos 5 no contendrían el verdadero valor poblacional. El intervalo que ya calculamos lo contiene o no lo contiene; el porcentaje habla del método. Este margen de error del 5% normalmente se reparte en ambos extremos de la distribución (2.5% a la izquierda y 2.5% a la derecha) pero en algunas pruebas también puede distribuirse a un solo lado.
+
+```{r}
+#| label: fig-cien-intervalos
+#| fig-cap: "Intervalos de confianza del 95 % de cien muestras de la misma población (simulación). La línea marca la media de la población"
+#| fig-asp: 0.62
+#| echo: false
+fig_cien_intervalos(170, 10, 50, semilla = 12, "Altura media (cm)")
+```
 
 Para construir un **intervalo de confianza** al estimar una proporción, debemos determinar **cuántos errores estándar** debemos desplazarnos a la izquierda y a la derecha de la media de la distribución muestral para capturar un área de la distribución que corresponda al nivel de confianza seleccionado. ¿Recuerdas el **valor z** en la distribución normal? (5.5). La distribución de las proporciones muestrales sigue aproximadamente una **distribución normal**, lo que nos permite utilizar los **valores críticos** $z$ para definir los límites del intervalo.
 
@@ -725,6 +742,14 @@ En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta 
 
 {{< datafora valor-p >}}
 
+```{r}
+#| label: fig-valor-p
+#| fig-cap: 'Valor p de tres resultados en una prueba bilateral: área de la distribución nula igual de alejada que el resultado observado o más. Decisión con $\alpha = 0.05$'
+#| fig-asp: 0.85
+#| echo: false
+fig_valor_p()
+```
+
 Hay que ser cautelosos ya que con este proceso es que no estamos diciendo que $H_0$ sea absolutamente falsa, sino que el resultado observado en nuestra muestra es **lo suficientemente improbable** como para justificar dudar de ella y considerar que $H_1$ es más plausible.
 
 Otra forma de evaluar si el resultado es suficientemente extremo es mediante el **p-valor**, que representa la **probabilidad de obtener un estadístico de prueba igual o más extremo que el observado, bajo la suposición de que** $H_0$ **es verdadera**.
@@ -1068,8 +1093,9 @@ De la misma forma, el **tamaño de la muestra (**$n$) afecta la precisión de nu
 #| fig-cap: "Poder de la prueba según el tamaño de la muestra"
 #| fig-asp: 0.85
 #| echo: false
-fig_errores(data.frame(panel = c("Muestra pequeña", "Muestra grande"),
-                       h0 = 0.60, h1 = 0.72, ee = c(0.08, 0.03)))
+# Error estándar de una proporción de 60 % con cada tamaño de muestra
+fig_errores(data.frame(panel = c("Muestra de 40 personas", "Muestra de 160 personas"),
+                       h0 = 0.60, h1 = 0.72, ee = sqrt(0.6 * 0.4 / c(40, 160))))
 ```
 
 La diferencia real que suponemos entre la media bajo la hipótesis alternativa ($H_1$) y la media bajo la hipótesis nula ($H_0$) también influye en la probabilidad de cometer errores y en la capacidad de detectar un efecto real. Cuando la diferencia entre $H_0$ y $H_1$ es pequeña, las distribuciones se superponen significativamente, lo que dificulta distinguir entre ambas y **aumenta la probabilidad de cometer un error tipo II** ($\beta$), es decir, no rechazar $H_0$ cuando en realidad $H_1$ es verdadera. En este caso, el poder de la prueba ($1 - \beta$) es menor, lo que significa que la prueba tiene menos capacidad para detectar cambios reales. En contraste, cuando la media de $H_1$ está más alejada de $H_0$, la superposición entre las distribuciones disminuye, facilitando la detección de diferencias y **reduciendo la probabilidad de error tipo II**, aumentando así el poder de la prueba.
