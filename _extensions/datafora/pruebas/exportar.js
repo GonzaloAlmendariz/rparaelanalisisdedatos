@@ -142,6 +142,12 @@ for (const [modelo, x] of [["simple", ""], ["control", "x + n_convenience + "]])
   d.filas.forEach((f, i) => { const k = `nrow(coef(summary(m))) - ${1 - i}`; probar(`${m}coef(summary(m))[${k}, 1]`, f.v); probar(`${m}coef(summary(m))[${k}, 2]`, f.ee); probar(`${m}coef(summary(m))[${k}, 4]`, f.p); probar(`${m}confint(m)[${k}, 1]`, f.desde); });
   probar(`${m}summary(m)$adj.r.squared`, d.m.r2);
 }
+// Asimetría y curtosis, con y sin un caso agregado
+for (const [datos, x] of [["vida", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$lifeExp'], ["pib", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$gdpPercap'], ["exponencial", "qexp(ppoints(1000))"], ["colas", "qt(ppoints(1000), 5)"], ["dos", "c(qnorm(ppoints(500), -2), qnorm(ppoints(500), 2))"]]) for (const extra of [0, -5]) {
+  const d = calcular("forma-distribucion", { datos, extra, medida: "asimetria" }), M = datos === "pib" || datos === "vida" ? 1 : 0;
+  const m = `x = ${x}; ${M ? `x = round(x, ${datos === "pib" ? 0 : 1}); ` : ""}s = sqrt(mean((x - mean(x))^2)); ${extra ? `x = c(x, mean(x) + ${extra} * s); ` : ""}z = (x - mean(x)) / sqrt(mean((x - mean(x))^2)); `;
+  probar(`${m}mean(z^3)`, d.f.A); probar(`${m}mean(z^4)`, d.f.K); probar(`${m}sum(z[z < 0]^3) / length(z)`, d.izq); probar(`${m}sum(z[abs(z) > 2]^4) / sum(z^4)`, d.aporte);
+}
 // Tablas de contingencia: conteos y porcentajes con varios límites
 for (const [baja, alta] of [[50, 70], [45, 80], [60, 65], [55, 75]]) {
   const d = calcular("tablas-contingencia", { baja, alta, continente: "2", nivel: "1" });

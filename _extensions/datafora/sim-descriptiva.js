@@ -506,6 +506,88 @@
     codigo: (e) => { const S = SERIES[e.serie]; return `datos = ${S.r}\n\nggplot(datos, aes(x = valor)) +\n  geom_histogram(binwidth = ${e.ancho}, boundary = ${S.dom[0]})\n\nggplot(datos, aes(x = valor)) +\n  geom_boxplot()\n\nquantile(datos$valor)`; },
   };
 
+  // Asimetría y curtosis -------------------------------------------------------------------------------------------
+  // Valores igualmente repartidos en cada distribución, los mismos que da ppoints(1000) en R
+  const REPARTO = Array.from({ length: 1000 }, (_, i) => (i + 0.5) / 1000), MEDIOS = Array.from({ length: 500 }, (_, i) => (i + 0.5) / 500);
+  const SIMULADA = (nombre, datos, r) => ({ nombre, datos, uno: "valores", dec: 2, r: `tibble(valor = ${r})`, simulada: true });
+  const MOLDES = {
+    vida: SERIES.vida, pib: SERIES.pib, alturas: SERIES.alturas,
+    normal: SIMULADA("Normal", REPARTO.map((p) => E.qnorm(p)), "qnorm(ppoints(1000))"),
+    uniforme: SIMULADA("Uniforme", REPARTO, "ppoints(1000)"),
+    exponencial: SIMULADA("Exponencial", REPARTO.map((p) => -Math.log(1 - p)), "qexp(ppoints(1000))"),
+    colas: SIMULADA("t con 5 grados de libertad", REPARTO.map((p) => E.qt(p, 5)), "qt(ppoints(1000), df = 5)"),
+    dos: SIMULADA("Dos grupos separados", [...MEDIOS.map((p) => E.qnorm(p) - 2), ...MEDIOS.map((p) => E.qnorm(p) + 2)], "c(qnorm(ppoints(500), mean = -2),\n                         qnorm(ppoints(500), mean = 2))"),
+  };
+  const formaDe = (v) => {
+    const m = E.media(v), s = Math.sqrt(v.reduce((t, x) => t + (x - m) ** 2, 0) / v.length), z = v.map((x) => (x - m) / s);
+    return { m, s, z, A: z.reduce((t, x) => t + x ** 3, 0) / v.length, K: z.reduce((t, x) => t + x ** 4, 0) / v.length };
+  };
+  const BORDES = Array.from({ length: 64 }, (_, i) => -8 + i * 0.25);
+  SIMS["forma-distribucion"] = {
+    estado: { datos: "vida", medida: "asimetria", extra: 0 },
+    controles: [
+      { tipo: "lista", k: "datos", nombre: "Datos", grupos: [["Bases del libro", ["vida", "pib", "alturas"]], ["Distribuciones simuladas", ["normal", "uniforme", "exponencial", "colas", "dos"]]].map(([t, l]) => [t, l.map((k) => [k, MOLDES[k].nombre])]) },
+      { tipo: "opciones", k: "medida", nombre: "Medida", ops: [["asimetria", "Asimetría"], ["curtosis", "Curtosis"]] },
+      { tipo: "rango", k: "extra", nombre: "Caso agregado", min: -8, max: 8, paso: 1, fmt: (v) => (v ? `${num(v)} ${Math.abs(v) === 1 ? "desviación" : "desviaciones"}` : "Ninguno") },
+    ],
+    calcular(e) {
+      const S = MOLDES[e.datos], base = formaDe(S.datos), v = e.extra ? [...S.datos, base.m + e.extra * base.s] : S.datos, f = e.extra ? formaDe(v) : base, n = v.length;
+      const barras = BORDES.map(() => ({ n: 0, c3: 0, c4: 0 }));
+      let izq = 0, der = 0, lejos = 0, ap = 0;
+      f.z.forEach((z) => {
+        const b = barras[Math.max(0, Math.min(63, Math.floor((z + 8) / 0.25 + 1e-9)))], c3 = z ** 3 / n, c4 = z ** 4 / n;
+        b.n++; b.c3 += c3; b.c4 += c4;
+        if (z < 0) izq += c3; else der += c3;
+        if (Math.abs(z) > 2) { lejos++; ap += c4; }
+      });
+      return { S, base, f, n, barras, izq, der, lejos, aporte: ap / f.K, mediana: E.cuantil(v, 0.5), zx: e.extra ? f.z[n - 1] : 0, lim: Math.max(4, Math.max(...f.z.map(Math.abs)) + 0.3) };
+    },
+    preparar: (e, av) => ({ ...e, medida: av > 3 ? "curtosis" : "asimetria", extra: av > 4 ? 6 * tramo(av, 4.1, 4.9) : 0 }),
+    pasos: [
+      { titulo: "La distancia a la media", texto: (e, d) => `El eje mide cuántas desviaciones estándar separan a cada caso de la media. La media de ${d.S.simulada ? "estos valores" : "estos datos"} es ${num(d.f.m, d.S.dec)} y queda en 0.` },
+      { titulo: "El aporte de cada caso", texto: "Para la asimetría, cada distancia se eleva al cubo. Los casos por debajo de la media restan, los que están por encima suman, y los más alejados cuentan mucho más." },
+      { titulo: "La asimetría", texto: (e, d) => `La parte izquierda aporta ${num(d.izq, 2)} y la derecha, ${num(d.der, 2)}. La suma es la asimetría: ${num(d.f.A, 2)}.` },
+      { titulo: "La curtosis", texto: (e, d) => `Para la curtosis, la distancia se eleva a la cuarta potencia y todos los casos suman. Los que están a más de 2 desviaciones son el ${pct(d.lejos / d.n)} y aportan el ${pct(d.aporte)} del total, que es ${num(d.f.K, 2)}.` },
+      { titulo: "Un caso agregado", texto: (e, d) => `Se agrega un solo caso, a 6 desviaciones estándar de la media. La curtosis pasa de ${num(d.base.K, 2)} a ${num(d.f.K, 2)}, aunque los demás casos son los mismos.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), g = guiado ? tramo(av, 3, 3.8) : e.medida === "curtosis" ? 1 : 0, chico = this.compacto;
+      const x0 = 48, x1 = W - 12, sx = escala(-d.lim, d.lim, x0, x1), y0 = chico ? 26 : 34, y1 = y0 + (chico ? 84 : 124), y2 = y1 + (chico ? 60 : 78), y3 = y2 + (chico ? 96 : 134);
+      const tope = Math.max(...d.barras.map((b) => b.n)) / d.n, sy = escala(0, tope * 1.08, y1, y0);
+      const m3 = Math.max(...d.barras.map((b) => Math.abs(b.c3))) * 1.42, m4 = Math.max(...d.barras.map((b) => b.c4)) * 1.12, sc = escala(mezcla(-m3, 0, g), mezcla(m3, m4, g), y3, y2);
+      const ticks = [-8, -6, -4, -2, 0, 2, 4, 6, 8].filter((v) => Math.abs(v) <= d.lim);
+      let s = ejeY(sy, x0, x1, `Porcentaje de los ${d.S.uno}`, { cantidad: 3, fmt: (v) => pct(v, 0) });
+      let arriba = "", abajo = "";
+      const tono = (z) => window.Datafora.tinte(z < 0 ? C.azul : C.magenta, Math.abs(z) > 2 ? C.magenta : C.gris, g);
+      d.barras.forEach((b, i) => {
+        const z = BORDES[i], a = Math.max(x0, sx(z)), f = Math.min(x1, sx(z + 0.25)), w = Math.max(0, f - a - 1), ve = w > 0 && b.n > 0, c = guiado && av < 1 ? window.Datafora.tinte(C.gris, tono(z + 0.1), tramo(av, 0.8, 1)) : tono(z + 0.1);
+        arriba += ve ? barra(a + 0.5, sy(b.n / d.n), w, y1 - sy(b.n / d.n), c, 'fill-opacity="0.75"') : barra(sx(0), y1, 0, 0, c, 'fill-opacity="0.75"');
+        const v = mezcla(b.c3, b.c4, g) * t(1, 1.8), h = sc(v), cero = sc(0);
+        abajo += ve ? barra(a + 0.5, Math.min(h, cero), w, Math.abs(h - cero), c) : barra(sx(0), cero, 0, 0, c);
+      });
+      s += capa(1, arriba) + capa(1, linea(sx(0), y0 - 4, sx(0), y1, C.tinta, 1.6, 'stroke-dasharray="5 4"') + texto(sx(0) + 6, y0 + 4, "Media"));
+      s += capa(d.zx ? 1 : 0, punto(sx(d.zx), y1 - 6, 5.5, C.tinta, 'stroke="#fff" stroke-width="1.5"') + texto(sx(d.zx), y1 - 18, "Caso agregado", d.zx > 0 ? "end" : "start"));
+      s += ejeX(sx, y1, "", { lista: ticks });
+      // Aporte de cada intervalo
+      s += capa(t(1, 1.3), ejeY(sc, x0, x1, g > 0.5 ? "Aporte a la curtosis" : "Aporte a la asimetría", { cantidad: 3 }) + capa(1, abajo) + linea(x0, sc(0), x1, sc(0), C.tinta, 1.2));
+      s += capa(t(2, 2.6) * (1 - g), texto(x0 + 8, y2 + 12, `Izquierda: ${num(d.izq, 2)}`, "start", 'font-weight="600"') + texto(x1 - 2, y2 + 12, `Derecha: ${num(d.der, 2)}`, "end", 'font-weight="600"'));
+      s += capa(g * (guiado ? tramo(av, 3.6, 3.95) : 1), [-2, 2].map((v) => linea(sx(v), y2 + 8, sx(v), y3, C.tinta, 1.2, 'stroke-dasharray="3 4"')).join("") + texto(x1 - 2, y2 + 4, `A más de 2 desviaciones: ${pct(d.aporte)}`, "end", 'font-weight="600"'));
+      s += ejeX(sx, y3, chico ? "Desviaciones estándar desde la media" : "Distancia a la media, en desviaciones estándar", { lista: ticks });
+      return { alto: y3 + 48, svg: s };
+    },
+    leyenda: (e) => (e.medida === "curtosis" ? [[C.gris, "Hasta 2 desviaciones estándar"], [C.magenta, "Más de 2"]] : [[C.azul, "Debajo de la media"], [C.magenta, "Encima de la media"]]),
+    cifras: (e, d) => [["Asimetría", num(d.f.A, 2)], ["Curtosis", num(d.f.K, 2)], ["Media", num(d.f.m, d.S.dec)], ["Mediana", num(d.mediana, d.S.dec)]],
+    lectura(e, d) {
+      const { A, K } = d.f, k = e.medida === "curtosis", caso = e.extra ? ` Un solo caso agregado cambia la ${k ? "curtosis" : "asimetría"} de ${num(k ? d.base.K : d.base.A, 2)} a ${num(k ? K : A, 2)}.` : "";
+      if (k) return `Los casos a más de 2 desviaciones estándar son el ${pct(d.lejos / d.n)} y aportan el ${pct(d.aporte)} de la curtosis. ${K > 3.3 ? "Es mayor que 3, el valor de una distribución normal: hay casos más alejados de la media." : K < 2.7 ? "Es menor que 3, el valor de una distribución normal: hay pocos casos muy alejados de la media." : "Es cercana a 3, el valor de una distribución normal."}${caso}`;
+      if (Math.abs(A) < 0.1) return `La asimetría es casi 0 porque los dos lados se compensan. Esta medida no indica dónde se concentran los casos.${caso}`;
+      const dif = d.f.m - d.mediana, clara = Math.abs(dif) > 0.02 * d.f.s;
+      return `La asimetría es ${A > 0 ? "positiva: los casos más alejados están por encima de la media" : "negativa: los casos más alejados están por debajo de la media"}.${clara ? ` La media queda por ${dif > 0 ? "encima" : "debajo"} de la mediana.` : ""}${caso}`;
+    },
+    codigo: (e, d) => `datos = ${d.S.r}\n\nx = datos$valor\n${e.extra ? `# Un caso a ${e.extra} desviaciones estándar de la media\nx = c(x, mean(x) + ${e.extra} * sqrt(mean((x - mean(x))^2)))\n` : ""}\n# Distancia a la media, en desviaciones estándar\nz = (x - mean(x)) / sqrt(mean((x - mean(x))^2))\n\nmean(z^3)  # asimetría, igual que skewness() de dlookr\nmean(z^4)  # curtosis, igual que kurtosis() de dlookr`,
+    pie: "Las distribuciones simuladas tienen 1000 valores. La desviación estándar divide entre el número de casos, como en las fórmulas de estas dos medidas.",
+  };
+
   // Gráficos y escalas -----------------------------------------------------------------------------------------
   // Resumen de gapminder.csv por continente en 2007
   const CONTINENTES = ["África", "América", "Asia", "Europa", "Oceanía"];

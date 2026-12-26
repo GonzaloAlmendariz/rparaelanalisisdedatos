@@ -37,6 +37,14 @@
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
       porque: "Un valor muy bajo arrastra a la media hacia la izquierda." },
   ];
+  R["forma-distribucion"] = [
+    { texto: "La asimetría de los ingresos de una ciudad es 2.5. ¿Qué indica?", ops: ["La mayoría gana más que la media", "Unos pocos ingresos son mucho más altos que los demás", "El ingreso medio es 2.5 veces la mediana"], correcta: 1,
+      porque: "Los casos más alejados están por encima de la media. Llevan la media hacia arriba, así que la mayoría suele quedar por debajo de ella." },
+    { texto: "Encuentra unos datos con una asimetría casi nula en los que los casos no se concentren alrededor de la media.", cumple: (e, d) => Math.abs(d.f.A) < 0.1 && d.f.K < 2,
+      porque: "La asimetría solo compara los dos lados. Una distribución pareja o con dos grupos separados también puede dar 0." },
+    { texto: "En la esperanza de vida, agrega un caso que vuelva positiva la asimetría.", cumple: (e, d) => e.datos === "vida" && e.extra !== 0 && d.f.A > 0,
+      porque: "Un solo valor muy alejado puede cambiar el signo. Antes de interpretar la medida conviene mirar el gráfico y revisar los valores extremos." },
+  ];
   R.histograma = [
     { texto: "Si cambias el ancho de los intervalos, ¿cambia el diagrama de caja?", ops: ["Sí", "No"], correcta: 1,
       porque: "La caja se construye con los cuartiles, que se calculan con los valores y no con los intervalos." },
@@ -287,6 +295,10 @@
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
     "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("forma-distribucion", { datos: "vida", medida: "asimetria", extra: 0 },
+    "La asimetría de la esperanza de vida es \u22120.68. Se concluye que los países más alejados de la media tienen una esperanza de vida baja.",
+    ["Una asimetría negativa indica que la esperanza de vida está bajando", "Una asimetría negativa indica que la mayoría está debajo de la media", VALIDA], 2,
+    "El signo indica de qué lado están los casos más alejados. Aquí es el izquierdo, el de los valores bajos.", (e, d, c) => c.includes("\u22120.68"));
   revision("histograma", { serie: "vida", ancho: 20 },
     "Con este histograma se concluye que los países se concentran en una sola zona de esperanza de vida.",
     ["Los intervalos son muy anchos y pueden ocultar otra concentración", "Un histograma no sirve para ver la forma de una distribución", VALIDA], 0,
@@ -415,6 +427,9 @@
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("forma-distribucion",
+    ["Elige la distribución exponencial, que también tiene asimetría positiva, y compara la media con la mediana.", null, "La asimetría no compara la media con la mediana en esos términos. Resume qué lado tiene los casos más alejados."],
+    ["Los datos son de un solo año, así que no muestran un cambio en el tiempo.", "Compara la media con la mediana: la mitad de los países supera la mediana, que es mayor que la media.", null]);
   pistas("histograma",
     ["Cambian las barras. La caja depende de otros cálculos: mueve el ancho y obsérvala.", null],
     [null, "Sí sirve, pero lo que se ve depende del ancho elegido.", "Prueba un ancho de 5 años y compara la forma."]);

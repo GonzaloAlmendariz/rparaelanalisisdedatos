@@ -84,7 +84,7 @@
     const mandos = crear("div", "df-mandos"), guia = crear("div", "df-guia"), retos = crear("div", "df-retos");
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("role", "img");
-    const listar = () => (sim.leyenda ? valor(sim.leyenda) : []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join("");
+    const listar = (e = estado) => (typeof sim.leyenda === "function" ? sim.leyenda(e) : sim.leyenda || []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join("");
     const leyenda = crear("ul", "df-leyenda", listar());
     const nota = crear("p", "df-nota"), cifras = crear("dl", "df-cifras"), lectura = crear("p", "df-lectura");
     const aviso = crear("p", "df-oculto");
@@ -470,7 +470,7 @@
       fijar();
       const frase = sim.lectura(e, d), ayuda = sim.nota && !guiado ? sim.nota(estado) : "";
       lectura.innerHTML = juntar(frase);
-      if (typeof sim.leyenda === "function") leyenda.innerHTML = listar();
+      if (typeof sim.leyenda === "function") leyenda.innerHTML = listar(e);
       nota.textContent = ayuda;
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
@@ -555,6 +555,7 @@
     "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
     "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
     "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
+    "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma",
     histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
     "tablas-contingencia": "tabla cruzada doble entrada bivariado categóricas frecuencias relativas prop.table margin table count porcentajes condicional",
     "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",

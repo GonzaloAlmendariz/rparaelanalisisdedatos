@@ -11,6 +11,7 @@ const S = {muestreo:[,{metodo:"conveniencia",n:120},{metodo:"estratificado",n:90
   "verbos-dplyr": [,{av:6,orden:"asc"},{av:6,filtro:"africa"}],
   "datos-faltantes": [, { motivo: "educacion", trato: "estimar", falta: 0.4 }, { trato: "media", falta: 0.6 }],
   "centro-dispersion": [,{x7:9000},{x1:0}],
+  "forma-distribucion": [, { datos: "dos" }, { extra: 8 }],
   histograma: [,{serie:"pib",ancho:5000},{ancho:20}],
   "graficos-escalas": [, { inicio: 45 }, { variable: "paises", forma: "torta" }],
   "tablas-contingencia": [, { continente: "3", nivel: "2" }, { baja: 60 }],
