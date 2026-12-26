@@ -373,6 +373,9 @@ body:has(#quarto-header.fixed-top) .df-fija .df-vista { top: 57px; }
   .datafora .df-cifras { column-gap: 6px; }
   .df-cifras dd { font-size: var(--df-t-cuerpo); }
 }
+@container (max-width: 322px) {
+  .datafora .df-cifras:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); row-gap: 6px; }
+}
 
 /* Esta página no tiene índice lateral: sin él, el botón "Contenido" no abre nada */
 body:has(.datafora-panel) #toc-toggle-btn { display: none; }
@@ -393,4 +396,22 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
   .datafora:has(.df-enlace) .df-marca { display: none; }
   .datafora a.df-enlace { min-height: 44px; }
 }
-@media print { .df-panel, .df-codigo, .df-nota { display: none; } }
+/* Contraste alto del sistema: los colores que informan se conservan y lo elegido lleva los de selección */
+@media (forced-colors: active) {
+  .df-vista svg, .df-tarjeta svg { forced-color-adjust: none; background: #fff; }
+  .df-color, .df-tramos i, .df-campo input[type="range"] { forced-color-adjust: none; }
+  .df-campo input[type="range"]::-webkit-slider-runnable-track { border: 1px solid CanvasText; }
+  .df-opciones input:checked + span, .df-pestanas button[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .df-discreto { border: 1px solid ButtonText; }
+}
+/* En papel queda el resultado: título, cifras, gráfico, leyenda, valores elegidos y lectura */
+.df-papel { display: none; }
+@media print {
+  .datafora .df-papel:not(:empty) { display: block; padding: 8px 20px; font-size: var(--df-t-apoyo); }
+  .df-panel, .df-codigo, .df-nota, .df-barra, .df-siguiente, .df-buscar, .df-capitulos, .datafora .df-enlace { display: none !important; }
+  .datafora .df-cuerpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .datafora, .df-tarjeta, .df-grupo h2 { break-inside: avoid; }
+  .df-grupo h2 { break-after: avoid; }
+  .datafora .df-lectura { min-height: 0; }
+  .df-cabeza, .df-color { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
