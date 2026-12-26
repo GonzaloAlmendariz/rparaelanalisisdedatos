@@ -122,10 +122,19 @@
     return cuentas.map((cuenta, i) => ({ desde: desde + i * ancho, hasta: desde + (i + 1) * ancho, cuenta }));
   }
 
+  // Muchos trazos en una sola pieza. Con cientos de casos, así el movimiento es continuo también en el celular.
+  const trazos = (d, color, grosor, opacidad) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${grosor}" stroke-opacity="${opacidad}" stroke-linecap="round"/>`;
+  function nube(puntos, r) {
+    // Varias piezas, para que se note dónde se acumulan los puntos
+    const partes = Array(8).fill("");
+    puntos.forEach(([x, y], i) => { partes[i % 8] += `M${P(x)} ${P(y)}h0.01`; });
+    return partes.map((d) => trazos(d, C.azul, 2 * r, 0.62)).join("");
+  }
+
   // Cada archivo de simulaciones agrega las suyas a SIMS
   // El código se puede copiar y ejecutar solo: incluye los paquetes que necesita
   const conPaquetes = (codigo) => (/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
 
   window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
-    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos };
+    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos };
 })();

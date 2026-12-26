@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, nube, quieta, intervalos } = window.Datafora;
 
   const f1 = (v) => num(v, 1);
 
@@ -99,10 +99,13 @@
   const PRECIO_U = { diez: ["10\u00a0000 TWD", 1, "10\u00a0000 TWD/m²", "decenas de miles de TWD"], uno: ["TWD", 10000, "TWD/m²", "TWD"] };
   const decimalesPendiente = (d) => (Math.abs(d.pendiente) < 0.1 ? 4 : Math.abs(d.pendiente) < 100 ? 1 : 0);
   const OTRA = { m: "km", km: "m" };
+  // Las 414 viviendas, para obtener la misma pendiente y la misma correlación que en el capítulo 8
+  const KM_414 = window.DataforaDatos.casas.map((c) => c[0] / 1000), PRECIO_414 = window.DataforaDatos.casas.map((c) => c[1]);
+  const RECTA_414 = E.regresion(KM_414, PRECIO_414), MEDIA_KM = E.media(KM_414), MEDIA_PRECIO = E.media(PRECIO_414);
   // Precios más cerca de la recta: cada residuo se reduce en la misma proporción, así que la pendiente no cambia
-  const acercar = (queda) => (queda === 100 ? PRECIO : PRECIO.map((v, i) => { const y = AJUSTE.intercepto + AJUSTE.pendiente * KM[i]; return y + (v - y) * queda / 100; }));
+  const acercar = (queda) => (queda === 100 ? PRECIO_414 : PRECIO_414.map((v, i) => { const y = RECTA_414.intercepto + RECTA_414.pendiente * KM_414[i]; return y + (v - y) * queda / 100; }));
   // Viviendas con un valor por encima de su media y el otro por debajo
-  const OPUESTAS = KM.filter((x, i) => (x - E.media(KM)) * (PRECIO[i] - E.media(PRECIO)) < 0).length;
+  const OPUESTAS = KM_414.filter((x, i) => (x - MEDIA_KM) * (PRECIO_414[i] - MEDIA_PRECIO) < 0).length;
   SIMS["correlacion-pendiente"] = {
     estado: { x: "m", y: "diez", queda: 100 },
     controles: [
@@ -112,7 +115,7 @@
     ],
     calcular(e) {
       const fx = DIST_U[e.x][1], fy = PRECIO_U[e.y][1], precio = acercar(e.queda);
-      return { fx, fy, precio, ...E.regresion(KM.map((v) => v * fx), precio.map((v) => v * fy)) };
+      return { fx, fy, precio, ...E.regresion(KM_414.map((v) => v * fx), precio.map((v) => v * fy)) };
     },
     // En el tercer paso, la distancia pasa a la otra unidad
     preparar: (e, av) => ({ ...e, queda: 100, x: av > 2.5 ? OTRA[e.x] : e.x }),
@@ -123,24 +126,25 @@
         const otro = { pendiente: e.x === "km" ? d.pendiente / 1000 : d.pendiente * 1000 }, f = decimalesPendiente;
         return `Con la distancia en ${DIST_U[e.x][2]}, los números del eje se ${e.x === "km" ? "dividen entre" : "multiplican por"} 1000 y la pendiente pasa de ${num(otro.pendiente, f(otro))} a ${num(d.pendiente, f(d))}. Los puntos y la recta no se mueven. Una pendiente pequeña no indica una relación débil.`;
       } },
-      { titulo: "Correlación", texto: (e, d) => `La correlación compara cada valor con su media y lo expresa en desviaciones estándar, así que no depende de la unidad. ${OPUESTAS} de las ${KM.length} viviendas están en los cuadrantes sombreados, con un valor mayor que su media y el otro menor. Por eso la correlación es negativa: ${num(d.r, 2)}.` },
+      { titulo: "Correlación", texto: (e, d) => `La correlación compara cada valor con su media y lo expresa en desviaciones estándar, así que no depende de la unidad. ${OPUESTAS} de las ${KM_414.length} viviendas están en los cuadrantes sombreados, con un valor mayor que su media y el otro menor. Por eso la correlación es negativa: ${num(d.r, 2)}.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
       const alto = this.compacto ? 260 : 330, x0 = 62, x1 = W - 14, y0 = 38, y1 = alto - 50;
-      const sx = escala(0, 4.4 * d.fx, x0, x1), sy = escala(0, 21 * d.fy, y1, y0);
+      const sx = escala(0, 6.8 * d.fx, x0, x1), sy = escala(0, 38 * d.fy, y1, y0);
       // Los números del eje se desvanecen mientras cambia la unidad
       const cambio = av === undefined ? 1 : 1 - tramo(av, 2.1, 2.48) + tramo(av, 2.52, 2.9);
       let s = ejeY(sy, x0, x1, `Precio (${PRECIO_U[e.y][2]})`) + capa(cambio, ejeX(sx, y1, `Distancia al metro (${DIST_U[e.x][2]})`));
-      const medias = av === undefined ? 0 : p(3), mx = sx(E.media(KM) * d.fx), my = sy(E.media(PRECIO) * d.fy);
+      const medias = av === undefined ? 0 : p(3), mx = sx(MEDIA_KM * d.fx), my = sy(MEDIA_PRECIO * d.fy);
       s += capa(medias, barra(x0, y0, mx - x0, my - y0, C.ocre, 'fill-opacity="0.2"') + barra(mx, my, x1 - mx, y1 - my, C.ocre, 'fill-opacity="0.2"') +
         linea(mx, y0, mx, y1, C.tinta2, 1.4, 'stroke-dasharray="4 3"') + linea(x0, my, x1, my, C.tinta2, 1.4, 'stroke-dasharray="4 3"') +
         texto(mx + 5, y0 + 12, "Distancia media") + texto(x1, my - 6, "Precio medio", "end"));
-      KM.forEach((x, i) => { s += punto(sx(x * d.fx), sy(d.precio[i] * d.fy), 4, C.azul, 'fill-opacity="0.85" stroke="#fff" stroke-width="0.8"'); });
-      const y = (x) => d.intercepto + d.pendiente * x, hasta = 4.4 * d.fx * (av === undefined ? 1 : tramo(av, 0.2, 1));
+      s += capa(1, nube(KM_414.map((x, i) => [sx(x * d.fx), sy(d.precio[i] * d.fy)]), 2.8));
+      // Más allá de 6.3 km el precio esperado es apenas menor que 0
+      const y = (x) => d.intercepto + d.pendiente * x, hasta = 6.6 * d.fx * (av === undefined ? 1 : tramo(av, 0.2, 1));
       s += capa(1 - 0.65 * medias, camino([[sx(0), sy(y(0))], [sx(hasta), sy(y(hasta))]], C.magenta, 2.6));
       // Avance de un kilómetro y baja del precio esperado
-      const a = 2 * d.fx, b = 3 * d.fx, baja = av === undefined ? 0 : tramo(av, 1.5, 1.95), lleva = av === undefined ? 0 : tramo(av, 1.05, 1.5);
+      const a = 2.7 * d.fx, b = 3.7 * d.fx, baja = av === undefined ? 0 : tramo(av, 1.5, 1.95), lleva = av === undefined ? 0 : tramo(av, 1.05, 1.5);
       s += capa(av === undefined ? 0 : tramo(av, 1, 1.1) * (1 - medias), linea(sx(a), sy(y(a)), mezcla(sx(a), sx(b), lleva), sy(y(a)), C.tinta, 2) + linea(sx(b), sy(y(a)), sx(b), mezcla(sy(y(a)), sy(y(b)), baja), C.tinta, 2) +
         capa(lleva * cambio, texto((sx(a) + sx(b)) / 2, sy(y(a)) - 8, e.x === "km" ? "1 km" : "1000 m", "middle", 'font-weight="600"')) +
         capa(baja, texto(sx(b) + 7, (sy(y(a)) + sy(y(b))) / 2 + 4, `\u2212${num(-d.pendiente * d.fx, decimalesPendiente({ pendiente: d.pendiente * d.fx }))}`, "start", 'font-weight="600"')));
@@ -149,11 +153,11 @@
     cifras(e, d) { return [["Pendiente (\u03b2)", num(d.pendiente, decimalesPendiente(d)), C.magenta], ["Correlación (<i>r</i>)", num(d.r, 2), C.azul]]; },
     lectura(e, d) {
       if (e.queda === 0) return `Sin residuos, todos los puntos están sobre la recta y la correlación es \u22121. La pendiente es la misma que con los datos reales.`;
-      if (e.queda < 100) return `Los residuos se redujeron al ${pct(e.queda / 100, 0)} de su tamaño. La correlación pasa de ${num(AJUSTE.r, 2)} a ${num(d.r, 2)} porque los puntos están más cerca de la recta. La pendiente es la misma: el precio esperado baja lo mismo por cada ${DIST_U[e.x][4]}.`;
+      if (e.queda < 100) return `Los residuos se redujeron al ${pct(e.queda / 100, 0)} de su tamaño. La correlación pasa de ${num(RECTA_414.r, 2)} a ${num(d.r, 2)} porque los puntos están más cerca de la recta. La pendiente es la misma: el precio esperado baja lo mismo por cada ${DIST_U[e.x][4]}.`;
       return `Por cada ${DIST_U[e.x][4]}, el precio esperado baja ${num(-d.pendiente, decimalesPendiente(d))} ${PRECIO_U[e.y][3]} por metro cuadrado. Al cambiar la unidad cambia la pendiente, pero no la nube de puntos ni la correlación.`;
     },
     codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia = dist_to_mrt_m${e.x === "km" ? " / 1000" : ""},\n         precio = price_twd_msq${e.y === "uno" ? " * 10000" : ""})\n\ncoef(lm(precio ~ distancia, data = casas))${e.queda < 100 ? `\n\n# Residuos reducidos al ${e.queda}\u00a0%\nmodelo = lm(precio ~ distancia, data = casas)\ncasas$precio = fitted(modelo) + ${e.queda / 100} * resid(modelo)\ncoef(lm(precio ~ distancia, data = casas))` : ""}\ncor(casas$precio, casas$distancia)`,
-    pie: "La simulación usa 40 de las 414 viviendas del capítulo 8. Con la base completa, los resultados cambian ligeramente.",
+    pie: "Los datos son las 414 viviendas del capítulo 8.",
   };
 
   // Plano de regresión ------------------------------------------------------------------------------------------------
