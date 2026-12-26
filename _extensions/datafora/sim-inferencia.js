@@ -17,6 +17,7 @@
   };
   const TOPE_MUESTRAS = 10000;
   SIMS["limite-central"] = {
+    tope: TOPE_MUESTRAS,
     llega: 1300,
     estado: { pob: "asimetrica", n: 5, total: 200, semilla: 8 },
     controles: [
@@ -209,6 +210,7 @@
     menor: ["Menor", "menor que", "less", (z) => E.pnorm(z), (x, o) => x <= o + 1e-9],
   };
   SIMS["valor-p"] = {
+    tope: TOPE_ENCUESTAS,
     llega: 600,
     estado: { obs: 0.61, n: 100, cola: "distinta", alfa: 0.05, total: 0, semilla: 9 },
     controles: [

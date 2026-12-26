@@ -178,7 +178,7 @@ main.content .datafora .df-reto-tipo, .datafora .df-reto-tipo { margin-bottom: 4
 .df-rotulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .df-discreto { min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--df-r-2); background: var(--df-hover); color: var(--df-magenta); font: inherit; font-size: var(--df-t-apoyo); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .df-discreto:hover { background: #e6d3db; }
-.df-inicial { justify-self: start; }
+.df-final { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Código en R */
 .df-codigo { position: relative; padding: 0 20px; border-top: 1px solid var(--df-linea); }
