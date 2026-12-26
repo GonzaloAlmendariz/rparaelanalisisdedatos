@@ -151,9 +151,10 @@ partes_persona <- function(peinado, piel, pelo, ropa, sombra) {
 # Persona de cuerpo entero. Mide 1 de alto y los pies están en y = 0.
 partes_de_pie <- function(peinado, piel, pelo, ropa, sombra, pantalon) {
   k <- 0.63   # tamaño de la cabeza respecto a la del busto
-  tope <- 1 - max(sapply(pelo_de(peinado)$delante, function(p) max(p$y))) * k
-  mover <- function(l) lapply(l, function(p) data.frame(x = k * p$x, y = tope + k * p$y))
   h <- pelo_de(peinado)
+  # La altura llega hasta lo más alto del pelo, también en los rizos
+  tope <- 1 - k * max(sapply(c(h$atras, h$delante), function(p) max(p$y)))
+  mover <- function(l) lapply(l, function(p) data.frame(x = k * p$x, y = tope + k * p$y))
   espejo <- function(p) data.frame(x = -p$x, y = p$y)
   brazo <- suavizar(c(0.07, 0.112, 0.128, 0.135, 0.108, 0.1, 0.085), c(0.815, 0.8, 0.7, 0.475, 0.475, 0.64, 0.72))
   mano <- elipse(0.121, 0.465, 0.0165, 0.026)
