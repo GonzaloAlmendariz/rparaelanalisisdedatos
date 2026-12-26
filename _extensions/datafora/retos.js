@@ -121,6 +121,14 @@
     { texto: "Con una diferencia de 3 horas o más, consigue que no se rechace H\u2080.", cumple: (e, d) => e.dif >= 2.999 && d.p > 0.05,
       porque: "Con pocas personas y mucha dispersión, ni una diferencia grande se distingue del azar." },
   ];
+  R["comparar-proporciones"] = [
+    { texto: "El apoyo es de 50 % en una zona y de 40 % en otra. ¿Cómo se expresa la diferencia?", ops: ["10 puntos porcentuales", "10 %", "25 puntos porcentuales"], correcta: 0,
+      porque: "La resta de dos porcentajes se expresa en puntos porcentuales. En términos relativos, 50 es 25 % más que 40." },
+    { texto: "Consigue que los intervalos de las dos zonas se superpongan y que, aun así, se rechace la igualdad con un α de 5 %.", cumple: (e, d) => d.juntos && d.p <= 0.05,
+      porque: "El margen de la diferencia es menor que la suma de los márgenes de cada zona. Por eso la superposición no basta para decidir." },
+    { texto: "Deja el apoyo en 55 % y 50 %. Consigue que esa diferencia sea estadísticamente significativa.", cumple: (e, d) => e.a === 55 && e.b === 50 && d.p <= 0.05,
+      porque: "Hacen falta cerca de 770 personas por zona. Una muestra grande detecta diferencias pequeñas, y queda por decidir si 5 puntos importan en la práctica." },
+  ];
   R["muestras-relacionadas"] = [
     { texto: "Los mismos 50 estudiantes rinden una prueba antes y después de un programa. Si se analizan como si fueran dos grupos distintos, ¿qué cambia?", ops: ["La diferencia de medias", "El error estándar", "Los dos valores"], correcta: 1,
       porque: "La diferencia de medias es la misma. El error estándar aumenta porque incluye las diferencias entre estudiantes, que al comparar a cada uno consigo mismo no intervienen." },
@@ -286,6 +294,10 @@
     "El valor p es menor que 0.001. Se concluye que la diferencia de horas de ocio entre hombres y mujeres es muy grande.",
     ["El valor p debe ser mayor que 0.05 para concluir eso", VALIDA, "La diferencia es de media hora por semana, aunque sea significativa"], 2,
     "El valor p depende también del número de personas. Para saber si una diferencia importa se mira su tamaño y su intervalo, que va de 0.2 a 0.8 horas.", (e, d, c) => c.includes("0.001"));
+  revision("comparar-proporciones", { a: 60, b: 50, na: 200, nb: 200 },
+    "Un informe observa que los intervalos de confianza de las dos zonas se superponen y concluye que no hay una diferencia significativa.",
+    ["La diferencia se evalúa con su propio intervalo, y ese no incluye el 0", VALIDA, "Las dos muestras debían tener distinto tamaño"], 0,
+    "El intervalo de la diferencia va de 0.3 a 19.7 puntos porcentuales. Está muy cerca del 0, así que el resultado también debe leerse con cuidado.", (e, d) => d.juntos && Math.abs(d.desde - 0.003) < 0.0005 && Math.abs(d.hasta - 0.197) < 0.0005);
   revision("muestras-relacionadas", { datos: "libro", analisis: "pares" },
     "El puntaje medio sube 9.3 puntos y el valor p es menor que 0.001. Se concluye que el programa causó la mejora.",
     ["Falta comparar con estudiantes que no recibieron el programa", "Debió usarse la prueba para muestras independientes", VALIDA], 0,
@@ -387,6 +399,9 @@
   pistas("comparar-medias",
     ["<i>t</i> es la diferencia dividida entre el error estándar. Piensa qué le ocurre al error estándar.", null, "La diferencia es la misma, pero cambia el error estándar entre el que se divide."],
     ["Un valor p mayor daría menos evidencia de una diferencia.", "El valor p no mide el tamaño de la diferencia. Mírala en horas.", null]);
+  pistas("comparar-proporciones",
+    [null, "Un aumento de 10 % sobre 40 daría 44, no 50.", "25 % es cuánto crece 40 para llegar a 50. No es la resta entre los dos porcentajes."],
+    [null, "Revisa el intervalo de la diferencia, en la parte inferior del gráfico.", "La fórmula admite muestras de igual o distinto tamaño."]);
   pistas("muestras-relacionadas",
     ["Las medias de antes y de después son las mismas en los dos análisis.", null, "Uno de los dos no cambia: compara las medias de ambos momentos."],
     [null, "Son los mismos estudiantes en dos momentos, así que las muestras están relacionadas.", "El valor p descarta el azar como explicación. Piensa en qué otras cosas pudieron cambiar entre las dos pruebas."]);

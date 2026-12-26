@@ -67,6 +67,61 @@
     pie: "Los datos son simulados. El botón Usar datos del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
   };
 
+  // Comparación de proporciones ----------------------------------------------------------------------------
+  // Empieza con datos/votantes.csv: 141 de 200 personas en la zona urbana y 70 de 150 en la rural
+  const PUNTOS = (v, d = 1) => `${num(100 * v, d)}\u00a0puntos porcentuales`;
+  SIMS["comparar-proporciones"] = {
+    estado: { a: 70.5, b: 46.5, na: 200, nb: 150 },
+    controles: [
+      { tipo: "rango", k: "a", grupo: "Zona urbana", nombre: "Apoyo en la muestra urbana", min: 20, max: 90, paso: 0.5, fmt: (v) => `${num(v, 1)}\u00a0%` },
+      { tipo: "rango", k: "na", nombre: "Personas de la zona urbana", min: 20, max: 1000, paso: 10 },
+      { tipo: "rango", k: "b", grupo: "Zona rural", nombre: "Apoyo en la muestra rural", min: 20, max: 90, paso: 0.5, fmt: (v) => `${num(v, 1)}\u00a0%` },
+      { tipo: "rango", k: "nb", nombre: "Personas de la zona rural", min: 20, max: 1000, paso: 10 },
+    ],
+    calcular(e) {
+      const z = E.qnorm(0.975), zona = (n, q) => { const x = Math.round(n * q / 100), p = x / n, ee = Math.sqrt(p * (1 - p) / n); return { n, x, p, ee, desde: p - z * ee, hasta: p + z * ee }; };
+      const u = zona(e.na, e.a), r = zona(e.nb, e.b), dif = u.p - r.p, ee = Math.hypot(u.ee, r.ee), junta = (u.x + r.x) / (u.n + r.n), ez = dif / Math.sqrt(junta * (1 - junta) * (1 / u.n + 1 / r.n));
+      return { u, r, dif, ee, z: ez, p: 2 * E.pnorm(-Math.abs(ez)), desde: dif - z * ee, hasta: dif + z * ee, juntos: u.desde <= r.hasta && r.desde <= u.hasta };
+    },
+    pasos: [
+      { titulo: "Las dos proporciones", texto: (e, d) => `En la zona urbana apoyan la política ${d.u.x} de ${d.u.n} personas (${pct(d.u.p)}). En la rural, ${d.r.x} de ${d.r.n} (${pct(d.r.p)}).` },
+      { titulo: "La diferencia", texto: (e, d) => `La diferencia es de ${PUNTOS(d.dif)}. No es lo mismo que un porcentaje: el apoyo urbano es ${num(d.u.p / d.r.p, 1)} veces el rural.` },
+      { titulo: "El intervalo de cada zona", texto: "Cada proporción viene de una muestra y tiene su propio margen de error. Con más personas, el intervalo es más angosto." },
+      { titulo: "El intervalo de la diferencia", texto: (e, d) => `El error estándar de la diferencia combina los de ambas zonas. El intervalo de confianza de 95\u00a0% va de ${num(100 * d.desde, 1)} a ${num(100 * d.hasta, 1)} puntos porcentuales.` },
+      { titulo: "La comparación con el 0", texto: (e, d) => `Una diferencia de 0 significa que el apoyo es igual en las dos zonas. El intervalo ${d.desde <= 0 && d.hasta >= 0 ? "incluye el 0, así que los datos son compatibles con que no haya diferencia" : "no incluye el 0, así que los datos indican que hay una diferencia"}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 600;
+      const x0 = 10, x1 = W - 16, sx = escala(0, 1, x0, x1), acota = (v) => Math.max(0, Math.min(1, v)), alto = chico ? 24 : 32, y0 = chico ? 30 : 34, cada = chico ? 66 : 88;
+      let s = "";
+      const zonas = [["Zona urbana", d.u, C.petroleo], ["Zona rural", d.r, C.azul]], yc = (i) => y0 + i * cada + alto + (chico ? 13 : 17);
+      // La diferencia usa la misma escala, con el 0 en la proporción rural
+      const yd = y0 + 2 * cada + (chico ? 38 : 48), fin = yd + (chico ? 18 : 24), sd = (v) => sx(acota(d.r.p + v)), ver = t(1, 1.6), dentro = d.desde <= 0 && d.hasta >= 0;
+      s += capa(ver, linea(sx(d.r.p), y0 + cada + alto, sx(d.r.p), fin, C.tinta, 1.4, 'stroke-dasharray="4 4"') + linea(sx(d.u.p), y0 + alto, sx(d.u.p), yd, C.magenta, 1.2, 'stroke-dasharray="4 4"'));
+      zonas.forEach(([nombre, q, c], i) => {
+        const y = y0 + i * cada;
+        s += texto(2, y - 9, `${nombre}: ${pct(q.p)}`, "start", 'font-weight="600"') + texto(x1, y - 9, `${num(q.x)} de ${num(q.n)} personas`, "end", 'class="df-eje"');
+        s += barra(x0, y, x1 - x0, alto, tinte(C.gris, "#ffffff", 0.6), 'rx="3"') + barra(x0, y, (sx(q.p) - x0) * t(0, 0.8), alto, c, 'rx="3" fill-opacity="0.85"');
+        s += capa(t(2, 2.6), linea(sx(acota(q.desde)), yc(i), sx(acota(q.hasta)), yc(i), c, 4, 'stroke-linecap="round"') + punto(sx(q.p), yc(i), 5, c, 'stroke="#fff" stroke-width="1.5"'));
+      });
+      const marcasD = []; for (let v = Math.ceil(-d.r.p * 5 - 1e-9); v <= (1 - d.r.p) * 5 + 1e-9; v++) if (sd(v / 5) > 22 && sd(v / 5) < W - 22) marcasD.push(v / 5);
+      s += capa(ver, texto(2, yd - (chico ? 21 : 26), "Diferencia, urbana \u2212 rural", "start", 'class="df-eje"') + linea(sd(0), yd, sd(d.dif), yd, C.magenta, 1.5) + punto(sd(d.dif), yd, 6.5, C.magenta) +
+        marcasD.map((v) => texto(sd(v), fin + 18, num(100 * v, 0), "middle")).join("") + linea(x0, fin, x1, fin, C.tinta, 1) + texto((x0 + x1) / 2, fin + 38, "Puntos porcentuales", "middle", 'class="df-eje"'));
+      s += capa(t(3, 3.6), linea(sd(d.desde), yd, sd(d.hasta), yd, C.magenta, 5, 'stroke-linecap="round"'));
+      s += capa(t(4, 4.5), texto(x1, yd - (chico ? 21 : 26), dentro ? "Incluye el 0" : "No incluye el 0", "end", 'font-weight="600"'));
+      return { alto: fin + 46, svg: s };
+    },
+    leyenda: [[C.petroleo, "Zona urbana"], [C.azul, "Zona rural"], [C.magenta, "Diferencia e intervalo"]],
+    cifras: (e, d) => [["Diferencia (puntos)", num(100 * d.dif, 1), C.magenta], ["Error estándar (puntos)", num(100 * d.ee, 1)], ["Estadístico z", num(d.z, 2)], ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3)]],
+    lectura(e, d) {
+      const si = d.p <= 0.05, base = `Con un \u03b1 de 5\u00a0%, ${si ? "se rechaza" : "no se rechaza"} que las dos proporciones sean iguales.`;
+      if (si && d.juntos) return `${base} Los intervalos de las dos zonas se superponen, pero el de la diferencia ${d.desde > 0 || d.hasta < 0 ? "no incluye el 0" : "apenas incluye el 0"}. Para comparar dos grupos se usa el intervalo de la diferencia.`;
+      return `${base} ${si ? `La diferencia en la población estaría entre ${num(100 * d.desde, 1)} y ${num(100 * d.hasta, 1)} puntos porcentuales, con 95\u00a0% de confianza.` : `El intervalo va de ${num(100 * d.desde, 1)} a ${num(100 * d.hasta, 1)} puntos porcentuales, así que tampoco se puede afirmar que el apoyo sea igual.`}`;
+    },
+    codigo: (e, d) => `apoyan = c(urbana = ${d.u.x}, rural = ${d.r.x})\npersonas = c(${d.u.n}, ${d.r.n})\n\n# correct = FALSE omite la corrección por continuidad\nprop.test(apoyan, personas, correct = FALSE)\n\n# Intervalo de cada zona\np = apoyan / personas\nee = sqrt(p * (1 - p) / personas)\ncbind(desde = p - qnorm(0.975) * ee, hasta = p + qnorm(0.975) * ee)`,
+    pie: "Los valores iniciales salen de datos/votantes.csv. Con pocas personas en una categoría se usa una prueba exacta, como la de Fisher.",
+  };
+
   // Muestras relacionadas --------------------------------------------------------------------------------------
   const SALTO = (() => { const u = E.azar(19); return Array.from({ length: 120 }, () => u() - 0.5); })();
   function mediciones(e) {

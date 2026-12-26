@@ -126,4 +126,11 @@ for (const n of [3, 6, 10]) for (const [dif, extra] of [[0, 0], [6, 0], [6, 40],
   const { a, b, t, u } = calcular("rangos", { n, dif, extra }), va = `c(${a})`, vb = `c(${b})`;
   probar(`wilcox.test(${vb}, ${va})$p.value`, u.p); probar(`unname(wilcox.test(${vb}, ${va})$statistic)`, u.w); probar(`t.test(${vb}, ${va})$p.value`, t.p);
 }
+// Comparación de proporciones
+probar('with(read.csv("datos/votantes.csv"), sum(zona == "urbana" & apoyo != "no"))', calcular("comparar-proporciones", {}).u.x);
+probar('with(read.csv("datos/votantes.csv"), sum(zona == "rural" & apoyo != "no"))', calcular("comparar-proporciones", {}).r.x);
+for (const caso of [{}, { a: 60, b: 50, na: 200, nb: 200 }, { a: 30, b: 45, na: 60, nb: 900 }, { a: 50, b: 50, na: 100, nb: 100 }]) {
+  const d = calcular("comparar-proporciones", caso), prueba = `prop.test(c(${d.u.x}, ${d.r.x}), c(${d.u.n}, ${d.r.n}), correct = FALSE)`;
+  probar(`${prueba}$p.value`, d.p); probar(`${prueba}$conf.int[1]`, d.desde); probar(`${prueba}$conf.int[2]`, d.hasta);
+}
 console.log(JSON.stringify(casos));
