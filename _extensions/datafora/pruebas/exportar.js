@@ -78,4 +78,15 @@ for (const tercera of ["confusora", "intermedia", "consecuencia"]) {
   probar(`${d}summary(lm(y ~ x))$adj.r.squared`, m.r2[0]);
   probar(`${d}summary(lm(y ~ x + g))$adj.r.squared`, m.r2[1]);
 }
+// Datos faltantes: media, desviación estándar y recta con quienes respondieron
+require("../sim-descriptiva.js");
+for (const motivo of ["azar", "educacion", "ingreso"]) {
+  const m = calcular("datos-faltantes", { motivo, trato: "media", n: 60 }), z = calcular("datos-faltantes", { motivo, trato: "estimar", n: 60 });
+  const d = `x = c(${m.x}); y = c(${m.y}); y[c(${m.falta.map((f) => (f ? "TRUE" : "FALSE"))})] = NA; `;
+  probar(`${d}mean(y, na.rm = TRUE)`, m.observada);
+  probar(`${d}sd(ifelse(is.na(y), mean(y, na.rm = TRUE), y))`, m.de);
+  const estima = `${d}m = lm(y ~ x); w = ifelse(is.na(y), predict(m, data.frame(x)) + sigma(m) * c(${m.ruido}), y); `;
+  probar(`${estima}mean(w)`, z.media);
+  probar(`${estima}sd(w)`, z.de);
+}
 console.log(JSON.stringify(casos));

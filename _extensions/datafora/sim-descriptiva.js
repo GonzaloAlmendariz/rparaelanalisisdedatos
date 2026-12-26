@@ -1,4 +1,4 @@
-// Datáfora interactiva: simulaciones de los capítulos 1, 3 y 4 (muestreo, integración y estadística descriptiva)
+// Datáfora interactiva: simulaciones de los capítulos 1, 3 y 4 (muestreo, integración, datos faltantes y estadística descriptiva)
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
@@ -248,6 +248,106 @@
       return `paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007,\n         country %in% c("Peru", "India", "Germany", "Nigeria", "Chile",\n                        "Japan", "France", "Kenya", "Brazil")) %>%\n  select(country, continent, lifeExp, gdpPercap)\n\n${l.join(" %>%\n  ")}`;
     },
   };
+
+  // Datos faltantes ------------------------------------------------------------------------------------------------
+  // Personas simuladas, para poder comparar cada tratamiento con los ingresos que en una encuesta no se conocen
+  const MOTIVOS = {
+    azar: { nombre: "Pérdida al azar", pesa: () => 0 },
+    educacion: { nombre: "Más educación, menos respuestas", pesa: (x) => (x - 11) / 3 },
+    ingreso: { nombre: "Más ingreso, menos respuestas", pesa: (x, y) => (y - 2400) / 900 },
+  };
+  const TRATOS = { eliminar: "Eliminar", media: "Media", estimar: "Regresión" };
+  function encuestados(e) {
+    const u = E.azar(e.semilla * 15485863 + 11), acota = (v, a, b) => Math.max(a, Math.min(b, v)), x = [], y = [], clave = [], ruido = [];
+    for (let i = 0; i < e.n; i++) {
+      x.push(acota(11 + 3 * E.rnorm(u), 2, 20));
+      y.push(acota(2400 + 230 * (x[i] - 11) + 580 * E.rnorm(u), 300, 5000));
+      // La persona con la clave más alta es la primera que deja de responder
+      clave.push(2.2 * MOTIVOS[e.motivo].pesa(x[i], y[i]) - Math.log(-Math.log(u())));
+      ruido.push(E.rnorm(u));
+    }
+    const faltan = new Set(clave.map((_, i) => i).sort((a, b) => clave[b] - clave[a]).slice(0, Math.round(e.n * e.falta)));
+    return { x, y, ruido, falta: x.map((_, i) => faltan.has(i)), nf: faltan.size };
+  }
+  SIMS["datos-faltantes"] = {
+    estado: { motivo: "ingreso", trato: "eliminar", falta: 0.3, n: 120, semilla: 3 },
+    miniatura: { trato: "estimar" },
+    controles: [
+      { tipo: "lista", k: "motivo", nombre: "Motivo de los datos faltantes", grupos: [[null, Object.entries(MOTIVOS).map(([k, v]) => [k, v.nombre])]] },
+      { tipo: "rango", k: "falta", nombre: "Personas sin ingreso registrado", min: 0.05, max: 0.6, paso: 0.05, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "n", nombre: "Personas encuestadas", min: 60, max: 300, paso: 20 },
+      { tipo: "opciones", k: "trato", nombre: "Tratamiento", ops: Object.entries(TRATOS) },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const p = encuestados(e), hay = (v) => v.filter((_, i) => !p.falta[i]), xo = hay(p.x), yo = hay(p.y), m = E.media(yo);
+      const r = E.regresion(xo, yo), s = Math.sqrt(r.sce / (xo.length - 2));
+      // Al ingreso esperado se le suma un residuo al azar, para que las personas estimadas varíen como las demás
+      const puesto = p.y.map((v, i) => (!p.falta[i] ? v : e.trato === "estimar" ? r.intercepto + r.pendiente * p.x[i] + s * p.ruido[i] : m));
+      const final = e.trato === "eliminar" ? yo : puesto;
+      return { ...p, r, puesto, observada: m, deObservada: E.desviacion(yo), real: E.media(p.y), deReal: E.desviacion(p.y), media: E.media(final), de: E.desviacion(final), filas: final.length };
+    },
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, chico = W < 600, t = (a, b) => (guiado ? tramo(av, a, b) : 1);
+      const alto = chico ? 330 : 380, x0 = 46, lado = chico ? 116 : 190, x1 = W - lado, y0 = 34, y1 = alto - 52;
+      const sx = escala(0, 20, x0, x1), sy = escala(0, 5000, y1, y0), dentro = (v) => sy(Math.max(0, Math.min(5000, v)));
+      const vacio = t(1, 1.6), medias = t(2, 2.6), cambia = t(3, 3.8), pone = e.trato !== "eliminar";
+      let s = ejeY(sy, x0, x1, "Ingreso mensual (soles)", { lista: [0, 1000, 2000, 3000, 4000, 5000] }) + ejeX(sx, y1, "Años de educación", { lista: chico ? [0, 10, 20] : [0, 5, 10, 15, 20] });
+      const r = chico ? 3 : 3.8;
+      // Primero quienes respondieron. Quienes no respondieron conservan un círculo vacío en su ingreso real.
+      s += capa(1, d.x.map((v, i) => (d.falta[i] ? "" : punto(sx(v), dentro(d.y[i]), r, C.azul, 'fill-opacity="0.75"'))).join(""));
+      const quedan = 1 - 0.45 * cambia;
+      s += capa(1, d.x.map((v, i) => (!d.falta[i] ? "" : punto(sx(v), dentro(d.y[i]), r, window.Datafora.tinte(C.azul, "#FFFFFF", vacio), `fill-opacity="${P(0.75 * (1 - vacio))}" stroke="${C.gris}" stroke-width="1.4" stroke-opacity="${P(vacio * Math.min(1, quedan))}"`))).join(""));
+      // Los valores que pone cada tratamiento salen de la media de quienes respondieron
+      s += capa(pone ? t(3, 3.2) : 0, d.x.map((v, i) => (d.falta[i] ? punto(sx(v), dentro(mezcla(d.observada, d.puesto[i], cambia)), r, C.ocre, 'fill-opacity="0.9"') : "")).join(""));
+      const actual = guiado ? mezcla(d.observada, d.media, cambia) : d.media;
+      s += linea(x0, sy(d.real), x1, sy(d.real), C.tinta, 2, 'stroke-dasharray="6 5"');
+      s += capa(medias, linea(x0, sy(actual), x1, sy(actual), C.magenta, 2.6));
+
+      // Media y desviación estándar, en la misma escala del gráfico
+      const c1 = x1 + lado * (chico ? 0.26 : 0.32), c2 = x1 + lado * (chico ? 0.72 : 0.76), am = chico ? 11 : 15;
+      const banda = (cx, m, de, color, v) => barra(cx - am, sy(m + de), 2 * am, sy(m - de) - sy(m + de), color, 'fill-opacity="0.2" rx="4"')
+        + linea(cx - am, sy(m), cx + am, sy(m), color, 3) + texto(cx, sy(m + de) - 8, num(m, 0), "middle", 'font-weight="600"')
+        + texto(cx, sy(m - de) + 17, `\u00b1\u00a0${num(de, 0)}`, "middle", 'class="df-eje"');
+      const deActual = guiado ? mezcla(d.deObservada, d.de, cambia) : d.de;
+      s += capa(medias, banda(c2, actual, deActual, C.magenta) + texto(c2, y1 + 18, "Obtenida", "middle"));
+      s += capa(1, banda(c1, d.real, d.deReal, C.tinta) + texto(c1, y1 + 18, "Real", "middle")
+        + texto((c1 + c2) / 2, y1 + 40, chico ? "Media ± DE" : "Media ± desv. estándar", "middle", 'class="df-eje"'));
+      return { alto, svg: s };
+    },
+    leyenda: (e) => [[C.azul, "Respondió"], [C.gris, "No respondió"], ...(e.trato === "eliminar" ? [] : [[C.ocre, "Valor imputado"]]), [C.tinta, "Media real"], [C.magenta, "Media obtenida"]],
+    pasos: [
+      { titulo: "Los datos completos", texto: (e, d) => `Cada punto es una de las ${e.n} personas encuestadas. La línea punteada es su ingreso medio, ${num(d.real, 0)} soles.` },
+      { titulo: "Los datos faltantes", texto: (e, d) => `De ${d.nf} personas no se registró el ingreso. Los círculos vacíos están en su ingreso real, que en una encuesta no se conocería.${{ azar: " Aparecen en todo el gráfico.", educacion: " La mayoría está a la derecha: son quienes más estudiaron.", ingreso: " La mayoría está arriba: son quienes más ganan." }[e.motivo]}` },
+      { titulo: "La media de quienes respondieron", texto: (e, d) => `Con las ${e.n - d.nf} respuestas, la media es ${num(d.observada, 0)} soles y la real, ${num(d.real, 0)}. ${{ azar: "La diferencia se debe al azar.", educacion: "Faltan sobre todo personas con más estudios, que suelen ganar más.", ingreso: "Faltan sobre todo los ingresos altos." }[e.motivo]}` },
+      { titulo: "El tratamiento", texto: (e, d) => ({ eliminar: `Se eliminan las ${d.nf} filas sin ingreso. La media sigue siendo la de quienes respondieron.`, media: `Las ${d.nf} personas reciben el mismo ingreso, la media de las demás. La media no cambia.`,
+        estimar: `A cada persona se le asigna un ingreso según sus años de educación, más un residuo al azar. La media pasa a ${num(d.media, 0)} soles.` })[e.trato] },
+      { titulo: "La comparación", texto: (e, d) => `La media obtenida es ${num(d.media, 0)} soles y la real, ${num(d.real, 0)}. La desviación estándar obtenida es ${num(d.de, 0)} y la real, ${num(d.deReal, 0)}.` },
+    ],
+    cifras: (e, d) => [["Media real", num(d.real, 0)], ["Media obtenida", num(d.media, 0), C.magenta], ["Desv. est. real", num(d.deReal, 0)], ["Desv. est. obtenida", num(d.de, 0), C.magenta]],
+    lectura(e, d) {
+      const l = distancia(d.media - d.real), junto = " Completar con la media no cambia ese resultado y reduce la desviación estándar, porque todas reciben el mismo ingreso.";
+      if (e.motivo === "azar") return e.trato === "estimar" ? `${l} Quienes faltan se parecen a los demás, y estimar su ingreso mantiene la variación de los datos.`
+        : `Quienes faltan se parecen a los demás, y la diferencia con la media real se debe al azar. ${l}${e.trato === "media" ? junto : ""}`;
+      if (e.trato !== "estimar") return `${e.motivo === "educacion" ? "Quienes más estudiaron suelen ganar más y son quienes menos responden." : "Los ingresos altos son los que menos se declaran."} ${l}${e.trato === "media" ? junto : ""}`;
+      return e.motivo === "educacion" ? `La educación explica por qué faltan los datos y se conoce para todas las personas. Al usarla para estimar, el sesgo suele reducirse. ${l}`
+        : `La regresión corrige solo una parte, porque entre personas con los mismos años de educación también faltan los ingresos más altos. ${l}`;
+    },
+    codigo(e) {
+      const pesa = { azar: "0", educacion: "2.2 * (educacion - 11) / 3", ingreso: "2.2 * (ingreso - 2400) / 900" }[e.motivo];
+      const trato = {
+        eliminar: "resultado = drop_na(encuesta, ingreso)",
+        media: "resultado = encuesta %>%\n  mutate(ingreso = replace_na(ingreso, mean(ingreso, na.rm = TRUE)))",
+        estimar: "modelo = lm(ingreso ~ educacion, data = encuesta)\nresultado = encuesta %>%\n  mutate(estimado = predict(modelo, encuesta) + rnorm(n(), sd = sigma(modelo)),\n         ingreso = coalesce(ingreso, estimado))",
+      }[e.trato];
+      return `library(tidyverse)\n\npersonas = tibble(\n  educacion = rnorm(${e.n}, mean = 11, sd = 3),\n  ingreso = 2400 + 230 * (educacion - 11) + rnorm(${e.n}, sd = 580)\n)\n\n# ${MOTIVOS[e.motivo].nombre}\nencuesta = personas %>%\n  mutate(orden = rank(-(${pesa} - log(-log(runif(n()))))),\n         ingreso = if_else(orden <= ${Math.round(e.n * e.falta)}, NA, ingreso))\n\n${trato}\n\nmean(personas$ingreso); sd(personas$ingreso)     # reales\nmean(resultado$ingreso); sd(resultado$ingreso)   # obtenidas`;
+    },
+    pie: "Los datos son simulados, por eso se conocen los ingresos que faltan. En una encuesta, el motivo se evalúa al comparar a quienes respondieron con quienes no lo hicieron en las variables que sí se conocen.",
+  };
+  function distancia(dif) {
+    const v = Math.round(Math.abs(dif));
+    return v === 0 ? "La media coincide con la real." : `La media queda ${plural(v, "sol", "soles")} por ${dif < 0 ? "debajo" : "encima"} de la real.`;
+  }
 
   // Media, mediana y desviación estándar ------------------------------------------------------------
   const INGRESOS = [1000, 1200, 1400, 1600, 1800, 2000, 2200], CASOS = [1, 2, 3, 4, 5, 6, 7];
