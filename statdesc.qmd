@@ -178,7 +178,7 @@ ggplot(personas, aes(orden, ingreso)) +
   geom_text(data = lineas, aes(x = 0.5, y = y, label = medida), hjust = 0,
             vjust = c(-2.4, -0.6, -0.6), size = 2.9, fontface = "bold") +
   facet_wrap(~panel) +
-  scale_fill_manual(values = c("#C9BFC4", ocre), guide = "none") +
+  scale_fill_manual(values = c(gris, ocre), guide = "none") +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(breaks = NULL) +
   labs(x = "Personas, de menor a mayor ingreso", y = "Ingreso mensual (soles)")
@@ -247,7 +247,7 @@ gapminder_2007 %>%
   ggplot(aes(x = lifeExp, y = posicion)) +
   # Cada línea va desde la media hasta el valor del país
   geom_segment(aes(x = media_mundial, xend = lifeExp, yend = posicion), 
-               color = '#BDB4B8') +
+               color = '#958B90') +
   geom_point(color = '#A0134F', size = 1) +
   geom_vline(xintercept = media_mundial, linewidth = 0.7) +
   labs(x = 'Esperanza de vida (años)',
@@ -842,7 +842,7 @@ g_pib +
   # Un color para cada continente
   scale_color_manual(values = c("África" = "#A0134F",
                                 "América" = "#7486EE",
-                                "Asia" = "#D99A2B",
+                                "Asia" = "#B87A14",
                                 "Europa" = "#4FA070",
                                 "Oceanía" = "#0B5E90")) +
   # Establece el rango del tamaño de los puntos entre 1 y 12
@@ -1021,7 +1021,7 @@ df = gapminder_2007 %>%
 ggplot(df,
        aes(axis1 = continent, axis2 = nivel, y = prop)) +
   geom_alluvium(aes(fill = nivel), width = 1/3, alpha = 0.7) +
-  geom_stratum(width = 1/3, fill = 'white', color = '#BDB4B8') +
+  geom_stratum(width = 1/3, fill = 'white', color = '#958B90') +
   geom_text(stat = 'stratum', aes(label = after_stat(stratum)), 
             size = 2.8, min.y = 0.02) +
   scale_fill_manual(values = colores_nivel) +
@@ -1316,6 +1316,7 @@ Para interpretar mejor los resultados, puedes utilizar la función `plot_correla
 #| label: fig-correlaciones
 #| fig-cap: "Correlaciones entre las variables numéricas de `gapminder`, 2007"
 #| fig-asp: 0.65
+#| fig-width: 7
 plot_correlate(gapminder_2007)
 ```
 

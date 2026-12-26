@@ -7,10 +7,10 @@ library(ggplot2)
 # Salen de las ilustraciones de Flor y de la portada.
 magenta  <- "#A0134F"  # el dato que se destaca
 azul     <- "#7486EE"  # segundo grupo o referencia
-ocre     <- "#D99A2B"  # tercer grupo
+ocre     <- "#B87A14"  # tercer grupo
 verde    <- "#4FA070"  # cuarto grupo
 petroleo <- "#0B5E90"  # quinto grupo
-gris     <- "#BDB4B8"  # datos de contexto
+gris     <- "#958B90"  # datos de contexto
 suave    <- "#ECE7E9"  # cuadrícula
 tinta    <- "#331723"  # textos y líneas de referencia
 
