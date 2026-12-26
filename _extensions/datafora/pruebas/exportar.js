@@ -121,4 +121,9 @@ for (const datos of ["libro", "simulados"]) {
 // Gráficos y escalas: los valores guardados son los de gapminder.csv
 for (const [variable, f] of [["vida", "tapply(g$lifeExp, g$continent, mean)"], ["pib", "tapply(g$gdpPercap, g$continent, mean)"], ["paises", "table(g$continent)"]])
   calcular("graficos-escalas", { variable }).v.forEach((v, i) => probar(`g = subset(read.csv("datos/gapminder.csv"), year == 2007); signif(unname(c(${f})[${i + 1}]), 7)`, Number(v.toPrecision(7))));
+// Valores y rangos
+for (const n of [3, 6, 10]) for (const [dif, extra] of [[0, 0], [6, 0], [6, 40], [12, 60]]) {
+  const { a, b, t, u } = calcular("rangos", { n, dif, extra }), va = `c(${a})`, vb = `c(${b})`;
+  probar(`wilcox.test(${vb}, ${va})$p.value`, u.p); probar(`unname(wilcox.test(${vb}, ${va})$statistic)`, u.w); probar(`t.test(${vb}, ${va})$p.value`, t.p);
+}
 console.log(JSON.stringify(casos));

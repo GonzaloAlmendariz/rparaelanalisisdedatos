@@ -222,6 +222,18 @@
     return { diferencia, ee, t, gl, p: 2 * pt(-Math.abs(t), gl), desde: diferencia - margen, hasta: diferencia + margen };
   }
 
+  // Prueba de Mann-Whitney sin empates, con su valor p exacto, como wilcox.test() de R
+  const combinaciones = (n, k) => Math.round(Math.exp(lnGamma(n + 1) - lnGamma(k + 1) - lnGamma(n - k + 1)));
+  function mannWhitney(a, b) {
+    const w = a.reduce((s, x) => s + b.filter((y) => y < x).length, 0), m = a.length, n = b.length;
+    // formas[i][u]: repartos de los rangos con i elementos de "a" que suman u
+    const formas = Array.from({ length: m + 1 }, () => new Array(m * n + 1).fill(0));
+    formas[0][0] = 1;
+    for (let k = 1; k <= m + n; k++) for (let i = Math.min(m, k); i >= 1; i--) for (let u = m * n; u >= k - i; u--) formas[i][u] += formas[i - 1][u - (k - i)];
+    const cola = formas[m].slice(0, Math.min(w, m * n - w) + 1).reduce((s, x) => s + x, 0);
+    return { w, p: Math.min(1, 2 * cola / combinaciones(m + n, m)) };
+  }
+
   // Análisis de varianza de una vía. Cada grupo es una lista de valores.
   function anova(grupos) {
     const todos = grupos.flat(), general = media(todos), medias = grupos.map(media);
@@ -272,7 +284,7 @@
 
   const api = { ptukey, qtukey, azar, lnGamma, dnorm, pnorm, qnorm, rnorm, dunif, punif, dexp, pexp, dt, pt,
     dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, media, desviacion,
-    regresion, plano, erroresTipo, cuantil, qt, pruebaT, anova, chiCuadrado, estandarizar };
+    regresion, plano, erroresTipo, cuantil, qt, pruebaT, combinaciones, mannWhitney, anova, chiCuadrado, estandarizar };
   global.DataforaEstadistica = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
