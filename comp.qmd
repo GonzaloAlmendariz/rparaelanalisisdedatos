@@ -2057,142 +2057,103 @@ Si no se cumplen los supuestos de normalidad o homogeneidad de varianzas, se apl
 
 ## Ejercicios
 
-**1: Un investigador realiza una prueba** $t$ **de Student para comparar dos grupos y obtiene un valor de** $t = 2.5$. **Sabiendo que el valor crítico para un nivel de significancia de** $\alpha = 0.05$ **es** $t_\text{crítico} = 2.0$, **¿cuál es la conclusión correcta?**
+Las respuestas explicadas están en el solucionario, al final del libro.
 
-A)  No podemos concluir nada sin conocer los grados de libertad.
+### Comprensión {.unnumbered .unlisted}
 
-B)  Se acepta la hipótesis nula porque el valor crítico es menor.
+**1.** Un colegio quiere saber si dos métodos de enseñanza producen puntajes promedio distintos. ¿Cuáles son las hipótesis adecuadas?
 
-C)  Se rechaza la hipótesis nula porque el valor de ( t ) supera el valor crítico.
+a)  $H_0: \mu_1 \neq \mu_2$ y $H_1: \mu_1 = \mu_2$
+b)  $H_0: \mu_1 = \mu_2$ y $H_1: \mu_1 \neq \mu_2$
+c)  $H_0: \bar{X}_1 = \bar{X}_2$ y $H_1: \bar{X}_1 \neq \bar{X}_2$
+d)  $H_0: \mu_1 > \mu_2$ y $H_1: \mu_1 < \mu_2$
 
-D)  El valor crítico indica que la diferencia entre grupos no es significativa.
+**2.** El intervalo de confianza del 95% para la diferencia entre la aprobación de una política en dos regiones va de -0.02 a 0.10. ¿Cuál es la interpretación correcta?
 
-**2: Si en una prueba** $Z$ **obtenemos un valor de** $Z = -1.96$ **con un nivel de significancia del** $5\%$, **¿qué indica este resultado?**
+a)  No hay evidencia suficiente de que la aprobación difiera entre las regiones.
+b)  La aprobación es igual en ambas regiones.
+c)  Se rechaza la hipótesis nula, porque casi todo el intervalo es positivo.
+d)  La diferencia es de 10 puntos porcentuales.
 
-A)  Estamos justo en el límite del rechazo de la hipótesis nula.
+**3.** Un estudio compara el rendimiento de estudiantes que eligieron clases presenciales con el de quienes eligieron clases virtuales. Con $\alpha = 0.05$, obtiene un p-valor de 0.03. ¿Qué se puede concluir?
 
-B)  No hay evidencia para rechazar la hipótesis nula.
+a)  No se rechaza la hipótesis nula, porque el p-valor es menor que 0.05.
+b)  La diferencia entre los grupos es del 3%.
+c)  La modalidad es la causa de la diferencia de rendimiento.
+d)  Hay evidencia de una diferencia entre las medias de ambos grupos.
 
-C)  El valor $Z$ nos dice que la diferencia es altamente significativa.
+**4.** ¿Cuál es la principal ventaja de los métodos de remuestreo, como el bootstrap y la permutación?
 
-D)  Se debe hacer otra prueba porque el valor $Z$ no es válido.
+a)  Permiten hacer inferencia sin suponer una distribución teórica para el estadístico.
+b)  Corrigen los sesgos de una muestra mal seleccionada.
+c)  Siempre producen p-valores más pequeños que las pruebas paramétricas.
+d)  Aumentan la información disponible, porque generan datos nuevos.
 
-**3: Flor se ha empeñado en evaluar si existe una diferencia en la puntuación promedio de los estudiantes al utilizar dos métodos de enseñanza distintos. Su objetivo es determinar si uno de los métodos conduce a un mejor o peor desempeño académico en comparación con el otro. Para ello, debe establecer correctamente la hipótesis nula y la hipótesis alternativa. Recordemos que la hipótesis nula representa la ausencia de diferencia entre las medias poblacionales, mientras que la hipótesis alternativa indica que sí hay una diferencia significativa. ¿Cuál de las siguientes opciones es la correcta?**
+**5.** Elige la prueba adecuada para cada situación entre las siguientes: t para muestras independientes, t para muestras pareadas, ANOVA, chi-cuadrado y Mann-Whitney.
 
-A)  La hipótesis nula establece que hay una diferencia entre los métodos, mientras que la hipótesis alternativa afirma que no hay diferencia.\
-    $H_0: \mu_1 \neq \mu_2$ y $H_a: \mu_1 = \mu_2$
+i)  Se mide la ansiedad de 40 pacientes antes y después de una terapia.
+ii) Se comparan las horas de trabajo semanales en industria, comercio y servicios.
+iii) Se analiza si la confianza en el gobierno (alta, media, baja) se asocia con el grupo de edad (jóvenes, adultos, adultos mayores).
+iv) Se compara el ingreso promedio de 200 hogares urbanos y 180 rurales.
+v)  Se comparan dos grupos de 12 personas en una variable muy asimétrica y con valores atípicos.
 
-B)  La hipótesis nula indica que no hay diferencia en la puntuación promedio entre ambos métodos, mientras que la hipótesis alternativa sostiene que sí existe una diferencia. $H_0: \mu_1 = \mu_2$ y $H_a: \mu_1 \neq \mu_2$
+### Código {.unnumbered .unlisted}
 
-C)  La hipótesis nula y la alternativa se formulan en términos de medias muestrales en lugar de medias poblacionales. $H_0: \bar{X}_1 = \bar{X}_2$ y $H_a: \bar{X}_1 \neq \bar{X}_2$
+**6.** La base `rendimiento.csv` contiene el puntaje de 50 estudiantes antes y después de un programa educativo. Un informe los compara así:
 
-D)  La hipótesis nula afirma que el primer método es mejor que el segundo, mientras que la hipótesis alternativa establece que el segundo método es superior al primero.\
-    $H_0: \mu_1 > \mu_2$ y $H_a: \mu_1 < \mu_2$
+``` r
+rendimiento = read_csv("datos/rendimiento.csv")
 
-**4.Se quiere comparar las medias de dos grupos diferentes con distribución normal y varianzas desconocidas. ¿Qué prueba se debería usar?**\
-A. ANOVA
+t.test(rendimiento$después, rendimiento$antes)
+```
 
-B. Prueba de Chi-cuadrado.\
-C. Prueba Z para dos proporciones.\
-D. Prueba t para muestras independientes.
+¿Qué supone este código sobre los datos? Corrígelo y compara los dos intervalos de confianza.
 
-**5: Flor está investigando si el nivel de confianza en el gobierno varía según el grupo etario de la población. Para ello, realiza una encuesta donde clasifica la confianza en tres niveles (alta, media, baja) y agrupa a los encuestados en tres rangos de edad (jóvenes, adultos y adultos mayores). ¿Qué prueba estadística es la más adecuada para analizar si existe una relación entre estas variables?**
+**7.** Con la base `educacion_emp.csv`, el siguiente código calcula el porcentaje de empleo formal e informal en cada nivel educativo y contrasta si ambas variables son independientes:
 
-A)  Prueba de Chi-cuadrado.
+``` r
+edu_emp = read_csv("datos/educacion_emp.csv")
+tabla = table(edu_emp$nivel_educativo, edu_emp$tipo_empleo)
 
-B)  Prueba $t$ de muestras emparejadas.
+prop.table(tabla, margin = 1)
+chisq.test(tabla)
+```
 
-C)  ANOVA de un solo factor.
+Ejecuta el código y redacta dos oraciones con el resultado. Incluye los porcentajes y el p-valor.
 
-D)  Prueba $Z$ para una muestra.
+**8.** Este código intenta comparar el ingreso promedio de las cinco regiones de `datos_bienestar.csv`, pero produce un error:
 
-**6: Un economista quiere analizar si la reciente reforma laboral ha afectado la cantidad promedio de horas trabajadas por semana en tres sectores: industria, comercio y servicios. Para ello, recopila datos de registros laborales en empresas de cada sector y desea determinar si existen diferencias significativas en la cantidad de horas trabajadas entre los grupos. ¿Qué prueba estadística es la más adecuada para este análisis?**
+``` r
+library(janitor)
+bienestar = read_csv("datos/datos_bienestar.csv") %>% 
+  clean_names()
 
-A)  Prueba $t$ de Student.
+t.test(ingreso_mensual ~ region, data = bienestar)
+```
 
-B)  ANOVA.
+Explica la causa, aplica la prueba adecuada e interpreta su resultado. ¿Corresponde hacer después la prueba de Tukey?
 
-C)  Prueba de Chi-cuadrado.
+**9.** La base `satisfaccion.csv` contiene el ingreso mensual, la zona de residencia (rural o urbana) y la satisfacción con el gobierno local, de 1 a 10, de 200 personas. Completa el código para estimar por bootstrap la diferencia de ingreso promedio entre las zonas.
 
-D)  Prueba de McNemar.
+``` r
+library(infer)
+satisfaccion = read_csv("datos/satisfaccion.csv")
 
-**7: Un investigador en psicología quiere evaluar el impacto de una terapia en los niveles de ansiedad de un grupo de pacientes. Para ello, mide la ansiedad de cada paciente antes y después del tratamiento ¿Qué prueba estadística es la más adecuada para evaluar el cambio promedio?**
+set.seed(123)
+bootstrap_ingreso = satisfaccion %>% 
+  specify(ingreso ~ ____) %>% 
+  generate(reps = 1000, type = "____") %>% 
+  calculate(stat = "____", order = c("rural", "urbana"))
 
-A)  Prueba $t$ de muestras emparejadas.
+quantile(bootstrap_ingreso$stat, c(0.025, 0.975))
+```
 
-B)  Prueba $t$ para muestras independientes.
+¿Hay evidencia de que el ingreso promedio difiera entre las zonas?
 
-C)  Prueba de Chi-cuadrado.
+### Caso {.unnumbered .unlisted}
 
-D)  Prueba de McNemar.
+**10.** Con los datos del ejercicio anterior, responde: ¿la satisfacción con el gobierno local es distinta en las zonas rurales y urbanas?
 
-**8.Si se quiere evaluar si la distribución de una variable en dos muestras independientes no normales es diferente, ¿qué prueba es la más adecuada?**
-
-A\) Prueba Z para dos muestras.
-
-B\) Prueba t de Student.\
-C) Prueba U de Mann-Whitney.
-
-D\) Prueba de Chi-cuadrado.
-
-**9.¿Cuál es el supuesto de homogeneidad de varianzas en una prueba t o ANOVA?**\
-
-A\) Que la media de los grupos sea la misma.
-
-B\) Que las varianzas de los grupos sean iguales.
-
-C\) Que la distribución de los datos sea normal en todos los casos.
-
-D\) Que siempre se rechace la hipótesis nula.
-
-**10. ¿Cuál es la principal ventaja de los métodos de permutación y bootstrapping en inferencia estadística?**
-
-A)  Permiten estimar distribuciones sin asumir normalidad.\
-B)  Solo se pueden aplicar en estudios con más de 1000 observaciones.\
-C)  Siempre proporcionan valores p más pequeños que las pruebas paramétricas.\
-D)  No dependen de los datos originales, solo de los intervalos de confianza.
-
-**11: Para estimar la diferencia entre dos medias poblacionales con un intervalo de confianza, recordemos que un intervalo se construye tomando la estimación puntual más un margen de error. ¿Cuál de las siguientes expresiones es la correcta?**
-
-A)  $\Delta \hat{p} \pm z \times \sqrt{\frac{\hat{p}_1 (1 - \hat{p}_1)}{n_1} + \frac{\hat{p}_2 (1 - \hat{p}_2)}{n_2}}$
-
-B)  $\frac{s}{\sqrt{n}}$
-
-C)  $\sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$
-
-D)  $\Delta \bar{X} \pm t \times \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$
-
-**12: Un investigador quiere analizar si existe una diferencia en el rendimiento académico entre estudiantes que asisten a clases presenciales y aquellos que estudian de manera virtual. Para ello, aplica una prueba** $t$ **para comparar las medias de ambos grupos y obtiene un valor** $p = 0.03$. **Si ha establecido un nivel de significancia de** $\alpha = 0.05$, **¿cuál es la interpretación correcta de este resultado?**
-
-A)  Se rechaza la hipótesis nula, lo que sugiere que hay evidencia suficiente para afirmar una diferencia entre los grupos.
-
-B)  No se rechaza la hipótesis nula, ya que el valor $p$ es menor que $0.05$.
-
-C)  Se concluye que la diferencia entre grupos es exactamente $3\%$.
-
-D)  Se demuestra que la modalidad virtual es la causa de la diferencia y que esta es de gran magnitud.
-
-**13: Un grupo de nutricionistas está evaluando el impacto de una nueva dieta en la pérdida de peso. Para ello, miden el peso de un grupo de participantes antes de iniciar la dieta y nuevamente después de cuatro semanas siguiendo el plan alimenticio. Si el objetivo es determinar si hubo un cambio significativo en el peso promedio tras el tratamiento, ¿qué prueba estadística es la más adecuada?**
-
-A)  Prueba $t$ para muestras independientes.
-
-B)  Prueba $t$ para muestras relacionadas (pareadas).
-
-C)  Prueba de Chi-cuadrado.
-
-D)  ANOVA de un factor.
-
-**14: Un estudio analiza la proporción de personas que aprueban una política pública en dos regiones distintas. Se obtiene un intervalo de confianza del 95% para la diferencia de proporciones que va de -0.02 a 0.10. ¿Cuál es la interpretación correcta?**\
-A) No hay evidencia concluyente de que la proporción de aprobación difiera entre las regiones.\
-B) Hay evidencia de que una región tiene mayor aprobación que la otra.\
-C) Se debe rechazar la hipótesis nula porque el intervalo incluye valores positivos.\
-D) Se debe realizar una prueba ANOVA para confirmar el resultado.
-
-**15: Un estudio analiza la relación entre nivel educativo (primaria, secundaria y universitaria) y la preferencia por un candidato político. ¿Qué prueba estadística es más adecuada para evaluar la asociación entre estas variables?**\
-
-A\) Prueba t de Student.\
-B) Prueba de correlación de Pearson.
-
-C\) ANOVA de un factor.
-
-D\) Prueba de chi-cuadrado.
+i)  Elige un gráfico para comparar las dos distribuciones.
+ii) Calcula la media de cada zona, el intervalo de confianza de la diferencia y el p-valor.
+iii) Escribe un párrafo de cuatro o cinco oraciones con la respuesta. Incluye el tamaño de la diferencia, tu resultado del ejercicio 9 y una limitación del análisis.

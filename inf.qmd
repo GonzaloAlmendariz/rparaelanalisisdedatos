@@ -1159,136 +1159,88 @@ La validez de estos métodos depende del cumplimiento de ciertos supuestos, como
 
 ## Ejercicios
 
-**1: El Teorema del Límite Central (TLC) es un principio fundamental en la estadística inferencial. Hemos visto que tiene una amplia aplicabilidad en el análisis de muestras y la estimación de parámetros poblacionales. ¿Cuál es la principal utilidad del Teorema del Límite Central?**
+Las respuestas explicadas están en el solucionario, al final del libro.
 
-A)  Permite conocer la distribución de los datos originales.
+### Comprensión {.unnumbered .unlisted}
 
-B)  Garantiza que cualquier muestra siga una distribución normal.
+**1.** Con una misma muestra se calculan dos intervalos de confianza para la media, uno al 95% y otro al 99%. ¿Cómo es el segundo en comparación con el primero?
 
-C)  Explica que la distribución de ciertas estadísticas muestrales tiende a la normalidad conforme aumenta el tamaño de la muestra.
+a)  Más estrecho
+b)  Más amplio
+c)  Igual
+d)  Más estrecho o más amplio, según la desviación estándar
 
-D)  Se usa exclusivamente para contrastes de hipótesis.
+**2.** ¿Qué representa el p-valor en un contraste de hipótesis?
 
-**2: Para estimar la media poblacional con un intervalo de confianza a partir de una única muestra, recordemos que un intervalo se construye tomando la estimación puntual más un margen de error. En este caso, el error estándar depende de la variabilidad dentro de la muestra y el tamaño muestral, y el valor crítico ¿Cuál de las siguientes expresiones es la correcta?**
+a)  La probabilidad de que $H_0$ sea verdadera, dado el resultado observado
+b)  La probabilidad de cometer un error tipo II
+c)  El valor del estadístico a partir del cual se rechaza $H_0$
+d)  La probabilidad de obtener un resultado igual o más extremo que el observado, si $H_0$ fuera cierta
 
-A)  $\hat{p} \pm t \times \sqrt{\frac{\hat{p} (1 - \hat{p})}{n}}$
+**3.** Un estudio concluye que un programa social aumentó los ingresos de los hogares, pero en realidad el programa no tuvo ningún efecto. ¿Qué ocurrió?
 
-B)  $\bar{X} \pm t \times \frac{s}{\sqrt{n}}$
+a)  Un error tipo I, porque se rechazó una $H_0$ verdadera
+b)  Un error tipo II, porque no se rechazó una $H_0$ falsa
+c)  Un error tipo II, porque se rechazó una $H_0$ verdadera
+d)  Ningún error, porque el p-valor fue menor que $\alpha$
 
-C)  $\sqrt{\frac{s^2}{n}}$
+**4.** Un equipo aumenta el tamaño de su muestra de 100 a 400 personas y mantiene $\alpha = 0.05$. ¿Qué ocurre con la probabilidad de cometer un error tipo II?
 
-D)  $\bar{X} \pm z \times \frac{\sigma}{\sqrt{n}}$
+a)  Aumenta
+b)  Disminuye
+c)  Se mantiene en 0.05
+d)  Pasa a ser igual a la del error tipo I
 
-**3: Si queremos estimar una proporción poblacional con un intervalo de confianza, la fórmula del error estándar es:**\
-A) $\frac{s}{\sqrt{n}}$\
-B) $\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$\
-C) $\frac{\sigma}{\sqrt{n}}$\
-D) $\hat{p} \pm z \times \text{EE}$
+**5.** Un politólogo quiere evaluar si el apoyo a un candidato es mayor al 40%. ¿Cuál es el planteamiento adecuado?
 
-**4: Cuando construimos un intervalo de confianza, el nivel de confianza refleja la certeza con la que estimamos el parámetro poblacional. Si aumentamos el nivel de confianza de un intervalo (por ejemplo, de 95% a 99%), ¿qué efecto tendrá sobre el intervalo de confianza?**
+a)  $H_0: p \leq 0.40$ y $H_1: p > 0.40$
+b)  $H_0: p \geq 0.40$ y $H_1: p < 0.40$
+c)  $H_0: p = 0.40$ y $H_1: p \neq 0.40$
+d)  $H_0: p > 0.40$ y $H_1: p \leq 0.40$
 
-A)  Más estrecho.
+### Código {.unnumbered .unlisted}
 
-B)  Más amplio.
+**6.** Dos encuestas encuentran que el 60% apoya al partido A. En la primera, 210 de 350 personas. En la segunda, 30 de 50.
 
-C)  No cambiará.
+``` r
+prop.test(210, 350, conf.level = 0.95)
+prop.test(30, 50, conf.level = 0.95)
+```
 
-D)  Dependerá de la desviación estándar.
+Antes de ejecutar el código, indica cuál de los dos intervalos será más amplio. Luego compara los resultados. ¿En cuál de las encuestas se puede afirmar que el apoyo en la población es distinto del 50%?
 
-**5: ¿Cuál de las siguientes afirmaciones es correcta sobre el valor crítico** $t$ **en comparación con el valor crítico** $z$?\
-A) El valor $t$ es mayor que $z$ cuando la muestra es pequeña.\
-B) El valor $t$ siempre es menor que $z$.\
-C) Los valores $t$ y $z$ son idénticos si $n < 30$.\
-D) El valor $t$ solo se usa para pruebas de proporciones.
+**7.** Para obtener el intervalo de confianza de la primera encuesta, una persona escribe:
 
-**6: En una prueba de hipótesis bilateral con un nivel de significancia del 5%, el área total de las colas de la distribución es 0.05, lo que implica que cada cola contiene un 2.5% de la probabilidad. Si la muestra es pequeña y se usa la distribución** $t$ **con un determinado número de grados de libertad, ¿cuál sería el valor crítico** $t$ **aproximado?**
+``` r
+prop.test(0.6, 350)
+```
 
-A)  1.645
+R devuelve un resultado sin mostrar ningún error, pero la proporción estimada es 0.0017. ¿Qué interpretó R? Corrige el código.
 
-B)  1.96
+**8.** Completa el código para calcular paso a paso el intervalo de confianza del 95% para la media de `ingreso_mensual` en `datos_bienestar.csv`. Comprueba el resultado con `t.test()`.
 
-C)  2.576
+``` r
+library(janitor)
+bienestar = read_csv("datos/datos_bienestar.csv") %>% 
+  clean_names() %>% 
+  drop_na(ingreso_mensual)
 
-D)  Depende de los grados de libertad
+n = nrow(bienestar)
+media = mean(bienestar$ingreso_mensual)
+error_estandar = sd(bienestar$ingreso_mensual) / ____
+valor_critico = qt(____, df = ____)
 
-**7: En el contexto de un contraste de hipótesis, ¿qué representa el p-valor?**
+media - valor_critico * error_estandar
+media + valor_critico * error_estandar
+```
 
-A)  La probabilidad de que $H_0$ sea verdadera, dado el resultado observado.
+**9.** Una encuesta contrasta si el apoyo a una ley es distinto del 50% y obtiene un p-valor de 0.203, con 30 personas a favor de 50. El informe concluye: "Se demostró que la población está dividida por la mitad". ¿Es correcta la conclusión? Redacta una versión adecuada.
 
-B)  La media de la distribución muestral bajo la hipótesis nula.
+### Caso {.unnumbered .unlisted}
 
-C)  El valor crítico de la prueba de hipótesis, que determina el umbral de rechazo.
+**10.** Un programa social fijó como meta que el acceso a servicios básicos llegue, en promedio, al 85% de los hogares de cada localidad. La base `datos_bienestar.csv` contiene ese porcentaje para 1020 localidades, en la columna `acceso_a_servicios` después de aplicar `clean_names()`. Supón que las localidades se seleccionaron al azar.
 
-D)  La probabilidad de obtener un resultado tan extremo como el observado, dado que $H_0$ sea cierta.
-
-**8: Si el p-valor obtenido en una prueba de hipótesis bilateral es 0.07 y usamos un nivel de significancia de 0.05, la decisión correcta sería:**\
-A) Rechazar $H_0$.\
-B) No rechazar $H_0$.\
-C) El p-valor se acerca a 0.05, por lo que corresponde rechazar $H_0$.\
-D) No se puede tomar una decisión sin conocer la desviación estándar.
-
-**9: Si cometemos un Error Tipo I, significa que:**
-
-A)  Rechazamos $H_0$ cuando en realidad $H_0$ es verdadera.
-
-B)  No rechazamos $H_0$ cuando en realidad $H_0$ es falsa.
-
-C)  El p-valor es mayor que $\alpha$.
-
-D)  Nuestro intervalo de confianza es demasiado estrecho.
-
-**10: Si aumentamos el tamaño de la muestra en un contraste de hipótesis, ¿qué sucede con la probabilidad de cometer un Error Tipo II** ($\beta$)?\
-A) Aumenta.\
-B) Disminuye.\
-C) Se mantiene igual.\
-D) Depende del nivel de confianza.
-
-**11: Flor está evaluando si un programa de reciclaje en una ciudad ha tenido un impacto en la cantidad promedio de basura reciclada por hogar. El programa fue implementado hace 6 meses y está interesada en comparar la cantidad promedio de basura reciclada antes y después de su implementación. Si el valor** $p$ **obtenido en la prueba es** $0.04$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la interpretación correcta?**
-
-A)  No hay evidencia suficiente para rechazar la hipótesis nula, lo que sugiere que el programa no ha tenido impacto.
-
-B)  Se rechaza la hipótesis nula, lo que sugiere que la cantidad promedio de basura reciclada cambió significativamente después del programa.
-
-C)  El valor $p$ indica que la diferencia es irrelevante y no afecta el resultado de la prueba.
-
-D)  No se puede concluir nada porque no se conoce el tamaño de la muestra.
-
-**12: En un estudio sobre el consumo de energía en hogares de una ciudad, un investigador quiere saber si la proporción de hogares que utilizan energía renovable es diferente de un** 30%. **Después de aplicar una prueba de hipótesis sobre una única proporción, obtiene un valor** $p$ de $0.03$ **y el nivel de significancia es** $\alpha = 0.05$. **¿Cuál es la conclusión correcta?**
-
-A)  No hay evidencia suficiente para rechazar la hipótesis nula, por lo que la proporción de hogares con energía renovable es igual al 30%.
-
-B)  Se rechaza la hipótesis nula, lo que indica que la proporción de hogares con energía renovable es significativamente diferente de 30%.
-
-C)  El valor $p$ no es suficientemente pequeño como para rechazar la hipótesis nula.
-
-D)  La hipótesis nula no puede ser rechazada sin realizar más pruebas estadísticas.
-
-**13: Un economista está evaluando el impacto de un cambio en la política fiscal sobre el ingreso promedio de los hogares en un país. El economista conoce el ingreso promedio de los hogares antes de la reforma y realiza una prueba de hipótesis sobre una media para determinar si el ingreso promedio ha cambiado significativamente después de la reforma fiscal. Si el valor** $p$ **obtenido es** $0.06$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la conclusión correcta?**
-
-A)  Se rechaza la hipótesis nula, indicando que el cambio en la política fiscal ha tenido un impacto significativo.
-
-B)  El valor $p$ indica que el impacto es extremadamente relevante y debe considerarse.
-
-C)  Se concluye que el cambio en la política fiscal no ha tenido impacto en los ingresos promedio.
-
-D)  No se rechaza la hipótesis nula, ya que el valor $p$ es mayor que el nivel de significancia.
-
-**14: Un politólogo está estudiando si el porcentaje de votantes en favor de un candidato presidencial es mayor al 40%. El investigador realiza una prueba de hipótesis sobre una proporción. ¿Cuál es el planteamiento adecuado para las hipótesis nula y alternativa? El nivel de significancia es** $\alpha = 0.05$.
-
-A)  $H_0$: La proporción de votantes a favor del candidato es menor o igual al 40%.   $H_a$: La proporción de votantes a favor del candidato es mayor al 40%.
-
-B)  $H_0$: La proporción de votantes a favor del candidato es mayor o igual al 40%.   $H_a$: La proporción de votantes a favor del candidato es menor al 40%.
-
-C)  $H_0$: La proporción de votantes a favor del candidato es igual al 40%.   $H_a$: La proporción de votantes a favor del candidato es diferente al 40%.
-
-D)  $H_0$: La proporción de votantes a favor del candidato es mayor al 40%.   $H_a$: La proporción de votantes a favor del candidato es menor o igual al 40%.
-
-**15: Un sociólogo está investigando si la media de horas dedicadas al trabajo voluntario por mes ha cambiado significativamente después de la implementación de una nueva ley en una comunidad. Para ello, realiza una prueba** $t$ **sobre la media de las diferencias entre las horas registradas antes y después de la ley en las mismas personas. Si el valor** $p$ **obtenido es** $0.04$ **y el nivel de significancia es** $\alpha = 0.05$, **¿cuál es la interpretación correcta?**
-
-A)  No se puede rechazar la hipótesis nula, ya que el valor $p$ es mayor que el nivel de significancia.
-
-B)  Se rechaza la hipótesis nula, lo que sugiere que el promedio de horas dedicadas al trabajo voluntario cambió significativamente después de la ley.
-
-C)  El valor $p$ indica que el resultado no es estadísticamente significativo, por lo que no hay evidencia suficiente para rechazar la hipótesis nula.
-
-D)  La hipótesis nula no puede ser rechazada sin realizar más pruebas estadísticas.
+i)  Plantea las hipótesis para evaluar si el acceso promedio es distinto de 85.
+ii) Realiza el contraste con `t.test()` y un nivel de significancia de 0.05.
+iii) Escribe un párrafo de cuatro o cinco oraciones con la decisión, el intervalo de confianza y el tamaño de la diferencia respecto de la meta.
+iv) Un promedio superior a la meta puede ocultar localidades que no la alcanzan. Calcula qué porcentaje de localidades tiene un acceso menor a 85.

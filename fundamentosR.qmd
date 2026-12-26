@@ -1303,115 +1303,95 @@ Los vectores son el tipo de objeto más básico en R y contienen elementos del m
 
 ## Ejercicios
 
-**1. En RStudio, puedes escribir código tanto en el script como en la consola. ¿Cuál es la principal diferencia entre estos dos lugares?**\
+Las respuestas explicadas están en el solucionario, al final del libro. En los ejercicios de código, piensa primero el resultado y después ejecútalo en RStudio o Positron.
 
-a\) El código escrito en el script se guarda para futuras referencias, mientras que el de la consola no se guarda automáticamente\
-b) El script solo sirve para escribir comentarios, mientras que en la consola se escribe el código\
-c) En la consola no se pueden usar funciones, mientras que en el script sí\
-d) No hay ninguna diferencia, ambos guardan el código automáticamente
+### Comprensión {.unnumbered .unlisted}
 
-**2. ¿Qué pasos debes seguir para instalar y luego cargar el paquete `dplyr` en R?**\
+**1.** En RStudio y en Positron puedes escribir código en un archivo de código y en la consola. ¿Cuál es la principal diferencia entre ambos?
 
-a\) Ejecutar las funciones `install.packages("dplyr")` y luego `library(dplyr)` en ese orden\
-b) Escribir `install.packages("dplyr")` y luego automáticamente el paquete estará disponible en la sesión\
-c) Solo ejecutar `library(dplyr)` si ya tienes el paquete instalado previamente\
-d) Instalar el paquete una sola vez y luego no necesitas cargarlo manualmente nunca más
+a)  El archivo de código se puede guardar para volver a usarlo, mientras que lo escrito en la consola se ejecuta sin quedar guardado en ese archivo.
+b)  El archivo de código solo sirve para escribir comentarios, mientras que el código se escribe en la consola.
+c)  En la consola no se pueden usar funciones, mientras que en el archivo de código sí.
+d)  No hay ninguna diferencia, porque ambos guardan el código automáticamente.
 
-**3. Tienes el siguiente vector en R:**
+**2.** Nunca has usado el paquete `dplyr` en tu computadora. ¿Qué debes hacer para poder utilizar sus funciones?
 
-```{r}
-mi_vector = c(3, 6, 9, 12)
-```
+a)  Ejecutar `install.packages("dplyr")` y luego `library(dplyr)`.
+b)  Ejecutar solo `install.packages("dplyr")`, porque el paquete queda cargado al instalarse.
+c)  Ejecutar solo `library(dplyr)`, porque R descarga los paquetes que faltan.
+d)  Ejecutar `library(dplyr)` y luego `install.packages("dplyr")`.
 
-**¿Qué operación correctamente suma 5 a cada elemento del vector?**\
+**3.** ¿Qué tipo de elemento es, en ese orden, cada uno de estos valores: `TRUE`, `12.5` y `"Rojo"`?
 
-a\) `sum(mi_vector + 5)`\
-b) `mi_vector + 5`\
-c) `mi_vector[mi_vector + 5]`\
-d) `mi_vector(5)`
+a)  Lógico, numérico, carácter
+b)  Ordinal, continuo, nominal
+c)  Carácter, numérico, lógico
+d)  Entero, lógico, nominal
 
-**4. ¿Qué tipo de datos representan los siguientes valores en R?**\
+**4.** ¿Qué tipo de variable representa el siguiente factor?
 
-\- **TRUE/FALSE**\
-- **12.5, 4.3, 0.8**\
-- **"Rojo", "Azul", "Verde"**
-
-a)  Lógico; Numérico; Carácter\
-b)  Ordinal; Continuo; Nominal\
-c)  Carácter; Numérico; Lógico\
-d)  Entero; Lógico; Nominal
-
-**5. Dado el siguiente vector:**
-
-```{r}
-valores = c(2, 4, 6, 8, 10)
-```
-
-**¿Qué código devuelve únicamente los elementos mayores a 6?**\
-
-a\) `valores[valores > 6]`\
-b) `subset(valores > 6)`\
-c) `valores[6]`\
-d) `valores[valores < 6]`
-
-**6. ¿Qué comando te permite verificar el tipo de datos almacenado en un objeto en R?**\
-
-a\) `describe()`\
-b) `sum()`\
-c) `mean()`\
-d) `class()`
-
-**7. Un investigador trabaja con el siguiente objeto en R:**
-
-```{r}
-transporte <- c("Bus", "Taxi", "Bicicleta", "Bus", "Bicicleta")
-```
-
-**¿Qué tipo de objeto es `transporte`?**\
-
-a\) Matriz\
-b) Vector\
-c) Lista\
-d) Data Frame
-
-**8. ¿Cuál de las siguientes opciones define correctamente este factor en R?**
-
-```{r}
+``` r
 factor(c("Alto", "Medio", "Bajo"),
        levels = c("Bajo", "Medio", "Alto"),
        ordered = TRUE)
 ```
 
-a\) Una variable nominal
+a)  Una variable nominal
+b)  Una variable discreta
+c)  Una variable binaria
+d)  Una variable ordinal
 
-b\) Un vector de caracteres
+**5.** Tienes el vector `edades = c(3, 6, 9, 12, 15, 18)`. ¿Qué código selecciona los elementos mayores a 5 y menores a 15?
 
-c\) Un vector lógico
+a)  `edades[edades > 5 | edades < 15]`
+b)  `edades[edades > 5 & edades < 15]`
+c)  `edades[5 & 15]`
+d)  `edades > 5 & edades < 15`
 
-d\) Una variable ordinal
+### Código {.unnumbered .unlisted}
 
-**9. Dado el siguiente vector:**
+**6.** Escribe en papel el resultado de cada línea y luego compruébalo en R.
 
-```{r}
-numeros <- c(2, 4, 6, 8)
+``` r
+numeros = c(2, 4, 6, 8)
+
+numeros * 2 + 1
+numeros > 4
+sum(numeros > 4)
+numeros[2]
 ```
 
-**¿Qué resultado devuelve la operación `numeros * 2 + 1`?**\
-a) Un vector con valores: 3, 5, 7, 9\
-b) Un vector con valores: 5, 9, 13, 17\
-c) Un vector con valores: 6, 9, 12, 15\
-d) Un vector con valores: 4, 8, 12, 16
+**7.** Este código tiene tres errores. Encuéntralos y corrígelos.
 
-**10. Supongamos que tienes el siguiente vector:**
-
-```{r}
-mi_vector <- c(3, 6, 9, 12, 15, 18)
+``` r
+ingresos = c(1200, 950 2100)
+distritos = c("Ate", Comas, "Lima")
+Mean(ingresos)
 ```
 
-**¿Qué código selecciona correctamente los elementos que son mayores a 5 y menores a 15?**\
+**8.** Una encuesta recoge estas respuestas sobre el nivel de confianza en los vecinos:
 
-a\) `mi_vector[mi_vector > 5 | mi_vector < 15]`
+``` r
+respuestas = c("Medio", "Alto", "Bajo", "Medio")
+factor(respuestas)
+```
 
-b\) `mi_vector[mi_vector > 5 & mi_vector < 15]`\
-c) `mi_vector[5 & 15]`\
-d) `subset(mi_vector > 5 & mi_vector < 15)`
+¿En qué orden aparecen los niveles del factor? Escribe el código para que queden ordenados de menor a mayor confianza.
+
+**9.** Crea un data frame llamado `encuesta` con cuatro personas y tres columnas: `edad` (23, 35, 41 y 29), `distrito` ("Ate", "Lima", "Comas" y "Lima") y `votara` (`TRUE`, `FALSE`, `TRUE` y `TRUE`). Para trabajar con una columna se escribe el nombre del data frame, el signo `$` y el nombre de la columna, como en `encuesta$edad`. Con esa notación, calcula la edad promedio y el número de personas que votarán.
+
+### Caso {.unnumbered .unlisted}
+
+**10.** Estos son los porcentajes de participación de una región en seis elecciones:
+
+``` r
+participacion = c(67.5, 74.6, 65.8, 78.3, 68.3, 66.7)
+names(participacion) = c("2012", "2014", "2016", 
+                         "2018", "2020", "2022")
+```
+
+Con estos datos, responde:
+
+i)  ¿En qué elecciones la participación superó el promedio del periodo? Obtén solo los años con la función `names()`.
+ii) ¿A cuántos puntos porcentuales del promedio estuvo cada elección?
+iii) Escribe un párrafo de tres o cuatro oraciones que resuma los resultados. Incluye una pregunta que estos datos no permitan responder.
