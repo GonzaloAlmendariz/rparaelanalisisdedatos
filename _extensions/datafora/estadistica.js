@@ -251,7 +251,26 @@
     return v.map((x) => (x - m) / s);
   }
 
-  const api = { azar, lnGamma, dnorm, pnorm, qnorm, rnorm, dunif, punif, dexp, pexp, dt, pt,
+  // Rango estudentizado: distribución de la mayor diferencia entre k medias, que usa la prueba de Tukey
+  function ptukey(q, k, gl) {
+    if (q <= 0) return 0;
+    const paso = 0.1, z = [], fz = [], pz = [];
+    for (let v = -8; v <= 8 + 1e-9; v += paso) { z.push(v); fz.push(dnorm(v)); pz.push(pnorm(v)); }
+    const rango = (w) => { let s = 0; for (let i = 0; i < z.length; i++) s += fz[i] * (pz[i] - pnorm(z[i] - w)) ** (k - 1); return k * s * paso; };
+    // Promedio sobre la desviación estándar estimada, con la regla de Simpson
+    const de = 1 / Math.sqrt(2 * gl), a = Math.max(1e-6, 1 - 8 * de), b = 1 + 9 * de, n = 80, h = (b - a) / n;
+    let total = 0;
+    for (let i = 0; i <= n; i++) { const s = a + i * h; total += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * 2 * gl * s * dchisq(gl * s * s, gl) * rango(q * s); }
+    return total * h / 3;
+  }
+  function qtukey(p, k, gl) {
+    // Método de la secante
+    let a = 3, b = 4, fa = ptukey(a, k, gl) - p, fb = ptukey(b, k, gl) - p;
+    for (let i = 0; i < 12 && Math.abs(fb) > 1e-10 && fb !== fa; i++) { const c = Math.max(0.1, b - fb * (b - a) / (fb - fa)); a = b; fa = fb; b = c; fb = ptukey(b, k, gl) - p; }
+    return b;
+  }
+
+  const api = { ptukey, qtukey, azar, lnGamma, dnorm, pnorm, qnorm, rnorm, dunif, punif, dexp, pexp, dt, pt,
     dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, media, desviacion,
     regresion, plano, erroresTipo, cuantil, qt, pruebaT, anova, chiCuadrado, estandarizar };
   global.DataforaEstadistica = api;
