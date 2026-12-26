@@ -352,7 +352,7 @@
     },
     leyenda: [[C.azul, "Mujeres en la muestra"], [C.petroleo, "Hombres en la muestra"], [C.magenta, "Diferencia igual o más extrema"]],
     cifras: (e, d) => [["Diferencia observada", num(e.dif, 1)], ["Permutaciones más extremas", `${num(d.extremas)} de ${num(e.total)}`, C.magenta],
-      ["Valor p", e.total < 100 ? "Sin calcular" : d.extremas === 0 ? `&lt; ${num(1 / e.total, 4)}` : num(d.p, 3)]],
+      ["Valor p", e.total < 100 ? "Sin calcular" : d.extremas === 0 ? `&lt; ${Number((1 / e.total).toFixed(4))}` : num(d.p, 3)]],
     lectura(e, d) {
       if (e.total < 100) return "Cada permutación reparte al azar las etiquetas de mujer y hombre. Con 100 o más se calcula el valor p.";
       return d.p <= 0.05 ? "Repartir las etiquetas al azar casi nunca produce una diferencia tan grande como la observada. Con un \u03b1 de 5\u00a0%, se rechaza que el género y las horas de ocio sean independientes."

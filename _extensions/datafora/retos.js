@@ -1,5 +1,5 @@
 // Retos de cada simulación. Los que tienen alternativas piden anticipar un resultado.
-// Los demás son metas que se comprueban con el estado de la simulación (cumple).
+// Otros son metas que se comprueban con el estado de la simulación (cumple).
 (function () {
   "use strict";
   const R = window.Datafora.RETOS;
@@ -84,8 +84,8 @@
   R["valor-p"] = [
     { texto: "¿Qué significa un valor p de 0.04?", ops: ["H\u2080 tiene 4\u00a0% de probabilidad de ser cierta", "Si H\u2080 fuera cierta, 4 de cada 100 muestras darían un resultado así o más extremo", "Hay 4\u00a0% de probabilidad de que el resultado se repita"], correcta: 1,
       porque: "El valor p parte de que H\u2080 es cierta y mide qué tan raro sería el resultado. No es la probabilidad de H\u2080." },
-    { texto: "Con un apoyo de 63\u00a0% en la encuesta, un \u03b1 de 5\u00a0% y la alternativa mayor, rechaza H\u2080.", cumple: (e, d) => igual(e.obs, 0.63) && igual(e.alfa, 0.05) && e.cola === "mayor" && d.p <= 0.05,
-      porque: "La misma diferencia de 3 puntos resulta significativa si la muestra es más grande." },
+    { texto: "Con un apoyo de 55\u00a0% en la encuesta, un \u03b1 de 5\u00a0% y la alternativa distinta, rechaza H\u2080.", cumple: (e, d) => igual(e.obs, 0.55) && igual(e.alfa, 0.05) && e.cola === "distinta" && d.p <= 0.05,
+      porque: "La misma diferencia de 5 puntos resulta significativa si la muestra es más grande." },
     { texto: "Reúne 1000 encuestas simuladas y compara su proporción de casos extremos con el valor p.", cumple: (e) => e.total >= 1000,
       porque: "Las dos cifras se parecen porque la curva describe lo que ocurre al repetir la encuesta muchas veces." },
   ];
@@ -153,4 +153,113 @@
     { texto: "Mantén constantes las tiendas y mueve su número a 9 o más. ¿Qué cambia en la línea?", cumple: (e) => e.fija === "tiendas" && e.tiendas >= 9,
       porque: "Cambia su altura, pero no su pendiente. El coeficiente de la distancia es el mismo con cualquier número de tiendas." },
   ];
+  R.residuos = [
+    { texto: "El valor p de la pendiente es casi 0. ¿Eso indica que una recta describe bien los datos?", ops: ["Sí", "No"], correcta: 1,
+      porque: "El valor p indica que hay una relación, no que tenga la forma de una recta. La forma se revisa con los residuos." },
+    { texto: "Con las viviendas, elige la variable explicativa que quita la curva de los residuos.", cumple: (e) => e.datos === "viviendas" && e.escala === "log",
+      porque: "El precio baja rápido cerca del metro y despacio lejos de él. El logaritmo sigue esa forma, y ningún precio estimado es negativo." },
+    { texto: "Con la relación curva y la variable original, consigue un <i>R</i>² de 65\u00a0% o más sin que desaparezca la curva de los residuos.", cumple: (e, d) => e.datos === "curva" && e.escala === "original" && d.r2 >= 0.65 && d.curvo,
+      porque: "Un <i>R</i>² alto no descarta que la forma del modelo sea inadecuada." },
+  ];
+  R["variables-control"] = [
+    { texto: "Interesa toda la relación entre la educación y la participación. ¿Por cuál variable conviene controlar?", ops: ["Edad", "Interés político", "Conocimiento de los resultados"], correcta: 0,
+      porque: "La edad influye en las otras dos. El interés es parte del camino entre ellas, y el conocimiento es una consecuencia de ambas." },
+    { texto: "Con la edad como tercera variable, consigue que la pendiente sin controlar sea negativa.", cumple: (e, d) => e.tercera === "confusora" && d.simple.pendiente <= -0.05,
+      porque: "Una variable confusora con mucha influencia puede invertir el signo de una relación." },
+    { texto: "Encuentra un modelo con control que se aleje del valor real en 0.15 o más.", cumple: (e, d) => e.controla && Math.abs(d.dentro.pendiente - 0.32) >= 0.15,
+      porque: "Controlar por más variables no siempre acerca el resultado al valor real. Depende del lugar que ocupa cada una." },
+  ];
+
+  // Revisión: una conclusión que se debe evaluar con el caso a la vista (caso: valores que se ponen en la simulación).
+  // Algunas conclusiones son válidas. Las cifras de cada texto se comprueban en pruebas/retos.js (dice).
+  const VALIDA = "La conclusión es válida";
+  const revision = (id, caso, texto, ops, correcta, porque, dice) => R[id].push({ caso, texto, ops, correcta, porque, dice });
+  revision("muestreo", { metodo: "conveniencia", n: 120 },
+    "Un informe encuestó a 120 personas en la plaza del barrio F y concluye que 77.5\u00a0% del distrito apoya la propuesta.",
+    ["Hace falta encuestar a más personas en la plaza", "La muestra solo representa a quienes están cerca de la plaza", VALIDA], 1,
+    "En el distrito el apoyo es de 50.5\u00a0%. Con más personas del mismo lugar, el error se mantiene.", (e, d, c) => c.includes("77.5"));
+  revision("verbos-dplyr", { av: 6, filtro: "vida50", resumen: "media", orden: "desc" },
+    "Con esta tabla se informa que la esperanza de vida media de los países africanos de la base es de 54.1 años.",
+    ["El filtro quitó a un país africano antes de calcular la media", "La media se debe calcular después de <code>arrange()</code>", VALIDA], 0,
+    "Nigeria tiene 46.9 años y no pasa el filtro <code>lifeExp &gt; 50</code>. La cifra describe solo a Kenia. Conviene revisar qué casos quedan fuera antes de resumir.");
+  revision("centro-dispersion", { caso: "7", x7: 9000 },
+    "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
+    [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
+    "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("histograma", { serie: "vida", ancho: 20 },
+    "Con este histograma se concluye que los países se concentran en una sola zona de esperanza de vida.",
+    ["Los intervalos son muy anchos y pueden ocultar otra concentración", "Un histograma no sirve para ver la forma de una distribución", VALIDA], 0,
+    "Con intervalos de 5 años o menos se distingue un segundo grupo de países con esperanza de vida baja. Conviene probar varios anchos antes de describir la forma.");
+  revision("correlacion", { forma: "lineal", r: 0, n: 10, atipico: true, ax: 4, ay: 4 },
+    "La correlación es de 0.62. Se concluye que las dos variables aumentan juntas.",
+    [VALIDA, "El resultado depende de un solo caso", "Una correlación de 0.62 es muy baja para concluir algo"], 1,
+    "Sin el caso atípico, la correlación es 0. El número por sí solo no lo muestra, el gráfico sí.", (e, d, c) => c.includes("0.62"));
+  revision("grandes-numeros", { dado: "justo", total: 10 },
+    "El 3 salió en 30\u00a0% de los lanzamientos, casi el doble de lo esperado. Se concluye que el dado está trucado.",
+    ["Son muy pocos lanzamientos para distinguirlo de un dado justo", "Se debe comparar con 50\u00a0% y no con 16.7\u00a0%", VALIDA], 0,
+    "Con 10 lanzamientos de un dado justo, el 3 sale tres veces o más en 22 de cada 100 intentos.", (e, d, c) => c.includes("30.0"));
+  revision("distribuciones", { dist: "normal", m: 2, s: 2, a: -12, b: 0 },
+    "El tiempo de espera en una clínica se describe con una distribución normal de media 2 horas y desviación estándar 2 horas.",
+    ["Una distribución normal no puede tener la media igual a la desviación", VALIDA, "El modelo asigna 15.9\u00a0% de probabilidad a tiempos negativos"], 2,
+    "Un modelo tiene que ser compatible con los valores posibles. Para tiempos de espera suele servir la distribución exponencial.", (e, d, c) => c.includes("15.9"));
+  revision("normal", { m: 60, s: 20, zona: "x", x: 70 },
+    "Dos personas obtuvieron 70 puntos, cada una en una prueba distinta. Esta prueba tiene media 60 y desviación 20. La otra, media 50 y desviación 10. Se concluye que destacaron por igual.",
+    [VALIDA, "Destacó más quien rindió la otra prueba", "Destacó más quien rindió esta prueba"], 1,
+    "Aquí 70 supera a 69.1\u00a0% de los puntajes, con un valor z de 0.5. En la otra prueba supera a 97.7\u00a0%, con un valor z de 2.", (e, d, c) => c.includes("69.1"));
+  revision("limite-central", { pob: "asimetrica", n: 60, total: 1000 },
+    "Cada muestra tiene 60 casos. Se concluye que, por el teorema del límite central, los valores de la población siguen una distribución normal.",
+    ["Lo que se acerca a la normal es la distribución de las medias", "Hacen falta al menos 100 casos por muestra", VALIDA], 0,
+    "La población sigue siendo asimétrica. El tamaño de la muestra cambia la forma del gráfico de abajo, no la del gráfico de arriba.");
+  revision("intervalos-confianza", { nivel: 0.95, p: 0.4, n: 200, total: 1 },
+    "El intervalo de 95\u00a0% va de 38.6 a 52.4\u00a0%. Se concluye que 95\u00a0% de las personas tiene una opinión dentro de ese rango.",
+    [VALIDA, "El intervalo describe a la muestra y no a la población", "El intervalo estima la proporción de la población, no describe a cada persona"], 2,
+    "El 95\u00a0% se refiere al procedimiento: de cada 100 muestras, se espera que 95 den un intervalo que contiene la proporción de la población.", (e, d) => Math.abs(d.lista[0].a - 0.386) < 0.0005 && Math.abs(d.lista[0].b - 0.524) < 0.0005);
+  revision("valor-p", { obs: 0.55, n: 100, cola: "distinta", alfa: 0.05, total: 0 },
+    "El valor p es 0.317. Se concluye que el apoyo en la población es de 50\u00a0%.",
+    ["El valor p es alto, así que se debe rechazar H\u2080", "No rechazar H\u2080 no demuestra que sea cierta", VALIDA], 1,
+    "Los datos son compatibles con 50\u00a0%, pero también con 55 o 60\u00a0%. Con más personas se podría distinguir entre esos valores.", (e, d, c) => c.includes("0.317"));
+  revision("tipos-error", { n: 50, h1: 0.65, alfa: 0.05 },
+    "Con 50 personas, un estudio no encontró evidencia de que el apoyo supere 60\u00a0%. Se concluye que no lo supera.",
+    ["El estudio tenía poca capacidad para detectarlo", "El nivel de significancia debía ser menor", VALIDA], 0,
+    "Si el apoyo real fuera de 65\u00a0%, solo 17 de cada 100 encuestas como esta lo detectarían. El tamaño de la muestra se decide antes, a partir del poder.", (e, d) => Math.round(100 * d.poder) === 17);
+  revision("comparar-medias", { dif: 0.5, de: 1, n: 100 },
+    "El valor p es menor que 0.001. Se concluye que la diferencia de horas de ocio entre hombres y mujeres es muy grande.",
+    ["El valor p debe ser mayor que 0.05 para concluir eso", VALIDA, "La diferencia es de media hora por semana, aunque sea significativa"], 2,
+    "El valor p depende también del número de personas. Para saber si una diferencia importa se mira su tamaño y su intervalo, que va de 0.2 a 0.8 horas.", (e, d, c) => c.includes("0.001"));
+  revision("anova", { entre: 0.5, dentro: 1.4, n: 15 },
+    "El valor p es 0.013. Se concluye que al menos un sector tiene una satisfacción media distinta, y que falta otra prueba para saber cuál.",
+    [VALIDA, "El resultado indica que todos los sectores son distintos entre sí", "Con cinco sectores no se puede usar ANOVA"], 0,
+    "El ANOVA evalúa si todas las medias son iguales. Para saber qué sectores difieren se hacen comparaciones posteriores.", (e, d, c) => c.includes("0.013"));
+  revision("chi-cuadrado", { a: 58.5, b: 47.5, c: 40.5, n: 500 },
+    "El valor p es 0.006. Se concluye que estudiar más hace que una persona consiga un empleo formal.",
+    ["El valor p es muy bajo para hablar de una relación", "La prueba muestra una relación, no que una variable cause la otra", VALIDA], 1,
+    "Otras variables, como la edad o el lugar donde vive cada persona, pueden influir en las dos.", (e, d, c) => c.includes("0.006"));
+  revision("bootstrap", { n: 12, est: "media", total: 10000 },
+    "Se hicieron 10\u00a0000 remuestras. Se concluye que la estimación es tan precisa como la de una encuesta a 10\u00a0000 personas.",
+    [VALIDA, "La información sigue siendo la de 12 personas", "Las remuestras debían hacerse sin reemplazo"], 1,
+    "Más remuestras describen mejor la forma de la distribución, pero no agregan datos. El intervalo va de 167.1 a 177.0 cm.", (e, d, c) => c.includes("167.1 a 177.0"));
+  revision("permutacion", { dif: 4, n: 10, total: 100 },
+    "Ninguna de las 100 permutaciones dio una diferencia tan grande como la observada. Se informa que el valor p es exactamente 0.",
+    ["Con 100 permutaciones solo se puede decir que es menor que 0.01", "Un valor p de 0 demuestra que las medias son distintas", VALIDA], 0,
+    "Con más permutaciones podría aparecer alguna. Agrégalas y compruébalo.", (e, d) => d.extremas === 0);
+  revision("recta-regresion", { a: 13.9, b: -2.2 },
+    "Con la recta de mínimos cuadrados se estima que una vivienda a 8 km del metro cuesta \u22123.7 por metro cuadrado.",
+    ["La recta está mal calculada", VALIDA, "La recta se usa a una distancia que los datos no incluyen"], 2,
+    "La vivienda más lejana de la muestra está a 4.1 km. Fuera de ese rango no hay datos que respalden la recta, y aquí da un precio imposible.");
+  revision("correlacion-pendiente", { x: "km", y: "diez" },
+    "En metros la pendiente es \u22120.0022 y en kilómetros es \u22122.2. Se concluye que la relación es igual de fuerte en ambos casos.",
+    ["La relación es mil veces más fuerte en kilómetros", VALIDA, "No se puede saber sin el intercepto"], 1,
+    "Cambia la unidad de la pendiente, pero la correlación es la misma: \u22120.66.", (e, d, c) => c.includes("2.2") && c.includes("0.66"));
+  revision("plano-regresion", { fija: "tiendas", tiendas: 5 },
+    "Se concluye que, entre viviendas con el mismo número de tiendas cercanas, el precio esperado baja 1.7 por cada kilómetro más.",
+    [VALIDA, "Falta sumar el coeficiente de las tiendas", "El 1.7 se cumple solo en las viviendas sin tiendas"], 0,
+    "Así se lee un coeficiente en la regresión múltiple: el cambio esperado cuando las demás variables del modelo no cambian.", (e, d, c) => c.includes("1.7"));
+  revision("residuos", { datos: "viviendas", escala: "original", donde: 0.15 },
+    "La recta tiene un <i>R</i>² de 45.4\u00a0% y un valor p menor que 0.001. Se concluye que sus errores se deben solo al azar.",
+    ["El <i>R</i>² debe superar 50\u00a0% para concluir eso", "Los residuos siguen una curva, así que parte del error viene de la forma del modelo", VALIDA], 1,
+    "Entre 1000 y 2000 metros la recta estima precios mayores que los reales en la mayoría de las viviendas. Un error debido al azar no tendría ese orden.", (e, d, c) => c.includes("45.4"));
+  revision("variables-control", { tercera: "consecuencia", controla: true, fuerza: 0.8 },
+    "Al agregar el conocimiento de los resultados, el <i>R</i>² ajustado sube y la pendiente de la educación queda cerca de 0. Se concluye que la educación casi no se relaciona con la participación.",
+    [VALIDA, "El <i>R</i>² ajustado debía bajar", "Se controló por una consecuencia de las dos variables"], 2,
+    "El valor real es 0.32. El <i>R</i>² ajustado indica qué tan bien se predice la participación, no qué variables hacen falta para interpretar una pendiente.", (e, d) => d.r2[1] > d.r2[0] && d.dentro.pendiente < 0.12);
 })();

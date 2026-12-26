@@ -72,6 +72,12 @@ local SIMULACIONES = {
   { id = "plano-regresion", titulo = "Plano de regresión",
     resumen = "Dos variables explicativas en un gráfico que gira",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "residuos", titulo = "Residuos y supuestos",
+    resumen = "Los patrones que revelan un modelo inadecuado",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "variables-control", titulo = "Variables de control",
+    resumen = "El efecto de agregar una tercera variable",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
 }
 
 local function buscar(id)
@@ -90,9 +96,10 @@ local function agregar_archivos()
   end
   quarto.doc.add_html_dependency({
     name = "datafora",
-    version = "3.4.0",
+    version = "3.5.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "lienzo.js", "sim-descriptiva.js", "sim-probabilidad.js",
-      "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "retos.js", "recorrido.js", "datafora.js" },
+      "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "sim-modelo.js",
+      "retos.js", "recorrido.js", "datafora.js" },
     stylesheets = { "datafora.css" },
     resources = ilustraciones,
   })

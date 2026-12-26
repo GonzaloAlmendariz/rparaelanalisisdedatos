@@ -59,4 +59,23 @@ probar(`unname(${tabla}$statistic)`, c.chi);
 probar(`${tabla}$p.value`, c.p);
 probar(`${tabla}$expected[3, 2]`, c.esperados[2][1]);
 probar(`${xy}scale(y)[4, 1]`, E.estandarizar(y)[3]);
+// Residuos y supuestos, con la base completa de viviendas (la web guarda la distancia con un decimal y el precio con dos)
+global.window = global;
+for (const f of ["datos", "base", "sim-modelo"]) require(`../${f}.js`);
+const { SIMS } = global.Datafora, calcular = (id, cambios) => SIMS[id].calcular({ ...SIMS[id].estado, ...cambios });
+const base = 'v = read.csv("datos/taiwan_casas.csv"); v = data.frame(x = round(v$dist_to_mrt_m, 1), y = round(v$price_twd_msq, 2)); ';
+for (const [escala, x] of [["original", "x"], ["log", "log(x)"]]) {
+  const m = calcular("residuos", { escala });
+  probar(`${base}summary(lm(y ~ ${x}, v))$r.squared`, m.r2);
+  probar(`${base}unname(predict(lm(y ~ ${x}, v), data.frame(x = 6488)))`, m.estimado);
+}
+// Variables de control: la pendiente que resulta de restar el promedio de cada grupo es la del modelo con la variable
+for (const tercera of ["confusora", "intermedia", "consecuencia"]) {
+  const m = calcular("variables-control", { tercera, n: 60 });
+  const d = `x = c(${m.x}); y = c(${m.y}); g = factor(c(${m.g})); `;
+  probar(`${d}unname(coef(lm(y ~ x))[2])`, m.simple.pendiente);
+  probar(`${d}unname(coef(lm(y ~ x + g))[2])`, m.dentro.pendiente);
+  probar(`${d}summary(lm(y ~ x))$adj.r.squared`, m.r2[0]);
+  probar(`${d}summary(lm(y ~ x + g))$adj.r.squared`, m.r2[1]);
+}
 console.log(JSON.stringify(casos));

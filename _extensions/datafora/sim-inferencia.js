@@ -201,7 +201,8 @@
   };
 
   // Valor p ------------------------------------------------------------------------------------------
-  const H0 = 0.6, TOPE_ENCUESTAS = 10000;
+  const H0 = 0.5, DESDE = 0.32, HASTA = 0.68, // apoyo si la hipótesis nula es cierta y límites del gráfico
+    TOPE_ENCUESTAS = 10000;
   const COLAS = {
     mayor: ["Mayor", "mayor que", "greater", (z) => 1 - E.pnorm(z), (x, o) => x >= o - 1e-9],
     distinta: ["Distinta", "distinto de", "two.sided", (z) => 2 * E.pnorm(-Math.abs(z)), (x, o) => Math.abs(x - H0) >= Math.abs(o - H0) - 1e-9],
@@ -209,9 +210,9 @@
   };
   SIMS["valor-p"] = {
     llega: 600,
-    estado: { obs: 0.66, n: 200, cola: "mayor", alfa: 0.05, total: 0, semilla: 9 },
+    estado: { obs: 0.61, n: 100, cola: "distinta", alfa: 0.05, total: 0, semilla: 9 },
     controles: [
-      { tipo: "rango", k: "obs", grupo: "Encuesta", nombre: "Apoyo en la encuesta", min: 0.5, max: 0.7, paso: 0.005, fmt: (v) => pct(v) },
+      { tipo: "rango", k: "obs", grupo: "Encuesta", nombre: "Apoyo en la encuesta", min: 0.35, max: 0.65, paso: 0.005, fmt: (v) => pct(v) },
       { tipo: "rango", k: "n", nombre: "Personas encuestadas (<i>n</i>)", min: 50, max: 1000, paso: 50, fmt: (v) => num(v) },
       { tipo: "opciones", k: "cola", grupo: "Prueba de hipótesis", nombre: "Hipótesis alternativa", ops: Object.entries(COLAS).map(([k, v]) => [k, v[0]]) },
       { tipo: "opciones", k: "alfa", nombre: "Nivel de significancia (\u03b1)", ops: [[0.01, "1\u00a0%"], [0.05, "5\u00a0%"], [0.1, "10\u00a0%"]] },
@@ -233,15 +234,15 @@
     },
     preparar: (e, av) => ({ ...e, total: Math.round(1000 * tramo(av, 1, 2) ** 2) }),
     pasos: [
-      { titulo: "El supuesto", texto: "Se parte de que H\u2080 es cierta: el apoyo en la población es de 60\u00a0%. La curva muestra qué resultados darían las encuestas en ese caso." },
-      { titulo: "Las encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas con un apoyo de 60\u00a0%. Ninguna da exactamente lo mismo, y casi todas quedan cerca de 60\u00a0%.` },
+      { titulo: "El supuesto", texto: "Se parte de que H\u2080 es cierta: el apoyo en la población es de 50\u00a0%. La curva muestra qué resultados darían las encuestas en ese caso." },
+      { titulo: "Las encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas con un apoyo de 50\u00a0%. Ninguna da exactamente lo mismo, y casi todas quedan cerca de 50\u00a0%.` },
       { titulo: "El resultado observado", texto: (e) => `La encuesta real dio ${pct(e.obs)}.` },
       { titulo: "El valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción: ${pct(d.p)} según la curva.` },
       { titulo: "La decisión", texto: (e, d) => `El valor p (${pct(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
-      const chico = this.compacto, cae = this.cae ?? 1, cayendo = tramo(cae, 0, 0.9), x0 = 12, x1 = W - 12, y0 = chico ? 48 : 64, y1 = chico ? 178 : 250, sx = escala(0.48, 0.72, x0, x1);
+      const chico = this.compacto, cae = this.cae ?? 1, cayendo = tramo(cae, 0, 0.9), x0 = 12, x1 = W - 12, y0 = chico ? 48 : 64, y1 = chico ? 178 : 250, sx = escala(DESDE, HASTA, x0, x1);
       const f = (x) => E.dnorm(x, H0, d.ee), cola = COLAS[e.cola], otro = 2 * H0 - e.obs;
       // Los intervalos del histograma agrupan resultados completos: cada barra reúne m personas más
       const m = Math.max(1, Math.round(0.45 * d.ee * e.n)), paso = m / e.n, cajas = new Map();
@@ -258,24 +259,24 @@
         return lados.map(([a, b]) => area(f, sx, sy, a, b, color, op)).join("");
       };
       if (d.sims.length < 100) {
-        s += capa(p(0), area(f, sx, sy, 0.48, 0.72, C.gris, 0.4)) + capa(p(3), extremo(C.magenta, 0.75));
+        s += capa(p(0), area(f, sx, sy, DESDE, HASTA, C.gris, 0.4)) + capa(p(3), extremo(C.magenta, 0.75));
         const pila = {};
         for (const [k, x] of d.sims.entries()) {
           const i = Math.round((sx(x) - x0) / 9), arriba = cae < 1 && k === d.sims.length - 1; pila[i] = (pila[i] || 0) + 1;
-          if (x > 0.48 && x < 0.72) s += punto(sx(x), mezcla(y0 - 10, y1 - 5 - 9 * (pila[i] - 1), arriba ? cayendo : 1), 4, cola[4](x, e.obs) ? tinte(C.tinta2, C.magenta, p(3)) : C.tinta2, 'stroke="#fff"');
+          if (x > DESDE && x < HASTA) s += punto(sx(x), mezcla(y0 - 10, y1 - 5 - 9 * (pila[i] - 1), arriba ? cayendo : 1), 4, cola[4](x, e.obs) ? tinte(C.tinta2, C.magenta, p(3)) : C.tinta2, 'stroke="#fff"');
         }
       } else {
         // Cada barra lleva encima la parte más extrema. Se recorren todos los intervalos, aunque estén vacíos.
-        const tope = Math.ceil(0.12 / paso);
+        const tope = Math.ceil(0.2 / paso);
         for (let k = -tope; k <= tope; k++) {
           const c = cajas.get(k) || [0, 0], a = sx((Math.round(H0 * e.n) + (k - 0.5) * m) / e.n), w = sx(paso) - sx(0) - 1, h0 = y1 - sy(dens(c[0])), h1 = y1 - sy(dens(c[1]));
           if (a > x0 - 2 && a + w < x1 + 2) s += columna(a, y1 - h0 - h1, w, h0 + h1, C.gris, 'fill-opacity="0.75"') + columna(a, y1 - h0 - h1, w, h1, C.magenta, `fill-opacity="${P(p(3))}"`);
         }
         const x = d.sims[d.sims.length - 1];
-        s += capa(cae < 1 && Math.abs(x - H0) < 0.12 ? 1 : 0, punto(sx(x), mezcla(y0 - 10, y1 - 5, cayendo), 4.5, cola[4](x, e.obs) ? C.magenta : C.tinta2, 'stroke="#fff"'));
+        s += capa(cae < 1 && Math.abs(x - H0) < HASTA - H0 ? 1 : 0, punto(sx(x), mezcla(y0 - 10, y1 - 5, cayendo), 4.5, cola[4](x, e.obs) ? C.magenta : C.tinta2, 'stroke="#fff"'));
       }
-      s += capa(p(0), camino(curva(f, sx, sy, 0.48, 0.72, 400), C.tinta2, 2));
-      s += ejeX(sx, y1, "Apoyo en encuestas simuladas con H\u2080 cierta (60\u00a0%)", { fmt: (v) => pct(v, 0) });
+      s += capa(p(0), camino(curva(f, sx, sy, DESDE, HASTA, 400), C.tinta2, 2));
+      s += ejeX(sx, y1, "Apoyo en encuestas simuladas con H\u2080 cierta (50\u00a0%)", { fmt: (v) => pct(v, 0) });
       const xo = sx(e.obs), izq = xo > W * 0.6;
       s += capa(p(2), (e.cola === "distinta" ? linea(sx(otro), y1, sx(otro), y0 - 12, C.tinta, 1.2, 'stroke-dasharray="3 4"') : "") +
         linea(xo, y1, xo, y0 - 22, C.tinta, 2) + tirador(xo, y1, C.tinta) + texto(xo + (izq ? -8 : 8), y0 - 22, `Encuesta: ${pct(e.obs)}`, izq ? "end" : "start", 'font-weight="600"'));
@@ -290,7 +291,7 @@
     },
     arrastre: {
       empieza: (e, g, x) => Math.abs(x - g.sx(e.obs)) < 26,
-      mueve(e, g, x) { e.obs = Math.round(200 * Math.max(0.5, Math.min(0.7, g.sx.inversa(x)))) / 200; },
+      mueve(e, g, x) { e.obs = Math.round(200 * Math.max(0.35, Math.min(0.65, g.sx.inversa(x)))) / 200; },
     },
     nota: () => "El resultado de la encuesta se puede arrastrar.",
     leyenda: [[C.gris, "Menos extremos que el observado"], [C.magenta, "Igual o más extremos que el observado"]],
@@ -298,9 +299,9 @@
       ...(e.total ? [["Simuladas más extremas", `${num(d.extremas)} de ${num(e.total)}`]] : [])],
     lectura(e, d) {
       const raro = d.p < 0.001 ? "menos de 1 de cada 1000 encuestas daría" : `${num(100 * d.p, 1)} de cada 100 encuestas darían`;
-      return `Si el apoyo en la población fuera de 60\u00a0%, ${raro} un resultado tan extremo como ${pct(e.obs)} o más. ${d.p <= e.alfa ? `Con un \u03b1 de ${pct(e.alfa, 0)}, se rechaza H\u2080.` : `Con un \u03b1 de ${pct(e.alfa, 0)}, no hay evidencia suficiente para rechazar H\u2080, lo que no demuestra que sea cierta.`}`;
+      return `Si el apoyo en la población fuera de 50\u00a0%, ${raro} ${{ mayor: `${pct(e.obs)} o más`, menor: `${pct(e.obs)} o menos`, distinta: `un resultado a ${num(100 * Math.abs(e.obs - H0), e.obs * 100 % 1 > 0.01 && e.obs * 100 % 1 < 0.99 ? 1 : 0)} puntos o más de 50\u00a0%, hacia cualquier lado` }[e.cola]}. ${d.p <= e.alfa ? `Con un \u03b1 de ${pct(e.alfa, 0)}, se rechaza H\u2080.` : `Con un \u03b1 de ${pct(e.alfa, 0)}, no hay evidencia suficiente para rechazar H\u2080, lo que no demuestra que sea cierta.`}`;
     },
-    codigo: (e) => `# H1: el apoyo es ${COLAS[e.cola][1]} 60 %\nn = ${e.n}\nobservado = ${Number(e.obs.toFixed(3))}\n\nprop.test(x = observado * n, n = n, p = 0.60,\n          alternative = "${COLAS[e.cola][2]}", correct = FALSE)${e.total ? `\n\n# Encuestas simuladas si H0 es cierta\nsimuladas = rbinom(${e.total}, size = n, prob = 0.60) / n\nmean(${{ mayor: "simuladas >= observado", menor: "simuladas <= observado", distinta: "abs(simuladas - 0.60) >= abs(observado - 0.60)" }[e.cola]})` : ""}`,
+    codigo: (e) => `# H1: el apoyo es ${COLAS[e.cola][1]} 50 %\nn = ${e.n}\nobservado = ${Number(e.obs.toFixed(3))}\n\nprop.test(x = observado * n, n = n, p = 0.50,\n          alternative = "${COLAS[e.cola][2]}", correct = FALSE)${e.total ? `\n\n# Encuestas simuladas si H0 es cierta\nsimuladas = rbinom(${e.total}, size = n, prob = 0.50) / n\nmean(${{ mayor: "simuladas >= observado", menor: "simuladas <= observado", distinta: "abs(simuladas - 0.50) >= abs(observado - 0.50)" }[e.cola]})` : ""}`,
   };
 
   // Tipos de error -----------------------------------------------------------------------------------------
