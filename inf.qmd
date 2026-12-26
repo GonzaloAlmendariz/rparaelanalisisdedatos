@@ -1184,7 +1184,7 @@ fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 pun
 
 La siguiente simulación reúne estos parámetros en el ejemplo del referéndum. Baja $\alpha$ de 5% a 1% y observa qué le ocurre al error tipo II. Después intenta recuperar el poder sin volver a subir $\alpha$.
 
-{{< datafora tipos-error >}}
+{{< datafora tipos-error fijo >}}
 
 Con 100 personas y un apoyo real del 70%, bajar $\alpha$ a 1% reduce el poder de 66.4% a 38.0%. Si se encuesta a 200 personas, el poder sube a 72.5% con el mismo $\alpha$. El apoyo real no lo elegimos nosotros, pero el tamaño de la muestra sí. Por eso conviene calcularlo **antes de recoger los datos**, cuando todavía podemos cambiarlo.
 

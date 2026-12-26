@@ -120,8 +120,9 @@ local function web(s)
 end
 
 -- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
--- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente.
-local function impreso_latex(s, en_capitulo)
+-- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
+-- {{< datafora id fijo >}} queda en su lugar, útil al final de una sección.
+local function impreso_latex(s, en_capitulo, fijo)
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
   local function latex(t) return (t:gsub("#", "\\#")) end
@@ -137,12 +138,12 @@ local function impreso_latex(s, en_capitulo)
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
   end
   return pandoc.RawBlock("latex", string.format([[
-\begin{figure}[!htbp]
+\begin{figure}[%s]
 \phantomsection\label{datafora-%s}\noindent
 %s
 \par\medskip\noindent\includegraphics[width=\linewidth]{%s}
 \end{figure}
-]], s.id, ficha, vistas(s)))
+]], fijo and "H" or "!htbp", s.id, ficha, vistas(s)))
 end
 
 local function impreso_general(s, en_capitulo)
@@ -202,7 +203,7 @@ return {
 
     local s = buscar(id)
     if es_web then return web(s) end
-    if quarto.doc.is_format("latex") then return impreso_latex(s, true) end
+    if quarto.doc.is_format("latex") then return impreso_latex(s, true, pandoc.utils.stringify(args[2] or "") == "fijo") end
     return impreso_general(s, true)
   end,
 }

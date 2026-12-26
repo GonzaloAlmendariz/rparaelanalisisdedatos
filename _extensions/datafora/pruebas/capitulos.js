@@ -45,7 +45,7 @@ for (const [archivo, id, cambios, frase, cifras] of CASOS) {
 // Cada simulación se inserta una sola vez en los capítulos y tiene sus dos resultados para el PDF
 const todo = fs.readdirSync(".").filter((f) => f.endsWith(".qmd")).map((f) => fs.readFileSync(f, "utf8")).join("\n");
 for (const id in SIMS) {
-  const veces = todo.split(`{{< datafora ${id} >}}`).length - 1;
+  const veces = [...todo.matchAll(new RegExp(`\\{\\{< datafora ${id}( fijo)? >\\}\\}`, "g"))].length;
   if (veces !== 1) fallas.push(`${id} aparece ${veces} veces en los capítulos`);
   if (!fs.existsSync(`images/datafora/${id}.png`)) fallas.push(`${id} no tiene images/datafora/${id}.png`);
 }
