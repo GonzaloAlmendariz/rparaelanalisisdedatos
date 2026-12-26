@@ -5,7 +5,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 const EXT = path.join(__dirname, ".."), VISTAS = require("../vistas.json"), SALIDA = path.join("images", "datafora");
 const lua = fs.readFileSync(path.join(EXT, "datafora.lua"), "utf8");
-const scripts = lua.match(/scripts = \{([^}]*)\}/)[1].match(/[\w-]+\.js/g).filter((s) => !["retos.js", "recorrido.js", "datafora.js"].includes(s));
+const scripts = lua.match(/scripts = \{([^}]*)\}/)[1].match(/[\w-]+\.js/g).filter((s) => !["retos.js", "recorrido.js", "datafora.js", "resultados.js"].includes(s));
 const PANEL = 326;
 (async () => {
   fs.mkdirSync(SALIDA, { recursive: true });

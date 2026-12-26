@@ -123,8 +123,8 @@ local function agregar_archivos()
     version = "3.5.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "lienzo.js", "sim-descriptiva.js", "sim-probabilidad.js",
       "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "sim-modelo.js",
-      "retos.js", "recorrido.js", "datafora.js" },
-    stylesheets = { "datafora.css" },
+      "retos.js", "recorrido.js", "datafora.js", "resultados.js" },
+    stylesheets = { "datafora.css", "resultados.css" },
     resources = ilustraciones,
   })
 end
@@ -162,11 +162,14 @@ local function descripcion(s)
     s.titulo, v[1][1], v[2][1])
 end
 
+-- Los valores de los dos resultados van en el bloque: resultados.js los ofrece bajo la explicación
 local function web(s)
+  local v = {}
+  for i, r in ipairs(resultados(s)) do v[i] = { r[1], consulta(r[2]) } end
   return pandoc.RawBlock("html", string.format(
-    '<section class="datafora" id="datafora-%s" data-sim="%s" data-titulo="%s">' ..
+    '<section class="datafora" id="datafora-%s" data-sim="%s" data-titulo="%s" data-resultados="%s">' ..
     '<p>Datáfora interactiva: %s. Esta simulación necesita JavaScript.</p></section>',
-    s.id, s.id, s.titulo, s.titulo))
+    s.id, s.id, s.titulo, (quarto.json.encode(v):gsub("&", "&amp;"):gsub('"', "&quot;")), s.titulo))
 end
 
 -- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
