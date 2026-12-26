@@ -35,7 +35,7 @@
     { texto: "Mueve los ingresos hasta que la media quede 900 soles o más por encima de la mediana.", cumple: (e, d) => d.media - d.mediana >= 900,
       porque: "Basta con un ingreso muy alto. Por eso los ingresos suelen describirse con la mediana." },
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
-      porque: "Un valor muy bajo arrastra a la media hacia la izquierda." },
+      porque: "Un valor muy bajo reduce la media y apenas cambia la mediana." },
   ];
   R["forma-distribucion"] = [
     { texto: "La asimetría de los ingresos de una ciudad es 2.5. ¿Qué indica?", ops: ["La mayoría gana más que la media", "Unos pocos ingresos son mucho más altos que los demás", "El ingreso medio es 2.5 veces la mediana"], correcta: 1,
@@ -510,10 +510,10 @@
     [null, "Las dos pruebas t admiten grupos de distinto tamaño. Compara también las desviaciones estándar.", "Compara las desviaciones estándar y los tamaños de los dos grupos, y luego elige la prueba de Welch."]);
   pistas("muestras-relacionadas",
     ["Las medias de antes y de después son las mismas en los dos análisis.", null, "Uno de los dos no cambia: compara las medias de ambos momentos."],
-    [null, "Son los mismos estudiantes en dos momentos, así que las muestras están relacionadas.", "El valor p descarta el azar como explicación. Piensa en qué otras cosas pudieron cambiar entre las dos pruebas."]);
+    [null, "Son los mismos estudiantes en dos momentos, así que las muestras están relacionadas.", "Un valor p tan bajo indica que el azar explica mal el cambio. Piensa en qué otras cosas pudieron cambiar entre las dos pruebas."]);
   pistas("anova",
     ["F divide la variación entre los grupos por la variación dentro de ellos. Piensa cuál de las dos aumenta.", null, "F usa la variación dentro de los grupos en su cálculo."],
-    [null, "Basta con que un sector sea distinto de los demás para que el valor p sea bajo.", "El ANOVA se usa justamente con tres grupos o más."]);
+    [null, "Si un solo sector tiene otra media, la hipótesis de medias iguales ya es falsa, y el valor p puede ser bajo.", "El ANOVA se usa justamente con tres grupos o más."]);
   pistas("comparaciones-multiples",
     ["Ese es el riesgo de una sola comparación, y aquí se hacen 10.", null, "Sumar 5\u00a0% por cada par supone que los errores nunca coinciden en un mismo estudio."],
     ["Aplica un ajuste y mira si ese par sigue siendo significativo.", null, "Un ANOVA significativo indica que al menos una media difiere, no que todas difieran."]);
@@ -542,7 +542,7 @@
     [null, "Los dos modelos usan las mismas viviendas.", "La distancia está en kilómetros en los dos modelos."],
     [null, "Ese coeficiente interviene cuando cambia el número de tiendas, y aquí es el mismo.", "Cambia el número de tiendas y compara la pendiente de la línea."]);
   pistas("residuos",
-    ["Un valor p bajo dice que la pendiente es distinta de 0. Mira si los residuos se reparten sin orden.", null],
+    ["Un valor p bajo da evidencia de que la pendiente es distinta de 0. Mira si los residuos se reparten sin orden.", null],
     ["No hay un <i>R</i>² mínimo que garantice eso. Mira el gráfico de residuos.", null, "Si fueran solo azar, los residuos no tendrían un patrón."]);
   pistas("valores-influyentes",
     [null, "Eso puede ocurrir si el caso se aleja de la recta. Prueba a moverlo hacia arriba y hacia abajo.", "La recta se puede calcular con el caso o sin él. Compara las dos pendientes."],

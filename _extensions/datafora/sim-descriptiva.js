@@ -495,7 +495,7 @@
       { titulo: "Los casos", texto: (e, d) => `Cada punto es uno de los ${d.v.length} casos, ubicado según su valor.` },
       { titulo: "Los intervalos", texto: (e, d) => `El eje se divide en intervalos de ${num(e.ancho)}. La altura de cada barra es el número de casos que caen en el intervalo.` },
       { titulo: "Los cuartiles", texto: "Tres valores dividen a los casos ordenados en cuatro partes con la misma cantidad. La caja va del primer cuartil al tercero y contiene a la mitad central." },
-      { titulo: "Los bigotes y los atípicos", texto: "Cada bigote llega al último caso que está a menos de 1.5 veces el largo de la caja. Los que quedan más lejos se dibujan como atípicos." },
+      { titulo: "Los bigotes y los atípicos", texto: "Cada bigote llega al último caso que no se aleja de la caja más de 1.5 veces su largo. Los que quedan más lejos se dibujan como atípicos." },
     ],
     cifras: (e, d) => { const f = (v) => num(v, SERIES[e.serie].dec); return [["Primer cuartil", f(d.q1), C.magenta], ["Mediana", f(d.q2), C.magenta], ["Tercer cuartil", f(d.q3), C.magenta], ["Media", f(d.media), C.ocre], ["Atípicos", num(d.fuera.length)]]; },
     lectura(e, d) {
