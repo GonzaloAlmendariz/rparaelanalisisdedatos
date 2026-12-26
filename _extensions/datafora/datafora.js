@@ -502,11 +502,45 @@
     const { alto, svg } = sim.dibujar(e, sim.calcular(e), 460), clave = `dfm-${id}`;
     return `<svg viewBox="0 0 460 ${Math.min(alto, 290)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg.replaceAll("df-recorte", clave)}</svg>`;
   }
+  // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
+  const ALIAS = {
+    muestreo: "muestra aleatoria simple estratificado conglomerados conveniencia sistemático sesgo encuesta población",
+    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
+    "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
+    "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
+    histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
+    "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",
+    correlacion: "Pearson dispersión atípico relación asociación cor scatterplot",
+    "grandes-numeros": "dado azar probabilidad proporción frecuencia",
+    distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",
+    normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm",
+    "limite-central": "TLC distribución muestral error estándar media",
+    "intervalos-confianza": "IC margen de error nivel de confianza cobertura",
+    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba",
+    "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
+    "comparar-medias": "prueba t Student Welch t.test dos grupos independientes",
+    "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia",
+    "muestras-relacionadas": "pareadas apareadas dependientes prueba t antes después t.test paired",
+    anova: "análisis de varianza F aov tres grupos o más",
+    "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD",
+    rangos: "no paramétrica Mann-Whitney Wilcoxon wilcox.test atípico extremo Kruskal",
+    "chi-cuadrado": "ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
+    bootstrap: "remuestreo reemplazo intervalo",
+    permutacion: "aleatorización remuestreo etiquetas valor p",
+    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm",
+    "correlacion-pendiente": "regresión coeficiente beta unidades R2",
+    "plano-regresion": "regresión múltiple 3D dos predictores lm",
+    residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo",
+    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo",
+    interaccion: "moderación moderadora efecto regresión múltiple",
+  };
+  const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function montarPortada(lista, grupos, imagenes) {
     const portada = crear("div", "df-portada");
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
       <p>Cambia un valor y observa qué ocurre. Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
-      <p class="df-avance"></p></div></div>` +
+      <p class="df-avance"></p></div></div>
+      <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>` +
       grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><h2>${g}</h2></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
@@ -514,6 +548,24 @@
       for (const x of entradas) if (x.isIntersecting) { ver.unobserve(x.target); x.target.innerHTML = miniatura(x.target.dataset.mini); }
     }, { rootMargin: "300px" });
     portada.querySelectorAll("[data-mini]").forEach((x) => ver.observe(x));
+    // La búsqueda no distingue tildes ni mayúsculas, y todas las palabras tienen que aparecer
+    const campo = portada.querySelector("#df-buscar"), quitar = portada.querySelector(".df-buscar button"), estado = portada.querySelector(".df-buscar [role=status]");
+    const indice = lista.map((s) => [portada.querySelector(`.df-tarjeta[href="#${s.id}"]`), sinTildes([s.titulo, s.resumen, s.capitulo, ALIAS[s.id] || ""].join(" "))]);
+    const filtrar = () => {
+      const palabras = sinTildes(campo.value).split(/\s+/).filter(Boolean), hay = palabras.length > 0;
+      let n = 0;
+      for (const [tarjeta, t] of indice) { const si = palabras.every((x) => (x.length < 3 ? ` ${t} `.includes(` ${x} `) : t.includes(x))); tarjeta.hidden = !si; n += si; }
+      portada.classList.toggle("df-buscando", hay);
+      quitar.hidden = !hay;
+      estado.textContent = !hay ? "" : n ? (n === 1 ? "1 simulación" : `${n} simulaciones`) : "Ninguna simulación coincide. Prueba con el nombre de un concepto o de una función de R.";
+    };
+    campo.addEventListener("input", filtrar);
+    campo.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && campo.value) { ev.preventDefault(); campo.value = ""; filtrar(); }
+      const unica = indice.filter(([t]) => !t.hidden);
+      if (ev.key === "Enter" && campo.value.trim() && unica.length) location.hash = unica[0][0].getAttribute("href");
+    });
+    quitar.addEventListener("click", () => { campo.value = ""; filtrar(); campo.focus(); });
     portada.actualizar = () => {
       let hechos = 0, total = 0;
       for (const s of lista) {
