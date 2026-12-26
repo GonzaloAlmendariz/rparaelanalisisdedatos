@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 7 (comparación de grupos)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos } = window.Datafora;
 
   const D = window.DataforaDatos;
@@ -57,9 +57,10 @@
     },
     leyenda: [[C.gris, "Diferencias que daría el azar"], [C.magenta, "Zona de rechazo (\u03b1 = 5\u00a0%)"]],
     cifras: (e, d) => [["Diferencia", num(e.dif, 1)], ["Error estándar", num(d.ee, 2)], ["Estadístico <i>t</i>", num(d.t, 2)],
-      ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta]],
+      ["Valor p", valorP(d.p), C.magenta]],
     lectura(e, d) {
       const ic = `El intervalo de confianza de 95\u00a0% para la diferencia va de ${num(d.desde, 1)} a ${num(d.hasta, 1)} horas`;
+      if (e.dif === 0) return `Las dos muestras tienen la misma media, así que el valor p es 1. ${ic} e incluye el 0.`;
       return d.p <= 0.05 ? `Se rechaza H\u2080: una diferencia así sería poco frecuente si en la población no hubiera ninguna. ${ic} y no incluye el 0.`
         : `No se rechaza H\u2080: el azar del muestreo basta para explicar una diferencia como esta. ${ic} e incluye el 0.`;
     },
@@ -134,7 +135,7 @@
       return { alto: fin + 28, svg: s };
     },
     leyenda: [[C.petroleo, "Grupo A"], [C.azul, "Grupo B"], [C.tinta, "Media de la muestra"]],
-    cifras: (e, d) => { const q = d.visto[e.prueba]; return [["Diferencia de medias", num(d.visto.dif, 1)], ["Error estándar", num(q.ee, 1)], ["Valor p", q.p < 0.001 ? "&lt; 0.001" : num(q.p, 3)], ["Error tipo\u00a0I", pct(d.tasa), C.magenta]]; },
+    cifras: (e, d) => { const q = d.visto[e.prueba]; return [["Diferencia de medias", num(d.visto.dif, 1)], ["Error estándar", num(q.ee, 1)], ["Valor p", valorP(q.p)], ["Error tipo\u00a0I", pct(d.tasa), C.magenta]]; },
     lectura(e, d) {
       const parecidas = Math.abs(Math.log(e.da / e.db)) < 0.2, c = d.clasica, orden = Math.sign(e.da - e.db) * Math.sign(e.na - e.nb);
       if (e.prueba === "welch") return `Las medias son iguales en la población, así que cada rechazo es un error tipo I. La prueba de Welch lo comete en ${pct(d.welch)} de los estudios${d.welch >= 0.03 && d.welch <= 0.07 ? ", cerca del 5\u00a0% elegido, porque no supone varianzas iguales" : ""}.`;
@@ -192,7 +193,7 @@
       return { alto: fin + 46, svg: s };
     },
     leyenda: [[C.petroleo, "Zona urbana"], [C.azul, "Zona rural"], [C.magenta, "Diferencia e intervalo"]],
-    cifras: (e, d) => [["Diferencia (puntos)", num(100 * d.dif, 1), C.magenta], ["Error estándar (puntos)", num(100 * d.ee, 1)], ["Estadístico z", num(d.z, 2)], ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3)]],
+    cifras: (e, d) => [["Diferencia (puntos)", num(100 * d.dif, 1), C.magenta], ["Error estándar (puntos)", num(100 * d.ee, 1)], ["Estadístico z", num(d.z, 2)], ["Valor p", valorP(d.p)]],
     lectura(e, d) {
       const si = d.p <= 0.05, base = `Con un \u03b1 de 5\u00a0%, ${si ? "se rechaza" : "no se rechaza"} que las dos proporciones sean iguales.`;
       if (si && d.juntos) return `${base} Los intervalos de las dos zonas se superponen, pero el de la diferencia ${d.desde > 0 || d.hasta < 0 ? "no incluye el 0" : "apenas incluye el 0"}. Para comparar dos grupos se usa el intervalo de la diferencia.`;
@@ -272,7 +273,7 @@
       return { alto: Math.max(y1 + 34, fin + 50), svg: s };
     },
     leyenda: (e) => (e.analisis === "pares" ? [[C.azul, "Sube"], [C.ocre, "Baja"], [C.tinta, "Media"], [C.magenta, "Intervalo de la prueba elegida"]] : [[C.azul, "Puntaje"], [C.tinta, "Media"], [C.magenta, "Intervalo de la prueba elegida"]]),
-    cifras: (e, d) => [["Diferencia de medias", num(d.actual.diferencia, 1)], ["Error estándar", num(d.actual.ee, 2), C.magenta], ["Estadístico t", num(d.actual.t, 2)], ["Valor p", d.actual.p < 0.001 ? "&lt; 0.001" : num(d.actual.p, 3)]],
+    cifras: (e, d) => [["Diferencia de medias", num(d.actual.diferencia, 1)], ["Error estándar", num(d.actual.ee, 2), C.magenta], ["Estadístico t", num(d.actual.t, 2)], ["Valor p", valorP(d.actual.p)]],
     lectura(e, d) {
       const [a, b] = [d.pares, d.grupos], si = (q) => q.p <= 0.05, veces = b.ee / a.ee;
       const base = e.analisis === "pares" ? `La prueba usa solo las diferencias de cada estudiante. ${si(a) ? "Con un \u03b1 de 5\u00a0%, se rechaza que el cambio medio sea 0." : "Con un \u03b1 de 5\u00a0%, no se rechaza que el cambio medio sea 0."}`
@@ -339,7 +340,7 @@
     },
     leyenda: [[C.ocre, "Entre sectores"], [C.azul, "Dentro de los sectores"]],
     cifras: (e, d) => [["Cuadrado medio entre", num(d.cmEntre, 2), C.ocre], ["Cuadrado medio dentro", num(d.cmDentro, 2), C.azul],
-      ["Estadístico F", num(d.f, 1)], ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta]],
+      ["Estadístico F", num(d.f, 1)], ["Valor p", valorP(d.p), C.magenta]],
     lectura(e, d) {
       if (e.entre === 0) return "Las cinco muestras tienen la misma media: toda la variación está dentro de los sectores y F es 0.";
       return d.p <= 0.05 ? `La variación entre sectores es ${num(d.f, 1)} veces la que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, se rechaza que todas las medias sean iguales. El ANOVA no indica cuáles difieren.`
@@ -481,13 +482,13 @@
 
       // Valor p de cada prueba en un mismo eje
       const yp = yr + lado / 2 + (chico ? 42 : 48), px0 = chico ? 104 : 150, px = escala(0, 1, px0, x1 - 8), cada = chico ? 24 : 30, fin = yp + cada + 16, ver = guiado ? t(4, 4.5) : 1;
-      const fila = (i, nombre, p, activa) => { const y = yp + i * cada, c = activa ? C.magenta : C.gris; return texto(2, y + 4, nombre, "start", activa ? 'font-weight="600"' : "") + linea(px(0), y, px(p), y, c, activa ? 4 : 2.5) + punto(px(p), y, activa ? 6 : 4.5, c) + texto(px(p) + 11, y + 4, p < 0.001 ? "&lt; 0.001" : num(p, 3), "start", activa ? 'font-weight="600"' : ""); };
+      const fila = (i, nombre, p, activa) => { const y = yp + i * cada, c = activa ? C.magenta : C.gris; return texto(2, y + 4, nombre, "start", activa ? 'font-weight="600"' : "") + linea(px(0), y, px(p), y, c, activa ? 4 : 2.5) + punto(px(p), y, activa ? 6 : 4.5, c) + texto(px(p) + 11, y + 4, valorP(p), "start", activa ? 'font-weight="600"' : ""); };
       s += capa(ver, `<rect x="${P(px(0))}" y="${P(yp - 14)}" width="${P(px(0.05) - px(0))}" height="${P(fin - yp + 14)}" fill="${tinte(C.magenta, "#ffffff", 0.8)}"/>` + fila(0, "Prueba t", d.t.p, guiado || e.prueba === "t") + fila(1, "Mann-Whitney", d.u.p, guiado || e.prueba === "rangos") + ejeX(px, fin, chico ? "Valor p" : "Valor p. La zona sombreada llega hasta 0.05", { lista: [0, 0.2, 0.4, 0.6, 0.8, 1], fmt: (v) => num(v, v % 1 ? 1 : 0) }));
       return { alto: fin + 48, svg: s };
     },
     leyenda: [[C.verde, "Grupo A"], [C.azul, "Grupo B"], [C.tinta, "Media"]],
-    cifras: (e, d) => (e.prueba === "t" ? [["Diferencia de medias", num(d.t.diferencia, 1)], ["Error estándar", num(d.t.ee, 1)], ["Estadístico t", num(d.t.t, 2)], ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta]]
-      : [["Rango medio de A", num(E.media(d.ra), 1), C.verde], ["Rango medio de B", num(E.media(d.rb), 1), C.azul], ["Estadístico W", num(d.u.w, 0)], ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta]]),
+    cifras: (e, d) => (e.prueba === "t" ? [["Diferencia de medias", num(d.t.diferencia, 1)], ["Error estándar", num(d.t.ee, 1)], ["Estadístico t", num(d.t.t, 2)], ["Valor p", valorP(d.p), C.magenta]]
+      : [["Rango medio de A", num(E.media(d.ra), 1), C.verde], ["Rango medio de B", num(E.media(d.rb), 1), C.azul], ["Estadístico W", num(d.u.w, 0)], ["Valor p", valorP(d.p), C.magenta]]),
     lectura(e, d) {
       const si = d.p <= 0.05, minimo = 2 / E.combinaciones(2 * e.n, e.n);
       if (e.prueba === "t") return `Con un \u03b1 de 5\u00a0%, la prueba t ${si ? "rechaza" : "no rechaza"} que las medias sean iguales. ${e.extra >= 15 ? `Una sola persona, con ${num(d.b[d.alto], 0)} horas, aumenta la media del grupo B y también el error estándar.` : "Con grupos tan pequeños, un solo valor puede cambiar este resultado."}`;
@@ -543,7 +544,7 @@
       return { alto: y1 + 46, svg: s };
     },
     leyenda: [[C.azul, "Informal"], [C.gris, "Formal"], [C.tinta, "Porcentaje informal en el total", "solid"], [C.magenta, "Diferencia con lo esperado"]],
-    cifras: (e, d) => [["\u03c7²", num(d.chi, 2), C.magenta], ["Grados de libertad", num(d.gl)], ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3)]],
+    cifras: (e, d) => [["\u03c7²", num(d.chi, 2), C.magenta], ["Grados de libertad", num(d.gl)], ["Valor p", valorP(d.p)]],
     lectura(e, d) {
       if (d.chi < 0.05) return "Los tres niveles educativos tienen casi el mismo porcentaje de empleo informal: lo observado coincide con lo esperado.";
       return d.p <= 0.05 ? "Los conteos se alejan de lo esperado más de lo que explicaría el azar. Con un \u03b1 de 5\u00a0%, se rechaza que el nivel educativo y el tipo de empleo sean independientes."
@@ -553,7 +554,6 @@
   };
 
   // Prueba exacta de Fisher ----------------------------------------------------------------------------------------
-  const valorP = (p) => (Number.isNaN(p) ? "\u2013" : p < 0.001 ? "&lt; 0.001" : num(p, 3));
   SIMS["prueba-fisher"] = {
     estado: { a: 80, b: 30, n: 10 },
     controles: [
@@ -612,7 +612,7 @@
     cifras: (e, d) => [["Valor p, Fisher", valorP(d.fisher), C.magenta], ["Valor p, chi-cuadrado", valorP(d.chi), C.ocre], ["Con corrección", valorP(d.corregido)], ["Mínimo esperado", num(d.minimo, 1)]],
     lectura(e, d) {
       if (!d.de) return `${d.M ? "Todas las personas apoyan" : "Nadie apoya"} la propuesta en las dos zonas. Solo hay una tabla posible y no hay una diferencia que evaluar.`;
-      const distinta = (d.fisher < 0.05) !== (d.chi < 0.05), decir = (p) => (p < 0.001 ? "menor que 0.001" : `de ${num(p, 3)}`), base = `La prueba de Fisher da un valor p ${decir(d.fisher)} y el chi-cuadrado, uno ${decir(d.chi)}.`;
+      const distinta = (d.fisher < 0.05) !== (d.chi < 0.05), decir = (p) => (p < 0.001 ? "menor que 0.001" : `de ${valorP(p)}`), base = `La prueba de Fisher da un valor p ${decir(d.fisher)} y el chi-cuadrado, uno ${decir(d.chi)}.`;
       if (distinta) return `${base} Con un nivel de 5\u00a0% llevan a decisiones distintas.${d.minimo < 5 ? " Hay conteos esperados menores que 5, así que conviene usar la prueba de Fisher." : ""}`;
       return `${base} ${d.minimo < 5 ? "Llevan a la misma decisión con un nivel de 5\u00a0%, pero hay conteos esperados menores que 5 y la aproximación del chi-cuadrado puede fallar." : Math.abs(d.fisher - d.chi) < 0.01 ? "Los dos valores son casi iguales." : "Llevan a la misma decisión con un nivel de 5\u00a0%. Con más personas por zona, los dos valores se acercan."}`;
     },

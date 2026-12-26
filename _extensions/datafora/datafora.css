@@ -412,6 +412,7 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
   .datafora .df-cuerpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .datafora, .df-tarjeta, .df-grupo h2 { break-inside: avoid; }
   .df-grupo h2 { break-after: avoid; }
+  .df-papel div { margin-bottom: 4px; }
   .datafora .df-lectura { min-height: 0; }
   .df-cabeza, .df-color { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

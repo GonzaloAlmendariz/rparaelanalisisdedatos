@@ -175,6 +175,16 @@
     // Una pregunta se responde antes de probar: los controles aparecen después de la primera respuesta
     const porResponder = () => modo === "retos" && Boolean(lista[actual].ops) && respuestas[actual] === undefined && !(logrados[SIM] || []).includes(actual);
     const ponerLectura = () => { lectura.hidden = modo === "pasos" || enRevision() || porResponder(); mandos.hidden = modo === "pasos" || porResponder(); };
+    // Desplaza la página lo necesario para ver desde un elemento hasta otro, debajo del gráfico cuando este se mantiene fijo
+    function dejarALaVista(desde, hasta) {
+      if (!desde || desde.closest("[hidden]")) return;
+      const vista = caja.querySelector(".df-vista"), fijo = caja.classList.contains("df-fija") && getComputedStyle(vista).position === "sticky";
+      const limite = (fijo ? parseFloat(getComputedStyle(vista).top) + vista.offsetHeight : 64) + 8;
+      const inicio = desde.getBoundingClientRect().top, fin = (hasta || desde).getBoundingClientRect().bottom + 12;
+      const salto = inicio < limite ? inicio - limite : fin > window.innerHeight ? Math.min(fin - window.innerHeight, inicio - limite) : 0;
+      if (Math.abs(salto) > 2) window.scrollBy({ top: salto, behavior: quieto.matches ? "auto" : "smooth" });
+    }
+    const mostrarHoja = () => { if (modo === "pasos") dejarALaVista(guia.querySelector(".df-navegar"), guia.querySelector(".df-guia-texto")); else if (modo === "retos") dejarALaVista(retos.querySelector(".df-lugares"), retos.querySelector(".df-alternativas") || retos.querySelector(".df-reto-nota")); };
     // Pestañas: explorar con los controles, seguir la explicación o resolver los retos
     let modo = "";
     const direccionActual = () => `#${SIM}${modo === "explorar" ? "" : `/${modo}`}`;
@@ -196,7 +206,7 @@
       if (enPagina && location.hash.slice(1).split(/[/?]/)[0] === SIM) ponerDireccion(direccionActual());
       if (modo === "pasos") irAlPaso(0); else pintar(ancho && medida ? AL_ELEGIR : undefined);
     }
-    pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) abrirModo(b.dataset.modo); });
+    pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) { abrirModo(b.dataset.modo); mostrarHoja(); } });
     pestanas.addEventListener("keydown", (ev) => {
       const salto = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
       if (!salto) return;
@@ -228,7 +238,7 @@
     }
     guia.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-ir]");
-      if (b) irAlPaso(paso + Number(b.dataset.ir));
+      if (b) { irAlPaso(paso + Number(b.dataset.ir)); mostrarHoja(); }
     });
 
     // Retos: preguntas para anticipar el resultado y metas que se comprueban con la simulación. Se ve uno a la vez
@@ -269,12 +279,14 @@
           actual = Number(b.dataset.ver);
           ponerRetos();
           retos.querySelector("[aria-current]").focus({ preventScroll: true });
+          mostrarHoja();
           return;
         }
         const j = Number(b.dataset.opcion), reto = lista[actual], bien = j === reto.correcta;
         if (bien) lograr(SIM, actual); else respuestas[actual] = j;
         ponerRetos();
         if (bien) pintar();
+        mostrarNota();
         aviso.textContent = bien ? `Correcto. ${sinEtiquetas(reto.porque)}` : `No es correcto. ${sinEtiquetas(reto.pistas[j])}`;
         (retos.querySelector(`[data-opcion="${j}"]:not(:disabled)`) || retos.querySelector(".df-principal") || retos.querySelector("[aria-current]")).focus({ preventScroll: true });
       });
@@ -287,8 +299,19 @@
         nuevo = true;
         if (modo !== "retos") actual = i;
       });
-      if (nuevo) { ponerRetos(); clearTimeout(voz); aviso.textContent = "Reto resuelto."; }
+      if (!nuevo) return;
+      clearTimeout(voz);
+      aviso.textContent = "Reto resuelto.";
+      // La explicación mueve los controles hacia abajo: espera a que se suelte el que se está usando
+      if (modo === "retos" && pulsado) porMostrar = true; else { ponerRetos(); mostrarNota(); }
     }
+    let pulsado = false, porMostrar = false;
+    caja.addEventListener("pointerdown", () => { pulsado = true; });
+    for (const tipo of ["pointerup", "pointercancel"]) window.addEventListener(tipo, () => {
+      pulsado = false;
+      if (porMostrar) { porMostrar = false; ponerRetos(); mostrarNota(); }
+    });
+    const mostrarNota = () => dejarALaVista(retos.querySelector(".df-reto-nota"), retos.querySelector(".df-principal"));
 
     const acciones = {
       // Agrega casos poco a poco para que se vea cómo se forma el resultado
@@ -542,21 +565,28 @@
       llevarA(consulta) { cortar(); olvidar(); abrirModo("explorar"); Object.assign(estado, leerValores(base, consulta)); pintar(AL_ELEGIR); } };
   }
 
-  // Al imprimir, los controles no salen: sus valores, o el texto del paso, pasan a un párrafo
+  // Al imprimir, los controles no salen: sus valores, el texto del paso o el reto pasan a un bloque que solo se ve en papel
   function valoresElegidos(caja) {
     const guia = caja.querySelector(".df-guia");
     if (guia && !guia.hidden) return `<b>${guia.querySelector(".df-guia-titulo").innerHTML}.</b> ${guia.querySelector(".df-guia-detalle").innerHTML}`;
-    return [...caja.querySelectorAll(".df-mandos:not([hidden]) .df-campo")].filter((c) => !c.closest("[hidden]")).map((c) => {
+    const retos = caja.querySelector(".df-retos");
+    const reto = retos && !retos.hidden ? `<div><b>Reto ${retos.querySelector("[aria-current]").textContent}.</b> ${retos.querySelector(".df-reto-texto").innerHTML}</div>` +
+      [...retos.querySelectorAll("[data-opcion]")].map((b, i) => `<div>${"abcd"[i]}) ${b.innerHTML}</div>`).join("") : "";
+    const campos = (seccion) => [...seccion.querySelectorAll(".df-campo")].filter((c) => !c.closest("[hidden]")).map((c) => {
       const casilla = c.querySelector("input[type=checkbox]");
       if (casilla) return `${c.querySelector("label").textContent.trim()}: ${casilla.checked ? "sí" : "no"}.`;
       const elegida = c.querySelector("select")?.selectedOptions[0].textContent ?? (c.querySelector("input:checked + span") || c.querySelector("output"))?.innerHTML;
       return elegida ? `${c.querySelector("legend, label").innerHTML}: ${elegida}.` : "";
     }).filter(Boolean).join(" ");
+    return reto + [...caja.querySelectorAll(".df-mandos:not([hidden]) .df-seccion")].map((seccion) => {
+      const valores = campos(seccion), grupo = seccion.querySelector(".df-sobre");
+      return valores && grupo ? `<b>${grupo.innerHTML}.</b> ${valores}` : valores;
+    }).filter(Boolean).join(" ");
   }
   window.addEventListener("beforeprint", () => document.querySelectorAll(".datafora").forEach((caja) => {
     const lectura = caja.querySelector(".df-lectura");
     if (!lectura) return;
-    const papel = caja.querySelector(".df-papel") || lectura.parentNode.insertBefore(crear("p", "df-papel"), lectura);
+    const papel = caja.querySelector(".df-papel") || lectura.parentNode.insertBefore(crear("div", "df-papel"), lectura);
     papel.innerHTML = valoresElegidos(caja);
   }));
 

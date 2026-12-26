@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control, variables categóricas e interacción)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, valorP, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa } = window.Datafora;
 
   // Residuos y supuestos -------------------------------------------------------------------------------------------
   const CASAS = window.DataforaDatos.casas;
@@ -142,7 +142,7 @@
     },
     nota: () => "El valor por estimar se puede arrastrar sobre el eje.",
     leyenda: [[C.azul, "Caso"], [C.tinta, "Modelo"], [C.magenta, "Promedio de los residuos"]],
-    cifras: (e, d) => [["<i>R</i>²", pct(d.r2)], ["Valor p de la pendiente", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3)], [`Estimado en ${num(d.valor)}${CONJUNTOS[e.datos].unidad}`, num(d.estimado, 2), C.magenta]],
+    cifras: (e, d) => [["<i>R</i>²", pct(d.r2)], ["Valor p de la pendiente", valorP(d.p)], [`Estimado en ${num(d.valor)}${CONJUNTOS[e.datos].unidad}`, num(d.estimado, 2), C.magenta]],
     lectura: (e, d) => `${patron(e, d)}${esCasas(e) && d.estimado < 0 ? ` A ${num(d.valor)} metros estima un precio de ${num(d.estimado, 2)}, que es imposible.` : ""}`,
     codigo(e) {
       const datos = esCasas(e) ? 'datos = read_csv("datos/taiwan_casas.csv") %>%\n  rename(x = dist_to_mrt_m, y = price_twd_msq)'
@@ -435,7 +435,7 @@
       return { alto: py + 2 * cada + 38, svg: s };
     },
     leyenda: [[C.gris, "Otras muestras"], [C.magenta, "Muestra actual"], [C.verde, "Efecto real", "dashed"]],
-    cifras: (e, d) => [["VIF", num(d.vif, 1)], ["Estudio, valor p", d.p1 < 0.001 ? "&lt; 0.001" : num(d.p1, 3), C.magenta], ["Clases, valor p", d.p2 < 0.001 ? "&lt; 0.001" : num(d.p2, 3), C.magenta], ["<i>R</i>²", pct(d.r2)]],
+    cifras: (e, d) => [["VIF", num(d.vif, 1)], ["Estudio, valor p", valorP(d.p1), C.magenta], ["Clases, valor p", valorP(d.p2), C.magenta], ["<i>R</i>²", pct(d.r2)]],
     lectura(e, d) {
       const si = [d.p1, d.p2].filter((p) => p < 0.05).length, vif = d.vif < 1.1 ? `El VIF es ${num(d.vif, 2)}: con una correlación tan baja, los coeficientes casi no pierden precisión.` : `El VIF de ${num(d.vif, 1)} indica que la correlación multiplica por ${num(Math.sqrt(d.vif), 1)} el error estándar de cada coeficiente.`;
       if (e.r === 0) return "Sin correlación, el VIF es 1: incluir una variable no le resta precisión al coeficiente de la otra.";
@@ -624,7 +624,7 @@
       return { alto: chico ? py + 2 * cada + 36 : y1 + 50, svg: s };
     },
     leyenda: [[C.azul, "Zona rural"], [C.ocre, "Zona urbana"], [C.magenta, "Diferencia entre zonas"]],
-    cifras: (e, d) => [["Pendiente rural", num(d.R[0].b, 2), C.azul], ["Pendiente urbana", num(d.R[1].b, 2), C.ocre], ["Valor p de la interacción", e.modelo !== "interaccion" ? "\u2013" : d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta], ["<i>R</i>² ajustado", pct(d.ajuste[e.modelo].r2)]],
+    cifras: (e, d) => [["Pendiente rural", num(d.R[0].b, 2), C.azul], ["Pendiente urbana", num(d.R[1].b, 2), C.ocre], ["Valor p de la interacción", e.modelo !== "interaccion" ? "\u2013" : valorP(d.p), C.magenta], ["<i>R</i>² ajustado", pct(d.ajuste[e.modelo].r2)]],
     lectura(e, d) {
       const fuera = e.ref < 1 ? " Nadie en los datos tiene ese ingreso, así que el resultado es una extrapolación." : "", b = (k) => d.R[k].b;
       if (e.modelo === "una") return `Por cada 1000 soles más de ingreso, la satisfacción esperada ${cambio(b(0))} ${puntosDe(b(0))}. El modelo no distingue entre zonas.`;

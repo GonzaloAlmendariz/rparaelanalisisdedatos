@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 6 (estadística inferencial)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos } = window.Datafora;
 
   // Teorema del límite central -------------------------------------------------------------------
@@ -297,7 +297,7 @@
     },
     nota: () => "El resultado de la encuesta se puede arrastrar.",
     leyenda: [[C.gris, "Menos extremos que el observado"], [C.magenta, "Igual o más extremos que el observado"]],
-    cifras: (e, d) => [["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta], ["Estadístico <i>z</i>", num(d.z, 2)],
+    cifras: (e, d) => [["Valor p", valorP(d.p), C.magenta], ["Estadístico <i>z</i>", num(d.z, 2)],
       ...(e.total ? [["Simuladas más extremas", `${num(d.extremas)} de ${num(e.total)}`]] : [])],
     lectura(e, d) {
       const raro = d.p < 0.001 ? "menos de 1 de cada 1000 encuestas daría" : `${num(100 * d.p, 1)} de cada 100 encuestas darían`;
