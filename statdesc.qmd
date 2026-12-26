@@ -1461,6 +1461,12 @@ fig_proporciones(tabla_contingencia)
 
 Ahora cada fila suma 1 y podemos leer, por ejemplo, qué parte de los países de África tiene una esperanza de vida baja.
 
+En la siguiente simulación está la misma tabla. Elige la celda de África con esperanza de vida baja y cambia el contenido de *% fila* a *% columna*. Antes de hacerlo, piensa qué pregunta responde cada porcentaje.
+
+{{< datafora tablas-contingencia >}}
+
+Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7% de los países con esperanza de vida baja. Los dos porcentajes son correctos y responden preguntas distintas. **Cuando leas un porcentaje, busca primero sobre qué total se calculó**. También importa dónde se corta la variable: si el nivel bajo llega hasta los 60 años en vez de los 50, el porcentaje de África sube a 76.9%.
+
 ## Flor y la confianza en las instituciones
 
 Flor quiere saber si la confianza en el Congreso es más baja que en otras instituciones y si se relaciona con la satisfacción con la democracia. El Latinobarómetro 2023 pregunta por la confianza en nueve instituciones, siempre con la misma escala: 1 es "mucha", 2 es "algo", 3 es "poca" y 4 es "ninguna".

@@ -53,6 +53,8 @@ const CASOS = [
   ["comp", "rangos", { prueba: "rangos" }, "el valor p sigue en 0.026", ["0.026"]],
   ["comp", "varianzas", { na: 45, nb: 10 }, "un error tipo I en 28.0% de los estudios", ["28.0 %"]],
   ["comp", "varianzas", { na: 45, nb: 10, prueba: "welch" }, "y la de Welch en 5.8%", ["5.8 %"]],
+  ["statdesc", "tablas-contingencia", {}, "Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7%", ["18", "34.6 %", "94.7 %"]],
+  ["statdesc", "tablas-contingencia", { baja: 60 }, "el porcentaje de África sube a 76.9%", ["76.9 %"]],
   ["comp", "muestras-relacionadas", {}, "9.3 puntos, pero el error estándar pasa de 1.11", ["9.3", "1.11"]],
   ["comp", "muestras-relacionadas", { analisis: "grupos" }, "pasa de 1.11 a 2.56", ["9.3", "2.56"]],
   ["regr", "interaccion", { modelo: "aditivo", ref: 1 }, "es de 1.73 puntos con cualquier ingreso", ["1.73 puntos"]],
