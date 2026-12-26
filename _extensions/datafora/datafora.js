@@ -594,14 +594,22 @@
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
       <p>Cambia un valor y observa qué ocurre. Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
       <p class="df-avance"></p></div></div>
-      <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>` +
-      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2>${g}</h2><p class="df-grupo-avance" hidden></p></div></div>
+      <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
+      <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton" data-ir="${i}">${g}</button>`).join("")}</nav>` +
+      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden></p></div></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
     const ver = new IntersectionObserver((entradas) => {
       for (const x of entradas) if (x.isIntersecting) { ver.unobserve(x.target); x.target.innerHTML = miniatura(x.target.dataset.mini); }
     }, { rootMargin: "300px" });
     portada.querySelectorAll("[data-mini]").forEach((x) => ver.observe(x));
+    portada.querySelector(".df-capitulos").addEventListener("click", (ev) => {
+      const boton = ev.target.closest("[data-ir]");
+      if (!boton) return;
+      const grupo = portada.querySelectorAll(".df-grupo")[boton.dataset.ir];
+      grupo.scrollIntoView({ block: "start", behavior: quieto.matches ? "auto" : "smooth" });
+      grupo.querySelector("h2").focus({ preventScroll: true });
+    });
     // La búsqueda no distingue tildes ni mayúsculas, y todas las palabras tienen que aparecer
     const campo = portada.querySelector("#df-buscar"), quitar = portada.querySelector(".df-buscar button"), estado = portada.querySelector(".df-buscar [role=status]");
     const indice = lista.map((s) => [portada.querySelector(`.df-tarjeta[href="#${s.id}"]`), sinTildes([s.titulo, s.resumen, s.capitulo, ALIAS[s.id] || ""].join(" "))]);
