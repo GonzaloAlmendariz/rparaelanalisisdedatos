@@ -81,7 +81,7 @@ Comprueba tres puntos en tu respuesta: que la unidad de observación coincida co
 
 ### Revisión {.unnumbered .unlisted}
 
-**11.** El informe tiene un problema de selección, uno de interpretación del tamaño y uno de causalidad.
+**11.** El informe tiene un problema de selección, uno de interpretación del tamaño y uno de causalidad. Los dos primeros se ven en la simulación {{< datafora ref muestreo >}}: con el método por conveniencia, pasar de 30 a 120 personas deja un error de más de 20 puntos.
 
 i)  Respondieron personas que usan Facebook, siguen la página de la municipalidad y decidieron contestar. Quedaron fuera quienes no usan esa red, y es probable que las personas molestas con el servicio tuvieran más motivos para responder.
 ii) No. Una muestra más grande reduce la variación por azar, pero si la forma de seleccionar excluye a una parte de la población, el resultado seguirá alejado de ella. Una muestra aleatoria de 400 vecinos daría mejor información que 4200 respuestas voluntarias.
@@ -307,13 +307,13 @@ Reemplazar por el promedio de toda la base acercaría entre sí los promedios de
 
 ### Comprensión {.unnumbered .unlisted}
 
-**1. a.** Unos pocos ingresos altos elevan la media, pero casi no modifican la mediana. Por eso la mediana suele describir mejor el ingreso habitual.
+**1. a.** Unos pocos ingresos altos elevan la media, pero casi no modifican la mediana. Por eso la mediana suele describir mejor el ingreso habitual. Puedes comprobarlo en la simulación {{< datafora ref centro-dispersion >}}, subiendo el ingreso de una sola persona.
 
 **2. b.** El percentil 25 es el valor por debajo del cual se encuentra aproximadamente el 25% de los datos. Entre 5 y 20 horas está la mitad central de la muestra, no todas las personas. Por encima de 20 horas está alrededor del 25%.
 
 **3. d.** La asimetría negativa indica una cola más larga hacia los valores bajos. Una curtosis de 5.2, mayor que 3, indica colas más pesadas que las de una distribución normal. La opción b confunde el signo del sesgo: la dirección es la de la cola, y no la del lugar donde se concentran los datos.
 
-**4. c.** El signo negativo indica que, a mayor edad, el uso tiende a ser menor. Una correlación no es un porcentaje y tampoco demuestra una relación causal, por lo que la opción d tiene dos errores.
+**4. c.** El signo negativo indica que, a mayor edad, el uso tiende a ser menor. Una correlación no es un porcentaje y tampoco demuestra una relación causal, por lo que la opción d tiene dos errores. Para ver qué tan dispersos están los puntos con una correlación parecida, pon $r$ en -0.70 en la simulación {{< datafora ref correlacion >}}.
 
 **5. b.** El género y el candidato son variables categóricas. Las barras apiladas al 100% permiten comparar la distribución del voto aunque haya más encuestados de un género que del otro.
 
@@ -442,13 +442,13 @@ El gráfico muestra que la relación es curva. La esperanza de vida aumenta much
 
 **1. c.** El 68% central se encuentra a una desviación estándar de la media: $170 - 10$ y $170 + 10$. La opción a corresponde a dos desviaciones, donde se encuentra aproximadamente el 95%.
 
-**2. a.** La opción b es la falacia del jugador: si los intentos son independientes, los resultados anteriores no modifican el siguiente. La opción c confunde los datos de una muestra con la distribución de sus medias.
+**2. a.** La opción b es la falacia del jugador: si los intentos son independientes, los resultados anteriores no modifican el siguiente. La opción c confunde los datos de una muestra con la distribución de sus medias. La simulación {{< datafora ref grandes-numeros >}} muestra cómo se acerca la frecuencia relativa a la probabilidad.
 
 **3. a.** El puntaje de Ana equivale a $z = \frac{650 - 500}{100} = 1.5$ y el de Juan, a $z = \frac{85 - 75}{10} = 1$. Ana está más desviaciones estándar por encima de la media de su grupo.
 
-**4. b.** La desviación estándar de las medias muestrales es el error estándar, $\frac{\sigma}{\sqrt{n}}$. En la fórmula se usa el tamaño de cada muestra (30) y no el número de muestras (1000), que es la confusión de la opción c.
+**4. b.** La desviación estándar de las medias muestrales es el error estándar, $\frac{\sigma}{\sqrt{n}}$. En la fórmula se usa el tamaño de cada muestra (30) y no el número de muestras (1000), que es la confusión de la opción c. En la simulación {{< datafora ref limite-central >}}, agrega muestras sin cambiar su tamaño: el error estándar se mantiene.
 
-**5. d.** Hay un número fijo de intentos, cada uno tiene dos resultados posibles y la probabilidad de acertar es siempre 0.5. La opción b se modela con una distribución de Poisson, porque el número de clientes no tiene un máximo definido.
+**5. d.** Hay un número fijo de intentos, cada uno tiene dos resultados posibles y la probabilidad de acertar es siempre 0.5. La opción b se modela con una distribución de Poisson, porque el número de clientes no tiene un máximo definido. Es la distribución con la que empieza la simulación {{< datafora ref distribuciones >}}: 10 intentos y una probabilidad de 0.5.
 
 ### Código {.unnumbered .unlisted}
 
@@ -550,19 +550,19 @@ En el capítulo, la distribución normal describe las medias de muchas muestras 
 
 ### Comprensión {.unnumbered .unlisted}
 
-**1. b.** Un nivel de confianza mayor utiliza un valor crítico mayor, lo que aumenta el margen de error. Para ganar confianza sin perder precisión se necesita una muestra más grande.
+**1. b.** Un nivel de confianza mayor utiliza un valor crítico mayor, lo que aumenta el margen de error. Para ganar confianza sin perder precisión se necesita una muestra más grande. Compáralos en la simulación {{< datafora ref intervalos-confianza >}}, cambiando solo el nivel de confianza.
 
 **2. d.** El p-valor se calcula suponiendo que $H_0$ es cierta. Por eso no puede ser la probabilidad de que $H_0$ sea verdadera, que es la interpretación errónea más extendida (opción a).
 
 **3. a.** El programa no tuvo efecto, así que $H_0$ era verdadera y el estudio la rechazó. La opción d es incorrecta porque un p-valor menor que $\alpha$ no garantiza que la decisión sea acertada: con $\alpha = 0.05$, el 5% de los contrastes en los que $H_0$ es cierta la rechaza.
 
-**4. b.** Con más datos disminuye el error estándar y es más fácil detectar un efecto real. La probabilidad que permanece en 0.05 es la del error tipo I, porque la fija el investigador.
+**4. b.** Con más datos disminuye el error estándar y es más fácil detectar un efecto real. La probabilidad que permanece en 0.05 es la del error tipo I, porque la fija el investigador. En la simulación {{< datafora ref tipos-error >}}, con un apoyo real de 65%, pasar de 100 a 400 personas reduce el error tipo II de 73.9% a 34.2%.
 
 **5. a.** La pregunta tiene una dirección ("mayor al 40%"), y lo que se quiere evaluar se plantea en $H_1$. La igualdad siempre queda en $H_0$, lo que descarta la opción d. La opción c corresponde a una prueba bilateral.
 
 ### Código {.unnumbered .unlisted}
 
-**6.** Ambas encuestas encuentran la misma proporción, pero la segunda tiene menos datos y su intervalo será más amplio.
+**6.** Ambas encuestas encuentran la misma proporción, pero la segunda tiene menos datos y su intervalo será más amplio. En la simulación {{< datafora ref valor-p >}} puedes comparar las dos encuestas: pon el apoyo en 60% y cambia el número de personas de 350 a 50.
 
 ```{r}
 prop.test(210, 350, conf.level = 0.95)
@@ -646,7 +646,7 @@ Informar solo el resultado significativo oculta los otros 19, que son necesarios
 
 **3. d.** El p-valor es menor que 0.05 y se rechaza la hipótesis nula. No informa el tamaño de la diferencia. Tampoco permite atribuirla a la modalidad, porque los estudiantes la eligieron y los grupos podían ser distintos desde el inicio.
 
-**4. a.** El remuestreo construye la distribución del estadístico a partir de los propios datos. Por esa misma razón, si la muestra está sesgada, los resultados también lo estarán.
+**4. a.** El remuestreo construye la distribución del estadístico a partir de los propios datos. Por esa misma razón, si la muestra está sesgada, los resultados también lo estarán. Tampoco agrega información: en la simulación {{< datafora ref bootstrap >}}, el intervalo casi no cambia al pasar de 200 a 5000 remuestras.
 
 **5.** Las pruebas adecuadas son:
 
@@ -784,9 +784,9 @@ La prueba de Shapiro-Wilk rechaza la normalidad de las diferencias, y el histogr
 
 **3. d.** La interacción indica cuánto cambia el efecto de una variable según el valor de la otra. Si $z$ es categórica, el coeficiente es la diferencia de pendientes entre ese grupo y el de referencia.
 
-**4. c.** Una curva en los residuos muestra un patrón que la recta no recogió. Para evaluar la normalidad se utiliza el gráfico Q-Q, y para la correlación entre variables explicativas, el VIF.
+**4. c.** Una curva en los residuos muestra un patrón que la recta no recogió. Para evaluar la normalidad se utiliza el gráfico Q-Q, y para la correlación entre variables explicativas, el VIF. Ese patrón aparece en la simulación {{< datafora ref residuos >}} con los datos de *Relación curva*.
 
-**5. a.** El control compara casos que tienen el mismo valor en las demás variables del modelo. Solo alcanza a las variables incluidas: las que no se midieron pueden seguir influyendo en el resultado. La opción d describe un experimento.
+**5. a.** El control compara casos que tienen el mismo valor en las demás variables del modelo. Solo alcanza a las variables incluidas: las que no se midieron pueden seguir influyendo en el resultado. La opción d describe un experimento. En la simulación {{< datafora ref plano-regresion >}}, mantener constantes las tiendas equivale a recorrer una sola línea del plano.
 
 ### Código {.unnumbered .unlisted}
 
@@ -872,7 +872,7 @@ Los residuos se reparten alrededor de cero sin formar una curva marcada, lo que 
 
 ### Revisión {.unnumbered .unlisted}
 
-**11.** La clasificación depende de lo que se sabe sobre el tema. Esta es una respuesta razonable:
+**11.** La clasificación depende de lo que se sabe sobre el tema. Puedes repasar los tres casos en la simulación {{< datafora ref variables-control >}}. Esta es una respuesta razonable:
 
 i)  El ingreso del hogar y las calificaciones en secundaria son anteriores a la beca y pueden influir tanto en recibirla como en los ingresos posteriores, así que son confusoras. Haber terminado la universidad es una variable intermedia, porque la beca facilita terminarla y el título aumenta los ingresos. Tener ahorros a los 35 años es una consecuencia de ambas: depende del ingreso a los 30 y también de la beca, que evita deudas de estudio.
 ii) Por el ingreso del hogar y las calificaciones en secundaria.

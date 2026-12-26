@@ -1,0 +1,53 @@
+// Comprueba que las cifras de las simulaciones que citan los capítulos siguen siendo las que ve el lector.
+// Uso, desde la carpeta del libro: node _extensions/datafora/pruebas/capitulos.js
+global.window = global;
+const fs = require("fs"), d = require("path").join(__dirname, "..") + "/";
+for (const f of ["estadistica", "datos", "base", "sim-descriptiva", "sim-probabilidad", "sim-inferencia", "sim-comparacion", "sim-regresion", "sim-modelo"]) require(d + f + ".js");
+const { SIMS } = global.Datafora;
+// Archivo, simulación, cambios respecto al estado inicial, texto del capítulo y cifras que debe mostrar la simulación
+const CASOS = [
+  ["fundamentos", "muestreo", {}, "unos 5 puntos porcentuales", ["5.0 puntos"]],
+  ["fundamentos", "muestreo", { metodo: "conveniencia", n: 120 }, "más de 20, incluso con 120", ["24.4 puntos"]],
+  ["statdesc", "centro-dispersion", {}, "pasa de 432 a 2855", ["1600", "432"]],
+  ["statdesc", "centro-dispersion", { x7: 9000 }, "La media sube a 2571", ["2571", "1600", "2855"]],
+  ["statdesc", "correlacion", { atipico: true }, "agregar uno solo la baja a 0.53", ["0.53", "0.70"]],
+  ["prob", "distribuciones", { a: 5, b: 5 }, "su probabilidad es de 24.6%", ["24.6 %"]],
+  ["prob", "normal", { m: 60, s: 5 }, "siempre está el 68.3%", ["68.3 %"]],
+  ["prob", "normal", { zona: "2" }, "siempre es el 95.4%", ["95.4 %"]],
+  ["inf", "valor-p", {}, "el valor p es 0.028", ["0.028"]],
+  ["inf", "valor-p", { n: 50 }, "da un valor p de 0.120", ["0.120"]],
+  ["inf", "tipos-error", {}, "reduce el poder de 66.4%", ["66.4 %"]],
+  ["inf", "tipos-error", { alfa: 0.01 }, "a 38.0%", ["38.0 %"]],
+  ["inf", "tipos-error", { alfa: 0.01, n: 200 }, "sube a 72.5%", ["72.5 %"]],
+  ["comp", "comparar-medias", {}, "el valor p pasa de 0.122", ["0.122", "0.95"]],
+  ["comp", "comparar-medias", { n: 40 }, "a 0.028, porque el error estándar baja de 0.95 a 0.67", ["0.028", "0.67"]],
+  ["comp", "anova", {}, "F pasa de 3.4", ["3.4"]],
+  ["comp", "anova", { dentro: 0.8 }, "3.4 a 10.4", ["10.4"]],
+  ["comp", "chi-cuadrado", {}, "baja de 10.28", ["10.28"]],
+  ["comp", "chi-cuadrado", { n: 200 }, "a 3.72 y el valor p sube a 0.156", ["3.72", "0.156"]],
+  ["comp", "permutacion", {}, "De las primeras 200 permutaciones, 13", ["13 de 200", "0.065"]],
+  ["regr", "recta-regresion", {}, "da una suma de 694 y la de mínimos cuadrados, 341", ["694", "341"]],
+  ["regr", "correlacion-pendiente", {}, "la pendiente pasa de -0.0022", ["−0.0022"]],
+  ["regr", "correlacion-pendiente", { x: "km" }, "a -2.2, mil veces", ["−2.2"]],
+  ["regr", "plano-regresion", {}, "baja 1.7 por cada kilómetro", ["−1.7"]],
+  ["regr", "variables-control", {}, "la pendiente pasa de 0.09 a 0.32", ["0.09", "0.32"]],
+  ["regr", "variables-control", { tercera: "consecuencia" }, "es 0.33 y al controlar cae a 0.07", ["0.33", "0.07"]],
+  ["solucionario", "tipos-error", { h1: 0.65 }, "de 73.9%", ["73.9 %"]],
+  ["solucionario", "tipos-error", { h1: 0.65, n: 400 }, "a 34.2%", ["34.2 %"]],
+];
+const fallas = [];
+for (const [archivo, id, cambios, frase, cifras] of CASOS) {
+  if (!fs.readFileSync(`${archivo}.qmd`, "utf8").includes(frase)) fallas.push(`${archivo}: ya no dice "${frase}"`);
+  const sim = Object.create(SIMS[id]), e = { ...SIMS[id].estado, ...cambios };
+  const vistas = sim.cifras(e, sim.calcular(e)).map((c) => String(c[1]).replaceAll("\u00a0", " ").trim());
+  for (const c of cifras) if (!vistas.includes(c)) fallas.push(`${archivo}, ${id} ${JSON.stringify(cambios)}: el texto cita ${c} y la simulación muestra ${vistas.join(", ")}`);
+}
+// Cada simulación se inserta una sola vez en los capítulos y tiene sus dos resultados para el PDF
+const todo = fs.readdirSync(".").filter((f) => f.endsWith(".qmd")).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+for (const id in SIMS) {
+  const veces = todo.split(`{{< datafora ${id} >}}`).length - 1;
+  if (veces !== 1) fallas.push(`${id} aparece ${veces} veces en los capítulos`);
+  if (!fs.existsSync(`images/datafora/${id}.png`)) fallas.push(`${id} no tiene images/datafora/${id}.png`);
+}
+if (fallas.length) { console.error(fallas.join("\n")); process.exit(1); }
+console.log(`${CASOS.length} cifras comprobadas en los capítulos`);
