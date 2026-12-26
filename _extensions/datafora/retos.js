@@ -113,6 +113,14 @@
     { texto: "Con una diferencia de 3 horas o más, consigue que no se rechace H\u2080.", cumple: (e, d) => e.dif >= 2.999 && d.p > 0.05,
       porque: "Con pocas personas y mucha dispersión, ni una diferencia grande se distingue del azar." },
   ];
+  R["muestras-relacionadas"] = [
+    { texto: "Los mismos 50 estudiantes rinden una prueba antes y después de un programa. Si se analizan como si fueran dos grupos distintos, ¿qué cambia?", ops: ["La diferencia de medias", "El error estándar", "Los dos valores"], correcta: 1,
+      porque: "La diferencia de medias es la misma. El error estándar aumenta porque incluye las diferencias entre estudiantes, que al comparar a cada uno consigo mismo no intervienen." },
+    { texto: "Con datos simulados, consigue que la prueba para muestras relacionadas rechace la hipótesis nula y la de muestras independientes no.", cumple: (e, d) => e.datos === "simulados" && d.pares.p <= 0.05 && d.grupos.p > 0.05,
+      porque: "Con la prueba equivocada, un cambio real puede pasar inadvertido. Ocurre más cuando las dos mediciones están muy correlacionadas." },
+    { texto: "Con datos simulados, consigue que los dos errores estándar difieran en menos de 5\u00a0%.", cumple: (e, d) => e.datos === "simulados" && Math.abs(d.grupos.ee / d.pares.ee - 1) < 0.05,
+      porque: "Sin correlación entre las mediciones, comparar a cada estudiante consigo mismo no reduce la variación." },
+  ];
   R.anova = [
     { texto: "Si aumenta la variación dentro de los sectores, ¿qué ocurre con F?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 1,
       porque: "La variación dentro de los grupos es el denominador de F: si aumenta, el cociente es menor." },
@@ -257,6 +265,10 @@
     "El valor p es menor que 0.001. Se concluye que la diferencia de horas de ocio entre hombres y mujeres es muy grande.",
     ["El valor p debe ser mayor que 0.05 para concluir eso", VALIDA, "La diferencia es de media hora por semana, aunque sea significativa"], 2,
     "El valor p depende también del número de personas. Para saber si una diferencia importa se mira su tamaño y su intervalo, que va de 0.2 a 0.8 horas.", (e, d, c) => c.includes("0.001"));
+  revision("muestras-relacionadas", { datos: "libro", analisis: "pares" },
+    "El puntaje medio sube 9.3 puntos y el valor p es menor que 0.001. Se concluye que el programa causó la mejora.",
+    ["Falta comparar con estudiantes que no recibieron el programa", "Debió usarse la prueba para muestras independientes", VALIDA], 0,
+    "La prueba indica que el cambio es mayor que el esperado por azar, no su causa. Los puntajes también pueden subir por la práctica o el paso del tiempo.", (e, d, c) => c.includes("9.3") && d.pares.p < 0.001);
   revision("anova", { entre: 0.5, dentro: 1.4, n: 15 },
     "El valor p es 0.013. Se concluye que al menos un sector tiene una satisfacción media distinta, y que falta otra prueba para saber cuál.",
     [VALIDA, "El resultado indica que todos los sectores son distintos entre sí", "Con cinco sectores no se puede usar ANOVA"], 0,
@@ -347,6 +359,9 @@
   pistas("comparar-medias",
     ["<i>t</i> es la diferencia dividida entre el error estándar. Piensa qué le ocurre al error estándar.", null, "La diferencia es la misma, pero cambia el error estándar entre el que se divide."],
     ["Un valor p mayor daría menos evidencia de una diferencia.", "El valor p no mide el tamaño de la diferencia. Mírala en horas.", null]);
+  pistas("muestras-relacionadas",
+    ["Las medias de antes y de después son las mismas en los dos análisis.", null, "Uno de los dos no cambia: compara las medias de ambos momentos."],
+    [null, "Son los mismos estudiantes en dos momentos, así que las muestras están relacionadas.", "El valor p descarta el azar como explicación. Piensa en qué otras cosas pudieron cambiar entre las dos pruebas."]);
   pistas("anova",
     ["F divide la variación entre los grupos por la variación dentro de ellos. Piensa cuál de las dos aumenta.", null, "F usa la variación dentro de los grupos en su cálculo."],
     [null, "Basta con que un sector sea distinto de los demás para que el valor p sea bajo.", "El ANOVA se usa justamente con tres grupos o más."]);

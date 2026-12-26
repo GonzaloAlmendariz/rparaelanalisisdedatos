@@ -67,6 +67,91 @@
     pie: "Los datos son simulados. El botón Usar datos del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
   };
 
+  // Muestras relacionadas --------------------------------------------------------------------------------------
+  const SALTO = (() => { const u = E.azar(19); return Array.from({ length: 120 }, () => u() - 0.5); })();
+  function mediciones(e) {
+    if (e.datos === "libro") return { antes: D.rendimiento.map((r) => r[0]), despues: D.rendimiento.map((r) => r[1]) };
+    const u = E.azar(e.semilla * 41011 + 7), antes = [], despues = [], acota = (v) => Math.max(0, Math.min(100, v));
+    for (let i = 0; i < e.n; i++) {
+      const a = E.rnorm(u), b = e.r * a + Math.sqrt(1 - e.r * e.r) * E.rnorm(u);
+      antes.push(acota(48 + 11 * a)); despues.push(acota(48 + e.cambio + 11 * b));
+    }
+    return { antes, despues };
+  }
+  SIMS["muestras-relacionadas"] = {
+    estado: { datos: "libro", analisis: "pares", cambio: 7, r: 0.5, n: 40, semilla: 2 },
+    controles: [
+      { tipo: "lista", k: "datos", nombre: "Datos", grupos: [[null, [["libro", "Puntajes del capítulo 7"], ["simulados", "Simulados"]]]] },
+      { tipo: "rango", k: "cambio", nombre: "Cambio medio en la población", min: 0, max: 12, paso: 1, fmt: (v) => plural(v, "punto", "puntos"), si: (e) => e.datos === "simulados" },
+      { tipo: "rango", k: "r", nombre: "Correlación entre las mediciones", min: 0, max: 0.95, paso: 0.05, fmt: (v) => num(v, 2), si: (e) => e.datos === "simulados" },
+      { tipo: "rango", k: "n", nombre: "Estudiantes", min: 10, max: 100, paso: 5, si: (e) => e.datos === "simulados" },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]], si: (e) => e.datos === "simulados" },
+      { tipo: "opciones", k: "analisis", grupo: "Prueba", nombre: "Prueba t para muestras", ops: [["pares", "Relacionadas"], ["grupos", "Independientes"]] },
+    ],
+    calcular(e) {
+      const { antes, despues } = mediciones(e), n = antes.length, dif = despues.map((v, i) => v - antes[i]), m = E.media(dif), sd = E.desviacion(dif), ee = sd / Math.sqrt(n), h = E.qt(0.975, n - 1) * ee, t = m / ee;
+      const pares = { diferencia: m, ee, t, gl: n - 1, p: 2 * E.pt(-Math.abs(t), n - 1), desde: m - h, hasta: m + h }, grupos = E.pruebaT(despues, antes);
+      return { n, antes, despues, dif, sd, r: E.regresion(antes, despues).r, suben: dif.filter((v) => v > 0).length, pares, grupos, actual: e.analisis === "pares" ? pares : grupos };
+    },
+    preparar: (e, av) => ({ ...e, analisis: av <= 4 ? "grupos" : "pares" }),
+    pasos: [
+      { titulo: "Las dos mediciones", texto: (e, d) => `Los mismos ${d.n} estudiantes rinden la prueba antes y después de un programa. La media pasa de ${num(E.media(d.antes), 1)} a ${num(E.media(d.despues), 1)} puntos.` },
+      { titulo: "Como dos grupos distintos", texto: (e, d) => `Si se tratan como muestras independientes, el error estándar incluye cuánto se diferencian los estudiantes entre sí. El intervalo va de ${num(d.grupos.desde, 1)} a ${num(d.grupos.hasta, 1)} puntos.` },
+      { titulo: "Los pares", texto: (e, d) => `Cada línea une los dos puntajes de un estudiante. ${plural(d.suben, "estudiante sube", "estudiantes suben")} su puntaje. Quienes tenían un puntaje alto antes suelen tenerlo también después.`, },
+      { titulo: "Las diferencias", texto: (e, d) => `De cada estudiante queda un solo dato: después menos antes. Las diferencias tienen una desviación estándar de ${num(d.sd, 1)} puntos.` },
+      { titulo: "La prueba para muestras relacionadas", texto: (e, d) => `El error estándar se calcula solo con las diferencias. La media es la misma, ${num(d.pares.diferencia, 1)} puntos, y el intervalo va de ${num(d.pares.desde, 1)} a ${num(d.pares.hasta, 1)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, chico = W < 600, par = e.analisis === "pares", t = (a, b) => tramo(av, a, b);
+      const lineas = guiado ? t(2, 2.6) : par ? 1 : 0, vuela = guiado ? t(3, 3.8) : par ? 1 : 0;
+      // Puntajes de cada estudiante
+      const x0 = 36, xa = chico ? 84 : x0 + 62, xb = chico ? W - 60 : Math.round(W * 0.42) - 44, xf = chico ? W - 8 : Math.round(W * 0.42), y0 = 30, y1 = chico ? 156 : 300, sy = escala(0, 100, y1, y0);
+      let s = ejeY(sy, x0, xf, "Puntaje (0 a 100)", { lista: chico ? [0, 50, 100] : [0, 25, 50, 75, 100] });
+      s += texto(xa, y1 + 18, "Antes", "middle") + texto(xb, y1 + 18, "Después", "middle");
+      const dx = (i) => (1 - lineas) * SALTO[i] * 34;
+      s += capa(lineas * 0.55, d.dif.map((v, i) => linea(xa, sy(d.antes[i]), xb, sy(d.despues[i]), v < 0 ? C.ocre : C.azul, 1.3)).join(""));
+      s += capa(1, d.dif.map((v, i) => punto(xa + dx(i), sy(d.antes[i]), chico ? 2.6 : 3.4, C.azul, 'fill-opacity="0.65"') + punto(xb + dx(i), sy(d.despues[i]), chico ? 2.6 : 3.4, v < 0 && lineas > 0.5 ? C.ocre : C.azul, 'fill-opacity="0.65"')).join(""));
+      const ma = sy(E.media(d.antes)), mb = sy(E.media(d.despues));
+      s += linea(xa - 20, ma, xa + 20, ma, C.tinta, 3.4) + linea(xb - 20, mb, xb + 20, mb, C.tinta, 3.4);
+
+      // Diferencias e intervalos, en el mismo eje
+      const px0 = chico ? 10 : xf + 40, px1 = W - 10, sx = escala(-30, 40, px0, px1), acota = (v) => Math.max(-30, Math.min(40, v)), yb = chico ? y1 + 94 : 176, bin = 2.5, pila = {};
+      s += texto(chico ? 2 : px0, chico ? y1 + 44 : y0 - 12, "Diferencia de cada estudiante", "start", 'class="df-eje"');
+      const orden = d.dif.map((v, i) => [Math.floor(acota(v) / bin), i]), alturas = d.dif.map(() => 0);
+      for (const [k, i] of orden) alturas[i] = pila[k] = (pila[k] || 0) + 1;
+      const tope = Math.max(...Object.values(pila)), r = Math.min(chico ? 3 : 4.4, (yb - (chico ? y1 + 52 : y0)) / tope / 2);
+      s += capa(guiado ? t(3, 3.2) : par ? 1 : 0, d.dif.map((v, i) => {
+        const fx = sx((orden[i][0] + 0.5) * bin), fy = yb - r - (alturas[i] - 1) * 2 * r;
+        return punto(mezcla(xb, fx, vuela), mezcla(sy(d.despues[i]), fy, vuela), P(r * 0.94), v < 0 ? C.ocre : C.azul, 'fill-opacity="0.8"');
+      }).join(""));
+      s += capa(guiado || par ? 0 : 1, texto(sx(0) + 10, yb - 22, "Esta prueba no las usa", "start", 'class="df-eje"'));
+      s += linea(px0, yb, px1, yb, C.tinta, 1);
+      const yi = yb + (chico ? 29 : 52), cada = chico ? 28 : 44, fin = yi + cada + 14;
+      s += linea(sx(0), yb - (chico ? 40 : 110), sx(0), fin, C.tinta, 1.4, 'stroke-dasharray="4 4"');
+      const fila = (i, nombre, q, activo, ver) => {
+        const y = yi + i * cada, c = activo ? C.magenta : C.gris;
+        return capa(ver, linea(sx(acota(q.desde)), y, sx(acota(q.hasta)), y, c, activo ? 4.5 : 3, 'stroke-linecap="round"') + punto(sx(acota(q.diferencia)), y, activo ? 5.5 : 4.5, c) + texto(px0, y - 9, nombre, "start", activo ? 'font-weight="600"' : ""));
+      };
+      s += fila(0, "Relacionadas", d.pares, guiado ? av > 4 : par, guiado ? t(4, 4.6) : 1) + fila(1, "Independientes", d.grupos, guiado ? av <= 4 : !par, guiado ? t(1, 1.6) : 1);
+      s += ejeX(sx, fin, chico ? "Diferencia (después \u2212 antes)" : "Diferencia de medias e intervalo de confianza de 95\u00a0%", { lista: [-20, 0, 20, 40] });
+      return { alto: Math.max(y1 + 34, fin + 50), svg: s };
+    },
+    leyenda: (e) => (e.analisis === "pares" ? [[C.azul, "Sube"], [C.ocre, "Baja"], [C.tinta, "Media"], [C.magenta, "Intervalo de la prueba elegida"]] : [[C.azul, "Puntaje"], [C.tinta, "Media"], [C.magenta, "Intervalo de la prueba elegida"]]),
+    cifras: (e, d) => [["Diferencia de medias", num(d.actual.diferencia, 1)], ["Error estándar", num(d.actual.ee, 2), C.magenta], ["Estadístico t", num(d.actual.t, 2)], ["Valor p", d.actual.p < 0.001 ? "&lt; 0.001" : num(d.actual.p, 3)]],
+    lectura(e, d) {
+      const [a, b] = [d.pares, d.grupos], si = (q) => q.p <= 0.05, veces = b.ee / a.ee;
+      const base = e.analisis === "pares" ? `La prueba usa solo las diferencias de cada estudiante. ${si(a) ? "Con un \u03b1 de 5\u00a0%, se rechaza que el cambio medio sea 0." : "Con un \u03b1 de 5\u00a0%, no se rechaza que el cambio medio sea 0."}`
+        : `La prueba trata las mediciones como si fueran de personas distintas, y no lo son. ${si(b) ? "Con un \u03b1 de 5\u00a0%, se rechaza que las medias sean iguales." : "Con un \u03b1 de 5\u00a0%, no se rechaza que las medias sean iguales."}`;
+      const nota = veces > 1.15 ? ` Los dos puntajes de cada estudiante se parecen (<i>r</i> = ${num(d.r, 2)}), y por eso el error estándar para muestras independientes es ${num(veces, 1)} veces el otro.` : ` Los dos puntajes de cada estudiante casi no se relacionan (<i>r</i> = ${num(d.r, 2)}), y por eso los dos errores estándar son parecidos.`;
+      return base + nota;
+    },
+    codigo(e) {
+      const datos = e.datos === "libro" ? 'rendimiento = read_csv("datos/rendimiento.csv")' : `z = rnorm(${e.n})\nrendimiento = data.frame(\n  antes = 48 + 11 * z,\n  después = ${48 + e.cambio} + 11 * (${Number(e.r.toFixed(2))} * z + sqrt(1 - ${Number(e.r.toFixed(2))}^2) * rnorm(${e.n}))\n)`;
+      return `${datos}\n\nt.test(rendimiento$después, rendimiento$antes, paired = ${e.analisis === "pares" ? "TRUE" : "FALSE"})\n\n# Correlación entre las dos mediciones\ncor(rendimiento$antes, rendimiento$después)`;
+    },
+    pie: "Un cambio significativo no indica su causa. Sin un grupo que no reciba el programa, no se sabe cuánto habrían cambiado los puntajes de todos modos.",
+  };
+
   // ANOVA ------------------------------------------------------------------------------------------
   // Distancia de cada sector a la media general en datos/base_satisfaccion.csv
   const SECTORES = [["Educación", 0.45], ["Finanzas", -0.41], ["Manufactura", -2.05], ["Salud", 1.52], ["Tecnología", 0.49]];
