@@ -1,8 +1,8 @@
 // Datáfora interactiva: simulaciones del capítulo 6 (estadística inferencial)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, tinte, intervalos } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos } = window.Datafora;
 
   // Teorema del límite central -------------------------------------------------------------------
   const POBLACION = {
@@ -17,6 +17,7 @@
   };
   const TOPE_MUESTRAS = 10000;
   SIMS["limite-central"] = {
+    llega: 1300,
     estado: { pob: "asimetrica", n: 5, total: 200, semilla: 8 },
     controles: [
       { tipo: "lista", k: "pob", nombre: "Forma de la población", grupos: [[null, Object.entries(POBLACION).map(([k, v]) => [k, v.nombre])]] },
@@ -49,64 +50,68 @@
       { titulo: "Muchas muestras", texto: "El procedimiento se repite 200 veces. Las medias se acumulan alrededor de la media de la población y forman la distribución muestral." },
     ],
     dibujar(e, d, W, av) {
-      const pob = POBLACION[e.pob], x0 = 12, x1 = W - 12;
+      const pob = POBLACION[e.pob], x0 = 12, x1 = W - 12, chico = this.compacto, cae = this.cae ?? 1;
+      // Avance de cada parte: en la explicación lo da el paso, y con una muestra nueva, su llegada
+      const fase = (a, b, a2, b2) => (av === undefined ? tramo(cae, a2, b2) : tramo(av, a, b));
       const sx = escala(0, 100, x0, x1);
       // Población, con la última muestra marcada debajo de la curva
-      let y0 = 28, y1 = 118;
+      let y0 = chico ? 24 : 28, y1 = chico ? 84 : 118;
       let tope = 0;
       for (let x = 0; x <= 100; x++) tope = Math.max(tope, pob.f(x));
       let sy = escala(0, tope * 1.08, y1, y0);
-      let s = texto(x0, 14, "Población", "start", 'class="df-eje"');
+      let s = texto(2, 14, "Población", "start", 'class="df-eje"');
       s += area(pob.f, sx, sy, 0, 100, C.azul, 0.4) + camino(curva(pob.f, sx, sy, 0, 100, 400), C.azul, 2);
       s += linea(x0, y1, x1, y1, C.tinta);
       const ultima = E.media(d.ultima);
-      s += texto(x0, y1 + 20, `Última muestra: ${plural(e.n, "caso", "casos")}`, "start", 'class="df-eje"');
-      const ym = y1 + 38;
+      s += texto(2, y1 + (chico ? 18 : 20), `Última muestra: ${plural(e.n, "caso", "casos")}`, "start", 'class="df-eje"');
+      const ym = y1 + (chico ? 34 : 38);
       let casos = "";
       d.ultima.forEach((v, i) => {
         if (v < 0 || v > 100) return;
         // En la explicación, los casos caen uno tras otro desde la curva
-        const t = av === undefined ? 1 : tramo(av, 0.6 * i / e.n, 0.6 * i / e.n + 0.4);
+        const t = fase(0.6 * i / e.n, 0.6 * i / e.n + 0.4, 0.2 * i / e.n, 0.2 * i / e.n + 0.25);
         if (t > 0) casos += punto(sx(v), mezcla(sy(pob.f(v) * 0.5), ym, t), 4, C.azul, 'fill-opacity="0.55"');
       });
       s += capa(1, casos);
-      const caida = av === undefined ? 1 : tramo(av, 2, 3), vista = av === undefined ? 1 : tramo(av, 1, 1.5);
+      const caida = fase(2, 3, 0.6, 1), vista = fase(1, 1.5, 0.45, 0.6);
       let marca = "";
       marca += `<path d="M${P(sx(ultima))} ${ym + 8}l6 11h-12z" fill="${C.magenta}"/>`;
       const alLado = sx(ultima) > W - 150;
       marca += texto(sx(ultima) + (alLado ? -11 : 11), ym + 19, `Media: ${num(ultima, 1)}`, alLado ? "end" : "start");
       s += capa(vista, marca);
       // Medias de todas las muestras, en el mismo eje
-      y0 = ym + 58; y1 = y0 + 150;
+      y0 = ym + (chico ? 55 : 58); y1 = y0 + (chico ? 100 : 150);
+      const anotadas = cae < 1 ? d.medias.slice(0, -1) : d.medias;
       const paso = [0.25, 0.5, 1, 2, 2.5, 5].find((v) => v >= d.ee / 3.6) || 5;
       const cajas = new Array(Math.ceil(100 / paso)).fill(0);
-      for (const v of d.medias) { const i = Math.floor(v / paso); if (i >= 0 && i < cajas.length) cajas[i]++; }
-      const dens = (c) => c / d.medias.length / paso, normal = (x) => E.dnorm(x, pob.media, d.ee);
+      for (const v of anotadas) { const i = Math.floor(v / paso); if (i >= 0 && i < cajas.length) cajas[i]++; }
+      const dens = (c) => c / anotadas.length / paso, normal = (x) => E.dnorm(x, pob.media, d.ee);
       tope = Math.max(normal(pob.media), ...(e.total >= 30 ? cajas.map(dens) : [0]));
       sy = escala(0, tope * 1.08, y1, y0);
-      s += texto(x0, y0 - 14, `Medias de ${plural(e.total, "muestra", "muestras")}`, "start", 'class="df-eje"');
+      s += texto(2, y0 - 14, `Medias de ${plural(e.total, "muestra", "muestras")}`, "start", 'class="df-eje"');
       if (e.total < 30) {
         // Con pocas muestras se ve cada media por separado
         const pila = {};
         let puntos = "";
-        for (const v of d.medias) {
-          const i = Math.round(v / 1.5); pila[i] = (pila[i] || 0) + 1;
+        for (const [k, v] of d.medias.entries()) {
+          const i = Math.round(v / 1.5), nueva = e.total === 1 || (cae < 1 && k === e.total - 1); pila[i] = (pila[i] || 0) + 1;
           const y = y1 - 6 - 10 * (pila[i] - 1);
-          if (caida > 0) puntos += punto(sx(v), e.total === 1 ? mezcla(ym + 14, y, caida) : y, 4.5, C.magenta, 'fill-opacity="0.8"');
+          if (!nueva || caida > 0) puntos += punto(sx(v), nueva ? mezcla(ym + 14, y, caida) : y, 4.5, C.magenta, 'fill-opacity="0.8"');
         }
         s += capa(1, puntos);
       } else {
         // Se dibujan también las barras vacías cercanas, para que cada una conserve su lugar al crecer
         s += capa(1, cajas.map((c, i) => {
-          return !c && Math.abs((i + 0.5) * paso - pob.media) > 8 * d.ee ? "" : barra(sx(i * paso) + 0.4, sy(dens(c)), sx(paso) - sx(0) - 0.8, y1 - sy(dens(c)), C.verde, 'fill-opacity="0.75"');
+          return !c && Math.abs((i + 0.5) * paso - pob.media) > 8 * d.ee ? "" : columna(sx(i * paso) + 0.4, sy(dens(c)), sx(paso) - sx(0) - 0.8, y1 - sy(dens(c)), C.verde, 'fill-opacity="0.8"');
         }).join(""));
+        s += capa(cae < 1 && caida > 0 ? 1 : 0, punto(sx(ultima), mezcla(ym + 14, y1 - 6, caida), 4.5, C.magenta, 'stroke="#fff"'));
       }
       s += capa(av === undefined ? 1 : tramo(av, 3.7, 4), camino(curva(normal, sx, sy, 0, 100, 500), C.tinta, 1.8, 'stroke-dasharray="5 4"'));
       s += ejeX(sx, y1, W < 440 ? "Valores" : "Valores (línea punteada: normal que predice el teorema)");
-      return { alto: y1 + 50, svg: s };
+      return { alto: y1 + (chico ? 44 : 50), svg: s };
     },
     cifras: (e, d) => [["Media de la población", num(POBLACION[e.pob].media)], ["Media de las medias", num(d.centro, 1), C.verde],
-      ["Error estándar (\u03c3/\u221an)", num(d.ee, 1)], ["Desviación de las medias", Number.isFinite(d.de) ? num(d.de, 1) : "Falta otra muestra", C.verde]],
+      ["Error estándar (\u03c3/\u2060\u221an)", num(d.ee, 1)], ["Desviación de las medias", Number.isFinite(d.de) ? num(d.de, 1) : "Sin calcular", C.verde]],
     lectura(e) {
       if (e.n === 1) return "Con muestras de un solo caso, las medias se reparten igual que la población.";
       if (e.total < 30) return `Cada punto es la media de una muestra de ${e.n} casos. Con más muestras aparece la forma de la distribución muestral.`;
@@ -121,6 +126,7 @@
   // Intervalos de confianza ---------------------------------------------------------------------------
   const TOPE_INTERVALOS = 5000, FILAS = 100;
   SIMS["intervalos-confianza"] = {
+    llega: 700,
     estado: { p: 0.4, n: 200, nivel: 0.95, total: 100, semilla: 7 },
     controles: [
       { tipo: "rango", k: "p", nombre: "Proporción en la población", min: 0.1, max: 0.9, paso: 0.05, fmt: (v) => pct(v, 0) },
@@ -158,17 +164,20 @@
       { titulo: "Cien muestras", texto: (e, d) => `Cada muestra da un intervalo distinto. De 100, ${d.aciertos} contienen la proporción de la población.` },
     ],
     dibujar(e, d, W, av) {
-      const alto = W < 440 ? 340 : 420, x0 = 20, x1 = W - 20, y0 = 34, y1 = alto - 50;
+      const alto = this.compacto ? 310 : 420, cae = this.cae ?? 1, x0 = 20, x1 = W - 20, y0 = 34, y1 = alto - 50;
       const mitad = 0.28, ini = Math.max(0, e.p - mitad), fin = Math.min(1, e.p + mitad);
-      const sx = escala(ini, fin, x0, x1), visibles = d.lista.slice(-FILAS), paso = (y1 - y0 - 6) / FILAS;
+      const sx = escala(ini, fin, x0, x1), paso = (y1 - y0 - 6) / FILAS;
+      // Cada intervalo conserva su fila. Desde el 101, el nuevo ocupa la del más antiguo.
+      const inicio = Math.max(0, d.lista.length - FILAS), nuevo = (d.lista.length - 1) % FILAS;
+      const visibles = Array.from({ length: Math.min(FILAS, d.lista.length) }, (_, k) => d.lista[inicio + ((k - inicio) % FILAS + FILAS) % FILAS]);
       let s = ejeX(sx, y1, "Proporción estimada en cada muestra", { fmt: (v) => pct(v, 0), arriba: y0 });
       // En la explicación, el primer intervalo se arma en grande y después ocupa su lugar entre los demás
       const enGrande = (k, desde, hasta) => (av === undefined || k ? 1 : tramo(av, desde, hasta)), medio = (y0 + y1) / 2;
       s += capa(1, visibles.map((i, k) => {
-        const lugar = enGrande(k, 3, 3.4), m = enGrande(k, 1, 2), y = mezcla(medio, y0 + 4 + paso * (k + 0.5), lugar);
+        const lugar = enGrande(k, 3, 3.4), m = k === nuevo && cae < 1 ? tramo(cae, 0.3, 1) : enGrande(k, 1, 2), y = mezcla(medio, y0 + 4 + paso * (k + 0.5), lugar);
         const color = i.contiene ? C.azul : tinte(C.azul, C.magenta, enGrande(k, 2.3, 2.7));
-        return linea(sx(Math.max(ini, mezcla(i.est, i.a, m))), y, sx(Math.min(fin, mezcla(i.est, i.b, m))), y, color, P(mezcla(5, i.contiene ? 1.6 : 2.6, lugar))) +
-          punto(sx(i.est), y, P(mezcla(6, i.contiene ? 1.4 : 2.2, lugar)), i.contiene ? C.tinta : tinte(C.tinta, C.magenta, lugar));
+        return linea(sx(Math.max(ini, mezcla(i.est, i.a, m))), y, sx(Math.min(fin, mezcla(i.est, i.b, m))), y, color, P(k === nuevo && cae < 1 ? mezcla(6, i.contiene ? 1.5 : 2.8, tramo(cae, 0.6, 1)) : mezcla(5, i.contiene ? 1.5 : 2.8, lugar)), `stroke-linecap="round" stroke-opacity="${i.contiene && !(k === nuevo && cae < 1) ? P(mezcla(1, 0.7, lugar)) : 1}"`) +
+          punto(sx(i.est), y, P(mezcla(6, i.contiene ? 1.1 : 2.4, lugar)), i.contiene ? tinte(C.tinta, "#4a5cc4", lugar) : tinte(C.tinta, C.magenta, lugar));
       }).join(""));
       if (av !== undefined) {
         const i = d.lista[0];
@@ -199,6 +208,7 @@
     menor: ["Menor", "menor que", "less", (z) => E.pnorm(z), (x, o) => x <= o + 1e-9],
   };
   SIMS["valor-p"] = {
+    llega: 600,
     estado: { obs: 0.66, n: 200, cola: "mayor", alfa: 0.05, total: 0, semilla: 9 },
     controles: [
       { tipo: "rango", k: "obs", grupo: "Encuesta", nombre: "Apoyo en la encuesta", min: 0.5, max: 0.7, paso: 0.005, fmt: (v) => pct(v) },
@@ -231,7 +241,7 @@
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
-      const x0 = 12, x1 = W - 12, y0 = 64, y1 = 250, sx = escala(0.48, 0.72, x0, x1);
+      const chico = this.compacto, cae = this.cae ?? 1, cayendo = tramo(cae, 0, 0.9), x0 = 12, x1 = W - 12, y0 = chico ? 48 : 64, y1 = chico ? 178 : 250, sx = escala(0.48, 0.72, x0, x1);
       const f = (x) => E.dnorm(x, H0, d.ee), cola = COLAS[e.cola], otro = 2 * H0 - e.obs;
       // Los intervalos del histograma agrupan resultados completos: cada barra reúne m personas más
       const m = Math.max(1, Math.round(0.45 * d.ee * e.n)), paso = m / e.n, cajas = new Map();
@@ -250,17 +260,19 @@
       if (d.sims.length < 100) {
         s += capa(p(0), area(f, sx, sy, 0.48, 0.72, C.gris, 0.4)) + capa(p(3), extremo(C.magenta, 0.75));
         const pila = {};
-        for (const x of d.sims) {
-          const i = Math.round((sx(x) - x0) / 9); pila[i] = (pila[i] || 0) + 1;
-          if (x > 0.48 && x < 0.72) s += punto(sx(x), y1 - 5 - 9 * (pila[i] - 1), 4, cola[4](x, e.obs) ? tinte(C.tinta2, C.magenta, p(3)) : C.tinta2, 'stroke="#fff"');
+        for (const [k, x] of d.sims.entries()) {
+          const i = Math.round((sx(x) - x0) / 9), arriba = cae < 1 && k === d.sims.length - 1; pila[i] = (pila[i] || 0) + 1;
+          if (x > 0.48 && x < 0.72) s += punto(sx(x), mezcla(y0 - 10, y1 - 5 - 9 * (pila[i] - 1), arriba ? cayendo : 1), 4, cola[4](x, e.obs) ? tinte(C.tinta2, C.magenta, p(3)) : C.tinta2, 'stroke="#fff"');
         }
       } else {
         // Cada barra lleva encima la parte más extrema. Se recorren todos los intervalos, aunque estén vacíos.
         const tope = Math.ceil(0.12 / paso);
         for (let k = -tope; k <= tope; k++) {
           const c = cajas.get(k) || [0, 0], a = sx((Math.round(H0 * e.n) + (k - 0.5) * m) / e.n), w = sx(paso) - sx(0) - 1, h0 = y1 - sy(dens(c[0])), h1 = y1 - sy(dens(c[1]));
-          if (a > x0 - 2 && a + w < x1 + 2) s += barra(a, y1 - h0 - h1, w, h0 + h1, C.gris) + barra(a, y1 - h0 - h1, w, h1, C.magenta, `fill-opacity="${P(p(3))}"`);
+          if (a > x0 - 2 && a + w < x1 + 2) s += columna(a, y1 - h0 - h1, w, h0 + h1, C.gris, 'fill-opacity="0.75"') + columna(a, y1 - h0 - h1, w, h1, C.magenta, `fill-opacity="${P(p(3))}"`);
         }
+        const x = d.sims[d.sims.length - 1];
+        s += capa(cae < 1 && Math.abs(x - H0) < 0.12 ? 1 : 0, punto(sx(x), mezcla(y0 - 10, y1 - 5, cayendo), 4.5, cola[4](x, e.obs) ? C.magenta : C.tinta2, 'stroke="#fff"'));
       }
       s += capa(p(0), camino(curva(f, sx, sy, 0.48, 0.72, 400), C.tinta2, 2));
       s += ejeX(sx, y1, "Apoyo en encuestas simuladas con H\u2080 cierta (60\u00a0%)", { fmt: (v) => pct(v, 0) });
@@ -268,13 +280,13 @@
       s += capa(p(2), (e.cola === "distinta" ? linea(sx(otro), y1, sx(otro), y0 - 12, C.tinta, 1.2, 'stroke-dasharray="3 4"') : "") +
         linea(xo, y1, xo, y0 - 22, C.tinta, 2) + tirador(xo, y1, C.tinta) + texto(xo + (izq ? -8 : 8), y0 - 22, `Encuesta: ${pct(e.obs)}`, izq ? "end" : "start", 'font-weight="600"'));
       // Comparación del valor p con el nivel de significancia
-      const yb = y1 + 84, sp = escala(0, 0.25, x0, x1), si = d.p <= e.alfa;
-      s += capa(p(4), texto(x0, yb - 14, `Valor p: ${d.p < 0.001 ? "menos de 0.1\u00a0%" : pct(d.p)}`, "start", 'font-weight="600"') + barra(x0, yb, x1 - x0, 14, C.suave, 'rx="3"') +
-        barra(x0, yb, Math.max(2, sp(Math.min(0.25, d.p)) - x0), 14, si ? C.magenta : C.tinta2, 'rx="3"') +
-        linea(sp(e.alfa), yb - 5, sp(e.alfa), yb + 20, C.tinta, 2) + texto(sp(e.alfa) - 3, yb + 34, `\u03b1 = ${pct(e.alfa, 0)}`, "start") +
+      const yb = y1 + (chico ? 78 : 84), sp = escala(0, 0.25, x0, x1), si = d.p <= e.alfa;
+      s += capa(p(4), texto(x0, yb - 14, `Valor p: ${d.p < 0.001 ? "menos de 0.1\u00a0%" : pct(d.p)}`, "start", 'font-weight="600"') + barra(x0, yb, x1 - x0, 12, C.suave, 'rx="6"') +
+        barra(x0, yb, Math.max(4, sp(Math.min(0.25, d.p)) - x0), 12, si ? C.magenta : C.tinta2, 'rx="6"') +
+        linea(sp(e.alfa), yb - 5, sp(e.alfa), yb + 18, C.tinta, 2) + texto(sp(e.alfa) - 3, yb + 34, `\u03b1 = ${pct(e.alfa, 0)}`, "start") +
         texto(x1, yb - 14, si ? "Se rechaza H\u2080" : "No se rechaza H\u2080", "end", 'font-weight="600"'));
       this.g = { sx };
-      return { alto: yb + 44, svg: s };
+      return { alto: yb + 42, svg: s };
     },
     arrastre: {
       empieza: (e, g, x) => Math.abs(x - g.sx(e.obs)) < 26,
@@ -309,7 +321,7 @@
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
-      const alto = 340, x0 = 12, x1 = W - 12, y0 = 62, y1 = alto - 50;
+      const alto = this.compacto ? 280 : 340, x0 = 12, x1 = W - 12, y0 = 62, y1 = alto - 50;
       const sx = escala(0.42, 0.98, x0, x1);
       const f0 = (x) => E.dnorm(x, 0.6, d.ee0), f1 = (x) => E.dnorm(x, e.h1, d.ee1);
       const sy = escala(0, Math.max(f0(0.6), f1(e.h1)) * 1.02, y1, y0);
@@ -334,9 +346,8 @@
       },
     },
     nota: () => "La línea del valor crítico se puede arrastrar.",
-    leyenda: [[C.magenta, "Error tipo I (\u03b1)"], [C.ocre, "Error tipo II (\u03b2)"], [C.verde, "Poder (1 \u2212 \u03b2)"]],
-    cifras: (e, d) => [["Error tipo I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo II (\u03b2)", pct(d.beta), C.ocre],
-      ["Poder (1 \u2212 \u03b2)", pct(d.poder), C.verde], ["Valor crítico", pct(d.critico)]],
+    cifras: (e, d) => [["Error tipo\u00a0I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo\u00a0II (\u03b2)", pct(d.beta), C.ocre],
+      ["Poder (1\u00a0\u2212\u00a0\u03b2)", pct(d.poder), C.verde], ["Valor crítico", pct(d.critico)]],
     lectura(e, d) {
       const cien = Math.round(100 * d.poder);
       return `La hipótesis nula dice que el apoyo es de 60\u00a0% o menos. Si en realidad es de ${pct(e.h1, 0)}, ${cien === 0 ? "menos de 1" : cien === 100 && d.poder < 1 ? "casi 100" : cien} de cada 100 encuestas de ${num(e.n)} personas lo detectarían.`;

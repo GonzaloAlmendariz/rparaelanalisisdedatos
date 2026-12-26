@@ -1,8 +1,8 @@
 // Datáfora interactiva: simulaciones del capítulo 8 (regresión)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, intervalos } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos } = window.Datafora;
 
   const f1 = (v) => num(v, 1);
 
@@ -46,7 +46,7 @@
     ],
     dibujar(e, d, W, av) {
       const crece = av === undefined ? 1 : av < 2 ? tramo(av, 1, 1.8) : 1, cuadro = av === undefined ? 1 : tramo(av, 2, 2.8);
-      const alto = Math.min(420, Math.max(320, W * 0.62)), x0 = 40, x1 = W - 12, y0 = 38, y1 = alto - 50;
+      const alto = this.compacto ? 290 : Math.min(420, Math.max(320, W * 0.62)), x0 = 40, x1 = W - 12, y0 = 38, y1 = alto - 50;
       const sx = escala(0, 4.4, x0, x1), sy = escala(0, 21, y1, y0);
       let s = ejeY(sy, x0, x1, "Precio (10\u00a0000 TWD/m²)", { aire: 15 }) + ejeX(sx, y1, "Distancia al metro (kilómetros)");
       const id = "df-recorte";
@@ -61,7 +61,7 @@
         }
       });
       s += camino([[sx(0), sy(e.a)], [sx(4.4), sy(e.a + 4.4 * e.b)]], C.magenta, 2.6) + "</g>";
-      KM.forEach((x, i) => { s += punto(sx(x), sy(PRECIO[i]), 4, C.azul, 'fill-opacity="0.85"'); });
+      KM.forEach((x, i) => { s += punto(sx(x), sy(PRECIO[i]), 4.2, C.azul, 'fill-opacity="0.9" stroke="#fff" stroke-width="0.8"'); });
       const yb = Math.max(0, Math.min(21, e.a + XR * e.b));
       s += tirador(sx(0), sy(e.a), C.magenta) + tirador(sx(XR), sy(yb), C.magenta);
       this.g = { sx, sy, yb };
@@ -108,10 +108,10 @@
       return { fx, fy, ...E.regresion(KM.map((v) => v * fx), PRECIO.map((v) => v * fy)) };
     },
     dibujar(e, d, W) {
-      const alto = 330, x0 = 62, x1 = W - 14, y0 = 38, y1 = alto - 50;
+      const alto = this.compacto ? 260 : 330, x0 = 62, x1 = W - 14, y0 = 38, y1 = alto - 50;
       const sx = escala(0, 4.4 * d.fx, x0, x1), sy = escala(0, 21 * d.fy, y1, y0);
       let s = ejeY(sy, x0, x1, `Precio (${PRECIO_U[e.y][2]})`) + ejeX(sx, y1, `Distancia al metro (${DIST_U[e.x][2]})`);
-      KM.forEach((x, i) => { s += punto(sx(x * d.fx), sy(PRECIO[i] * d.fy), 4, C.azul, 'fill-opacity="0.8"'); });
+      KM.forEach((x, i) => { s += punto(sx(x * d.fx), sy(PRECIO[i] * d.fy), 4, C.azul, 'fill-opacity="0.85" stroke="#fff" stroke-width="0.8"'); });
       const y = (x) => d.intercepto + d.pendiente * x;
       s += camino([[sx(0), sy(y(0))], [sx(4.4 * d.fx), sy(y(4.4 * d.fx))]], C.magenta, 2.6);
       return { alto, svg: s };
@@ -186,7 +186,7 @@
     dibujar(e, d, W, av) {
       const alza = av === undefined ? 1 : tramo(av, 1.2, 2), verPlano = av === undefined ? 1 : tramo(av, 2, 2.6);
       const crece = av === undefined ? 1 : tramo(av, 3, 3.8);
-      const alto = Math.min(470, Math.max(330, W * 0.78)), g = e.giro * RAD, h = e.altura * RAD;
+      const alto = this.compacto ? 300 : Math.min(470, Math.max(330, W * 0.78)), g = e.giro * RAD, h = e.altura * RAD;
       const [sg, cg, sh, ch] = [Math.sin(g), Math.cos(g), Math.sin(h), Math.cos(h)];
       const s = Math.min((W - 76) / 2.84, (alto - 96) / (2.84 * sh + ALTO_3D * ch));
       const cx = W / 2 + 10, cy = 34 + (alto - 96) / 2;
@@ -213,7 +213,9 @@
         let r = "";
         for (const [t, p] of lista) r += texto(p[0] + nx * 16 + aparte, p[1] + ny * 14 + 4, t, "middle");
         const d = 36 + ancho(nombre) * Math.abs(nx);
-        r += texto(cabe(medio[0] + nx * d + aparte, nombre), medio[1] + ny * d + 4, nombre, "middle", 'class="df-eje"');
+        // Si el borde queda vertical, el nombre pasa a su extremo de arriba para no tapar los puntos
+        const sube = tramo(Math.abs(nx), 0.75, 0.98), punta = a[1] < b[1] ? a : b;
+        r += texto(cabe(mezcla(medio[0] + nx * d + aparte, punta[0], sube), nombre), mezcla(medio[1] + ny * d + 4, punta[1] - 16, sube), nombre, "middle", 'class="df-eje"');
         rotulos.push(capa(eje(largo / (2 * s)), r));
       };
       ejePiso([0, 1, 2, 3, 4].map((km) => [num(km), ver(U(km), -vf, 0)]), ver(-1, -vf, 0), ver(1, -vf, 0), "Distancia (km)");
