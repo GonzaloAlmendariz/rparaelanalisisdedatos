@@ -12,6 +12,8 @@
 \definecolor{tintalibro}{HTML}{331723}
 \definecolor{fondolibro}{HTML}{F6F2F0}
 \definecolor{notalibro}{HTML}{75686D}
+\definecolor{azultitulo}{HTML}{3D4EB0}
+\definecolor{cremalibro}{HTML}{F9E3B4}  % Amarillo claro de la portada
 
 % Conserva las letras de cada gráfico. Sin esto LaTeX las cambia por las suyas
 % y pierde símbolos como el cuadrado de m². Debe ir antes de los paquetes.
@@ -44,40 +46,120 @@
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}%
   \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}%
-  \setlength{\abovedisplayshortskip}{3pt plus 2pt}%
+  \setlength{\abovedisplayshortskip}{6pt plus 2pt}%
   \setlength{\belowdisplayshortskip}{5pt plus 2pt}}
 
 % --- Títulos -----------------------------------------------------
 \usepackage{titlesec}
+\usepackage{titletoc}
+
+% Apertura de capítulo: página completa de color con el número, el título y
+% las secciones. El texto empieza en la página siguiente.
+\newcommand{\pestana}{}   % Número que se muestra en el borde de la página
+\newcommand{\fondoapertura}{%
+  \AddToHookNext{shipout/background}{%
+    \put(0,-\paperheight){\color{magentalibro}\rule{\paperwidth}{\paperheight}}}}
+\newif\ifcontenidoabierto
+\newcommand{\cerrarcontenido}{%
+  \ifcontenidoabierto
+    \stopcontents[capitulo]\global\contenidoabiertofalse
+    \addtocontents{toc}{\protect\gdef\protect\espacioindice{20pt}}%
+  \fi}
+\newif\ifapertura   % La lista de secciones usa otro estilo en la apertura
+\newcommand{\seccionescapitulo}{%
+  \begingroup
+  \aperturatrue\setlength{\parskip}{0pt}\hypersetup{linkcolor=white}\color{white}%
+  {\noindent\sffamily\bfseries\small\color{cremalibro}En este capítulo\par}%
+  \nointerlineskip\vspace{7pt}%
+  {\color{white!45!magentalibro}\hrule height 0.5pt}\vspace{6pt}%
+  \startcontents[capitulo]\global\contenidoabiertotrue
+  \printcontents[capitulo]{}{1}[1]{}%
+  \endgroup}
+
 \titleformat{\chapter}[display]
+  {\fondoapertura\normalfont\sffamily\bfseries\raggedright\color{white}}
+  {\vspace*{-1.6cm}\fontsize{150}{150}\selectfont\color{white!28!magentalibro}%
+   \hspace*{-0.05em}\thechapter\xdef\pestana{\thechapter}}
+  {-2pt}
+  {\fontsize{29}{34}\selectfont}
+  [\vfill\thispagestyle{empty}\seccionescapitulo\clearpage]
+\titlespacing*{\chapter}{0pt}{0pt}{0pt}
+
+% Agradecimientos, introducción, solucionario y otras partes sin número
+\titleformat{name=\chapter,numberless}[block]
   {\normalfont\sffamily\bfseries\color{tintalibro}\raggedright}
-  {\normalsize\color{magentalibro}\chaptertitlename\ \thechapter}
-  {4pt}
-  {\fontsize{24}{28}\selectfont}
-\titlespacing*{\chapter}{0pt}{24pt}{26pt}
+  {}{0pt}
+  {\gdef\pestana{}\cerrarcontenido\fontsize{26}{31}\selectfont}
+  [\nointerlineskip\vspace{11pt}{\color{magentalibro}\hrule width 2.2cm height 2.5pt}]
+\titlespacing*{name=\chapter,numberless}{0pt}{30pt}{22pt}
+
 \titleformat{\section}
-  {\normalfont\sffamily\Large\bfseries\color{magentalibro}\raggedright}
-  {\thesection}{0.7em}{}
-\titlespacing*{\section}{0pt}{20pt plus 4pt}{5pt}
+  {\normalfont\sffamily\fontsize{15}{19}\selectfont\bfseries\color{magentalibro}\raggedright}
+  {\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{22pt plus 4pt}{5pt}
 \titleformat{\subsection}
   {\normalfont\sffamily\large\bfseries\color{tintalibro}\raggedright}
-  {\thesubsection}{0.7em}{}
+  {\color{magentalibro}\thesubsection}{0.6em}{}
 \titlespacing*{\subsection}{0pt}{16pt plus 3pt}{4pt}
 \titleformat{\subsubsection}
   {\normalfont\sffamily\normalsize\bfseries\color{tintalibro}\raggedright}
   {}{0pt}{}
 \titlespacing*{\subsubsection}{0pt}{12pt plus 2pt}{3pt}
 
+% Título menor: un párrafo que es solo negrita (estilos/paginas.lua)
+\newcommand{\titulomenor}[1]{%
+  \par\addvspace{7pt plus 2pt}%
+  {\noindent\raggedright\sffamily\bfseries\color{azultitulo}#1\par}%
+  \nopagebreak\vspace{-1.5pt}}
+
+% --- Tabla de contenidos -----------------------------------------
+\newcommand{\puntoscontenido}{\hspace{6pt}{\color{notalibro!55}\titlerule*[5pt]{.}}}
+% Un capítulo y sus secciones quedan en la misma página. Después del último
+% capítulo numerado, \cerrarcontenido reduce este espacio.
+\newcommand{\espacioindice}{130pt}
+\newcommand{\paginacontenido}{\makebox[2em][r]{\thecontentspage}}
+\AtBeginDocument{%
+  \contentsmargin{0pt}%
+  \titlecontents{chapter}[1.9em]
+    {\Needspace{\espacioindice}\addvspace{10pt}\sffamily\bfseries\color{tintalibro}}
+    {\contentslabel[\textcolor{magentalibro}{\large\thecontentslabel}]{1.9em}}
+    {\hspace*{-1.9em}}
+    {\hfill\paginacontenido}[\addvspace{2pt}]%
+  \titlecontents{section}[0pt]
+    {\ifapertura\addvspace{5pt}\sffamily\small\color{white}%
+     \else\addvspace{1pt}\leftskip=1.9em\small\color{tintalibro}\fi}
+    {\ifapertura\makebox[2.9em][l]{\textcolor{cremalibro}{\bfseries\thecontentslabel}}%
+     \else\makebox[2.7em][l]{\textcolor{notalibro}{\sffamily\footnotesize\thecontentslabel}}\fi}
+    {}
+    {\ifapertura\hfill\else\puntoscontenido\fi\paginacontenido}}
+
 % --- Encabezados -------------------------------------------------
-% Número de página y título del libro a la izquierda, capítulo a la derecha
+% Página par: número y capítulo. Página impar: sección y número.
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
+\newif\ifconencabezado  % Las páginas en blanco no llevan pestaña
+\newcommand{\numeropagina}{\global\conencabezadotrue\textcolor{magentalibro}{\textbf{\thepage}}}
 \renewcommand{\chaptermark}[1]{\markboth{\ifnum\value{chapter}>0 \thechapter. \fi #1}{}}
-\fancyhead[LE]{\sffamily\footnotesize\textbf{\thepage}\quad R para el análisis de datos}
-\fancyhead[RO]{\sffamily\footnotesize\nouppercase{\leftmark}\quad\textbf{\thepage}}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[LE,RO]{\sffamily\footnotesize\textbf{\thepage}}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\enspace #1}}
+\fancyhead[LE]{\sffamily\footnotesize\color{notalibro}\numeropagina\quad\nouppercase{\leftmark}}
+\fancyhead[RO]{\sffamily\footnotesize\color{notalibro}\nouppercase{\rightmark}\quad\numeropagina}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[LE,RO]{\sffamily\footnotesize\numeropagina}}
+\KOMAoptions{cleardoublepage=empty}
+
+% Pestaña con el número del capítulo en el borde exterior. Baja una posición
+% en cada capítulo, para ubicarlo con el libro cerrado.
+\newlength{\altopestana}
+\newcommand{\dibujarpestana}{%
+  \ifconencabezado\ifx\pestana\empty\else
+    \setlength{\altopestana}{\dimexpr 2.3cm+1.9cm*\numexpr\pestana-1\relax\relax}%
+    \put(\ifodd\value{page}\dimexpr\paperwidth-0.62cm\relax\else 0pt\fi,
+         -\dimexpr\altopestana+1.5cm\relax)
+      {\color{magentalibro}\rule{0.62cm}{1.5cm}\hspace{-0.62cm}%
+       \raisebox{0.62cm}{\makebox[0.62cm][c]{\sffamily\bfseries\footnotesize\color{white}\pestana}}}%
+  \fi\fi\global\conencabezadofalse}
+\AddToHook{shipout/background}{\dibujarpestana}
 
 % --- Portadilla --------------------------------------------------
 \makeatletter
@@ -101,14 +183,17 @@
 % Código: fondo claro y línea azul. Las líneas largas se dividen.
 \newcommand{\codigodivisible}{true} % false dentro de los ejercicios
 \newcommand{\bordecodigo}{2pt}         % más fino en los ejercicios
+\newcommand{\antescodigo}{8pt plus 2pt}   % espacio antes y después del bloque
+\newcommand{\despuescodigo}{11pt plus 2pt}
+\newcommand{\bordeinterior}{3pt}
 \AtBeginDocument{%
   \DefineVerbatimEnvironment{Highlighting}{Verbatim}{%
     commandchars=\\\{\}, breaklines, breaksymbolleft={}, breakindent=2em}%
   \renewenvironment{Shaded}
     {\begin{tcolorbox}[breakable/.expand once=\codigodivisible, enhanced, boxrule=0pt, frame hidden,
        sharp corners, colback=fondolibro, borderline west={\bordecodigo}{0pt}{azullibro},
-       left=8pt, right=4pt, top=1pt, bottom=1pt,
-       before skip=8pt plus 2pt, after skip=6pt plus 2pt]}
+       left=8pt, right=4pt, top=\bordeinterior, bottom=\bordeinterior,
+       before skip=\antescodigo, after skip=\despuescodigo]}
     {\end{tcolorbox}}%
   % Resultados de R: mismo tipo de letra, sin fondo y en un tono más claro
   \DefineVerbatimEnvironment{verbatim}{Verbatim}{%
@@ -174,7 +259,29 @@
 \setlength{\belowrulesep}{0pt}
 % Línea fina después de cada fila
 \makeatletter
-\renewcommand{\LT@t@bularcr}{\ifnum0=`{}\fi\cr\noalign{{\color{lineatabla}\hrule height 0.4pt}\penalty0 }}
+\renewcommand{\LT@t@bularcr}{\ifnum0=`{}\fi\cr
+  \iftablaancha
+    \multispan\LT@cols{\color{lineatabla}\leaders\hrule height 0.4pt\hfill}\cr\noalign{\penalty0 }%
+  \else
+    \noalign{{\color{lineatabla}\hrule height 0.4pt}\penalty0 }%
+  \fi}
+\makeatother
+% Margen interior a los lados. Sin él, el fondo del encabezado sobresale de
+% las líneas de la tabla.
+\newif\iftablaancha \tablaanchatrue  % no se usa en los ejercicios
+\makeatletter
+\ExplSyntaxOn
+\cs_new_eq:NN \libro_tabla_original: \LT@array
+\tl_new:N \l_libro_columnas_tl
+\cs_set:Npn \LT@array [#1]#2
+  {
+    \tl_set:Nn \l_libro_columnas_tl {#2}
+    \iftablaancha
+      \regex_replace_all:nnN { @ \cB. \cE. } { @ \cB\{ \c{hspace} \cB\{ \c{tabcolsep} \cE\} \cE\} } \l_libro_columnas_tl
+    \fi
+    \exp_args:NnV \use:n { \libro_tabla_original: [#1] } \l_libro_columnas_tl
+  }
+\ExplSyntaxOff
 \makeatother
 % El título, el encabezado y las primeras filas de una tabla van juntos
 \usepackage{needspace}
@@ -182,6 +289,11 @@
 \AtBeginEnvironment{longtable}{%
   \Needspace{\espaciotabla}%
   \sffamily\footnotesize
+  \iftablaancha
+    \setlength{\LTleft}{0pt}\setlength{\LTright}{0pt plus 1fill}%
+    \setlength{\linewidth}{\dimexpr\linewidth-2\tabcolsep}%
+    \setlength{\LTcapwidth}{\linewidth}%
+  \fi
   \renewcommand{\arraystretch}{1.45}%
   \renewcommand{\toprule}{\rowcolor{azulclaro}}%
   \renewcommand{\midrule}{}%
@@ -197,6 +309,21 @@
 \newcommand{\lineaencabezado}{\noalign{\vskip 1.5pt}\arrayrulecolor{azullibro}\specialrule{0.8pt}{0pt}{2.5pt}\arrayrulecolor{lineatabla}}
 \newcommand{\notaresultado}[1]{{\par\nopagebreak\vspace{1pt}\noindent\hspace*{10pt}%
   \parbox{\dimexpr\linewidth-10pt}{\raggedright\sffamily\scriptsize\color{notalibro}#1}\par\addvspace{4pt}}}
+
+% --- Recuadros (estilos/paginas.lua) -----------------------------
+% Citas y notas del texto
+\newtcolorbox{recuadro}{enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+  colback=magentalibro!5, borderline west={2pt}{0pt}{magentalibro},
+  left=13pt, right=13pt, top=9pt, bottom=9pt, boxsep=0pt,
+  before skip=11pt plus 2pt, after skip=12pt plus 2pt,
+  before upper={\setlength{\parskip}{5pt plus 1pt}}}
+% Resumen del capítulo. El texto conserva casi todo su ancho.
+\newtcolorbox{resumencapitulo}{enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+  colback=azulclaro!50, borderline north={1.4pt}{0pt}{azullibro},
+  grow to left by=9pt, grow to right by=9pt,
+  left=13pt, right=13pt, top=12pt, bottom=12pt, boxsep=0pt,
+  before skip=8pt, after skip=10pt,
+  before upper={\setlength{\parskip}{6pt plus 1pt}}}
 
 % --- Ejercicios y solucionario (estilos/ejercicios.lua) ----------
 % Cada nivel tiene un color, que se usa en su título, los números, las letras
@@ -234,6 +361,9 @@
 
 % En las secciones de ejercicios y en el solucionario, el código y las tablas llevan un diseño más ligero
 \newcommand{\disenoligero}{%
+  \tablaanchafalse
+  \renewcommand{\antescodigo}{8pt plus 2pt}\renewcommand{\despuescodigo}{6pt plus 2pt}%
+  \renewcommand{\bordeinterior}{1pt}%
   \renewcommand{\bordecodigo}{1pt}\colorlet{azullibro}{notalibro!60}%
   \colorlet{fondolibro}{fondocodigo}%
   \renewcommand{\espaciotabla}{165pt}\renewcommand{\codigodivisible}{false}}

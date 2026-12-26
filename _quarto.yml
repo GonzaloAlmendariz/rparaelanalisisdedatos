@@ -27,16 +27,41 @@ book:
 
   site-url: https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/
   repo-url: https://github.com/gonzaloalmendariz/rparaelanalisisdedatos
+  favicon: images/web/icono.png
+
+  # Navegación de la web (el menú del teléfono está en estilos/navegacion.html)
+  search:
+    location: navbar
+    type: textbox
+  sidebar:
+    style: docked
+  navbar:
+    pinned: true
+    title: "R para el análisis de datos"
+    logo: images/web/icono.png
+    logo-alt: "Página de inicio"
+    background: "#ffffff"
+    foreground: "#2b1420"
+    right:
+      - text: "Datáfora interactiva"
+        href: datafora.qmd
+      - text: "Descargar"
+        menu:
+          - text: "PDF"
+            href: R-para-el-análisis-de-datos.pdf
+          - text: "EPUB"
+            href: R-para-el-análisis-de-datos.epub
 
 bibliography: references.bib
 
-# Diseño de los ejercicios y del solucionario
+# Composición de las páginas del PDF, y diseño de los ejercicios y del solucionario
 filters:
+  - estilos/paginas.lua
   - estilos/ejercicios.lua
 
 format:
   html:
-    theme: cosmo
+    theme: estilos/tema.scss
     lang: es
     page-navigation: true
     number-sections: true
@@ -48,11 +73,20 @@ format:
     toc-location: right
     toc-depth: 3
     toc-expand: true
+    toc-title: "En este capítulo"
+    code-copy: true
+    language:
+      search-text-placeholder: "Buscar en el libro"
+      search-no-results-text: "Sin resultados"
+      search-matching-documents-text: "páginas con resultados"
+      search-more-match-text: "resultado más en esta página"
+      search-more-matches-text: "resultados más en esta página"
+      search-hide-matches-text: "Ocultar los demás resultados"
 
-    # Estilo propio y toggle para TOC móvil
+    # tema.scss: página, menú, buscador y código. styles.css: tablas y ejercicios
     css: estilos/styles.css
     include-after-body:
-      - estilos/toc-toggle.html
+      - estilos/navegacion.html
       - estilos/tablas-celular.html
 
   pdf:
