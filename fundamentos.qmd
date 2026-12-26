@@ -227,6 +227,10 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
 
 -   **Intencional o de juicio:** Los investigadores seleccionan a participantes que consideran relevantes para el estudio. Por ejemplo, en un estudio sobre líderes comunitarios, se entrevistaría solo a líderes reconocidos en la comunidad.
 
+En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real.
+
+{{< datafora muestreo >}}
+
 ### Comparación de métodos de muestreo
 
 La @tbl-muestreo resume las ventajas y limitaciones de los métodos descritos.
@@ -320,74 +324,77 @@ La **Estadística Inferencial** generaliza los hallazgos de la muestra a la pobl
 
 ## Ejercicios
 
-**1.En un estudio sobre hábitos de transporte, los investigadores registran:**
+Las respuestas explicadas están en el solucionario, al final del libro.
 
--   Tipo de transporte utilizado (bus, taxi, bicicleta),
+### Comprensión {.unnumbered .unlisted}
 
--   Tiempo de viaje diario (en minutos),
+**1.** En un estudio sobre hábitos de transporte se registran el tipo de transporte utilizado (bus, taxi, bicicleta), el tiempo de viaje diario en minutos y el nivel de satisfacción (muy satisfecho, satisfecho, neutral, insatisfecho, muy insatisfecho). ¿Cuál de las siguientes clasificaciones es correcta?
 
--   Nivel de satisfacción (Muy satisfecho, Satisfecho, Neutral, Insatisfecho, Muy insatisfecho).
+a)  Tiempo de viaje: continua. Tipo de transporte: nominal. Nivel de satisfacción: ordinal.
+b)  Tiempo de viaje: discreta. Tipo de transporte: ordinal. Nivel de satisfacción: nominal.
+c)  Tiempo de viaje: continua. Tipo de transporte: ordinal. Nivel de satisfacción: nominal.
+d)  Tiempo de viaje: discreta. Tipo de transporte: nominal. Nivel de satisfacción: ordinal.
 
-¿Cuál de las siguientes clasificaciones de variables es correcta?
+**2.** En un censo escolar se registran la edad, el grado cursado y la asignatura preferida de cada estudiante. ¿Cuál es la unidad de observación?
 
-\
-a) Tiempo de viaje: Continua; Tipo de transporte: Nominal; Nivel de satisfacción: Ordinal\
-b) Tiempo de viaje: Discreta; Tipo de transporte: Ordinal; Nivel de satisfacción: Nominal\
-c) Tiempo de viaje: Continua; Tipo de transporte: Ordinal; Nivel de satisfacción: Nominal\
-d) Tiempo de viaje: Discreta; Tipo de transporte: Nominal; Nivel de satisfacción: Ordinal
+a)  La escuela
+b)  El grado escolar
+c)  La asignatura
+d)  El estudiante
 
-**2.Un investigador desea estudiar la percepción de seguridad en parques de una ciudad. Para ello, utiliza un listado de todos los visitantes registrados y selecciona al azar 200 personas. ¿Qué método de muestreo está utilizando?**
+**3.** Para un estudio sobre el uso del transporte público, se divide a la población según su nivel socioeconómico (alto, medio, bajo) y se selecciona al azar una muestra proporcional de cada grupo. ¿Qué tipo de muestreo se aplica?
 
-\
-a) Muestreo por conglomerados\
-b) Muestreo aleatorio simple\
-c) Muestreo estratificado\
-d) Muestreo por conveniencia
+a)  Aleatorio simple
+b)  Estratificado
+c)  Sistemático
+d)  Por conglomerados
 
-**3.En un censo escolar, se registran datos como "Edad", "Grado cursado" y "Preferencia por asignaturas". ¿Cuál es la unidad de observación?**
+**4.** Un equipo tiene la lista de 5000 usuarios de una biblioteca. Elige al azar un punto de inicio y, desde allí, selecciona a una de cada diez personas de la lista. ¿Qué tipo de muestreo utiliza?
 
-\
-a) La escuela\
-b) El grado escolar\
-c) Las asignaturas\
-d) El estudiante
+a)  Aleatorio simple
+b)  Sistemático
+c)  Estratificado
+d)  Por conveniencia
 
-**4.Para un estudio sobre el uso de transporte público, se divide a la población en grupos según su nivel socioeconómico (alto, medio, bajo) y se selecciona aleatoriamente una muestra proporcional de cada grupo. ¿Qué tipo de muestreo se está aplicando?**
+**5.** Una investigadora elabora una tabla con el tiempo promedio de espera de las personas encuestadas en los paraderos de cada distrito. ¿Qué tipo de análisis realiza?
 
-\
-a) Muestreo aleatorio simple\
-b) Muestreo estratificado\
-c) Muestreo sistemático\
-d) Muestreo por conglomerados
+a)  Estadística descriptiva
+b)  Un intervalo de confianza
+c)  Una prueba de hipótesis
+d)  Un modelo de regresión
 
-**5.Un investigador organiza una tabla para mostrar el tiempo promedio de espera en paradas de buses según diferentes distritos. ¿Qué tipo de análisis está realizando?**
+### Aplicación {.unnumbered .unlisted}
 
-\
-a) Estadística descriptiva\
-b) Estadística inferencial\
-c) Pruebas de hipótesis\
-d) Modelos de regresión
+**6.** Una universidad quiere saber cuánto demoran sus 24000 estudiantes en llegar al campus. Selecciona al azar a 600 personas de la lista de matrícula y registra, para cada una, su distrito de residencia, los minutos que tarda en llegar y cuántos días a la semana asiste. Identifica la población, la muestra, la unidad de observación y las variables.
 
-**6.Un estudio encuentra que los tiempos de viaje (en horas) más largos se observan en usuarios de transporte público de distritos periféricos. ¿Qué tipos de variables se está utilizando para esta asociación? (2 respuestas)**
+**7.** Estas son tres filas de una base de datos sobre usuarios del transporte público. La columna `ubigeo` contiene el código oficial del distrito de residencia. En `satisfaccion`, 1 significa "muy insatisfecho" y 5, "muy satisfecho".
 
-\
-a) Variable continua\
-b) Variable categórica nominal\
-c) Variable ordinal\
-d) Variable binaria
+| id | ubigeo | minutos_viaje | viajes_semana | medio_pasaje | satisfaccion |
+|----|--------|---------------|---------------|--------------|--------------|
+| 1  | 150101 | 35.5          | 10            | Sí           | 3            |
+| 2  | 150132 | 82.0          | 12            | No           | 2            |
+| 3  | 150110 | 64.5          | 6             | No           | 4            |
 
-**7.Un investigador selecciona una muestra de cada décima persona en una lista de usuarios de transporte público. ¿Qué tipo de muestreo está utilizando?**
+Clasifica las variables desde `ubigeo` hasta `satisfaccion`. Después indica en cuáles no tiene sentido calcular un promedio, aunque sus valores sean números.
 
-\
-a) Muestreo aleatorio simple\
-b) Muestreo sistemático\
-c) Muestreo estratificado\
-d) Muestreo por conveniencia
+**8.** Identifica el tipo de muestreo de cada situación, indica si es probabilístico y señala una limitación.
 
-**8.Un estudio clasifica a los usuarios según su nivel de satisfacción con el transporte (Muy satisfecho, Satisfecho, Neutral, Insatisfecho, Muy insatisfecho). ¿Qué tipo de variable es el nivel de satisfacción?**
+i)  Una organización difunde un cuestionario en sus redes sociales y analiza las respuestas de quienes decidieron contestar.
+ii) Una dirección regional de educación selecciona al azar 12 colegios y encuesta a todos sus docentes.
+iii) Un estudio sobre gestión municipal entrevista a diez exalcaldes elegidos por su experiencia.
 
-\
-a) Continua\
-b) Discreta\
-c) Ordinal\
-d) Nominal
+**9.** A partir de una encuesta con una muestra aleatoria de 800 votantes, un informe presenta los siguientes resultados. Indica cuáles son descriptivos y cuáles son inferenciales.
+
+i)  El 58% de las personas encuestadas declaró estar interesada en la política.
+ii) Con un 95% de confianza, entre el 54.6% y el 61.4% del electorado está interesado en la política.
+iii) La edad mediana de la muestra es de 41 años.
+iv) Se rechaza la hipótesis de que el interés en la política es igual entre votantes urbanos y rurales.
+
+### Caso {.unnumbered .unlisted}
+
+**10.** Un equipo de investigación quiere responder la siguiente pregunta: ¿las personas que viajan más tiempo en transporte público están menos satisfechas con el servicio? Escribe un diseño breve, de una página como máximo, que incluya:
+
+-   La población y la unidad de observación.
+-   El tipo de muestreo, con la razón por la que lo eliges.
+-   Al menos tres variables, con su tipo y sus valores posibles.
+-   Un análisis descriptivo y uno inferencial que ayuden a responder la pregunta.

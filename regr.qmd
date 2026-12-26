@@ -199,16 +199,14 @@ ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
            colour = tinta, linewidth = 0.4, 
            arrow = arrow(length = unit(0.07, "in"), type = "closed")) +
   rotulo(3000, en_recta(2000) + 1.2, "2000 metros más") +
-  rotulo(4100, (en_recta(2000) + en_recta(4000)) / 2 + 0.4, 
+  annotate("segment", x = 4480, xend = 4060, y = 15.1, yend = en_recta(3000), 
+           colour = tinta, linewidth = 0.3) +
+  rotulo(4300, 17.6, 
          sprintf("Pendiente\nEl precio esperado baja %.1f", -2000 * recta[2]), h = 0) +
   labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 ```
 
-Puedes interactuar con los parámetros de la ecuación lineal en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Regresión lineal](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora recta-regresion >}}
 
 En R ajustamos el modelo con `lm()`. Su estructura básica es `lm(y ~ x, data = ...)`, donde `y` es la variable respuesta y `x` la variable explicativa. El símbolo `~` se lee como "en función de". El argumento `data` indica el data frame que contiene las variables.
 
@@ -381,11 +379,7 @@ Los datos son los mismos y la relación tiene la misma fuerza. Solo cambió la u
 
 El **coeficiente de correlación** de Pearson ($r$), que vimos en el capítulo 4, no depende de las unidades. Su valor es el mismo si medimos la distancia en metros o en kilómetros. Un valor cercano a 1 o a -1 indica que los puntos están cerca de la recta, y un valor cercano a 0 indica que están muy dispersos o que no hay relación lineal. Por eso usamos la pendiente para interpretar el cambio esperado en $y$, y la correlación para comparar la fuerza de distintas relaciones.
 
-Puedes interactuar con la correlación en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Correlación](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora correlacion-pendiente >}}
 
 ### Coeficiente de determinación
 
@@ -452,8 +446,8 @@ summary(modelo)
 
 ```{r}
 #| label: fig-resumen-modelo
-#| fig-cap: "Partes del resumen de un modelo de regresión"
-#| fig-asp: 0.56
+#| fig-cap: "Partes del resumen de un modelo de regresión y su lugar en el gráfico"
+#| fig-asp: 1.12
 #| echo: false
 resumen <- capture.output(summary(modelo))
 resumen <- resumen[seq(grep("^Residuals", resumen), length(resumen) - 1)]
@@ -465,12 +459,60 @@ marcas <- data.frame(
   texto = c(estimado(coeficientes[1]), estimado(coeficientes[2]),
             estimado(fila("Residual standard")), estimado(fila("Multiple R")),
             "Std. Error t value Pr(>|t|)"),
-  color = c(rep(magenta, 4), azul)
+  color = c(magenta, azul, ocre, verde, gris)
 )
 notas <- data.frame(fila = c(marcas$fila[1:2], fila("Residual standard"), fila("Multiple R") , marcas$fila[5]),
                     columna = c(61, 61, 61, 61, 61),
                     texto = c("Intercepto", "Pendiente", "Desviación condicional", "r cuadrado", "Inferencia"))
-fig_salida(resumen, marcas, notas, tam = 2.4)
+
+recta <- coef(modelo)
+sigma_modelo <- summary(modelo)$sigma
+r2 <- summary(modelo)$r.squared
+en_recta <- function(x) unname(recta[1] + recta[2] * x)
+banda <- data.frame(x = c(0, 6500))
+g_modelo <- ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
+  geom_ribbon(data = banda, aes(x = x, ymin = en_recta(x) - sigma_modelo,
+                                ymax = en_recta(x) + sigma_modelo),
+              inherit.aes = FALSE, fill = ocre, alpha = 0.3) +
+  geom_point(colour = gris, alpha = 0.6, size = 0.9) +
+  annotate("segment", x = 0, xend = 6500, y = en_recta(0), yend = en_recta(6500),
+           colour = tinta, linewidth = 0.7) +
+  # Intercepto
+  annotate("point", x = 0, y = en_recta(0), colour = magenta, size = 3) +
+  guia(130, en_recta(0) + 0.9, 700, 25) +
+  annotate("text", x = 750, y = 25.8, label = sprintf("Intercepto: %.2f", recta[1]), hjust = 0,
+           size = 2.9, fontface = "bold", colour = magenta, family = letra) +
+  # Pendiente, entre 2500 y 3500 metros
+  annotate("path", x = c(2500, 3500, 3500), y = en_recta(c(2500, 2500, 3500)), colour = azul,
+           linewidth = 0.9) +
+  guia(3500, en_recta(2500) + 0.2, 3500, 16.2) +
+  annotate("text", x = 2500, y = 18.6, hjust = 0, size = 2.9, fontface = "bold", colour = azul,
+           label = sprintf("Pendiente: %.4f por metro\n(%.1f por cada 1000 metros)",
+                           recta[2], 1000 * recta[2]) |> gsub(pattern = "-", replacement = "\u2212"),
+           lineheight = 1, family = letra) +
+  # Desviación condicional
+  annotate("segment", x = 5600, xend = 5600, y = en_recta(5600), 
+           yend = en_recta(5600) + sigma_modelo, colour = "#A8701A", linewidth = 0.7,
+           arrow = arrow(length = unit(0.06, "in"), ends = "both", type = "closed")) +
+  annotate("text", x = 6500, y = 9, hjust = 1, size = 2.9, fontface = "bold", 
+           label = sprintf("Desviación: %.2f", sigma_modelo), colour = "#A8701A", family = letra) +
+  scale_y_continuous(limits = c(-4, 37)) +
+  labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m\u00b2)")
+# r cuadrado como parte de la variación total
+partes <- data.frame(parte = factor(c("Explicada", "No explicada"), c("No explicada", "Explicada")),
+                     valor = c(r2, 1 - r2))
+g_r2 <- ggplot(partes, aes(x = 1, y = valor, fill = parte)) +
+  geom_col(width = 0.9) +
+  annotate("text", x = 1, y = c(r2 / 2, (1 + r2) / 2), size = 2.7, lineheight = 1, family = letra,
+           colour = c("white", tinta), fontface = c("bold", "plain"),
+           label = c(sprintf("r\u00b2\n%.1f %%\nexplicado", 100 * r2), "No\nexplicado")) +
+  scale_fill_manual(values = c("#E9E4E6", verde)) +
+  labs(x = "Variación\ndel precio", y = NULL) +
+  theme(legend.position = "none", axis.text = element_blank(),
+        panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+        axis.title.x = element_text(lineheight = 1))
+con_interpretacion(fig_salida(resumen, marcas, notas, tam = 2.4),
+                   patchwork::wrap_plots(g_modelo, g_r2, widths = c(4.4, 1)), length(resumen))
 ```
 
 La figura señala los valores que ya conocemos. La tabla de coeficientes muestra el intercepto y la pendiente. Junto a cada uno aparecen el error estándar (`Std. Error`), el valor t (`t value`) y el valor p (`Pr(>|t|)`), que usaremos en la siguiente sección para hacer inferencia.
@@ -513,12 +555,31 @@ El error estándar $\text{EE}(b)$ mide la incertidumbre de la estimación. Cuant
 
 ```{r}
 #| label: fig-resumen-ee
-#| fig-cap: "Error estándar de la pendiente en el resumen del modelo"
-#| fig-asp: 0.17
+#| fig-cap: "Error estándar de la pendiente en el resumen y en la distribución muestral de la pendiente"
+#| fig-asp: 0.62
 #| echo: false
 coefs <- resumen[seq(fila("^Coefficients"), fila("^dist_to"))]
 valores <- strsplit(coefs[4], " +")[[1]]
-fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("Std. Error", valores[3]), color = magenta))
+pendiente <- unname(coef(modelo)[2])
+ee <- summary(modelo)$coefficients[2, 2]
+gl <- df.residual(modelo)
+con_signo <- function(v, d) gsub("-", "\u2212", formatC(v, format = "f", digits = d))
+g_ee <- curva(function(x) dt((x - pendiente) / ee, gl), pendiente + c(-4.2, 4.2) * ee, alto = 1.25) +
+  marca(pendiente, 1.02) +
+  marca(pendiente + ee, exp(-0.5), magenta, tipo = "22") +
+  annotate("segment", x = pendiente, xend = pendiente + ee, y = 0.45, yend = 0.45,
+           colour = magenta, linewidth = 0.9,
+           arrow = arrow(length = unit(0.07, "in"), ends = "both", type = "closed")) +
+  rotulo(pendiente, 1.13, paste("Pendiente de la muestra:", con_signo(pendiente, 7))) +
+  guia(pendiente + 0.6 * ee, 0.48, pendiente + 1.5 * ee, 0.76) +
+  annotate("text", x = pendiente + 1.55 * ee, y = 0.8, hjust = 0, size = 2.9, fontface = "bold",
+           label = paste0("Un error estándar:\n", con_signo(ee, 7)), colour = magenta, 
+           family = letra, lineheight = 1) +
+  scale_x_continuous(breaks = pendiente + seq(-4, 4, 2) * ee, labels = function(v) con_signo(v, 5)) +
+  labs(x = "Pendientes que se obtendrían con otras muestras")
+con_interpretacion(
+  fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("Std. Error", valores[3]), color = magenta)),
+  g_ee, length(coefs))
 ```
 
 En nuestro modelo, $b = -0.0021973$ y $\text{EE}(b) = 0.0001188$. Se ajustó con 414 viviendas, así que los grados de libertad son:
@@ -573,10 +634,28 @@ En el resumen del modelo aparece en la columna `t value`:
 
 ```{r}
 #| label: fig-resumen-t
-#| fig-cap: "Valor t de la pendiente en el resumen del modelo"
-#| fig-asp: 0.17
+#| fig-cap: "Valor t de la pendiente en el resumen y su distancia respecto a la hipótesis nula"
+#| fig-asp: 0.6
 #| echo: false
-fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("t value", valores[4]), color = magenta))
+valor_t <- as.numeric(valores[4])
+critico_t <- qt(0.975, gl)
+g_t <- curva(function(x) dt(x, gl), c(-21.5, 5), 
+             list("#A0134F" = c(-Inf, -critico_t), "#A0134F" = c(critico_t, Inf)), alto = 1.3) +
+  marca(0, 0.98, tipo = "22") +
+  marca(valor_t, 1.02, azul, grosor = 1.1) +
+  rotulo(0, 1.17, "H[0]: beta == 0", formula = TRUE, tam = 3.2) +
+  annotate("text", x = valor_t, y = 1.14, label = paste("t =", con_signo(valor_t, 1)), size = 3.2,
+           colour = azul, fontface = "bold", family = letra) +
+  annotate("segment", x = -0.3, xend = valor_t + 0.3, y = 0.62, yend = 0.62, colour = azul,
+           linewidth = 0.7, arrow = arrow(length = unit(0.08, "in"), type = "closed")) +
+  rotulo(valor_t / 2 - 0.8, 0.74, sprintf("%.1f errores estándar por debajo de 0", abs(valor_t))) +
+  guia(-2.6, 0.06, -4.2, 0.24) +
+  rotulo(-4.4, 0.3, "Zona de rechazo: menos de \u22121.97", h = 1) +
+  scale_x_continuous(breaks = seq(-20, 5, 5), labels = function(v) con_signo(v, 0)) +
+  labs(x = "Valor t")
+con_interpretacion(
+  fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("t value", valores[4]), color = azul)),
+  g_t, length(coefs))
 ```
 
 El valor es -18.5. Calculamos la probabilidad de obtener un valor tan extremo o más si $H_0$ fuera cierta, con la distribución t y 412 grados de libertad:
@@ -590,10 +669,28 @@ R muestra este valor p en la última columna de la tabla, acompañado de asteris
 
 ```{r}
 #| label: fig-resumen-p
-#| fig-cap: "Valor p de la pendiente en el resumen del modelo"
-#| fig-asp: 0.17
+#| fig-cap: 'Valor p de la pendiente en el resumen y como área bajo la distribución nula, comparado con un ejemplo de $t = -1.2$'
+#| fig-asp: 0.6
 #| echo: false
-fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("Pr(>|t|)", paste(valores[5:6], collapse = " ")), color = magenta))
+panel_p <- function(t, titulo, texto, eje) {
+  lim <- c(-1, 1) * max(4.2, abs(t) + 2.5)
+  curva(function(x) dt(x, gl), lim, list("#A0134F" = c(-Inf, t), "#A0134F" = c(-t, Inf)), alto = 1.3) +
+    marca(t, 0.62, magenta) + marca(-t, 0.62, magenta) +
+    annotate("text", x = 1.08 * c(t, -t), y = 0.71, hjust = if (abs(t) < 4) c(1, 0) else 0.5, label = con_signo(c(t, -t), 1), size = 2.7,
+             family = letra, colour = tinta) +
+    annotate("text", x = lim[1], y = 1.22, label = titulo, hjust = 0, size = 2.9, fontface = "bold",
+             family = letra, colour = tinta) +
+    annotate("text", x = lim[1], y = 1.07, label = texto, hjust = 0, size = 2.8, fontface = "bold",
+             family = letra, colour = magenta) +
+    scale_x_continuous(breaks = eje, labels = function(v) con_signo(v, 0)) +
+    labs(x = "Valor t")
+}
+g_p <- patchwork::wrap_plots(
+  panel_p(-1.2, "Ejemplo", sprintf("Valor p: %.2f", 2 * pt(-1.2, gl)), seq(-4, 4, 2)),
+  panel_p(valor_t, "Nuestro modelo", "Valor p: casi 0", seq(-20, 20, 10)))
+con_interpretacion(
+  fig_salida(coefs, data.frame(fila = c(2, 4), texto = c("Pr(>|t|)", paste(valores[5:6], collapse = " ")), color = magenta)),
+  g_p, length(coefs))
 ```
 
 El valor p es mucho menor que 0.05, así que rechazamos la hipótesis nula: la distancia al metro y el precio están asociados en la población. El intervalo de confianza lleva a la misma conclusión, porque no incluye el 0 y todos sus valores son negativos.
@@ -757,6 +854,10 @@ grafico$points3d(puntos$x1, puntos$x2, puntos$y, pch = 16, col = magenta)
 
 Con más de dos ya no es posible dibujar el modelo, y la interpretación se apoya en sus coeficientes.
 
+En la siguiente simulación, el plano se ajusta a los precios de las viviendas, según su distancia al metro y las tiendas cercanas. El gráfico gira al arrastrarlo.
+
+{{< datafora plano-regresion >}}
+
 ### Modelo de regresión múltiple
 
 La ecuación añade un coeficiente por cada variable explicativa:
@@ -875,7 +976,8 @@ Podemos representarla en un mapa de calor con `dlookr`:
 ```{r}
 #| label: fig-casas-correlacion
 #| fig-cap: "Correlación entre la distancia al metro y las tiendas cercanas"
-#| fig-asp: 0.55
+#| fig-asp: 0.62
+#| fig-width: 7
 library(dlookr)
 
 casas %>% 
@@ -1264,72 +1366,93 @@ Existen otros modelos de regresión para otros tipos de datos: regresión logís
 
 ## Ejercicios
 
-**1.** En un modelo de regresión lineal simple, ¿cuál de las siguientes afirmaciones describe correctamente el significado de la pendiente ($\beta$)?
+Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios de código usan `taiwan_casas.csv`, `satisfaccion.csv` y `glosario.csv`.
 
-A)  Es el valor promedio de la variable respuesta.\
-B)  Es el valor esperado de $y$ cuando $x = 0$.\
-C)  Es el cambio promedio en $y$ por cada unidad adicional en $x$.\
-D)  Es el punto donde la recta cruza el eje $x$.
+### Comprensión {.unnumbered .unlisted}
 
-**2.** En R, ¿cuál de estas fórmulas se utiliza para ajustar un modelo de regresión lineal múltiple sin interacción?
+**1.** En una regresión lineal simple, ¿qué representa la pendiente $\beta$?
 
-A)  `lm(y = x1 + x2, data = df)`\
-B)  `lm(y ~ x1 + x2, data = df)`\
-C)  `lm(x1 + x2 ~ y, data = df)`\
-D)  `lm(y ~ x1 * x2 * x3, data = df)`
+a)  El valor promedio de la variable respuesta
+b)  El valor esperado de $y$ cuando $x = 0$
+c)  El cambio promedio en $y$ por cada unidad adicional de $x$
+d)  El punto donde la recta cruza el eje $x$
 
-**3.** ¿Qué significa el término $\hat{y}_i$ en un modelo de regresión?
+**2.** Un modelo tiene un coeficiente de determinación $R^2$ de 0.67. ¿Qué significa?
 
-A)  Es el error cuadrático medio del modelo.\
-B)  Es el valor observado de la variable dependiente.\
-C)  Es el valor predicho por el modelo para la observación $i$.\
-D)  Es el coeficiente estimado para la variable independiente $x_i$.
+a)  El modelo es significativo en el 67% de los casos.
+b)  El modelo explica el 67% de la variabilidad de $y$ en los datos.
+c)  El modelo acierta el 67% de sus predicciones.
+d)  La correlación entre $x$ e $y$ es de 0.67.
 
-**4.** ¿Qué indica un coeficiente de determinación $R^2$ igual a 0.67?
+**3.** En el modelo `lm(y ~ x * z)`, ¿qué representa el coeficiente de `x:z`?
 
-A)  El modelo es significativo en un 67% de los casos.\
-B)  El 67% de la varianza total de $y$ es explicada por el modelo.\
-C)  El modelo tiene un 67% de precisión para predecir nuevas observaciones.\
-D)  El valor predicho es 0.67 veces el valor observado.
+a)  La suma de los efectos de $x$ y de $z$
+b)  El valor esperado de $y$ cuando $x$ y $z$ valen cero
+c)  La correlación entre $x$ y $z$
+d)  El cambio en la pendiente de $x$ por cada unidad adicional de $z$
 
-**5.** En un modelo con interacción como `lm(y ~ x * z)`, ¿qué significa el término `x:z`?
+**4.** En el gráfico "Residuals vs Fitted", los residuos forman una curva en lugar de repartirse alrededor de cero. ¿Qué indica?
 
-A)  Es el efecto total combinado de $x$ y $z$.\
-B)  Es el valor promedio del modelo cuando $x = z = 0$.\
-C)  Representa el cambio en la pendiente de $x$ dependiendo del valor de $z$.\
-D)  Es el coeficiente de correlación entre $x$ y $z$.
+a)  Los residuos siguen una distribución normal.
+b)  Las variables explicativas están muy correlacionadas entre sí.
+c)  La relación no es lineal y el modelo no recoge su forma.
+d)  El modelo tiene un $R^2$ cercano a 1.
 
-**6.** ¿Cuál de los siguientes supuestos es necesario para que los valores p del modelo lineal clásico sean confiables?
+**5.** ¿Qué significa controlar por una variable en una regresión múltiple?
 
-A)  Que las variables independientes estén normalizadas.\
-B)  Que los residuos del modelo sigan una distribución normal.\
-C)  Que todas las variables tengan media cero.\
-D)  Que $R^2$ sea mayor a 0.5.
+a)  Estimar el efecto de una variable explicativa manteniendo constantes las demás
+b)  Conservar en el modelo solo la variable con el p-valor más pequeño
+c)  Eliminar los casos con valores atípicos en esa variable
+d)  Asignar al azar los valores de esa variable a las personas del estudio
 
-**7.** ¿Qué observación es correcta sobre el uso del gráfico Residuals vs Fitted en regresión?
+### Código {.unnumbered .unlisted}
 
-A)  Permite verificar si los residuos siguen una distribución normal.\
-B)  Permite medir la correlación entre las variables explicativas.\
-C)  Permite evaluar si la relación entre $x$ e $y$ es aproximadamente lineal.\
-D)  Permite identificar si el modelo cumple con la distribución binomial.
+**6.** Este código produce un error. Encuentra la causa y corrígelo.
 
-**8.** ¿Qué función usamos en R para evaluar la multicolinealidad entre variables explicativas?
+``` r
+casas = read_csv("datos/taiwan_casas.csv")
 
-A)  `summary()`\
-B)  `cor()`\
-C)  `vif()`\
-D)  `resid()`
+casas %>% 
+  lm(price_twd_msq ~ n_convenience)
+```
 
-**9.** Si el modelo lineal simple tiene un error estándar residual ($\sigma$) de 3.25, ¿qué interpretación es más adecuada?
+**7.** La función `predict()` calcula el valor que predice un modelo para casos nuevos, que se indican en un data frame:
 
-A)  El valor estimado del intercepto es 3.25.\
-B)  En promedio, los valores de $y$ se desvían 3.25 unidades de la recta ajustada.\
-C)  El valor de la pendiente tiene una significancia de 3.25.\
-D)  $R^2$ debe ser mayor a 0.325 para ser aceptable.
+``` r
+modelo = lm(price_twd_msq ~ n_convenience, data = casas)
 
-**10.** ¿Cuál de las siguientes afirmaciones representa mejor la lógica de "control estadístico" en regresión múltiple?
+predict(modelo, data.frame(n_convenience = 5))
+predict(modelo, data.frame(n_convenience = 40))
+```
 
-A)  Es usar una regresión para seleccionar solo la variable más significativa.\
-B)  Es estimar el efecto de una variable manteniendo constantes las demás.\
-C)  Es aplicar transformaciones logarítmicas para mejorar el modelo.\
-D)  Es usar solo variables independientes no correlacionadas.
+Interpreta las dos predicciones. La primera es razonable y la segunda no. Usa `range(casas$n_convenience)` para explicar por qué.
+
+**8.** Ajusta un modelo del precio por metro cuadrado (`price_twd_msq`) en función de la distancia al metro (`dist_to_mrt_m`) y del número de tiendas de conveniencia cercanas (`n_convenience`).
+
+``` r
+modelo_multiple = lm(price_twd_msq ~ dist_to_mrt_m + n_convenience, 
+                     data = casas)
+summary(modelo_multiple)
+```
+
+Dos viviendas tienen el mismo número de tiendas cercanas, pero una está 500 metros más lejos del metro. ¿Cuál es la diferencia de precio que estima el modelo? Recuerda que el precio está en decenas de miles de dólares taiwaneses.
+
+**9.** Con los datos de `satisfaccion.csv`, el capítulo ajustó este modelo con interacción:
+
+``` r
+satisfaccion = read_csv("datos/satisfaccion.csv")
+modelo_interaccion = lm(satisfaccion ~ ingreso * zona, 
+                        data = satisfaccion)
+coef(modelo_interaccion)
+```
+
+Calcula la pendiente del ingreso en la zona rural y en la zona urbana. ¿Cuántos puntos de satisfacción se asocian, en cada zona, con 1000 soles más de ingreso?
+
+### Caso {.unnumbered .unlisted}
+
+**10.** La base `glosario.csv` contiene la edad, el género, el ingreso y el nivel educativo de 500 personas. ¿Qué características se asocian con el ingreso?
+
+i)  Representa la relación entre `Edad` e `Ingreso`.
+ii) Ajusta un modelo de `Ingreso` en función de `Edad`, `Educacion` y `Genero`.
+iii) Revisa los residuos con `plot(modelo, which = 1)`.
+iv) Escribe un párrafo de cinco o seis oraciones con la respuesta. Interpreta el coeficiente de la edad, explica qué ocurre con la educación, indica el $R^2$ ajustado y aclara por qué estos resultados no demuestran causalidad.

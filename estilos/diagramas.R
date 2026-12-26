@@ -39,7 +39,7 @@ dibujar_tabla <- function(datos, x, y, anchos, fondos = NULL, apagadas = NULL,
   if (!is.null(apagadas)) {
     a <- rep(FALSE, nrow(d))
     a[d$fila > 1] <- apagadas[celda[d$fila > 1, , drop = FALSE]]
-    d$color[a] <- "#A89DA2"
+    d$color[a] <- "#7F7479"
   }
   list(
     geom_rect(data = d, aes(xmin = x0, xmax = x1, ymin = y1 - alto, ymax = y1),
@@ -293,4 +293,13 @@ caracteres <- function(lineas, y, ancho) {
   d <- data.frame(letra_i = unlist(partes), x = 0.15 + (sequence(lengths(partes)) - 0.5) * ancho,
                   y = rep(y, lengths(partes)))
   d[d$letra_i != " ", ]
+}
+
+# Resultado de R arriba y su interpretación en un gráfico debajo
+#   tabla   lo que devuelve fig_salida()
+#   lineas  cantidad de líneas del resultado, para calcular su altura
+con_interpretacion <- function(tabla, grafico, lineas) {
+  alto <- (0.36 * lineas + 0.2) / 10 * ancho_texto
+  patchwork::wrap_plots(patchwork::wrap_elements(full = tabla), grafico, ncol = 1) +
+    patchwork::plot_layout(heights = grid::unit(c(alto, 1), c("in", "null")))
 }

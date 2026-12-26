@@ -1,0 +1,62 @@
+// Valores de estadistica.js que datafora.R compara con los de R
+const E = require("../estadistica.js");
+const casos = [];
+const probar = (r, js) => casos.push({ r, js });
+for (const x of [-3.2, -1, 0, 0.4, 1.96, 4]) {
+  probar(`dnorm(${x}, 1, 2)`, E.dnorm(x, 1, 2));
+  probar(`pnorm(${x}, 1, 2)`, E.pnorm(x, 1, 2));
+  for (const gl of [1, 4, 29, 60]) {
+    probar(`dt(${x}, ${gl})`, E.dt(x, gl));
+    probar(`pt(${x}, ${gl})`, E.pt(x, gl));
+  }
+}
+for (const p of [0.005, 0.1, 0.5, 0.95, 0.995]) probar(`qnorm(${p})`, E.qnorm(p));
+for (const x of [0.05, 0.8, 2.8, 5.9, 11, 38]) {
+  for (const gl of [1, 2, 5, 20]) {
+    probar(`dchisq(${x}, ${gl})`, E.dchisq(x, gl));
+    probar(`pchisq(${x}, ${gl})`, E.pchisq(x, gl));
+    for (const gl2 of [5, 40, 100]) {
+      probar(`df(${x}, ${gl}, ${gl2})`, E.df(x, gl, gl2));
+      probar(`pf(${x}, ${gl}, ${gl2})`, E.pf(x, gl, gl2));
+    }
+  }
+  probar(`dexp(${x}, 0.5)`, E.dexp(x, 0.5));
+  probar(`pexp(${x}, 0.5)`, E.pexp(x, 0.5));
+  probar(`punif(${x}, 2, 8)`, E.punif(x, 2, 8));
+}
+for (const k of [0, 1, 4, 10, 25]) {
+  probar(`dbinom(${k}, 50, 0.3)`, E.dbinom(k, 50, 0.3));
+  probar(`dbinom(${k}, 10, 0.95)`, E.dbinom(k, 10, 0.95));
+  probar(`dpois(${k}, 3.5)`, E.dpois(k, 3.5));
+  probar(`dgeom(${k}, 0.3)`, E.dgeom(k, 0.3));
+}
+for (const u of [0.001, 0.2, 0.5, 0.975]) probar(`qbinom(${u}, 1500, 0.4)`, E.binomialInversa(1500, 0.4)(u));
+const x = [1, 2, 4, 7, 9], y = [3, 2, 6, 5, 11], g = E.regresion(x, y);
+const xy = `x = c(${x}); y = c(${y}); `;
+probar(`${xy}unname(coef(lm(y ~ x))[1])`, g.intercepto);
+probar(`${xy}unname(coef(lm(y ~ x))[2])`, g.pendiente);
+probar(`${xy}cor(x, y)`, g.r);
+probar(`${xy}sum(resid(lm(y ~ x))^2)`, g.sce);
+probar(`${xy}sd(y)`, E.desviacion(y));
+const w = [4, 1, 3, 2, 6], pl = E.plano(x, w, y);
+["a", "b1", "b2"].forEach((k, i) => probar(`${xy}w = c(${w}); unname(coef(lm(y ~ x + w))[${i + 1}])`, pl[k]));
+probar(`${xy}w = c(${w}); summary(lm(y ~ x + w))$r.squared`, pl.r2);
+for (const p of [0, 0.1, 0.25, 0.5, 0.75, 1]) probar(`${xy}unname(quantile(y, ${p}))`, E.cuantil(y, p));
+for (const gl of [3, 19.4, 198]) probar(`qt(0.975, ${gl})`, E.qt(0.975, gl));
+const t = E.pruebaT(y, x);
+probar(`${xy}unname(t.test(y, x)$statistic)`, t.t);
+probar(`${xy}unname(t.test(y, x)$parameter)`, t.gl);
+probar(`${xy}t.test(y, x)$p.value`, t.p);
+probar(`${xy}t.test(y, x)$conf.int[1]`, t.desde);
+const z = [6, 8, 9, 12], a = E.anova([x, y, z]);
+const xyz = `${xy}z = c(${z}); a = summary(aov(c(x, y, z) ~ rep(c("x", "y", "z"), c(5, 5, 4))))[[1]]; `;
+probar(`${xyz}a[1, "F value"]`, a.f);
+probar(`${xyz}a[1, "Pr(>F)"]`, a.p);
+probar(`${xyz}a[2, "Mean Sq"]`, a.cmDentro);
+const c = E.chiCuadrado([[94, 66], [94, 103], [58, 85]]);
+const tabla = "chisq.test(matrix(c(94, 66, 94, 103, 58, 85), ncol = 2, byrow = TRUE), correct = FALSE)";
+probar(`unname(${tabla}$statistic)`, c.chi);
+probar(`${tabla}$p.value`, c.p);
+probar(`${tabla}$expected[3, 2]`, c.esperados[2][1]);
+probar(`${xy}scale(y)[4, 1]`, E.estandarizar(y)[3]);
+console.log(JSON.stringify(casos));

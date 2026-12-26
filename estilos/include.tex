@@ -13,6 +13,10 @@
 \definecolor{fondolibro}{HTML}{F6F2F0}
 \definecolor{notalibro}{HTML}{75686D}
 
+% Conserva las letras de cada gráfico. Sin esto LaTeX las cambia por las suyas
+% y pierde símbolos como el cuadrado de m². Debe ir antes de los paquetes.
+\pdfinclusioncopyfonts=1
+
 % --- Letras ------------------------------------------------------
 \usepackage[nomath,scaled=0.88]{inter}      % Títulos, leyendas y encabezados
 \edef\letratitulos{\sfdefault}
@@ -95,12 +99,14 @@
 \usepackage[most]{tcolorbox}
 
 % Código: fondo claro y línea azul. Las líneas largas se dividen.
+\newcommand{\codigodivisible}{true} % false dentro de los ejercicios
+\newcommand{\bordecodigo}{2pt}         % más fino en los ejercicios
 \AtBeginDocument{%
   \DefineVerbatimEnvironment{Highlighting}{Verbatim}{%
     commandchars=\\\{\}, breaklines, breaksymbolleft={}, breakindent=2em}%
   \renewenvironment{Shaded}
-    {\begin{tcolorbox}[breakable, enhanced, boxrule=0pt, frame hidden,
-       sharp corners, colback=fondolibro, borderline west={2pt}{0pt}{azullibro},
+    {\begin{tcolorbox}[breakable/.expand once=\codigodivisible, enhanced, boxrule=0pt, frame hidden,
+       sharp corners, colback=fondolibro, borderline west={\bordecodigo}{0pt}{azullibro},
        left=8pt, right=4pt, top=1pt, bottom=1pt,
        before skip=8pt plus 2pt, after skip=6pt plus 2pt]}
     {\end{tcolorbox}}%
@@ -129,9 +135,6 @@
 
 % --- Figuras y tablas --------------------------------------------
 \usepackage{graphicx}
-% Conserva las letras de cada gráfico. Sin esto LaTeX las cambia por las suyas
-% y pierde símbolos como el cuadrado de m².
-\pdfinclusioncopyfonts=1
 \usepackage{float}
 % Las figuras pueden pasar a la página siguiente, pero no salen de su sección
 \usepackage[section]{placeins}
@@ -175,8 +178,9 @@
 \makeatother
 % El título, el encabezado y las primeras filas de una tabla van juntos
 \usepackage{needspace}
+\newcommand{\espaciotabla}{100pt}
 \AtBeginEnvironment{longtable}{%
-  \Needspace{100pt}%
+  \Needspace{\espaciotabla}%
   \sffamily\footnotesize
   \renewcommand{\arraystretch}{1.45}%
   \renewcommand{\toprule}{\rowcolor{azulclaro}}%
@@ -193,6 +197,108 @@
 \newcommand{\lineaencabezado}{\noalign{\vskip 1.5pt}\arrayrulecolor{azullibro}\specialrule{0.8pt}{0pt}{2.5pt}\arrayrulecolor{lineatabla}}
 \newcommand{\notaresultado}[1]{{\par\nopagebreak\vspace{1pt}\noindent\hspace*{10pt}%
   \parbox{\dimexpr\linewidth-10pt}{\raggedright\sffamily\scriptsize\color{notalibro}#1}\par\addvspace{4pt}}}
+
+% --- Ejercicios y solucionario (estilos/ejercicios.lua) ----------
+% Cada nivel tiene un color, que se usa en su título, los números, las letras
+% de las opciones y el borde del código. El número va en el margen izquierdo,
+% de modo que el código y las tablas conservan todo el ancho del texto.
+\definecolor{comprension}{HTML}{3D4EB0}
+\definecolor{codigo}{HTML}{2F7049}
+\definecolor{caso}{HTML}{A0134F}
+\definecolor{fondocodigo}{HTML}{FAF7F5}
+\usepackage{multicol}
+
+% Título del nivel: línea de color, nombre y rango de ejercicios sobre un
+% fondo claro. El del caso va dentro de su recuadro.
+\newcommand{\nivel}[3]{%
+  \par\Needspace{225pt}%
+  \ifstrequal{#1}{caso}
+    {\gdef\titulocaso{{\rmfamily\fontsize{14}{17}\selectfont #2\hfill\sffamily\scriptsize #3}}}
+    {\begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, frame hidden,
+       colback=#1!8, borderline north={1.4pt}{0pt}{#1},
+       left=9pt, right=9pt, top=6pt, bottom=5pt, boxsep=0pt,
+       before skip=22pt plus 4pt, after skip=12pt]%
+       \color{#1}\rmfamily\fontsize{14}{17}\selectfont #2\hfill\sffamily\scriptsize #3%
+     \end{tcolorbox}\nopagebreak}}
+\newcommand{\nivelsolucion}[2]{%
+  \par\ifstrequal{#1}{caso}{\Needspace{270pt}}{\Needspace{165pt}}\addvspace{14pt}%
+  {\noindent\rmfamily\fontsize{13}{16}\selectfont\color{#1}#2\enspace
+   \color{#1!45}\leaders\hrule height 3.7pt depth -3.1pt\hfill\kern0pt\par}%
+  \nopagebreak\addvspace{5pt}}
+
+% Número del ejercicio. No ocupa espacio dentro del texto.
+\newcommand{\numeroejercicio}[1]{%
+  \leavevmode\llap{\smash{\tcbox[on line, enhanced, arc=2pt, boxrule=0pt, frame hidden,
+    colback=colornivel, left=0pt, right=0pt, top=2.6pt, bottom=2.6pt, boxsep=0pt]{%
+      \makebox[15pt][c]{\sffamily\bfseries\footnotesize\color{white}#1}}}\hspace{8pt}}\ignorespaces}
+
+% En las secciones de ejercicios y en el solucionario, el código y las tablas llevan un diseño más ligero
+\newcommand{\disenoligero}{%
+  \renewcommand{\bordecodigo}{1pt}\colorlet{azullibro}{notalibro!60}%
+  \colorlet{fondolibro}{fondocodigo}%
+  \renewcommand{\espaciotabla}{165pt}\renewcommand{\codigodivisible}{false}}
+\newcommand{\usarcolor}[1]{%
+  \colorlet{colornivel}{#1}\colorlet{azullibro}{#1!60}\colorlet{azulclaro}{#1!9}}
+\newenvironment{ejercicio}[1]
+  {\par\Needspace{190pt}\usarcolor{#1}}
+  {\par\addvspace{15pt plus 4pt}}
+% Los ejercicios cortos no se dividen entre dos páginas
+\newlength{\parskiplibro}
+\newenvironment{ejerciciojunto}[1]
+  {\par\usarcolor{#1}\setlength{\parskiplibro}{\parskip}%
+   \noindent\begin{minipage}{\linewidth}\setlength{\parskip}{\parskiplibro}}
+  {\end{minipage}\par\addvspace{15pt plus 4pt}}
+\newenvironment{solucion}[1]
+  {\par\usarcolor{#1}}
+  {\par\addvspace{11pt plus 3pt}}
+
+% El caso va en un recuadro con su título en la parte superior
+\newenvironment{caso}[1]
+  {\par\usarcolor{#1}\colorlet{fondolibro}{white}%
+   \begin{tcolorbox}[enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+     colback=#1!5, colbacktitle=#1, coltitle=white, title=\titulocaso,
+     toptitle=6pt, bottomtitle=5pt, titlerule=0pt, boxsep=0pt,
+     left=13pt, right=13pt, top=11pt, bottom=12pt,
+     before upper={\setlength{\parskip}{5pt plus 1pt}},
+     before skip=24pt plus 4pt, after skip=8pt]}
+  {\end{tcolorbox}}
+
+% Opciones de respuesta: letra en un círculo de línea fina. En el
+% solucionario, la letra correcta va en un círculo lleno.
+\newcommand{\circulo}[3]{%
+  \tcbox[on line, enhanced, circular arc, boxrule=0.5pt, colframe=colornivel!#1, colback=#2,
+    boxsep=0pt, left=0pt, right=0pt, top=0pt, bottom=0pt]{%
+    \makebox[11pt][c]{\rule[-3.2pt]{0pt}{11pt}\sffamily\scriptsize #3}}}
+\newcommand{\letraopcion}[1]{\circulo{60}{white}{\color{colornivel}#1}}
+\makeatletter
+\newlist{opciones}{enumerate}{1}
+\setlist[opciones]{label=\letraopcion{\alph*}, leftmargin=19pt, labelsep=7pt,
+  labelwidth=12pt, align=left, itemsep=3.5pt, topsep=4pt}
+\newenvironment{opcionescortas}
+  {\setlength{\multicolsep}{6pt}\setlength{\columnsep}{14pt}\raggedcolumns
+   \begin{multicols}{2}\begin{opciones}[topsep=0pt]}
+  {\end{opciones}\end{multicols}}
+\newenvironment{opcioncodigo}
+  {\begin{minipage}[t]{\linewidth}\vspace{-13pt}}
+  {\end{minipage}\par\vspace{9pt}}
+% Números romanos en minúscula. babel los cambia por versalitas en español.
+\newcommand{\romanomenor}[1]{\expandafter\@romanomenor\csname c@#1\endcsname}
+\newcommand{\@romanomenor}[1]{\romannumeral#1}
+\AddEnumerateCounter{\romanomenor}{\@romanomenor}{viii}
+\newlist{incisos}{enumerate}{1}
+\setlist[incisos]{label={\rmfamily\itshape\color{colornivel}\romanomenor*},
+  leftmargin=18pt, labelsep=6pt, labelwidth=12pt, align=left, itemsep=3pt, topsep=4pt}
+\makeatother
+
+% Solucionario: letra correcta y respuesta de ejemplo
+\newcommand{\respuestaletra}[1]{%
+  {\rmfamily\itshape\color{colornivel}Respuesta}\hspace{4pt}%
+  \circulo{100}{colornivel}{\bfseries\color{white}#1}\hspace{6pt}\ignorespaces}
+\newtcolorbox{respuestaejemplo}{enhanced, unbreakable, sharp corners, boxrule=0pt, frame hidden,
+  colback=colornivel!5, borderline west={1pt}{0pt}{colornivel},
+  left=13pt, right=13pt, top=8pt, bottom=8pt, boxsep=0pt, before skip=11pt plus 2pt, after skip=11pt plus 2pt,
+  before upper={\setlength{\parskip}{5pt plus 1pt}%
+    {\rmfamily\itshape\color{colornivel}Respuesta de ejemplo\par}}}
 
 % --- Soporte manual para caracteres Unicode tipo bloque (sparklines) ---
 \DeclareUnicodeCharacter{2581}{\rule{1ex}{0.2ex}} % ▁

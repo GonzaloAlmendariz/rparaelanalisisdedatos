@@ -1,0 +1,116 @@
+// Datáfora interactiva: formatos y piezas de los gráficos, comunes a todas las simulaciones.
+(function () {
+  "use strict";
+  const E = window.DataforaEstadistica;
+
+  // Colores de los gráficos del libro (estilos/tema_libro.R)
+  const C = { magenta: "#a0134f", azul: "#7486ee", ocre: "#b87a14", verde: "#4fa070",
+    petroleo: "#0b5e90", gris: "#958b90", suave: "#ece7e9", tinta: "#331723", tinta2: "#6a505b" };
+
+  // Formatos -----------------------------------------------------------------
+  function num(v, d = 0) {
+    if (!Number.isFinite(v)) return "sin dato";
+    const t = Math.abs(v).toFixed(d), signo = v < 0 && Number(t) !== 0 ? "\u2212" : "";
+    let [entero, decimal] = t.split(".");
+    if (entero.length > 4) entero = entero.replace(/\B(?=(\d{3})+$)/g, "\u00a0");
+    return signo + entero + (decimal ? `.${decimal}` : "");
+  }
+  const pct = (v, d = 1) => num(100 * v, d) + "\u00a0%";
+  const plural = (n, uno, varios) => `${num(n)}\u00a0${n === 1 ? uno : varios}`;
+
+  // Piezas de los gráficos -----------------------------------------------------
+  function escala(d0, d1, r0, r1) {
+    const f = (v) => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+    f.inversa = (p) => d0 + (p - r0) / (r1 - r0) * (d1 - d0);
+    f.dominio = [d0, d1];
+    f.rango = [r0, r1];
+    return f;
+  }
+  function marcas(d0, d1, cantidad) {
+    const bruto = (d1 - d0) / Math.max(1, cantidad), base = 10 ** Math.floor(Math.log10(bruto));
+    const paso = [1, 2, 2.5, 5, 10].map((k) => k * base).find((k) => k >= bruto - 1e-12);
+    const lista = [];
+    for (let i = Math.ceil(d0 / paso - 1e-9); i * paso <= d1 + 1e-9 * paso; i++) lista.push(i * paso);
+    const texto = String(Number(paso.toPrecision(3)));
+    lista.decimales = texto.includes(".") ? texto.split(".")[1].length : 0;
+    return lista;
+  }
+  const P = (v) => Math.round(v * 100) / 100;
+  const linea = (x1, y1, x2, y2, color, grosor = 1, extra = "") =>
+    `<line x1="${P(x1)}" y1="${P(y1)}" x2="${P(x2)}" y2="${P(y2)}" stroke="${color}" stroke-width="${grosor}" ${extra}/>`;
+  const punto = (x, y, r, color, extra = "") =>
+    `<circle cx="${P(x)}" cy="${P(y)}" r="${r}" fill="${color}" ${extra}/>`;
+  const barra = (x, y, w, h, color, extra = "") =>
+    `<rect x="${P(x)}" y="${P(y)}" width="${P(Math.max(0, w))}" height="${P(Math.max(0, h))}" fill="${color}" ${extra}/>`;
+  // El borde blanco separa el rótulo de las líneas que quedan detrás
+  const texto = (x, y, t, ancla = "start", extra = "") =>
+    `<text x="${P(x)}" y="${P(y)}" text-anchor="${ancla}" ${extra}>${t}</text>`;
+  const trazo = (puntos) => puntos.map(([x, y], i) => `${i ? "L" : "M"}${P(x)} ${P(y)}`).join("");
+  const camino = (puntos, color, grosor = 2, extra = "") =>
+    `<path d="${trazo(puntos)}" fill="none" stroke="${color}" stroke-width="${grosor}" stroke-linejoin="round" ${extra}/>`;
+
+  function curva(f, sx, sy, desde = sx.dominio[0], hasta = sx.dominio[1], n = 240) {
+    const puntos = [];
+    for (let i = 0; i <= n; i++) {
+      const x = desde + (hasta - desde) * i / n;
+      puntos.push([sx(x), sy(Math.min(f(x), sy.dominio[1]))]);
+    }
+    return puntos;
+  }
+  function area(f, sx, sy, desde, hasta, color, opacidad = 0.5) {
+    desde = Math.max(desde, sx.dominio[0]);
+    hasta = Math.min(hasta, sx.dominio[1]);
+    if (hasta <= desde) return "";
+    const p = curva(f, sx, sy, desde, hasta, 160);
+    return `<path d="${trazo([[sx(desde), sy(0)], ...p, [sx(hasta), sy(0)]])}Z" fill="${color}" fill-opacity="${opacidad}"/>`;
+  }
+  function ejeX(sx, y, titulo, { fmt, arriba, lista } = {}) {
+    const [a, b] = sx.rango;
+    const m = lista || marcas(...sx.dominio, Math.max(3, (b - a) / 80));
+    let s = "";
+    for (const v of m) {
+      if (arriba !== undefined) s += linea(sx(v), arriba, sx(v), y, C.suave);
+      s += texto(sx(v), y + 18, fmt ? fmt(v) : num(v, m.decimales), "middle");
+    }
+    s += linea(a, y, b, y, C.tinta, 1);
+    if (titulo) s += texto((a + b) / 2, y + 40, titulo, "middle", 'class="df-eje"');
+    return capa(1, s);
+  }
+  function ejeY(sy, x0, x1, titulo, { fmt, cantidad = 4, lista, aire = 8, izquierda = 2 } = {}) {
+    const m = lista || marcas(...sy.dominio, cantidad);
+    let s = "";
+    for (const v of m) {
+      s += linea(x0, sy(v), x1, sy(v), C.suave);
+      s += texto(x0 - aire, sy(v) + 4, fmt ? fmt(v, m.decimales) : num(v, m.decimales), "end");
+    }
+    if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje"');
+    return capa(1, s);
+  }
+  const tirador = (x, y, color) =>
+    punto(x, y, 9, color, 'stroke="#fff" stroke-width="2.5" class="df-tirador"');
+
+  // Avance de una parte del movimiento, de 0 a 1. Arranca y termina despacio.
+  const tramo = (t, desde, hasta) => { const v = Math.max(0, Math.min(1, (t - desde) / (hasta - desde))); return v * v * (3 - 2 * v); };
+  const mezcla = (a, b, t) => a + (b - a) * t;
+
+  // Un grupo de piezas que aparece de a pocos. El grupo existe siempre, para que las demás piezas no cambien de orden.
+  const capa = (opacidad, s) => (opacidad <= 0 ? '<g opacity="0"></g>' : opacidad >= 1 ? `<g>${s}</g>` : `<g opacity="${opacidad.toFixed(3)}">${s}</g>`);
+
+  // Color intermedio entre dos colores
+  const tinte = (a, b, t) => (t <= 0 ? a : t >= 1 ? b : "#" + [1, 3, 5].map((i) =>
+    Math.round(mezcla(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, "0")).join(""));
+
+  // Histograma de frecuencias, con el valor inferior de cada intervalo
+  function intervalos(valores, desde, hasta, ancho) {
+    const n = Math.max(1, Math.ceil((hasta - desde) / ancho - 1e-9)), cuentas = new Array(n).fill(0);
+    for (const v of valores) {
+      const i = Math.floor((v - desde) / ancho + 1e-9);
+      if (i >= 0 && i < n) cuentas[i]++; else if (v === hasta) cuentas[n - 1]++;
+    }
+    return cuentas.map((cuenta, i) => ({ desde: desde + i * ancho, hasta: desde + (i + 1) * ancho, cuenta }));
+  }
+
+  // Cada archivo de simulaciones agrega las suyas a SIMS
+  window.Datafora = { E, C, P, SIMS: {}, RETOS: {}, num, pct, plural, escala, marcas, linea, punto, barra, texto, trazo,
+    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, tinte, intervalos };
+})();

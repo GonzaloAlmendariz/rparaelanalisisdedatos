@@ -22,12 +22,17 @@ book:
     - regr.qmd
     - glosariofunciones.qmd
     - solucionario.qmd
+    - datafora.qmd
     - references.qmd
 
   site-url: https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/
   repo-url: https://github.com/gonzaloalmendariz/rparaelanalisisdedatos
 
 bibliography: references.bib
+
+# Diseño de los ejercicios y del solucionario
+filters:
+  - estilos/ejercicios.lua
 
 format:
   html:
@@ -46,7 +51,9 @@ format:
 
     # Estilo propio y toggle para TOC móvil
     css: estilos/styles.css
-    include-after-body: estilos/toc-toggle.html
+    include-after-body:
+      - estilos/toc-toggle.html
+      - estilos/tablas-celular.html
 
   pdf:
     documentclass: scrreprt
@@ -68,5 +75,6 @@ format:
     toc: true
     number-sections: true
     cover-image: edicion/portada.jpg
+    css: estilos/epub.css
 
 editor: visual

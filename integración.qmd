@@ -830,6 +830,10 @@ Y listo! El nuevo `data.frame` ahora muestra los datos para cada año en que se 
 
 Ahora que hemos aprendido las funciones básicas de `dplyr`, vamos a ponerlas en práctica con ejemplos concretos.
 
+En la siguiente simulación puedes ver qué le hace cada función a una tabla pequeña, paso a paso.
+
+{{< datafora verbos-dplyr >}}
+
 **Calcular la esperanza de vida media y el total de población de cada continente en el 2007, ordenado por mayor esperanza de vida**
 
 Podemos filtrar los datos para el año 2007, agruparlos por continente, calcular la esperanza de vida media y el total de población, y luego ordenar los resultados por esperanza de vida media en orden descendente.
@@ -1541,182 +1545,115 @@ Para visualizar se emplea `ggplot2`, que construye gráficos en capas a partir d
 
 ## Ejercicios
 
-**1. Tienes un archivo llamado `datos_bienestar.csv`. ¿Cuál es la forma correcta de cargarlo en R usando el paquete `readr`?**
+Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios usan `gapminder.csv` y `datos_bienestar.csv`. Antes de empezar, carga los paquetes y los datos:
 
-a)  `read.csv("datos_bienestar.csv")`
+``` r
+library(tidyverse)
+library(janitor)
 
-b)  `library(readr)` seguido de `read_csv(datos_bienestar.csv)`
+gapminder = read_csv("datos/gapminder.csv")
+bienestar = read_csv("datos/datos_bienestar.csv") %>% 
+  clean_names()
+```
 
-c)  `library(readr)` seguido de `read_csv("datos_bienestar.csv")`
+### Comprensión {.unnumbered .unlisted}
 
-d)  `library(dplyr)` seguido de `read_csv("datos_bienestar.csv")`
+**1.** El archivo `datos_bienestar.csv` está en la carpeta `datos` de tu proyecto. ¿Qué código lo carga con el paquete `readr`?
 
-**2. Después de importar los datos, Flor notó que los nombres de las columnas contenían espacios y caracteres especiales. ¿Qué paquete y función usó para estandarizar los nombres de las columnas?**
+a)  `read.csv("datos/datos_bienestar.csv")`
+b)  `library(readr)` seguido de `read_csv(datos/datos_bienestar.csv)`
+c)  `library(readr)` seguido de `read_csv("datos/datos_bienestar.csv")`
+d)  `library(dplyr)` seguido de `read_csv("datos/datos_bienestar.csv")`
+
+**2.** Los nombres de las columnas de una base contienen espacios y mayúsculas. ¿Qué paquete y qué función los convierten a un formato uniforme?
 
 a)  `tidyr` y `drop_na()`
-
 b)  `janitor` y `clean_names()`
-
 c)  `dplyr` y `mutate()`
-
 d)  `tibble` y `glimpse()`
 
-**3. ¿Cómo puedes contar cuántos valores faltantes (`NA`) hay en la columna `ingreso_mensual` de un dataframe llamado `bienestar`?**
+**3.** ¿Qué código cuenta los valores faltantes (`NA`) de la columna `ingreso_mensual`?
 
 a)  `sum(bienestar$ingreso_mensual == NA)`
-
 b)  `is.na(bienestar$ingreso_mensual)`
-
 c)  `sum(is.na(bienestar$ingreso_mensual))`
+d)  `count(is.na(bienestar$ingreso_mensual))`
 
-d)  `measure(is.na(bienestar$ingreso_mensual))`
-
-**4. Flor quiere trabajar únicamente con las filas donde la región sea "Norte". ¿Qué código es correcto para este propósito?**
+**4.** Quieres trabajar solo con las localidades de la región Norte. ¿Qué código es correcto?
 
 a)  `filter(bienestar$region == "Norte")`
-
 b)  `bienestar %>% filter(region == "Norte")`
-
 c)  `bienestar %>% select(region == "Norte")`
-
 d)  `bienestar %>% filter(region = "Norte")`
 
-**5. Flor quiere crear una nueva columna llamada `acceso_clasificado` que clasifique el acceso a servicios básicos en "Alto" si es mayor al 70% y "Bajo" si no. ¿Qué código es correcto?**
+**5.** Quieres un gráfico de dispersión con el acceso a servicios en el eje horizontal, el ingreso mensual en el vertical y un color de punto para cada región. ¿Qué código es correcto?
 
-a)  `mutate(acceso_clasificado = ifelse(acceso_a_servicios > 70, "Alto", "Bajo"))`
+a)  ``` r
+    ggplot(bienestar, 
+           aes(x = acceso_a_servicios, 
+               y = ingreso_mensual, 
+               color = region)) +
+      geom_point()
+    ```
 
-b)  `mutate(acceso_a_servicios = ifelse(acceso_a_servicios > 70, "Alto", "Bajo"))`
+b)  ``` r
+    ggplot(bienestar, 
+           aes(x = ingreso_mensual, 
+               y = acceso_a_servicios, 
+               fill = region)) +
+      geom_point()
+    ```
 
-c)  `bienestar %>% mutate(acceso_clasificado = ifelse(acceso_a_servicios > 70, "Alto", "Bajo"))`
+c)  ``` r
+    ggplot(bienestar, 
+           aes(x = acceso_a_servicios, 
+               y = ingreso_mensual)) +
+      geom_point(color = region)
+    ```
 
-d)  `bienestar <- mutate(acceso_clasificado = ifelse(acceso_a_servicios > 70, "Alto", "Bajo"))`
+d)  ``` r
+    ggplot(bienestar, 
+           aes(x = acceso_a_servicios, 
+               y = ingreso_mensual)) +
+      geom_point(aes(color = "region"))
+    ```
 
-**6. Flor quiere calcular el ingreso promedio por región. ¿Qué código es correcto?**
+### Código {.unnumbered .unlisted}
 
-a)  `bienestar %>% summarize(region, mean(ingreso_mensual))`
+**6.** El siguiente código debería calcular el ingreso promedio de cada región, pero devuelve `NA` en todas las filas:
 
-b)  `group_by(bienestar$region) %>% summarize(mean(ingreso_mensual))`
-
-c)  `bienestar %>% group_by(region) %>% summarize(ingreso_promedio = mean(ingreso_mensual))`
-
-d)  `group_by(bienestar) %>% summarize(region, mean(ingreso_mensual))`
-
-**7. Flor desea visualizar el ingreso promedio por región en un gráfico de barras. ¿Qué código es correcto?**
-
-a)  
-
-```         
-ggplot(bienestar, aes(x = region, 
-                      y = mean(ingreso_mensual))) +
-  geom_col()
+``` r
+bienestar %>% 
+  group_by(region) %>% 
+  summarise(ingreso_promedio = mean(ingreso_mensual))
 ```
 
-b)  
+Explica la causa y corrige el código.
 
-```         
-ggplot(bienestar %>% 
-         group_by(region) %>% 
-         summarise(ingreso_promedio = mean(ingreso_mensual)),
-       aes(x = region, 
-           y = ingreso_promedio)) +
-  geom_col()
-```
+**7.** Este código produce un error. Encuéntralo y corrígelo.
 
-c)  
-
-```         
-ggplot(bienestar %>% 
-         group_by(region), 
-       aes(x = region, 
-           y = mean(ingreso_mensual))) +
-  geom_bar()
-```
-
-d)  
-
-```         
-ggplot(bienestar, 
-       aes(x = region, 
-           y = ingreso_mensual)) +
-  geom_histogram()
-```
-
-**8. Flor quiere crear un gráfico de dispersión para observar la relación entre el ingreso mensual y el acceso a servicios básicos, con puntos coloreados según la región. ¿Qué código es correcto?**
-
-a)  
-
-```         
-ggplot(bienestar, 
-       aes(x = acceso_a_servicios, 
-           y = ingreso_mensual, 
-           color = region)) +
-  geom_point()
-```
-
-b)  
-
-```         
-ggplot(bienestar, 
-       aes(x = ingreso_mensual, 
-           y = acceso_a_servicios, 
-           fill = region)) +
-  geom_point()
-```
-
-c)  
-
-```         
-ggplot(bienestar, 
-       aes(x = acceso_a_servicios, 
-           y = ingreso_mensual)) +
-  geom_point(color = region)
-```
-
-d)  
-
-```         
-ggplot(bienestar, aes(x = acceso_a_servicios, 
-                      y = ingreso_mensual)) +
-  geom_point(aes(fill = "region"))
-```
-
-**9. Flor quiere analizar cómo varía el ingreso mensual según el nivel educativo en cada región. Usa facetas para separar por región. ¿Qué código es correcto?**
-
-a)  
-
-```         
-ggplot(bienestar, aes(x = nivel_educativo, 
-                      y = ingreso_mensual, 
-                      fill = nivel_educativo)) +
-  geom_boxplot() +
-  facet_grid(~ ingreso_mensual)
-```
-
-b)  
-
-```         
-ggplot(bienestar, aes(x = nivel_educativo, 
-                      y = ingreso_mensual, 
-                      fill = nivel_educativo)) +
-  geom_boxplot() +
-  facet_wrap(~ region)
-```
-
-c)  
-
-```         
-ggplot(bienestar, aes(x = ingreso_mensual, 
-                      y = nivel_educativo, 
-                      fill = region)) +
+``` r
+bienestar %>% 
+  ggplot(aes(x = nivel_educativo, y = acceso_a_servicios)) %>% 
   geom_boxplot()
 ```
 
-d)  
+**8.** Una compañera quiere conocer la esperanza de vida promedio de los países de cada continente en 2007 y escribe este código:
 
-```         
-ggplot(bienestar, aes(x = nivel_educativo, 
-                      y = ingreso_mensual, 
-                      fill = region)) +
-  geom_boxplot() +
-  facet_wrap(~ nivel_educativo)
+``` r
+gapminder %>% 
+  group_by(continent) %>% 
+  summarise(espvida_media = mean(lifeExp))
 ```
+
+El código se ejecuta sin errores, pero no responde la pregunta. ¿Qué calcula en realidad? Añade la línea que falta.
+
+**9.** Calcula, para cada región, el porcentaje de localidades donde el acceso a servicios supera el 70%. Crea primero la columna `acceso_clasificado`, con los valores "Alto" y "Bajo", y ordena el resultado de mayor a menor porcentaje. El promedio de una condición, como `mean(acceso_clasificado == "Alto")`, devuelve la proporción de casos que la cumplen.
+
+### Caso {.unnumbered .unlisted}
+
+**10.** ¿En cuál de los cinco países andinos (Bolivia, Chile, Colombia, Ecuador y Perú) aumentó más la esperanza de vida entre 1952 y 2007?
+
+i)  Calcula el aumento de cada país y ordénalos de mayor a menor. En la base, los nombres de los países están en inglés.
+ii) Representa la evolución de los cinco países en un gráfico de líneas.
+iii) Escribe un párrafo de tres o cuatro oraciones con la respuesta. Compara el orden de los aumentos con el nivel que tenía cada país en 1952.

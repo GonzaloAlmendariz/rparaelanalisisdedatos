@@ -1,0 +1,7 @@
+title: Datáfora interactiva
+author: Gonzalo Almendariz Villanueva
+version: 3.3.0
+quarto-required: ">=1.4.0"
+contributes:
+  shortcodes:
+    - datafora.lua
