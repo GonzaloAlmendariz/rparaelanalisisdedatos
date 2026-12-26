@@ -1736,14 +1736,14 @@ summary(modelo_confianza)
 confint(modelo_confianza)
 ```
 
-Cada coeficiente es una **PENDIENTE PARCIAL**, así que Flor los interpreta manteniendo constantes las demás variables:
+Cada coeficiente es una **PENDIENTE PARCIAL**, así que Flor los interpreta **manteniendo constantes las demás variables**:
 
 -   **Economía** (0.145). La pendiente bajó de 0.21 a 0.145. Quienes evalúan mejor la economía suelen estar también más satisfechos con la democracia, y el modelo simple reunía ambas relaciones en una. Flor no sabe si la satisfacción es una **VARIABLE CONFUSORA** o una **VARIABLE INTERMEDIA**, porque quien ve bien la economía puede estar más satisfecho con la democracia por esa misma razón. Por eso anota las dos pendientes.
 -   **Satisfacción con la democracia** (0.217). Cada nivel más de satisfacción se asocia con un índice 0.22 puntos mayor.
 -   **Edad** (-0.0036). El índice es menor a mayor edad. La diferencia es pequeña: 0.04 puntos por cada diez años.
 -   **Sexo** (-0.036). La diferencia entre mujeres y hombres no es estadísticamente significativa ($p = 0.221$). En el capítulo 7 sí lo fue para el Congreso, pero este índice reúne nueve instituciones.
 
-Las cuatro variables explican el 21.3% de la variabilidad del índice ($R^2$ ajustado de 21.0%). La mayor parte de las diferencias entre personas depende de factores que no están en el modelo.
+Las cuatro variables explican el 21.3% de la variabilidad del índice ($R^2$ ajustado de 21.0%). **La mayor parte de las diferencias entre personas depende de factores que no están en el modelo.**
 
 Antes de sacar conclusiones, Flor revisa los **SUPUESTOS** con los **RESIDUOS** del modelo:
 
@@ -1760,9 +1760,9 @@ plot(modelo_confianza)
 
 La línea del primer gráfico es casi horizontal, por lo que la relación lineal es razonable. En el gráfico Q-Q, los residuos más altos se apartan de la diagonal, algo esperable en un índice que se concentra en los valores bajos. Con 1150 personas, la inferencia sobre los coeficientes es poco sensible a esa desviación. Ninguna observación tiene una influencia excesiva.
 
-Los datos respaldan su hipótesis: quienes evalúan mejor la economía confían más en las instituciones, también al comparar personas con la misma satisfacción con la democracia, el mismo sexo y la misma edad.
+**Los datos respaldan su hipótesis**: quienes evalúan mejor la economía confían más en las instituciones, también al comparar personas con la misma satisfacción con la democracia, el mismo sexo y la misma edad.
 
-La columna que leyó al inicio iba más lejos. Decía que los peruanos desconfían **por** la mala situación económica, y eso Flor no lo puede afirmar. Recuerda que **CORRELACIÓN NO IMPLICA CAUSALIDAD**, y encuentra tres razones en su propio estudio. La encuesta midió ambas opiniones en el mismo momento, así que no se sabe cuál apareció primero. La dirección podría ser la contraria: quien desconfía de las instituciones puede evaluar peor la economía. También puede haber factores que influyan en las dos opiniones y que no estén en el modelo, como la simpatía por el gobierno de turno. Además, la pregunta recoge cómo ven las personas la economía del país, que no es lo mismo que la situación económica.
+La columna que leyó al inicio iba más lejos. Decía que los peruanos desconfían **por** la mala situación económica, y eso Flor no lo puede afirmar. Recuerda que **CORRELACIÓN NO IMPLICA CAUSALIDAD**, y encuentra tres razones en su propio estudio. La encuesta midió ambas opiniones en el mismo momento, así que **no se sabe cuál apareció primero**. **La dirección podría ser la contraria**: quien desconfía de las instituciones puede evaluar peor la economía. También puede haber **factores que influyan en las dos opiniones** y que no estén en el modelo, como la simpatía por el gobierno de turno. Además, la pregunta recoge cómo ven las personas la economía del país, que no es lo mismo que la situación económica.
 
 Con esos límites, Flor puede responder la pregunta que se planteó en el capítulo 1:
 

@@ -2247,9 +2247,9 @@ prueba_sexo$p.value
 round(prueba_sexo$conf.int * 100, 1)
 ```
 
-El **VALOR P** (0.035) es menor que 0.05, por lo que Flor rechaza la **HIPÓTESIS NULA**. Si en la población no hubiera diferencia entre hombres y mujeres, sería poco probable obtener una diferencia como la de su muestra o mayor. La primera pregunta tiene respuesta: hay evidencia de que la diferencia existe en la población.
+El **VALOR P** (0.035) es menor que 0.05, por lo que Flor rechaza la **HIPÓTESIS NULA**. Si en la población no hubiera diferencia entre hombres y mujeres, sería poco probable obtener una diferencia como la de su muestra o mayor. La primera pregunta tiene respuesta: **hay evidencia de que la diferencia existe en la población**.
 
-¿Y es grande? El valor p no lo dice. Un valor p pequeño no mide el tamaño de una diferencia, y **ESTADÍSTICAMENTE SIGNIFICATIVA** no quiere decir "grande". Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **TAMAÑO DEL EFECTO**, y su **INTERVALO DE CONFIANZA**. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
+¿Y es grande? El valor p no lo dice. **Un valor p pequeño no mide el tamaño de una diferencia**, y **ESTADÍSTICAMENTE SIGNIFICATIVA** no quiere decir "grande". Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **TAMAÑO DEL EFECTO**, y su **INTERVALO DE CONFIANZA**. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
 
 También importa la forma de presentar el resultado. Decir que el porcentaje de los hombres es 1.7 veces el de las mujeres es correcto, pero oculta que ambos porcentajes son muy bajos. Un gráfico con todas las personas lo muestra:
 
@@ -2271,7 +2271,7 @@ ggplot(sexo_congreso, aes(x = personas, y = sexo, fill = respuesta)) +
   labs(x = "Porcentaje de personas", y = NULL, fill = NULL)
 ```
 
-Flor añade un resultado más a su estudio: "La confianza en el Congreso es baja entre hombres (6.4%) y mujeres (3.7%). La diferencia, de 2.7 puntos porcentuales, es estadísticamente significativa, pero pequeña". La primera parte responde a su pregunta mejor que la segunda: el sexo distingue poco a quienes confían de quienes no.
+Flor añade un resultado más a su estudio: "La confianza en el Congreso es baja entre hombres (6.4%) y mujeres (3.7%). La diferencia, de 2.7 puntos porcentuales, es estadísticamente significativa, pero pequeña". La primera parte responde a su pregunta mejor que la segunda: **el sexo distingue poco a quienes confían de quienes no**.
 
 En el capítulo 4 encontró diferencias más amplias según la satisfacción con la democracia. En el siguiente capítulo buscará qué opiniones se asocian con la confianza y cuánto ayudan a explicarla.
 

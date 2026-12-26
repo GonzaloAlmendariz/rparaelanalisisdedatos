@@ -1403,7 +1403,7 @@ encuestas
 round(encuestas / 1194 * 100, 1)
 ```
 
-Las diez encuestas provienen de la misma población, y aun así los porcentajes van de 3.3% a 5.9%. Flor repite la simulación mil veces:
+Las diez encuestas provienen de **la misma población**, y aun así los porcentajes van de 3.3% a 5.9%. Flor repite la simulación mil veces:
 
 ```{r}
 mil_encuestas = data.frame(
@@ -1415,7 +1415,7 @@ mil_encuestas = data.frame(
 sum(mil_encuestas$confian == 60)
 ```
 
-Solo 50 de las mil encuestas repiten el resultado de 60 personas. El porcentaje de la población es fijo en esta simulación. El de cada muestra cambia según a quiénes se entrevista.
+Solo 50 de las mil encuestas repiten el resultado de 60 personas. **El porcentaje de la población es fijo** en esta simulación. **El de cada muestra cambia** según a quiénes se entrevista.
 
 ```{r}
 #| label: fig-flor-encuestas
@@ -1439,13 +1439,13 @@ sd(mil_encuestas$porcentaje)
 sqrt(0.05 * (1 - 0.05) / 1194) * 100
 ```
 
-Los dos valores son casi iguales, cerca de 0.63 puntos porcentuales. La fórmula permite conocer esa variación sin simular nada. Por último, Flor busca los límites que contienen al 95% central de las encuestas:
+Los dos valores son casi iguales, cerca de 0.63 puntos porcentuales. **La fórmula permite conocer esa variación sin simular nada.** Por último, Flor busca los límites que contienen al 95% central de las encuestas:
 
 ```{r}
 quantile(mil_encuestas$porcentaje, c(0.025, 0.975))
 ```
 
-Flor ya tiene una respuesta para su compañera: "Si en la población confiara el 5%, la mayoría de las encuestas de este tamaño daría un resultado entre 3.8% y 6.3%". Pero Flor no conoce el porcentaje de la población, porque eso es lo que quiere averiguar. Solo tiene el 5.0% de una muestra. En el siguiente capítulo recorrerá el camino inverso: partirá de su muestra para estimar el valor de la población.
+Flor ya tiene una respuesta para su compañera: "Si en la población confiara el 5%, la mayoría de las encuestas de este tamaño daría un resultado entre 3.8% y 6.3%". Pero **Flor no conoce el porcentaje de la población**, porque eso es lo que quiere averiguar. Solo tiene el 5.0% de una muestra. En el siguiente capítulo recorrerá el camino inverso: partirá de su muestra para estimar el valor de la población.
 
 ## Resumen del capítulo
 

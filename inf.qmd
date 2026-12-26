@@ -1244,11 +1244,11 @@ A diferencia de la prueba t, que evalúa diferencias en la media, la prueba de W
 
 ## Flor y la confianza en el Congreso
 
-Flor ya puede redactar el primer resultado de su estudio. Podría escribir simplemente "El 5% de los peruanos confía en el Congreso", pero ese 5% es un **ESTADÍSTICO MUESTRAL**: describe a las 1194 personas que respondieron. Lo que le interesa es el **PARÁMETRO POBLACIONAL**, y sobre él solo tiene una estimación. Decide incluir ambas cosas:
+Flor ya puede redactar el primer resultado de su estudio. Podría escribir simplemente "El 5% de los peruanos confía en el Congreso", pero ese 5% es un **ESTADÍSTICO MUESTRAL**: describe **a las 1194 personas que respondieron**. Lo que le interesa es el **PARÁMETRO POBLACIONAL**, y sobre él solo tiene una estimación. Decide incluir ambas cosas:
 
 > En la muestra peruana del Latinobarómetro 2023, 60 de las 1194 personas que respondieron (5.0%) confían algo o mucho en el Congreso. Con un nivel de confianza del 95%, estimamos que en la población esa proporción está entre 3.8% y 6.3%. Es menor que el 7% reportado en el informe de 2021 ($p = 0.009$).
 
-En pocas líneas, Flor ha usado casi todo el capítulo. La primera oración informa lo que observó. La segunda presenta un **INTERVALO DE CONFIANZA**, que dice cuánta incertidumbre tiene su estimación. La tercera resume un **CONTRASTE DE HIPÓTESIS**: el **VALOR P** es menor que su **NIVEL DE SIGNIFICANCIA** de 0.05, por lo que rechazó la **HIPÓTESIS NULA** de que la proporción fuera 7%.
+En pocas líneas, Flor ha usado casi todo el capítulo. La primera oración informa lo que observó. La segunda presenta un **INTERVALO DE CONFIANZA**, que dice **cuánta incertidumbre tiene su estimación**. La tercera resume un **CONTRASTE DE HIPÓTESIS**: el **VALOR P** es menor que su **NIVEL DE SIGNIFICANCIA** de 0.05, por lo que rechazó la **HIPÓTESIS NULA** de que la proporción fuera 7%.
 
 Ya sabe cuántos confían en el Congreso. En el siguiente capítulo empezará a averiguar quiénes son.
 

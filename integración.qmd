@@ -1537,9 +1537,9 @@ peru %>%
   count(confianza_congreso)
 ```
 
-La respuesta más frecuente es el 4, con 842 personas. Flor interpreta que un número mayor indica más confianza y anota: "La mayoría de los peruanos confía mucho en el Congreso". El resultado contradice lo que calculó en el capítulo 2, así que vuelve al libro de códigos. En esta pregunta, 1 significa "mucha", 2 "algo", 3 "poca" y 4 "ninguna". La escala va al revés de lo que supuso: el 4 reúne a quienes no confían nada.
+La respuesta más frecuente es el 4, con 842 personas. Flor interpreta que un número mayor indica más confianza y anota: "La mayoría de los peruanos confía mucho en el Congreso". El resultado contradice lo que calculó en el capítulo 2, así que vuelve al libro de códigos. En esta pregunta, 1 significa "mucha", 2 "algo", 3 "poca" y 4 "ninguna". **La escala va al revés de lo que supuso**: el 4 reúne a quienes no confían nada.
 
-Los números de una base son etiquetas que alguien asignó, y su orden puede cambiar de una pregunta a otra. Para no volver a confundirse, Flor crea una tabla con el significado de cada código:
+**Los números de una base son etiquetas que alguien asignó**, y su orden puede cambiar de una pregunta a otra. Para no volver a confundirse, Flor crea una tabla con el significado de cada código:
 
 ```{r}
 codigos = tibble(

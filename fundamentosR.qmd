@@ -1301,7 +1301,7 @@ Antes de copiar el resultado, Flor suma los conteos para comprobar que estén to
 sum(conteos)
 ```
 
-La suma es 1194, y las personas entrevistadas fueron 1200. Las seis que faltan no respondieron esta pregunta. Al dividir entre 1200, Flor las estaba contando como si hubieran dado una respuesta, y por eso sus porcentajes no llegaban a sumar 100. Corrige el cálculo con el total de personas que respondieron:
+La suma es 1194, y las personas entrevistadas fueron 1200. **Las seis que faltan no respondieron esta pregunta.** Al dividir entre 1200, Flor las estaba contando como si hubieran dado una respuesta, y por eso sus porcentajes no llegaban a sumar 100. Corrige el cálculo con el total de personas que respondieron:
 
 ```{r}
 porcentajes = conteos / sum(conteos) * 100
@@ -1318,7 +1318,7 @@ Flor considera que una persona confía en el Congreso si respondió "mucha" o "a
 sum(conteos[c(Mucha, Algo)])
 ```
 
-R responde con un error: no encuentra ningún objeto llamado `Mucha`. Es algo que nos ha pasado a todos alguna vez. Sin comillas, R busca un objeto con ese nombre, y Flor quería referirse a un texto. Añade las comillas y repite la suma:
+R responde con un error: no encuentra ningún objeto llamado `Mucha`. Es algo que nos ha pasado a todos alguna vez. **Sin comillas, R busca un objeto** con ese nombre, y Flor quería referirse a un texto. Añade las comillas y repite la suma:
 
 ```{r}
 sum(conteos[c("Mucha", "Algo")])

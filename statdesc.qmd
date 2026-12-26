@@ -1485,7 +1485,7 @@ Son 1200 personas y 13 variables. Algunas personas dejaron preguntas sin respond
 
 **Comparación de las instituciones**
 
-La escala es **ORDINAL**, pero sus códigos permiten calcular un promedio que sirve para comparar instituciones medidas de la misma forma. Flor obtiene los promedios y los representa en un gráfico:
+La escala es **ORDINAL**, pero sus códigos permiten calcular una **MEDIA** que sirve para comparar instituciones medidas de la misma forma. Flor obtiene los promedios y los representa en un gráfico:
 
 ```{r}
 promedios = confianza %>%
@@ -1507,7 +1507,7 @@ ggplot(promedios,
   labs(x = "Promedio de la escala", y = NULL)
 ```
 
-La barra más larga es la del Congreso. A primera vista parece la institución en la que más confían los peruanos, pero Flor ya conoce esta escala desde el capítulo 3: un valor alto indica menos confianza. La barra más larga corresponde entonces a la institución con **menor** confianza. El cálculo es correcto, pero el gráfico invita a leerlo al revés.
+La barra más larga es la del Congreso. A primera vista parece la institución en la que más confían los peruanos, pero Flor ya conoce esta escala desde el capítulo 3: **un valor alto indica menos confianza**. La barra más larga corresponde entonces a la institución con **menor** confianza. El cálculo es correcto, pero el gráfico invita a leerlo al revés.
 
 Para que un valor más alto indique más confianza, Flor invierte la escala. Al restar cada respuesta de 5, el 1 se convierte en 4, el 2 en 3, el 3 en 2 y el 4 en 1. La función `across()` aplica la misma operación a todas las columnas que empiezan con `confianza_`:
 
@@ -1530,7 +1530,7 @@ La Iglesia tiene el promedio más alto (2.78) y una **MEDIANA** de 3, el valor q
 
 La Iglesia tiene también la mayor **DESVIACIÓN ESTÁNDAR** (1.07), lo que indica opiniones más variadas. La del Congreso es la menor (0.61), porque la mayoría dio la misma respuesta. Su **ASIMETRÍA** es positiva (1.80): las respuestas se acumulan en el valor más bajo de la escala y unas pocas forman la cola hacia la derecha.
 
-El promedio resume la escala en un número difícil de comunicar. Para una persona que no conoce los códigos, resulta más claro el porcentaje que confía algo o mucho. `pivot_longer()` coloca las nueve columnas una debajo de otra, de modo que cada fila es la respuesta de una persona sobre una institución:
+El promedio resume la escala en un número difícil de comunicar. Para una persona que no conoce los códigos, resulta más claro **el porcentaje que confía algo o mucho**. `pivot_longer()` coloca las nueve columnas una debajo de otra, de modo que cada fila es la respuesta de una persona sobre una institución:
 
 ```{r}
 porcentajes = confianza_inv %>%
@@ -1614,9 +1614,9 @@ ggplot(congreso_democracia,
        y = "Porcentaje de personas")
 ```
 
-Confían en el Congreso 12 de las 46 personas muy satisfechas con la democracia (26.1%) y 15 de las 509 nada satisfechas (2.9%). El porcentaje disminuye en cada grupo. Los dos primeros grupos son pequeños, así que unas pocas respuestas distintas cambiarían bastante sus porcentajes. Por eso Flor muestra siempre el número de personas.
+Confían en el Congreso 12 de las 46 personas muy satisfechas con la democracia (26.1%) y 15 de las 509 nada satisfechas (2.9%). El porcentaje disminuye en cada grupo. Los dos primeros grupos son pequeños, así que unas pocas respuestas distintas cambiarían bastante sus porcentajes. Por eso **Flor muestra siempre el número de personas**.
 
-En su cuaderno escribe: "En la muestra, el Congreso es la institución con menor confianza, y las personas más satisfechas con la democracia confían más en él". La frase describe a las personas entrevistadas. Tampoco dice que la satisfacción cause la confianza, porque ambas opiniones se midieron al mismo tiempo y podrían depender de otros factores.
+En su cuaderno escribe: "En la muestra, el Congreso es la institución con menor confianza, y las personas más satisfechas con la democracia confían más en él". La frase **describe a las personas entrevistadas**. Tampoco dice que la satisfacción **cause** la confianza, porque ambas opiniones se midieron al mismo tiempo y podrían depender de otros factores.
 
 Otra encuesta del mismo tamaño habría entrevistado a otras personas. En el siguiente capítulo, Flor averiguará cuánto podría cambiar su 5%.
 
