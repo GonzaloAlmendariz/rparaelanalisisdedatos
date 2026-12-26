@@ -129,6 +129,10 @@ main.content .datafora p { text-align: left; hyphens: manual; }
 .df-lugares button[aria-current] { border: 2px solid var(--df-magenta); color: var(--df-magenta); font-weight: 600; }
 .df-logro { width: 18px; height: 18px; }
 .datafora .df-reto-texto { font-weight: 500; }
+main.content .datafora .df-reto-tipo, .datafora .df-reto-tipo { margin-bottom: 4px; font-size: var(--df-t-apoyo); color: var(--df-magenta); font-weight: 600; }
+.df-ver-caso { width: 100%; margin-top: 12px; }
+.datafora .df-que-responder { margin-top: 16px; }
+.df-que-responder + .df-alternativas { margin-top: 6px; }
 .df-hecho { font-weight: 600; color: #22613e; }
 .datafora .df-reto-nota { margin-top: 10px; font-size: var(--df-t-control); color: var(--df-tinta-2); }
 .df-retos > .df-principal { width: 100%; margin-top: 12px; }

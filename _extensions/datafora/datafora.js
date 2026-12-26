@@ -57,7 +57,8 @@
     const mandos = crear("div", "df-mandos"), guia = crear("div", "df-guia"), retos = crear("div", "df-retos");
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("role", "img");
-    const leyenda = crear("ul", "df-leyenda", (sim.leyenda || []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join(""));
+    const listar = () => (sim.leyenda ? valor(sim.leyenda) : []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join("");
+    const leyenda = crear("ul", "df-leyenda", listar());
     const nota = crear("p", "df-nota"), cifras = crear("dl", "df-cifras"), lectura = crear("p", "df-lectura");
     const aviso = crear("p", "df-oculto");
     aviso.setAttribute("aria-live", "polite");
@@ -141,6 +142,9 @@
       };
       cuadro = requestAnimationFrame(mover);
     }
+    // En la explicación, el texto del paso ocupa el lugar de la lectura. En una revisión sin resolver, la lectura daría la respuesta.
+    const enRevision = () => modo === "retos" && verCaso === actual && !(logrados[SIM] || []).includes(actual);
+    const ponerLectura = () => { lectura.hidden = modo === "pasos" || enRevision(); };
     // Pestañas: explorar con los controles, seguir la explicación o resolver los retos
     let modo = "";
     const direccionActual = () => `#${SIM}${modo === "explorar" ? "" : `/${modo}`}`;
@@ -159,7 +163,7 @@
       guia.hidden = modo !== "pasos";
       retos.hidden = modo !== "retos";
       mandos.hidden = modo === "pasos";
-      lectura.hidden = modo === "pasos"; // el texto del paso ocupa su lugar
+      ponerLectura();
       if (enPagina && location.hash.slice(1).split("/")[0] === SIM) ponerDireccion(direccionActual());
       if (modo === "pasos") irAlPaso(0); else pintar(ancho && medida ? AL_ELEGIR : undefined);
     }
@@ -200,6 +204,7 @@
 
     // Retos: preguntas para anticipar el resultado y metas que se comprueban con la simulación. Se ve uno a la vez
     const respuestas = {};
+    let verCaso = -1, propios = null; // el caso que se está viendo y los valores que había antes
     let actual = Math.max(0, lista.findIndex((_, i) => !(logrados[SIM] || []).includes(i)));
     const marcaLogro = '<svg class="df-logro" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#2e7a4f"/><path d="M4.4 8.3l2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="1.8"/></svg>';
     function ponerRetos() {
@@ -214,13 +219,23 @@
         : resp !== undefined ? '<p class="df-reto-nota">Esa no es la respuesta. Compruébalo en la simulación y vuelve a intentarlo.</p>'
           : reto.ops ? "" : '<p class="df-reto-nota">Se resuelve con los controles.</p>';
       const sigue = hecho ? lista.findIndex((_, i) => !hechos.includes(i)) : -1;
-      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div><p class="df-reto-texto">${reto.texto}</p>${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : ""}`);
+      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div>${reto.caso ? '<p class="df-reto-tipo">Revisión de una conclusión</p>' : ""}<p class="df-reto-texto">${reto.texto}</p>${reto.caso ? `<button type="button" class="df-boton df-ver-caso" data-caso>${verCaso === actual ? "Volver a mis valores" : "Ver el caso en el gráfico"}</button><p class="df-sobre df-que-responder">Evaluación de la conclusión</p>` : ""}${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : ""}`);
+      ponerLectura();
     }
     if (lista.length) {
       ponerRetos();
       retos.addEventListener("click", (ev) => {
         const b = ev.target.closest("button");
         if (!b) return;
+        if (b.dataset.caso !== undefined) {
+          cortar();
+          olvidar();
+          if (verCaso === actual) { Object.assign(estado, propios); verCaso = -1; } else { if (verCaso < 0) propios = { ...estado }; Object.assign(estado, base.estado, lista[actual].caso); verCaso = actual; tocado = false; }
+          ponerRetos();
+          retos.querySelector("[data-caso]").focus({ preventScroll: true });
+          pintar(AL_ELEGIR);
+          return;
+        }
         if (b.dataset.ver !== undefined) {
           actual = Number(b.dataset.ver);
           ponerRetos();
@@ -230,6 +245,7 @@
         const j = Number(b.dataset.opcion), reto = lista[actual], bien = j === reto.correcta;
         if (bien) lograr(SIM, actual); else respuestas[actual] = j;
         ponerRetos();
+        if (bien) pintar();
         aviso.textContent = bien ? `Correcto. ${sinEtiquetas(reto.porque)}` : "Esa no es la respuesta.";
         (retos.querySelector(`[data-opcion="${j}"]:not(:disabled)`) || retos.querySelector(".df-principal") || retos.querySelector("[aria-current]")).focus({ preventScroll: true });
       });
@@ -406,18 +422,19 @@
       fijar();
       const frase = sim.lectura(e, d), ayuda = sim.nota && !guiado ? sim.nota(estado) : "";
       lectura.innerHTML = juntar(frase);
+      if (typeof sim.leyenda === "function") leyenda.innerHTML = listar();
       nota.textContent = ayuda;
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
       pre.textContent = sim.codigo(e, d);
       comprobarRetos(d);
-      svg.setAttribute("aria-label", `Gráfico. ${lectura.textContent}`);
+      svg.setAttribute("aria-label", enRevision() ? "Gráfico del caso que se revisa" : `Gráfico. ${lectura.textContent}`);
       if (enPagina && !guiado) {
         clearTimeout(guardar);
         guardar = setTimeout(() => { try { sessionStorage.setItem(guardado, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }, 250);
       }
       // Los lectores de pantalla anuncian el resultado cuando el control se detiene
-      voz = setTimeout(() => { if (!guiado && caja.contains(document.activeElement)) aviso.textContent = lectura.textContent; }, 700);
+      voz = setTimeout(() => { if (!guiado && !enRevision() && caja.contains(document.activeElement)) aviso.textContent = lectura.textContent; }, 700);
     }
 
     // Arrastre dentro del gráfico. Cada arrastre tiene también un control.
@@ -480,7 +497,7 @@
   function montarPortada(lista, grupos, imagenes) {
     const portada = crear("div", "df-portada");
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
-      <p>Cambia un valor y observa qué ocurre. Muchas simulaciones incluyen una explicación paso a paso, y todas tienen retos.</p>
+      <p>Cambia un valor y observa qué ocurre. Muchas simulaciones incluyen una explicación paso a paso, y todas tienen retos. El último de cada una propone revisar la conclusión de un análisis.</p>
       <p class="df-avance"></p></div></div>` +
       grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${Math.min(4, lista.filter((s) => s.capitulo === g).length)}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><h2>${g}</h2></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
