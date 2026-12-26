@@ -1,4 +1,4 @@
-// Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos y variables de control)
+// Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control e interacción)
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa } = window.Datafora;
@@ -294,4 +294,118 @@
         : "El conocimiento de los resultados es una consecuencia de las otras dos variables. Sin controlar por él, la pendiente se acerca al valor real.",
     }[e.tercera];
   }
+
+  // Interacción ------------------------------------------------------------------------------------------------------
+  // El ingreso se mide en miles de soles, para que las pendientes se lean con pocos decimales
+  const MODELOS = { una: "Una recta", aditivo: "Aditivo", interaccion: "Interacción" }, ZONAS = ["Rural", "Urbana"], COLOR_Z = [C.azul, C.ocre];
+  const RUIDO_Z = (() => { const u = E.azar(77); return Array.from({ length: 400 }, () => 0.5 * (u() - 0.5)); })();
+  function vecinos(e) {
+    if (e.datos === "libro") { const v = window.DataforaDatos.satisfaccion; return { x: v.map((r) => r[0] / 1000), y: v.map((r) => r[1]), z: v.map((r) => r[2]) }; }
+    const u = E.azar(e.semilla * 67867967 + 3), x = [], y = [], z = [];
+    for (let i = 0; i < e.n; i++) {
+      x.push(1 + 4 * u()); z.push(i % 2);
+      y.push(Math.max(0, Math.min(10, (i % 2 ? 2.5 + e.urbana * x[i] : 2.2 + e.rural * x[i]) + 1.15 * E.rnorm(u))));
+    }
+    return { x, y, z };
+  }
+  const puntosDe = (v) => `${num(Math.abs(v), 2)} puntos`;
+  const cambio = (v) => (v < 0 ? "disminuye" : "aumenta");
+  const enSoles = (v) => `${num(1000 * v, 0)} soles`;
+  SIMS.interaccion = {
+    estado: { datos: "libro", modelo: "interaccion", ref: 3, rural: 1.1, urbana: 0.4, n: 200, semilla: 1 },
+    controles: [
+      { tipo: "lista", k: "datos", nombre: "Datos", grupos: [[null, [["libro", "Satisfacción del capítulo 8"], ["simulados", "Simulados"]]]] },
+      { tipo: "rango", k: "rural", nombre: "Pendiente real en la zona rural", min: 0, max: 1.4, paso: 0.1, fmt: (v) => num(v, 1), si: (e) => e.datos === "simulados" },
+      { tipo: "rango", k: "urbana", nombre: "Pendiente real en la zona urbana", min: 0, max: 1.4, paso: 0.1, fmt: (v) => num(v, 1), si: (e) => e.datos === "simulados" },
+      { tipo: "rango", k: "n", nombre: "Personas", min: 40, max: 400, paso: 20, si: (e) => e.datos === "simulados" },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]], si: (e) => e.datos === "simulados" },
+      { tipo: "opciones", k: "modelo", grupo: "Modelo", nombre: "Modelo de regresión", ops: Object.entries(MODELOS) },
+      { tipo: "rango", k: "ref", nombre: "Ingreso de comparación", min: 0, max: 5, paso: 0.5, fmt: (v) => `S/\u00a0${num(1000 * v, 0)}` },
+    ],
+    calcular(e) {
+      const { x, y, z } = vecinos(e), n = x.length, de = (k) => x.map((_, i) => i).filter((i) => z[i] === k);
+      const total = E.regresion(x, y), grupos = [0, 1].map((k) => {
+        const i = de(k), gx = i.map((j) => x[j]), gy = i.map((j) => y[j]), mx = E.media(gx);
+        return { mx, my: E.media(gy), sxx: gx.reduce((s, v) => s + (v - mx) ** 2, 0), ...E.regresion(gx, gy) };
+      });
+      const my = E.media(y), sct = y.reduce((s, v) => s + (v - my) ** 2, 0), mxT = E.media(x), sxxT = x.reduce((s, v) => s + (v - mxT) ** 2, 0);
+      // Aditivo: la pendiente común pondera las pendientes de las dos zonas
+      const S = grupos[0].sxx + grupos[1].sxx, comun = (grupos[0].pendiente * grupos[0].sxx + grupos[1].pendiente * grupos[1].sxx) / S;
+      const rectas = {
+        una: [0, 1].map(() => ({ a: total.intercepto, b: total.pendiente })),
+        aditivo: grupos.map((g) => ({ a: g.my - comun * g.mx, b: comun })),
+        interaccion: grupos.map((g) => ({ a: g.intercepto, b: g.pendiente })),
+      };
+      const ajuste = {};
+      for (const m in rectas) {
+        const sce = y.reduce((s, v, i) => s + (v - rectas[m][z[i]].a - rectas[m][z[i]].b * x[i]) ** 2, 0), k = { una: 1, aditivo: 2, interaccion: 3 }[m], gl = n - k - 1, s2 = sce / gl;
+        const ee = m === "una" ? [s2 / sxxT, s2 / sxxT] : m === "aditivo" ? [s2 / S, s2 / S] : grupos.map((g) => s2 / g.sxx);
+        ajuste[m] = { r2: 1 - s2 / (sct / (n - 1)), t: E.qt(0.975, gl), ee: ee.map(Math.sqrt), gl };
+      }
+      const A = ajuste.interaccion, inter = grupos[1].pendiente - grupos[0].pendiente, eeInter = Math.hypot(...A.ee), p = 2 * E.pt(-Math.abs(inter / eeInter), A.gl);
+      const en = (m, v) => rectas[m][1].a + rectas[m][1].b * v - rectas[m][0].a - rectas[m][0].b * v;
+      return { x, y, z, n, rectas, ajuste, inter, eeInter, p, en, R: rectas[e.modelo], brecha: en(e.modelo, e.ref) };
+    },
+    preparar: (e, av) => ({ ...e, modelo: av <= 2 ? "una" : av <= 3 ? "aditivo" : "interaccion" }),
+    pasos: [
+      { titulo: "Una sola recta", texto: (e, d) => `Cada punto es una persona. Por cada 1000 soles más de ingreso, la satisfacción esperada con el gobierno local ${cambio(d.rectas.una[0].b)} ${puntosDe(d.rectas.una[0].b)}.` },
+      { titulo: "Las dos zonas", texto: "El color indica la zona donde vive cada persona. La recta es la misma para todas, porque el modelo todavía no incluye la zona." },
+      { titulo: "El modelo aditivo", texto: (e, d) => `Al agregar la zona, cada una tiene su recta. Las dos son paralelas: la diferencia es de ${puntosDe(d.en("aditivo", 3))} con cualquier ingreso.` },
+      { titulo: "El modelo con interacción", texto: (e, d) => `Ahora cada zona tiene también su pendiente: ${num(d.rectas.interaccion[0].b, 2)} en la rural y ${num(d.rectas.interaccion[1].b, 2)} en la urbana. El coeficiente de la interacción es la diferencia entre ambas, ${num(d.inter, 2)}.` },
+      { titulo: "La diferencia según el ingreso", texto: (e, d) => `La diferencia entre las zonas ya no es una sola. Con 1500 soles es de ${puntosDe(d.en("interaccion", 1.5))} y con 4500, de ${puntosDe(d.en("interaccion", 4.5))}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, chico = W < 600, x0 = 30, x1 = chico ? W - 10 : Math.round(W * 0.6), y0 = chico ? 28 : 32, y1 = chico ? 208 : 304;
+      const sx = escala(0, 5.2, x0, x1), sy = escala(0, 10, y1, y0), color = guiado ? tramo(av, 1, 1.6) : 1;
+      const tono = (k) => window.Datafora.tinte(C.gris, COLOR_Z[k], color);
+      let s = ejeY(sy, x0, x1, "Satisfacción con el gobierno local", { lista: chico ? [0, 5, 10] : [0, 2, 4, 6, 8, 10] }) + ejeX(sx, y1, "Ingreso mensual (soles)", { lista: [0, 1, 2, 3, 4, 5], fmt: (v) => num(1000 * v, 0) });
+      // Las respuestas son números enteros. Un desplazamiento pequeño evita que los puntos se tapen.
+      s += capa(1, d.x.map((v, i) => punto(sx(v), sy(Math.max(0, Math.min(10, d.y[i] + (e.datos === "libro" ? RUIDO_Z[i] : 0)))), chico ? 2.6 : 3.2, tono(d.z[i]), 'fill-opacity="0.5"')).join(""));
+      const M = d.rectas, valor = (k, v) => {
+        const r = (m) => M[m][k].a + M[m][k].b * v;
+        return guiado ? mezcla(mezcla(r("una"), r("aditivo"), tramo(av, 2, 2.8)), r("interaccion"), tramo(av, 3, 3.8)) : r(e.modelo);
+      };
+      const separa = guiado ? tramo(av, 2, 2.6) : e.modelo === "una" ? 0 : 1;
+      let rectas = "";
+      [0, 1].forEach((k) => {
+        const c = window.Datafora.tinte(C.tinta, [C.azul, "#8A5A06"][k], separa);
+        // Entre 0 y 1000 soles no hay personas: la recta sigue punteada
+        rectas += linea(sx(0), sy(valor(k, 0)), sx(1), sy(valor(k, 1)), c, 2, 'stroke-dasharray="3 5"') + linea(sx(1), sy(valor(k, 1)), sx(5), sy(valor(k, 5)), c, 3.4, 'stroke-linecap="round"');
+      });
+      s += capa(1, rectas);
+      // Diferencia entre las zonas en un ingreso
+      const v = guiado ? mezcla(1.5, 4.5, tramo(av, 4.2, 4.95)) : e.ref, ver = guiado ? tramo(av, 4, 4.2) : 1, a = valor(0, v), b = valor(1, v), izq = v > 2.9;
+      s += capa(ver, linea(sx(v), y0, sx(v), y1, C.gris, 1.2, 'stroke-dasharray="4 4"') + linea(sx(v), sy(a), sx(v), sy(b), C.magenta, 5) + punto(sx(v), sy(a), 5, C.azul, 'stroke="#fff" stroke-width="1.5"') + punto(sx(v), sy(b), 5, "#8A5A06", 'stroke="#fff" stroke-width="1.5"')
+        + texto(sx(v) + (izq ? -8 : 8), y0 + 10, `Diferencia: ${num(b - a, 2)}`, izq ? "end" : "start", 'font-weight="600"'));
+
+      // Pendientes con su intervalo de confianza
+      const px0 = chico ? 92 : x1 + 116, px1 = W - (chico ? 44 : 46), py = chico ? y1 + 78 : y0 + 44, cada = chico ? 21 : 52, sp = escala(-2, 2, px0, px1), lim = (q) => Math.max(-2, Math.min(2, q)), A = d.ajuste[e.modelo];
+      let q = chico ? texto(2, py - 20, "Puntos por cada 1000 soles más", "start", 'class="df-eje"') : texto(x1 + 28, y0 - 12, "Puntos por cada 1000 soles más", "start", 'class="df-eje"');
+      q += linea(sp(0), py - 12, sp(0), py + 2 * cada + 12, C.tinta, 1.3, 'stroke-dasharray="4 4"');
+      const fila = (i, nombre, m, h, c, si) => {
+        const y = py + i * cada;
+        return texto(chico ? 2 : x1 + 28, y + 4, nombre) + capa(si ? 1 : 0, linea(sp(lim(m - h)), y, sp(lim(m + h)), y, c, 2.6) + punto(sp(lim(m)), y, 5, c) + texto(W - 2, y + 4, num(m, 2), "end", 'font-weight="600"'))
+          + capa(si ? 0 : 1, texto(sp(0) + 10, y + 4, "Se supone 0", "start", 'class="df-eje"'));
+      };
+      q += fila(0, "Rural", d.R[0].b, A.t * A.ee[0], C.azul, true) + fila(1, "Urbana", d.R[1].b, A.t * A.ee[1], "#8A5A06", true) + fila(2, "Interacción", d.inter, A.t * d.eeInter, C.magenta, e.modelo === "interaccion");
+      q += ejeX(sp, py + 2 * cada + 14, chico ? "" : "Pendiente e intervalo", { lista: [-2, -1, 0, 1, 2] });
+      s += capa(1, q);
+      return { alto: chico ? py + 2 * cada + 36 : y1 + 50, svg: s };
+    },
+    leyenda: [[C.azul, "Zona rural"], [C.ocre, "Zona urbana"], [C.magenta, "Diferencia entre zonas"]],
+    cifras: (e, d) => [["Pendiente rural", num(d.R[0].b, 2), C.azul], ["Pendiente urbana", num(d.R[1].b, 2), C.ocre], ["Valor p de la interacción", e.modelo !== "interaccion" ? "\u2013" : d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta], ["<i>R</i>² ajustado", pct(d.ajuste[e.modelo].r2)]],
+    lectura(e, d) {
+      const fuera = e.ref < 1 ? " Nadie en los datos tiene ese ingreso, así que el resultado es una extrapolación." : "", b = (k) => d.R[k].b;
+      if (e.modelo === "una") return `Por cada 1000 soles más de ingreso, la satisfacción esperada ${cambio(b(0))} ${puntosDe(b(0))}. El modelo no distingue entre zonas.`;
+      if (e.modelo === "aditivo") return `La diferencia entre las zonas es de ${puntosDe(d.brecha)} con cualquier ingreso, porque el modelo supone que la pendiente es la misma en las dos.${d.p < 0.05 ? " En estos datos no lo es: las pendientes por separado difieren de forma significativa." : ""}`;
+      return `Por cada 1000 soles más, la satisfacción esperada ${cambio(b(0))} ${puntosDe(b(0))} en la zona rural y ${cambio(b(1)) === cambio(b(0)) ? "" : `${cambio(b(1))} `}${puntosDe(b(1))} en la urbana. Con un ingreso de ${enSoles(e.ref)}, la diferencia entre las zonas es de ${puntosDe(d.brecha)}.${fuera}${d.p >= 0.05 ? " No hay evidencia suficiente de que las pendientes sean distintas en la población." : ""}`;
+    },
+    codigo(e) {
+      const f = { una: "ingreso_miles", aditivo: "ingreso_miles + zona", interaccion: "ingreso_miles * zona" }[e.modelo], c = (v) => Number(v.toFixed(2));
+      const datos = e.datos === "libro" ? 'stf = read_csv("datos/satisfaccion.csv") %>%\n  mutate(ingreso_miles = ingreso / 1000)'
+        : `stf = tibble(\n  ingreso_miles = runif(${e.n}, min = 1, max = 5),\n  zona = rep(c("rural", "urbana"), length.out = ${e.n}),\n  satisfaccion = if_else(zona == "rural", 2.2 + ${c(e.rural)} * ingreso_miles,\n                         2.5 + ${c(e.urbana)} * ingreso_miles) + rnorm(${e.n}, sd = 1.15)\n)`;
+      return `${datos}\n\nmodelo = lm(satisfaccion ~ ${f}, data = stf)\nsummary(modelo)\nconfint(modelo)\n\n# Diferencia entre las zonas con un ingreso de ${1000 * e.ref} soles\nnuevos = tibble(ingreso_miles = ${e.ref}, zona = c("rural", "urbana"))\ndiff(predict(modelo, nuevos))`;
+    },
+    pie: "Los puntos se separan un poco en vertical para que no se tapen. Con los datos del capítulo, la satisfacción es un número entero del 1 al 10.",
+  };
 })();

@@ -28,6 +28,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }],
   "correlacion-pendiente": [,{x:"km",y:"uno"},{queda:40}],
   "plano-regresion": [,{giro:-26,altura:0},{fija:"tiendas",tiendas:9}],
   residuos: [, { escala: "log" }, { datos: "curva", fuerza: 0.6 }],
+  interaccion: [, { ref: 5 }, { datos: "simulados", rural: 0.8, urbana: 0.6, n: 40 }],
   "variables-control": [, { fuerza: 1, n: 300 }, { tercera: "intermedia", controla: true }]};
 const fallas = [];
 let total = 0;
