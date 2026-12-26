@@ -384,7 +384,7 @@ body .indice li { margin: 0; }
   #TOC > ul { border: 0; }
   #TOC > ul > li + li { margin-top: 6px; padding-top: 6px; border-top: 1px solid $linea; }
   #TOC ul ul { padding-left: 0; }
-  #TOC ul li a { position: relative; padding: 11px 10px 11px 3.2rem; border-radius: 10px; color: $tinta; line-height: 1.35; }
+  #TOC ul li a { position: relative; min-height: 44px; padding: 11px 10px 11px 3.2rem; border-radius: 10px; color: $tinta; line-height: 1.35; }
   #TOC > ul > li > a { font-weight: 600; }
   #TOC ul ul a { font-size: .9rem; color: $tinta-2; }
   #TOC ul li a .header-section-number { position: absolute; left: 10px; color: $magenta; font-weight: 600; }
@@ -415,7 +415,7 @@ body .indice li { margin: 0; }
   .aa-DetachedFormContainer { display: flex; flex: none; align-items: center; gap: 4px; padding: calc(10px + env(safe-area-inset-top)) 8px 10px 14px; border: 0; }
   .aa-DetachedFormContainer .aa-Form { outline: 0 !important; flex: 1; min-width: 0; height: 46px; border: 1px solid $linea-control; border-radius: 12px; background: #fff; }
   .aa-DetachedFormContainer .aa-Form:focus-within { border-color: $magenta; box-shadow: 0 0 0 1px $magenta; }
-  .aa-DetachedFormContainer .aa-Input { height: 44px; color: $tinta; font-size: 16px; }
+  .aa-DetachedFormContainer .aa-Form .aa-Input { height: 44px !important; color: $tinta; font-size: 16px; }
   .aa-DetachedFormContainer :is(.aa-SubmitButton, .aa-ClearButton) { width: 44px; height: 44px; padding: 0; color: $tinta-2; }
   .aa-DetachedFormContainer .aa-ClearButton { display: grid; place-items: center; }
   .aa-DetachedFormContainer .aa-ClearButton[hidden] { display: none; }
