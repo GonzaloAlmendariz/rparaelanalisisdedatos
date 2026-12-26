@@ -137,7 +137,7 @@ local function impreso_latex(s, en_capitulo)
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
   end
   return pandoc.RawBlock("latex", string.format([[
-\begin{figure}[!htb]
+\begin{figure}[!htbp]
 \phantomsection\label{datafora-%s}\noindent
 %s
 \par\medskip\noindent\includegraphics[width=\linewidth]{%s}
