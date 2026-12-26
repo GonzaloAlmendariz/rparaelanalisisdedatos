@@ -288,7 +288,7 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 .df-buscando .df-capitulos { display: none; }
 .df-grupo h2:focus { outline: none; }
 .df-grupo h2:focus-visible { outline: 2px solid var(--df-magenta); outline-offset: 4px; border-radius: var(--df-r-1); }
-.df-grupo { scroll-margin-top: 76px; }
+.df-grupo { scroll-margin-top: 12px; }
 .df-grupo { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .df-grupo-cabeza { display: flex; align-items: center; gap: 12px; min-height: 72px; }
 .datafora-panel .df-grupo-avance { margin: 4px 0 0; font-size: var(--df-t-apoyo); line-height: 1.3; color: var(--df-tinta-2); font-variant-numeric: tabular-nums; }
