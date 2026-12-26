@@ -78,6 +78,7 @@
       // Barras por cara
       let x0 = chico ? 37 : 42, x1 = wA - (chico ? 6 : 10), y0 = 36, y1 = hA - 48;
       const tope = Math.max(0.4, ...d.conteo.map((c) => c / e.total)) * 1.05;
+      if (tope > 1) x0 += 11;
       let sy = escala(0, tope, y1, y0);
       let s = ejeY(sy, x0, x1, chico ? "Por cara" : "Proporción por cara", { fmt: (v) => pct(v, 0), cantidad: chico ? 3 : 4, aire: chico ? 4 : 8 });
       const paso = (x1 - x0) / 6;

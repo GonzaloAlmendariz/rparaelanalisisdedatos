@@ -6,7 +6,7 @@
   const igual = (a, b) => Math.abs(a - b) < 1e-6;
 
   R.muestreo = [
-    { texto: "Antes de probarlos: ¿con qué método las estimaciones se alejan más del valor real?", ops: ["Por conglomerados", "Por conveniencia", "Sistemático"], correcta: 1,
+    { texto: "Antes de probarlos: ¿con qué método las estimaciones se alejan más del valor real?", ops: ["Por conglomerados", "Sistemático", "Por conveniencia"], correcta: 2,
       porque: "La muestra por conveniencia solo llega a quienes están cerca de la plaza, y ellos no opinan como el resto." },
     { texto: "Con el método por conveniencia, sube la muestra a 120 personas y observa si se corrige el error.", cumple: (e) => e.metodo === "conveniencia" && e.n === 120,
       porque: "El error apenas disminuye. El sesgo viene de cómo se elige a las personas y no de cuántas son." },
@@ -14,7 +14,7 @@
       porque: "Se logra con un método probabilístico y una muestra más grande." },
   ];
   R["verbos-dplyr"] = [
-    { texto: "Con los datos iniciales, ¿cuántas filas deja <code>summarise()</code> después de <code>group_by(continent)</code>?", ops: ["Una por país", "Una por continente", "Una sola"], correcta: 1,
+    { texto: "Con los datos iniciales, ¿cuántas filas deja <code>summarise()</code> después de <code>group_by(continent)</code>?", ops: ["Una sola", "Una por país", "Una por continente"], correcta: 2,
       porque: "Cada grupo se resume en una fila, y aquí los grupos son los continentes." },
     { texto: "Llega a una tabla final con África en la primera fila.", cumple: (e, d) => e.av === 6 && d.ordenados[0].g === "Africa",
       porque: "Con el orden ascendente, el valor más bajo queda primero." },
@@ -52,7 +52,7 @@
       porque: "Con pocos lanzamientos, los dos dados se confunden. Con muchos, el 3 se acerca a 25\u00a0%." },
   ];
   R.distribuciones = [
-    { texto: "¿Qué distribución describe cuántas veces se acierta en 10 intentos independientes con la misma probabilidad?", ops: ["Poisson", "Binomial", "Exponencial"], correcta: 1,
+    { texto: "¿Qué distribución describe cuántas veces se acierta en 10 intentos independientes con la misma probabilidad?", ops: ["Binomial", "Poisson", "Exponencial"], correcta: 0,
       porque: "La binomial cuenta los éxitos en un número fijo de intentos." },
     { texto: "Elige los límites de una distribución normal de modo que contengan entre 94 y 96\u00a0% de los valores.", cumple: (e, d) => e.dist === "normal" && d.p >= 0.94 && d.p <= 0.96,
       porque: "En una normal, ese porcentaje queda a unas dos desviaciones estándar de la media." },
@@ -98,16 +98,16 @@
       porque: "Reducir los dos errores a la vez exige más personas o una diferencia real más grande." },
   ];
   R["comparar-medias"] = [
-    { texto: "Si la diferencia observada es la misma y hay más personas por grupo, ¿qué pasa con <i>t</i>?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 0,
-      porque: "El error estándar disminuye y la diferencia queda a más errores estándar de 0." },
+    { texto: "Si la diferencia observada es la misma y aumenta la desviación estándar de cada grupo, ¿qué pasa con <i>t</i>?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 1,
+      porque: "El error estándar aumenta y la diferencia queda a menos errores estándar de 0." },
     { texto: "Con una diferencia de 1 hora o menos, rechaza H\u2080.", cumple: (e, d) => e.dif <= 1.001 && d.p <= 0.05,
       porque: "Una diferencia pequeña puede ser significativa. Significativa no quiere decir importante." },
     { texto: "Con una diferencia de 3 horas o más, consigue que no se rechace H\u2080.", cumple: (e, d) => e.dif >= 2.999 && d.p > 0.05,
       porque: "Con pocas personas y mucha dispersión, ni una diferencia grande se distingue del azar." },
   ];
   R.anova = [
-    { texto: "Si disminuye la variación dentro de los sectores, ¿qué ocurre con F?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 0,
-      porque: "La variación dentro de los grupos es el denominador de F." },
+    { texto: "Si aumenta la variación dentro de los sectores, ¿qué ocurre con F?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 1,
+      porque: "La variación dentro de los grupos es el denominador de F: si aumenta, el cociente es menor." },
     { texto: "Con 5 personas por sector, rechaza la hipótesis de medias iguales.", cumple: (e, d) => e.n === 5 && d.p <= 0.05,
       porque: "Con muestras pequeñas hace falta una diferencia grande entre sectores o poca variación dentro de ellos." },
     { texto: "Con alguna diferencia entre sectores, consigue un F menor que 1.", cumple: (e, d) => e.entre > 0 && d.f < 1,
@@ -148,7 +148,7 @@
       porque: "Con residuos más pequeños, la distancia permite estimar mejor el precio. La recta y su pendiente son las mismas." },
   ];
   R["plano-regresion"] = [
-    { texto: "En el modelo simple, el precio baja 2.2 por kilómetro. Al agregar las tiendas, baja 1.7. ¿Por qué cambia?", ops: ["Las viviendas alejadas también tienen menos tiendas", "Hay menos viviendas en el modelo", "Cambia la unidad de la distancia"], correcta: 0,
+    { texto: "En el modelo simple, el precio baja 2.2 decenas de miles de TWD por kilómetro. Al agregar las tiendas, baja 1.7. ¿Por qué cambia?", ops: ["Las viviendas alejadas también tienen menos tiendas", "Hay menos viviendas en el modelo", "Cambia la unidad de la distancia"], correcta: 0,
       porque: "El modelo simple atribuye a la distancia una parte de la diferencia que corresponde a las tiendas." },
     { texto: "Gira el gráfico hasta que el plano se vea como una recta.", cumple: (e, d) => Math.abs(d.frente) < 0.035,
       porque: "Desde ese lado, los residuos se ven como en la regresión simple: son distancias verticales a una recta." },
@@ -245,7 +245,7 @@
     ["Con 100 permutaciones solo se puede decir que es menor que 0.01", "Un valor p de 0 demuestra que las medias son distintas", VALIDA], 0,
     "Con más permutaciones podría aparecer alguna. Agrégalas y compruébalo.", (e, d) => d.extremas === 0);
   revision("recta-regresion", { a: 13.9, b: -2.2 },
-    "Con la recta de mínimos cuadrados se estima que una vivienda a 8 km del metro cuesta \u22123.7 por metro cuadrado.",
+    "Con la recta de mínimos cuadrados se estima que una vivienda a 8 km del metro cuesta \u22123.7 decenas de miles de TWD por metro cuadrado.",
     ["La recta está mal calculada", VALIDA, "La recta se usa a una distancia que los datos no incluyen"], 2,
     "La vivienda más lejana de la muestra está a 4.1 km. Fuera de ese rango no hay datos que respalden la recta, y aquí da un precio imposible.");
   revision("correlacion-pendiente", { x: "km", y: "diez" },
@@ -253,7 +253,7 @@
     ["La relación es mil veces más fuerte en kilómetros", VALIDA, "No se puede saber sin el intercepto"], 1,
     "Cambia la unidad de la pendiente, pero la correlación es la misma: \u22120.66.", (e, d, c) => c.includes("2.2") && c.includes("0.66"));
   revision("plano-regresion", { fija: "tiendas", tiendas: 5 },
-    "Se concluye que, entre viviendas con el mismo número de tiendas cercanas, el precio esperado baja 1.7 por cada kilómetro más.",
+    "Se concluye que, entre viviendas con el mismo número de tiendas cercanas, el precio esperado baja 1.7 decenas de miles de TWD por cada kilómetro más.",
     [VALIDA, "Falta sumar el coeficiente de las tiendas", "El 1.7 se cumple solo en las viviendas sin tiendas"], 0,
     "Así se lee un coeficiente en la regresión múltiple: el cambio esperado cuando las demás variables del modelo no cambian.", (e, d, c) => c.includes("1.7"));
   revision("residuos", { datos: "viviendas", escala: "original", donde: 0.15 },
@@ -264,4 +264,73 @@
     "Al agregar el conocimiento de los resultados, el <i>R</i>² ajustado sube y la pendiente de la educación queda cerca de 0. Se concluye que la educación casi no se relaciona con la participación.",
     [VALIDA, "El <i>R</i>² ajustado debía bajar", "Se controló por una consecuencia de las dos variables"], 2,
     "El valor real es 0.32. El <i>R</i>² ajustado indica qué tan bien se predice la participación, no qué variables hacen falta para interpretar una pendiente.", (e, d) => d.r2[1] > d.r2[0] && d.dentro.pendiente < 0.12);
+
+  // Orientación para cada respuesta equivocada: dice en qué falla, sin dar la correcta. Sigue el orden de las alternativas, con null en la correcta.
+  const pistas = (id, pregunta, conclusion) => { const [a, ...resto] = R[id]; a.pistas = pregunta; resto[resto.length - 1].pistas = conclusion; };
+  pistas("muestreo",
+    ["Los vecinos se parecen entre sí y el error es grande, pero las manzanas se eligen al azar en todo el distrito.", "Recorre la lista de todos los barrios, así que ninguno queda fuera.", null],
+    ["Una muestra más grande en el mismo lugar repite el mismo sesgo.", null, "Compara el apoyo del barrio F con el de los barrios A y B."]);
+  pistas("verbos-dplyr",
+    ["Ocurriría sin <code>group_by()</code>: toda la tabla sería un solo grupo.", "<code>summarise()</code> no conserva las filas originales. Las reemplaza por el resumen de cada grupo.", null],
+    [null, "<code>arrange()</code> solo cambia el orden de las filas. La media es la misma antes y después.", "Cuenta cuántos países africanos había en la tabla inicial y cuántos quedan después de <code>filter()</code>."]);
+  pistas("centro-dispersion",
+    [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
+    ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("histograma",
+    ["Cambian las barras. La caja depende de otros cálculos: mueve el ancho y obsérvala.", null],
+    [null, "Sí sirve, pero lo que se ve depende del ancho elegido.", "Prueba un ancho de 5 años y compara la forma."]);
+  pistas("correlacion",
+    ["Haría falta que los puntos subieran a lo largo de una recta. En una U, la mitad baja.", null, "Haría falta que los puntos bajaran a lo largo de una recta. En una U, la mitad sube."],
+    ["Quita el caso atípico y mira cuánto vale la correlación.", null, "El problema no es el tamaño del número. Mira de dónde sale."]);
+  pistas("grandes-numeros",
+    ["Supone que el dado compensa los resultados anteriores, y cada lanzamiento es independiente.", null, "Supone que la racha continúa, y cada lanzamiento es independiente."],
+    [null, "Con un dado justo, cada una de las seis caras tiene la misma probabilidad: 1 de 6.", "Repite los 10 lanzamientos con el dado justo varias veces y mira cuánto cambia el porcentaje."]);
+  pistas("distribuciones",
+    [null, "Cuenta eventos en un periodo o un lugar, sin un número fijo de intentos.", "Describe el tiempo hasta un evento, no un conteo."],
+    ["Puede tenerla. La media y la desviación estándar se eligen por separado.", "Mira qué valores quedan en el área sombreada.", null]);
+  pistas("normal",
+    ["Es lo que queda a menos de una desviación estándar.", null, "Las colas no terminan: siempre hay una parte más lejos."],
+    ["La diferencia con la media es de 10 puntos en una prueba y de 20 en la otra, y tampoco se dispersan igual.", null, "Aquí 70 está a media desviación estándar de la media. Calcula lo mismo para la otra prueba."]);
+  pistas("limite-central",
+    [null, "El error estándar se divide entre la raíz de <i>n</i>, no entre <i>n</i>.", "Con más casos, las medias varían menos de una muestra a otra."],
+    [null, "Aumentar el tamaño de la muestra no cambia la forma de la población.", "Compara la forma de los dos gráficos: el de la población y el de las medias."]);
+  pistas("intervalos-confianza",
+    [null, "Un intervalo más angosto deja fuera más valores, y contendría la proporción menos veces.", "El nivel de confianza interviene en el margen de error. Cámbialo y mira la cifra."],
+    ["Una persona apoya o no apoya: no tiene un valor entre 38.6 y 52.4\u00a0%.", "La proporción de la muestra se conoce con exactitud y no necesita un intervalo.", null]);
+  pistas("valor-p",
+    ["El valor p se calcula suponiendo que H\u2080 es cierta, así que no puede medir su probabilidad.", null, "El cálculo no se refiere a estudios futuros, sino a lo que ocurriría si H\u2080 fuera cierta."],
+    ["Se rechaza H\u2080 cuando el valor p es bajo, no cuando es alto.", null, "Un resultado de 55\u00a0% también es compatible con otros porcentajes, como 52 o 58\u00a0%."]);
+  pistas("tipos-error",
+    [null, "Con un \u03b1 menor, la línea del valor crítico se aleja. Mira qué parte de la otra curva queda detrás.", "Los dos errores comparten la línea del valor crítico. Al moverla cambian ambos."],
+    [null, "Un \u03b1 menor haría todavía más difícil encontrar evidencia.", "Mira el poder: cuántas veces lo detectaría un estudio como este si el apoyo fuera de 65\u00a0%."]);
+  pistas("comparar-medias",
+    ["<i>t</i> es la diferencia dividida entre el error estándar. Piensa qué le ocurre al error estándar.", null, "La diferencia es la misma, pero cambia el error estándar entre el que se divide."],
+    ["Un valor p mayor daría menos evidencia de una diferencia.", "El valor p no mide el tamaño de la diferencia. Mírala en horas.", null]);
+  pistas("anova",
+    ["F divide la variación entre los grupos por la variación dentro de ellos. Piensa cuál de las dos aumenta.", null, "F usa la variación dentro de los grupos en su cálculo."],
+    [null, "Basta con que un sector sea distinto de los demás para que el valor p sea bajo.", "El ANOVA se usa justamente con tres grupos o más."]);
+  pistas("chi-cuadrado",
+    ["Los porcentajes son iguales, pero la diferencia en número de personas entre lo observado y lo esperado se duplica.", null, "Con más personas hay más evidencia, no menos."],
+    ["Un valor p bajo sí indica una relación. Falta ver de qué tipo.", null, "Piensa si otra característica de las personas puede influir en su educación y en su empleo."]);
+  pistas("bootstrap",
+    [null, "Los puntos señalados son la misma persona, no otra con la misma estatura.", "Ocurre con muestras de cualquier tamaño. Prueba con 350 personas."],
+    ["Cada remuestra se obtiene de las mismas 12 personas.", null, "Sin reemplazo, todas las remuestras tendrían a las mismas 12 personas y la misma media."]);
+  pistas("permutacion",
+    ["Un valor p de 0 indicaría que ninguna permutación iguala lo observado. Aquí ocurre lo contrario.", "La mitad de las permutaciones da una diferencia positiva, pero se cuentan las de ambos lados.", null],
+    [null, "Que no apareciera ninguna en 100 no quiere decir que no exista. Hay muchas más permutaciones posibles.", "Agrega 1000 permutaciones y mira si el conteo sigue en 0."]);
+  pistas("recta-regresion",
+    ["El criterio usa las distancias de todos los puntos a la recta, no cuántos toca.", null, "Usaría solo dos viviendas y dejaría fuera la información de las demás."],
+    ["La recta es la correcta para estos datos. El problema está en dónde se usa.", "Un precio no puede ser negativo. Mira hasta dónde llegan los datos en el eje horizontal.", null]);
+  pistas("correlacion-pendiente",
+    [null, "La pendiente es el cambio del precio por cada unidad de distancia. Un kilómetro es más distancia que un metro.", "La recta no se mueve, pero la pendiente se expresa por cada unidad de distancia."],
+    ["Es el mismo conjunto de viviendas y la misma recta. Solo cambió la unidad.", null, "El intercepto es el precio esperado a distancia 0. No dice qué tan cerca están los puntos de la recta."]);
+  pistas("plano-regresion",
+    [null, "Los dos modelos usan las mismas viviendas.", "La distancia está en kilómetros en los dos modelos."],
+    [null, "Ese coeficiente interviene cuando cambia el número de tiendas, y aquí es el mismo.", "Cambia el número de tiendas y compara la pendiente de la línea."]);
+  pistas("residuos",
+    ["Un valor p bajo dice que la pendiente es distinta de 0. Mira si los residuos se reparten sin orden.", null],
+    ["No hay un <i>R</i>² mínimo que garantice eso. Mira el gráfico de residuos.", null, "Si fueran solo azar, los residuos no tendrían un patrón."]);
+  pistas("variables-control",
+    [null, "La educación influye en el interés, y el interés en la participación. Controlarlo quita una parte de la relación.", "Es una consecuencia de las otras dos. Controlarlo altera la relación que se quiere medir."],
+    ["Compara la pendiente que se obtiene con el valor real.", "El <i>R</i>² ajustado puede subir aunque la pendiente quede mal estimada.", null]);
 })();

@@ -40,6 +40,7 @@ for (const id in RETOS) RETOS[id].forEach((r, i) => {
     const d = sim.calcular(e), cifras = sim.cifras(e, d).map((c) => c[1]).join(" ");
     if (r.dice && !r.dice(e, d, cifras)) fallas.push(`${id} ${i + 1}: las cifras del texto no coinciden con ${cifras}`);
   }
+  if (r.ops && !(r.pistas && r.pistas.length === r.ops.length && r.pistas.every((t, j) => (j === r.correcta ? t === null : Boolean(t))))) fallas.push(`${id} ${i + 1}: cada respuesta equivocada necesita su orientación`);
   if (!r.cumple) { if (!r.ops[r.correcta]) fallas.push(`${id} ${i + 1}: la respuesta no existe`); return; }
   const cumple = (e) => { const sim = Object.create(SIMS[id]); return Boolean(r.cumple(e, sim.calcular(e))); };
   const inicio = SIMS[id].estado;
