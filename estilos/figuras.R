@@ -803,14 +803,16 @@ fig_csv <- function() {
   datos <- data.frame(ID = 1:3, Edad = c(25, 30, 45), "Género" = c("Femenino", "Masculino", "Femenino"),
                       Ingreso = c(1500, 2000, 2500))
   y <- 1.95 - 0.45 * 0:3
-  comas <- caracteres(gsub("[^,]", " ", lineas), y, ancho_caracter(2.7))
+  # Letra por letra, para que el fondo de las comas coincida en la web y en el PDF
+  letras <- caracteres(lineas, y, ancho_caracter(2.7))
+  comas <- letras[letras$letra_i == ",", ]
   lienzo(2.9) +
     ventana(0.05, 2.85, 3.95, 2.8, "encuesta.csv") +
     annotate("rect", xmin = comas$x + 0.1 - 0.09, xmax = comas$x + 0.1 + 0.09, ymin = comas$y - 0.17, ymax = comas$y + 0.17,
              fill = tono_rosa) +
-    mono(0.25, y, lineas, v = 0.5, tam = 2.7) +
+    mono(letras$x + 0.1, letras$y, letras$letra_i, h = 0.5, v = 0.5, tam = 2.7) +
     flecha(4.15, 1.35, 5.6, 1.35) + mono(4.87, 1.65, "read_csv()", h = 0.5, v = 0.5, tam = 2.5, negrita = TRUE) +
-    dibujar_tabla(datos, 5.75, 2.3, c(0.6, 0.85, 1.55, 1.15)) 
+    dibujar_tabla(datos, 5.75, 2.3, c(0.6, 0.85, 1.55, 1.15))
 }
 
 # Partes de una tabla que muestran head(), tail(), colnames() y dim()
