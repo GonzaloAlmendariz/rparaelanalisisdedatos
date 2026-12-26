@@ -42,6 +42,12 @@
     `<circle cx="${P(x)}" cy="${P(y)}" r="${r}" fill="${color}" ${extra}/>`;
   const barra = (x, y, w, h, color, extra = "") =>
     `<rect x="${P(x)}" y="${P(y)}" width="${P(Math.max(0, w))}" height="${P(Math.max(0, h))}" fill="${color}" ${extra}/>`;
+  // Columna con las esquinas de arriba redondeadas. Siempre tiene la misma forma, para que pueda crecer de a pocos.
+  const columna = (x, y, w, h, color, extra = "") => {
+    w = Math.max(0, w); h = Math.max(0, h);
+    const r = Math.min(3, w * 0.3, h), b = P(y + h), d = P(x + w);
+    return `<path d="M${P(x)} ${b}L${P(x)} ${P(y + r)}Q${P(x)} ${P(y)} ${P(x + r)} ${P(y)}L${P(x + w - r)} ${P(y)}Q${d} ${P(y)} ${d} ${P(y + r)}L${d} ${b}Z" fill="${color}" ${extra}/>`;
+  };
   // El borde blanco separa el rótulo de las líneas que quedan detrás
   const texto = (x, y, t, ancla = "start", extra = "") =>
     `<text x="${P(x)}" y="${P(y)}" text-anchor="${ancla}" ${extra}>${t}</text>`;
@@ -86,7 +92,8 @@
     if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje"');
     return capa(1, s);
   }
-  const tirador = (x, y, color) =>
+  // El halo indica que el punto se puede arrastrar
+  const tirador = (x, y, color) => punto(x, y, 17, color, 'fill-opacity="0.16" class="df-halo"') +
     punto(x, y, 9, color, 'stroke="#fff" stroke-width="2.5" class="df-tirador"');
 
   // Avance de una parte del movimiento, de 0 a 1. Arranca y termina despacio.
@@ -95,6 +102,9 @@
 
   // Un grupo de piezas que aparece de a pocos. El grupo existe siempre, para que las demás piezas no cambien de orden.
   const capa = (opacidad, s) => (opacidad <= 0 ? '<g opacity="0"></g>' : opacidad >= 1 ? `<g>${s}</g>` : `<g opacity="${opacidad.toFixed(3)}">${s}</g>`);
+
+  // Piezas que casi nunca cambian: si su texto es el mismo, el lienzo no las vuelve a leer
+  const quieta = (s) => `<g data-quieta="1">${s}</g><!--q-->`;
 
   // Color intermedio entre dos colores
   const tinte = (a, b, t) => (t <= 0 ? a : t >= 1 ? b : "#" + [1, 3, 5].map((i) =>
@@ -111,6 +121,6 @@
   }
 
   // Cada archivo de simulaciones agrega las suyas a SIMS
-  window.Datafora = { E, C, P, SIMS: {}, RETOS: {}, num, pct, plural, escala, marcas, linea, punto, barra, texto, trazo,
-    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, tinte, intervalos };
+  window.Datafora = { E, C, P, SIMS: {}, RETOS: {}, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
+    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos };
 })();
