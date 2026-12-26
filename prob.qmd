@@ -289,11 +289,7 @@ ggplot(subset(series, lanzamiento >= 5), aes(lanzamiento, proporcion, group = se
 
 En otras palabras, **la precisión de la estimación depende del tamaño de la muestra** (el número de lanzamientos). A medida que el tamaño de la muestra aumenta, es decir, lanzamos el dado más veces, la probabilidad experimental se acerca más a la probabilidad teórica. Esto no solo mejora la precisión de nuestra estimación, sino que también aumenta nuestra confianza en que la probabilidad observada es cercana a la real. Un tamaño de muestra mayor reduce la variabilidad y nos permite hacer inferencias más seguras sobre la probabilidad verdadera, ya que la incertidumbre disminuye con más datos. Comprender esto es fundamental para aventurarnos al núcleo de los siguientes capítulos sobre la estadística inferencial, donde usamos una muestra para estimar parámetros desconocidos de una población más grande.
 
-Puedes interactuar con este concepto en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Ley de los grandes números](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora grandes-numeros >}}
 
 ## Distribuciones de probabilidad
 
@@ -360,11 +356,7 @@ En las distribuciones discretas, los resultados están representados por barras 
 
 En las distribuciones discretas, la probabilidad de cada evento se puede calcular como la **altura de la barra** en su correspondiente gráfico. En el caso de las distribuciones continuas, la probabilidad de un rango de valores se calcula como el **área bajo la curva** entre esos valores.
 
-Puedes interactuar con algunas de ellas en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Distribuciones de probabilidad](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora distribuciones >}}
 
 ### Distribución Binomial
 
@@ -630,11 +622,7 @@ curva(dnorm, c(-4, 4),
   labs(x = "Desviaciones estándar respecto a la media")
 ```
 
-Puedes interactuar con la distribución normal en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Distribución normal](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora normal >}}
 
 ## Funciones para distribuciones de probabilidad
 

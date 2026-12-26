@@ -1,0 +1,346 @@
+// Datáfora interactiva: simulaciones del capítulo 6 (estadística inferencial)
+(function () {
+  "use strict";
+  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, texto, camino, curva, area,
+    ejeX, ejeY, tirador, tramo, mezcla, capa, tinte, intervalos } = window.Datafora;
+
+  // Teorema del límite central -------------------------------------------------------------------
+  const POBLACION = {
+    asimetrica: { nombre: "Asimétrica", media: 25, de: 15, f: (x) => (x < 10 ? 0 : Math.exp(-(x - 10) / 15) / 15),
+      valor: (u) => 10 - 15 * Math.log(1 - u()), r: (n) => `10 + rexp(${n}, rate = 1/15)` },
+    bimodal: { nombre: "Bimodal", media: 50, de: Math.sqrt(449), f: (x) => (E.dnorm(x, 30, 7) + E.dnorm(x, 70, 7)) / 2,
+      valor: (u) => (u() < 0.5 ? 30 : 70) + 7 * E.rnorm(u), r: (n) => `sample(c(30, 70), ${n}, replace = TRUE) + rnorm(${n}, sd = 7)` },
+    uniforme: { nombre: "Uniforme", media: 50, de: 100 / Math.sqrt(12), f: (x) => E.dunif(x, 0, 100),
+      valor: (u) => 100 * u(), r: (n) => `runif(${n}, min = 0, max = 100)` },
+    normal: { nombre: "Normal", media: 50, de: 12, f: (x) => E.dnorm(x, 50, 12),
+      valor: (u) => 50 + 12 * E.rnorm(u), r: (n) => `rnorm(${n}, mean = 50, sd = 12)` },
+  };
+  const TOPE_MUESTRAS = 10000;
+  SIMS["limite-central"] = {
+    estado: { pob: "asimetrica", n: 5, total: 200, semilla: 8 },
+    controles: [
+      { tipo: "lista", k: "pob", nombre: "Forma de la población", grupos: [[null, Object.entries(POBLACION).map(([k, v]) => [k, v.nombre])]] },
+      { tipo: "rango", k: "n", nombre: "Tamaño de cada muestra (<i>n</i>)", min: 1, max: 100, paso: 1 },
+      { tipo: "acciones", nombre: "Muestras nuevas", ops: [
+        ["1", (e, a) => a.sumar("total", 1, TOPE_MUESTRAS), "Extraer 1 muestra"],
+        ["100", (e, a) => a.sumar("total", 100, TOPE_MUESTRAS), "Extraer 100 muestras"],
+        ["1000", (e, a) => a.sumar("total", 1000, TOPE_MUESTRAS), "Extraer 1000 muestras"]],
+        reiniciar: ["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }] },
+    ],
+    calcular(e) {
+      const clave = `${e.pob}|${e.n}|${e.semilla}`, pob = POBLACION[e.pob];
+      if (!this.memoria || this.memoria.clave !== clave || this.memoria.medias.length > e.total) {
+        this.memoria = { clave, u: E.azar(e.semilla * 15485863 + 11), medias: [], ultima: [] };
+      }
+      const m = this.memoria;
+      while (m.medias.length < e.total) {
+        m.ultima = Array.from({ length: e.n }, () => pob.valor(m.u));
+        m.medias.push(E.media(m.ultima));
+      }
+      // Mientras se agregan muestras, se mantiene a la vista una sola
+      if (!this.fluye || !m.vista) m.vista = m.ultima;
+      return { medias: m.medias, ultima: m.vista, ee: pob.de / Math.sqrt(e.n), centro: E.media(m.medias), de: E.desviacion(m.medias) };
+    },
+    preparar: (e, av) => ({ ...e, semilla: 5, total: Math.round(1 + 199 * tramo(av, 3, 4) ** 2) }),
+    pasos: [
+      { titulo: "Una muestra", texto: (e) => `Se eligen al azar ${plural(e.n, "caso", "casos")} de la población. Salen con más frecuencia los valores donde la curva es más alta.` },
+      { titulo: "La media de la muestra", texto: "Los casos de la muestra se resumen en un solo número: su media." },
+      { titulo: "La distribución muestral", texto: "Esa media se anota en el gráfico de abajo. Los casos se descartan y solo queda la media." },
+      { titulo: "Muchas muestras", texto: "El procedimiento se repite 200 veces. Las medias se acumulan alrededor de la media de la población y forman la distribución muestral." },
+    ],
+    dibujar(e, d, W, av) {
+      const pob = POBLACION[e.pob], x0 = 12, x1 = W - 12;
+      const sx = escala(0, 100, x0, x1);
+      // Población, con la última muestra marcada debajo de la curva
+      let y0 = 28, y1 = 118;
+      let tope = 0;
+      for (let x = 0; x <= 100; x++) tope = Math.max(tope, pob.f(x));
+      let sy = escala(0, tope * 1.08, y1, y0);
+      let s = texto(x0, 14, "Población", "start", 'class="df-eje"');
+      s += area(pob.f, sx, sy, 0, 100, C.azul, 0.4) + camino(curva(pob.f, sx, sy, 0, 100, 400), C.azul, 2);
+      s += linea(x0, y1, x1, y1, C.tinta);
+      const ultima = E.media(d.ultima);
+      s += texto(x0, y1 + 20, `Última muestra: ${plural(e.n, "caso", "casos")}`, "start", 'class="df-eje"');
+      const ym = y1 + 38;
+      let casos = "";
+      d.ultima.forEach((v, i) => {
+        if (v < 0 || v > 100) return;
+        // En la explicación, los casos caen uno tras otro desde la curva
+        const t = av === undefined ? 1 : tramo(av, 0.6 * i / e.n, 0.6 * i / e.n + 0.4);
+        if (t > 0) casos += punto(sx(v), mezcla(sy(pob.f(v) * 0.5), ym, t), 4, C.azul, 'fill-opacity="0.55"');
+      });
+      s += capa(1, casos);
+      const caida = av === undefined ? 1 : tramo(av, 2, 3), vista = av === undefined ? 1 : tramo(av, 1, 1.5);
+      let marca = "";
+      marca += `<path d="M${P(sx(ultima))} ${ym + 8}l6 11h-12z" fill="${C.magenta}"/>`;
+      const alLado = sx(ultima) > W - 150;
+      marca += texto(sx(ultima) + (alLado ? -11 : 11), ym + 19, `Media: ${num(ultima, 1)}`, alLado ? "end" : "start");
+      s += capa(vista, marca);
+      // Medias de todas las muestras, en el mismo eje
+      y0 = ym + 58; y1 = y0 + 150;
+      const paso = [0.25, 0.5, 1, 2, 2.5, 5].find((v) => v >= d.ee / 3.6) || 5;
+      const cajas = new Array(Math.ceil(100 / paso)).fill(0);
+      for (const v of d.medias) { const i = Math.floor(v / paso); if (i >= 0 && i < cajas.length) cajas[i]++; }
+      const dens = (c) => c / d.medias.length / paso, normal = (x) => E.dnorm(x, pob.media, d.ee);
+      tope = Math.max(normal(pob.media), ...(e.total >= 30 ? cajas.map(dens) : [0]));
+      sy = escala(0, tope * 1.08, y1, y0);
+      s += texto(x0, y0 - 14, `Medias de ${plural(e.total, "muestra", "muestras")}`, "start", 'class="df-eje"');
+      if (e.total < 30) {
+        // Con pocas muestras se ve cada media por separado
+        const pila = {};
+        let puntos = "";
+        for (const v of d.medias) {
+          const i = Math.round(v / 1.5); pila[i] = (pila[i] || 0) + 1;
+          const y = y1 - 6 - 10 * (pila[i] - 1);
+          if (caida > 0) puntos += punto(sx(v), e.total === 1 ? mezcla(ym + 14, y, caida) : y, 4.5, C.magenta, 'fill-opacity="0.8"');
+        }
+        s += capa(1, puntos);
+      } else {
+        // Se dibujan también las barras vacías cercanas, para que cada una conserve su lugar al crecer
+        s += capa(1, cajas.map((c, i) => {
+          return !c && Math.abs((i + 0.5) * paso - pob.media) > 8 * d.ee ? "" : barra(sx(i * paso) + 0.4, sy(dens(c)), sx(paso) - sx(0) - 0.8, y1 - sy(dens(c)), C.verde, 'fill-opacity="0.75"');
+        }).join(""));
+      }
+      s += capa(av === undefined ? 1 : tramo(av, 3.7, 4), camino(curva(normal, sx, sy, 0, 100, 500), C.tinta, 1.8, 'stroke-dasharray="5 4"'));
+      s += ejeX(sx, y1, W < 440 ? "Valores" : "Valores (línea punteada: normal que predice el teorema)");
+      return { alto: y1 + 50, svg: s };
+    },
+    cifras: (e, d) => [["Media de la población", num(POBLACION[e.pob].media)], ["Media de las medias", num(d.centro, 1), C.verde],
+      ["Error estándar (\u03c3/\u221an)", num(d.ee, 1)], ["Desviación de las medias", Number.isFinite(d.de) ? num(d.de, 1) : "Falta otra muestra", C.verde]],
+    lectura(e) {
+      if (e.n === 1) return "Con muestras de un solo caso, las medias se reparten igual que la población.";
+      if (e.total < 30) return `Cada punto es la media de una muestra de ${e.n} casos. Con más muestras aparece la forma de la distribución muestral.`;
+      if (e.pob === "normal") return "Si la población es normal, las medias siguen una distribución normal con cualquier tamaño de muestra.";
+      return e.n < 30
+        ? "La población no es normal, pero las medias se concentran alrededor de la media de la población. Al aumentar el tamaño de la muestra, su forma se acerca a la normal."
+        : "Aunque la población no es normal, la distribución de las medias se parece mucho a una normal y es más angosta cuanto mayor es la muestra.";
+    },
+    codigo: (e) => `medias = replicate(${e.total}, {\n  muestra = ${POBLACION[e.pob].r(e.n)}\n  mean(muestra)\n})\n\nhist(medias)\nmean(medias)\nsd(medias)`,
+  };
+
+  // Intervalos de confianza ---------------------------------------------------------------------------
+  const TOPE_INTERVALOS = 5000, FILAS = 100;
+  SIMS["intervalos-confianza"] = {
+    estado: { p: 0.4, n: 200, nivel: 0.95, total: 100, semilla: 7 },
+    controles: [
+      { tipo: "rango", k: "p", nombre: "Proporción en la población", min: 0.1, max: 0.9, paso: 0.05, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "n", nombre: "Tamaño de cada muestra (<i>n</i>)", min: 50, max: 1500, paso: 50, fmt: (v) => num(v) },
+      { tipo: "opciones", k: "nivel", nombre: "Nivel de confianza", ops: [[0.8, "80\u00a0%"], [0.9, "90\u00a0%"], [0.95, "95\u00a0%"], [0.99, "99\u00a0%"]] },
+      { tipo: "acciones", nombre: "Muestras nuevas", ops: [
+        ["1", (e, a) => a.sumar("total", 1, TOPE_INTERVALOS), "Extraer 1 muestra"],
+        ["100", (e, a) => a.pasar("total", 100, TOPE_INTERVALOS), "Extraer 100 muestras"],
+        ["1000", (e, a) => a.pasar("total", 1000, TOPE_INTERVALOS), "Extraer 1000 muestras"]],
+        reiniciar: ["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }] },
+    ],
+    calcular(e) {
+      // Cada muestra conserva su número aleatorio. Al mover un control se ve
+      // cómo cambian los mismos intervalos, no otros.
+      if (!this.memoria || this.memoria.semilla !== e.semilla || this.memoria.u.length > e.total) {
+        this.memoria = { semilla: e.semilla, azar: E.azar(e.semilla * 32452843 + 2), u: [] };
+      }
+      const m = this.memoria;
+      while (m.u.length < e.total) m.u.push(m.azar());
+      const z = E.qnorm(1 - (1 - e.nivel) / 2), valor = E.binomialInversa(e.n, e.p);
+      let aciertos = 0;
+      const lista = m.u.map((u) => {
+        const est = valor(u) / e.n, margen = z * Math.sqrt(est * (1 - est) / e.n);
+        const contiene = est - margen <= e.p && e.p <= est + margen;
+        if (contiene) aciertos++;
+        return { est, a: est - margen, b: est + margen, contiene };
+      });
+      return { lista, aciertos, z, margen: z * Math.sqrt(e.p * (1 - e.p) / e.n) };
+    },
+    preparar: (e, av) => ({ ...e, total: Math.round(1 + 99 * tramo(av, 3.3, 4)) }),
+    pasos: [
+      { titulo: "La estimación", texto: (e, d) => `Se encuesta a ${num(e.n)} personas. En esta muestra la proporción es ${pct(d.lista[0].est)}.` },
+      { titulo: "El margen de error", texto: (e, d) => `A cada lado se suma el margen de error: ${num(d.z, 2)} errores estándar para un nivel de confianza de ${pct(e.nivel, 0)}. El resultado es el intervalo.` },
+      { titulo: "La población", texto: (e, d) => `La línea marca la proporción de la población, que en una investigación real no se conoce. Este intervalo ${d.lista[0].contiene ? "la contiene" : "no la contiene"}.` },
+      { titulo: "Cien muestras", texto: (e, d) => `Cada muestra da un intervalo distinto. De 100, ${d.aciertos} contienen la proporción de la población.` },
+    ],
+    dibujar(e, d, W, av) {
+      const alto = W < 440 ? 340 : 420, x0 = 20, x1 = W - 20, y0 = 34, y1 = alto - 50;
+      const mitad = 0.28, ini = Math.max(0, e.p - mitad), fin = Math.min(1, e.p + mitad);
+      const sx = escala(ini, fin, x0, x1), visibles = d.lista.slice(-FILAS), paso = (y1 - y0 - 6) / FILAS;
+      let s = ejeX(sx, y1, "Proporción estimada en cada muestra", { fmt: (v) => pct(v, 0), arriba: y0 });
+      // En la explicación, el primer intervalo se arma en grande y después ocupa su lugar entre los demás
+      const enGrande = (k, desde, hasta) => (av === undefined || k ? 1 : tramo(av, desde, hasta)), medio = (y0 + y1) / 2;
+      s += capa(1, visibles.map((i, k) => {
+        const lugar = enGrande(k, 3, 3.4), m = enGrande(k, 1, 2), y = mezcla(medio, y0 + 4 + paso * (k + 0.5), lugar);
+        const color = i.contiene ? C.azul : tinte(C.azul, C.magenta, enGrande(k, 2.3, 2.7));
+        return linea(sx(Math.max(ini, mezcla(i.est, i.a, m))), y, sx(Math.min(fin, mezcla(i.est, i.b, m))), y, color, P(mezcla(5, i.contiene ? 1.6 : 2.6, lugar))) +
+          punto(sx(i.est), y, P(mezcla(6, i.contiene ? 1.4 : 2.2, lugar)), i.contiene ? C.tinta : tinte(C.tinta, C.magenta, lugar));
+      }).join(""));
+      if (av !== undefined) {
+        const i = d.lista[0];
+        s += capa(1 - tramo(av, 3, 3.2), texto(sx(i.est) + (i.est < e.p ? 8 : -8), medio - 16, `Muestra: ${pct(i.est)}`, i.est < e.p ? "end" : "start", 'font-weight="600"') +
+          capa(tramo(av, 1.7, 2), texto(sx(i.a) - 8, medio + 4, pct(i.a), "end") + texto(sx(i.b) + 8, medio + 4, pct(i.b))));
+      }
+      s += capa(av === undefined ? 1 : tramo(av, 2, 2.5), linea(sx(e.p), y0 - 6, sx(e.p), y1, C.tinta, 1.8) +
+        texto(sx(e.p), y0 - 14, `Población: ${pct(e.p, 0)}`, "middle", 'font-weight="600"'));
+      return { alto, svg: s };
+    },
+    leyenda: [[C.azul, "Contiene la proporción de la población"], [C.magenta, "No la contiene"]],
+    cifras: (e, d) => [["Intervalos", num(e.total)], ["Contienen el valor", num(d.aciertos), C.azul],
+      ["Porcentaje", pct(d.aciertos / e.total)], ["Margen de error", `±${num(100 * d.margen, 1)} puntos`]],
+    lectura(e, d) {
+      const fuera = e.total - d.aciertos;
+      if (e.total === 1) return `Este intervalo va de ${pct(d.lista[0].a)} a ${pct(d.lista[0].b)} y ${fuera ? "no contiene" : "contiene"} la proporción de la población. En una investigación real solo se obtiene uno y no se sabe si la contiene.`;
+      const vistos = e.total > FILAS ? ` El gráfico muestra los últimos ${FILAS}.` : "";
+      return `${num(d.aciertos)} de ${num(e.total)} intervalos (${pct(d.aciertos / e.total)}) contienen la proporción de la población. El nivel de confianza de ${pct(e.nivel, 0)} es el porcentaje que se espera al repetir el muestreo muchas veces.${vistos}`;
+    },
+    codigo: (e) => `p = ${Number(e.p.toFixed(2))}     # proporción en la población\nn = ${e.n}     # tamaño de cada muestra\nz = qnorm(${Number((1 - (1 - e.nivel) / 2).toFixed(4))})\n\nestimada = rbinom(${e.total}, size = n, prob = p) / n\nee = sqrt(estimada * (1 - estimada) / n)\n\n# Proporción de intervalos que contienen p\nmean(estimada - z * ee <= p & p <= estimada + z * ee)`,
+  };
+
+  // Valor p ------------------------------------------------------------------------------------------
+  const H0 = 0.6, TOPE_ENCUESTAS = 10000;
+  const COLAS = {
+    mayor: ["Mayor", "mayor que", "greater", (z) => 1 - E.pnorm(z), (x, o) => x >= o - 1e-9],
+    distinta: ["Distinta", "distinto de", "two.sided", (z) => 2 * E.pnorm(-Math.abs(z)), (x, o) => Math.abs(x - H0) >= Math.abs(o - H0) - 1e-9],
+    menor: ["Menor", "menor que", "less", (z) => E.pnorm(z), (x, o) => x <= o + 1e-9],
+  };
+  SIMS["valor-p"] = {
+    estado: { obs: 0.66, n: 200, cola: "mayor", alfa: 0.05, total: 0, semilla: 9 },
+    controles: [
+      { tipo: "rango", k: "obs", grupo: "Encuesta", nombre: "Apoyo en la encuesta", min: 0.5, max: 0.7, paso: 0.005, fmt: (v) => pct(v) },
+      { tipo: "rango", k: "n", nombre: "Personas encuestadas (<i>n</i>)", min: 50, max: 1000, paso: 50, fmt: (v) => num(v) },
+      { tipo: "opciones", k: "cola", grupo: "Prueba de hipótesis", nombre: "Hipótesis alternativa", ops: Object.entries(COLAS).map(([k, v]) => [k, v[0]]) },
+      { tipo: "opciones", k: "alfa", nombre: "Nivel de significancia (\u03b1)", ops: [[0.01, "1\u00a0%"], [0.05, "5\u00a0%"], [0.1, "10\u00a0%"]] },
+      { tipo: "acciones", grupo: "Simulación", nombre: "Encuestas si H\u2080 es cierta", ops: [
+        ["1", (e, a) => a.sumar("total", 1, TOPE_ENCUESTAS), "Simular 1 encuesta"],
+        ["100", (e, a) => a.sumar("total", 100, TOPE_ENCUESTAS), "Simular 100 encuestas"],
+        ["1000", (e, a) => a.sumar("total", 1000, TOPE_ENCUESTAS), "Simular 1000 encuestas"]],
+        reiniciar: ["Borrar simulaciones", (e) => { e.total = 0; e.semilla++; }] },
+    ],
+    calcular(e) {
+      if (!this.memoria || this.memoria.semilla !== e.semilla || this.memoria.u.length > e.total) {
+        this.memoria = { semilla: e.semilla, azar: E.azar(e.semilla * 49979687 + 3), u: [] };
+      }
+      const m = this.memoria;
+      while (m.u.length < e.total) m.u.push(m.azar());
+      const ee = Math.sqrt(H0 * (1 - H0) / e.n), z = (e.obs - H0) / ee, cola = COLAS[e.cola], valor = E.binomialInversa(e.n, H0);
+      const sims = m.u.map((u) => valor(u) / e.n), extremas = sims.filter((x) => cola[4](x, e.obs)).length;
+      return { ee, z, p: cola[3](z), sims, extremas };
+    },
+    preparar: (e, av) => ({ ...e, total: Math.round(1000 * tramo(av, 1, 2) ** 2) }),
+    pasos: [
+      { titulo: "El supuesto", texto: "Se parte de que H\u2080 es cierta: el apoyo en la población es de 60\u00a0%. La curva muestra qué resultados darían las encuestas en ese caso." },
+      { titulo: "Las encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas con un apoyo de 60\u00a0%. Ninguna da exactamente lo mismo, y casi todas quedan cerca de 60\u00a0%.` },
+      { titulo: "El resultado observado", texto: (e) => `La encuesta real dio ${pct(e.obs)}.` },
+      { titulo: "El valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción: ${pct(d.p)} según la curva.` },
+      { titulo: "La decisión", texto: (e, d) => `El valor p (${pct(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
+      const x0 = 12, x1 = W - 12, y0 = 64, y1 = 250, sx = escala(0.48, 0.72, x0, x1);
+      const f = (x) => E.dnorm(x, H0, d.ee), cola = COLAS[e.cola], otro = 2 * H0 - e.obs;
+      // Los intervalos del histograma agrupan resultados completos: cada barra reúne m personas más
+      const m = Math.max(1, Math.round(0.45 * d.ee * e.n)), paso = m / e.n, cajas = new Map();
+      for (const x of d.sims) {
+        const k = Math.floor((x * e.n - Math.round(H0 * e.n)) / m + 0.5 + 1e-9), c = cajas.get(k) || [0, 0];
+        c[cola[4](x, e.obs) ? 1 : 0]++;
+        cajas.set(k, c);
+      }
+      const dens = (c) => c / d.sims.length / paso;
+      const tope = Math.max(f(H0), d.sims.length >= 100 ? Math.max(...[...cajas.values()].map((c) => dens(c[0] + c[1]))) : 0), sy = escala(0, tope * 1.05, y1, y0);
+      let s = "";
+      const extremo = (color, op) => {
+        const lados = e.cola === "mayor" ? [[e.obs, 1]] : e.cola === "menor" ? [[0, e.obs]] : [[Math.max(e.obs, otro), 1], [0, Math.min(e.obs, otro)]];
+        return lados.map(([a, b]) => area(f, sx, sy, a, b, color, op)).join("");
+      };
+      if (d.sims.length < 100) {
+        s += capa(p(0), area(f, sx, sy, 0.48, 0.72, C.gris, 0.4)) + capa(p(3), extremo(C.magenta, 0.75));
+        const pila = {};
+        for (const x of d.sims) {
+          const i = Math.round((sx(x) - x0) / 9); pila[i] = (pila[i] || 0) + 1;
+          if (x > 0.48 && x < 0.72) s += punto(sx(x), y1 - 5 - 9 * (pila[i] - 1), 4, cola[4](x, e.obs) ? tinte(C.tinta2, C.magenta, p(3)) : C.tinta2, 'stroke="#fff"');
+        }
+      } else {
+        // Cada barra lleva encima la parte más extrema. Se recorren todos los intervalos, aunque estén vacíos.
+        const tope = Math.ceil(0.12 / paso);
+        for (let k = -tope; k <= tope; k++) {
+          const c = cajas.get(k) || [0, 0], a = sx((Math.round(H0 * e.n) + (k - 0.5) * m) / e.n), w = sx(paso) - sx(0) - 1, h0 = y1 - sy(dens(c[0])), h1 = y1 - sy(dens(c[1]));
+          if (a > x0 - 2 && a + w < x1 + 2) s += barra(a, y1 - h0 - h1, w, h0 + h1, C.gris) + barra(a, y1 - h0 - h1, w, h1, C.magenta, `fill-opacity="${P(p(3))}"`);
+        }
+      }
+      s += capa(p(0), camino(curva(f, sx, sy, 0.48, 0.72, 400), C.tinta2, 2));
+      s += ejeX(sx, y1, "Apoyo en encuestas simuladas con H\u2080 cierta (60\u00a0%)", { fmt: (v) => pct(v, 0) });
+      const xo = sx(e.obs), izq = xo > W * 0.6;
+      s += capa(p(2), (e.cola === "distinta" ? linea(sx(otro), y1, sx(otro), y0 - 12, C.tinta, 1.2, 'stroke-dasharray="3 4"') : "") +
+        linea(xo, y1, xo, y0 - 22, C.tinta, 2) + tirador(xo, y1, C.tinta) + texto(xo + (izq ? -8 : 8), y0 - 22, `Encuesta: ${pct(e.obs)}`, izq ? "end" : "start", 'font-weight="600"'));
+      // Comparación del valor p con el nivel de significancia
+      const yb = y1 + 84, sp = escala(0, 0.25, x0, x1), si = d.p <= e.alfa;
+      s += capa(p(4), texto(x0, yb - 14, `Valor p: ${d.p < 0.001 ? "menos de 0.1\u00a0%" : pct(d.p)}`, "start", 'font-weight="600"') + barra(x0, yb, x1 - x0, 14, C.suave, 'rx="3"') +
+        barra(x0, yb, Math.max(2, sp(Math.min(0.25, d.p)) - x0), 14, si ? C.magenta : C.tinta2, 'rx="3"') +
+        linea(sp(e.alfa), yb - 5, sp(e.alfa), yb + 20, C.tinta, 2) + texto(sp(e.alfa) - 3, yb + 34, `\u03b1 = ${pct(e.alfa, 0)}`, "start") +
+        texto(x1, yb - 14, si ? "Se rechaza H\u2080" : "No se rechaza H\u2080", "end", 'font-weight="600"'));
+      this.g = { sx };
+      return { alto: yb + 44, svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x) => Math.abs(x - g.sx(e.obs)) < 26,
+      mueve(e, g, x) { e.obs = Math.round(200 * Math.max(0.5, Math.min(0.7, g.sx.inversa(x)))) / 200; },
+    },
+    nota: () => "El resultado de la encuesta se puede arrastrar.",
+    leyenda: [[C.gris, "Menos extremos que el observado"], [C.magenta, "Igual o más extremos que el observado"]],
+    cifras: (e, d) => [["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta], ["Estadístico <i>z</i>", num(d.z, 2)],
+      ...(e.total ? [["Simuladas más extremas", `${num(d.extremas)} de ${num(e.total)}`]] : [])],
+    lectura(e, d) {
+      const raro = d.p < 0.001 ? "menos de 1 de cada 1000 encuestas daría" : `${num(100 * d.p, 1)} de cada 100 encuestas darían`;
+      return `Si el apoyo en la población fuera de 60\u00a0%, ${raro} un resultado tan extremo como ${pct(e.obs)} o más. ${d.p <= e.alfa ? `Con un \u03b1 de ${pct(e.alfa, 0)}, se rechaza H\u2080.` : `Con un \u03b1 de ${pct(e.alfa, 0)}, no hay evidencia suficiente para rechazar H\u2080, lo que no demuestra que sea cierta.`}`;
+    },
+    codigo: (e) => `# H1: el apoyo es ${COLAS[e.cola][1]} 60 %\nn = ${e.n}\nobservado = ${Number(e.obs.toFixed(3))}\n\nprop.test(x = observado * n, n = n, p = 0.60,\n          alternative = "${COLAS[e.cola][2]}", correct = FALSE)${e.total ? `\n\n# Encuestas simuladas si H0 es cierta\nsimuladas = rbinom(${e.total}, size = n, prob = 0.60) / n\nmean(${{ mayor: "simuladas >= observado", menor: "simuladas <= observado", distinta: "abs(simuladas - 0.60) >= abs(observado - 0.60)" }[e.cola]})` : ""}`,
+  };
+
+  // Tipos de error -----------------------------------------------------------------------------------------
+  SIMS["tipos-error"] = {
+    estado: { alfa: 0.05, h1: 0.7, n: 100 },
+    controles: [
+      { tipo: "rango", k: "h1", nombre: "Apoyo real en la población", min: 0.61, max: 0.8, paso: 0.01, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "n", nombre: "Personas encuestadas (<i>n</i>)", min: 30, max: 1000, paso: 10 },
+      { tipo: "rango", k: "alfa", nombre: "Nivel de significancia (\u03b1)", min: 0.005, max: 0.2, paso: 0.005, fmt: (v) => pct(v) },
+    ],
+    calcular: (e) => E.erroresTipo(0.6, e.h1, e.n, e.alfa),
+    pasos: [
+      { titulo: "La hipótesis nula", texto: (e) => `Si el apoyo en la población fuera de 60\u00a0%, las encuestas de ${num(e.n)} personas darían resultados como los de esta curva, que se concentra alrededor de 60\u00a0%.` },
+      { titulo: "El error tipo I", texto: (e, d) => `Se rechaza H\u2080 cuando la encuesta supera ${pct(d.critico)}. Si H\u2080 es cierta, eso ocurre en ${pct(d.alfa)} de las encuestas y es un error.` },
+      { titulo: "La situación real", texto: (e) => `Supón que el apoyo real es de ${pct(e.h1, 0)}. Las encuestas se concentran alrededor de ese valor y H\u2080 es falsa.` },
+      { titulo: "El error tipo II", texto: (e, d) => `Aun así, ${pct(d.beta)} de las encuestas quedan por debajo del valor crítico. En ellas no se rechaza H\u2080 y también es un error.` },
+      { titulo: "El poder", texto: (e, d) => `El resto, ${pct(d.poder)}, supera el valor crítico y detecta que H\u2080 es falsa.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
+      const alto = 340, x0 = 12, x1 = W - 12, y0 = 62, y1 = alto - 50;
+      const sx = escala(0.42, 0.98, x0, x1);
+      const f0 = (x) => E.dnorm(x, 0.6, d.ee0), f1 = (x) => E.dnorm(x, e.h1, d.ee1);
+      const sy = escala(0, Math.max(f0(0.6), f1(e.h1)) * 1.02, y1, y0);
+      let s = capa(p(1), barra(sx(d.critico), y0 - 28, x1 - sx(d.critico), y1 - y0 + 28, C.magenta, 'fill-opacity="0.05"'));
+      s += capa(p(4), area(f1, sx, sy, d.critico, 1, C.verde, 0.4)) + capa(p(3), area(f1, sx, sy, 0, d.critico, C.ocre, 0.55));
+      s += capa(p(1), area(f0, sx, sy, d.critico, 1, C.magenta, 0.75));
+      s += capa(p(0), camino(curva(f0, sx, sy, 0.42, 0.98, 500), C.azul, 2.4)) + capa(p(2), camino(curva(f1, sx, sy, 0.42, 0.98, 500), C.verde, 2.4));
+      s += texto(sx(0.6) - 14, sy(f0(0.6)) + 4, "Si H\u2080 es cierta", "end");
+      s += capa(p(2), texto(Math.min(W - 104, Math.max(sx(e.h1) + 14, sx(d.critico) + 8)), sy(f1(e.h1)) + 4, `Apoyo real: ${pct(e.h1, 0)}`));
+      s += ejeX(sx, y1, "Apoyo estimado en la encuesta", { fmt: (v) => pct(v, 0) });
+      const xc = sx(d.critico);
+      s += capa(p(1), linea(xc, y1, xc, y0 - 34, C.tinta, 2) + tirador(xc, y1, C.tinta) +
+        texto(xc - 8, 16, "No se rechaza H\u2080", "end") + texto(xc + 8, 16, "Se rechaza H\u2080", "start", 'font-weight="600"'));
+      this.g = { sx, d };
+      return { alto, svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x) => Math.abs(x - g.sx(g.d.critico)) < 26,
+      mueve(e, g, x) {
+        const alfa = 1 - E.pnorm(g.sx.inversa(x), 0.6, g.d.ee0);
+        e.alfa = Math.round(Math.max(0.005, Math.min(0.2, alfa)) * 200) / 200;
+      },
+    },
+    nota: () => "La línea del valor crítico se puede arrastrar.",
+    leyenda: [[C.magenta, "Error tipo I (\u03b1)"], [C.ocre, "Error tipo II (\u03b2)"], [C.verde, "Poder (1 \u2212 \u03b2)"]],
+    cifras: (e, d) => [["Error tipo I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo II (\u03b2)", pct(d.beta), C.ocre],
+      ["Poder (1 \u2212 \u03b2)", pct(d.poder), C.verde], ["Valor crítico", pct(d.critico)]],
+    lectura(e, d) {
+      const cien = Math.round(100 * d.poder);
+      return `La hipótesis nula dice que el apoyo es de 60\u00a0% o menos. Si en realidad es de ${pct(e.h1, 0)}, ${cien === 0 ? "menos de 1" : cien === 100 && d.poder < 1 ? "casi 100" : cien} de cada 100 encuestas de ${num(e.n)} personas lo detectarían.`;
+    },
+    codigo: (e) => `h0 = 0.60\nh1 = ${Number(e.h1.toFixed(2))}\nn = ${e.n}\nalfa = ${Number(e.alfa.toFixed(3))}\n\n# Valor crítico, si H0 es cierta\ncritico = qnorm(1 - alfa, mean = h0, sd = sqrt(h0 * (1 - h0) / n))\n\n# Error tipo II y poder, si el apoyo real es h1\nbeta = pnorm(critico, mean = h1, sd = sqrt(h1 * (1 - h1) / n))\nc(critico = critico, beta = beta, poder = 1 - beta)`,
+  };
+})();

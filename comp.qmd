@@ -424,6 +424,10 @@ La prueba nos proporciona el **p-valor**, que representa la probabilidad de obte
 
 Además, esta conclusión ya se podía intuir desde la construcción del **intervalo de confianza**, donde observamos que los hombres tienen entre **2.9 y 4.3 horas más de ocio semanal** que las mujeres y, crucialmente, el intervalo **no incluía el 0**, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia **no puede atribuirse únicamente al azar**, lo que sugiere que el **género está asociado a las horas de ocio**. Asociado no quiere decir que sea la causa: la prueba nos dice que hay una diferencia, no por qué existe.
 
+En la siguiente simulación puedes cambiar la diferencia entre los grupos, su dispersión y el número de personas, y ver cuándo se rechaza $H_0$.
+
+{{< datafora comparar-medias >}}
+
 ## Comparación entre proporciones
 
 Cuando trabajamos con **variables cualitativas o categóricas**, como el género, la preferencia electoral o la afiliación política, las comparaciones entre dos grupos se centran en analizar **las proporciones** asociadas a cada categoría. En lugar de comparar medias como en el caso anterior, aquí nos interesa evaluar si **la proporción de individuos que pertenecen a una categoría específica difiere entre los grupos**.
@@ -1098,6 +1102,10 @@ Vemos que los niveles de satisfacción varían entre los sectores, pero ¿son es
 
 Por el contrario, si los niveles de satisfacción son muy distintos entre sectores pero relativamente homogéneos dentro de cada uno, significa que la satisfacción **depende** del sector económico. Es decir, el nivel de satisfacción laboral varía según el sector en el que una persona trabaja, y las diferencias observadas no pueden atribuirse únicamente al azar.
 
+En la siguiente simulación puedes cambiar la variación entre los sectores y dentro de ellos, y ver cómo responde el estadístico F.
+
+{{< datafora anova >}}
+
 **ANOVA** nos permite responder esta cuestión: **¿las diferencias en satisfacción laboral reflejan una diferencia real entre sectores o simplemente variaciones dentro de los grupos?** Si encontramos diferencias significativas, concluimos que la satisfacción **no es independiente** del sector y que existe una relación que merece un análisis más detallado.
 
 Utilizamos la función `aov()` que realiza un **ANOVA**. Esta función ajusta un modelo estadístico donde la variable respuesta (satisfacción laboral) se compara entre los niveles de la variable explicativa (sector económico). Al ejecutar `summary()`, obtenemos una tabla con los resultados del análisis, incluyendo el **estadístico F** y su **p-valor**, que nos indican si existe una diferencia significativa entre los grupos. Fíjate en el Pr(\>F)
@@ -1278,6 +1286,10 @@ El **p-valor de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la h
 
 ![Comparar múltiples grupos requiere atención al detalle](images/flor/flor-compara-grupos.png){fig-align="center" width="80%"}
 
+En la siguiente simulación puedes cambiar los porcentajes de cada nivel educativo y comparar los conteos observados con los esperados.
+
+{{< datafora chi-cuadrado >}}
+
 ## Supuestos
 
 Los supuestos de estos tipos de pruebas guardan estrecha similitud con las pruebas para una muestra o proporción, con algunos ajustes necesarios:
@@ -1420,11 +1432,19 @@ El **método bootstrap** nos permite estimar la variabilidad de un estadístico 
 
 El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
 
+En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo.
+
+{{< datafora bootstrap >}}
+
 **Permutación: Pruebas de hipótesis sin distribuciones teóricas**
 
 El **método de permutación** se usa en pruebas de hipótesis cuando queremos evaluar si dos grupos son realmente diferentes o si la diferencia observada es producto del azar. Para ello, redistribuimos aleatoriamente los valores observados entre los grupos y calculamos la diferencia esperada en cada reordenamiento. Esto nos permite generar una **distribución nula**, es decir, una distribución de diferencias bajo la suposición de que **no hay efecto real**.
 
 Si la diferencia observada en nuestros datos es mucho mayor que las diferencias obtenidas en las permutaciones aleatorias, entonces podemos concluir que es poco probable que se deba al azar, lo que nos da evidencia para rechazar la hipótesis nula.
+
+En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula.
+
+{{< datafora permutacion >}}
 
 **Draw: Simulación de pruebas para proporciones**
 

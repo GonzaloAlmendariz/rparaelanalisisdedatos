@@ -222,11 +222,7 @@ ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
   labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 ```
 
-Puedes interactuar con los parámetros de la ecuación lineal en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Regresión lineal](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora recta-regresion >}}
 
 En R podemos ajustar el modelo de regresión lineal y extraer los parámetros de la ecuación usando `lm()`. Su estructura básica sigue la lógica de una fórmula: `lm(y ~ x, data = ...)`, donde `y` representa la variable dependiente o respuesta, y `x` la variable independiente. El símbolo `~` se lee como “explicado por” o “en función de”, por lo que la expresión `y ~ x` indica que estamos tratando de explicar los valores de `y` a partir de los valores de `x`. El argumento `data = ...` especifica el nombre del data frame donde se encuentran esas variables.
 
@@ -417,11 +413,7 @@ Es importante notar que este cambio en la pendiente no altera la relación entre
 
 Aquí es donde el *coeficiente de correlación* ($r$) se vuelve especialmente útil. A diferencia de la pendiente ($\beta$), el valor de ($r$) no depende de las unidades de medición. Esto significa que, sin importar cómo midamos las variables ($x$) e ($y$), ya sea en porcentajes, tasas o cantidades absolutas, el coeficiente de correlación siempre será el mismo. Aunque el cálculo detrás de ($r$) implica ciertos ajustes matemáticos para tomar en cuenta la variabilidad de las variables, no es necesario conocer esos detalles para entender su utilidad. Por lo tanto, aunque la pendiente es útil para interpretar el efecto de ($x$) sobre ($y$) en términos absolutos, el coeficiente de correlación proporciona una medida estándar que nos permite comparar la fuerza de las relaciones entre diferentes pares de variables, independientemente de sus unidades.
 
-Puedes interactuar con la correlación en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Correlación](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora correlacion-pendiente >}}
 
 ### Coeficiente de determinación
 
@@ -953,6 +945,10 @@ grafico$points3d(puntos$x1, puntos$x2, puntos$y, pch = 16, col = magenta)
 Sabemos que en muchos fenómenos del mundo real, y con aún mayor énfasis en las ciencias sociales, una sola variable rara vez es suficiente para capturar la complejidad de un fenómeno. Por ejemplo, el precio de una vivienda puede depender de su cercanía al metro, pero también del tamaño, el número de habitaciones, el estado de conservación, la ubicación, entre otros factores. Un caso similar se da en estudios sobre rendimiento educativo, donde no basta con analizar solo el nivel socioeconómico del estudiante. También influyen variables como el tipo de colegio, el capital cultural del hogar, la calidad de los docentes, la carga horaria y el acceso a recursos extracurriculares.
 
 Desde una perspectiva más general, al pasar de un modelo simple a uno múltiple, transitamos de una lógica unidimensional a una lógica multivariable, en la que la variable respuesta se modela como una función lineal de varios predictores. Esto amplía las posibilidades del análisis, pero también introduce nuevos desafíos en término de su interpretación con los coeficientes y la necesidad de verificar supuestos adicionales. Incluir más variables permite construir un modelo que refleje la dinámica del fenómeno de una forma más realista. Y si bien, generalmente mejora también su capacidad explicativa, muchas veces tampoco es garante de un mejor modelo por lo que tendremos que ser cuidadosos.
+
+En la siguiente simulación, el plano se ajusta a los precios de las viviendas, según su distancia al metro y las tiendas cercanas. El gráfico gira al arrastrarlo.
+
+{{< datafora plano-regresion >}}
 
 ### Modelo de regresión múltiple
 

@@ -828,6 +828,10 @@ Y listo! El nuevo `data.frame` ahora muestra los datos para cada año en que se 
 
 Ahora que hemos aprendido las funciones básicas de `dplyr`, vamos a ponerlas en práctica con ejemplos concretos.
 
+En la siguiente simulación puedes ver qué le hace cada función a una tabla pequeña, paso a paso.
+
+{{< datafora verbos-dplyr >}}
+
 **Calcular la esperanza de vida media y el total de población de cada continente en el 2007, ordenado por mayor esperanza de vida**
 
 Podemos filtrar los datos para el año 2007, agruparlos por continente, calcular la esperanza de vida media y el total de población, y luego ordenar los resultados por esperanza de vida media en orden descendente.

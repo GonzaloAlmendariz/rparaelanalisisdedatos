@@ -52,11 +52,7 @@ ggplot(estadisticos, aes(x = valor)) +
 
 Entender este concepto es clave para la estadística inferencial, la cual va a ser el tema central de este y los próximos capítulos. En base a lo que conocemos sobre la distribución muestral, podemos aplicar una serie de herramientas que nos ayuden a estimar características de la población.
 
-Puedes interactuar con este concepto en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Teorema del límite central](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora limite-central >}}
 
 Entre los métodos inferenciales que utilizamos están:
 
@@ -560,11 +556,7 @@ fig_intervalo(function(x) dnorm(x, p_observada, error_estandar),
               "Proporción de votantes del partido A")
 ```
 
-Puedes interactuar con el concepto de intervalo de confianza en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña Intervalos de confianza](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora intervalos-confianza >}}
 
 ## Contraste de hipótesis
 
@@ -728,6 +720,10 @@ $$
 $$
 
 El valor $t$ o $z$ observado puede estar tanto a la izquierda como a la derecha, por ello su valor absoluto.
+
+En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado.
+
+{{< datafora valor-p >}}
 
 Hay que ser cautelosos ya que con este proceso es que no estamos diciendo que $H_0$ sea absolutamente falsa, sino que el resultado observado en nuestra muestra es **lo suficientemente improbable** como para justificar dudar de ella y considerar que $H_1$ es más plausible.
 
@@ -1088,11 +1084,7 @@ fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 pun
             lim = c(0.40, 0.92))
 ```
 
-Puedes interactuar con los tipos de error en la **Datáfora Interactiva**: \[[Click Aquí](https://np6xsv-gonzalo-almendariz.shinyapps.io/dinstats/)\]
-
-O usa el QR:
-
-![Dirígete a la pestaña de tipos de error](images/figuras/qr-datafora.png){fig-align="center" width="85"}
+{{< datafora tipos-error >}}
 
 ![Entender la relación entre nivel de confianza y los tipos de error es la clave para una interpretación adecuada](images/flor/flor-tipos-de-error.png){fig-align="center" width="80%"}
 

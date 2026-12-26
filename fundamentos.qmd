@@ -225,6 +225,10 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
 
 -   **Intencional o de juicio:** Los investigadores seleccionan a participantes que consideran relevantes para el estudio. Por ejemplo, en un estudio sobre líderes comunitarios, se entrevistaría solo a líderes reconocidos en la comunidad.
 
+En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real.
+
+{{< datafora muestreo >}}
+
 ### Comparación de métodos de muestreo
 
 La @tbl-muestreo resume las ventajas y limitaciones de los métodos descritos.
