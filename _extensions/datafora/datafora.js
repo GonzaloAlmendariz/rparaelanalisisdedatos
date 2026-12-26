@@ -275,6 +275,7 @@
         if (bien) lograr(SIM, actual); else respuestas[actual] = j;
         ponerRetos();
         if (bien) pintar();
+        mostrarNota();
         aviso.textContent = bien ? `Correcto. ${sinEtiquetas(reto.porque)}` : `No es correcto. ${sinEtiquetas(reto.pistas[j])}`;
         (retos.querySelector(`[data-opcion="${j}"]:not(:disabled)`) || retos.querySelector(".df-principal") || retos.querySelector("[aria-current]")).focus({ preventScroll: true });
       });
@@ -287,7 +288,26 @@
         nuevo = true;
         if (modo !== "retos") actual = i;
       });
-      if (nuevo) { ponerRetos(); clearTimeout(voz); aviso.textContent = "Reto resuelto."; }
+      if (!nuevo) return;
+      clearTimeout(voz);
+      aviso.textContent = "Reto resuelto.";
+      // La explicación mueve los controles hacia abajo: espera a que se suelte el que se está usando
+      if (modo === "retos" && pulsado) porMostrar = true; else { ponerRetos(); mostrarNota(); }
+    }
+    let pulsado = false, porMostrar = false;
+    caja.addEventListener("pointerdown", () => { pulsado = true; });
+    for (const tipo of ["pointerup", "pointercancel"]) window.addEventListener(tipo, () => {
+      pulsado = false;
+      if (porMostrar) { porMostrar = false; ponerRetos(); mostrarNota(); }
+    });
+    // La respuesta a un reto queda a la vista, debajo del gráfico cuando este se mantiene fijo
+    function mostrarNota() {
+      const nota = retos.querySelector(".df-reto-nota");
+      if (!nota || modo !== "retos") return;
+      const vista = caja.querySelector(".df-vista"), arriba = (caja.classList.contains("df-fija") && getComputedStyle(vista).position === "sticky" ? vista.getBoundingClientRect().bottom : 64) + 10;
+      const r = nota.getBoundingClientRect(), fin = (retos.querySelector(".df-principal") || nota).getBoundingClientRect().bottom + 12;
+      const salto = r.top < arriba ? r.top - arriba : fin > window.innerHeight ? Math.min(fin - window.innerHeight, r.top - arriba) : 0;
+      if (salto) window.scrollBy({ top: salto, behavior: quieto.matches ? "auto" : "smooth" });
     }
 
     const acciones = {

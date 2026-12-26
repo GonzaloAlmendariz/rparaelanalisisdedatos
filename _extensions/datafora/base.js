@@ -8,6 +8,8 @@
     petroleo: "#0b5e90", gris: "#958b90", suave: "#ece7e9", tinta: "#331723", tinta2: "#6a505b" };
 
   // Formatos -----------------------------------------------------------------
+  // Tres decimales, o cuatro si el redondeo a 0.050 ocultara de qué lado del 5 % está
+  const valorP = (p) => (Number.isNaN(p) ? "\u2013" : p < 0.001 ? "&lt; 0.001" : num(p, num(p, 3) === "0.050" ? 4 : 3));
   function num(v, d = 0) {
     if (!Number.isFinite(v)) return "sin dato";
     const t = Math.abs(v).toFixed(d), signo = v < 0 && Number(t) !== 0 ? "\u2212" : "";
@@ -124,6 +126,6 @@
   // El código se puede copiar y ejecutar solo: incluye los paquetes que necesita
   const conPaquetes = (codigo) => (/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
 
-  window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
+  window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
     camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos };
 })();
