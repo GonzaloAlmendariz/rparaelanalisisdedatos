@@ -542,6 +542,24 @@
       llevarA(consulta) { cortar(); olvidar(); abrirModo("explorar"); Object.assign(estado, leerValores(base, consulta)); pintar(AL_ELEGIR); } };
   }
 
+  // Al imprimir, los controles no salen: sus valores, o el texto del paso, pasan a un párrafo
+  function valoresElegidos(caja) {
+    const guia = caja.querySelector(".df-guia");
+    if (guia && !guia.hidden) return `<b>${guia.querySelector(".df-guia-titulo").innerHTML}.</b> ${guia.querySelector(".df-guia-detalle").innerHTML}`;
+    return [...caja.querySelectorAll(".df-mandos:not([hidden]) .df-campo")].filter((c) => !c.closest("[hidden]")).map((c) => {
+      const casilla = c.querySelector("input[type=checkbox]");
+      if (casilla) return `${c.querySelector("label").textContent.trim()}: ${casilla.checked ? "sí" : "no"}.`;
+      const elegida = c.querySelector("select")?.selectedOptions[0].textContent ?? (c.querySelector("input:checked + span") || c.querySelector("output"))?.innerHTML;
+      return elegida ? `${c.querySelector("legend, label").innerHTML}: ${elegida}.` : "";
+    }).filter(Boolean).join(" ");
+  }
+  window.addEventListener("beforeprint", () => document.querySelectorAll(".datafora").forEach((caja) => {
+    const lectura = caja.querySelector(".df-lectura");
+    if (!lectura) return;
+    const papel = caja.querySelector(".df-papel") || lectura.parentNode.insertBefore(crear("p", "df-papel"), lectura);
+    papel.innerHTML = valoresElegidos(caja);
+  }));
+
   // Página de la Datáfora: una portada y una simulación a la vez, cada una con su dirección -------------------
   // Miniatura: el mismo gráfico de la simulación, sin sus textos
   function miniatura(id) {
@@ -599,9 +617,11 @@
       grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden></p></div></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
+    const dibujarMini = (x) => { ver.unobserve(x); if (!x.firstChild) x.innerHTML = miniatura(x.dataset.mini); };
     const ver = new IntersectionObserver((entradas) => {
-      for (const x of entradas) if (x.isIntersecting) { ver.unobserve(x.target); x.target.innerHTML = miniatura(x.target.dataset.mini); }
+      for (const x of entradas) if (x.isIntersecting) dibujarMini(x.target);
     }, { rootMargin: "300px" });
+    window.addEventListener("beforeprint", () => portada.querySelectorAll("[data-mini]").forEach(dibujarMini));
     portada.querySelectorAll("[data-mini]").forEach((x) => ver.observe(x));
     portada.querySelector(".df-capitulos").addEventListener("click", (ev) => {
       const boton = ev.target.closest("[data-ir]");
