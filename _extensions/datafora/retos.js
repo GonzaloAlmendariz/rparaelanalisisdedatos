@@ -250,6 +250,14 @@
       porque: "Controlar por más variables no siempre acerca el resultado al valor real. Depende del lugar que ocupa cada una." },
   ];
 
+  R["variables-categoricas"] = [
+    { texto: "En una regresión, la categoría de referencia es 0 a 15 años. ¿Qué indica el coeficiente de 15 a 30 años?", ops: ["El precio medio de las viviendas de 15 a 30 años", "La diferencia de precio con las viviendas de 0 a 15 años", "La diferencia de precio con todas las demás viviendas"], correcta: 1,
+      porque: "Cada coeficiente compara una categoría con la de referencia, que no aparece en la tabla." },
+    { texto: "Elige una referencia con la que los dos coeficientes sean positivos.", cumple: (e, d) => d.filas.every((f) => f.v > 0),
+      porque: "Es el grupo con el menor precio esperado. Los signos cambian con la referencia, pero las diferencias entre los grupos son las mismas." },
+    { texto: "Consigue que el intervalo de una de las diferencias incluya el 0.", cumple: (e, d) => d.filas.some((f) => f.desde <= 0 && f.hasta >= 0),
+      porque: "Con la misma distancia y las mismas tiendas, los precios esperados de las viviendas de 15 a 30 y de 30 a 45 años son casi iguales." },
+  ];
   R.interaccion = [
     { texto: "En los datos del capítulo, la satisfacción aumenta más con el ingreso en la zona rural que en la urbana. ¿Qué muestra un modelo aditivo con el ingreso y la zona?", ops: ["Dos rectas con pendientes distintas", "Dos rectas paralelas", "Una sola recta"], correcta: 1,
       porque: "El modelo aditivo permite que cada zona tenga otra altura, pero les asigna la misma pendiente aunque los datos indiquen lo contrario." },
@@ -384,6 +392,10 @@
     [VALIDA, "El <i>R</i>² ajustado debía bajar", "Se controló por una consecuencia de las dos variables"], 2,
     "El valor real es 0.32. El <i>R</i>² ajustado indica qué tan bien se predice la participación, no qué variables hacen falta para interpretar una pendiente.", (e, d) => d.r2[1] > d.r2[0] && d.dentro.pendiente < 0.12);
 
+  revision("variables-categoricas", { modelo: "control", ref: "0" },
+    "Los coeficientes son \u22121.59 para 15 a 30 años y \u22121.76 para 30 a 45, y los dos son significativos. Se concluye que las viviendas de 30 a 45 años son más baratas que las de 15 a 30.",
+    ["Un coeficiente negativo indica que el modelo estima precios negativos", "Cada coeficiente se compara con la referencia, no con el otro grupo", VALIDA], 1,
+    "La diferencia entre esos dos grupos es de 0.17, con un valor p de 0.66. Que dos coeficientes sean significativos no indica que difieran entre sí.", (e, d, c) => c.includes("\u22121.59") && c.includes("\u22121.76"));
   revision("interaccion", { datos: "libro", modelo: "interaccion", ref: 0 },
     "En el modelo con interacción, el coeficiente de la zona urbana es 0.31. Se concluye que, con el mismo ingreso, las personas de zonas urbanas están 0.31 puntos más satisfechas que las de zonas rurales.",
     [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente del ingreso en la zona urbana"], 1,
@@ -481,6 +493,9 @@
   pistas("variables-control",
     [null, "La educación influye en el interés, y el interés en la participación. Controlarlo quita una parte de la relación.", "Es una consecuencia de las otras dos. Controlarlo altera la relación que se quiere medir."],
     ["Compara la pendiente que se obtiene con el valor real.", "El <i>R</i>² ajustado puede subir aunque la pendiente quede mal estimada.", null]);
+  pistas("variables-categoricas",
+    ["El precio medio de ese grupo se obtiene al sumar el coeficiente al de la referencia.", null, "La comparación es con una sola categoría, la que se eligió como referencia."],
+    ["Es una diferencia: el precio esperado de esos grupos es menor que el de la referencia, pero sigue siendo positivo.", null, "Cambia la referencia a 15 a 30 años y mira el intervalo de las viviendas de 30 a 45."]);
   pistas("interaccion",
     ["Para eso hace falta incluir la interacción entre el ingreso y la zona.", null, "Sería el resultado de un modelo que no incluye la zona."],
     ["Mueve el ingreso y mira si la diferencia se mantiene en 0.31.", null, "La pendiente urbana se obtiene al sumar el coeficiente del ingreso y el de la interacción: 0.40."]);
