@@ -298,6 +298,67 @@
     pie: "Los datos son simulados. En una investigación no se sabe si las medias son iguales en la población, por eso el ajuste se decide antes de ver los resultados.",
   };
 
+  // Valores y rangos -------------------------------------------------------------------------------------
+  // Horas libres por semana de dos grupos pequeños. Ningún valor se repite entre grupos, así que no hay empates.
+  const HORAS_A = [12.5, 16.5, 8.5, 14.5, 20.5, 10.5, 13.5, 17.5, 9.5, 15.5], HORAS_B = [14, 18, 9, 15, 22, 12, 13, 19, 10, 16];
+  SIMS.rangos = {
+    estado: { dif: 6, extra: 0, n: 6, prueba: "t" },
+    miniatura: { extra: 30, prueba: "rangos" },
+    controles: [
+      { tipo: "rango", k: "extra", nombre: "Horas que se suman al valor más alto", min: 0, max: 60, paso: 1 },
+      { tipo: "rango", k: "dif", nombre: "Horas que se suman a todo el grupo B", min: 0, max: 12, paso: 1 },
+      { tipo: "opciones", k: "n", nombre: "Personas por grupo", ops: [[3, "3"], [6, "6"], [10, "10"]] },
+      { tipo: "opciones", k: "prueba", grupo: "Prueba", nombre: "Prueba para comparar los grupos", ops: [["t", "Prueba t"], ["rangos", "Mann-Whitney"]] },
+    ],
+    calcular(e) {
+      const a = HORAS_A.slice(0, e.n), b = HORAS_B.slice(0, e.n).map((v) => v + e.dif), alto = b.indexOf(Math.max(...b));
+      b[alto] += e.extra;
+      const todos = [...a, ...b].sort((x, y) => x - y), rango = (v) => todos.indexOf(v) + 1, ra = a.map(rango), rb = b.map(rango);
+      const t = E.pruebaT(b, a), u = E.mannWhitney(b, a);
+      return { a, b, alto, ra, rb, t, u, p: e.prueba === "t" ? t.p : u.p };
+    },
+    preparar: (e, av) => ({ ...e, dif: 6, n: 6, extra: av > 3 ? 60 * tramo(av, 3, 4) : 0, prueba: av > 1 ? "rangos" : "t" }),
+    pasos: [
+      { titulo: "Los valores", texto: (e, d) => `Cada punto es una persona y su posición indica sus horas libres por semana. La media del grupo B supera en ${num(d.t.diferencia, 1)} horas a la del grupo A.` },
+      { titulo: "Los rangos", texto: (e, d) => `Se ordenan las ${2 * e.n} personas de menor a mayor. El rango es el lugar que ocupa cada una: 1 para quien tiene menos horas y ${2 * e.n} para quien tiene más.` },
+      { titulo: "La comparación de rangos", texto: (e, d) => `Si los grupos fueran iguales, los rangos altos y bajos se repartirían entre ambos. Aquí el rango medio es ${num(E.media(d.ra), 1)} en el grupo A y ${num(E.media(d.rb), 1)} en el B.` },
+      { titulo: "Un valor extremo", texto: (e, d) => `El valor más alto del grupo B sube a ${num(d.b[d.alto], 0)} horas. La media del grupo cambia mucho, pero esa persona sigue en el último lugar y los rangos son los mismos.` },
+      { titulo: "Los dos valores p", texto: (e, d) => `La diferencia de medias creció, y aun así el valor p de la prueba t subió a ${num(d.t.p, 3)}, porque también creció la dispersión. El de Mann-Whitney sigue en ${num(d.u.p, 3)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => tramo(av, a, b), chico = W < 600, r = chico ? 4.5 : 6, rangos = guiado ? t(1, 1.8) : 1;
+      const x0 = chico ? 22 : 74, x1 = W - 14, sx = escala(0, 100, x0, x1), ye = chico ? 40 : 44, yA = ye + (chico ? 20 : 26), yB = yA + (chico ? 26 : 34), y1 = yB + 12;
+      const rotuloA = chico ? texto(2, yA + 4, "A", "start", 'font-weight="600"') + texto(2, yB + 4, "B", "start", 'font-weight="600"') : texto(2, yA + 4, "Grupo A") + texto(2, yB + 4, "Grupo B");
+      let s = texto(2, 14, "Horas libres por semana", "start", 'class="df-eje"') + rotuloA + capa(1, [0, 20, 40, 60, 80, 100].map((v) => linea(sx(v), ye, sx(v), y1, C.suave) + texto(sx(v), ye - 7, String(v), "middle")).join("") + linea(x0, ye, x1, ye, C.tinta, 1));
+      // Rangos: un lugar por persona, a la misma distancia
+      const N = 2 * e.n, yr = y1 + (chico ? 66 : 92), lado = Math.min(chico ? 15 : 30, (x1 - x0) / N - 2), paso = (x1 - x0) / N, rx = (k) => x0 + (k - 0.5) * paso;
+      const grupos = [[d.a, d.ra, yA, C.verde], [d.b, d.rb, yB, C.azul]];
+      s += capa(rangos, texto(2, chico ? yr + lado / 2 + 16 : yr + 4, chico ? "Rangos de las " + N + " personas" : "Rangos", "start", chico ? 'class="df-eje"' : ""));
+      s += capa(rangos * 0.75, grupos.map(([v, k, y, c]) => v.map((q, i) => linea(sx(q), y + r, mezcla(sx(q), rx(k[i]), rangos), mezcla(y + r, yr - lado / 2, rangos), c, 1.2)).join("")).join(""));
+      s += capa(rangos, grupos.map(([v, k, y, c]) => v.map((q, i) => {
+        const cx = mezcla(sx(q), rx(k[i]), rangos), cy = mezcla(y, yr, rangos);
+        return `<rect x="${P(cx - lado / 2)}" y="${P(cy - lado / 2)}" width="${P(lado)}" height="${P(lado)}" rx="3" fill="${tinte(c, "#ffffff", 0.7)}" stroke="${c}"/>` + texto(cx, cy + 4, String(k[i]), "middle", chico ? 'style="font-size:11px"' : 'font-weight="600"');
+      }).join("")).join(""));
+      s += capa(1, grupos.map(([v, k, y, c]) => v.map((q) => punto(sx(q), y, r, c, 'stroke="#fff" stroke-width="1"')).join("") + linea(sx(E.media(v)), y - 12, sx(E.media(v)), y + 12, C.tinta, 3)).join(""));
+
+      // Valor p de cada prueba en un mismo eje
+      const yp = yr + lado / 2 + (chico ? 42 : 48), px0 = chico ? 104 : 150, px = escala(0, 1, px0, x1 - 8), cada = chico ? 24 : 30, fin = yp + cada + 16, ver = guiado ? t(4, 4.5) : 1;
+      const fila = (i, nombre, p, activa) => { const y = yp + i * cada, c = activa ? C.magenta : C.gris; return texto(2, y + 4, nombre, "start", activa ? 'font-weight="600"' : "") + linea(px(0), y, px(p), y, c, activa ? 4 : 2.5) + punto(px(p), y, activa ? 6 : 4.5, c) + texto(px(p) + 11, y + 4, p < 0.001 ? "&lt; 0.001" : num(p, 3), "start", activa ? 'font-weight="600"' : ""); };
+      s += capa(ver, `<rect x="${P(px(0))}" y="${P(yp - 14)}" width="${P(px(0.05) - px(0))}" height="${P(fin - yp + 14)}" fill="${tinte(C.magenta, "#ffffff", 0.8)}"/>` + fila(0, "Prueba t", d.t.p, guiado || e.prueba === "t") + fila(1, "Mann-Whitney", d.u.p, guiado || e.prueba === "rangos") + ejeX(px, fin, chico ? "Valor p" : "Valor p. La zona sombreada llega hasta 0.05", { lista: [0, 0.2, 0.4, 0.6, 0.8, 1], fmt: (v) => num(v, v % 1 ? 1 : 0) }));
+      return { alto: fin + 48, svg: s };
+    },
+    leyenda: [[C.verde, "Grupo A"], [C.azul, "Grupo B"], [C.tinta, "Media"]],
+    cifras: (e, d) => (e.prueba === "t" ? [["Diferencia de medias", num(d.t.diferencia, 1)], ["Error estándar", num(d.t.ee, 1)], ["Estadístico t", num(d.t.t, 2)], ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta]]
+      : [["Rango medio de A", num(E.media(d.ra), 1), C.verde], ["Rango medio de B", num(E.media(d.rb), 1), C.azul], ["Estadístico W", num(d.u.w, 0)], ["Valor p", d.p < 0.001 ? "&lt; 0.001" : num(d.p, 3), C.magenta]]),
+    lectura(e, d) {
+      const si = d.p <= 0.05, minimo = 2 / E.combinaciones(2 * e.n, e.n);
+      if (e.prueba === "t") return `Con un \u03b1 de 5\u00a0%, la prueba t ${si ? "rechaza" : "no rechaza"} que las medias sean iguales. ${e.extra >= 15 ? `Una sola persona, con ${num(d.b[d.alto], 0)} horas, aumenta la media del grupo B y también el error estándar.` : "Con grupos tan pequeños, un solo valor puede cambiar este resultado."}`;
+      return `Con un \u03b1 de 5\u00a0%, la prueba de Mann-Whitney ${si ? "rechaza" : "no rechaza"} que los dos grupos tengan la misma distribución. ${minimo > 0.05 ? `Con ${e.n} personas por grupo, el menor valor p posible es ${num(minimo, 2)}, así que nunca podría rechazarla.` : "No compara las medias: evalúa si los valores de un grupo tienden a ser mayores que los del otro."}`;
+    },
+    codigo: (e, d) => `a = c(${d.a.join(", ")})\nb = c(${d.b.join(", ")})\n\n${e.prueba === "t" ? "t.test(b, a)" : "# Lugar de cada persona en el grupo completo\nrank(c(a, b))\n\nwilcox.test(b, a)"}`,
+    pie: "Datos inventados. La prueba se elige antes de ver los resultados. Aplicar las dos y conservar la de menor valor p aumenta el error tipo I.",
+  };
+
   // Chi-cuadrado -----------------------------------------------------------------------------------------
   const NIVELES = [["Básica", 160], ["Media", 197], ["Superior", 143]];
   SIMS["chi-cuadrado"] = {

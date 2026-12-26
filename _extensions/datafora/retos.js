@@ -145,6 +145,15 @@
     { texto: "Encuentra un estudio con algún error tipo I aunque se use la prueba de Tukey.", cumple: (e, d) => e.ajuste === "tukey" && d.propios > 0,
       porque: "Tukey reduce la probabilidad a 5\u00a0%, no la elimina. En 100 estudios se esperan cerca de 5 con algún error." },
   ];
+  R.rangos = [
+    { texto: "El valor más alto del grupo B aumenta 60 horas y la diferencia de medias crece. ¿Qué ocurre con el valor p de la prueba t?", ops: ["Baja, porque la diferencia es mayor", "No cambia, porque solo cambió una persona", "Sube, porque también crece la dispersión"], correcta: 2,
+      porque: "El error estándar crece más que la diferencia de medias. El estadístico t se acerca a 0 y el valor p sube." },
+    { texto: "Consigue que la prueba de Mann-Whitney rechace la igualdad y la prueba t no, con un α de 5 %.", cumple: (e, d) => d.u.p <= 0.05 && d.t.p > 0.05,
+      porque: "Las dos pruebas usan los mismos datos, pero responden preguntas distintas. Una compara medias y la otra, el orden de los valores." },
+    { texto: "Con 3 personas por grupo, todos los valores de B son mayores que los de A. ¿Cuál es el valor p de Mann-Whitney?", ops: ["0.10", "0.01", "Menos de 0.001"], correcta: 0,
+      pistas: [null, "Cuenta de cuántas formas se pueden repartir seis rangos en dos grupos de tres.", "Con tan pocas personas hay pocos resultados posibles. Cuenta cuántos son."],
+      porque: "Hay 20 formas de repartir seis rangos entre dos grupos de tres. Las dos más extremas dan 2/20 = 0.10, y ningún resultado puede dar menos." },
+  ];
   R["chi-cuadrado"] = [
     { texto: "Si se duplica el número de personas y los porcentajes se mantienen, ¿qué pasa con \u03c7²?", ops: ["No cambia", "Se duplica aproximadamente", "Se reduce a la mitad"], correcta: 1,
       porque: "\u03c7² crece con el tamaño de la muestra. Por eso no mide qué tan fuerte es la relación." },
@@ -289,6 +298,10 @@
     "Un informe compara 10 pares de sectores sin ajuste. Solo un par resulta significativo, y concluye que esos dos sectores tienen una satisfacción distinta en la población.",
     [VALIDA, "Con 10 comparaciones, un resultado así puede aparecer solo por azar", "Con un ANOVA significativo, los 10 pares deberían diferir"], 1,
     "Aquí las medias son iguales en la población. Al aplicar Tukey o Bonferroni, ese par deja de ser significativo.", (e, d) => d.propios === 1 && d.m === 10 && Math.abs(d.prob - 0.28) < 0.01);
+  revision("rangos", { dif: 6, extra: 40, n: 6, prueba: "rangos" },
+    "Un informe aplica la prueba de Mann-Whitney a estos datos y concluye que el grupo B tiene, en promedio, 14 horas libres más que el grupo A.",
+    [VALIDA, "La prueba no evalúa las medias, y la diferencia de 14 horas depende sobre todo de una persona", "El valor p es mayor que 0.05"], 1,
+    "La prueba indica que los valores de B tienden a ser mayores. Sin las 40 horas agregadas a una persona, la diferencia de medias sería de 7 horas.", (e, d) => d.u.p <= 0.05 && Math.round(d.t.diferencia) === 14);
   revision("chi-cuadrado", { a: 58.5, b: 47.5, c: 40.5, n: 500 },
     "El valor p es 0.006. Se concluye que estudiar más hace que una persona consiga un empleo formal.",
     ["El valor p es muy bajo para hablar de una relación", "La prueba muestra una relación, no que una variable cause la otra", VALIDA], 1,
@@ -383,6 +396,9 @@
   pistas("comparaciones-multiples",
     ["Ese es el riesgo de una sola comparación, y aquí se hacen 10.", null, "Sumar 5\u00a0% por cada par supone que los errores nunca coinciden en un mismo estudio."],
     ["Aplica un ajuste y mira si ese par sigue siendo significativo.", null, "Un ANOVA significativo indica que al menos una media difiere, no que todas difieran."]);
+  pistas("rangos",
+    ["La diferencia crece, pero el estadístico t la divide entre el error estándar. Compara cuánto cambia cada uno.", "La prueba t usa todos los valores, y uno solo puede cambiar la media y la dispersión.", null],
+    ["Revisa qué compara la prueba y de dónde salen las 14 horas.", null, "El valor p de Mann-Whitney está en las cifras, sobre el gráfico."]);
   pistas("chi-cuadrado",
     ["Los porcentajes son iguales, pero la diferencia en número de personas entre lo observado y lo esperado se duplica.", null, "Con más personas hay más evidencia, no menos."],
     ["Un valor p bajo sí indica una relación. Falta ver de qué tipo.", null, "Piensa si otra característica de las personas puede influir en su educación y en su empleo."]);
