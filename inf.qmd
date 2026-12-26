@@ -13,9 +13,9 @@ source("estilos/configurar.R")
 source("estilos/conceptos.R")
 ```
 
-Flor sigue trabajando con las respuestas peruanas del Latinobarómetro 2023, que exploró en el capítulo 4. Esta vez cuenta cuántas personas confían en el Congreso: de las 1194 que respondieron, 60 (5.0%) confían algo o mucho. En su cuaderno escribe: "El 5% de los peruanos confía en el Congreso".
+En el capítulo anterior, Flor simuló mil encuestas en una población en la que confiaba en el Congreso exactamente el 5% de las personas. La población era siempre la misma, y aun así la mayoría de las encuestas dio un resultado entre 3.8% y 6.3%. Así comprobó cuánto puede variar una muestra cuando ya conocemos el porcentaje de la población.
 
-Al releer la frase, duda. La encuesta entrevistó a 1200 personas, y otra muestra del mismo tamaño habría dado un porcentaje algo distinto. Flor necesita saber entre qué valores puede estar el porcentaje de toda la población. En este capítulo aprenderemos a construir ese rango y a evaluar afirmaciones sobre una población, y al final Flor corregirá su frase.
+En su estudio la situación es la contraria. Flor no conoce el porcentaje de la población, porque eso es justamente lo que quiere averiguar, y solo tiene una encuesta: la del Latinobarómetro 2023, donde confían 60 de las 1194 personas que respondieron (5.0%). ¿Qué puede decir entonces sobre todos los peruanos? En este capítulo profundizaremos en lo que ya sabemos de probabilidad para ir de la muestra a la población. Aprenderemos a estimar un rango de valores plausibles y a evaluar afirmaciones, y al final Flor redactará el primer resultado de su estudio.
 
 Ya hemos visto cómo el **Teorema del Límite Central** nos ayuda a entender el comportamiento de las medias de múltiples muestras aleatorias. En otras palabras, si extraemos muchas muestras de una población y calculamos sus medias, los valores obtenidos formarán una nueva distribución, conocida como **distribución muestral de la media**. A medida que aumenta el tamaño de cada muestra, esta distribución tenderá a parecerse cada vez más a una **distribución normal**, sin importar la forma de la distribución original de los datos.
 
@@ -442,7 +442,7 @@ El valor $t$ correspondiente es aproximadamente **1.96** a cada lado. Este valor
 
 **Paso 2: Calcular el error estándar**
 
-El error estándar ($EE$) es la desviación estándar de la distribución muestral. Nos indica cuánto esperaríamos que varíe la media muestral con respecto a la media poblacional.
+El error estándar ($EE$) es la desviación estándar de la distribución muestral. Por ello nos indica cuánto esperaríamos que varíe la media muestral con respecto a la media poblacional. Es importante observar que el tamaño de la muestra ($n$) se encuentra en el denominador de la fracción. Esto nos indica que, cuanto mayor sea el tamaño de la muestra, menor será el error estándar, lo cual hace que el intervalo de confianza sea más preciso.
 
 La fórmula para calcular el error estándar de la media es:
 
@@ -462,7 +462,7 @@ Con el error estándar ($EE$) y el valor $t$, podemos calcular el intervalo de c
 
 $$\text{IC} = \bar{x} \pm t \times \text{EE}$$
 
-El término $t \times EE$ se denomina margen de error (**ME**) y determina la amplitud del intervalo.
+El valor $t$ indica cuántos errores estándar ($EE$) debemos alejarnos de la media muestral ($\bar{x}$) hacia ambos lados para cubrir una proporción específica de la distribución, determinada por el nivel de confianza deseado. El término $t \times EE$ se denomina margen de error (**ME**) y determina la amplitud del intervalo.
 
 Sustituimos los valores:
 
@@ -563,9 +563,11 @@ Para una proporción usamos la distribución normal, por lo que el valor crític
 qnorm(0.975)
 ```
 
-El valor $z$ correspondiente es aproximadamente **1.96**.
+El valor $z$ correspondiente es aproximadamente **1.96**. Este valor indica cuántos errores estándar abarcan el 95% central de la distribución normal alrededor de la proporción muestral.
 
 **Paso 2: Calcular el error estándar**
+
+El error estándar ($EE$) nos indica cuánto esperaríamos que varíe la proporción muestral con respecto a la proporción poblacional. De la misma forma que con la media, cuanto mayor sea el tamaño de la muestra, menor será el error estándar y más preciso el intervalo.
 
 La fórmula para calcular el error estándar de una proporción es:
 
@@ -907,7 +909,7 @@ fig_nula(function(x) dt((x - media_nula) / error_estandar, grados),
 
 La gráfica muestra la **distribución nula**, es decir, **cómo se distribuirían las medias muestrales si la hipótesis nula fuera cierta**. La línea negra marca el valor hipotético $\mu_0 = 2$ y la línea azul, la media observada $\bar{x} \approx 1.87$.
 
-Las regiones en magenta son las **áreas de rechazo**, que empiezan aproximadamente en **1.97 y 2.03**. La media observada está a unos ocho errores estándar del centro ($t = -8.01$), muy dentro de la región de rechazo.
+Las regiones sombreadas en magenta representan las **áreas de rechazo**, es decir, los valores extremos donde, si la media muestral cayera dentro de estos rangos, consideraríamos que hay suficiente evidencia para rechazar $H_0$. En nuestro ejemplo empiezan aproximadamente en **1.97 y 2.03**. La media observada está a unos ocho errores estándar del centro ($t = -8.01$), muy dentro de la región de rechazo.
 
 El valor p indica que la diferencia difícilmente se explica por el azar del muestreo, pero no indica si es grande. Para eso miramos la diferencia misma: 0.13 puntos en una escala que va de 1 a 4. Con 1163 personas, una diferencia pequeña también puede ser estadísticamente significativa, por lo que conviene reportar ambas cosas.
 
@@ -946,7 +948,7 @@ El valor p es aproximadamente 0.009.
 
 **Interpretación del resultado**
 
-Como el valor p es menor que 0.05, rechazamos la hipótesis nula. Los datos indican que la proporción de 2023 es distinta de 7%, y la muestra la ubica por debajo.
+Recuerda la regla: si el valor p es menor que $\alpha$, rechazamos la hipótesis nula, y si es mayor, no tenemos suficiente evidencia para hacerlo. Aquí es menor que 0.05, así que la rechazamos. Los datos indican que la proporción de 2023 es distinta de 7%, y la muestra la ubica por debajo.
 
 Gráficamente:
 
@@ -966,7 +968,7 @@ fig_nula(function(x) dnorm(x, p_nula, error_estandar),
 
 La proporción observada (0.050) cae en la región de rechazo, por debajo de 0.056.
 
-Flor recuerda la frase de su cuaderno y hace una segunda prueba, esta vez con la hipótesis nula de que la proporción es exactamente 5%.
+¿Y si la proporción de la población fuera exactamente 5%, como en la simulación del capítulo anterior? Flor hace una segunda prueba con esa hipótesis nula.
 
 ```{r}
 prop.test(60, 1194, p = 0.05)$p.value
@@ -974,11 +976,11 @@ prop.test(60, 1194, p = 0.05)$p.value
 
 El valor p es 1, el máximo posible, porque la proporción observada casi coincide con la hipótesis nula. **No rechazamos** $H_0$, pero eso no demuestra que la proporción de la población sea exactamente 5%. Valores como 4% o 6% también están dentro del intervalo de confianza y son compatibles con los datos. No rechazar una hipótesis significa que la muestra no aporta evidencia suficiente en su contra.
 
-El intervalo de confianza del 95 % y el contraste bilateral con $\alpha = 0.05$ suelen llevar a la misma decisión. En la altura media, el valor de $H_0$ está dentro del intervalo y no se rechaza. En el voto por el partido A está fuera y se rechaza.
+El intervalo de confianza del 95 % y el contraste bilateral con $\alpha = 0.05$ suelen llevar a la misma decisión. En las dos pruebas de Flor sobre el Congreso el intervalo es el mismo, de 3.8% a 6.3%. El 5% está dentro y no se rechaza. El 7% está fuera y se rechaza.
 
 ```{r}
 #| label: fig-ic-contraste
-#| fig-cap: "Intervalos de confianza del 95 % y valor de la hipótesis nula en los dos ejemplos del capítulo"
+#| fig-cap: "Intervalo de confianza del 95 % y valor de la hipótesis nula en las dos pruebas sobre la confianza en el Congreso"
 #| fig-asp: 0.57
 #| echo: false
 fig_ic_contraste()
@@ -1242,11 +1244,13 @@ A diferencia de la prueba t, que evalúa diferencias en la media, la prueba de W
 
 ## Flor y la confianza en el Congreso
 
-Flor vuelve a su cuaderno. La frase original decía: "El 5% de los peruanos confía en el Congreso". Ahora escribe:
+Flor ya puede redactar el primer resultado de su estudio. Podría escribir simplemente "El 5% de los peruanos confía en el Congreso", pero ese 5% es un **ESTADÍSTICO MUESTRAL**: describe a las 1194 personas que respondieron. Lo que le interesa es el **PARÁMETRO POBLACIONAL**, y sobre él solo tiene una estimación. Decide incluir ambas cosas:
 
 > En la muestra peruana del Latinobarómetro 2023, 60 de las 1194 personas que respondieron (5.0%) confían algo o mucho en el Congreso. Con un nivel de confianza del 95%, estimamos que en la población esa proporción está entre 3.8% y 6.3%. Es menor que el 7% reportado en el informe de 2021 ($p = 0.009$).
 
-La nueva versión distingue lo que Flor observó en la muestra de lo que estima para la población, e informa cuánta incertidumbre tiene su estimación.
+En pocas líneas, Flor ha usado casi todo el capítulo. La primera oración informa lo que observó. La segunda presenta un **INTERVALO DE CONFIANZA**, que dice cuánta incertidumbre tiene su estimación. La tercera resume un **CONTRASTE DE HIPÓTESIS**: el **VALOR P** es menor que su **NIVEL DE SIGNIFICANCIA** de 0.05, por lo que rechazó la **HIPÓTESIS NULA** de que la proporción fuera 7%.
+
+Ya sabe cuántos confían en el Congreso. En el siguiente capítulo empezará a averiguar quiénes son.
 
 ## Resumen del capítulo
 

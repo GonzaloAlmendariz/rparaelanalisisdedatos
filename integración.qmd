@@ -114,7 +114,7 @@ Aunque esta es una forma de generar un **data.frame**, es importante mencionar q
 
 Como vimos en el anterior capítulo, un paquete en R es una colección de funciones y datos que extienden las capacidades básicas del lenguaje. Los paquetes te permiten realizar tareas específicas de manera más eficiente. Al instalar y cargar un paquete, se accede a un conjunto de herramientas especializadas que simplifican tu trabajo.
 
-Existen miles de paquetes, y conviene explorarlos con el tiempo. En este libro nos centraremos en uno que, a nivel personal, considero muy intuitivo y completo: el **tidyverse** [@tidyverse-2].
+Existe una multitud enorme de paquetes, así que te sugiero que les eches un vistazo siempre que puedas. Por el propósito de este libro, nos centraremos especialmente en uno que, a nivel personal, considero muy intuitivo y poderoso: el **tidyverse** [@tidyverse-2].
 
 El tidyverse es un sistema coherente de paquetes para la manipulación, exploración y visualización de datos que comparten una lógica de diseño común. Estos paquetes son fundamentales en el flujo de trabajo de un analista de datos y, en mi opinión personal, son algunos de los más comprensibles e intuitivos que existen en el mundo de la programación.
 
@@ -1504,7 +1504,7 @@ ggplot(bienestar, aes(x = ingreso_mensual,
 
 ## Flor y la base del Latinobarómetro
 
-Flor descarga la base del Latinobarómetro 2023 desde [latinobarometro.org](https://www.latinobarometro.org/data) y la guarda en su carpeta `datos` con el nombre `latb2023.csv`. Para repetir sus pasos debes descargar el archivo, porque no está incluido en los materiales del libro. Lo importa con `read_csv()`:
+Flor descarga la base del Latinobarómetro 2023 desde [latinobarometro.org](https://www.latinobarometro.org/data) y la guarda en su carpeta `datos` con el nombre `latb2023.csv`. Para repetir sus pasos debes descargar el archivo, porque no está incluido en los materiales del libro. Lo **IMPORTA** con `read_csv()`:
 
 ```{r}
 latb2023 = read_csv("datos/latb2023.csv")
@@ -1512,7 +1512,7 @@ latb2023 = read_csv("datos/latb2023.csv")
 dim(latb2023)
 ```
 
-Cada fila es una persona y cada columna, una variable. Los nombres de las columnas son códigos, así que Flor consulta el **libro de códigos**, el documento que indica qué pregunta corresponde a cada columna y qué significa cada número. Allí encuentra que el Perú es el país 604 y ubica las cinco variables que eligió en el capítulo 1.
+Cada fila es una persona y cada columna, una variable. Los nombres de las columnas son códigos, así que Flor consulta el **LIBRO DE CÓDIGOS**, el documento que indica qué pregunta corresponde a cada columna y qué significa cada número. Allí encuentra que el Perú es el país 604 y ubica las cinco variables que eligió en el capítulo 1.
 
 Con `filter()` conserva las respuestas del Perú. Con `select()` elige las columnas y, al mismo tiempo, les pone nombres más claros:
 
@@ -1550,7 +1550,7 @@ codigos = tibble(
 codigos
 ```
 
-Ahora necesita llevar la columna `respuesta` a su base. La función `left_join()` de `dplyr` une dos tablas a partir de una columna que ambas comparten, llamada **llave**. Por cada fila de la primera tabla busca el mismo valor en la segunda y añade sus columnas. Aquí la llave es `confianza_congreso`:
+Ahora necesita llevar la columna `respuesta` a su base. La función `left_join()` de `dplyr` une dos tablas a partir de una columna que ambas comparten, llamada **LLAVE**. Por cada fila de la primera tabla busca el mismo valor en la segunda y añade sus columnas. Aquí la llave es `confianza_congreso`:
 
 ```{r}
 peru = peru %>%
@@ -1563,7 +1563,7 @@ peru %>%
 
 ![Con `left_join()` podemos unir las columnas de dos tablas](images/flor/flor-manipula-datos.png){fig-align="center" width="80%"}
 
-Flor convierte `respuesta` en un factor para que las categorías aparezcan en su orden y no en orden alfabético. Luego calcula los porcentajes sin contar a las seis personas que no respondieron:
+Flor convierte `respuesta` en un **FACTOR** para que las categorías aparezcan en su orden y no en orden alfabético. Luego calcula los porcentajes sin contar los **VALORES FALTANTES**, las seis personas que no respondieron:
 
 ```{r}
 resumen_congreso = peru %>%
@@ -1577,7 +1577,7 @@ resumen_congreso = peru %>%
 resumen_congreso
 ```
 
-Son los mismos porcentajes del capítulo 2, calculados ahora desde la base original. Flor los representa en un gráfico:
+Son los mismos porcentajes del capítulo 2, calculados ahora desde la base original. Flor los representa en una **VISUALIZACIÓN**:
 
 ```{r}
 #| label: fig-flor-congreso

@@ -1166,14 +1166,14 @@ fig_valor_p_conteo <- function(observado = 61, semilla = 99) {
 
 # El valor de la hipótesis nula dentro o fuera del intervalo
 fig_ic_contraste <- function() {
-  casos <- list(list(m = 170.3, ee = 0.51, h0 = 170, u = "cm", t = "Altura media", d = 1), list(m = 60, ee = 2.62, h0 = 50, u = "%", t = "Voto por el partido A", d = 0))
+  casos <- list(list(m = 5.03, ee = 0.63, h0 = 5, u = "%", t = "Hipótesis nula de 5 %", d = 1), list(m = 5.03, ee = 0.63, h0 = 7, u = "%", t = "Hipótesis nula de 7 %", d = 1))
   p <- lienzo(5.7)
   for (i in 1:2) {
-    k <- casos[[i]]; y <- c(3.45, 0.55)[i]; px <- function(v) 6.35 + (v - k$m) / k$ee * 0.82; ic <- k$m + c(-1.96, 1.96) * k$ee; dentro <- k$h0 > ic[1]; num <- function(v) sprintf("%.*f", k$d, v)
-    p <- p + campana(px, k$m, k$ee, y, 1.65, k$m + c(-4.9, 4.3) * k$ee, list("#7486EE" = ic)) +
+    k <- casos[[i]]; y <- c(3.45, 0.55)[i]; px <- function(v) 4.9 + (v - k$m) / k$ee * 0.82; ic <- k$m + c(-1.96, 1.96) * k$ee; dentro <- k$h0 > ic[1] && k$h0 < ic[2]; num <- function(v) sprintf("%.*f", k$d, v)
+    p <- p + campana(px, k$m, k$ee, y, 1.65, k$m + c(-4.3, 4.1) * k$ee, list("#7486EE" = ic)) +
       linea(px(c(k$h0, k$h0)), c(y, y + 1.85), if (dentro) tinta else magenta, 1.1) +
-      rotulo_color(px(k$h0) + if (dentro) -0.1 else 0.1, y + if (dentro) 1.7 else 1.2, sprintf("H\u2080: %d %s", k$h0, k$u), if (dentro) tinta else magenta, h = if (dentro) 1 else 0, tam = 3.1) +
-      rotulo(px(ic[1]), y - 0.25, num(ic[1])) + rotulo(px(ic[2]), y - 0.25, num(ic[2])) + rotulo(px(k$m), y + 0.45, "95 %", negrita = TRUE, tam = 3.4) +
+      rotulo_color(px(k$h0) + if (dentro) 0.1 else -0.1, y + if (dentro) 1.85 else 1.2, sprintf("H\u2080: %d %s", k$h0, k$u), if (dentro) tinta else magenta, h = if (dentro) 0 else 1, tam = 3.1) +
+      rotulo(px(ic[1]), y - 0.25, num(ic[1])) + rotulo(px(ic[2]), y - 0.25, num(ic[2])) + rotulo(px(k$m) - if (dentro) 0.55 else 0, y + 0.45, "95 %", negrita = TRUE, tam = 3.4) +
       rotulo(0.05, y + 1.95, k$t, h = 0, negrita = TRUE, tam = 3.1) +
       rotulo(8.15, y + 1.35, if (dentro) "Dentro:\nno se rechaza" else "Fuera:\nse rechaza", h = 0, negrita = TRUE, tam = 3.1)
   }

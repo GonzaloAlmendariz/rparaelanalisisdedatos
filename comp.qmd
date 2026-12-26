@@ -12,9 +12,9 @@ source("estilos/conceptos.R")
 
 # Comparación de grupos
 
-Flor estimó que entre el 3.8% y el 6.3% de la población confía algo o mucho en el Congreso. Ahora quiere saber quiénes son esas personas y empieza por comparar a hombres y mujeres. En la muestra confían 38 de 598 hombres (6.4%) y 22 de 596 mujeres (3.7%). Al ver que el primer porcentaje es 1.7 veces el segundo, escribe un titular: "Gran diferencia entre hombres y mujeres en la confianza en el Congreso".
+En el capítulo anterior, Flor estimó que entre el 3.8% y el 6.3% de los peruanos confía algo o mucho en el Congreso. Ya sabe cuántos son, pero su pregunta también pide saber quiénes son. Una forma de averiguarlo es comparar grupos, y decide empezar por el sexo. Es una de las variables que eligió en el capítulo 1 y divide a las personas entrevistadas en dos grupos casi del mismo tamaño, así que le parece un buen primer caso.
 
-El titular afirma dos cosas que todavía no ha comprobado: que la diferencia existe en la población y que es grande. En este capítulo aprenderemos a evaluar diferencias entre grupos, y al final Flor revisará su titular.
+Flor vuelve a las respuestas del Latinobarómetro, separa a hombres y mujeres, y cuenta en cada grupo a quienes confían algo o mucho. Son 38 de 598 hombres (6.4%) y 22 de 596 mujeres (3.7%). El porcentaje de los hombres es casi el doble. ¿Quiere decir que en el Perú los hombres confían más que las mujeres? Flor ya sabe que otra encuesta habría dado porcentajes algo distintos, así que la diferencia podría deberse solo a las personas que tocó entrevistar. Y si la diferencia existe en la población, todavía le falta saber si es grande. En este capítulo aprenderemos a responder esas dos preguntas.
 
 En las ciencias sociales, es común que surjan preguntas sobre cómo difieren dos grupos en relación con un aspecto particular de interés. ¿Las mujeres dedican más tiempo al trabajo no remunerado que los hombres? ¿Los votantes urbanos muestran un mayor apoyo a políticas progresistas en comparación con los votantes rurales? Cuando comparamos dos grupos, lo que buscamos es identificar si existen patrones, diferencias o similitudes que podamos entender e interpretar sobre el fenómeno que estamos estudiando. Por ejemplo, si nos interesa el tiempo promedio que hombres y mujeres dedican a actividades de ocio, nuestra atención se centrará en observar si existe una diferencia notable entre los grupos y qué podría **explicar esta variación**.
 
@@ -2207,13 +2207,22 @@ g_dist_nula_rechazo_dif_prop
 
 ## Flor y la confianza de hombres y mujeres
 
-Flor revisa su titular con las herramientas del capítulo. La variable explicativa es el sexo y la variable respuesta es si la persona confía algo o mucho en el Congreso. Como la respuesta es categórica, compara dos proporciones.
+Flor ya tiene las herramientas para responder sus dos preguntas: si la diferencia entre hombres y mujeres existe en la población, y si es grande. La **VARIABLE EXPLICATIVA** es el sexo y la **VARIABLE RESPUESTA** es si la persona confía algo o mucho en el Congreso. Como la respuesta es categórica, compara dos **PROPORCIONES**.
+
+Primero repite el conteo desde la base que preparó en el capítulo 3:
 
 ```{r}
-confian = c(hombres = 38, mujeres = 22)
-personas = c(hombres = 598, mujeres = 596)
+por_sexo = read_csv("datos/latb2023.csv") %>%
+  # Perú, sin las seis personas que no respondieron
+  filter(IDENPA == 604, !is.na(P13ST.D)) %>%
+  mutate(sexo = ifelse(SEXO == 1, "Hombres", "Mujeres")) %>%
+  group_by(sexo) %>%
+  summarise(personas = n(),
+            # 1 = mucha, 2 = algo
+            confian = sum(P13ST.D <= 2),
+            porcentaje = confian / personas * 100)
 
-round(confian / personas * 100, 1)
+por_sexo
 ```
 
 La diferencia en la muestra es de 2.7 puntos porcentuales. Flor plantea sus hipótesis con un nivel de significancia de $\alpha = 0.05$:
@@ -2229,7 +2238,8 @@ $$
 La función `prop.test()` acepta directamente los conteos y los totales. Con `correct = FALSE` omite la corrección por continuidad, y el resultado equivale a la prueba z que calculamos a mano:
 
 ```{r}
-prueba_sexo = prop.test(confian, personas, correct = FALSE)
+prueba_sexo = prop.test(por_sexo$confian, por_sexo$personas, 
+                        correct = FALSE)
 
 prueba_sexo$p.value
 
@@ -2237,11 +2247,11 @@ prueba_sexo$p.value
 round(prueba_sexo$conf.int * 100, 1)
 ```
 
-El valor p (0.035) es menor que 0.05, por lo que Flor rechaza la hipótesis nula. Si en la población no hubiera diferencia entre hombres y mujeres, sería poco probable obtener una diferencia como la de su muestra o mayor. La primera afirmación del titular tiene respaldo.
+El **VALOR P** (0.035) es menor que 0.05, por lo que Flor rechaza la **HIPÓTESIS NULA**. Si en la población no hubiera diferencia entre hombres y mujeres, sería poco probable obtener una diferencia como la de su muestra o mayor. La primera pregunta tiene respuesta: hay evidencia de que la diferencia existe en la población.
 
-La segunda no lo tiene. El valor p no mide el tamaño de una diferencia, y "significativa" no quiere decir "grande". Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **tamaño del efecto**, y su intervalo de confianza. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
+¿Y es grande? El valor p no lo dice. Un valor p pequeño no mide el tamaño de una diferencia, y **ESTADÍSTICAMENTE SIGNIFICATIVA** no quiere decir "grande". Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **TAMAÑO DEL EFECTO**, y su **INTERVALO DE CONFIANZA**. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
 
-También cambia la forma de presentar el resultado. Decir que el porcentaje de los hombres es 1.7 veces el de las mujeres es correcto, pero oculta que ambos porcentajes son muy bajos. Un gráfico con todas las personas lo muestra:
+También importa la forma de presentar el resultado. Decir que el porcentaje de los hombres es 1.7 veces el de las mujeres es correcto, pero oculta que ambos porcentajes son muy bajos. Un gráfico con todas las personas lo muestra:
 
 ```{r}
 #| label: fig-flor-sexo
@@ -2261,7 +2271,7 @@ ggplot(sexo_congreso, aes(x = personas, y = sexo, fill = respuesta)) +
   labs(x = "Porcentaje de personas", y = NULL, fill = NULL)
 ```
 
-Flor reemplaza su titular: "La confianza en el Congreso es baja entre hombres (6.4%) y mujeres (3.7%). La diferencia, de 2.7 puntos porcentuales, es estadísticamente significativa, pero pequeña". La primera parte responde a su pregunta mejor que la segunda: el sexo distingue poco a quienes confían de quienes no.
+Flor añade un resultado más a su estudio: "La confianza en el Congreso es baja entre hombres (6.4%) y mujeres (3.7%). La diferencia, de 2.7 puntos porcentuales, es estadísticamente significativa, pero pequeña". La primera parte responde a su pregunta mejor que la segunda: el sexo distingue poco a quienes confían de quienes no.
 
 En el capítulo 4 encontró diferencias más amplias según la satisfacción con la democracia. En el siguiente capítulo buscará qué opiniones se asocian con la confianza y cuánto ayudan a explicarla.
 

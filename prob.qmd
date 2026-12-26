@@ -12,7 +12,9 @@ source("estilos/conceptos.R")
 
 # Probabilidad
 
-Flor encontró que 60 de las 1194 personas que respondieron (5.0%) confían en el Congreso. Una compañera le pregunta qué habría pasado si la encuesta hubiera entrevistado a otras 1200 personas. ¿Habría salido otra vez 5%? Flor piensa en una moneda: si la lanza cien veces, no siempre obtiene cincuenta caras. Con las encuestas debería ocurrir algo parecido, aunque todavía no sabe cuánto pueden variar. En este capítulo aprenderemos a describir ese tipo de variación, y al final Flor simulará mil encuestas para responderle.
+Flor encontró que 60 de las 1194 personas que respondieron (5.0%) confían en el Congreso. Una compañera le pregunta qué habría pasado si la encuesta hubiera entrevistado a otras 1200 personas. ¿Habría salido otra vez 5%?
+
+Para pensarlo, Flor recurre a algo más simple: una moneda. Tiene dos caras y, si no está trucada, ambas tienen la misma probabilidad de salir. En cien lanzamientos esperaríamos entonces unas cincuenta caras. Pero haz la prueba: puede que obtengas 47, y que la próxima vez sean 54. La moneda es la misma y el resultado cambia. Con las encuestas debería ocurrir algo parecido, aunque Flor todavía no sabe cuánto pueden variar. En este capítulo aprenderemos a describir ese tipo de variación, y al final Flor será capaz de simular mil encuestas para responderle a su compañera y poner a prueba sus nuevos conocimientos de probabilidad.
 
 Luego de abordar los elementos descriptivos del análisis de datos, el siguiente paso es introducir la inferencia estadística. Este enfoque permite extender los resultados obtenidos en una muestra hacia afirmaciones más generales sobre una población.
 
@@ -592,9 +594,9 @@ A medida que observamos las tres distribuciones normales, podemos notar cómo la
 
 Por otro lado, la desviación estándar controla la dispersión de los datos: una desviación estándar baja (SD = 1) concentra los valores cerca de la media, mientras que una desviación estándar mayor (SD = 5) extiende la curva, creando una distribución más ancha y plana. A pesar de estos cambios, todas las distribuciones permanecen simétricas, característica fundamental de la distribución normal.
 
-## Propiedades de la distribución normal
+## La distribución normal en detalle
 
-Si nos vamos a embarcar en la inferencia, la distribución más importante es la distribución normal, y por ello merece su propio apartado.
+Si nos vamos a embarcar en la inferencia, sin lugar a duda la distribución más importante es la distribución normal, y por ello merece su propio apartado, en el que describiremos sus características.
 
 Su forma es simétrica y tiene apariencia de campana. Esta distribución se define por dos parámetros clave: la media ($\mu$) y la desviación estándar ($\sigma$). La media es el valor central donde la mayor parte de los datos se agrupan, mientras que la desviación estándar mide qué tan dispersos están los datos alrededor de la media.
 
@@ -1191,7 +1193,7 @@ fig_medias(medias_muestrales, 0.2) +
 
 ## Teorema del límite central
 
-Lo que estamos observando es un fenómeno descrito por el **Teorema del Límite Central** (TLC). Este teorema afirma que, si tomamos muestras suficientemente grandes de una población, la distribución de sus medias tenderá a ser aproximadamente normal, independientemente de la forma de la distribución original de los datos.
+Exacto, lo que estamos observando es un resultado matemático conocido como el **Teorema del Límite Central** (TLC). Este teorema afirma que, si tomamos muestras suficientemente grandes de una población, la distribución de sus medias tenderá a ser aproximadamente normal, independientemente de la forma de la distribución original de los datos.
 
 Aquí es donde el TLC es especialmente valioso. En la práctica, los datos de una población pueden tener cualquier forma: podrían ser altamente asimétricos, como los ingresos de una población, donde la mayoría de las personas tiene ingresos bajos y unos pocos tienen ingresos muy altos. También podríamos encontrarnos con distribuciones con múltiples picos o incluso distribuciones muy sesgadas en una dirección. Sin embargo, el TLC nos asegura que, **aunque la forma original de los datos sea irregular o no normal, la distribución de las medias de muchas muestras grandes se aproximará a una distribución normal**.
 
@@ -1389,7 +1391,7 @@ El histograma resultante muestra una **distribución normal** centrada en $21.75
 
 Flor vuelve a la pregunta de su compañera. Para responderla imagina una población en la que exactamente el 5% de las personas confía en el Congreso, y simula encuestas de 1194 personas elegidas al azar de esa población.
 
-Cada persona tiene dos resultados posibles, confía o no confía, y la probabilidad de que confíe es 0.05. El número de personas que confían en cada encuesta sigue entonces una **distribución binomial**, que podemos simular con `rbinom()`. Flor empieza con diez encuestas:
+Cada persona tiene dos resultados posibles, confía o no confía, y la **PROBABILIDAD** de que confíe es 0.05. El número de personas que confían en cada encuesta sigue entonces una **DISTRIBUCIÓN BINOMIAL**, que podemos simular con `rbinom()`. Flor empieza con diez encuestas:
 
 ```{r}
 set.seed(2023)
@@ -1427,9 +1429,9 @@ ggplot(mil_encuestas, aes(x = porcentaje)) +
        y = "Número de encuestas")
 ```
 
-El histograma es una **distribución muestral**. Aunque cada persona solo puede confiar o no confiar, los porcentajes de las encuestas se distribuyen con una forma parecida a la normal alrededor del 5%, como anticipa el Teorema del Límite Central.
+El histograma es una **DISTRIBUCIÓN MUESTRAL**. Aunque cada persona solo puede confiar o no confiar, los porcentajes de las encuestas se distribuyen con una forma parecida a la normal alrededor del 5%, como anticipa el **TEOREMA DEL LÍMITE CENTRAL**.
 
-La desviación estándar de estos porcentajes indica cuánto varían de una encuesta a otra. Flor la compara con el **error estándar** de una proporción, que se calcula con la fórmula $\sqrt{\pi(1-\pi)/n}$, donde $\pi$ es la proporción de la población:
+La desviación estándar de estos porcentajes indica cuánto varían de una encuesta a otra. Flor la compara con el **ERROR ESTÁNDAR** de una proporción, que se calcula con la fórmula $\sqrt{\pi(1-\pi)/n}$, donde $\pi$ es la proporción de la población:
 
 ```{r}
 sd(mil_encuestas$porcentaje)

@@ -1485,7 +1485,7 @@ Son 1200 personas y 13 variables. Algunas personas dejaron preguntas sin respond
 
 **Comparación de las instituciones**
 
-La escala es ordinal, pero sus códigos permiten calcular un promedio que sirve para comparar instituciones medidas de la misma forma. Flor obtiene los promedios y los representa en un gráfico:
+La escala es **ORDINAL**, pero sus códigos permiten calcular un promedio que sirve para comparar instituciones medidas de la misma forma. Flor obtiene los promedios y los representa en un gráfico:
 
 ```{r}
 promedios = confianza %>%
@@ -1516,7 +1516,7 @@ confianza_inv = confianza %>%
   mutate(across(starts_with("confianza_"), ~ 5 - .x))
 ```
 
-Ahora calcula las medidas de tendencia central, dispersión y forma con la escala invertida:
+Ahora calcula las medidas de **TENDENCIA CENTRAL**, **DISPERSIÓN** y **FORMA** con la escala invertida:
 
 ```{r}
 confianza_inv %>%
@@ -1526,9 +1526,9 @@ confianza_inv %>%
   arrange(desc(mean))
 ```
 
-La Iglesia tiene el promedio más alto (2.78) y una mediana de 3, el valor que corresponde a "algo" de confianza. El Congreso tiene el promedio más bajo (1.36) y una mediana de 1: al menos la mitad de las personas no confía nada en él.
+La Iglesia tiene el promedio más alto (2.78) y una **MEDIANA** de 3, el valor que corresponde a "algo" de confianza. El Congreso tiene el promedio más bajo (1.36) y una mediana de 1: al menos la mitad de las personas no confía nada en él.
 
-La Iglesia tiene también la mayor desviación estándar (1.07), lo que indica opiniones más variadas. La del Congreso es la menor (0.61), porque la mayoría dio la misma respuesta. Su asimetría es positiva (1.80): las respuestas se acumulan en el valor más bajo de la escala y unas pocas forman la cola hacia la derecha.
+La Iglesia tiene también la mayor **DESVIACIÓN ESTÁNDAR** (1.07), lo que indica opiniones más variadas. La del Congreso es la menor (0.61), porque la mayoría dio la misma respuesta. Su **ASIMETRÍA** es positiva (1.80): las respuestas se acumulan en el valor más bajo de la escala y unas pocas forman la cola hacia la derecha.
 
 El promedio resume la escala en un número difícil de comunicar. Para una persona que no conoce los códigos, resulta más claro el porcentaje que confía algo o mucho. `pivot_longer()` coloca las nueve columnas una debajo de otra, de modo que cada fila es la respuesta de una persona sobre una institución:
 
@@ -1581,7 +1581,7 @@ En la muestra, 712 de 1189 personas (59.9%) confían algo o mucho en la Iglesia 
 
 **Relación con la satisfacción con la democracia**
 
-La segunda pregunta relaciona dos variables categóricas. La encuesta pregunta: "En general, ¿diría usted que está muy satisfecho, más bien satisfecho, no muy satisfecho o nada satisfecho con el funcionamiento de la democracia en su país?". Flor calcula el porcentaje que confía en el Congreso dentro de cada grupo e incluye el número de personas:
+La segunda pregunta relaciona dos **VARIABLES CATEGÓRICAS**. La encuesta pregunta: "En general, ¿diría usted que está muy satisfecho, más bien satisfecho, no muy satisfecho o nada satisfecho con el funcionamiento de la democracia en su país?". Flor calcula el porcentaje que confía en el Congreso dentro de cada grupo e incluye el número de personas:
 
 ```{r}
 congreso_democracia = confianza_inv %>%

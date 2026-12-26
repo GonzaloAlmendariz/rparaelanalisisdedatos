@@ -54,7 +54,7 @@ Piensa por un momento en cómo aprendes un nuevo idioma: primero necesitas famil
 
 Al igual que hay múltiples idiomas, también existen muchos lenguajes de programación, cada uno adaptado a propósitos específicos. Python, por ejemplo, es conocido por su uso en inteligencia artificial y desarrollo web, mientras que SQL se utiliza para gestionar bases de datos. Si bien esta guía no tocará otros lenguajes, espero también te sirva como una excelente introducción al mundo de la programación.
 
-## Instalación de R, RStudio y Positron
+## Instalación de R y de RStudio o Positron
 
 Para trabajar con R necesitamos dos programas: R y un entorno de desarrollo desde el cual usarlo. En este libro explicamos dos entornos, RStudio y Positron. Ambos son gratuitos y los desarrolla la misma empresa, Posit.
 
@@ -616,7 +616,7 @@ Por eso, aquí tienes una tabla con una clasificación que te ayudará a explora
 
 : Funciones de R según su uso {#tbl-funciones}
 
-**Nota:** No te preocupes, no hace falta que las conozcas todas aún. La tabla sirve como referencia, y veremos muchas de estas funciones en detalle a medida que avancemos en el libro.
+**Nota:** No te preocupes, no debes conocerlas todas aún. A medida que avancemos en el libro, exploraremos muchas de estas funciones en detalle. Sin embargo, te animo a echar un vistazo a su diversidad para que te familiarices con las capacidades que R ofrece.
 
 ## Paquetes
 
@@ -1267,20 +1267,20 @@ valores_bajos
 
 ## Flor y sus primeros cálculos en R
 
-Flor crea en su computadora la carpeta "confianza_congreso" y la establece como **directorio de trabajo**. Allí guardará los archivos de todo su estudio.
+Flor crea en su computadora la carpeta "confianza_congreso" y la establece como **DIRECTORIO DE TRABAJO**. Allí guardará los archivos de todo su estudio.
 
 ```{r}
 # setwd("C:/Usuarios/Flor/Documentos/confianza_congreso")
 ```
 
-Empieza con un **objeto numérico**, el total de personas entrevistadas:
+Empieza con un **OBJETO NUMÉRICO**, el total de personas entrevistadas:
 
 ```{r}
 entrevistados = 1200
 class(entrevistados)
 ```
 
-Luego reúne los cuatro conteos en un **vector** y usa `names()` para poner a cada elemento el nombre de su respuesta. Los nombres son **elementos de texto**, por eso van entre comillas:
+Luego reúne los cuatro conteos en un **VECTOR** y usa `names()` para poner a cada elemento el nombre de su respuesta. Los nombres son **ELEMENTOS DE TEXTO**, por eso van entre comillas:
 
 ```{r}
 conteos = c(13, 47, 292, 842)
@@ -1318,14 +1318,14 @@ Flor considera que una persona confía en el Congreso si respondió "mucha" o "a
 sum(conteos[c(Mucha, Algo)])
 ```
 
-R responde con un error: no encuentra ningún objeto llamado `Mucha`. A todos nos pasa. Sin comillas, R busca un objeto con ese nombre, y Flor quería referirse a un texto. Añade las comillas y repite la suma:
+R responde con un error: no encuentra ningún objeto llamado `Mucha`. Es algo que nos ha pasado a todos alguna vez. Sin comillas, R busca un objeto con ese nombre, y Flor quería referirse a un texto. Añade las comillas y repite la suma:
 
 ```{r}
 sum(conteos[c("Mucha", "Algo")])
 sum(porcentajes[c("Mucha", "Algo")])
 ```
 
-También usa una **operación lógica** para saber qué respuestas superan el 20%. El resultado es un **vector lógico**, que le sirve para filtrar:
+También usa una **OPERACIÓN LÓGICA** para saber qué respuestas superan el 20%. El resultado es un **VECTOR LÓGICO**, que le sirve para filtrar:
 
 ```{r}
 porcentajes > 20
@@ -1333,7 +1333,7 @@ porcentajes > 20
 porcentajes[porcentajes > 20]
 ```
 
-Para terminar, prueba un **paquete**. Con `rep()` repite cada código tantas veces como personas lo eligieron y obtiene un vector con las 1194 respuestas, donde 1 es "mucha" y 4 es "ninguna". Después lo resume con la función `describe()` de `psych`:
+Para terminar, prueba un **PAQUETE**. Con `rep()` repite cada código tantas veces como personas lo eligieron y obtiene un vector con las 1194 respuestas, donde 1 es "mucha" y 4 es "ninguna". Después lo resume con la **FUNCIÓN** `describe()` de `psych`:
 
 ```{r}
 # install.packages("psych")

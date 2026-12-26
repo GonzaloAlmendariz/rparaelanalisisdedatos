@@ -22,7 +22,7 @@ En este proceso, la estadística nos permite organizar y describir los datos de 
 
 En este libro nos acompaña ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor tiene una pregunta sobre el Perú: ¿quiénes confían en el Congreso y qué factores se asocian con esa confianza? Para responderla usará las respuestas peruanas del **Latinobarómetro 2023**, una encuesta de opinión pública que se aplica en varios países de América Latina.
 
-Su estudio avanza con el libro. Flor irá incorporando los contenidos que vayamos abordando en cada capítulo. Como todos nosotros, puede que cometa errores, pero esos errores le servirán para entender mejor sus datos y llegar, al final del libro, a una respuesta para su pregunta.
+Ella y su investigación nos acompañarán a lo largo del libro. Flor irá incorporando los contenidos que vayamos abordando en cada capítulo. Como todos nosotros, puede que cometa errores, pero esos errores le servirán para entender mejor sus datos y llegar, al final del libro, a una respuesta para su pregunta. En sus casos verás algunos conceptos en **MAYÚSCULAS**: son los más importantes del capítulo, para que los recuerdes.
 
 ![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="80%"}
 
@@ -341,23 +341,23 @@ Hay que entender que la estadística descriptiva e inferencial son herramientas 
 
 Flor quiere saber quiénes confían en el Congreso y qué factores se asocian con esa confianza. Su primera idea es preparar un cuestionario y enviarlo a sus compañeros de universidad. Son fáciles de contactar y podría tener cien respuestas en un par de días.
 
-Antes de enviarlo escribe a quiénes se refiere su pregunta: a las personas adultas que viven en el Perú. Esa es su **población**. Sus compañeros se parecen entre sí en edad, en nivel educativo y en lugar de residencia, tres características que podrían estar relacionadas con la confianza en el Congreso. Encuestarlos sería un **muestreo por conveniencia**, y el resultado describiría a sus compañeros, pero no al país. Reunir más respuestas del mismo grupo tampoco resolvería el problema, porque seguirían faltando las personas de otras edades, de otros niveles educativos y de otras regiones.
+Antes de enviarlo escribe a quiénes se refiere su pregunta: a las personas adultas que viven en el Perú. Esa es su **POBLACIÓN**. Sus compañeros se parecen entre sí en edad, en nivel educativo y en lugar de residencia, tres características que podrían estar relacionadas con la confianza en el Congreso. Encuestarlos sería un **MUESTREO POR CONVENIENCIA**, y el resultado describiría a sus compañeros, pero no al país. Reunir más respuestas del mismo grupo tampoco resolvería el problema, porque seguirían faltando las personas de otras edades, de otros niveles educativos y de otras regiones.
 
-Flor necesita una muestra diseñada para representar a los adultos del país, y no tiene recursos para hacer una encuesta nacional. Decide trabajar con datos que ya existen: las respuestas peruanas del Latinobarómetro 2023, que entrevistó a 1200 personas de 18 años a más. En la documentación del estudio puede revisar cómo se seleccionó a esas personas, algo que debemos hacer siempre que usamos datos recogidos por otros.
+Flor necesita una **MUESTRA** diseñada para ser **REPRESENTATIVA** de los adultos del país, y no tiene recursos para hacer una encuesta nacional. Decide trabajar con datos que ya existen: las respuestas peruanas del Latinobarómetro 2023, que entrevistó a 1200 personas de 18 años a más. En la documentación del estudio puede revisar cómo se seleccionó a esas personas, algo que debemos hacer siempre que usamos datos recogidos por otros.
 
-Con la muestra definida, Flor completa el diseño de su estudio:
+Con la muestra definida, Flor completa el **DISEÑO** de su estudio:
 
 | Elemento | En el estudio de Flor |
 |------------------------|------------------------------------------------|
 | **Pregunta** | ¿Quiénes confían en el Congreso y qué factores se asocian con esa confianza? |
-| **Población** | Personas de 18 años a más que viven en el Perú |
-| **Muestra** | 1200 personas entrevistadas por el Latinobarómetro en 2023 |
-| **Unidad de observación** | Cada persona entrevistada |
-| **Observación** | Las respuestas de una persona a todo el cuestionario |
+| **POBLACIÓN** | Personas de 18 años a más que viven en el Perú |
+| **MUESTRA** | 1200 personas entrevistadas por el Latinobarómetro en 2023 |
+| **UNIDAD DE OBSERVACIÓN** | Cada persona entrevistada |
+| **OBSERVACIÓN** | Las respuestas de una persona a todo el cuestionario |
 
 : Diseño del estudio de Flor {#tbl-flor-diseno}
 
-Luego elige las variables que necesita e identifica su tipo, porque de eso dependerán los análisis que podrá hacer:
+Luego elige las **VARIABLES** que necesita e identifica su tipo, porque de eso dependerán los análisis que podrá hacer:
 
 | Variable | Valores | Tipo |
 |-------------------------|-----------------------------|--------------------|
@@ -369,7 +369,7 @@ Luego elige las variables que necesita e identifica su tipo, porque de eso depen
 
 : Variables del estudio de Flor {#tbl-flor-variables}
 
-Por último, Flor ordena su trabajo según las dos ramas de la estadística. Con la **estadística descriptiva** contará cuántas de las personas entrevistadas confían en el Congreso y comparará grupos dentro de la muestra. Con la **estadística inferencial** evaluará qué puede decir sobre toda la población. En el siguiente capítulo empezará a calcular con R.
+Por último, Flor ordena su trabajo según las dos ramas de la estadística. Con la **ESTADÍSTICA DESCRIPTIVA** contará cuántas de las personas entrevistadas confían en el Congreso y comparará grupos dentro de la muestra. Con la **ESTADÍSTICA INFERENCIAL** evaluará qué puede decir sobre toda la población. En el siguiente capítulo empezará a calcular con R.
 
 ## Resumen del capítulo
 
