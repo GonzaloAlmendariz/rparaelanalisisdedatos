@@ -221,7 +221,7 @@ div.csl-indent {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./fundamentos.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Fundamentos de la Estadística</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Fundamentos de la estadística</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -257,7 +257,7 @@ div.csl-indent {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./comp.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Comparando grupos</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Comparación de grupos</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -301,7 +301,7 @@ div.csl-indent {
    
   <ul>
   <li><a href="#r-como-lenguaje-de-programación" id="toc-r-como-lenguaje-de-programación" class="nav-link active" data-scroll-target="#r-como-lenguaje-de-programación"><span class="header-section-number">2.1</span> R como lenguaje de programación</a></li>
-  <li><a href="#instalación-de-r-rstudio-y-positron" id="toc-instalación-de-r-rstudio-y-positron" class="nav-link" data-scroll-target="#instalación-de-r-rstudio-y-positron"><span class="header-section-number">2.2</span> Instalación de R, RStudio y Positron</a></li>
+  <li><a href="#instalación-de-r-y-de-rstudio-o-positron" id="toc-instalación-de-r-y-de-rstudio-o-positron" class="nav-link" data-scroll-target="#instalación-de-r-y-de-rstudio-o-positron"><span class="header-section-number">2.2</span> Instalación de R y de RStudio o Positron</a></li>
   <li><a href="#interfaz" id="toc-interfaz" class="nav-link" data-scroll-target="#interfaz"><span class="header-section-number">2.3</span> Interfaz</a>
   <ul class="collapse">
   <li><a href="#paneles-de-rstudio" id="toc-paneles-de-rstudio" class="nav-link" data-scroll-target="#paneles-de-rstudio"><span class="header-section-number">2.3.1</span> Paneles de RStudio</a></li>
@@ -333,7 +333,7 @@ div.csl-indent {
   <li><a href="#operaciones-con-vectores" id="toc-operaciones-con-vectores" class="nav-link" data-scroll-target="#operaciones-con-vectores"><span class="header-section-number">2.8.2</span> Operaciones con vectores</a></li>
   <li><a href="#selección-de-elementos-en-vectores" id="toc-selección-de-elementos-en-vectores" class="nav-link" data-scroll-target="#selección-de-elementos-en-vectores"><span class="header-section-number">2.8.3</span> Selección de elementos en vectores</a></li>
   </ul></li>
-  <li><a href="#flor-y-el-análisis-de-datos-electorales" id="toc-flor-y-el-análisis-de-datos-electorales" class="nav-link" data-scroll-target="#flor-y-el-análisis-de-datos-electorales"><span class="header-section-number">2.9</span> Flor y el análisis de datos electorales</a></li>
+  <li><a href="#flor-y-sus-primeros-cálculos-en-r" id="toc-flor-y-sus-primeros-cálculos-en-r" class="nav-link" data-scroll-target="#flor-y-sus-primeros-cálculos-en-r"><span class="header-section-number">2.9</span> Flor y sus primeros cálculos en R</a></li>
   <li><a href="#resumen-del-capítulo" id="toc-resumen-del-capítulo" class="nav-link" data-scroll-target="#resumen-del-capítulo"><span class="header-section-number">2.10</span> Resumen del capítulo</a></li>
   <li><a href="#ejercicios" id="toc-ejercicios" class="nav-link" data-scroll-target="#ejercicios"><span class="header-section-number">2.11</span> Ejercicios</a></li>
   </ul>
@@ -361,6 +361,7 @@ div.csl-indent {
 </header>
 
 
+<p>Flor ya tiene la pregunta y la muestra de su estudio. En la documentación del Latinobarómetro 2023 encuentra cuántos peruanos respondieron cada opción sobre su confianza en el Congreso: 13 dijeron “mucha”, 47 “algo”, 292 “poca” y 842 “ninguna”. Quiere convertir esos conteos en porcentajes y dejar escrito cómo los calculó. En este capítulo aprenderemos las bases de R, y al final Flor hará sus primeros cálculos.</p>
 <p>En el capítulo anterior establecimos la importancia de la ciencia estadística para la investigación. Hacer análisis estadístico implica necesariamente realizar numerosos cálculos matemáticos, organizar los resultados y crear gráficos que representen adecuadamente los hallazgos de nuestra investigación. Para ello, han surgido numerosos programas de análisis estadístico, cada uno con enfoques y características particulares. Una de esas herramientas es <strong>R</strong>, el lenguaje de programación que utilizaremos en esta guía para explorar los fundamentos de la estadística.</p>
 <p>R es un lenguaje de programación y un entorno de software <strong>creado específicamente para el análisis estadístico y la representación gráfica</strong>. Fue desarrollado en la década de 1990 por los estadísticos Ross Ihaka y Robert Gentleman <span class="citation" data-cites="datacampAllAboutR">(<a href="references.html#ref-datacampAllAboutR" role="doc-biblioref">DataCamp 2023</a>)</span> . El lenguaje R fue desarrollado como un esfuerzo por diseñar una herramienta que facilite la aplicación de métodos estadísticos desde básicos hasta avanzados y que sea lo suficientemente flexible para adaptarse a diversas necesidades de investigación y análisis.</p>
 <p>La mayor ventaja de R radica en que es un software de código abierto y gratuito, lo que significa que no existen barreras económicas, cualquiera puede descargarlo y usarlo sin costo alguno. Esto ha asegurado que tenga una comunidad activa que continuamente expande sus capacidades incluso fuera del análisis estadístico.</p>
@@ -389,8 +390,8 @@ div.csl-indent {
 <p>Piensa por un momento en cómo aprendes un nuevo idioma: primero necesitas familiarizarte con su vocabulario, entender las reglas gramaticales que rigen cómo se estructuran las oraciones y luego practicar combinándolos para expresar ideas más complejas. Aprender R no es muy diferente. El código es su vocabulario, compuesto por funciones, objetos y operadores que utilizamos para comunicar instrucciones a la computadora.</p>
 <p>Al igual que hay múltiples idiomas, también existen muchos lenguajes de programación, cada uno adaptado a propósitos específicos. Python, por ejemplo, es conocido por su uso en inteligencia artificial y desarrollo web, mientras que SQL se utiliza para gestionar bases de datos. Si bien esta guía no tocará otros lenguajes, espero también te sirva como una excelente introducción al mundo de la programación.</p>
 </section>
-<section id="instalación-de-r-rstudio-y-positron" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="instalación-de-r-rstudio-y-positron"><span class="header-section-number">2.2</span> Instalación de R, RStudio y Positron</h2>
+<section id="instalación-de-r-y-de-rstudio-o-positron" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="instalación-de-r-y-de-rstudio-o-positron"><span class="header-section-number">2.2</span> Instalación de R y de RStudio o Positron</h2>
 <p>Para trabajar con R necesitamos dos programas: R y un entorno de desarrollo desde el cual usarlo. En este libro explicamos dos entornos, RStudio y Positron. Ambos son gratuitos y los desarrolla la misma empresa, Posit.</p>
 <ul>
 <li><strong>R:</strong> Es el lenguaje de programación y entorno de software en el que se realizan análisis estadísticos y se crean paquetes. R forma la base que necesitaremos para realizar cálculos, análisis y visualización de datos.</li>
@@ -443,7 +444,7 @@ Figura&nbsp;2.1: Código que se escribe en el entorno de desarrollo y se ejecuta
 <p>La <a href="#fig-rstudio-paneles" class="quarto-xref">Figura&nbsp;<span>2.2</span></a> muestra la distribución inicial de RStudio.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-rstudio-paneles" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-rstudio-paneles" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rstudio-paneles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-rstudio-paneles-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -583,7 +584,7 @@ Tabla&nbsp;2.1: Equivalencias entre RStudio y Positron
 <li><p>Ve al panel <strong>Archivos (Files)</strong>, ubicado generalmente en la parte inferior derecha.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-panel-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-panel-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-panel-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-panel-files-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -599,7 +600,7 @@ Figura&nbsp;2.4: Panel Archivos (Files) de RStudio, con la carpeta del proyecto 
 <li><p>Navega hasta la carpeta que creaste, abre el menú <strong>Más (More)</strong> y selecciona <strong>Fijar como directorio de trabajo (Set As Working Directory)</strong>. Desde ese momento, R buscará y guardará los archivos en esa carpeta.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-directorio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-directorio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-directorio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-directorio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -618,7 +619,7 @@ Figura&nbsp;2.5: Menú Más (More) de RStudio, con la opción que fija el direct
 <li><p>La ventana se abrirá de nuevo con esa carpeta. Sus archivos aparecerán en el panel <strong>Archivos (Explorer)</strong>, y R la usará como directorio de trabajo.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-positron-carpeta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-positron-carpeta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-positron-carpeta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-positron-carpeta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -650,7 +651,7 @@ Figura&nbsp;2.6: Menú Archivo (File) de Positron, con la opción para abrir una
 <li><p>En el panel <strong>Archivos (Files)</strong>, haz clic en el botón <strong>Archivo nuevo (New Blank File)</strong> y selecciona <strong>Documento Quarto (Quarto Doc…)</strong>.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nuevo-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-nuevo-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -670,7 +671,7 @@ Figura&nbsp;2.7: Menú Archivo nuevo (New Blank File) de RStudio, con la opción
 <li><p>Abre el menú <strong>Archivo (File)</strong>, selecciona <strong>Archivo nuevo (New File)</strong> y elige <strong>Documento Quarto (Quarto Document)</strong>.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-positron-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-positron-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-positron-nuevo-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-positron-nuevo-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -704,7 +705,7 @@ Figura&nbsp;2.8: Menú Archivo (File) de Positron, con la opción para crear un 
 <p>Aunque puedes escribir directamente en la consola, las instrucciones que ingresas allí no se guardan automáticamente, por lo que no es ideal para documentar o reproducir tu trabajo.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-consola" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-consola" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-consola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-consola-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -719,7 +720,7 @@ Figura&nbsp;2.9: Una suma escrita directamente en la consola
 <p><strong>El panel de código</strong>, que en nuestro caso muestra un documento Quarto, actúa como un registro estructurado de tu análisis.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-documento-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-documento-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-documento-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-documento-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -743,7 +744,7 @@ Figura&nbsp;2.10: Partes de un documento Quarto
 <p>Al ejecutar el&nbsp;bloque, R procesará todas las líneas que contiene. RStudio muestra el resultado debajo del bloque. Positron lo muestra en la consola o debajo del bloque, según la opción <code>quarto.inlineOutput.enabled</code> de su configuración.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-boton-run" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-boton-run" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boton-run-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-boton-run-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -758,7 +759,7 @@ Figura&nbsp;2.11: Bloque de código con su botón de ejecución
 <p>Estos bloques permiten escribir instrucciones que la consola ejecutará, pero al estar integrados en el documento, también puedes guardarlos y reproducirlos en el futuro. Esto hace que el documento Quarto sea una herramienta ideal para registrar tus pasos, explicar tus decisiones y presentar los resultados de forma clara. Los casos generalmente son los siguientes:</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-recorrido-codigo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-recorrido-codigo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-recorrido-codigo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-recorrido-codigo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -791,7 +792,7 @@ Figura&nbsp;2.12: Recorrido del código entre los paneles. Cuando el nombre camb
 <li><p><strong>Texto explicativo</strong>: Una de las ventajas de Quarto es que permite intercalar texto explicativo con los bloques de código. Esto facilita documentar el análisis y explicar los resultados, haciendo que el trabajo sea más comprensible y presentable.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-documento-generado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-documento-generado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-documento-generado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-documento-generado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -812,7 +813,7 @@ Figura&nbsp;2.13: Documento Quarto y el archivo HTML que se genera
 <p>Cuando completes tu análisis, genera el documento final con el botón que está en la parte superior del archivo Quarto: <strong>Generar (Render)</strong> en RStudio y <strong>Vista previa (Preview)</strong> en Positron.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-boton-render" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-boton-render" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boton-render-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-boton-render-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -851,7 +852,7 @@ Figura&nbsp;2.14: Botón que genera el documento en RStudio (arriba) y en Positr
 <p>Los objetos se almacenan en el entorno (Environment) de R y los puedes ver en el panel <strong>Entorno (Environment)</strong> de RStudio o en el panel <strong>Variables</strong> de Positron. En adelante, las figuras muestran el nombre que usa RStudio.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-objetos-entorno" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-objetos-entorno" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-objetos-entorno-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-objetos-entorno-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -870,7 +871,7 @@ Figura&nbsp;2.15: Objetos creados en el código y guardados en el entorno
 <p>Anteriormente mencionamos que R es un lenguaje de programación que nos permite comunicarnos con la computadora para que esta realice tareas utilizando nuestros datos de entrada y nos devuelva un resultado. Para que estas tareas se lleven a cabo, primero debemos indicarle a la computadora cómo hacerlo, y estas indicaciones se dan a través de&nbsp;<strong>funciones</strong>. Las funciones son instrucciones representadas por palabras seguidas de paréntesis, que le dicen a R que ejecute una acción específica.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-funcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-funcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-funcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-funcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1121,7 +1122,7 @@ Tabla&nbsp;2.2: Funciones de R según su uso
 <p>5 filas y 13 columnas. Otras columnas: max, range, skew, kurtosis, se</p></div>
 </div>
 </div>
-<p>Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete&nbsp;<code>psych</code>. Si nunca has escuchado sobre estas cosas antes, no te asustes, en el capítulo 4 (Estadística descriptiva) veremos cómo calcular e interpretar estas estadísticas con un paquete similar, <code>dlookr</code>, y volveremos a usar <code>psych</code> más adelante.</p>
+<p>Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete&nbsp;<code>psych</code>. Si nunca has escuchado sobre estas cosas, no te asustes: en el capítulo 4 (Estadística descriptiva) veremos cómo calcular e interpretar estas estadísticas con un paquete similar, <code>dlookr</code>, y volveremos a usar <code>psych</code> más adelante.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div id="fig-instalar-cargar" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -1365,7 +1366,7 @@ Tabla&nbsp;2.3: Tipos de variables y su equivalente en R
 <p>Una vez establecido que un <strong>elemento</strong> se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres). Ahora nos centraremos en los objetos. Un <strong>objeto</strong> es una estructura de datos que <strong>puede contener uno o más elementos</strong>. Los tipos de objetos principales incluyen <strong>vectores</strong>, <strong>matrices</strong>, <strong>listas</strong>, <strong>data frames</strong> y <strong>factores</strong>.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-tipos-objetos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-tipos-objetos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-tipos-objetos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-tipos-objetos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1403,7 +1404,7 @@ Figura&nbsp;2.18: Forma de los cinco tipos de objetos. El color indica el tipo d
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-vectores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-entorno-vectores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-vectores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-vectores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1446,7 +1447,7 @@ Figura&nbsp;2.19: Vectores en el entorno, con el tipo de sus elementos
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-matrices" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-entorno-matrices" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-matrices-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-matrices-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1486,7 +1487,7 @@ Figura&nbsp;2.20: Matrices en el entorno, con el tipo de sus elementos
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-lista" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-entorno-lista" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-lista-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-lista-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1520,7 +1521,7 @@ Figura&nbsp;2.21: Lista en el entorno, con un vector numérico, uno de texto y u
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-factores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-entorno-factores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-factores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-factores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1561,7 +1562,7 @@ Figura&nbsp;2.22: Factores en el entorno, con sus niveles
 <p>Este libro muestra los data frames como tablas. Debajo del nombre de cada columna aparece su tipo: <code>&lt;dbl&gt;</code> para números, <code>&lt;chr&gt;</code> para texto, <code>&lt;fct&gt;</code> para factores y <code>&lt;ord&gt;</code> para factores ordenados. En la consola verás los mismos datos en texto simple.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-dataframe" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
+<div id="fig-entorno-dataframe" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-dataframe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-dataframe-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1942,110 +1943,113 @@ Figura&nbsp;2.28: Elementos que cumplen las condiciones con <code>&amp;</code> y
 </div>
 </section>
 </section>
-<section id="flor-y-el-análisis-de-datos-electorales" class="level2" data-number="2.9">
-<h2 data-number="2.9" class="anchored" data-anchor-id="flor-y-el-análisis-de-datos-electorales"><span class="header-section-number">2.9</span> Flor y el análisis de datos electorales</h2>
-<p>Flor decidió analizar los patrones de participación electoral en su región. Había encontrado un archivo con los porcentajes de participación de las últimas elecciones, que allí se realizan cada dos años, y comenzó organizando su trabajo.</p>
-<p>Lo primero que hizo Flor fue crear una carpeta en su computadora llamada “Proyecto_Electoral” y establecerla como su DIRECTORIO DE TRABAJO en RStudio. Esto aseguraba que todos los archivos se gestionaran de manera ordenada:</p>
+<section id="flor-y-sus-primeros-cálculos-en-r" class="level2" data-number="2.9">
+<h2 data-number="2.9" class="anchored" data-anchor-id="flor-y-sus-primeros-cálculos-en-r"><span class="header-section-number">2.9</span> Flor y sus primeros cálculos en R</h2>
+<p>Flor crea en su computadora la carpeta “confianza_congreso” y la establece como <strong>DIRECTORIO DE TRABAJO</strong>. Allí guardará los archivos de todo su estudio.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb137"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb137-1"><a href="#cb137-1" aria-hidden="true" tabindex="-1"></a><span class="co"># setwd("C:/Usuarios/Flor/Documentos/Proyecto_Electoral")</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb137"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb137-1"><a href="#cb137-1" aria-hidden="true" tabindex="-1"></a><span class="co"># setwd("C:/Usuarios/Flor/Documentos/confianza_congreso")</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Con esta configuración, estaba lista para trabajar en su análisis.</p>
-<p>Flor sabía que los datos que manejaría en su análisis podían representarse mediante diferentes TIPOS DE ELEMENTOS en R. Decidió repasar estos conceptos creando algunos ejemplos:</p>
-<ol type="1">
-<li><strong>ELEMENTOS NUMÉRICOS</strong>: Para almacenar valores continuos, como porcentajes de participación:</li>
-</ol>
+<p>Empieza con un <strong>OBJETO NUMÉRICO</strong>, el total de personas entrevistadas:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb138"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb138-1"><a href="#cb138-1" aria-hidden="true" tabindex="-1"></a>porcentaje <span class="ot">=</span> <span class="fl">68.5</span></span>
-<span id="cb138-2"><a href="#cb138-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(porcentaje)  </span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb138"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb138-1"><a href="#cb138-1" aria-hidden="true" tabindex="-1"></a>entrevistados <span class="ot">=</span> <span class="dv">1200</span></span>
+<span id="cb138-2"><a href="#cb138-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(entrevistados)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "numeric"</code></pre>
 </div>
 </div>
-<ol start="2" type="1">
-<li><strong>ELEMENTOS DE TEXTO</strong>: Para identificar las elecciones por su año:</li>
-</ol>
+<p>Luego reúne los cuatro conteos en un <strong>VECTOR</strong> y usa <code>names()</code> para poner a cada elemento el nombre de su respuesta. Los nombres son <strong>ELEMENTOS DE TEXTO</strong>, por eso van entre comillas:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb140"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb140-1"><a href="#cb140-1" aria-hidden="true" tabindex="-1"></a>eleccion <span class="ot">=</span> <span class="st">"2012"</span></span>
-<span id="cb140-2"><a href="#cb140-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(eleccion)  </span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb140"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb140-1"><a href="#cb140-1" aria-hidden="true" tabindex="-1"></a>conteos <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">13</span>, <span class="dv">47</span>, <span class="dv">292</span>, <span class="dv">842</span>)</span>
+<span id="cb140-2"><a href="#cb140-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(conteos) <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Mucha"</span>, <span class="st">"Algo"</span>, <span class="st">"Poca"</span>, <span class="st">"Ninguna"</span>)</span>
+<span id="cb140-3"><a href="#cb140-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb140-4"><a href="#cb140-4" aria-hidden="true" tabindex="-1"></a>conteos</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "character"</code></pre>
+<pre><code>  Mucha    Algo    Poca Ninguna 
+     13      47     292     842 </code></pre>
 </div>
 </div>
-<ol start="3" type="1">
-<li><strong>ELEMENTOS LÓGICOS</strong>: Para indicar si la participación superaba el promedio:</li>
-</ol>
+<p>Para obtener los porcentajes divide el vector entre el total y lo multiplica por 100. R aplica la operación a los cuatro elementos:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb142"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb142-1"><a href="#cb142-1" aria-hidden="true" tabindex="-1"></a>alta_participacion <span class="ot">=</span> <span class="cn">TRUE</span></span>
-<span id="cb142-2"><a href="#cb142-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(alta_participacion)  </span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb142"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb142-1"><a href="#cb142-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(conteos <span class="sc">/</span> entrevistados <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "logical"</code></pre>
+<pre><code>  Mucha    Algo    Poca Ninguna 
+    1.1     3.9    24.3    70.2 </code></pre>
 </div>
 </div>
-<p>Satisfecha con este repaso, Flor pasó a trabajar con TIPOS DE OBJETOS más complejos. Recopiló los porcentajes de participación de seis elecciones consecutivas y los almacenó en un VECTOR, que es un tipo de OBJETO que contiene ELEMENTOS del mismo tipo:</p>
+<p>Antes de copiar el resultado, Flor suma los conteos para comprobar que estén todas las personas:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb144"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb144-1"><a href="#cb144-1" aria-hidden="true" tabindex="-1"></a>participacion <span class="ot">=</span> <span class="fu">c</span>(<span class="fl">67.5</span>, <span class="fl">74.6</span>, <span class="fl">65.8</span>, <span class="fl">78.3</span>, <span class="fl">68.3</span>, <span class="fl">66.7</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Al ser un VECTOR NUMÉRICO, podía realizar operaciones directamente sobre todos sus elementos. Calculó el promedio de participación con la función <code>mean()</code>:</p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb145"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb145-1"><a href="#cb145-1" aria-hidden="true" tabindex="-1"></a>promedio <span class="ot">=</span> <span class="fu">mean</span>(participacion)</span>
-<span id="cb145-2"><a href="#cb145-2" aria-hidden="true" tabindex="-1"></a>promedio  </span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb144"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb144-1"><a href="#cb144-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(conteos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 70.2</code></pre>
+<pre><code>[1] 1194</code></pre>
 </div>
 </div>
-<p>Para hacer su VECTOR más legible, asignó nombres a los elementos, representando los años de las elecciones:</p>
+<p>La suma es 1194, y las personas entrevistadas fueron 1200. <strong>Las seis que faltan no respondieron esta pregunta.</strong> Al dividir entre 1200, Flor las estaba contando como si hubieran dado una respuesta, y por eso sus porcentajes no llegaban a sumar 100. Corrige el cálculo con el total de personas que respondieron:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb147"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb147-1"><a href="#cb147-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(participacion) <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"2012"</span>, <span class="st">"2014"</span>, <span class="st">"2016"</span>, <span class="st">"2018"</span>, <span class="st">"2020"</span>, <span class="st">"2022"</span>)</span>
-<span id="cb147-2"><a href="#cb147-2" aria-hidden="true" tabindex="-1"></a>participacion</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb146"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb146-1"><a href="#cb146-1" aria-hidden="true" tabindex="-1"></a>porcentajes <span class="ot">=</span> conteos <span class="sc">/</span> <span class="fu">sum</span>(conteos) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb146-2"><a href="#cb146-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb146-3"><a href="#cb146-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(porcentajes, <span class="dv">1</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>2012 2014 2016 2018 2020 2022 
-67.5 74.6 65.8 78.3 68.3 66.7 </code></pre>
+<pre><code>  Mucha    Algo    Poca Ninguna 
+    1.1     3.9    24.5    70.5 </code></pre>
 </div>
 </div>
-<p>Esto resultó en un VECTOR nombrado, donde cada valor estaba asociado con su respectivo año. Luego, usó una OPERACIÓN LÓGICA para identificar las elecciones con participación superior al promedio. Esto devolvió un VECTOR LÓGICO, otro tipo de OBJETO que almacena ELEMENTOS <code>TRUE</code> o <code>FALSE</code>:</p>
+<p>El porcentaje de “Ninguna” pasa de 70.2% a 70.5%. El cambio es pequeño porque solo seis personas no respondieron, pero puede ser grande en preguntas que muchas personas dejan sin contestar. Desde ahora, Flor anotará junto a cada porcentaje cuántas personas respondieron, es decir, su <strong>base</strong>.</p>
+<p>Flor considera que una persona confía en el Congreso si respondió “mucha” o “algo”. Intenta seleccionar esos dos elementos por su nombre:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb149"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb149-1"><a href="#cb149-1" aria-hidden="true" tabindex="-1"></a><span class="co"># El elemento objeto fue nombrado previamente</span></span>
-<span id="cb149-2"><a href="#cb149-2" aria-hidden="true" tabindex="-1"></a>participacion <span class="sc">&gt;</span> promedio </span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb148"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb148-1"><a href="#cb148-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(conteos[<span class="fu">c</span>(Mucha, Algo)])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error:
+! object 'Mucha' not found</code></pre>
+</div>
+</div>
+<p>R responde con un error: no encuentra ningún objeto llamado <code>Mucha</code>. Es algo que nos ha pasado a todos alguna vez. <strong>Sin comillas, R busca un objeto</strong> con ese nombre, y Flor quería referirse a un texto. Añade las comillas y repite la suma:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb150"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb150-1"><a href="#cb150-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(conteos[<span class="fu">c</span>(<span class="st">"Mucha"</span>, <span class="st">"Algo"</span>)])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> 2012  2014  2016  2018  2020  2022 
-FALSE  TRUE FALSE  TRUE FALSE FALSE </code></pre>
+<pre><code>[1] 60</code></pre>
 </div>
-</div>
-<p>Luego, filtró los valores mayores al promedio utilizando esta condición:</p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb151"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb151-1"><a href="#cb151-1" aria-hidden="true" tabindex="-1"></a>participacion_alta <span class="ot">=</span> participacion[participacion <span class="sc">&gt;</span> promedio]</span>
-<span id="cb151-2"><a href="#cb151-2" aria-hidden="true" tabindex="-1"></a>participacion_alta</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb152"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb152-1"><a href="#cb152-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(porcentajes[<span class="fu">c</span>(<span class="st">"Mucha"</span>, <span class="st">"Algo"</span>)])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>2014 2018 
-74.6 78.3 </code></pre>
+<pre><code>[1] 5.025126</code></pre>
 </div>
 </div>
-<p>De esta manera, Flor creó un nuevo VECTOR que contenía solo los años con alta participación.</p>
-<p>Flor recordó que R tiene una gran cantidad de PAQUETES que extienden sus funcionalidades. Decidió usar el PAQUETE <code>psych</code> para obtener un resumen estadístico más detallado de su VECTOR de participación. Primero, instaló el PAQUETE:</p>
+<p>También usa una <strong>OPERACIÓN LÓGICA</strong> para saber qué respuestas superan el 20%. El resultado es un <strong>VECTOR LÓGICO</strong>, que le sirve para filtrar:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb153"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb153-1"><a href="#cb153-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("psych")</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb154"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb154-1"><a href="#cb154-1" aria-hidden="true" tabindex="-1"></a>porcentajes <span class="sc">&gt;</span> <span class="dv">20</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Mucha    Algo    Poca Ninguna 
+  FALSE   FALSE    TRUE    TRUE </code></pre>
 </div>
-<p>Luego, lo cargó en su sesión de trabajo:</p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb154"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb154-1"><a href="#cb154-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(psych)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb156"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb156-1"><a href="#cb156-1" aria-hidden="true" tabindex="-1"></a>porcentajes[porcentajes <span class="sc">&gt;</span> <span class="dv">20</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    Poca  Ninguna 
+24.45561 70.51926 </code></pre>
 </div>
-<p>Con la función <code>describe()</code> del PAQUETE <code>psych</code>, generó un resumen estadístico que incluía medidas como la media, la desviación estándar y los valores mínimo y máximo:</p>
+</div>
+<p>Para terminar, prueba un <strong>PAQUETE</strong>. Con <code>rep()</code> repite cada código tantas veces como personas lo eligieron y obtiene un vector con las 1194 respuestas, donde 1 es “mucha” y 4 es “ninguna”. Después lo resume con la <strong>FUNCIÓN</strong> <code>describe()</code> de <code>psych</code>:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb155"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb155-1"><a href="#cb155-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(participacion)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb158"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb158-1"><a href="#cb158-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("psych")</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb159"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb159-1"><a href="#cb159-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(psych)</span>
+<span id="cb159-2"><a href="#cb159-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb159-3"><a href="#cb159-3" aria-hidden="true" tabindex="-1"></a>respuestas <span class="ot">=</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">times =</span> conteos)</span>
+<span id="cb159-4"><a href="#cb159-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb159-5"><a href="#cb159-5" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(respuestas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div class="resultado ficha"><table data-quarto-disable-processing="true"><tbody>
-<tr><th>vars</th><td>1</td><th>min</th><td>65.8</td></tr>
-<tr><th>n</th><td>6</td><th>max</th><td>78.3</td></tr>
-<tr><th>mean</th><td>70.2</td><th>range</th><td>12.5</td></tr>
-<tr><th>sd</th><td>5.05</td><th>skew</th><td>0.598</td></tr>
-<tr><th>median</th><td>67.9</td><th>kurtosis</th><td>-1.65</td></tr>
-<tr><th>trimmed</th><td>70.2</td><th>se</th><td>2.06</td></tr>
-<tr><th>mad</th><td>2.45</td><th></th><td></td></tr>
+<tr><th>vars</th><td>1</td><th>min</th><td>1</td></tr>
+<tr><th>n</th><td>1194</td><th>max</th><td>4</td></tr>
+<tr><th>mean</th><td>3.64</td><th>range</th><td>3</td></tr>
+<tr><th>sd</th><td>0.611</td><th>skew</th><td>-1.79</td></tr>
+<tr><th>median</th><td>4</td><th>kurtosis</th><td>3.25</td></tr>
+<tr><th>trimmed</th><td>3.76</td><th>se</th><td>0.0177</td></tr>
+<tr><th>mad</th><td>0</td><th></th><td></td></tr>
 </tbody></table>
 <p>1 fila y 13 columnas</p></div>
 </div>
 </div>
-<p>Hablaremos con mayor detalle sobre <code>describe</code> y como podemos interpretar sus resultados en el capítulo 4.</p>
+<p>En el capítulo 4 veremos cómo interpretar este resumen. Por ahora, Flor escribe en su cuaderno: “De las 1194 personas que respondieron, 60 (5.0%) confían algo o mucho en el Congreso y 842 (70.5%) no confían nada”.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/flor/flor-poder-de-r.png" class="img-fluid figure-img" style="width:80.0%"></p>
@@ -2121,9 +2125,9 @@ FALSE  TRUE FALSE  TRUE FALSE FALSE </code></pre>
 </div>
 <div class="ejercicio-cuerpo">
 <p>¿Qué tipo de variable representa el siguiente factor?</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb156"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb156-1"><a href="#cb156-1" aria-hidden="true" tabindex="-1"></a><span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"Alto"</span>, <span class="st">"Medio"</span>, <span class="st">"Bajo"</span>),</span>
-<span id="cb156-2"><a href="#cb156-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Bajo"</span>, <span class="st">"Medio"</span>, <span class="st">"Alto"</span>),</span>
-<span id="cb156-3"><a href="#cb156-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">ordered =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb160"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb160-1"><a href="#cb160-1" aria-hidden="true" tabindex="-1"></a><span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"Alto"</span>, <span class="st">"Medio"</span>, <span class="st">"Bajo"</span>),</span>
+<span id="cb160-2"><a href="#cb160-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Bajo"</span>, <span class="st">"Medio"</span>, <span class="st">"Alto"</span>),</span>
+<span id="cb160-3"><a href="#cb160-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">ordered =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="opciones opciones-cortas">
 <ol type="a">
 <li>Una variable nominal</li>
@@ -2159,12 +2163,12 @@ FALSE  TRUE FALSE  TRUE FALSE FALSE </code></pre>
 </div>
 <div class="ejercicio-cuerpo">
 <p>Escribe en papel el resultado de cada línea y luego compruébalo en R.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb157"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb157-1"><a href="#cb157-1" aria-hidden="true" tabindex="-1"></a>numeros <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>)</span>
-<span id="cb157-2"><a href="#cb157-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb157-3"><a href="#cb157-3" aria-hidden="true" tabindex="-1"></a>numeros <span class="sc">*</span> <span class="dv">2</span> <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb157-4"><a href="#cb157-4" aria-hidden="true" tabindex="-1"></a>numeros <span class="sc">&gt;</span> <span class="dv">4</span></span>
-<span id="cb157-5"><a href="#cb157-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(numeros <span class="sc">&gt;</span> <span class="dv">4</span>)</span>
-<span id="cb157-6"><a href="#cb157-6" aria-hidden="true" tabindex="-1"></a>numeros[<span class="dv">2</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb161"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb161-1"><a href="#cb161-1" aria-hidden="true" tabindex="-1"></a>numeros <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>)</span>
+<span id="cb161-2"><a href="#cb161-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb161-3"><a href="#cb161-3" aria-hidden="true" tabindex="-1"></a>numeros <span class="sc">*</span> <span class="dv">2</span> <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb161-4"><a href="#cb161-4" aria-hidden="true" tabindex="-1"></a>numeros <span class="sc">&gt;</span> <span class="dv">4</span></span>
+<span id="cb161-5"><a href="#cb161-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(numeros <span class="sc">&gt;</span> <span class="dv">4</span>)</span>
+<span id="cb161-6"><a href="#cb161-6" aria-hidden="true" tabindex="-1"></a>numeros[<span class="dv">2</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="ejercicio nivel-codigo">
@@ -2173,9 +2177,9 @@ FALSE  TRUE FALSE  TRUE FALSE FALSE </code></pre>
 </div>
 <div class="ejercicio-cuerpo">
 <p>Este código tiene tres errores. Encuéntralos y corrígelos.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb158"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb158-1"><a href="#cb158-1" aria-hidden="true" tabindex="-1"></a>ingresos <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1200</span>, <span class="dv">950</span> <span class="dv">2100</span>)</span>
-<span id="cb158-2"><a href="#cb158-2" aria-hidden="true" tabindex="-1"></a>distritos <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Ate"</span>, Comas, <span class="st">"Lima"</span>)</span>
-<span id="cb158-3"><a href="#cb158-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Mean</span>(ingresos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb162"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb162-1"><a href="#cb162-1" aria-hidden="true" tabindex="-1"></a>ingresos <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1200</span>, <span class="dv">950</span> <span class="dv">2100</span>)</span>
+<span id="cb162-2"><a href="#cb162-2" aria-hidden="true" tabindex="-1"></a>distritos <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Ate"</span>, Comas, <span class="st">"Lima"</span>)</span>
+<span id="cb162-3"><a href="#cb162-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Mean</span>(ingresos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="ejercicio nivel-codigo">
@@ -2184,8 +2188,8 @@ FALSE  TRUE FALSE  TRUE FALSE FALSE </code></pre>
 </div>
 <div class="ejercicio-cuerpo">
 <p>Una encuesta recoge estas respuestas sobre el nivel de confianza en los vecinos:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb159"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb159-1"><a href="#cb159-1" aria-hidden="true" tabindex="-1"></a>respuestas <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Medio"</span>, <span class="st">"Alto"</span>, <span class="st">"Bajo"</span>, <span class="st">"Medio"</span>)</span>
-<span id="cb159-2"><a href="#cb159-2" aria-hidden="true" tabindex="-1"></a><span class="fu">factor</span>(respuestas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb163"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb163-1"><a href="#cb163-1" aria-hidden="true" tabindex="-1"></a>respuestas <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Medio"</span>, <span class="st">"Alto"</span>, <span class="st">"Bajo"</span>, <span class="st">"Medio"</span>)</span>
+<span id="cb163-2"><a href="#cb163-2" aria-hidden="true" tabindex="-1"></a><span class="fu">factor</span>(respuestas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <p>¿En qué orden aparecen los niveles del factor? Escribe el código para que queden ordenados de menor a mayor confianza.</p>
 </div>
 </div>
@@ -2206,15 +2210,39 @@ FALSE  TRUE FALSE  TRUE FALSE FALSE </code></pre>
 </div>
 <div class="ejercicio-cuerpo">
 <p>Estos son los porcentajes de participación de una región en seis elecciones:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb160"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb160-1"><a href="#cb160-1" aria-hidden="true" tabindex="-1"></a>participacion <span class="ot">=</span> <span class="fu">c</span>(<span class="fl">67.5</span>, <span class="fl">74.6</span>, <span class="fl">65.8</span>, <span class="fl">78.3</span>, <span class="fl">68.3</span>, <span class="fl">66.7</span>)</span>
-<span id="cb160-2"><a href="#cb160-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(participacion) <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"2012"</span>, <span class="st">"2014"</span>, <span class="st">"2016"</span>, </span>
-<span id="cb160-3"><a href="#cb160-3" aria-hidden="true" tabindex="-1"></a>                         <span class="st">"2018"</span>, <span class="st">"2020"</span>, <span class="st">"2022"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb164"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb164-1"><a href="#cb164-1" aria-hidden="true" tabindex="-1"></a>participacion <span class="ot">=</span> <span class="fu">c</span>(<span class="fl">67.5</span>, <span class="fl">74.6</span>, <span class="fl">65.8</span>, <span class="fl">78.3</span>, <span class="fl">68.3</span>, <span class="fl">66.7</span>)</span>
+<span id="cb164-2"><a href="#cb164-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(participacion) <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"2012"</span>, <span class="st">"2014"</span>, <span class="st">"2016"</span>, </span>
+<span id="cb164-3"><a href="#cb164-3" aria-hidden="true" tabindex="-1"></a>                         <span class="st">"2018"</span>, <span class="st">"2020"</span>, <span class="st">"2022"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Con estos datos, responde:</p>
 <div class="incisos">
 <ol type="i">
 <li>¿En qué elecciones la participación superó el promedio del periodo? Obtén solo los años con la función <code>names()</code>.</li>
 <li>¿A cuántos puntos porcentuales del promedio estuvo cada elección?</li>
 <li>Escribe un párrafo de tres o cuatro oraciones que resuma los resultados. Incluye una pregunta que estos datos no permitan responder.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="nivel nivel-codigo">
+<span>Revisión</span><span class="nivel-rango">Ejercicio 11</span>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+11
+</div>
+<div class="ejercicio-cuerpo">
+<p>Un curso se aprueba con 11 puntos o más. Un docente analiza las notas de sus ocho estudiantes con este código:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb165"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb165-1"><a href="#cb165-1" aria-hidden="true" tabindex="-1"></a>notas <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">14</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">17</span>, <span class="dv">8</span>, <span class="dv">11</span>, <span class="dv">15</span>, <span class="dv">12</span>)</span>
+<span id="cb165-2"><a href="#cb165-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb165-3"><a href="#cb165-3" aria-hidden="true" tabindex="-1"></a>aprobados <span class="ot">=</span> <span class="fu">sum</span>(notas <span class="sc">&gt;</span> <span class="dv">11</span>)</span>
+<span id="cb165-4"><a href="#cb165-4" aria-hidden="true" tabindex="-1"></a>aprobados <span class="sc">/</span> <span class="dv">10</span> <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb165-5"><a href="#cb165-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(notas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Después escribe: “Aprobó el 40% del curso. Las personas aprobadas obtuvieron un promedio de 12.1 puntos”. El código se ejecuta sin errores, pero las dos cifras son incorrectas.</p>
+<div class="incisos">
+<ol type="i">
+<li>Encuentra los tres problemas del código. Puedes ayudarte contando las notas a mano.</li>
+<li>Corrige el código. Usa <code>length(notas)</code> para obtener el número de estudiantes.</li>
+<li>Escribe de nuevo las dos oraciones.</li>
 </ol>
 </div>
 
@@ -2941,8 +2969,8 @@ DataCamp. 2023. <em>All About R: A Popular Language for Data Science</em>. <a hr
   </script>
 <nav class="page-navigation" aria-label="Página">
   <div class="nav-page nav-page-previous">
-      <a href="./fundamentos.html" class="pagination-link" aria-label="Fundamentos de la Estadística">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Fundamentos de la Estadística</span></span>
+      <a href="./fundamentos.html" class="pagination-link" aria-label="Fundamentos de la estadística">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Fundamentos de la estadística</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
