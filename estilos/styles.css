@@ -1,3 +1,6 @@
+/* Letras de la web. Sin esta línea se usaban las del sistema */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Literata:wght@400;600&display=swap");
+
 /* ============================================================
    La Datafora — estilos no intrusivos (layout Quarto intacto)
    ============================================================ */
@@ -7,9 +10,9 @@
   --bg:        #f9f7f3;   /* fondo crema */
   --bg-soft:   #f6f3ef;   /* panel suave */
   --text:      #2b2b2b;   /* texto principal */
-  --accent:    #8a5a44;   /* marrón principal */
-  --accent2:   #c7a47a;   /* arena suave */
-  --link:      #4a5d68;   /* azul grisáceo elegante */
+  --accent:    #a0134f;   /* magenta, el mismo de los gráficos y del PDF */
+  --accent2:   #7486ee;   /* azul de los gráficos */
+  --link:      #3d4eb0;   /* azul oscuro */
   --border:    #e0dcd5;   /* borde suave */
 }
 
@@ -61,7 +64,7 @@ a:hover {
   transition: background-color .2s ease, color .2s ease, transform .2s ease;
 }
 
-/* Hover/activo: fondo marrón + texto y números en blanco */
+/* Hover/activo: fondo magenta + texto y números en blanco */
 .sidebar nav a:hover,
 .sidebar nav a.active {
   background: var(--accent);
@@ -95,7 +98,7 @@ a:hover {
   transition: background-color .2s ease, color .2s ease, transform .2s ease;
 }
 
-/* Hover/activo: fondo marrón + texto y números en blanco */
+/* Hover/activo: fondo magenta + texto y números en blanco */
 #quarto-margin-sidebar #TOC a:hover,
 #quarto-margin-sidebar #TOC a.active {
   background: var(--accent);
@@ -141,20 +144,204 @@ figcaption, pre, code, blockquote {
 .quarto-figure figcaption {
   font-size: .9rem;
   color: #6a6a6a;
-  font-style: italic;
   margin-top: .35rem;
 }
 
 /* ============================================================
    Código (tono suave acorde a la paleta)
    ============================================================ */
-pre.sourceCode,
-pre code {
+pre.sourceCode {
   background: #f1eee9;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  padding: 1rem;
+  border: 0;
+  border-left: 3px solid var(--accent2);
+  border-radius: 4px;
+  padding: .8rem 1rem;
   font-size: .9rem;
+}
+pre code { background: none; border: 0; padding: 0; }
+
+/* Resultados de R: sin fondo, para distinguirlos del código */
+.cell-output pre { padding: .2rem 1rem; font-size: .85rem; }
+
+/* ============================================================
+   Tablas y fórmulas anchas: se desplazan dentro de su espacio
+   ============================================================ */
+main.content table { font-size: .95rem; }
+main.content table td, main.content table th { text-align: left; }
+.ficha-rotulo { display: none; }
+main.content table:not(.resultado table) thead { background: #e4e8fc; }
+
+/* Data frames que devuelve el código (estilos/resultados.R) */
+.resultado { margin: .4rem 0 1.4rem 1rem; overflow-x: auto; }
+main.content .resultado table { width: auto; font-size: .85rem; border-collapse: collapse; margin: 0; }
+.resultado th, .resultado td {
+  padding: .2rem .9rem .2rem 0;
+  text-align: left;
+  vertical-align: top;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.resultado thead tr { border-bottom: 2px solid var(--accent2); }
+.resultado th span { display: block; font-weight: 400; font-size: .75rem; color: #75686d; }
+.resultado .num { text-align: right; }
+.resultado p { font-size: .75rem; color: #75686d; margin: .3rem 0 0; text-align: left; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
+
+@media (max-width: 767.98px){
+  main.content table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  main.content table:not(.resultado table) { font-size: .875rem; }
+
+  /* Tablas que no caben: una ficha por fila (estilos/tablas-celular.html) */
+  main.content table.en-fichas,
+  .en-fichas tbody, .en-fichas tr, .en-fichas td { display: block; width: 100%; }
+  .en-fichas thead { display: none; }
+  .en-fichas tbody tr { padding: .75rem 0; border-bottom: 1px solid #d9d2d5; }
+  main.content .en-fichas td { padding: .15rem 0; border: 0; }
+  main.content .en-fichas td:first-child { font-weight: 600; font-size: .95rem; }
+  .en-fichas td:not(:first-child) { display: grid; grid-template-columns: 7.5rem 1fr; gap: .75rem; }
+  .en-fichas td:not(:first-child) > .ficha-rotulo { display: block; color: #75686d; }
+  main.content .en-fichas .ficha-rotulo strong { font-weight: 400; }
+}
+
+/* ============================================================
+   Ejercicios y solucionario (estilos/ejercicios.lua)
+   ============================================================ */
+.nivel-comprension { --nivel: #3d4eb0; --nivel-fondo: #eceefa; }
+.nivel-codigo      { --nivel: #2f7049; --nivel-fondo: #e6f0ea; }
+.nivel-caso        { --nivel: #a0134f; --nivel-fondo: #fbf1f5; }
+
+.nivel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 3.2rem 0 1.6rem;
+  padding: .6rem 1rem .5rem;
+  border-top: 2px solid var(--nivel);
+  background: var(--nivel-fondo);
+  color: var(--nivel);
+  font-family: "Literata", "Georgia", serif;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.nivel-rango {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: .8rem;
+  letter-spacing: 0;
+}
+.nivel-solucion {
+  margin: 2.2rem 0 1.2rem;
+  padding: 0 0 .3rem;
+  border-top: 0;
+  border-bottom: 1px solid var(--nivel);
+  background: none;
+  font-size: 1.2rem;
+}
+
+.ejercicio {
+  display: grid;
+  grid-template-columns: 1.7rem minmax(0, 1fr);
+  column-gap: .9rem;
+  margin-bottom: 1.9rem;
+}
+.ejercicio-numero {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 4px;
+  background: var(--nivel);
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.7rem;
+  text-align: center;
+}
+.ejercicio-cuerpo > :last-child { margin-bottom: 0; }
+main.content .ejercicio p, .section .ejercicio p { text-align: left; hyphens: manual; }
+.ejercicio div.sourceCode, .ejercicio pre.sourceCode { border-left-width: 2px; border-left-color: var(--nivel); }
+main.content .ejercicio table:not(.resultado table) { margin-bottom: 1.2rem; }
+main.content .ejercicio table:not(.resultado table) thead { background: var(--nivel-fondo); }
+
+/* El caso va en un recuadro, sin número, con su título en la parte superior */
+.nivel-caso.nivel:not(.nivel-solucion) { margin-bottom: 0; background: var(--nivel); color: #fff; }
+.ejercicio.nivel-caso:not(.solucion) {
+  display: block;
+  padding: 1.4rem 1.6rem 1.5rem;
+  background: var(--nivel-fondo);
+}
+.ejercicio.nivel-caso:not(.solucion) .ejercicio-numero { display: none; }
+
+/* Opciones e incisos */
+.opciones ol { list-style: none; counter-reset: opcion; margin: 0 0 1rem; padding: 0; }
+.opciones-cortas ol { columns: 2; column-gap: 1.5rem; }
+.opciones li {
+  counter-increment: opcion;
+  position: relative;
+  min-height: 1.6rem;
+  margin: 0 0 .55rem;
+  padding-left: 2.2rem;
+  break-inside: avoid;
+}
+.opciones li::before {
+  content: counter(opcion, lower-alpha);
+  position: absolute;
+  left: 0;
+  top: .1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--nivel);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--nivel);
+  font-size: .8rem;
+  line-height: 1.4rem;
+  text-align: center;
+}
+.opciones li > div.sourceCode { margin: 0 0 .9rem; }
+.incisos ol { padding-left: 1.6rem; }
+.incisos li { margin-bottom: .45rem; padding-left: .2rem; }
+.incisos li::marker { color: var(--nivel); font-family: "Literata", "Georgia", serif; }
+
+/* Solucionario */
+.respuesta-letra {
+  margin-right: .4rem;
+  color: var(--nivel);
+  font-family: "Literata", "Georgia", serif;
+}
+.respuesta-letra strong {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: .15rem;
+  border-radius: 50%;
+  background: var(--nivel);
+  color: #fff;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: .8rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+.respuesta-ejemplo {
+  margin: 1.4rem 0;
+  padding: 1rem 1.3rem;
+  border-left: 2px solid var(--nivel);
+  background: var(--nivel-fondo);
+}
+.respuesta-ejemplo > :last-child { margin-bottom: 0; }
+.respuesta-titulo {
+  margin-bottom: .35rem;
+  color: var(--nivel);
+  font-family: "Literata", "Georgia", serif;
+}
+
+@media (max-width: 575.98px) {
+  .ejercicio { column-gap: .7rem; }
+  .ejercicio.nivel-caso:not(.solucion) { padding: 1.1rem 1.1rem 1.2rem; }
+  .opciones-cortas ol { columns: 1; }
 }
 
 /* ============================================================
@@ -199,3 +386,13 @@ pre code {
     gap: 6px;
   }
 }
+
+/* El código dentro de una línea va sin fondo y se parte si no cabe en la pantalla */
+.ejercicio :not(pre) > code {
+  padding: 0;
+  background: none;
+  color: #331723;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ejercicio td > code { white-space: nowrap; overflow-wrap: normal; }

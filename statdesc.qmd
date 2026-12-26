@@ -4,6 +4,11 @@ execute:
   message: false
 ---
 
+```{r}
+#| include: false
+source("estilos/configurar.R")
+```
+
 # Estadística descriptiva
 
 En los primeros capítulos de la guía, mencionamos los fundamentos de la estadística y la importancia de comprender las características y tipos de datos recolectados en un estudio. Los datos pueden ser numéricos o categóricos, y cada tipo influye en cómo se analizan e interpretan. Los datos numéricos, que pueden ser continuos (como el ingreso mensual de un hogar) o discretos (como el número de votantes en una elección), se miden y manipulan matemáticamente. Por otro lado, los datos categóricos se dividen en nominales (sin orden intrínseco, como preferencias políticas), binarios (con solo dos valores posibles, como sí/no), y ordinales (con un orden implícito, como niveles de satisfacción).
@@ -14,12 +19,18 @@ En este capítulo seguiremos haciendo uso de los paquetes del `tidyverse` y el c
 
 ```{r}
 library(tidyverse)
+source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 
 gapminder = read_csv('datos/gapminder.csv')
 
 gapminder_2007 = gapminder %>% 
   filter(year == 2007) %>%
-    mutate(continent = as.factor(continent))
+  # Convertimos el continente en factor y traducimos sus nombres
+  mutate(continent = factor(continent,
+                            levels = c("Africa", "Americas", "Asia", 
+                                       "Europe", "Oceania"),
+                            labels = c("África", "América", "Asia", 
+                                       "Europa", "Oceanía")))
 ```
 
 Otro paquete muy útil para la descripción de variables es `dlookr` [@dlookr].
@@ -73,19 +84,25 @@ Podemos observar que la esperanza de vida media en 2007 fue de 67 años aproxima
 
 La media puede entenderse como el punto de equilibrio en un conjunto de datos, similar al centro de gravedad en una balanza. Este valor representa un balance que toma en cuenta tanto la cantidad de datos como la magnitud de cada uno. En otras palabras, la media es la ubicación del "punto de equilibrio" de todos los datos distribuidos con sus respectivas magnitudes repartidas a lo largo de un segmento de línea. En este sentido, la media indica el punto en el que el "peso" total de los valores a la izquierda se compensa exactamente con el de los valores a la derecha, por lo que ofrece una referencia del comportamiento general del conjunto.
 
-Esto puede observarse en el siguiente gráfico, que muestra la distribución de la esperanza de vida en 2007. La línea roja indica la media, que equilibra visualmente la distribución. Si se calcula la suma de las diferencias individuales entre cada dato y la media (respetando el signo de cada diferencia), el resultado será siempre igual a cero.
+Esto puede observarse en el siguiente gráfico, que muestra la distribución de la esperanza de vida en 2007. La línea magenta indica la media, que equilibra visualmente la distribución. Si se calcula la suma de las diferencias individuales entre cada dato y la media (respetando el signo de cada diferencia), el resultado será siempre igual a cero.
 
-```{r, echo=FALSE}
-gapminder_2007 %>% 
-  ggplot(aes(x = lifeExp)) +
-  geom_histogram(fill = '#2ecc71', color = 'black', binwidth = 5) +
-  labs(title = 'Distribución de la esperanza de vida', 
-       x = 'Esperanza de vida', 
-       y = 'Frecuencia') +
-  theme_minimal() +
-  geom_vline(xintercept = mean(gapminder_2007$lifeExp), 
-             linewidth = 1.5, 
-             color = 'red')
+```{r}
+#| label: fig-media
+#| fig-cap: "Distribución de la esperanza de vida y su media, 2007"
+#| fig-asp: 0.48
+#| echo: false
+media_vida <- mean(gapminder_2007$lifeExp)
+mediana_vida <- median(gapminder_2007$lifeExp)
+
+histo_vida <- ggplot(gapminder_2007, aes(x = lifeExp)) +
+  geom_histogram(binwidth = 5, boundary = 40, fill = gris, color = "white") +
+  scale_y_continuous(limits = c(0, 47), expand = c(0, 0)) +
+  labs(x = "Esperanza de vida (años)", y = "Número de países")
+
+histo_vida +
+  marca(media_vida, 47, magenta, grosor = 1) +
+  rotulo(media_vida - 0.8, 44, sprintf("Media: %.1f años", media_vida),
+         h = 1, negrita = TRUE)
 ```
 
 **Mediana**
@@ -102,50 +119,74 @@ La mediana de la esperanza de vida en 2007 se sitúa alrededor de 72 años.
 
 El siguiente gráfico muestra la distribución de la esperanza de vida en 2007, con la mediana destacada como una línea azul:
 
-```{r, echo=FALSE}
-gapminder_2007 %>% 
-  ggplot(aes(x = lifeExp)) +
-  geom_histogram(fill = '#2ecc71', color = 'black', binwidth = 5) +
-  labs(title = 'Distribución de la esperanza de vida', 
-       x = 'Esperanza de vida', 
-       y = 'Frecuencia') +
-  theme_minimal() +
-  geom_vline(xintercept = median(gapminder_2007$lifeExp), 
-             linewidth = 1.5, 
-             color = 'blue')
+```{r}
+#| label: fig-mediana
+#| fig-cap: "Distribución de la esperanza de vida y su mediana, 2007"
+#| fig-asp: 0.48
+#| echo: false
+histo_vida +
+  marca(mediana_vida, 47, azul, grosor = 1) +
+  rotulo(mediana_vida - 0.8, 44, sprintf("Mediana: %.1f años", mediana_vida),
+         h = 1, negrita = TRUE)
 ```
 
 La mediana es el punto medio que garantiza que la mitad de los datos está por encima y la otra mitad por debajo, sin tener en cuenta la magnitud de los valores individuales.
 
 **Mediana vs. media**
 
-La media, aunque es una medida ampliamente utilizada para representar el centro de un conjunto de datos, puede enfrentar ciertos problemas, especialmente en distribuciones que no son simétricas. Esto es debido a su sensibilidad a los valores extremos o outliers. En presencia de estos valores atípicos, la media puede desplazarse de forma significativa, lo que podría dar una impresión errónea del centro "típico" de los datos.
+La media, aunque es una medida ampliamente utilizada para representar el centro de un conjunto de datos, puede enfrentar ciertos problemas, especialmente en distribuciones que no son simétricas. Esto es debido a su sensibilidad a los valores atípicos (*outliers*). En presencia de estos valores atípicos, la media puede desplazarse de forma significativa, lo que podría dar una impresión errónea del centro "típico" de los datos.
 
 La **mediana**, al dividir los datos en dos mitades iguales, es una medida **robusta**, lo que significa que no se ve fácilmente afectada por valores extremos o atípicos que podrían distorsionar la media. No importa cuán grandes o pequeños sean los valores individuales, la mediana siempre asegura una división equitativa en términos de la cantidad de datos a cada lado, lo que la convierte en una opción confiable para resumir el punto medio de distribuciones no simétricas.
 
-```{r, echo=FALSE}
-gapminder_2007 %>% 
-  ggplot(aes(x = lifeExp)) +
-  geom_histogram(fill = '#2ecc71', color = 'black', binwidth = 5) +
-  labs(title = 'Distribución de la esperanza de vida', 
-       x = 'Esperanza de vida', 
-       y = 'Frecuencia') +
-  theme_minimal() +
-  geom_vline(xintercept = mean(gapminder_2007$lifeExp), 
-             linewidth = 1.5, 
-             color = 'red') +
-  geom_vline(xintercept = median(gapminder_2007$lifeExp), 
-             linewidth = 1.5, 
-             color = 'blue')
+```{r}
+#| label: fig-media-mediana
+#| fig-cap: "Posición de la media y de la mediana en una distribución asimétrica"
+#| fig-asp: 0.48
+#| echo: false
+histo_vida +
+  marca(media_vida, 47, magenta, grosor = 1) +
+  marca(mediana_vida, 47, azul, grosor = 1) +
+  rotulo(media_vida - 0.8, 44, sprintf("Media: %.1f", media_vida),
+         h = 1, negrita = TRUE) +
+  rotulo(mediana_vida + 0.8, 44, sprintf("Mediana: %.1f", mediana_vida),
+         h = 0, negrita = TRUE) +
+  rotulo(37.5, 26, paste0("Los países con menor\nesperanza de vida llevan\n",
+                          "la media hacia la izquierda"), h = 0)
 ```
 
-El portal Datatab tiene una representación gráfica bastante clara de ello:
+El siguiente ejemplo lo muestra con siete personas. Cuando el ingreso más alto pasa de 2200 a 9000 soles, la mediana se mantiene en 1600 y la media sube a 2571:
 
-[![Extraído de: https://datatab.net/](images/figuras/media-mediana-atipicos.png)](https://datatab.net/tutorial/location-parameter)
+```{r}
+#| label: fig-atipico
+#| fig-cap: "Efecto de un valor atípico en la media y la mediana del ingreso de siete personas (datos de ejemplo)"
+#| fig-asp: 0.62
+#| echo: false
+sin <- c(1000, 1200, 1400, 1600, 1800, 2000, 2200)
+con <- c(sin[-7], 9000)
+paneles <- c("Sin valor atípico", "Con un valor atípico")
+personas <- data.frame(panel = factor(rep(paneles, each = 7), levels = paneles),
+                       orden = rep(1:7, 2), ingreso = c(sin, con))
+personas$atipico <- personas$ingreso == 9000
+lineas <- data.frame(panel = factor(paneles[c(1, 2, 2)], levels = paneles),
+                     y = c(mean(sin), median(con), mean(con)),
+                     medida = c("Media y mediana: 1600", "Mediana: 1600",
+                                sprintf("Media: %.0f", mean(con))),
+                     color = c(tinta, azul, magenta))
+ggplot(personas, aes(orden, ingreso)) +
+  geom_col(aes(fill = atipico), width = 0.6) +
+  geom_hline(data = lineas, aes(yintercept = y), colour = lineas$color, linewidth = 0.8) +
+  geom_text(data = lineas, aes(x = 0.5, y = y, label = medida), hjust = 0,
+            vjust = c(-2.4, -0.6, -0.6), size = 2.9, fontface = "bold") +
+  facet_wrap(~panel) +
+  scale_fill_manual(values = c(gris, ocre), guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  scale_x_continuous(breaks = NULL) +
+  labs(x = "Personas, de menor a mayor ingreso", y = "Ingreso mensual (soles)")
+```
 
 La **media** busca el punto central de los datos considerando la magnitud de cada valor y las distancias entre ellos. A diferencia de la **mediana**, que divide los datos en dos grupos con igual número de observaciones, la media no garantiza que haya la misma cantidad de datos a cada lado, pero sí identifica un punto en el que los valores más grandes y más pequeños se compensan en conjunto. En este sentido, la media actúa como un punto medio que equilibra las distancias de todos los valores, tomando en cuenta tanto cuántos datos hay como cuán grandes o pequeños son en relación con el resto del conjunto.
 
-Aunque la **mediana** es especialmente útil en la presencia de valores extremos (outliers) o distribuciones asimétricas, la **media** sigue siendo una herramienta fundamental debido a su capacidad para incorporar la influencia de todos los datos del conjunto. Esto la hace más sensible a cualquier cambio dentro de la distribución, lo que resulta valioso cuando se busca que la medida central refleje el impacto de todos los valores, incluso los más extremos o inusuales.
+Aunque la **mediana** es especialmente útil en la presencia de valores atípicos o distribuciones asimétricas, la **media** sigue siendo una herramienta fundamental debido a su capacidad para incorporar la influencia de todos los datos del conjunto. Esto la hace más sensible a cualquier cambio dentro de la distribución, lo que resulta valioso cuando se busca que la medida central refleje el impacto de todos los valores, incluso los más extremos o inusuales.
 
 Sin embargo, la **mediana** también tiene sus propias limitaciones. Su cálculo solo considera la posición central del conjunto de datos y, en consecuencia, ignora la información sobre los valores individuales. Por ejemplo, si evaluamos la satisfacción ciudadana hacia los servicios públicos en una escala de 1 a 4 (donde 1 es "muy insatisfecho" y 4 es "muy satisfecho") y encontramos que 600 de los 1000 encuestados seleccionaron 1, la mediana será 1. Esto indica una mayoría insatisfecha, pero no refleja la diversidad de opiniones del grupo, donde una parte considerable eligió valores como 2, 3 o 4. En contraste, la **media**, que podría ser 1.65 en este caso, captura mejor esa variabilidad al considerar todos los datos en el cálculo.
 
@@ -191,35 +232,76 @@ mean(gapminder_2007$lifeExp)
 
 Calculamos que la esperanza de vida media en 2007 es de aproximadamente 67 años. Este valor representa el "centro" alrededor del cual queremos ver cómo se distribuyen las esperanzas de vida de diferentes países.
 
-Para cada país en nuestro conjunto de datos, calculamos qué tan lejos está su esperanza de vida de la media de 67 años. Estas diferencias nos muestran si la esperanza de vida en un país es mayor o menor que el promedio mundial. Para visualizar esto, podemos usar un gráfico de puntos, donde cada punto representa un país, y la línea roja en el gráfico indica la media de 67 años. Esto nos permite ver qué países están por encima o por debajo de la media y cuán lejos están de este valor central.
+Para cada país en nuestro conjunto de datos, calculamos qué tan lejos está su esperanza de vida de la media de 67 años. Estas diferencias nos muestran si la esperanza de vida en un país es mayor o menor que el promedio mundial. Para visualizar esto, podemos usar un gráfico de puntos, donde cada punto representa un país, y la línea vertical en el gráfico indica la media de 67 años. Esto nos permite ver qué países están por encima o por debajo de la media y cuán lejos están de este valor central.
 
 ```{r}
+#| label: fig-distancia-media
+#| fig-cap: "Distancia de cada país a la media mundial, 2007"
+#| fig-asp: 0.75
+media_mundial = mean(gapminder_2007$lifeExp)
+
 gapminder_2007 %>% 
-  ggplot(aes(x = 1:nrow(gapminder_2007), y = lifeExp)) +
-  geom_point(position = position_jitter(width = 0.2), color = '#2ecc71') +
-  geom_hline(yintercept = mean(gapminder_2007$lifeExp), color = 'red', linetype = "dashed", linewidth = 1) +
-  labs(title = 'Variación de la esperanza de vida respecto a la media (2007)',
-       x = 'Observaciones (países)',
-       y = 'Esperanza de vida') +
-  theme_minimal() +
-  coord_flip()
+  # Ordenamos los países de menor a mayor esperanza de vida
+  arrange(lifeExp) %>% 
+  mutate(posicion = row_number()) %>% 
+  ggplot(aes(x = lifeExp, y = posicion)) +
+  # Cada línea va desde la media hasta el valor del país
+  geom_segment(aes(x = media_mundial, xend = lifeExp, yend = posicion), 
+               color = '#958B90') +
+  geom_point(color = '#A0134F', size = 1) +
+  geom_vline(xintercept = media_mundial, linewidth = 0.7) +
+  labs(x = 'Esperanza de vida (años)',
+       y = 'Países, de menor a mayor esperanza de vida')
 ```
 
 Estas diferencias son importantes porque nos permiten ver la variabilidad en los datos: un valor positivo indica que la esperanza de vida en ese país es mayor que la media, mientras que un valor negativo indica que es menor. Cuanto más grande sea la diferencia, mayor es la desviación de ese país con respecto al valor central, lo que nos da una primera idea de cuán dispersos están los datos alrededor de la media.
 
 Sin embargo, si simplemente sumáramos estas diferencias, las positivas y las negativas se cancelarían entre sí, resultando en una suma de cero. ¿Por qué? Si recuerdas la definición de media, es precisamente lo que hace la media: equilibrar las diferencias por encima y por debajo del valor central. Este cero no nos proporcionaría ninguna información útil sobre la variabilidad de los datos. Para evitar este problema, elevamos cada diferencia al cuadrado, lo que convierte todas las diferencias en valores positivos y da más peso a las desviaciones más grandes.
 
-![Elaboración propia](images/figuras/desviaciones-respecto-a-la-media.png)
+```{r}
+#| label: fig-desviaciones-cuadrado
+#| fig-cap: "Desviación respecto a la media y su cuadrado en cuatro países, 2007"
+#| fig-asp: 0.86
+#| echo: false
+paises <- data.frame(en = c("Chile", "Haiti", "Peru", "Bolivia"),
+                     es = c("Chile", "Haití", "Perú", "Bolivia"))
+paises$vida <- gapminder_2007$lifeExp[match(paises$en, gapminder_2007$country)]
+paises$d <- paises$vida - media_mundial
+paises$lado <- abs(paises$d)
+# Cada cuadrado se apoya en la media y su lado mide lo mismo que la desviación
+paises$y0 <- rev(cumsum(rev(paises$lado + 2))) - paises$lado - 2
+paises$x0 <- pmin(media_mundial, paises$vida)
+paises$x1 <- pmax(media_mundial, paises$vida)
+paises$texto <- sprintf("%s: %s\nCuadrado: %.1f", paises$es,
+                        sub("-", "\u2212", sprintf("%.1f", paises$d)), paises$d^2)
+ggplot(paises) +
+  geom_rect(aes(xmin = x0, xmax = x1, ymin = y0, ymax = y0 + lado),
+            fill = "#D5DAFA") +
+  geom_vline(xintercept = media_mundial, linewidth = 0.7) +
+  geom_segment(aes(x = media_mundial, xend = vida, y = y0, yend = y0),
+               colour = magenta, linewidth = 0.9) +
+  geom_point(aes(vida, y0), colour = magenta, size = 2.2) +
+  geom_text(aes(x = ifelse(d > 0, x1 + 0.6, x0 - 0.6), y = y0 + lado / 2, label = texto,
+                hjust = ifelse(d > 0, 0, 1)), size = 2.9, lineheight = 1) +
+  rotulo(media_mundial - 0.4, max(paises$y0 + paises$lado), 
+         sprintf("Media mundial: %.1f", media_mundial), h = 1, v = 1, negrita = TRUE) +
+  coord_fixed(xlim = c(54, 87)) +
+  scale_y_continuous(breaks = NULL, expand = expansion(add = c(1, 1))) +
+  labs(x = "Esperanza de vida (años)", y = NULL)
+```
 
 Luego, sumamos todas esas diferencias al cuadrado y las dividimos entre el número de datos, es decir, calculamos su promedio. Eso nos da la **varianza**. La varianza mide cuánto se dispersan los datos en relación con la media. Se define como:
 
 $$ 
 \sigma^2 = \frac{\sum_{i=1}^{n} (x_i - \mu)^2}{n} 
-$$ Donde:\
-- ($\sigma^2$) es la varianza.\
-- ($x_i$) representa cada valor individual.\
-- ($\mu$) es la media.\
-- ($n$) es el número total de observaciones.
+$$
+
+Donde:
+
+-   $\sigma^2$ es la varianza.
+-   $x_i$ representa cada valor individual.
+-   $\mu$ es la media.
+-   $n$ es el número total de observaciones.
 
 La varianza nos da una idea de cuánta variabilidad hay en las esperanzas de vida de los diferentes países en comparación con la media de 67 años. Podemos calcular la varianza en R fácilmente:
 
@@ -257,7 +339,33 @@ Las medidas de posición son estadísticas que nos permiten describir dónde se 
 
 Los cuartiles dividen el conjunto de datos en cuatro grupos iguales. Los tres cuartiles son los siguientes:
 
-[![Extraído de: https://www.investopedia.com/terms/q/quartile.asp](images/figuras/cuartiles.png)](https://www.investopedia.com/terms/q/quartile.asp)
+```{r}
+#| label: fig-cuartiles
+#| fig-cap: "División de 20 datos ordenados en cuatro grupos iguales"
+#| fig-asp: 0.36
+#| echo: false
+valores <- c(1, 2.2, 3, 3.6, 4.1, 4.6, 4.9, 5.2, 5.5, 5.7,
+             6, 6.2, 6.5, 6.9, 7.4, 8, 8.9, 10, 11.6, 13.4)
+grupo <- rep(1:4, each = 5)
+cortes <- quantile(valores, c(0.25, 0.5, 0.75))
+centros <- tapply(valores, grupo, function(v) mean(range(v)))
+centros[c(2, 3)] <- c(mean(cortes[1:2]), mean(cortes[2:3]))
+ggplot() +
+  annotate("rect", xmin = cortes[1], xmax = cortes[3], ymin = -0.45, ymax = 0.45,
+           fill = "#D5DAFA") +
+  annotate("segment", x = 0.4, xend = 14, y = 0, yend = 0, colour = gris) +
+  annotate("segment", x = cortes, xend = cortes, y = -0.6, yend = 0.6,
+           colour = tinta, linewidth = 0.8) +
+  geom_point(aes(valores, 0), colour = azul, size = 2.4) +
+  rotulo(centros, 0.95, "25 %", tam = 2.7) +
+  rotulo(cortes + c(-0.15, 0, 0.15), -1, c("Q1", "Q2", "Q3"), h = c(1, 0.5, 0), negrita = TRUE, tam = 3.2) +
+  rotulo(cortes + c(-0.15, 0, 0.15), -1.5, c("Percentil 25", "Mediana", "Percentil 75"), h = c(1, 0.5, 0)) +
+  annotate("segment", x = cortes[1], xend = cortes[3], y = 1.45, yend = 1.45) +
+  annotate("segment", x = cortes[c(1, 3)], xend = cortes[c(1, 3)], y = 1.3, yend = 1.45) +
+  rotulo(mean(cortes[c(1, 3)]), 1.8, "50 % central de los datos") +
+  coord_cartesian(ylim = c(-1.8, 2.05), xlim = c(0.4, 14)) +
+  theme_void()
+```
 
 -   El primer cuartil (Q1), que es el percentil 25, es el valor en el cual el 25% de los datos se encuentra por debajo.
 
@@ -303,11 +411,61 @@ Las medidas de forma de la distribución nos permiten describir la simetría y e
 
 La asimetría mide la simetría de la distribución de los datos. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de manera uniforme a ambos lados de la media.
 
-![Elaboración propia](images/figuras/colas-de-la-distribucion.png)
+```{r}
+#| label: fig-colas
+#| fig-cap: "Colas de una distribución simétrica"
+#| fig-asp: 0.42
+#| echo: false
+curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, -1.8), "#A0134F" = c(1.8, Inf))) +
+  marca(0, 1.04, tipo = "22") +
+  rotulo(0.1, 1.06, "Media", h = 0) +
+  rotulo(-2.9, 0.42, "Cola izquierda", negrita = TRUE) +
+  rotulo(2.9, 0.42, "Cola derecha", negrita = TRUE) +
+  guia(-2.75, 0.35, -2.3, 0.05) +
+  guia(2.75, 0.35, 2.3, 0.05) +
+  scale_x_continuous(breaks = NULL) +
+  labs(x = "Valores de la variable")
+```
 
 La asimetría describe si la cola de la distribución se inclina más hacia la derecha o hacia la izquierda, lo cual nos indica qué tan equilibrada está la distribución respecto a su centro.
 
-[![Extraído de: https://www.biologyforlife.com/skew.html](images/figuras/tipos-de-asimetria.png)](https://www.biologyforlife.com/skew.html)
+```{r}
+#| label: fig-asimetria
+#| fig-cap: "Posición de la media, la mediana y la moda según la asimetría"
+#| fig-asp: 0.46
+#| echo: false
+# Una distribución gamma, su reflejo y una normal
+tipos <- c("Asimetría negativa", "Asimetría nula", "Asimetría positiva")
+x <- seq(0, 8, length.out = 600)
+formas <- list(function(v) dgamma(8 - v, 2.2), function(v) dnorm(v, 4, 1.4),
+               function(v) dgamma(v, 2.2))
+centro <- c(media = 2.2, mediana = qgamma(0.5, 2.2), moda = 1.2)
+posiciones <- list(8 - centro, rep(4, 3), centro)
+medidas <- c("Media", "Mediana", "Moda")
+curvas <- do.call(rbind, lapply(1:3, function(i) {
+  data.frame(tipo = tipos[i], x = x, y = formas[[i]](x) / max(formas[[i]](x)))
+}))
+lineas <- do.call(rbind, lapply(1:3, function(i) {
+  p <- posiciones[[i]]
+  data.frame(tipo = tipos[i], medida = medidas, x = p, y = formas[[i]](p) / max(formas[[i]](x)))
+}))
+curvas$tipo <- factor(curvas$tipo, levels = tipos)
+lineas$tipo <- factor(lineas$tipo, levels = tipos)
+# En la distribución simétrica las tres medidas coinciden
+juntas <- data.frame(tipo = factor(tipos[2], levels = tipos), x = 4, y = 1.13)
+ggplot(curvas, aes(x, y)) +
+  geom_area(fill = "#ECE7E9") +
+  geom_segment(data = subset(lineas, tipo != tipos[2]),
+               aes(xend = x, y = 0, yend = y, colour = medida), linewidth = 1) +
+  geom_segment(data = juntas, aes(xend = x, y = 0, yend = 1), linewidth = 1, colour = tinta) +
+  geom_text(data = juntas, label = "Las tres coinciden", size = 2.7) +
+  geom_line(colour = tinta, linewidth = 0.7) +
+  facet_wrap(~tipo) +
+  scale_colour_manual(values = c(Media = magenta, Mediana = azul, Moda = ocre)) +
+  sin_eje_y(1.25) +
+  scale_x_continuous(breaks = NULL) +
+  labs(x = "Valores de la variable", colour = NULL)
+```
 
 -   **Asimetría positiva (o hacia la derecha)**: La cola de la distribución es más larga a la derecha. Esto significa que hay más valores pequeños concentrados cerca de la media y algunos pocos valores grandes que están mucho más alejados, extendiendo la cola derecha. En este escenario, la media suele ser mayor que la mediana, ya que los valores extremos tiran la media hacia la derecha.
 
@@ -326,17 +484,45 @@ El valor de **asimetría (skewness)** de `lifeExp` es **-0.6814798**, lo que ind
 Lo podemos representar con un gráfico de densidad:
 
 ```{r}
+#| label: fig-densidad
+#| fig-cap: "Densidad de la esperanza de vida, 2007"
+#| fig-asp: 0.45
 gapminder_2007 %>% 
   ggplot(aes(x = lifeExp)) +
-  geom_density(color = 'darkgreen', linewidth = 2) +
-  theme_minimal()
+  geom_density(fill = '#A0134F', color = '#A0134F', alpha = 0.3) +
+  labs(x = 'Esperanza de vida (años)', 
+       y = 'Densidad')
 ```
 
 **Curtosis**
 
 La **curtosis** mide el apuntamiento de la distribución, es decir, qué tan concentrados o dispersos están los datos en torno a la media. Se utiliza para describir la forma de la distribución, en particular, la presencia de valores extremos en las colas. La curtosis estándar de una distribución normal es 3, lo que se considera "curtosis mesocúrtica". Las distribuciones pueden tener mayor o menor curtosis, lo que sugiere diferencias en la concentración de los datos y en la presencia de valores extremos.
 
-![](images/figuras/tipos-de-curtosis.png)
+```{r}
+#| label: fig-curtosis
+#| fig-cap: "Tres distribuciones con la misma media y desviación estándar, y distinta curtosis"
+#| fig-asp: 0.55
+#| echo: false
+# Laplace (6), normal (3) y beta(2, 2) (2.14), todas con desviación estándar 1
+beta_std <- function(x) {
+  s <- sqrt(1 / 20)
+  dbeta(x * s + 0.5, 2, 2) * s
+}
+laplace <- function(x) exp(-abs(x) * sqrt(2)) / sqrt(2)
+x <- seq(-4, 4, length.out = 1601)
+nombres <- c("Alta (leptocúrtica): 6", "Normal (mesocúrtica): 3", "Baja (platicúrtica): 2.1")
+datos <- data.frame(x = rep(x, 3), y = c(laplace(x), dnorm(x), beta_std(x)),
+                    curtosis = factor(rep(nombres, each = length(x)), levels = nombres))
+ggplot(datos, aes(x, y, colour = curtosis)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c(magenta, tinta, azul)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  scale_x_continuous(breaks = -4:4) +
+  labs(x = "Desviaciones estándar respecto a la media", y = "Densidad", colour = "Curtosis") +
+  guides(colour = guide_legend(ncol = 1, title.position = "top")) +
+  theme(legend.position = "inside", legend.position.inside = c(1, 1),
+        legend.justification = c(1, 1), legend.direction = "vertical")
+```
 
 -   **Curtosis alta (leptocúrtica)**: En una distribución con alta curtosis, los datos están muy concentrados alrededor de la media, lo que genera un pico más alto y colas más largas. Esto sugiere que hay una mayor probabilidad de que los datos contengan valores extremos, tanto bajos como altos. Por ejemplo, en una distribución de ingresos, si observamos una alta curtosis, significa que hay muchas personas con ingresos muy similares, pero también existen algunos individuos con ingresos extremadamente altos o bajos.
 
@@ -423,102 +609,123 @@ Los datos numéricos, por su naturaleza, permiten realizar operaciones matemáti
 El histograma es una representación gráfica de la distribución de los datos numéricos. Divide los datos en intervalos (o "bins") y muestra la frecuencia de los datos que caen dentro de cada intervalo. Por ejemplo, para visualizar la distribución de la esperanza de vida en 2007, podemos utilizar un histograma:
 
 ```{r}
+#| label: fig-histograma-5
+#| fig-cap: "Distribución de la esperanza de vida en intervalos de 5 años, 2007"
+#| fig-asp: 0.48
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp)) +  
   geom_histogram(
     # Color de relleno del histograma 
-    fill = '#2ecc71',  
+    fill = '#7486EE',  
     # Color de los bordes de las barras
-    color = 'black',   
+    color = 'white',   
     # Ancho de las barras del histograma
     binwidth = 5) +  
-  labs(title = 'Distribución de la esperanza de vida (2007)',  
-       x = 'Esperanza de vida',  
-       y = 'Frecuencia') +  
-  theme_minimal()  
-
+  labs(x = 'Esperanza de vida (años)',  
+       y = 'Número de países')
 ```
 
 Uno de los argumentos más importantes al crear un histograma es `binwidth`, que controla el ancho de estos intervalos. En este ejemplo, `binwidth = 5` agrupa las esperanzas de vida en intervalos de 5 años. Si aumentamos el binwidth, los intervalos serán más amplios, lo que puede suavizar la distribución pero también ocultar detalles. Por el contrario, un binwidth más pequeño creará más intervalos, mostrando más detalles pero haciendo el gráfico potencialmente más ruidoso y difícil de interpretar. El valor de `binwidth` puede cambiar drásticamente la apariencia del histograma:
 
-Con `binwidth` de 10:
+Con `binwidth` de 10 y con `binwidth` de 2:
 
 ```{r}
+#| label: fig-histograma-binwidth
+#| fig-cap: "La misma distribución con dos anchos de intervalo"
+#| fig-subcap:
+#|   - "Intervalos de 10 años"
+#|   - "Intervalos de 2 años"
+#| layout-ncol: 2
+#| fig-width: 3
+#| fig-asp: 0.75
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp)) +  
-  geom_histogram(
-    # Color de relleno del histograma 
-    fill = '#2ecc71',  
-    # Color de los bordes de las barras
-    color = 'black',   
-    # Ancho de las barras del histograma
-    binwidth = 10) +  
-  labs(title = 'Distribución de la esperanza de vida (2007)',  
-       x = 'Esperanza de vida',  
-       y = 'Frecuencia') +  
-  theme_minimal()  
+  geom_histogram(fill = '#7486EE', color = 'white', binwidth = 10) +  
+  labs(x = 'Esperanza de vida (años)',  
+       y = 'Número de países')
 
-```
-
-Con `binwidth` de 2:
-
-```{r}
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp)) +
-  geom_histogram(fill = '#2ecc71', color = 'black', binwidth = 2) +
-  labs(title = 'Distribución de la esperanza de vida (2007)',
-       x = 'Esperanza de vida',
-       y = 'Frecuencia') +
-  theme_minimal()
+  geom_histogram(fill = '#7486EE', color = 'white', binwidth = 2) +
+  labs(x = 'Esperanza de vida (años)',
+       y = 'Número de países')
 ```
+
 
 **Diagramas de caja (Boxplots):**
 
-El boxplot es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
+El diagrama de caja es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
 
-[![Extraído de: https://www.kdnuggets.com/2019/11/understanding-boxplots.html](images/figuras/partes-del-boxplot.png)](https://www.kdnuggets.com/2019/11/understanding-boxplots.html)
+```{r}
+#| label: fig-partes-caja
+#| fig-cap: "Partes de un diagrama de caja"
+#| fig-asp: 0.44
+#| echo: false
+ggplot() +
+  annotate("segment", x = c(2, 6.5), xend = c(4, 9.2), y = 0, yend = 0) +
+  annotate("segment", x = c(2, 9.2), xend = c(2, 9.2), y = -0.18, yend = 0.18) +
+  annotate("rect", xmin = 4, xmax = 6.5, ymin = -0.45, ymax = 0.45,
+           fill = "#D5DAFA", colour = tinta) +
+  annotate("segment", x = 5, xend = 5, y = -0.45, yend = 0.45, linewidth = 1.2, colour = tinta) +
+  annotate("point", x = c(11.2, 11.9), y = 0, colour = magenta, size = 2.2) +
+  annotate("segment", x = 4, xend = 6.5, y = 0.75, yend = 0.75) +
+  annotate("segment", x = c(4, 6.5), xend = c(4, 6.5), y = 0.62, yend = 0.75) +
+  rotulo(5.25, 1.22, "Rango intercuartílico (IQR)\n50 % central de los datos", v = 0.5) +
+  rotulo(3.95, -0.75, "Q1\nPercentil 25", h = 1, v = 1) +
+  rotulo(5, -0.75, "Mediana", v = 1, negrita = TRUE) +
+  rotulo(6.1, -0.75, "Q3\nPercentil 75", h = 0, v = 1) +
+  rotulo(0.45, 0.95, "Bigote: dato más lejano\nhasta Q1 \u2212 1.5 × IQR", h = 0) +
+  guia(1.9, 0.6, 2, 0.24) +
+  rotulo(7.75, 0.95, "Bigote: dato más lejano\nhasta Q3 + 1.5 × IQR", h = 0) +
+  guia(9.1, 0.6, 9.2, 0.24) +
+  rotulo(11.55, -0.75, "Valores\natípicos", v = 1) +
+  guia(11.55, -0.68, 11.55, -0.2) +
+  coord_cartesian(xlim = c(0.4, 12.3), ylim = c(-1.45, 1.55), expand = FALSE) +
+  theme_void()
+```
 
--   La caja en el boxplot representa el rango intercuartílico (IQR), la distancia entre el primer cuartil (Q1) y el tercer cuartil (Q3). Es decir, la caja contiene el 50% central de los datos.
+-   La caja representa el rango intercuartílico (IQR), la distancia entre el primer cuartil (Q1) y el tercer cuartil (Q3). Es decir, la caja contiene el 50% central de los datos.
 
 -   Q1 (Primer cuartil): Marca el 25% de los datos más bajos. Es el límite inferior de la caja.
 
 -   Q3 (Tercer cuartil): Marca el 25% de los datos más altos. Es el límite superior de la caja.
 
--   Línea dentro de la Caja (Mediana): La línea horizontal dentro de la caja representa la mediana del conjunto de datos. La mediana es el valor que divide el conjunto de datos en dos partes iguales: el 50% de los datos está por debajo de la mediana y el otro 50% por encima. Si la mediana está más cerca de Q1 o de Q3, esto indica que la distribución de los datos es asimétrica (sesgada).
+-   Línea dentro de la Caja (Mediana): La línea dentro de la caja representa la mediana del conjunto de datos. La mediana es el valor que divide el conjunto de datos en dos partes iguales: el 50% de los datos está por debajo de la mediana y el otro 50% por encima. Si la mediana está más cerca de Q1 o de Q3, esto indica que la distribución de los datos es asimétrica (sesgada).
 
 -   Bigotes (Whiskers): Los bigotes se extienden desde los bordes de la caja hasta los valores más lejanos que aún están dentro de 1.5 veces el rango intercuartílico (1.5 \* IQR) desde Q1 y Q3. Los puntos más cercanos a Q1 y Q3 que están dentro de este rango son los extremos de los bigotes. Estos bigotes ayudan a visualizar la dispersión de los datos fuera de la caja.
 
--   Puntos Atípicos (Outliers): Cualquier dato que se encuentra fuera del rango cubierto por los bigotes (más allá de 1.5 veces el IQR desde Q1 o Q3) se representa como un punto individual. Estos puntos se consideran outliers o valores atípicos. Los outliers pueden ser importantes para identificar observaciones inusuales que podrían requerir una atención especial o que podrían influir de manera significativa en los resultados del análisis.
+-   Valores atípicos (*outliers*): Cualquier dato que se encuentra fuera del rango cubierto por los bigotes (más allá de 1.5 veces el IQR desde Q1 o Q3) se representa como un punto individual. Estos puntos se consideran valores atípicos. Estos valores pueden ser importantes para identificar observaciones inusuales que podrían requerir una atención especial o que podrían influir de manera significativa en los resultados del análisis.
 
 Podemos realizarlo para la variable a nivel mundial:
 
 ```{r}
+#| label: fig-caja-mundo
+#| fig-cap: "Distribución de la esperanza de vida en el mundo, 2007"
+#| fig-asp: 0.3
 gapminder_2007 %>%
-  ggplot(aes(x = lifeExp, y = 1)) +  
+  ggplot(aes(x = lifeExp, y = '')) +  
   geom_boxplot(
     # Color de relleno del boxplot 
-    fill = '#2ecc71',  
-    # Color de los bordes del boxplot
-    color = 'black') +  
-  labs(title = 'Distribución de la esperanza de vida mundial (2007)',  
-       x = 'Esperanza de vida',  
-       y = '') +  
-  theme_minimal() 
-
+    fill = '#D5DAFA',  
+    # Color de los valores atípicos
+    outlier.color = '#A0134F') +  
+  labs(x = 'Esperanza de vida (años)',  
+       y = NULL)
 ```
 
 O por cada continente definiendo el otro eje del gráfico:
 
 ```{r}
+#| label: fig-caja-continentes
+#| fig-cap: "Distribución de la esperanza de vida por continente, 2007"
+#| fig-asp: 0.5
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp, 
              y = continent)) +
-  geom_boxplot(fill = '#2ecc71', 
-               color = 'black') +
-  labs(title = 'Distribución de la esperanza de vida por continente (2007)',
-       x = 'Esperanza de vida',
-       y = 'Continente') +
-  theme_minimal()
+  geom_boxplot(fill = '#D5DAFA', 
+               outlier.color = '#A0134F') +
+  labs(x = 'Esperanza de vida (años)',
+       y = 'Continente')
 ```
 
 En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos.
@@ -530,136 +737,87 @@ En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar
 Los gráficos de dispersión son ideales para visualizar la relación entre dos variables numéricas. Los argumentos como `color`, `size` y `alpha` y `shape` pueden ajustarse directamente dentro de `geom_point()` para aplicar efectos visuales fijos a todos los puntos, o bien dentro de `aes()` para mapear nuevas variables:
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), 
+#| label: fig-pib-vida
+#| fig-cap: "PIB per cápita y esperanza de vida, 2007"
+# Guardamos la base del gráfico para no repetirla
+g_pib = gapminder_2007 %>%
+  ggplot(aes(x = gdpPercap, 
              y = lifeExp)) +
-  geom_point(color = '#2ecc71') +
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
-       y = 'Esperanza de vida') +
-  theme_minimal()
+  # Escala logarítmica con etiquetas en dólares
+  scale_x_log10(labels = scales::label_dollar(accuracy = 1)) +
+  labs(x = 'PIB per cápita (escala logarítmica)',
+       y = 'Esperanza de vida (años)')
+
+g_pib + 
+  geom_point(color = '#A0134F')
 ```
 
-Agregando `size` modificamos el tamaño:
+Agregando `size` modificamos el tamaño, con `alpha` la transparencia y con `shape` podemos cambiar los puntos por otras formas geométricas:
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), 
-             y = lifeExp)) +
-  geom_point(
-    # Color de los puntos (verde claro)
-    color = '#2ecc71',  
-    # Tamaño de los puntos
-    size = 3) +  
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
-       y = 'Esperanza de vida') +
-  theme_minimal() 
+#| label: fig-puntos-argumentos
+#| fig-cap: "Efecto de cada argumento de `geom_point()` sobre los puntos"
+#| fig-subcap:
+#|   - "size = 3"
+#|   - "alpha = 0.4"
+#|   - "shape = 17"
+#|   - "shape = 18"
+#| layout-ncol: 2
+#| fig-width: 3
+#| fig-asp: 0.75
+# Tamaño de los puntos
+g_pib + 
+  geom_point(color = '#A0134F', size = 3)
+
+# Transparencia de los puntos (valor entre 0 y 1)
+g_pib + 
+  geom_point(color = '#A0134F', size = 3, alpha = 0.4)
+
+# Forma de los puntos (17 es el símbolo de un triángulo)
+g_pib + 
+  geom_point(color = '#A0134F', size = 3, alpha = 0.4, shape = 17)
+
+# 18 es el símbolo de un diamante
+g_pib + 
+  geom_point(color = '#A0134F', size = 3, alpha = 0.4, shape = 18)
 ```
 
-Agregando `alpha` modificamos la transparencia:
-
-```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap),  
-             y = lifeExp)) +
-  geom_point(
-    # Color de los puntos (verde claro)
-    color = '#2ecc71',  
-    # Tamaño de los puntos
-    size = 3,  
-    # Transparencia de los puntos (valor entre 0 y 1)
-    alpha = 0.6) +  
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',  
-       x = 'PIB per cápita',  
-       y = 'Esperanza de vida') +  
-  theme_minimal() 
-
-```
-
-Podemos modificar los puntos por otras formas geométricas con `shape`
-
-```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap),  
-             y = lifeExp)) +  
-  geom_point(
-    # Color de los puntos
-    color = '#2ecc71',  
-    # Tamaño de los puntos
-    size = 3,  
-    # Transparencia de los puntos (entre 0 y 1)
-    alpha = 0.6,  
-    # Forma de los puntos (17 es el símbolo de un triángulo)
-    shape = 17) +  
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',  
-       x = 'PIB per cápita',  
-       y = 'Esperanza de vida') +  
-  theme_minimal()  
-```
-
-```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), y = lifeExp)) +
-  geom_point(color = '#2ecc71', 
-             size = 3, 
-             alpha = 0.6, 
-             # Forma de los puntos (18 es un símbolo de diamante)
-             shape = 18) +
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
-       y = 'Esperanza de vida') +
-  theme_minimal()
-```
 
 Cuando pasamos estos argumentos dentro de aes(), los **vinculamos a una variable** del conjunto de datos, lo que permite que los puntos reflejen atributos adicionales tanto numéricos como categóricos:
 
 Puedes usar `color` para asignar colores a los puntos según una variable como continente.
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), 
-             y = lifeExp, 
-             # Asigna un color diferente a cada continente
-             color = continent)) +
-  geom_point() +
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
-       y = 'Esperanza de vida',
-       color = 'Continente') +
-  theme_minimal()
+#| label: fig-aes-color
+#| fig-cap: "Color según el continente"
+# Asigna un color diferente a cada continente
+g_pib + 
+  geom_point(aes(color = continent)) +
+  labs(color = 'Continente')
 ```
 
 El tamaño de los puntos (`size`) puede reflejar una variable numérica, como la población.
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), 
-             y = lifeExp, 
-             # El tamaño de los puntos se asigna según la población
-             size = pop)) +
-  geom_point() +
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
-       y = 'Esperanza de vida',
-       size = 'Población') +
-  theme_minimal()
+#| label: fig-aes-size
+#| fig-cap: "Tamaño según la población"
+# El tamaño de los puntos se asigna según la población
+g_pib + 
+  geom_point(aes(size = pop), color = '#A0134F', alpha = 0.5) +
+  # Mostramos la población en millones
+  scale_size_continuous(labels = scales::label_number(scale = 1e-6)) +
+  labs(size = 'Población (millones)')
 ```
 
 `alpha` controla la transparencia de los puntos, y puede estar vinculado a una variable numérica para indicar niveles de intensidad. Podemos usar una escala logarítmica para la población (`pop`)
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), 
-             y = lifeExp, 
-             # Se asigna la transparencia según el logaritmo de la población
-             alpha = log(pop))) +
-  geom_point() +
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
-       y = 'Esperanza de vida',
-       alpha = 'Población') +
-  theme_minimal()
+#| label: fig-aes-alpha
+#| fig-cap: "Transparencia según la población"
+# Se asigna la transparencia según el logaritmo de la población
+g_pib + 
+  geom_point(aes(alpha = log(pop)), color = '#A0134F', size = 2) +
+  labs(alpha = 'Población (logaritmo)')
 ```
 
 En este caso, los puntos con mayor transparencia representan países con menor población.
@@ -667,16 +825,11 @@ En este caso, los puntos con mayor transparencia representan países con menor p
 `shape` puede asignar diferentes formas a los puntos en función de una variable categórica.
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), 
-             y = lifeExp, 
-             shape = continent)) +
-  geom_point() +
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita',
-       y = 'Esperanza de vida',
-       shape = 'Continente') +
-  theme_minimal()
+#| label: fig-aes-shape
+#| fig-cap: "Forma según el continente"
+g_pib + 
+  geom_point(aes(shape = continent), color = '#A0134F', size = 1.8) +
+  labs(shape = 'Continente')
 ```
 
 En este ejemplo, cada continente tiene una forma distinta en los puntos del gráfico.
@@ -684,68 +837,57 @@ En este ejemplo, cada continente tiene una forma distinta en los puntos del grá
 Ahora podemos integrar todo ello en una sola gráfica. Recuerda: los argumentos en `geom_point()` son para todas las geometrías de la gráfica y los argumentos en `aes()` son para mapear la estética a una variable:
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap),  
-             y = lifeExp,  
-             # Asigna colores según el continente
-             color = continent,  
-             # Asigna el tamaño de los puntos según la población
-             size = pop)) +  
-  # Establece la transparencia de los puntos (0.6
-  geom_point(alpha = 0.6,   
-  # Forma de los puntos (19 corresponde a círculos sólidos)          
-              shape = 19) +  
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',  
-       x = 'PIB per cápita',  # Etiqueta del eje X
-       y = 'Esperanza de vida',  # Etiqueta del eje Y
-       color = 'Continente') +  # Leyenda para los colores, correspondiente al continente
-  scale_color_manual(values = c("Asia" = "#2471a3", # Asigna color azul a Asia
-                               "Europe" = "#229954", # Asigna color verde a Europa
-                               "Africa" = "#a93226", # Asigna color rojo a África
-                               "Americas" = "#884ea0", # Asigna color morado a las Américas
-                               "Oceania" = "#d4ac0d")) + # Asigna color amarillo a Oceanía
-  # Establece el rango del tamaño de los puntos entre 1 y 20
-  scale_size_continuous(range = c(1, 20),  
-  # Define puntos de ruptura para los tamaños (1M, 100M, 1B)                      
-                        breaks = c(1e6, 1e8, 1e9),  
-  # Etiquetas de los tamaños (1 millón, 100 millones, 1 mil millones) 
-                       labels = c("1M","100M", "1B")) +  
-  theme_minimal()  
-
+#| label: fig-aes-todo
+#| fig-cap: "Continente y población en un mismo gráfico"
+#| fig-asp: 0.75
+g_pib +
+  # Asigna el color según el continente y el tamaño según la población
+  geom_point(aes(color = continent, size = pop),
+             # Transparencia de los puntos
+             alpha = 0.6,
+             # Forma de los puntos (19 corresponde a círculos sólidos)
+             shape = 19) +
+  # Un color para cada continente
+  scale_color_manual(values = c("África" = "#A0134F",
+                                "América" = "#7486EE",
+                                "Asia" = "#B87A14",
+                                "Europa" = "#4FA070",
+                                "Oceanía" = "#0B5E90")) +
+  # Establece el rango del tamaño de los puntos entre 1 y 12
+  scale_size_continuous(range = c(1, 12),
+  # Define puntos de referencia para los tamaños (1M, 100M, 1000M)
+                        breaks = c(1e6, 1e8, 1e9),
+                        labels = c("1M", "100M", "1000M")) +
+  labs(color = 'Continente',  # Leyenda de los colores
+       size = 'Población') +  # Leyenda de los tamaños
+  # Una leyenda debajo de la otra
+  theme(legend.box = 'vertical', 
+        legend.box.just = 'left',
+        legend.spacing.y = unit(0, 'pt'))
 ```
 
 Como tercera variable podemos resaltar el continente
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), y = lifeExp, color = continent)) +
-    geom_point(alpha = 0.6, shape = 15, size = 3) +  # Mantener el tamaño fijo y más pequeño
-    labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-         x = 'PIB per cápita',
-         y = 'Esperanza de vida',
-         color = 'Continente') +
-    scale_color_manual(values = c("Asia" = "#2471a3",    
-                                  "Europe" = "#229954", 
-                                  "Africa" = "#a93226", 
-                                  "Americas" = "#884ea0", 
-                                  "Oceania" = "#d4ac0d")) + 
-    theme_minimal()
+#| label: fig-resaltar-continente
+#| fig-cap: "PIB per cápita y esperanza de vida por continente, 2007"
+g_pib +
+  # Mantener el tamaño fijo y más pequeño
+  geom_point(aes(color = continent), alpha = 0.8, size = 2) +
+  labs(color = 'Continente')
 ```
 
 O podemos resaltar la población
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), y = lifeExp, size = pop)) +
-    geom_point(alpha = 0.6, color = '#229954') +
-    labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-         x = 'PIB per cápita',
-         y = 'Esperanza de vida',
-         color = 'Continente')  + 
-  scale_size_continuous(range = c(1, 20),             
-                          breaks = c(1e6, 1e8, 1e9),  
-                          labels = c("1M","100M", "1000M")) + 
-  theme_minimal()
+#| label: fig-resaltar-poblacion
+#| fig-cap: "PIB per cápita, esperanza de vida y población, 2007"
+g_pib +
+  geom_point(aes(size = pop), alpha = 0.5, color = '#A0134F') +
+  scale_size_continuous(range = c(1, 12),
+                        breaks = c(1e6, 1e8, 1e9),
+                        labels = c("1M", "100M", "1000M")) +
+  labs(size = 'Población')
 ```
 
 Pero ojo, a veces "menos es más". No siempre más datos o más detalles en una gráfica la hacen mejor o más informativa. Si introducimos demasiada información, podemos sobrecargar la visualización y terminar con un gráfico que, en vez de ser claro, se vuelve confuso o poco útil. Hay que encontrar un equilibrio entre la estética y la información que queremos transmitir. Al final, es tu decisión cómo equilibrar estos elementos según lo que quieras resaltar.
@@ -768,40 +910,48 @@ gapminder_2007 = gapminder_2007 %>%
 Un gráfico de barras es ideal para visualizar la distribución de categorías de una variable. Cada barra representa una categoría y su altura (o longitud) corresponde a la frecuencia o proporción de datos en dicha categoría. Es muy útil cuando se quiere comparar la frecuencia de varias categorías.
 
 ```{r}
+#| label: fig-barras-nivel
+#| fig-cap: "Número de países según su nivel de esperanza de vida, 2007"
+#| fig-asp: 0.45
 gapminder_2007 %>%
   ggplot(aes(x = nivel)) +
-  geom_bar(fill = '#884ea0', color = 'black') +
-  labs(title = 'Distribución de países por esperanza de vida (2007)',
-       x = 'Nivel de Esperanza de Vida',
-       y = 'Cantidad de países') +
-  theme_minimal()
-
+  geom_bar(fill = '#A0134F', width = 0.7) +
+  labs(x = 'Nivel de esperanza de vida',
+       y = 'Número de países')
 ```
 
 En este gráfico, el eje x representa las categorías de expectativa de vida, y el eje y muestra la cantidad de países en cada categoría. Si queremos destacar visualmente algunas categorías, podemos usar fill para asignar un color específico a cada una:
 
 ```{r}
+#| label: fig-barras-nivel-color
+#| fig-cap: "Un color para cada nivel de esperanza de vida, 2007"
+#| fig-asp: 0.45
+# De claro a oscuro, porque los niveles tienen un orden
+colores_nivel = c("Baja" = "#E3B9CA", "Media" = "#C4608A", "Alta" = "#A0134F")
+
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = nivel)) +
-  geom_bar(color = 'black') +
-  labs(title = 'Distribución de países por esperanza de vida (2007)',
-       x = 'Nivel de Esperanza de Vida',
-       y = 'Cantidad de países',
-       fill = 'Niveles') +
-  theme_minimal()
+  geom_bar(width = 0.7) +
+  scale_fill_manual(values = colores_nivel) +
+  labs(x = 'Nivel de esperanza de vida',
+       y = 'Número de países') +
+  # El eje ya nombra cada nivel, por eso quitamos la leyenda
+  theme(legend.position = 'none')
 ```
 
 Incluso con `facet_wrap()` podemos crear un gráfico de barras para cada continente
 
 ```{r}
+#| label: fig-barras-facet
+#| fig-cap: "Nivel de esperanza de vida en cada continente, 2007"
+#| fig-asp: 0.65
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = nivel)) +
-  geom_bar(color = 'black') +
-  labs(title = 'Distribución de países por esperanza de vida (2007)',
-       x = '',
-       y = 'Cantidad de países',
-       fill = 'Niveles') +
-  theme_minimal() +
+  geom_bar(width = 0.7) +
+  scale_fill_manual(values = colores_nivel) +
+  labs(x = 'Nivel de esperanza de vida',
+       y = 'Número de países') +
+  theme(legend.position = 'none') +
   facet_wrap(~continent)
 ```
 
@@ -810,14 +960,15 @@ gapminder_2007 %>%
 Una variación del gráfico de barras tradicional pero introducimos la relación con una variable adicional. En este gráfico cada barra está dividida en segmentos que representan subcategorías de una variable adicional.
 
 ```{r}
+#| label: fig-barras-apiladas
+#| fig-cap: "Número de países por nivel de esperanza de vida y continente, 2007"
+#| fig-asp: 0.52
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = continent)) +
-  geom_bar(position = 'stack', color = 'black') +
-  labs(title = 'Distribución de países por esperanza de vida y continente (2007)',
-       x = 'Nivel de Esperanza de Vida',
-       y = 'Cantidad de países',
-       fill = 'Continente') +
-  theme_minimal()
+  geom_bar(position = 'stack', width = 0.7) +
+  labs(x = 'Nivel de esperanza de vida',
+       y = 'Número de países',
+       fill = 'Continente')
 ```
 
 En este gráfico, el eje x representa los **niveles de esperanza de vida**, mientras que el eje y muestra la **cantidad de países** en cada categoría. El color de cada segmento dentro de una barra representa un **continente**, lo que permite visualizar la distribución de países en cada nivel de esperanza de vida.
@@ -825,14 +976,15 @@ En este gráfico, el eje x representa los **niveles de esperanza de vida**, mien
 Normalmente, si queremos facilitar la comparación entre subcategorías, podemos usar `position = 'fill'` para normalizar las alturas de las barras y convertirlo en un gráfico de **proporciones**:
 
 ```{r}
+#| label: fig-barras-proporcion
+#| fig-cap: "Proporción de cada continente por nivel de esperanza de vida, 2007"
+#| fig-asp: 0.52
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = continent)) +
-  geom_bar(position = 'fill', color = 'black') +
-  labs(title = 'Proporción de países por esperanza de vida y continente (2007)',
-       x = 'Nivel de Esperanza de Vida',
+  geom_bar(position = 'fill', width = 0.7) +
+  labs(x = 'Nivel de esperanza de vida',
        y = 'Proporción',
-       fill = 'Continente') +
-  theme_minimal()
+       fill = 'Continente')
 ```
 
 **Diagramas de torta (Pie charts):**
@@ -840,19 +992,22 @@ gapminder_2007 %>%
 El diagrama de torta es otra forma común de representar variables categóricas. Aunque se usa con frecuencia, es importante tener en cuenta que este gráfico puede no ser tan eficaz cuando hay muchas categorías o cuando las diferencias entre las proporciones son mínimas. El propósito es mostrar las proporciones relativas de cada categoría dentro del total. En caso de usarlo, es importante saber que añadir etiquetas con los porcentajes en un diagrama de torta es necesario para mejorar la comprensión visual del gráfico.
 
 ```{r}
+#| label: fig-torta
+#| fig-cap: "Proporción de países por nivel de esperanza de vida, 2007"
+#| fig-asp: 0.55
 gapminder_2007 %>%
-  ggplot(aes(x = "", fill = nivel)) +
-  geom_bar(width = 1, stat = "count") +
-  coord_polar(theta = "y") +
-  labs(title = 'Proporción de países por esperanza de vida (2007)',
-       fill = 'Expectativa de Vida') +
-  theme_void() + # Para eliminar las etiquetas de los ejes 
-  # Añadimos texto con el cálculo de la proporción
-  geom_text(aes(label = 
-                  scales::percent(after_stat(count)/sum(after_stat(count)))), 
-            stat = 'count', 
-            position = position_stack(vjust = 0.5), 
-            color = 'white') # Añadir etiquetas con porcentajes
+  # Calculamos la proporción de cada nivel
+  count(nivel) %>%
+  mutate(prop = n / sum(n)) %>%
+  ggplot(aes(x = 1, y = prop, fill = nivel)) +
+  geom_col(width = 1, color = 'white') +
+  # Añadimos el porcentaje fuera de la torta
+  geom_text(aes(x = 1.75, label = scales::percent(prop, accuracy = 0.1)), 
+            position = position_stack(vjust = 0.5), size = 3) +
+  coord_polar(theta = 'y') +
+  scale_fill_manual(values = colores_nivel) +
+  labs(fill = 'Esperanza de vida') +
+  theme_void() # Para eliminar las etiquetas de los ejes
 ```
 
 **Diagramas de flujo categórico:**
@@ -863,20 +1018,25 @@ Este tipo de gráfico permite visualizar la relación entre dos variables categ�
 library(ggalluvial)
 ```
 
-```{r, fig.height= 7}
+```{r}
+#| label: fig-aluvial
+#| fig-cap: "Continente y nivel de esperanza de vida, 2007. La franja sin nombre es Oceanía"
+#| fig-asp: 0.8
 df = gapminder_2007 %>%
   count(continent, nivel) %>%
   mutate(prop = n / sum(n))
 
 ggplot(df,
        aes(axis1 = continent, axis2 = nivel, y = prop)) +
-  geom_alluvium(aes(fill = nivel), width = 1/12, alpha = 0.7) +
-  geom_stratum(width = 1/6, color = "grey30") +
-  geom_text(stat = "stratum", aes(label = after_stat(stratum))) +
+  geom_alluvium(aes(fill = nivel), width = 1/3, alpha = 0.7) +
+  geom_stratum(width = 1/3, fill = 'white', color = '#958B90') +
+  geom_text(stat = 'stratum', aes(label = after_stat(stratum)), 
+            size = 2.8, min.y = 0.02) +
+  scale_fill_manual(values = colores_nivel) +
+  scale_x_discrete(limits = c('Continente', 'Esperanza de vida')) +
   scale_y_continuous(labels = scales::percent_format()) +
-  labs(title = "Relación entre continente y esperanza de vida (2007)",
-       y = "Proporción", x = NULL, fill = "Nivel") +
-  theme_minimal()
+  labs(y = 'Porcentaje de países', x = NULL) +
+  theme(legend.position = 'none')
 ```
 
 En el gráfico, cada bloque rectangular representa una categoría de *continente*, mientras que las bandas que los conectan reflejan la distribución de los diferentes niveles de expectativa de vida (*nivel*) dentro de cada continente.
@@ -891,25 +1051,79 @@ Así como los gráficos de torta pueden no ser la mejor decisión al momento de 
 
 Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo dificultan la interpretación de los datos. Las distorsiones del espacio 3D y la perspectiva pueden hacer que las relaciones entre los puntos no sean claras, y la profundidad añadida puede confundir al espectador.
 
-![Extraído de: https://peltiertech.com/excel-3d-charts-charts-with-no-value/](images/figuras/graficos-3d.png)
+```{r}
+#| label: fig-evitar-3d
+#| fig-cap: "Esperanza de vida promedio por continente en un gráfico 3D (evitar) y en uno plano"
+#| fig-asp: 1.12
+#| echo: false
+vida <- aggregate(lifeExp ~ continent + year, data = gapminder,
+                  subset = year %in% c(1967, 1987, 2007) & continent != "Oceania", FUN = mean)
+vida$continente <- factor(c(Africa = "África", Americas = "América", Asia = "Asia",
+                            Europe = "Europa")[as.character(vida$continent)])
+vida$year <- factor(vida$year)
+colores <- c("1967" = gris, "1987" = azul, "2007" = magenta)
+
+# Cada barra 3D son tres caras: frente, techo y costado. El año más reciente
+# va adelante y se dibuja al final.
+caras <- do.call(rbind, lapply(order(as.integer(vida$year)), function(i) {
+  fondo <- 3 - as.integer(vida$year[i])
+  x <- as.integer(vida$continente[i]) * 1.6 + fondo * 0.42
+  y <- fondo * 9
+  h <- vida$lifeExp[i]
+  a <- 0.55; px <- 0.3; py <- 6.4
+  data.frame(barra = i, year = vida$year[i],
+             cara = rep(c("frente", "techo", "costado"), each = 4),
+             x = c(x, x + a, x + a, x,  x, x + a, x + a + px, x + px,
+                   x + a, x + a + px, x + a + px, x + a),
+             y = c(y, y, y + h, y + h,  y + h, y + h, y + h + py, y + h + py,
+                   y, y + py, y + h + py, y + h))
+}))
+caras$orden <- factor(paste(caras$barra, caras$cara), levels = unique(paste(caras$barra, caras$cara)))
+tono <- mapply(function(col, cara) {
+  mezcla <- switch(cara, frente = 0, techo = 0.35, costado = -0.3)
+  v <- grDevices::col2rgb(col) / 255
+  v <- if (mezcla >= 0) v + (1 - v) * mezcla else v * (1 + mezcla)
+  grDevices::rgb(v[1], v[2], v[3])
+}, colores[as.character(caras$year)], caras$cara)
+g_3d <- ggplot(caras, aes(x, y, group = orden)) +
+  geom_polygon(fill = tono, colour = "white", linewidth = 0.15) +
+  scale_x_continuous(breaks = 1:4 * 1.6 + 0.28, labels = levels(vida$continente)) +
+  scale_y_continuous(breaks = seq(0, 80, 20), expand = expansion(mult = c(0, 0.03))) +
+  labs(x = NULL, y = "Años", title = "En tres dimensiones")
+g_plano <- ggplot(vida, aes(continente, lifeExp, fill = year)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  scale_fill_manual(values = colores) +
+  scale_y_continuous(breaks = seq(0, 80, 20), expand = expansion(mult = c(0, 0.05))) +
+  labs(x = NULL, y = "Años", fill = "Año", title = "En dos dimensiones")
+patchwork::wrap_plots(g_3d, g_plano, ncol = 1)
+```
 
 Los colores similares o brillantes pueden dificultar la lectura, donde se necesitan contrastes claros entre categorías.
 
-```{r, echo=FALSE, warning=FALSE}
-# Colores brillantes y similares (Evitar)
+```{r}
+#| label: fig-evitar-colores
+#| fig-cap: "Colores difíciles de distinguir (evitar)"
+#| fig-asp: 0.5
+#| echo: false
+# Colores brillantes y similares (evitar)
 ggplot(mtcars, aes(x = mpg, 
                    y = hp, 
                    color = factor(cyl))) +
-  geom_point(size = 5) +
+  geom_point(size = 3) +
   scale_color_manual(values = 
                        c("#FF5038", "#FF1347", "#FF3500")) +
-  theme_minimal()
+  labs(x = "Millas por galón", y = "Potencia (caballos de fuerza)",
+       color = "Cilindros")
 ```
 
 Los gráficos sin títulos, etiquetas o leyendas son difíciles de interpretar. El público no sabe qué representan las variables o qué significa cada color o forma.
 
-```{r, echo=FALSE, warning=FALSE}
-# Gráfico sin etiquetas ni leyenda (Evitar)
+```{r}
+#| label: fig-evitar-etiquetas
+#| fig-cap: "Ejes con nombres de variables sin explicar (evitar)"
+#| fig-asp: 0.5
+#| echo: false
+# Gráfico sin etiquetas ni leyenda (evitar)
 ggplot(mtcars, aes(x = mpg, 
                    y = hp)) +
   geom_point()
@@ -919,7 +1133,7 @@ ggplot(mtcars, aes(x = mpg,
 
 El **EDA** (*Exploratory Data Analysis*) es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: el univariado y el bivariado.
 
-Vamos a recordar la estructura del dataset `gapminder_2007`
+Vamos a recordar la estructura del conjunto de datos `gapminder_2007`
 
 ```{r}
 str(gapminder_2007)
@@ -962,22 +1176,25 @@ colnames(describe(gapminder_2007))
 Utilizando la selección, podemos ser más específicos con lo que queremos mostrar con describe.
 
 ```{r}
-describe(gapminder_2007)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
-Podemos especificar las variables que queremos describir introduciendo el nombre del dataset como primer argumento y las variables de interés luego.
+Podemos especificar las variables que queremos describir introduciendo el nombre del conjunto de datos como primer argumento y las variables de interés luego.
 
 ```{r}
-describe(gapminder_2007, lifeExp)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007, lifeExp)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
 Puede ser que queramos que no tome en cuenta una variable, por ejemplo aquí el año no es muy útil para el análisis ya que esta filtrado al 2007. La podemos excluir con un signo `-`
 
 ```{r}
-describe(gapminder_2007, -year)[c("described_variables", "n", "mean", "sd", "IQR", 
-                           "skewness", "kurtosis", "p50")]
+describe(gapminder_2007, -year)[
+  c("described_variables", "n", "mean", "sd", "IQR", "skewness", "kurtosis", "p50")
+]
 ```
 
 Otra forma alternativa es haciendo uso del paquete `dplyr` y `select()`.
@@ -992,8 +1209,8 @@ Podemos hacer uso de las funciones de agrupamiento que nos proporciona `dplyr` p
 
 ```{r}
 gapminder_2007 %>%
-  # Filtramos el continente "Oceania"
-  filter(continent != 'Oceania') %>%
+  # Filtramos el continente "Oceanía"
+  filter(continent != 'Oceanía') %>%
   # Agrupamos los datos por continente
   group_by(continent) %>%
   # Resumen estadístico excluyendo la columna "year"
@@ -1008,7 +1225,7 @@ Hasta ahora, hemos estado enfocados en variables numéricas, pero ¿qué pasa co
 univar_category(gapminder_2007)
 ```
 
-Finalmente, podemos utilizar otra herramienta útil para un resumen general del dataset: `skimr`. Este paquete nos da una visión rápida de todas las variables, tanto numéricas como categóricas:
+Finalmente, podemos utilizar otra herramienta útil para un resumen general del conjunto de datos: `skimr`. Este paquete nos da una visión rápida de todas las variables, tanto numéricas como categóricas:
 
 ```{r}
 #install.packages('skimr')
@@ -1030,7 +1247,17 @@ Ahora que hemos explorado cada variable por separado, llega el momento de analiz
 
 En los análisis multivariados, el objetivo principal es estudiar las relaciones entre variables para comprender patrones y tendencias en los datos. Se dice que existe una **asociación** entre dos variables cuando los cambios en una están relacionados con los cambios en la otra. El análisis de la relación entre dos variables se conoce como **análisis bivariado**. En principio, la asociación es **simétrica**, ya que si X está asociada con Y, entonces Y también lo está con X. Sin embargo, en muchos enfoques analíticos, se asigna un rol específico a cada variable para facilitar la interpretación. En este caso, se distingue entre la **variable respuesta**, que representa el fenómeno que se desea estudiar, y la **variable explicativa**, que ayuda a entender cómo este resultado varía en función de sus valores, ya sea a través de categorías (si es categórica) o a lo largo de un rango (si es numérica). En este capítulo veremos como métodos descriptivos como la **correlación** ambas variables se tratan de manera equivalente mientras que en modelos inferenciales como la **regresión** se asume direccionalidad (8.1.4).
 
-![Elaboración propia](images/figuras/variable-explicativa-y-respuesta.png)
+```{r}
+#| label: fig-explicativa-respuesta
+#| fig-cap: "Variable explicativa y variable de respuesta"
+#| fig-asp: 0.2
+#| echo: false
+lienzo(2) +
+  caja(1.9, 1, 3.4, 1.4, "Variable explicativa (X)", "PIB per cápita") +
+  caja(8.1, 1, 3.4, 1.4, "Variable de respuesta (Y)", "Esperanza de vida", relleno = "#E3B9CA") +
+  flecha(3.7, 1, 6.3, 1) +
+  rotulo(5, 1.25, "Asociación")
+```
 
 El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
 
@@ -1040,7 +1267,31 @@ Para ilustrar métodos útiles cuando ambas variables son cuantitativas, uno de 
 
 El coeficiente de correlación de Pearson es el más comúnmente utilizado y su valor puede oscilar entre -1 y 1. Un valor de 1 indica una correlación perfectamente positiva, lo que significa que a medida que una variable aumenta, la otra también lo hace de manera proporcional. Un valor de -1 indica una correlación perfectamente negativa, donde un aumento en una variable está asociado con una disminución proporcional en la otra. Un valor de 0 sugiere que no hay una relación lineal discernible entre las dos variables.
 
-[![Extraído de: https://www.simplypsychology.org/correlation.html](images/figuras/niveles-de-correlacion.png)](https://www.simplypsychology.org/correlation.html)
+```{r}
+#| label: fig-niveles-correlacion
+#| fig-cap: "Nubes de puntos según el coeficiente de correlación (datos simulados)"
+#| fig-asp: 0.62
+#| echo: false
+niveles <- c(1, 0.9, 0.5, 0, -1, -0.9, -0.5)
+nombres <- c("1\nPositiva perfecta", "0.9\nPositiva fuerte", "0.5\nPositiva moderada",
+             "0\nSin relación lineal", "\u22121\nNegativa perfecta",
+             "\u22120.9\nNegativa fuerte", "\u22120.5\nNegativa moderada")
+# La correlación de cada panel es exactamente la indicada
+nubes <- withr::with_seed(12, do.call(rbind, lapply(seq_along(niveles), function(i) {
+  x <- as.numeric(scale(rnorm(45)))
+  e <- as.numeric(scale(resid(lm(rnorm(45) ~ x))))
+  data.frame(panel = nombres[i], x = x, y = niveles[i] * x + sqrt(1 - niveles[i]^2) * e)
+})))
+nubes$panel <- factor(nubes$panel, levels = nombres)
+ggplot(nubes, aes(x, y)) +
+  geom_point(colour = azul, size = 0.9, alpha = 0.8) +
+  facet_wrap(~panel, nrow = 2) +
+  scale_x_continuous(breaks = NULL) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Variable X", y = "Variable Y") +
+  theme(strip.text = element_text(size = 7),
+        panel.border = element_rect(fill = NA, colour = gris, linewidth = 0.4))
+```
 
 {{< datafora correlacion >}}
 
@@ -1066,6 +1317,10 @@ Con esto tendremos una matriz de correlaciones que muestra qué tan fuerte es la
 Para interpretar mejor los resultados, puedes utilizar la función `plot_correlate()` que genera un gráfico visual de las correlaciones entre las variables.
 
 ```{r}
+#| label: fig-correlaciones
+#| fig-cap: "Correlaciones entre las variables numéricas de `gapminder`, 2007"
+#| fig-asp: 0.65
+#| fig-width: 7
 plot_correlate(gapminder_2007)
 ```
 
@@ -1074,30 +1329,28 @@ El gráfico muestra un mapa de calor donde el color y la intensidad indican la f
 La mejor forma de poder visualizar la correlación es con un gráfico de dispersión. Utilicemos la relación entre PIB per cápita y esperanza de vida como hicimos anteriormente. Generalmente el eje x contiene la variable explicativa y el eje y la variable respuesta.
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), y = lifeExp)) +
-  geom_point(color = '#2ecc71', size = 3, alpha = 0.6) +
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita (logaritmo)',
-       y = 'Esperanza de vida') +
-  theme_minimal()
+#| label: fig-correlacion-puntos
+#| fig-cap: "PIB per cápita y esperanza de vida, 2007"
+g_correlacion = gapminder_2007 %>%
+  ggplot(aes(x = gdpPercap, y = lifeExp)) +
+  geom_point(color = '#A0134F', size = 2, alpha = 0.6) +
+  scale_x_log10(labels = scales::label_dollar(accuracy = 1)) +
+  labs(x = 'PIB per cápita (escala logarítmica)',
+       y = 'Esperanza de vida (años)')
+
+g_correlacion
 ```
 
 Con la función `geom_smooth`, podemos agregar una línea de tendencia que resume la relación lineal entre las dos variables. Si la correlación fuera perfecta ($r = 1$), todos los puntos caerían exactamente sobre la recta. Ojo, la correlación de 0.68 la calculamos con el PIB per cápita en su escala original. En el gráfico usamos su logaritmo y con él la correlación sube a 0.81, por lo que tiene sentido que la mayoría de las observaciones se aproximen a la recta.
 
 ```{r}
-gapminder_2007 %>%
-  ggplot(aes(x = log(gdpPercap), y = lifeExp)) +
-  geom_point(color = '#2ecc71', size = 3, alpha = 0.6) +
+#| label: fig-correlacion-recta
+#| fig-cap: "Línea de tendencia entre el PIB per cápita y la esperanza de vida, 2007"
+g_correlacion +
   geom_smooth(method = "lm", 
-              color = "red", 
+              color = "#331723", 
               se = FALSE, 
-              linetype = "dashed", 
-              linewidth = 1) +
-  labs(title = 'Relación entre PIB per cápita y esperanza de vida (2007)',
-       x = 'PIB per cápita (logaritmo)',
-       y = 'Esperanza de vida') +
-  theme_minimal()
+              linewidth = 0.8)
 ```
 
 Es común encontrar estudios o titulares que afirman que "X causa Y", cuando en realidad lo único que muestran es que ambas variables están correlacionadas. Sin embargo, es fundamental comprender que la **correlación, por sí sola, no implica causalidad**. Por poner un ejemplo absurdo, imaginemos que analizamos los datos de una ciudad y notamos una correlación fuerte entre dos variables, a medida que aumenta la venta de helado, también se incrementan los accidentes en la playa. ¿Significa esto que comer más helado aumenta el riesgo de sufrir un accidente en la playa? **Por supuesto que no**. Lo que realmente ocurre es que hay una **variable oculta (lurking variable)** detrás de esta relación: el verano. Cuando las temperaturas suben, más personas compran helado y, al mismo tiempo, más gente acude a la playa, lo que naturalmente incrementa el número de accidentes. Sin considerar esta tercera variable, podríamos llegar a una conclusión errónea. Y aunque este ejemplo pueda parecer exagerado, este tipo de relaciones engañosas son muy comunes y se conocen como **correlaciones espurias**. De hecho, muchas de ellas han sido documentadas de manera entretenida en la página [**Spurious Correlations**](https://www.tylervigen.com/spurious-correlations), donde se encuentran ejemplos llamativos, como la aparente relación entre el consumo de queso y las muertes por enredarse en sábanas.
@@ -1314,27 +1567,32 @@ Ahora Flor quiere observar con más detalle cómo se distribuyen los niveles de 
 Como la confianza en la Iglesia
 
 ```{r}
+#| label: fig-confianza-iglesia
+#| fig-cap: "Confianza en la Iglesia. Base: 1147 personas"
+#| fig-asp: 0.45
+# Nombres de los niveles de confianza
+niveles_confianza = c("1\nMucha", "2\nAlgo", "3\nPoca", "4\nNinguna")
+
 # Gráfico de barras de confianza en la Iglesia
 ggplot(confianza, aes(x = confianza_iglesia)) +
-  geom_bar(fill = "#1F618D", 
-           color = "black") +
-  labs(title = "Distribución de confianza en la Iglesia", 
-       x = "Nivel de confianza (1 = mucha, 4 = ninguna)", 
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_bar(fill = "#A0134F", width = 0.7) +
+  scale_x_continuous(breaks = 1:4, labels = niveles_confianza) +
+  labs(x = "Nivel de confianza", 
+       y = "Número de personas")
 ```
 
 O en el Congreso
 
 ```{r}
+#| label: fig-confianza-congreso
+#| fig-cap: "Confianza en el Congreso. Base: 1147 personas"
+#| fig-asp: 0.45
 # Gráfico de barras de confianza en el Congreso
 ggplot(confianza, aes(x = confianza_congreso)) +
-  geom_bar(fill = "#1F618D", 
-           color = "black") +
-  labs(title = "Distribución de confianza en el Congreso", 
-       x = "Nivel de confianza (1 = mucha, 4 = ninguna)", 
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_bar(fill = "#A0134F", width = 0.7) +
+  scale_x_continuous(breaks = 1:4, labels = niveles_confianza) +
+  labs(x = "Nivel de confianza", 
+       y = "Número de personas")
 ```
 
 Más allá de conocer la distribución de la confianza en las instituciones, Flor se pregunta: **¿Existen factores que expliquen por qué algunas personas confían más en el Gobierno o en el Congreso?** Para responder a esta pregunta, decide analizar si la **satisfacción con la democracia** influye en el nivel de confianza que las personas depositan en el Gobierno.
@@ -1369,21 +1627,29 @@ Aquellos que están **muy satisfechos con la democracia (nivel 1)** tienen un pr
 Para visualizar mejor esta relación, Flor crea un gráfico de barras donde cada barra representa el **promedio de confianza en el Gobierno** según el nivel de satisfacción con la democracia. Se asegura de mejorar la estética del gráfico eliminando la leyenda, ya que el eje X ya indica claramente las categorías, y utiliza una escala de colores para facilitar la interpretación.
 
 ```{r}
+#| label: fig-gobierno-democracia
+#| fig-cap: "Confianza promedio en el Gobierno según la satisfacción con la democracia"
+#| fig-asp: 0.52
 ggplot(confianza, aes(x = satisfaccion_democracia, 
                       y = confianza_gobierno, 
                       # Usa colores diferentes para cada nivel de satisfacción
                       fill = as.factor(satisfaccion_democracia))) +  
   # Representa la media de confianza en el Gobierno como barras
-  geom_bar(stat = "summary", fun = "mean") +  
-  # Escala de satisfacción 
+  geom_bar(stat = "summary", fun = "mean", width = 0.7) +  
+  # Escribe la media encima de cada barra
+  geom_text(aes(label = sprintf("%.2f", after_stat(y))),
+            stat = "summary", fun = "mean", vjust = -0.5, size = 3) +
+  # De claro a oscuro según la insatisfacción
   scale_fill_manual(values = 
-                      c("#2ECC71", "#ABEBC6", "#E67E22", "#C0392B")) +  
-  labs(title = "Confianza en el Gobierno según Satisfacción con la Democracia", 
-       x = "Satisfacción con la democracia (1 = muy satisfecho, 4 = nada satisfecho)", 
-       y = "Promedio en la escala de confianza\n(1 = mucha, 4 = ninguna)") +
-  theme_minimal() +  
+                      c("#EBCBD8", "#D693AF", "#BC4F7F", "#A0134F")) +  
+  scale_x_continuous(breaks = 1:4, 
+                     labels = c("1\nMuy satisfecho", "2\nMás bien\nsatisfecho",
+                                "3\nNo muy\nsatisfecho", "4\nNada satisfecho")) +
+  labs(x = "Satisfacción con la democracia", 
+       y = "Promedio de confianza\n(1 = mucha, 4 = ninguna)") +
+  ylim(0, 4.2) +
   # Elimina la leyenda para evitar redundancia
-  theme(legend.position = "none")  
+  theme(legend.position = "none")
 ```
 
 Al examinar el gráfico, Flor recuerda que una barra más alta significa menos confianza. Así, nota que a medida que aumenta la satisfacción con la democracia, también lo hace la confianza en el Gobierno. Aquellos que se declaran muy satisfechos con la democracia presentan, en promedio, una mayor confianza en el Gobierno, mientras que quienes están menos satisfechos tienden a mostrar niveles más altos de desconfianza. Flor sugiere una asociación en la que la percepción sobre el funcionamiento democrático parece estar vinculada al nivel de confianza en el Gobierno.
@@ -1412,26 +1678,34 @@ Al organizar los datos de esta manera, nota una tendencia similar: a medida que 
 Para visualizar mejor esta relación, genera un gráfico de barras apiladas donde la confianza en el Congreso se descompone según la percepción económica.
 
 ```{r}
+#| label: fig-congreso-economia
+#| fig-cap: "Percepción de la economía según la confianza en el Congreso"
+#| fig-asp: 0.65
 ggplot(confianza, aes(x = as.factor(confianza_congreso), 
                       fill = as.factor(situacion_economica))) +
   # Usa "fill" para apilar las barras proporcionalmente
-  geom_bar(position = "fill") +  
-  scale_y_continuous(labels = 
-                       # Mostrar en porcentaje
-                       scales::percent_format(accuracy = 1)) +  
+  geom_bar(position = "fill", width = 0.7) +  
+  # Escribe cuántas personas hay en cada barra
+  geom_text(aes(label = paste("n =", after_stat(count)), 
+                y = after_stat(1.05), fill = NULL),
+            stat = "count", size = 3) +
+  scale_x_discrete(labels = niveles_confianza) +
+  scale_y_continuous(breaks = seq(0, 1, 0.25),
+                     # Mostrar en porcentaje
+                     labels = scales::percent_format(accuracy = 1)) +  
+  # De verde (muy buena) a magenta (muy mala)
   scale_fill_manual(values = 
-                       # Verde a rojo
-                       c("#2ECC71", "#ABEBC6", "#F1C40F", "#E67E22", "#C0392B")) +  
-  labs(title = "Confianza en el Congreso según Situación Económica",
-       x = "Confianza en el Congreso (1 = mucha, 4 = ninguna)",
-       y = "Proporción",
-       fill = "Situación Económica") +
-  theme_minimal()
+                       c("#4FA070", "#A9CDB6", "#E4DEE1", "#D08AA8", "#A0134F"),
+                    labels = c("Muy buena", "Buena", "Regular", 
+                               "Mala", "Muy mala")) +
+  labs(x = "Confianza en el Congreso",
+       y = "Porcentaje de personas",
+       fill = "Economía")
 ```
 
 Cada barra muestra cómo ven la economía las personas de un mismo nivel de confianza. Entre quienes no confían en el Congreso (nivel 4), seis de cada diez consideran que la situación económica es mala o muy mala, mientras que entre quienes confían algo (nivel 2) lo piensa menos de un tercio.
 
-![La estadística descriptiva nos permite entender el comportamiento de nuestras variables](images/flor/flor-estadistica-descriptiva.png){fig-align="center" width="594"}
+![La estadística descriptiva nos permite entender el comportamiento de nuestras variables](images/flor/flor-estadistica-descriptiva.png){fig-align="center" width="80%"}
 
 ## Resumen del capítulo
 
@@ -1441,199 +1715,96 @@ El análisis comienza con la identificación de los **tipos de variables**, ya s
 
 Las variables categóricas se resumen a través de **frecuencias absolutas** (`table()`) y **proporciones relativas** (`prop.table()`), identificando la **moda** como la categoría más frecuente. La visualización se apoya en gráficos de barras, torta y mosaico para reflejar la distribución y la asociación entre categorías.
 
-En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del dataset. La función `describe()` del paquete `dlookr` permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con `skim()` para descripciones simultáneas de variables numéricas y categóricas.
+En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del conjunto de datos. La función `describe()` del paquete `dlookr` permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con `skim()` para descripciones simultáneas de variables numéricas y categóricas.
 
 En el análisis **univariado**, se describe cada variable por separado. En el **bivariado**, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la **correlación de Pearson**, reportada con `correlate()` y visualizada mediante `plot_correlate()` o gráficos de dispersión con línea de tendencia (`geom_smooth(method = "lm")`). Es sumamente importante recordar que la correlación no implica causalidad. Para variables categóricas, se construyen **tablas de contingencia** que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.
 
 ## Ejercicios
 
-**1.Flor analiza la confianza en el Gobierno en Perú. La variable `confianza_gobierno` está codificada en una escala de 1 a 4, donde valores menores indican mayor confianza.**
+Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios de código usan `gapminder.csv` y `educacion_emp.csv`.
 
-```{r}
-confianza %>% 
-  select(confianza_gobierno) %>% 
-  describe() %>% 
-  select(described_variables, mean, p50, sd) 
-```
+### Comprensión {.unnumbered .unlisted}
 
-¿Cuál es la media de la variable `confianza_gobierno` y cuál es una correcta interpretación?
+**1.** Un estudio sobre los ingresos mensuales de una comunidad reporta una media de 2500 soles, una mediana de 1800 soles y una desviación estándar de 800 soles. ¿Qué indican estos valores sobre la distribución?
 
-a\) La media de la confianza en el Gobierno es 3.51, lo que indica que la percepción de confianza es alta, ya que los valores más altos en la escala representan mayor confianza y la mayoría de los encuestados se inclinó hacia ellos.
+a)  La media es mayor que la mediana, lo que sugiere una distribución sesgada a la derecha, con algunos ingresos altos.
+b)  La media es mayor que la mediana, lo que sugiere una distribución sesgada a la izquierda, con algunos ingresos bajos.
+c)  La desviación estándar es menor que la media, lo que indica que los ingresos son homogéneos.
+d)  La media y la mediana son similares, lo que sugiere una distribución simétrica.
 
-b\) La media de la confianza en el Gobierno es 4, lo que sugiere que las opiniones están divididas, pero con una tendencia hacia la confianza.
+**2.** En una encuesta sobre el uso de internet, el percentil 25 es de 5 horas semanales, la mediana es de 12 horas y el percentil 75 es de 20 horas. ¿Qué afirmación es correcta?
 
-c\) La media de la confianza en el Gobierno es 4, lo que implica que la percepción de confianza en el Gobierno es neutral, ya que el valor está cerca del punto medio de la escala.
+a)  Más de la mitad de las personas usa internet más de 20 horas a la semana.
+b)  Alrededor del 25% de las personas usa internet 5 horas a la semana o menos.
+c)  El 75% de las personas usa internet más de 20 horas a la semana.
+d)  Todas las personas usan internet entre 5 y 20 horas a la semana.
 
-d\) La media de la confianza en el Gobierno es 3.51, lo que indica que la percepción de confianza es baja, ya que los valores más altos en la escala representan mayor desconfianza y la mayoría de los encuestados se inclinó hacia ellos.
+**3.** En un estudio sobre la percepción de inseguridad, la variable `nivel_de_inseguridad` tiene una asimetría de -1.7 y una curtosis de 5.2, en una escala donde la distribución normal tiene curtosis 3. ¿Cómo se interpreta?
 
-**2.Un estudio sobre ingresos en una comunidad reporta los siguientes valores:**
+a)  La distribución es simétrica y tiene la misma curtosis que una normal.
+b)  La distribución tiene sesgo positivo y colas más pesadas que una normal.
+c)  La distribución tiene sesgo negativo y colas más ligeras que una normal.
+d)  La distribución tiene sesgo negativo y colas más pesadas que una normal.
 
--   **Media:** \$2,500\
--   **Mediana:** \$1,800\
--   **Desviación estándar:** \$800
+**4.** La correlación entre la edad y las horas de uso de redes sociales es de -0.72. ¿Qué afirmación es correcta?
 
-¿Qué se puede inferir sobre la distribución de los ingresos?
+a)  Las personas mayores tienden a pasar más tiempo en redes sociales.
+b)  La edad y el uso de redes sociales no están asociados.
+c)  Las personas mayores tienden a pasar menos tiempo en redes sociales.
+d)  Envejecer causa una reducción del 72% en el uso de redes sociales.
 
-a\) La media es mayor que la mediana, lo que sugiere una distribución sesgada a la derecha con valores extremos altos.\
+**5.** Un informe presenta la distribución del voto según el género:
 
-b\) La mediana es mayor que la media, lo que indica una distribución sesgada a la izquierda.\
+| Género             | Candidato A        | Candidato B        | Candidato C        |
+|--------------------|--------------------|--------------------|--------------------|
+| Hombres            | 45%                | 30%                | 25%                |
+| Mujeres            | 35%                | 50%                | 15%                |
 
-c\) La desviación estándar baja indica que los ingresos son homogéneos.\
+¿Qué gráfico es el más adecuado para comparar estas distribuciones?
 
-d\) La media y la mediana similares sugieren que la distribución es simétrica.
+a)  Un histograma
+b)  Un gráfico de barras apiladas al 100%
+c)  Un gráfico de dispersión
+d)  Un diagrama de caja
 
-**3.En una encuesta sobre el acceso a Internet, se encontró que el percentil 25 de horas semanales en línea es 5 horas, la mediana (percentil 50) es 12 horas, y el percentil 75 es 20 horas.**
+### Código {.unnumbered .unlisted}
 
-¿Qué se puede inferir sobre el comportamiento de la población encuestada?
-
-a\) La mayoría de las personas usa Internet más de 20 horas a la semana.\
-
-b\) El 25% de la población usa Internet menos de 5 horas a la semana.\
-
-c\) El 50% de los encuestados usa Internet más de 20 horas a la semana.\
-
-d\) Todos los encuestados pasan entre 5 y 20 horas en línea.
-
-**4.En un estudio sobre percepción de inseguridad en una ciudad, la asimetría de la variable `nivel_de_inseguridad` es de -1.7 y la curtosis es de 5.2.**
-
-¿Cómo se interpreta esta información?
-
-a\) La distribución es simétrica y mesocúrtica.\
-
-b\) La distribución tiene sesgo negativo y es más apuntada que una normal.\
-
-c\) La distribución es sesgada positivamente y con colas más pesadas.\
-
-d)La curtosis indica que la distribución es más plana que una normal.
-
-**5.En un análisis de satisfacción con el sistema de salud, se reportaron los siguientes resultados en una escala de 1 a 10:**
-
-| Nivel de ingresos | Promedio de satisfacción |
-|-------------------|--------------------------|
-| Bajo              | 5.2                      |
-| Medio             | 6.1                      |
-| Alto              | 7.3                      |
-
-¿Qué se puede concluir sobre la asociación entre ingresos y satisfacción con el sistema de salud?
-
-a\) Las personas con mayores ingresos tienden a reportar mayor satisfacción.\
-
-b)El nivel de ingresos no tiene relación con la satisfacción en salud.\
-
-c)Las personas con ingresos bajos son las más satisfechas con el sistema de salud.\
-
-d)Todos los niveles de ingresos tienen la misma percepción sobre el sistema de salud.
-
-**6.Flor quiere explorar la variable `edad` en el conjunto de datos de Latinobarómetro y obtener un resumen completo de sus estadísticas descriptivas.**
-
-¿Cuál de las siguientes líneas de código en **R** generaría correctamente un **resumen con `dlookr`** de esta variable?
-
-a\)
+**6.** Este vector contiene los ingresos mensuales, en soles, de siete hogares:
 
 ``` r
-confianza %>% 
-  select(edad) %>% 
-  describe()
+ingresos = c(1100, 1200, 1250, 1300, 1400, 1500, 1650)
 ```
 
-b\)
+Calcula la media y la mediana. Después reemplaza el último valor por 9000 y vuelve a calcularlas. ¿Cuál cambia y por qué?
+
+**7.** Este código produce un error porque `describe()`, de `dlookr`, necesita un data frame y recibe un vector. Corrígelo.
 
 ``` r
-table(confianza$edad)
+library(dlookr)
+gapminder = read_csv("datos/gapminder.csv")
+gapminder_2007 = gapminder %>% 
+  filter(year == 2007)
+
+describe(gapminder_2007$lifeExp)
 ```
 
-c\)
+**8.** La base `educacion_emp.csv` contiene el nivel educativo y el tipo de empleo de 500 personas. Quieres responder qué porcentaje de las personas con educación superior tiene un empleo formal. ¿Cuál de las dos tablas lo responde? ¿Qué muestra la otra?
 
 ``` r
-median(confianza$edad)
+edu_emp = read_csv("datos/educacion_emp.csv")
+tabla = table(edu_emp$nivel_educativo, edu_emp$tipo_empleo)
+
+prop.table(tabla, margin = 1)
+prop.table(tabla, margin = 2)
 ```
 
-d\)
+**9.** En `gapminder`, cada fila es un país, sin importar cuántos habitantes tenga. La función `weighted.mean(x, w)` calcula un promedio en el que cada valor de `x` pesa según `w`. Compara, para los países de Asia en 2007, la media simple de `lifeExp` con la media ponderada por la población (`pop`). ¿A qué pregunta responde cada una?
 
-``` r
-hist(confianza$edad)
-```
+### Caso {.unnumbered .unlisted}
 
-**7.En un estudio sobre la cantidad de libros leídos por año, se obtuvo:**
+**10.** Entre 1952 y 2007 la esperanza de vida aumentó en el mundo. ¿También se redujeron las diferencias entre países?
 
--   **Media:** 8 libros\
--   **Desviación estándar:** 3 libros
-
-Si una persona reportó haber leído **14 libros**, ¿cuántas desviaciones estándar está por encima de la media?
-
-a\) 1 desviación estándar\
-
-b\) 1.5 desviaciones estándar\
-
-c\) 2 desviaciones estándar\
-
-d\) 3 desviaciones estándar
-
-**8.En un análisis de voto por género, se reportó la siguiente distribución entre tres candidatos:**
-
-| Género  | Candidato A | Candidato B | Candidato C |
-|---------|-------------|-------------|-------------|
-| Hombres | 45%         | 30%         | 25%         |
-| Mujeres | 35%         | 50%         | 15%         |
-
-¿Qué gráfico sería más adecuado para visualizar estos datos?
-
-a\) Histograma\
-
-b\) Gráfico de barras apiladas\
-
-c\) Gráfico de dispersión\
-
-d\) Boxplot
-
-**9.En un estudio sobre la edad y el tiempo dedicado al uso de redes sociales, se obtuvo un coeficiente de correlación de -0.72.**
-
-¿Qué se puede decir sobre la asociación entre edad y uso de redes sociales?
-
-a\) Las personas mayores tienden a pasar más tiempo en redes sociales.\
-
-b\) No hay asociación entre la edad y el uso de redes sociales.\
-
-c\) Las personas mayores tienden a pasar menos tiempo en redes sociales.\
-
-d\) La edad no es un factor que afecte el uso de redes sociales.
-
-**10.Se analiza la correlación entre la participación política y otros factores en una comunidad:**
-
-| Variable | Nivel educativo | Ingreso mensual | Frecuencia de consumo de noticias |
-|----|----|----|----|
-| Participación política | 0.65 | 0.48 | 0.72 |
-
-¿Qué se puede concluir de estos datos?
-
-a\) El nivel educativo no está asociado con la participación política.\
-
-b\) El consumo de noticias muestra la asociación más fuerte con la participación política.\
-
-c\) El ingreso mensual es la variable más fuertemente asociada con la participación política.\
-
-d\) No se puede determinar ninguna relación a partir de estos datos.
-
-**11.Se ha recolectado información sobre la distribución del tiempo que las personas dedican a actividades recreativas semanales. Se desea visualizar la distribución de esta variable.**
-
-¿Cuál de los siguientes gráficos sería el más adecuado para representar la distribución del tiempo dedicado a actividades recreativas?
-
-a\) Gráfico de dispersión\
-
-b\) Gráfico de barras\
-
-c\) Diagrama aluvial\
-
-d\) Histograma
-
-**12.** Se está analizando la relación entre el nivel educativo y la preferencia por distintos tipos de medios de comunicación. Se tiene una variable categórica `nivel_educativo` (bajo, medio, alto) y una variable categórica `medio_preferido` (TV, radio, redes sociales, prensa escrita).
-
-¿Cuál de los siguientes gráficos es el más adecuado para visualizar la relación entre ambas variables?
-
-a\) Gráfico de dispersión\
-
-b\) Boxplot\
-
-c\) Diagrama aluvial\
-
-d\) Histograma
+i)  Calcula la media, la mediana, la desviación estándar y el rango intercuartílico de `lifeExp` en 1952 y en 2007.
+ii) Repite el cálculo de la desviación estándar para cada continente.
+iii) Elige un gráfico que permita comparar ambos años por continente.
+iv) Escribe un párrafo de cuatro o cinco oraciones que responda la pregunta con los datos.

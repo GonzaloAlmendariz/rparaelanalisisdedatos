@@ -1,54 +1,304 @@
-\usepackage{pdfpages}  
-% --- Encabezado profesional para Quarto libro PDF ---
+% ================================================================
+% Maquetación del PDF
+% El tamaño de página y los márgenes están en _quarto.yml (geometry).
+% Si cambia el ancho del texto, hay que actualizar también ancho_texto
+% en estilos/configurar.R para que las letras de los gráficos conserven
+% su tamaño.
+% ================================================================
 
-% Tipografía profesional
-\usepackage{libertinus}     % Fuente principal: Libertinus Serif + Libertinus Math
-\usepackage{microtype}      % Mejora justificación y espaciado fino
+% --- Colores (los mismos de estilos/tema_libro.R) ----------------
+\definecolor{magentalibro}{HTML}{A0134F}
+\definecolor{azullibro}{HTML}{7486EE}
+\definecolor{tintalibro}{HTML}{331723}
+\definecolor{fondolibro}{HTML}{F6F2F0}
+\definecolor{notalibro}{HTML}{75686D}
 
-% Encabezados y pies de página
-\usepackage{fancyhdr}
-\pagestyle{fancy}
-\fancyhf{} % Limpia encabezado y pie
+% Conserva las letras de cada gráfico. Sin esto LaTeX las cambia por las suyas
+% y pierde símbolos como el cuadrado de m². Debe ir antes de los paquetes.
+\pdfinclusioncopyfonts=1
 
-% Encabezados
-\fancyhead[LE]{\textit{R PARA EL ANÁLISIS DE DATOS}} % Página par (izquierda): nombre del libro
-\fancyhead[RO]{\leftmark}                            % Página impar (derecha): capítulo
+% --- Letras ------------------------------------------------------
+\usepackage[nomath,scaled=0.88]{inter}      % Títulos, leyendas y encabezados
+\edef\letratitulos{\sfdefault}
+\usepackage{libertinus}                     % Texto
+\usepackage{libertinust1math}               % Fórmulas
+\renewcommand{\sfdefault}{\letratitulos}
+\usepackage[varqu,scaled=0.92]{inconsolata} % Código
+\usepackage{microtype}
 
-% Pies de página: número alineado al margen
-\fancyfoot[LE]{\thepage} % Página par: número a la izquierda
-\fancyfoot[RO]{\thepage} % Página impar: número a la derecha
-
-% --- Tipografía y espaciado general ---
-
-% Interlineado ligeramente ampliado para lectura cómoda
+% --- Texto -------------------------------------------------------
 \usepackage{setspace}
-\setstretch{1.1}
-
-% Prevención de viudas y huérfanas
-\clubpenalty=10000
+\setstretch{1.08}
+\raggedbottom          % No estira los párrafos para llenar la página
+\KOMAoptions{parskip=half-} % Espacio entre párrafos, sin sangría
+\clubpenalty=10000     % Sin líneas sueltas al inicio o al final de página
 \widowpenalty=10000
 \displaywidowpenalty=10000
 
-% Títulos de capítulos con estilo claro
+\usepackage{enumitem}
+\setlist{topsep=3pt, partopsep=0pt, itemsep=3pt, parsep=0pt, leftmargin=1.5em}
+
+\usepackage[hang,flushmargin]{footmisc}
+
+% Espacio alrededor de las fórmulas
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{3pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{5pt plus 2pt}}
+
+% --- Títulos -----------------------------------------------------
 \usepackage{titlesec}
 \titleformat{\chapter}[display]
-  {\normalfont\Huge\bfseries}
-  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
-
-% Espaciado de secciones
+  {\normalfont\sffamily\bfseries\color{tintalibro}\raggedright}
+  {\normalsize\color{magentalibro}\chaptertitlename\ \thechapter}
+  {4pt}
+  {\fontsize{24}{28}\selectfont}
+\titlespacing*{\chapter}{0pt}{24pt}{26pt}
 \titleformat{\section}
-  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+  {\normalfont\sffamily\Large\bfseries\color{magentalibro}\raggedright}
+  {\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{20pt plus 4pt}{5pt}
 \titleformat{\subsection}
-  {\normalfont\large\bfseries}{\thesubsection}{1em}{}
+  {\normalfont\sffamily\large\bfseries\color{tintalibro}\raggedright}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{16pt plus 3pt}{4pt}
+\titleformat{\subsubsection}
+  {\normalfont\sffamily\normalsize\bfseries\color{tintalibro}\raggedright}
+  {}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{12pt plus 2pt}{3pt}
 
-% Notas al pie más limpias
-\usepackage[hang,flushmargin]{footmisc}
-\renewcommand{\footnotelayout}{\normalsize}
+% --- Encabezados -------------------------------------------------
+% Número de página y título del libro a la izquierda, capítulo a la derecha
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{\ifnum\value{chapter}>0 \thechapter. \fi #1}{}}
+\fancyhead[LE]{\sffamily\footnotesize\textbf{\thepage}\quad R para el análisis de datos}
+\fancyhead[RO]{\sffamily\footnotesize\nouppercase{\leftmark}\quad\textbf{\thepage}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[LE,RO]{\sffamily\footnotesize\textbf{\thepage}}}
 
-% --- Ajustes para listas ---
-\usepackage{enumitem}
-\setlist[itemize]{topsep=3pt, partopsep=0pt, itemsep=3pt, parsep=0pt}
-\setlist[enumerate]{topsep=3pt, partopsep=0pt, itemsep=3pt, parsep=0pt}
+% --- Portadilla --------------------------------------------------
+\makeatletter
+\AtBeginDocument{\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \sffamily\raggedright
+    \vspace*{0.22\textheight}
+    {\fontsize{32}{37}\selectfont\bfseries\color{tintalibro}\@title\par}
+    \vspace{14pt}
+    {\color{magentalibro}\rule{3cm}{2.5pt}\par}
+    \vspace{14pt}
+    {\Large\@author\par}
+  \end{titlepage}
+  \cleardoublepage}}
+\makeatother
+
+% --- Código y resultados -----------------------------------------
+\usepackage{fvextra}
+\usepackage[most]{tcolorbox}
+
+% Código: fondo claro y línea azul. Las líneas largas se dividen.
+\newcommand{\codigodivisible}{true} % false dentro de los ejercicios
+\newcommand{\bordecodigo}{2pt}         % más fino en los ejercicios
+\AtBeginDocument{%
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{%
+    commandchars=\\\{\}, breaklines, breaksymbolleft={}, breakindent=2em}%
+  \renewenvironment{Shaded}
+    {\begin{tcolorbox}[breakable/.expand once=\codigodivisible, enhanced, boxrule=0pt, frame hidden,
+       sharp corners, colback=fondolibro, borderline west={\bordecodigo}{0pt}{azullibro},
+       left=8pt, right=4pt, top=1pt, bottom=1pt,
+       before skip=8pt plus 2pt, after skip=6pt plus 2pt]}
+    {\end{tcolorbox}}%
+  % Resultados de R: mismo tipo de letra, sin fondo y en un tono más claro
+  \DefineVerbatimEnvironment{verbatim}{Verbatim}{%
+    breaklines, breaksymbolleft={}, xleftmargin=10pt,
+    formatcom=\color{tintalibro!80}}%
+}
+
+% Colores del código
+\renewcommand{\FunctionTok}[1]{\textcolor[HTML]{3D4EB0}{#1}}
+\renewcommand{\KeywordTok}[1]{\textcolor[HTML]{3D4EB0}{\textbf{#1}}}
+\renewcommand{\ControlFlowTok}[1]{\textcolor[HTML]{3D4EB0}{\textbf{#1}}}
+\renewcommand{\StringTok}[1]{\textcolor[HTML]{2F7049}{#1}}
+\renewcommand{\SpecialCharTok}[1]{\textcolor[HTML]{75686D}{#1}}
+\renewcommand{\DecValTok}[1]{\textcolor[HTML]{A0134F}{#1}}
+\renewcommand{\FloatTok}[1]{\textcolor[HTML]{A0134F}{#1}}
+\renewcommand{\ConstantTok}[1]{\textcolor[HTML]{A0134F}{#1}}
+\renewcommand{\CommentTok}[1]{\textcolor[HTML]{75686D}{#1}}
+\renewcommand{\AttributeTok}[1]{\textcolor[HTML]{7A5510}{#1}}
+\renewcommand{\NormalTok}[1]{\textcolor[HTML]{331723}{#1}}
+\renewcommand{\OtherTok}[1]{\textcolor[HTML]{331723}{#1}}
+
+% Las palabras largas de código dentro del texto también se dividen
+\usepackage[htt]{hyphenat}
+
+% --- Figuras y tablas --------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+% Las figuras pueden pasar a la página siguiente, pero no salen de su sección
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\textfloatsep}{14pt plus 3pt}
+\setlength{\intextsep}{10pt plus 3pt}
+\setlength{\floatsep}{12pt plus 3pt}
+
+\usepackage{caption}
+\captionsetup{font={small,sf}, labelfont={bf,color=magentalibro},
+  justification=raggedright, singlelinecheck=false, skip=5pt}
+
+% Una imagen ocupa como máximo el ancho del texto y 60 % de la altura
+\makeatletter
+\AtBeginDocument{\renewcommand*\pandocbounded[1]{%
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{0.6\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}\fi}}
+\makeatother
+
+% Tablas del texto: encabezado con fondo, letra de los títulos y líneas finas
+\usepackage{etoolbox}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\definecolor{azulclaro}{HTML}{E4E8FC}
+\definecolor{lineatabla}{HTML}{DCD3D7}
+\arrayrulecolor{lineatabla}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+% Línea fina después de cada fila
+\makeatletter
+\renewcommand{\LT@t@bularcr}{\ifnum0=`{}\fi\cr\noalign{{\color{lineatabla}\hrule height 0.4pt}\penalty0 }}
+\makeatother
+% El título, el encabezado y las primeras filas de una tabla van juntos
+\usepackage{needspace}
+\newcommand{\espaciotabla}{100pt}
+\AtBeginEnvironment{longtable}{%
+  \Needspace{\espaciotabla}%
+  \sffamily\footnotesize
+  \renewcommand{\arraystretch}{1.45}%
+  \renewcommand{\toprule}{\rowcolor{azulclaro}}%
+  \renewcommand{\midrule}{}%
+  \renewcommand{\bottomrule}{}}
+
+% Data frames que devuelve el código (estilos/resultados.R)
+\newenvironment{resultado}[1]
+  {\par\addvspace{4pt}\begingroup\sffamily\footnotesize\color{tintalibro}%
+   \setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}%
+   \noindent\hspace*{10pt}\begin{tabular}[t]{#1}}
+  {\end{tabular}\par\nopagebreak\endgroup}
+\newcommand{\tiporesultado}[1]{\textcolor{notalibro}{\scriptsize #1}}
+\newcommand{\lineaencabezado}{\noalign{\vskip 1.5pt}\arrayrulecolor{azullibro}\specialrule{0.8pt}{0pt}{2.5pt}\arrayrulecolor{lineatabla}}
+\newcommand{\notaresultado}[1]{{\par\nopagebreak\vspace{1pt}\noindent\hspace*{10pt}%
+  \parbox{\dimexpr\linewidth-10pt}{\raggedright\sffamily\scriptsize\color{notalibro}#1}\par\addvspace{4pt}}}
+
+% --- Ejercicios y solucionario (estilos/ejercicios.lua) ----------
+% Cada nivel tiene un color, que se usa en su título, los números, las letras
+% de las opciones y el borde del código. El número va en el margen izquierdo,
+% de modo que el código y las tablas conservan todo el ancho del texto.
+\definecolor{comprension}{HTML}{3D4EB0}
+\definecolor{codigo}{HTML}{2F7049}
+\definecolor{caso}{HTML}{A0134F}
+\definecolor{fondocodigo}{HTML}{FAF7F5}
+\usepackage{multicol}
+
+% Título del nivel: línea de color, nombre y rango de ejercicios sobre un
+% fondo claro. El del caso va dentro de su recuadro.
+\newcommand{\nivel}[3]{%
+  \par\Needspace{225pt}%
+  \ifstrequal{#1}{caso}
+    {\gdef\titulocaso{{\rmfamily\fontsize{14}{17}\selectfont #2\hfill\sffamily\scriptsize #3}}}
+    {\begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, frame hidden,
+       colback=#1!8, borderline north={1.4pt}{0pt}{#1},
+       left=9pt, right=9pt, top=6pt, bottom=5pt, boxsep=0pt,
+       before skip=22pt plus 4pt, after skip=12pt]%
+       \color{#1}\rmfamily\fontsize{14}{17}\selectfont #2\hfill\sffamily\scriptsize #3%
+     \end{tcolorbox}\nopagebreak}}
+\newcommand{\nivelsolucion}[2]{%
+  \par\ifstrequal{#1}{caso}{\Needspace{270pt}}{\Needspace{165pt}}\addvspace{14pt}%
+  {\noindent\rmfamily\fontsize{13}{16}\selectfont\color{#1}#2\enspace
+   \color{#1!45}\leaders\hrule height 3.7pt depth -3.1pt\hfill\kern0pt\par}%
+  \nopagebreak\addvspace{5pt}}
+
+% Número del ejercicio. No ocupa espacio dentro del texto.
+\newcommand{\numeroejercicio}[1]{%
+  \leavevmode\llap{\smash{\tcbox[on line, enhanced, arc=2pt, boxrule=0pt, frame hidden,
+    colback=colornivel, left=0pt, right=0pt, top=2.6pt, bottom=2.6pt, boxsep=0pt]{%
+      \makebox[15pt][c]{\sffamily\bfseries\footnotesize\color{white}#1}}}\hspace{8pt}}\ignorespaces}
+
+% En las secciones de ejercicios y en el solucionario, el código y las tablas llevan un diseño más ligero
+\newcommand{\disenoligero}{%
+  \renewcommand{\bordecodigo}{1pt}\colorlet{azullibro}{notalibro!60}%
+  \colorlet{fondolibro}{fondocodigo}%
+  \renewcommand{\espaciotabla}{165pt}\renewcommand{\codigodivisible}{false}}
+\newcommand{\usarcolor}[1]{%
+  \colorlet{colornivel}{#1}\colorlet{azullibro}{#1!60}\colorlet{azulclaro}{#1!9}}
+\newenvironment{ejercicio}[1]
+  {\par\Needspace{190pt}\usarcolor{#1}}
+  {\par\addvspace{15pt plus 4pt}}
+% Los ejercicios cortos no se dividen entre dos páginas
+\newlength{\parskiplibro}
+\newenvironment{ejerciciojunto}[1]
+  {\par\usarcolor{#1}\setlength{\parskiplibro}{\parskip}%
+   \noindent\begin{minipage}{\linewidth}\setlength{\parskip}{\parskiplibro}}
+  {\end{minipage}\par\addvspace{15pt plus 4pt}}
+\newenvironment{solucion}[1]
+  {\par\usarcolor{#1}}
+  {\par\addvspace{11pt plus 3pt}}
+
+% El caso va en un recuadro con su título en la parte superior
+\newenvironment{caso}[1]
+  {\par\usarcolor{#1}\colorlet{fondolibro}{white}%
+   \begin{tcolorbox}[enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+     colback=#1!5, colbacktitle=#1, coltitle=white, title=\titulocaso,
+     toptitle=6pt, bottomtitle=5pt, titlerule=0pt, boxsep=0pt,
+     left=13pt, right=13pt, top=11pt, bottom=12pt,
+     before upper={\setlength{\parskip}{5pt plus 1pt}},
+     before skip=24pt plus 4pt, after skip=8pt]}
+  {\end{tcolorbox}}
+
+% Opciones de respuesta: letra en un círculo de línea fina. En el
+% solucionario, la letra correcta va en un círculo lleno.
+\newcommand{\circulo}[3]{%
+  \tcbox[on line, enhanced, circular arc, boxrule=0.5pt, colframe=colornivel!#1, colback=#2,
+    boxsep=0pt, left=0pt, right=0pt, top=0pt, bottom=0pt]{%
+    \makebox[11pt][c]{\rule[-3.2pt]{0pt}{11pt}\sffamily\scriptsize #3}}}
+\newcommand{\letraopcion}[1]{\circulo{60}{white}{\color{colornivel}#1}}
+\makeatletter
+\newlist{opciones}{enumerate}{1}
+\setlist[opciones]{label=\letraopcion{\alph*}, leftmargin=19pt, labelsep=7pt,
+  labelwidth=12pt, align=left, itemsep=3.5pt, topsep=4pt}
+\newenvironment{opcionescortas}
+  {\setlength{\multicolsep}{6pt}\setlength{\columnsep}{14pt}\raggedcolumns
+   \begin{multicols}{2}\begin{opciones}[topsep=0pt]}
+  {\end{opciones}\end{multicols}}
+\newenvironment{opcioncodigo}
+  {\begin{minipage}[t]{\linewidth}\vspace{-13pt}}
+  {\end{minipage}\par\vspace{9pt}}
+% Números romanos en minúscula. babel los cambia por versalitas en español.
+\newcommand{\romanomenor}[1]{\expandafter\@romanomenor\csname c@#1\endcsname}
+\newcommand{\@romanomenor}[1]{\romannumeral#1}
+\AddEnumerateCounter{\romanomenor}{\@romanomenor}{viii}
+\newlist{incisos}{enumerate}{1}
+\setlist[incisos]{label={\rmfamily\itshape\color{colornivel}\romanomenor*},
+  leftmargin=18pt, labelsep=6pt, labelwidth=12pt, align=left, itemsep=3pt, topsep=4pt}
+\makeatother
+
+% Solucionario: letra correcta y respuesta de ejemplo
+\newcommand{\respuestaletra}[1]{%
+  {\rmfamily\itshape\color{colornivel}Respuesta}\hspace{4pt}%
+  \circulo{100}{colornivel}{\bfseries\color{white}#1}\hspace{6pt}\ignorespaces}
+\newtcolorbox{respuestaejemplo}{enhanced, unbreakable, sharp corners, boxrule=0pt, frame hidden,
+  colback=colornivel!5, borderline west={1pt}{0pt}{colornivel},
+  left=13pt, right=13pt, top=8pt, bottom=8pt, boxsep=0pt, before skip=11pt plus 2pt, after skip=11pt plus 2pt,
+  before upper={\setlength{\parskip}{5pt plus 1pt}%
+    {\rmfamily\itshape\color{colornivel}Respuesta de ejemplo\par}}}
 
 % --- Soporte manual para caracteres Unicode tipo bloque (sparklines) ---
 \DeclareUnicodeCharacter{2581}{\rule{1ex}{0.2ex}} % ▁
@@ -60,35 +310,7 @@
 \DeclareUnicodeCharacter{2587}{\rule{1ex}{1.4ex}} % ▇
 \DeclareUnicodeCharacter{2588}{\rule{1ex}{1.6ex}} % █
 
-
-% ================================================================
-% === NUEVA SECCIÓN 1: Configuración global de figuras ============
-% ================================================================
-
-\usepackage{graphicx}
-\usepackage{float}
-
-% Hacer que todas las imágenes usen el ancho del texto por defecto
-\setkeys{Gin}{width=\linewidth}
-
-% Centrar las figuras y evitar flotación excesiva
-\makeatletter
-\setlength{\@fptop}{0pt}          % sin espacio extra arriba
-\setlength{\@fpbot}{0pt plus 1fil}% relleno inferior flexible
-\makeatother
-
-% Asegurar que los chunks de figuras de Quarto usen [H] (colocar "aquí")
-\floatplacement{figure}{H}
-
-% Ajustar separación y proporciones
-\setlength{\textfloatsep}{12pt}  % espacio entre texto y figura
-\setlength{\intextsep}{8pt}
-
-
-% ================================================================
-% === NUEVA SECCIÓN 2: Soporte para caracteres Unicode comunes ===
-% ================================================================
-
+% --- Símbolos -------------------------------------------------------
 \usepackage{newunicodechar}
 
 % Equivalencias comunes (evita warnings por ≈, Δ, etc.)

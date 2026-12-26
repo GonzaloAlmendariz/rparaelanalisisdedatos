@@ -1,3 +1,8 @@
+```{r}
+#| include: false
+source("estilos/configurar.R")
+```
+
 # Fundamentos de la Estadística
 
 La estadística tiene una presencia constante en nuestra vida, aunque rara vez le prestemos atención. Está en las decisiones que tomamos, en las recomendaciones que recibimos y en cómo entendemos el mundo que nos rodea.
@@ -16,7 +21,7 @@ En este proceso, la estadística nos permite organizar y describir los datos de 
 
 Para hacer el viaje más ameno, en los primeros capítulos nos aventuraremos junto a ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor será nuestra compañera, mostrando, a través de sus propias experiencias y aprendizajes, los desafíos, dudas y obstáculos que surgen al aplicar la estadística en la investigación social.
 
-![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="494"}
+![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="80%"}
 
 La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. Pero, ¿a qué herramientas nos referimos? @agresti2018 divide los métodos en tres categorías: diseño, descripción e inferencia.
 
@@ -49,7 +54,14 @@ Para poder sistematizar la información debemos tener claro la diferencia entre 
 
 Un **conjunto de datos** es una colección organizada de todas las observaciones recolectadas. Por lo general, se presenta en formato tabular, donde las filas representan las observaciones y las columnas representan las variables.
 
-![Elaboración propia](images/figuras/observacion-y-variable-lima.png)
+```{r}
+#| label: fig-observacion-lima
+#| fig-cap: "Observación y variable en un conjunto de datos de Lima"
+#| fig-asp: 0.46
+#| echo: false
+fig_observacion("Distrito", c("Comas", "San Juan de Miraflores", "Surco",
+                              "San Juan de Lurigancho", "Comas", "Miraflores"))
+```
 
 ## Variables y variabilidad
 
@@ -123,19 +135,87 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
 
 -   **Aleatorio simple:** Cada miembro de la población tiene la misma probabilidad de ser seleccionado. Por ejemplo, en un estudio sobre la percepción de los servicios municipales en una ciudad, se obtiene una lista de los residentes inscritos en el padrón electoral. Luego, asigna un número a cada residente y selecciona al azar a 300 personas. Este enfoque asegura que cada persona de la ciudad tenga la misma probabilidad de ser seleccionada.
 
-    ![Elaboración propia](images/figuras/muestreo-aleatorio-simple.png)
+    ```{r}
+    #| label: fig-muestreo-simple
+    #| fig-cap: "Muestreo aleatorio simple: 8 personas elegidas al azar entre 32"
+    #| fig-asp: 0.33
+    #| echo: false
+    cuadricula <- expand.grid(x = 0.7 + 1.22 * 0:7, y = 1 + 0.65 * 3:0)
+    cuadricula$elegida <- seq_len(32) %in% c(2, 7, 10, 13, 20, 23, 25, 30)
+    lienzo(3.3) + personas(cuadricula, 1.1) + leyenda_personas(2.6, 0.3)
+    ```
 
 -   **Estratificado:** Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.
 
-    ![Elaboración propia](images/figuras/muestreo-estratificado.png)
+    ```{r}
+    #| label: fig-muestreo-estratificado
+    #| fig-cap: "Muestreo estratificado: selección al azar de un tercio de cada estrato"
+    #| fig-asp: 0.41
+    #| echo: false
+    estratos <- data.frame(nombre = c("Primaria", "Secundaria", "Superior"),
+                           x = c(0.05, 2.67, 6.77), columnas = c(3, 5, 4))
+    estratos$ancho <- estratos$columnas * 0.74 + 0.2
+    gente <- do.call(rbind, lapply(1:3, function(i) {
+      data.frame(expand.grid(x = estratos$x[i] + 0.47 + 0.74 * (seq_len(estratos$columnas[i]) - 1),
+                             y = 1.05 + 0.66 * 2:0))
+    }))
+    gente$elegida <- seq_len(nrow(gente)) %in% c(2, 4, 9, 11, 14, 17, 21, 23, 26, 31, 33, 36)
+    lienzo(4.1) +
+      geom_rect(data = estratos, aes(xmin = x, xmax = x + ancho, ymin = 0.65, ymax = 3.3),
+                fill = "#F4F1F2") +
+      geom_text(data = estratos, aes(x = x + ancho / 2, y = 3.02, label = nombre),
+                size = 2.9, fontface = "bold") +
+      rotulo(5, 3.75, "Estratos según el nivel educativo") +
+      personas(gente, 1.05) +
+      leyenda_personas(2.6, 0.27)
+    ```
 
 -   **Sistemático:** Se selecciona cada "k-ésimo" individuo de una lista organizada. Por ejemplo, en una encuesta sobre hábitos de consumo en mercados locales, se obtiene una lista de 1,000 comerciantes registrados. Se decide seleccionar a cada décimo comerciante de la lista (k=10), comenzando por un número inicial que se elige al azar. Este método es práctico, especialmente cuando se trabaja con grandes poblaciones.
 
-    ![Elaboración propia](images/figuras/muestreo-sistematico.png)
+    ```{r}
+    #| label: fig-muestreo-sistematico
+    #| fig-cap: "Muestreo sistemático: una de cada cuatro personas de la lista (k = 4)"
+    #| fig-asp: 0.36
+    #| echo: false
+    lista <- expand.grid(x = 0.55 + 0.81 * 0:11, y = c(2.75, 1.4))
+    lista$orden <- seq_len(24)
+    lista$elegida <- lista$orden %% 4 == 2
+    elegidas <- subset(lista, elegida)
+    # Tramos de k personas entre dos seleccionadas de la misma fila
+    tramos <- subset(elegidas, orden %% 12 != 10)
+    lienzo(3.6) +
+      personas(lista, 1.1) +
+      geom_text(data = lista, aes(x, y - 0.42, label = orden), size = 2.3) +
+      geom_segment(data = tramos, aes(x = x, xend = x + 0.81 * 4, y = y + 0.42, yend = y + 0.42),
+                   linewidth = 0.4, arrow = grid::arrow(length = grid::unit(4, "pt"), ends = "both")) +
+      geom_label(data = tramos, aes(x = x + 0.81 * 2, y = y + 0.42, label = "k = 4"), size = 2.5,
+                 fill = "white", linewidth = 0) +
+      leyenda_personas(2.6, 0.3)
+    ```
 
 -   **Por conglomerados:** Se divide la población en grupos naturales, como barrios o comunidades, y se seleccionan algunos de estos conglomerados para estudiar a todos sus miembros. Por ejemplo, en un estudio sobre acceso a educación en comunidades rurales, se seleccionan tres provincias al azar dentro de una región. Luego, en cada provincia, se eligen dos distritos y se encuestan a todas las familias de estos distritos. Este método reduce los costos y el tiempo necesario para cubrir grandes áreas geográficas.
 
-    ![Elaboración propia](images/figuras/muestreo-conglomerados.png)
+    ```{r}
+    #| label: fig-muestreo-conglomerados
+    #| fig-cap: "Muestreo por conglomerados: tres distritos elegidos al azar, con todos sus habitantes"
+    #| fig-asp: 0.45
+    #| echo: false
+    grupos <- expand.grid(col = 0:2, fila = 1:0)
+    grupos$x <- 0.1 + 3.35 * grupos$col
+    grupos$y <- 0.65 + 1.95 * grupos$fila
+    grupos$elegido <- c(TRUE, FALSE, FALSE, FALSE, TRUE, TRUE)
+    gente <- do.call(rbind, lapply(1:6, function(i) {
+      data.frame(expand.grid(x = grupos$x[i] + 0.45 + 0.73 * 0:3, y = grupos$y[i] + c(0.95, 0.33)),
+                 elegida = grupos$elegido[i])
+    }))
+    lienzo(4.5) +
+      geom_rect(data = grupos, aes(xmin = x, xmax = x + 3.1, ymin = y, ymax = y + 1.75),
+                fill = "#F4F1F2", colour = ifelse(grupos$elegido, magenta, NA), linewidth = 0.8) +
+      geom_text(data = grupos, aes(x = x + 0.15, y = y + 1.5, label = paste("Distrito", 1:6)),
+                hjust = 0, size = 2.7, fontface = "bold") +
+      personas(gente, 1) +
+      leyenda_personas(2.6, 0.27)
+    ```
 
 **Técnicas de muestreo no probabilístico**
 
@@ -151,14 +231,18 @@ En la siguiente simulación puedes extraer muestras de un mismo distrito con cin
 
 ### Comparación de métodos de muestreo
 
-| **Método** | **Probabilístico** | **Ventajas** | **Limitaciones** |
-|------------------|------------------|------------------|------------------|
+La @tbl-muestreo resume las ventajas y limitaciones de los métodos descritos.
+
+| **Método** | **Tipo** | **Ventajas** | **Limitaciones** |
+|------------------|-----------------|--------------------------------|---------------------------------|
 | **Aleatorio simple** | Probabilístico | Igualdad en la probabilidad de inclusión, sencillo. | Puede no representar subgrupos pequeños o diversos. |
 | **Estratificado** | Probabilístico | Representación garantizada de subgrupos importantes. | Requiere información previa sobre los estratos. |
 | **Sistemático** | Probabilístico | Eficiente y fácil de aplicar. | Introduce sesgo si hay patrones en la lista. |
 | **Por conglomerados** | Probabilístico | Práctico y económico para poblaciones grandes y dispersas. | Menor precisión si las personas de un mismo conglomerado se parecen mucho entre sí. |
 | **Por conveniencia** | No probabilístico | Rápido y económico. | Alta probabilidad de sesgo y falta de representatividad. |
 | **Intencional** | No probabilístico | Útil para temas específicos o grupos únicos. | Depende del criterio del investigador, no es generalizable. |
+
+: Métodos de muestreo, ventajas y limitaciones {#tbl-muestreo}
 
 Elegir el método de muestreo adecuado depende de los objetivos del estudio, las características de la población y los recursos disponibles.
 
@@ -236,74 +320,77 @@ La **Estadística Inferencial** generaliza los hallazgos de la muestra a la pobl
 
 ## Ejercicios
 
-**1.En un estudio sobre hábitos de transporte, los investigadores registran:**
+Las respuestas explicadas están en el solucionario, al final del libro.
 
--   Tipo de transporte utilizado (bus, taxi, bicicleta),
+### Comprensión {.unnumbered .unlisted}
 
--   Tiempo de viaje diario (en minutos),
+**1.** En un estudio sobre hábitos de transporte se registran el tipo de transporte utilizado (bus, taxi, bicicleta), el tiempo de viaje diario en minutos y el nivel de satisfacción (muy satisfecho, satisfecho, neutral, insatisfecho, muy insatisfecho). ¿Cuál de las siguientes clasificaciones es correcta?
 
--   Nivel de satisfacción (Muy satisfecho, Satisfecho, Neutral, Insatisfecho, Muy insatisfecho).
+a)  Tiempo de viaje: continua. Tipo de transporte: nominal. Nivel de satisfacción: ordinal.
+b)  Tiempo de viaje: discreta. Tipo de transporte: ordinal. Nivel de satisfacción: nominal.
+c)  Tiempo de viaje: continua. Tipo de transporte: ordinal. Nivel de satisfacción: nominal.
+d)  Tiempo de viaje: discreta. Tipo de transporte: nominal. Nivel de satisfacción: ordinal.
 
-¿Cuál de las siguientes clasificaciones de variables es correcta?
+**2.** En un censo escolar se registran la edad, el grado cursado y la asignatura preferida de cada estudiante. ¿Cuál es la unidad de observación?
 
-\
-a) Tiempo de viaje: Continua; Tipo de transporte: Nominal; Nivel de satisfacción: Ordinal\
-b) Tiempo de viaje: Discreta; Tipo de transporte: Ordinal; Nivel de satisfacción: Nominal\
-c) Tiempo de viaje: Continua; Tipo de transporte: Ordinal; Nivel de satisfacción: Nominal\
-d) Tiempo de viaje: Discreta; Tipo de transporte: Nominal; Nivel de satisfacción: Ordinal
+a)  La escuela
+b)  El grado escolar
+c)  La asignatura
+d)  El estudiante
 
-**2.Un investigador desea estudiar la percepción de seguridad en parques de una ciudad. Para ello, utiliza un listado de todos los visitantes registrados y selecciona al azar 200 personas. ¿Qué método de muestreo está utilizando?**
+**3.** Para un estudio sobre el uso del transporte público, se divide a la población según su nivel socioeconómico (alto, medio, bajo) y se selecciona al azar una muestra proporcional de cada grupo. ¿Qué tipo de muestreo se aplica?
 
-\
-a) Muestreo por conglomerados\
-b) Muestreo aleatorio simple\
-c) Muestreo estratificado\
-d) Muestreo por conveniencia
+a)  Aleatorio simple
+b)  Estratificado
+c)  Sistemático
+d)  Por conglomerados
 
-**3.En un censo escolar, se registran datos como "Edad", "Grado cursado" y "Preferencia por asignaturas". ¿Cuál es la unidad de observación?**
+**4.** Un equipo tiene la lista de 5000 usuarios de una biblioteca. Elige al azar un punto de inicio y, desde allí, selecciona a una de cada diez personas de la lista. ¿Qué tipo de muestreo utiliza?
 
-\
-a) La escuela\
-b) El grado escolar\
-c) Las asignaturas\
-d) El estudiante
+a)  Aleatorio simple
+b)  Sistemático
+c)  Estratificado
+d)  Por conveniencia
 
-**4.Para un estudio sobre el uso de transporte público, se divide a la población en grupos según su nivel socioeconómico (alto, medio, bajo) y se selecciona aleatoriamente una muestra proporcional de cada grupo. ¿Qué tipo de muestreo se está aplicando?**
+**5.** Una investigadora elabora una tabla con el tiempo promedio de espera de las personas encuestadas en los paraderos de cada distrito. ¿Qué tipo de análisis realiza?
 
-\
-a) Muestreo aleatorio simple\
-b) Muestreo estratificado\
-c) Muestreo sistemático\
-d) Muestreo por conglomerados
+a)  Estadística descriptiva
+b)  Un intervalo de confianza
+c)  Una prueba de hipótesis
+d)  Un modelo de regresión
 
-**5.Un investigador organiza una tabla para mostrar el tiempo promedio de espera en paradas de buses según diferentes distritos. ¿Qué tipo de análisis está realizando?**
+### Aplicación {.unnumbered .unlisted}
 
-\
-a) Estadística descriptiva\
-b) Estadística inferencial\
-c) Pruebas de hipótesis\
-d) Modelos de regresión
+**6.** Una universidad quiere saber cuánto demoran sus 24000 estudiantes en llegar al campus. Selecciona al azar a 600 personas de la lista de matrícula y registra, para cada una, su distrito de residencia, los minutos que tarda en llegar y cuántos días a la semana asiste. Identifica la población, la muestra, la unidad de observación y las variables.
 
-**6.Un estudio encuentra que los tiempos de viaje (en horas) más largos se observan en usuarios de transporte público de distritos periféricos. ¿Qué tipos de variables se está utilizando para esta asociación? (2 respuestas)**
+**7.** Estas son tres filas de una base de datos sobre usuarios del transporte público. La columna `ubigeo` contiene el código oficial del distrito de residencia. En `satisfaccion`, 1 significa "muy insatisfecho" y 5, "muy satisfecho".
 
-\
-a) Variable continua\
-b) Variable categórica nominal\
-c) Variable ordinal\
-d) Variable binaria
+| id | ubigeo | minutos_viaje | viajes_semana | medio_pasaje | satisfaccion |
+|----|--------|---------------|---------------|--------------|--------------|
+| 1  | 150101 | 35.5          | 10            | Sí           | 3            |
+| 2  | 150132 | 82.0          | 12            | No           | 2            |
+| 3  | 150110 | 64.5          | 6             | No           | 4            |
 
-**7.Un investigador selecciona una muestra de cada décima persona en una lista de usuarios de transporte público. ¿Qué tipo de muestreo está utilizando?**
+Clasifica las variables desde `ubigeo` hasta `satisfaccion`. Después indica en cuáles no tiene sentido calcular un promedio, aunque sus valores sean números.
 
-\
-a) Muestreo aleatorio simple\
-b) Muestreo sistemático\
-c) Muestreo estratificado\
-d) Muestreo por conveniencia
+**8.** Identifica el tipo de muestreo de cada situación, indica si es probabilístico y señala una limitación.
 
-**8.Un estudio clasifica a los usuarios según su nivel de satisfacción con el transporte (Muy satisfecho, Satisfecho, Neutral, Insatisfecho, Muy insatisfecho). ¿Qué tipo de variable es el nivel de satisfacción?**
+i)  Una organización difunde un cuestionario en sus redes sociales y analiza las respuestas de quienes decidieron contestar.
+ii) Una dirección regional de educación selecciona al azar 12 colegios y encuesta a todos sus docentes.
+iii) Un estudio sobre gestión municipal entrevista a diez exalcaldes elegidos por su experiencia.
 
-\
-a) Continua\
-b) Discreta\
-c) Ordinal\
-d) Nominal
+**9.** A partir de una encuesta con una muestra aleatoria de 800 votantes, un informe presenta los siguientes resultados. Indica cuáles son descriptivos y cuáles son inferenciales.
+
+i)  El 58% de las personas encuestadas declaró estar interesada en la política.
+ii) Con un 95% de confianza, entre el 54.6% y el 61.4% del electorado está interesado en la política.
+iii) La edad mediana de la muestra es de 41 años.
+iv) Se rechaza la hipótesis de que el interés en la política es igual entre votantes urbanos y rurales.
+
+### Caso {.unnumbered .unlisted}
+
+**10.** Un equipo de investigación quiere responder la siguiente pregunta: ¿las personas que viajan más tiempo en transporte público están menos satisfechas con el servicio? Escribe un diseño breve, de una página como máximo, que incluya:
+
+-   La población y la unidad de observación.
+-   El tipo de muestreo, con la razón por la que lo eliges.
+-   Al menos tres variables, con su tipo y sus valores posibles.
+-   Un análisis descriptivo y uno inferencial que ayuden a responder la pregunta.

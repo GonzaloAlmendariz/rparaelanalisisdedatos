@@ -1,0 +1,40 @@
+<!-- En el celular, las tablas del texto que no caben se muestran como fichas:
+     una por fila, con el nombre de cada columna. Estilos en styles.css. -->
+<script>
+(function () {
+  const celular = window.matchMedia("(max-width: 767.98px)");
+  const tablas = [...document.querySelectorAll("main.content table")].filter(
+    (t) => !t.closest(".resultado, .cell-output") && t.tHead && t.tHead.rows.length === 1 && t.tHead.rows[0].cells.length > 2
+  );
+
+  tablas.forEach((t) => {
+    const rotulos = [...t.tHead.rows[0].cells];
+    [...t.tBodies].forEach((cuerpo) => [...cuerpo.rows].forEach((fila) => {
+      if (fila.cells.length !== rotulos.length) return;
+      [...fila.cells].forEach((celda, i) => {
+        const valor = document.createElement("div");
+        valor.className = "ficha-valor";
+        valor.append(...celda.childNodes);
+        const rotulo = document.createElement("div");
+        rotulo.className = "ficha-rotulo";
+        rotulo.setAttribute("aria-hidden", "true");
+        rotulo.append(...[...rotulos[i].cloneNode(true).childNodes]);
+        celda.append(rotulo, valor);
+      });
+    }));
+  });
+
+  function ajustar() {
+    tablas.forEach((t) => {
+      t.classList.remove("en-fichas");
+      if (celular.matches && t.scrollWidth > t.clientWidth + 1) t.classList.add("en-fichas");
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Las fórmulas cambian el ancho de las tablas cuando terminan de dibujarse
+    window.MathJax?.startup?.promise?.then(ajustar);
+  });
+  celular.addEventListener("change", ajustar);
+})();
+</script>

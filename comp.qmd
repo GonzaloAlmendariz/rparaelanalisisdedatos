@@ -4,6 +4,11 @@ execute:
   message: false
 ---
 
+```{r}
+#| include: false
+source("estilos/configurar.R")
+```
+
 # Comparando grupos
 
 En las ciencias sociales, es común que surjan preguntas sobre cómo difieren dos grupos en relación con un aspecto particular de interés. ¿Las mujeres dedican más tiempo al trabajo no remunerado que los hombres? ¿Los votantes urbanos muestran un mayor apoyo a políticas progresistas en comparación con los votantes rurales? Cuando comparamos dos grupos, lo que buscamos es identificar si existen patrones, diferencias o similitudes que podamos entender e interpretar sobre el fenómeno que estamos estudiando. Por ejemplo, si nos interesa el tiempo promedio que hombres y mujeres dedican a actividades de ocio, nuestra atención se centrará en observar si existe una diferencia notable entre los grupos y qué podría **explicar esta variación**.
@@ -24,6 +29,7 @@ Este capítulo explora cómo comparar dos grupos cuando trabajamos con variables
 
 ```{r}
 library(tidyverse)
+source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 ```
 
 Ahora, el capítulo anterior, discutimos cómo la estimación nos permite aproximarnos al verdadero valor de un parámetro poblacional, como la media o la proporción, a partir de una muestra representativa. Gracias al Teorema del Límite Central, sabemos que si tomamos múltiples muestras de una población, los estadísticos obtenidos (como la media muestral) seguirán aproximadamente una distribución normal alrededor del verdadero parámetro poblacional. Esto nos permite no solo estimar ese parámetro desconocido, sino también cuantificar la incertidumbre de la estimación mediante un intervalo de confianza.
@@ -58,15 +64,17 @@ library(psych)
 describeBy(ocio$horas_ocio, ocio$genero)
 ```
 
-Esto nos permite comparar cómo varían las horas de ocio entre ambos grupos, pero una manera aún más intuitiva de explorar estas diferencias es mediante una representación gráfica. Para ello, utilizamos un **boxplot**, que nos muestra la distribución del tiempo de ocio según el género.
+Esto nos permite comparar cómo varían las horas de ocio entre ambos grupos, pero una manera aún más intuitiva de explorar estas diferencias es mediante una representación gráfica. Para ello, utilizamos un **diagrama de caja**, que nos muestra la distribución del tiempo de ocio según el género.
 
 ```{r}
+#| label: fig-ocio-caja
+#| fig-cap: "Horas de ocio semanales por género"
+#| fig-asp: 0.36
 ocio %>% 
-  ggplot(aes(x = genero, y = horas_ocio, fill = genero)) +
-  geom_boxplot() +
-  labs(title = 'Horas de ocio semanal por género', 
-       y = 'Cantidad de horas') +
-  theme_minimal()
+  ggplot(aes(x = horas_ocio, y = genero)) +
+  geom_boxplot(fill = '#D5DAFA', outlier.color = '#A0134F') +
+  labs(x = 'Horas de ocio a la semana',
+       y = 'Género')
 ```
 
 El gráfico muestra una diferencia en la distribución entre los grupos. La clave aquí es *qué tan diferentes* son como para poder afirmar que el género está asociado a las horas de ocio o *explica* parte de su *variación*.
@@ -97,66 +105,40 @@ Por lo que la diferencia de medias $\Delta \bar{x}$ es: $$
 \Delta \bar{x} = \bar{x}_{Hombres} - \bar{x}_{Mujeres} = 15.7 - 12.1 = 3.6
 $$ La distribución de ambos grupos es la siguiente
 
-```{r, echo=FALSE, warning=FALSE}
-library(ggplot2)
-library(dplyr)
-
-# === Datos agregados por grupo ===
+```{r}
+#| label: fig-ocio-diferencia
+#| fig-cap: "Distribución de las horas de ocio y diferencia entre las medias"
+#| fig-asp: 0.5
+#| echo: false
 medias <- ocio %>%
   group_by(genero) %>%
-  summarise(media = mean(horas_ocio, na.rm = TRUE), .groups = "drop") %>%
-  arrange(desc(media))
+  summarise(media = mean(horas_ocio))
+media_hombres <- medias$media[medias$genero == "hombre"]
+media_mujeres <- medias$media[medias$genero == "mujer"]
 
-# Si hubiera más de 2 grupos, toma los 2 con mayor media (ajusta si prefieres por frecuencia)
-if (nrow(medias) > 2) {
-  medias <- medias %>% slice_max(order_by = media, n = 2)
-}
+densidad <- ggplot_build(
+  ggplot(ocio, aes(x = horas_ocio, fill = genero)) + geom_density()
+)$data[[1]]
+tope <- max(densidad$y)
 
-# Grupos y medias
-g1 <- as.character(medias$genero[1])
-g2 <- as.character(medias$genero[2])
-media_1 <- medias$media[1]
-media_2 <- medias$media[2]
-delta   <- as.numeric(media_1 - media_2)
-
-# Altura máxima real (para no cortar)
-p0    <- ggplot(ocio, aes(x = horas_ocio, fill = genero)) + geom_density(alpha = 0.4)
-y_max <- max(ggplot_build(p0)$data[[1]]$y, na.rm = TRUE)
-
-# Posición del texto
-x_label <- mean(c(media_1, media_2), na.rm = TRUE)
-y_label <- 0.85 * y_max
-
-# Forzar punto decimal y construir expresión con bquote()
-delta_txt <- formatC(delta, format = "f", digits = 1, decimal.mark = ".")
-# bquote con nombres arbitrarios en subíndice usando paste()
-label_expr <- bquote(
-  Delta~~bar(x)[paste(.(g1))] - bar(x)[paste(.(g2))] == .(delta_txt)
-)
-# Pasar a string para parse=TRUE (sin terminar en '==')
-label_str <- paste(deparse(label_expr), collapse = "")
-
-# === Gráfico final ===
-ggplot(ocio, aes(x = horas_ocio, fill = genero)) +
-  geom_density(alpha = 0.4) +
-  geom_vline(
-    data = medias,
-    aes(xintercept = media, color = genero),
-    linetype = "dashed", linewidth = 1
-  ) +
-  annotate(
-    "text",
-    x = x_label, y = y_label,
-    label = label_str,
-    parse = TRUE, color = "black", size = 3, hjust = 0.5
-  ) +
-  labs(
-    title = "Diferencia de medias en horas de ocio por grupo",
-    x = "Horas de ocio", y = NULL,
-    fill = "Género", color = "Género"
-  ) +
-  coord_cartesian(ylim = c(0, y_max * 1.1)) +
-  theme_minimal()
+ggplot(ocio, aes(x = horas_ocio)) +
+  geom_density(aes(fill = genero), colour = NA, alpha = 0.45) +
+  scale_fill_manual(values = c(hombre = azul, mujer = magenta)) +
+  marca(media_hombres, tope * 1.08, azul) +
+  marca(media_mujeres, tope * 1.08, magenta) +
+  annotate("segment", x = media_mujeres, xend = media_hombres, 
+           y = tope * 1.12, yend = tope * 1.12, colour = tinta, linewidth = 0.4,
+           arrow = grid::arrow(ends = "both", length = grid::unit(4, "pt"), type = "closed")) +
+  rotulo((media_mujeres + media_hombres) / 2, tope * 1.21, 
+         sprintf("Delta*bar(x)=='%.1f'", media_hombres - media_mujeres), 
+         formula = TRUE, tam = 3.2) +
+  rotulo(media_mujeres - 0.25, tope * 1.12, 
+         sprintf("Mujeres: %.1f horas", media_mujeres), h = 1, negrita = TRUE) +
+  rotulo(media_hombres + 0.25, tope * 1.12, 
+         sprintf("Hombres: %.1f horas", media_hombres), h = 0, negrita = TRUE) +
+  sin_eje_y(tope * 1.3) +
+  labs(x = "Horas de ocio a la semana") +
+  theme(legend.position = "none")
 ```
 
 ### Estimación para la diferencia de medias
@@ -247,63 +229,14 @@ $$
 
 Representado gráficamente tenemos lo siguiente:
 
-```{r, echo=FALSE, warning=FALSE}
-library(ggplot2)
-
-# --- Parámetros observados ---
-df               <- gl              # grados de libertad
-diferencia_media <- diferencia       # Δ de medias observada
-ic_min           <- round(ic[1], 2)  # límite inferior del IC 95%
-ic_max           <- round(ic[2], 2)  # límite superior del IC 95%
-
-# --- Error estándar calculado antes ---
-error_estandar  <- ee
-
-# --- Distribución t centrada en la diferencia observada (escala de Δ medias) ---
-x <- seq(diferencia_media - 4*error_estandar,
-         diferencia_media + 4*error_estandar, length.out = 1000)
-y <- dt((x - diferencia_media) / error_estandar, df) / error_estandar
-grafico_t_centrada <- data.frame(x = x, y = y)
-y_max <- max(y)
-
-# --- Etiqueta matemática "Δ x̄ = 3.6" en plotmath, via bquote -> string ---
-delta_txt  <- formatC(diferencia_media, format = "f", digits = 1, decimal.mark = ".")
-label_expr <- bquote(Delta~~bar(x) == .(delta_txt))
-label_str  <- paste(deparse(label_expr), collapse = "")
-
-ggplot(grafico_t_centrada, aes(x, y)) +
-  # Curva t centrada en la diferencia observada
-  geom_line(color = "blue", linewidth = 1) +
-
-  # Sombrear el IC
-  geom_area(
-    data = subset(grafico_t_centrada, x >= ic_min & x <= ic_max),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-
-  # Límites del IC y línea de la diferencia observada
-  geom_vline(xintercept = c(ic_min, ic_max), linetype = "dashed", color = "black") +
-  geom_vline(xintercept = diferencia_media, linetype = "solid", color = "darkgreen", linewidth = 1) +
-
-  # Etiquetas de los límites (texto plano)
-  annotate("text", x = ic_min - 0.15*abs(ic_max - ic_min), y = y_max * 0.80,
-           label = paste0("IC Min: ", ic_min), hjust = 1, color = "black", size = 3) +
-  annotate("text", x = ic_max + 0.15*abs(ic_max - ic_min), y = y_max * 0.80,
-           label = paste0("IC Max: ", ic_max), hjust = 0, color = "black", size = 3) +
-
-  # Etiqueta verde para Δ x̄, un poco por encima del pico y a la derecha del centro
-  annotate("text",
-           x = diferencia_media + 0.25*abs(ic_max - ic_min), y = y_max * 0.62,
-           label = label_str, parse = TRUE, color = "darkgreen", size = 3.4, hjust = 0) +
-
-  labs(
-  title = "Intervalo de confianza de la diferencia de medias (t)",
-  subtitle = bquote("IC 95% con gl =" ~ .(df) ~ "| SE" ~ "\u2248" ~ .(formatC(error_estandar, format = "f", digits = 3))),
-  x = bquote("Diferencia de medias (" * Delta * bar(x) * ")"),
-  y = "Densidad"
-) +
-  coord_cartesian(ylim = c(0, y_max * 1.08)) +
-  theme_minimal()
+```{r}
+#| label: fig-ic-ocio
+#| fig-cap: "Intervalo de confianza del 95 % para la diferencia de medias"
+#| fig-asp: 0.45
+#| echo: false
+fig_intervalo(function(x) dt((x - diferencia) / ee, gl), 
+              diferencia, ic, ee, sprintf("Delta*bar(x)=='%.1f'", diferencia), 2,
+              "Diferencia de medias (hombres menos mujeres, en horas)")
 ```
 
 Las pruebas t también pueden utilizarse para comparar dos medias, con una ligera modificación en el código, debemos especificar nuestra variable respuesta y explicativa utilizando `~`, se puede leer como la variable ocio está explicada (`~`) a través de la variable género.
@@ -458,81 +391,15 @@ $$
 
 El valor $t = 10.66$ indica que la diferencia observada ($3.6$) está a 10.66 $EE$ de distancia de lo esperado bajo $H_0$. Recuerda que este estadístico se compara con el **valor crítico** $t_{\alpha/2}$ de la distribución t con los grados de libertad que calculamos, para determinar si se encuentra en la **zona de rechazo**. Aquí una representación gráfica, nota como el valor observado se encuentra en el área de rechazo.
 
-```{r, echo=FALSE, warning=FALSE}
-library(ggplot2)
-
-# --- Parámetros del contraste ---
-df                 <- gl         # grados de libertad
-error_estandar     <- ee         # EE estimado
-diferencia_obs     <- diferencia # Δ observada (hombres - mujeres)
-tcrit              <- qt(0.975, df)  # crítico bilateral 95%
-ic_min             <- -tcrit * error_estandar
-ic_max             <-  tcrit * error_estandar
-
-# --- Rango X: que incluya ±4*SE y también la diferencia observada ---
-span_se <- 4 * error_estandar
-x_min   <- min(-span_se, diferencia_obs - 1*error_estandar)
-x_max   <- max( span_se, diferencia_obs + 1*error_estandar)
-
-# Distribución t nula centrada en 0 (escala de diferencias de medias)
-x <- seq(x_min, x_max, length.out = 1000)
-y <- dt(x / error_estandar, df) / error_estandar
-grafico_nulo <- data.frame(x, y)
-y_max <- max(y)
-
-# Etiqueta matemática para Δ x̄ (plotmath, robusto)
-delta_txt  <- formatC(diferencia_obs, format = "f", digits = 1, decimal.mark = ".")
-label_expr <- bquote(Delta~~bar(x) == .(delta_txt))
-label_str  <- paste(deparse(label_expr), collapse = "")
-
-# Offsets para textos
-dx <- 0.10 * (ic_max - ic_min)
-
-ggplot(grafico_nulo, aes(x, y)) +
-  # Curva nula
-  geom_line(color = "blue", linewidth = 1) +
-
-  # Sombras de rechazo (colas)
-  geom_area(
-    data = subset(grafico_nulo, x <= ic_min),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-  geom_area(
-    data = subset(grafico_nulo, x >= ic_max),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-
-  # Límites críticos (± tcrit * SE) y línea de Δ observada
-  geom_vline(xintercept = c(ic_min, ic_max), linetype = "dashed", color = "black") +
-  geom_vline(xintercept = 0,                linetype = "solid",  color = "black",    linewidth = 0.8) +  # H0: Δ=0
-  geom_vline(xintercept = diferencia_obs,    linetype = "solid",  color = "darkgreen", linewidth = 1) +
-
-  # Etiquetas de límites (texto plano)
-  annotate("text",
-           x = ic_min - dx, y = y_max * 0.85,
-           label = paste0("Límite izq: ", round(ic_min, 2)),
-           hjust = 1, color = "black", size = 3) +
-  annotate("text",
-           x = ic_max + dx, y = y_max * 0.85,
-           label = paste0("Límite der: ", round(ic_max, 2)),
-           hjust = 0, color = "black", size = 3) +
-
-  # Etiqueta de Δ x̄ (un poco a la izquierda de la línea verde)
-  annotate("text",
-           x = diferencia_obs - dx, y = y_max * 0.62,
-           label = label_str, parse = TRUE, color = "darkgreen", size = 3.4, hjust = 1) +
-
-  labs(
-    title = "Distribución nula para la diferencia de medias (t)",
-    subtitle = paste0("gl = ", df,
-                      " | SE ≈ ", formatC(error_estandar, format = "f", digits = 3),
-                      " | t* ≈ ", round(tcrit, 3),
-                      " | No rechazo: [", round(ic_min, 2), ", ", round(ic_max, 2), "]"),
-    x = "Diferencia de medias (Δ)",
-    y = NULL
-  ) +
-  coord_cartesian(ylim = c(0, y_max * 1.08)) +
-  theme_minimal()
+```{r}
+#| label: fig-nula-ocio
+#| fig-cap: 'Distribución nula de la diferencia de medias ($H_0$: no hay diferencia)'
+#| fig-asp: 0.5
+#| echo: false
+fig_nula(function(x) dt(x / ee, gl), 
+         0, diferencia, c(-1, 1) * qt(0.975, gl) * ee, ee,
+         "H[0]:~Delta==0", sprintf("Delta*bar(x)=='%.1f'", diferencia), 2,
+         "Diferencia de medias (hombres menos mujeres, en horas)")
 ```
 
 El gráfico muestra la **distribución nula** y la región de rechazo para el contraste de hipótesis. La diferencia de medias observada $\Delta \bar{x} = 3.6$ está claramente fuera de la **zona de no rechazo** $[-0.67, 0.67]$, lo que indica que el resultado es altamente improbable bajo $H_0$. Esto se alinea con el valor $t = 10.66$, que nos dice que la diferencia observada está **10.66 errores estándar** alejada de lo esperado bajo $H_0$. Como el valor observado cae en la **zona de rechazo**, hay evidencia suficiente para rechazar $H_0$ y concluir que la diferencia entre los grupos es **estadísticamente significativa**.
@@ -606,20 +473,19 @@ glimpse(votantes)
 Visualizamos las proporciones de cada grupo, al ser variables categóricas utilizaremos un gráfico de barras apilado.
 
 ```{r}
+#| label: fig-apoyo-zona
+#| fig-cap: "Proporción de apoyo por zona"
+#| fig-asp: 0.5
 votantes %>%
   group_by(zona, apoyo) %>%
   summarise(n = n(), .groups = "drop") %>%
   mutate(proporcion = n / sum(n)) %>%
   ggplot(aes(x = zona, y = proporcion, fill = apoyo)) +
   # Esto permite realizar barras apiladas
-  geom_bar(stat = "identity", position = "fill") + 
-  labs(
-    title = "Proporción de apoyo por zona",
-    y = "Proporción",
-    x = "Zona",
-    fill = "Apoyo"
-  ) +
-  theme_minimal()
+  geom_bar(stat = "identity", position = "fill", width = 0.6) + 
+  labs(y = "Proporción",
+       x = "Zona",
+       fill = "Apoyo")
 ```
 
 Efectivamente hay una diferencia, realicemos un intervalo de confianza y evaluemos su significancia.
@@ -777,57 +643,14 @@ prueba_prop$conf.int
 
 El intervalo de confianza indica que, con un 95% de confianza, la diferencia en las proporciones poblacionales de apoyo entre las zonas urbanas y rurales está entre $13.6$ y $34.0\%$.
 
-```{r, echo=FALSE, warning=FALSE}
-# --- Parámetros ---
-diferencia_prop <- 0.238
-error_estandar  <- 0.05195
-ic_min          <- 0.13065069
-ic_max          <- 0.3401597
-
-# --- Distribución normal centrada ---
-x <- seq(diferencia_prop - 4*error_estandar,
-         diferencia_prop + 4*error_estandar, length.out = 1000)
-y <- dnorm(x, mean = diferencia_prop, sd = error_estandar)
-grafico_normal <- data.frame(x, y)
-y_max <- max(y)
-
-# --- Etiqueta matemática (Δ p̂) ---
-label_expr <- bquote(Delta~~hat(p) == .(round(diferencia_prop, 3)))
-label_str  <- paste(deparse(label_expr), collapse = "")
-
-dx <- 0.10 * (ic_max - ic_min)
-
-# --- Gráfico ---
-ggplot(grafico_normal, aes(x, y)) +
-  geom_line(color = "blue", linewidth = 1) +
-  geom_area(
-    data = subset(grafico_normal, x >= ic_min & x <= ic_max),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-  geom_vline(xintercept = c(ic_min, ic_max),
-             linetype = "dashed", color = "black") +
-  geom_vline(xintercept = diferencia_prop,
-             linetype = "solid", color = "darkgreen", linewidth = 1) +
-  annotate("text",
-           x = ic_min - dx, y = y_max * 0.82,
-           label = paste0("IC Min: ", round(ic_min, 3)),
-           hjust = 1, color = "black", size = 3) +
-  annotate("text",
-           x = ic_max + dx, y = y_max * 0.82,
-           label = paste0("IC Max: ", round(ic_max, 3)),
-           hjust = 0, color = "black", size = 3) +
-  annotate("text",
-           x = diferencia_prop + dx, y = y_max * 0.62,
-           label = label_str, parse = TRUE,
-           color = "darkgreen", size = 3.4, hjust = 0) +
-  labs(
-    title = "Intervalo de confianza para la diferencia de proporciones",
-    # ← aquí el cambio:
-    x = bquote("Diferencia de proporciones (" * Delta * hat(p) * ")"),
-    y = "Densidad"
-  ) +
-  coord_cartesian(ylim = c(0, y_max * 1.08)) +
-  theme_minimal()
+```{r}
+#| label: fig-ic-apoyo
+#| fig-cap: "Intervalo de confianza del 95 % para la diferencia de proporciones"
+#| fig-asp: 0.45
+#| echo: false
+fig_intervalo(function(x) dnorm(x, 0.238, 0.05195), 
+              0.238, c(0.13065069, 0.3401597), 0.05195, "Delta*hat(p)=='0.238'", 3,
+              "Diferencia de proporciones (urbana menos rural)")
 ```
 
 ### Contraste de hipótesis para la diferencia de proporciones
@@ -892,10 +715,12 @@ $$
 
 Dado que los datos son los siguientes:
 
-| Zona   | Sí ($x$) | No ($n - x$) | Total ($n$) |
-|--------|----------|--------------|-------------|
+| **Zona** | **Sí ($x$)** | **No ($n - x$)** | **Total ($n$)** |
+|-----------------------|-----------------------|-----------------------|-----------------------|
 | Urbana | 141      | 59           | 200         |
 | Rural  | 70       | 80           | 150         |
+
+: Apoyo a la propuesta según la zona {#tbl-apoyo-zona}
 
 -   Éxitos en zonas urbanas: $x_1 = 141$.
 -   Éxitos en zonas rurales: $x_2 = 70$.
@@ -1008,93 +833,17 @@ El estadístico $z = 4.51$ corresponde a un valor $p$ extremadamente pequeño ($
 
 La interpretación gráfica es la siguiente:
 
-```{r, echo=FALSE, warning=FALSE}
-# --- Parámetros del test de proporciones ---
-error_estandar <- 0.0528   # SE bajo H0
-p_nula         <- 0        # Δ bajo H0
-p_observada    <- 0.238    # Δ observada
-alpha          <- 0.05
+```{r}
+#| label: fig-nula-apoyo
+#| fig-cap: 'Distribución nula de la diferencia de proporciones ($H_0$: no hay diferencia)'
+#| fig-asp: 0.5
+#| echo: false
+ee_nulo <- 0.0528   # Error estándar bajo la hipótesis nula
 
-# Críticos (bilateral 95%)
-z_critico        <- qnorm(1 - alpha/2)
-zona_rechazo_min <- p_nula - z_critico * error_estandar
-zona_rechazo_max <- p_nula + z_critico * error_estandar
-
-# --- Rango X que asegure incluir Δ obs ---
-span  <- 4 * error_estandar
-x_min <- min(-span, p_observada - 1 * error_estandar)
-x_max <- max( span, p_observada + 1 * error_estandar)
-
-# Distribución nula N(0, SE)
-x_vals <- seq(x_min, x_max, length.out = 1000)
-y_vals <- dnorm(x_vals, mean = p_nula, sd = error_estandar)
-grafico_nulo <- data.frame(x = x_vals, y = y_vals)
-y_max <- max(y_vals)
-
-# Etiquetas matemáticas (robustas)
-lab_delta_obs_expr <- bquote(Delta~~hat(p) == .(round(p_observada, 3)))
-lab_delta_obs_str  <- paste(deparse(lab_delta_obs_expr), collapse = "")
-
-lab_delta_nula_expr <- bquote(Delta~p[0] == 0)
-lab_delta_nula_str  <- paste(deparse(lab_delta_nula_expr), collapse = "")
-
-# Offset horizontal relativo al ancho crítico
-dx <- 0.08 * (zona_rechazo_max - zona_rechazo_min)
-
-ggplot(grafico_nulo, aes(x = x, y = y)) +
-  # Curva nula
-  geom_line(color = "blue", linewidth = 1) +
-
-  # Sombras de rechazo
-  geom_area(
-    data = subset(grafico_nulo, x <= zona_rechazo_min),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-  geom_area(
-    data = subset(grafico_nulo, x >= zona_rechazo_max),
-    aes(x, y), fill = "red", alpha = 0.3
-  ) +
-
-  # Límites críticos y referencias
-  geom_vline(xintercept = c(zona_rechazo_min, zona_rechazo_max),
-             linetype = "dashed", color = "black") +
-  geom_vline(xintercept = p_nula,        color = "black",     linewidth = 0.8) +
-  geom_vline(xintercept = p_observada,   color = "darkgreen", linewidth = 1) +
-
-  # Etiquetas de límites (texto plano)
-  annotate("text",
-           x = zona_rechazo_min - dx, y = y_max * 0.85,
-           label = paste0("Rechazo: <", round(zona_rechazo_min, 3)),
-           hjust = 1, color = "black", size = 3) +
-  annotate("text",
-           x = zona_rechazo_max + dx, y = y_max * 0.85,
-           label = paste0("Rechazo: >", round(zona_rechazo_max, 3)),
-           hjust = 0, color = "black", size = 3) +
-
-  # Etiqueta de Δ observada (plotmath)
-  annotate("text",
-           x = p_observada + dx, y = y_max * 0.62,
-           label = lab_delta_obs_str, parse = TRUE,
-           color = "darkgreen", size = 3.4, hjust = 0) +
-
-  # Etiqueta de Δ nula en 0 (plotmath)
-  annotate("text",
-           x = p_nula - dx, y = y_max * 0.62,
-           label = lab_delta_nula_str, parse = TRUE,
-           color = "black", size = 3.2, hjust = 1) +
-
-  labs(
-    title    = "Distribución nula para la diferencia de proporciones",
-    subtitle = paste0(
-      "SE ≈ ", formatC(error_estandar, format = "f", digits = 4, decimal.mark = "."),
-      " | z* ≈ ", round(z_critico, 3),
-      " | No rechazo: [", round(zona_rechazo_min, 3), ", ", round(zona_rechazo_max, 3), "]"
-    ),
-    x = bquote("Diferencia de proporciones (" * Delta * hat(p) * ")"),
-    y = NULL
-  ) +
-  coord_cartesian(ylim = c(0, y_max * 1.08)) +
-  theme_minimal()
+fig_nula(function(x) dnorm(x, 0, ee_nulo), 
+         0, 0.238, c(-1, 1) * qnorm(0.975) * ee_nulo, ee_nulo,
+         "H[0]:~Delta==0", "Delta*hat(p)=='0.238'", 3,
+         "Diferencia de proporciones (urbana menos rural)")
 ```
 
 Este análisis nos permite afirmar que la diferencia observada es estadísticamente significativa al 5%, es decir, que difícilmente se explica solo por el azar.
@@ -1131,17 +880,17 @@ describeBy(rendimiento, group = NULL)
 
 Fíjate en los valores de la **media, mediana y desviación estándar** en los puntajes **antes y después** de la intervención. La media pasó de **48.38 a 57.68**, lo que sugiere una mejora en el rendimiento de los estudiantes. La **mediana** aumentó de **47 a 60**, en la misma dirección. De hecho, 43 de los 50 estudiantes subieron su puntaje. Sin embargo, la **desviación estándar también aumentó** (de **11.14 a 14.24**), lo que nos dice que los puntajes después de la intervención son más dispersos. Esto podría deberse a que algunos estudiantes mejoraron, mientras que otros se mantuvieron iguales o incluso bajaron su rendimiento. Pero la verdadera pregunta es **¿qué tan diferente es este cambio?** ¿Es demasiado grande para explicarse solo por el azar? Para responder esto, necesitamos un análisis estadístico más riguroso.
 
-Podemos visualizar la diferencia de manera más intuitiva con un **boxplot**, donde comparamos la distribución de los puntajes antes y después.
+Podemos visualizar la diferencia de manera más intuitiva con un **diagrama de caja**, donde comparamos la distribución de los puntajes antes y después.
 
 ```{r}
+#| label: fig-puntajes
+#| fig-cap: "Puntajes antes y después del programa"
+#| fig-asp: 0.45
 rendimiento %>%
   pivot_longer(cols = c(antes, después), names_to = "momento", values_to = "puntaje") %>%
-  ggplot(aes(x = momento, y = puntaje, fill = momento)) +
-  geom_boxplot() +
-  labs(title = "Distribución de puntajes antes y después del programa", 
-       x = "", y = "Puntaje") +
-  theme_minimal() +
-  theme(legend.position = "none")
+  ggplot(aes(x = momento, y = puntaje)) +
+  geom_boxplot(fill = "#D5DAFA", outlier.color = "#A0134F", width = 0.55) +
+  labs(x = "", y = "Puntaje")
 ```
 
 Vemos que efectivamente hay una diferencia. La clave aquí es determinar **qué tan grande es la diferencia y si puede explicarse solo por el azar**.
@@ -1259,12 +1008,14 @@ Imagina que Flor está investigando si existe una **diferencia en la satisfacci�
 Para medir la satisfacción, cada empleado calificó su experiencia laboral en una escala de **0 a 10**, donde:
 
 | **Puntuación** | **Nivel de Satisfacción** |
-|----------------|---------------------------|
+|--------------------------------------------|--------------------------------------------|
 | 0 - 2          | Muy insatisfecho          |
 | 3 - 4          | Insatisfecho              |
 | 5 - 6          | Neutral                   |
 | 7 - 8          | Satisfecho                |
 | 9 - 10         | Muy satisfecho            |
+
+: Escala de satisfacción laboral {#tbl-escala}
 
 ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar múltiples t-tests (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo**, lo que indicaría que las diferencias observadas **no se deben al azar**.
 
@@ -1282,7 +1033,15 @@ La distribución F tiene características particulares que la hacen adecuada par
 
 Otra propiedad importante es que la forma de la distribución F **cambia según los grados de libertad**. En cada prueba ANOVA, hay dos conjuntos de grados de libertad: uno asociado a la variabilidad entre los grupos y otro a la variabilidad dentro de los grupos. A medida que aumentan los grados de libertad, la distribución F se va pareciendo más a una distribución normal, pero sigue siendo asimétrica.
 
-![Extraído de: https://es.wikipedia.org/wiki/Distribución_F](images/figuras/distribucion-f.png)
+```{r}
+#| label: fig-distribucion-f
+#| fig-cap: "Distribución F según los grados de libertad entre grupos y dentro de los grupos"
+#| fig-asp: 0.58
+#| echo: false
+fig_familia(list("2 y 20" = function(x) df(x, 2, 20), "5 y 20" = function(x) df(x, 5, 20),
+                 "10 y 50" = function(x) df(x, 10, 50), "50 y 200" = function(x) df(x, 50, 200)),
+            c(0, 4), 1.95, "Valor de F")
+```
 
 La distribución F nos permite determinar qué tan extremo debe ser un valor F para rechazar la hipótesis nula. Valores bajos de F indican que las diferencias entre los grupos no son mayores que las diferencias dentro de ellos, mientras que valores altos sugieren que al menos un grupo es significativamente distinto. Por eso, en las pruebas ANOVA, cuando obtenemos un F suficientemente grande, podemos concluir que hay diferencias estadísticamente significativas entre los grupos analizados.
 
@@ -1325,17 +1084,18 @@ satisfaccion %>%
   )
 ```
 
-Para visualizar las diferencias en satisfacción laboral entre sectores, podemos utilizar un **boxplot**:
+Para visualizar las diferencias en satisfacción laboral entre sectores, podemos utilizar un **diagrama de caja**:
 
 ```{r}
-ggplot(satisfaccion, aes(x = sector, 
-                         y = nivel_satisfaccion, 
-                         fill = sector)) +
-  geom_boxplot() +
-  labs(title = "Distribución de la satisfacción laboral por sector",
-       x = "Sector Económico",
-       y = "Nivel de Satisfacción") +
-  theme_minimal()
+#| label: fig-satisfaccion-sector
+#| fig-cap: "Satisfacción laboral por sector económico"
+#| fig-asp: 0.42
+ggplot(satisfaccion, aes(x = nivel_satisfaccion, 
+                         y = sector)) +
+  geom_boxplot(fill = "#D5DAFA", outlier.color = "#A0134F") +
+  scale_x_continuous(breaks = seq(0, 10, 2)) +
+  labs(x = "Nivel de satisfacción",
+       y = "Sector económico")
 ```
 
 Vemos que los niveles de satisfacción varían entre los sectores, pero ¿son estas diferencias lo suficientemente grandes como para concluir que el sector está asociado a la satisfacción laboral? En otras palabras, ¿la variabilidad en la satisfacción está asociada al sector o varía de forma independiente? En ANOVA, el concepto de **independencia** significa que, si no hay relación entre el sector y la satisfacción laboral, la variabilidad en los niveles de satisfacción sería similar tanto dentro de cada sector como entre ellos. En este caso, diríamos que la satisfacción laboral es **independiente** del sector, ya que pertenecer a uno u otro no influye en la percepción de satisfacción.
@@ -1454,14 +1214,15 @@ glimpse(edu_emp)
 Para visualizar mejor la distribución, utilizamos un **gráfico de barras apiladas**:
 
 ```{r}
+#| label: fig-empleo-educacion
+#| fig-cap: "Tipo de empleo según el nivel educativo"
+#| fig-asp: 0.5
 edu_emp %>%
   ggplot(aes(x = nivel_educativo, fill = tipo_empleo)) +
-  geom_bar(position = "fill") +
-  labs(title = "Distribución del tipo de empleo según nivel educativo",
-       x = "Nivel Educativo",
+  geom_bar(position = "fill", width = 0.65) +
+  labs(x = "Nivel educativo",
        y = "Proporción",
-       fill = "Tipo de empleo") +
-  theme_minimal()
+       fill = "Tipo de empleo")
 ```
 
 Podemos observar una tendencia: a medida que aumenta el nivel educativo, la frecuencia de empleo informal se reduce y el empleo formal se vuelve más común. Sin embargo, ¿esta diferencia es lo suficientemente significativa? Es decir, ¿es suficiente para afirmar que el nivel educativo y el tipo de empleo están relacionados, o podría tratarse solo de una variación aleatoria en los datos? Para responder a esta pregunta, utilizamos la prueba de **Chi-cuadrado**, que nos permite evaluar si la distribución del empleo formal e informal varía significativamente según el nivel educativo.
@@ -1481,7 +1242,15 @@ Al igual que ANOVA utiliza la **distribución F** para comparar **varianzas entr
 
 En la prueba de Chi-cuadrado para tablas de contingencia, el estadístico $\chi^2$ mide **qué tan grandes son las diferencias entre las frecuencias observadas y las frecuencias esperadas bajo la hipótesis nula**. Si las diferencias son pequeñas, el estadístico $\chi^2$ tomará valores bajos, lo que sugiere que los grupos tienen distribuciones similares. Pero si las diferencias son grandes, el valor de $\chi^2$ será alto, lo que indica que al menos una de las categorías se aleja de lo esperado. La región de rechazo se encuentra en la **cola derecha de la distribución**, ya que valores altos de $\chi^2$ implican una mayor discrepancia entre lo observado y lo esperado.
 
-![Extraído de: https://en.wikipedia.org/wiki/Chi-squared_distribution](images/figuras/distribucion-chi-cuadrado.png)
+```{r}
+#| label: fig-chi-cuadrado
+#| fig-cap: "Distribución chi-cuadrado según los grados de libertad"
+#| fig-asp: 0.58
+#| echo: false
+fig_familia(list("1" = function(x) dchisq(x, 1), "3" = function(x) dchisq(x, 3),
+                 "6" = function(x) dchisq(x, 6), "10" = function(x) dchisq(x, 10)),
+            c(0, 22), 0.4, expression("Valor de" ~ chi^2))
+```
 
 En R, realizamos la prueba con `chisq.test()` volviendo los datos una tabla primero:
 
@@ -1515,7 +1284,7 @@ $$\
 
 El **p-valor de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo **difícilmente se explica solo por el azar**. En el análisis descriptivo observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la proporción de personas con empleo formal**.
 
-![Comparar múltiples grupos requiere atención al detalle](images/flor/flor-compara-grupos.png){fig-align="center" width="488"}
+![Comparar múltiples grupos requiere atención al detalle](images/flor/flor-compara-grupos.png){fig-align="center" width="80%"}
 
 En la siguiente simulación puedes cambiar los porcentajes de cada nivel educativo y comparar los conteos observados con los esperados.
 
@@ -1639,13 +1408,15 @@ tidy(
 ```
 
 | **Situación** | **Prueba Paramétrica** | **Alternativa No Paramétrica** |
-|----|----|----|
+|------------------------------|---------------------------------|-------------------------------------|
 | Media en una muestra | t-test para una muestra | Wilcoxon Signed-Rank Test |
 | Medias entre dos grupos | t-test para muestras independientes | Mann-Whitney U (Wilcoxon Rank-Sum) |
 | Medias en muestras relacionadas | t-test pareado | Wilcoxon Signed-Rank Test (`paired = TRUE`) |
 | Medias entre más de dos grupos | ANOVA | Kruskal-Wallis Test + Prueba de Dunn |
 | Proporción en una muestra | z-test de proporciones | Prueba Binomial |
 | Proporciones entre grupos | z-test de diferencia de proporciones | Fisher o Chi-Cuadrado |
+
+: Pruebas paramétricas y sus alternativas no paramétricas {#tbl-alternativas}
 
 ## Remuestreo e inferencia con el paquete infer
 
@@ -1741,33 +1512,20 @@ Esto significa que, con un **95% de confianza**, podemos afirmar que la media po
 Lo podemos ver gráficamente:
 
 ```{r}
-# Graficar la distribución bootstrap con el IC
+#| label: fig-boot-media
+#| fig-cap: "Distribución bootstrap de la media de alturas. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: media observada"
+#| fig-asp: 0.45
 g_bootstrap_ic = dist_bootstrap_media %>%
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, 
-                 fill = "lightblue", 
-                 color = "black", 
-                 alpha = 0.7) +
-  geom_vline(xintercept = ic_bootstrap$lower, 
-             color = "red", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = ic_bootstrap$upper, 
-             color = "red", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = mean(muestra$alturas), 
-             color = "darkgreen", 
-             linetype = "solid", 
-             size = 1) +
-  labs(title = "Distribución bootstrap de la media",
-       subtitle = "Líneas rojas: Intervalo de confianza (95%) | Línea verde: Media observada",
-       x = "Media Bootstrap",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 0.1, fill = "#7486EE", color = "white") +
+  # Límites del intervalo de confianza
+  geom_vline(xintercept = c(ic_bootstrap$lower, ic_bootstrap$upper), linetype = "dashed", linewidth = 0.8) +
+  # Valor observado
+  geom_vline(xintercept = mean(muestra$alturas), linewidth = 0.8) +
+  labs(x = "Media de cada muestra bootstrap (cm)",
+       y = "Frecuencia")
 
 g_bootstrap_ic
-
 ```
 
 Ahora, queremos investigar si la altura promedio ($\mu$) de una población es diferente de 170 cm. Bajo la hipótesis nula ($H_0$), suponemos que la media poblacional es exactamente 170 ($H_0: \mu = 170$). En `infer`, seguimos estos pasos:
@@ -1785,11 +1543,14 @@ dist_nula_media = muestra %>%
 Lo podemos ver gráficamente
 
 ```{r}
+#| label: fig-nula-media-sim
+#| fig-cap: "Distribución nula de la media de alturas en 10 000 simulaciones"
+#| fig-asp: 0.45
 g_dist_nula = dist_nula_media %>% 
-  ggplot(aes(x = stat, )) +
-  geom_histogram(fill = "lightgray", color = 'black') +
-  labs(title = 'Distribución nula de la media (reps = 10000)') +
-  theme_minimal()
+  ggplot(aes(x = stat)) +
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
+  labs(x = "Media simulada (cm)",
+       y = "Frecuencia")
 
 g_dist_nula
 ```
@@ -1816,28 +1577,22 @@ p_valor_media
 Visualmente
 
 ```{r}
+#| label: fig-nula-media-observada
+#| fig-cap: "Distribución nula y media observada. Línea discontinua: media bajo la hipótesis nula (170 cm). Línea azul: media observada"
+#| fig-asp: 0.45
 # Graficar la distribución nula con el valor observado
 g_dist_nula = dist_nula_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, 
-                 fill = "lightgray", 
-                 color = "black") +
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
+  # Media bajo la hipótesis nula
+  geom_vline(xintercept = 170, linetype = "dashed", linewidth = 0.8) +
+  # Media observada
   geom_vline(xintercept = mean(muestra$alturas), 
-             color = "red", 
-             linetype = "solid", 
-             size = 1) +
-  geom_vline(xintercept = 170, 
-             color = "blue", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  labs(title = "Distribución nula de la media",
-       subtitle = "Línea azul: Media esperada bajo H0 (170 cm) | Línea roja: Media observada",
-       x = "Media Bootstrap",
-       y = "Frecuencia") +
-  theme_minimal()
+             color = "#7486EE", linewidth = 1.2) +
+  labs(x = "Media simulada (cm)",
+       y = "Frecuencia")
 
 g_dist_nula
-
 ```
 
 Graficamos la distribución nula con las zonas de rechazo
@@ -1858,36 +1613,21 @@ $$
 $$
 
 ```{r}
+#| label: fig-rechazo-media
+#| fig-cap: "Distribución nula de la media de alturas. Líneas discontinuas: límites de la zona de rechazo. Línea azul: media observada"
+#| fig-asp: 0.45
 g_dist_nula_rechazo = dist_nula_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, 
-                 fill = "lightgray", 
-                 color = "black", 
-                 alpha = 0.7) +
-  geom_vline(xintercept = mean(muestra$alturas), 
-             color = "red", 
-             linetype = "solid", 
-             size = 1) +
-  geom_vline(xintercept = 170, 
-             color = "blue", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = zona_rechazo$lower, 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = zona_rechazo$upper, 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  labs(title = "Distribución nula con la zona de rechazo",
-  subtitle = "Líneas púrpuras: Límites de la zona de rechazo|Línea roja: Media observada",
-       x = "Media Bootstrap",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
+  # Límites de la zona de rechazo
+  geom_vline(xintercept = c(zona_rechazo$lower, zona_rechazo$upper), 
+             color = "#A0134F", linetype = "dashed", linewidth = 0.8) +
+  # Valor observado
+  geom_vline(xintercept = mean(muestra$alturas), color = "#7486EE", linewidth = 1.2) +
+  labs(x = "Media simulada (cm)",
+       y = "Frecuencia")
 
 g_dist_nula_rechazo
-
 ```
 
 ### Estimación y contraste de hipótesis para una proporción
@@ -1929,32 +1669,21 @@ IC_{95\%} \approx [0.549, 0.651]
 $$ Visualmente
 
 ```{r}
+#| label: fig-boot-proporcion
+#| fig-cap: "Distribución bootstrap de la proporción de votantes del partido A. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: proporción observada"
+#| fig-asp: 0.45
 g_bootstrap_ic_prop = dist_bootstrap_prop %>%
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.01, 
-                 fill = "lightblue", 
-                 color = "black", 
-                 alpha = 0.7) +
-  geom_vline(xintercept = ic_lower, 
-             color = "red", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = ic_upper, 
-             color = "red", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = prop_observada, 
-             color = "darkgreen", 
-             linetype = "solid", 
-             size = 1) +
-  labs(title = "Distribución bootstrap de la proporción",
-       subtitle = "Líneas rojas: Intervalo de confianza (95%) | Línea verde: Proporción observada",
-       x = "Proporción Bootstrap",
-       y = "Frecuencia") +
-  theme_minimal()
+  # Cada barra reúne tres casos de los 350
+  geom_histogram(binwidth = 3/350, fill = "#7486EE", color = "white") +
+  # Límites del intervalo de confianza
+  geom_vline(xintercept = c(ic_lower, ic_upper), linetype = "dashed", linewidth = 0.8) +
+  # Valor observado
+  geom_vline(xintercept = prop_observada, linewidth = 0.8) +
+  labs(x = "Proporción de cada muestra bootstrap",
+       y = "Frecuencia")
 
 g_bootstrap_ic_prop
-
 ```
 
 Ahora, queremos determinar si la proporción de apoyo al partido A ($p$) es diferente de 50%. Bajo la hipótesis nula ($H_0$), asumimos que la proporción poblacional es exactamente 0.5 ($H_0: p = 0.5$). En `infer`, seguimos estos pasos:
@@ -1978,20 +1707,16 @@ dist_nula_prop = apoyo %>%
 Visualizamos la distribución nula:
 
 ```{r}
+#| label: fig-nula-prop-sim
+#| fig-cap: "Distribución nula de la proporción de votantes del partido A en 10 000 simulaciones"
+#| fig-asp: 0.45
 g_dist_nula_prop = dist_nula_prop %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.01, 
-                 fill = "lightgray", 
-                 color = "black", 
-                 alpha = 0.7) +
-  labs(title = "Distribución nula de la proporción",
-       subtitle = "Generada mediante simulaciones (reps = 10,000)",
-       x = "Proporción Simulada",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 3/350, fill = "#958B90", color = "white") +
+  labs(x = "Proporción simulada",
+       y = "Frecuencia")
 
 g_dist_nula_prop
-
 ```
 
 Calculamos la proporción observada:
@@ -2032,32 +1757,21 @@ $$
 $$
 
 ```{r}
+#| label: fig-rechazo-proporcion
+#| fig-cap: "Distribución nula de la proporción de votantes del partido A. Líneas discontinuas: límites de la zona de rechazo. Línea azul: proporción observada"
+#| fig-asp: 0.45
 g_dist_nula_rechazo_prop = dist_nula_prop %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.01, 
-                 fill = "lightgray", 
-                 color = "black", 
-                 alpha = 0.7) +
-  geom_vline(xintercept = prop_observada, 
-             color = "red", 
-             linetype = "solid", 
-             size = 1) +
-  geom_vline(xintercept = zona_rechazo$lower, 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = zona_rechazo$upper, 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  labs(title = "Distribución Nula con Zona de Rechazo",
-  subtitle = "Líneas púrpuras: Límites de la zona de rechazo|Línea roja: Proporción observada",
-       x = "Proporción Simulada",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 3/350, fill = "#958B90", color = "white") +
+  # Límites de la zona de rechazo
+  geom_vline(xintercept = c(zona_rechazo$lower, zona_rechazo$upper), 
+             color = "#A0134F", linetype = "dashed", linewidth = 0.8) +
+  # Valor observado
+  geom_vline(xintercept = prop_observada, color = "#7486EE", linewidth = 1.2) +
+  labs(x = "Proporción simulada",
+       y = "Frecuencia")
 
 g_dist_nula_rechazo_prop
-
 ```
 
 ### Estimación y contraste de hipótesis de medias entre dos grupos
@@ -2100,29 +1814,18 @@ $$
 Visualizamos la distribución bootstrap con el intervalo de confianza:
 
 ```{r}
+#| label: fig-boot-dif-media
+#| fig-cap: "Distribución bootstrap de la diferencia de medias. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada"
+#| fig-asp: 0.45
 g_bootstrap_ic_dif_media = dist_bootstrap_dif_media %>%
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, 
-                 fill = "lightblue", 
-                 color = "black", 
-                 alpha = 0.7) +
-  geom_vline(xintercept = ic_lower, 
-             color = "red", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = ic_upper, 
-             color = "red", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = dif_media_observada, 
-             color = "darkgreen", 
-             linetype = "solid", 
-             size = 1) +
-  labs(title = "Distribución bootstrap de la diferencia de medias",
-  subtitle = "Líneas rojas: Intervalo de confianza (95%)|Línea verde: Diferencia observada",
-       x = "Diferencia de Medias Bootstrap",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 0.1, fill = "#7486EE", color = "white") +
+  # Límites del intervalo de confianza
+  geom_vline(xintercept = c(ic_lower, ic_upper), linetype = "dashed", linewidth = 0.8) +
+  # Valor observado
+  geom_vline(xintercept = dif_media_observada, linewidth = 0.8) +
+  labs(x = "Diferencia de medias de cada muestra bootstrap (horas)",
+       y = "Frecuencia")
 
 g_bootstrap_ic_dif_media
 ```
@@ -2143,17 +1846,14 @@ dist_nula_dif_media = ocio %>%
 Visualizamos la distribución nula:
 
 ```{r}
+#| label: fig-nula-dif-media-sim
+#| fig-cap: "Distribución nula de la diferencia de medias en 10 000 simulaciones"
+#| fig-asp: 0.45
 g_dist_nula_dif_media = dist_nula_dif_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, 
-                 fill = "lightgray", 
-                 color = "black", 
-                 alpha = 0.7) +
-  labs(title = "Distribución Nula de la diferencia de medias",
-       subtitle = "Generada mediante permutaciones (reps = 10,000)",
-       x = "Diferencia Simulada",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
+  labs(x = "Diferencia de medias simulada (horas)",
+       y = "Frecuencia")
 
 g_dist_nula_dif_media
 ```
@@ -2199,29 +1899,19 @@ $$
 Finalmente, graficamos la distribución nula con la **zona de rechazo** y la **diferencia observada**:
 
 ```{r}
+#| label: fig-rechazo-dif-media
+#| fig-cap: "Distribución nula de la diferencia de medias. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada"
+#| fig-asp: 0.45
 g_dist_nula_rechazo_dif_media = dist_nula_dif_media %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.1, 
-                 fill = "lightgray", 
-                 color = "black", 
-                 alpha = 0.7) +
-  geom_vline(xintercept = dif_media_obs, 
-             color = "red", 
-             linetype = "solid", 
-             size = 1) +
-  geom_vline(xintercept = zona_rechazo$lower, 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = zona_rechazo$upper, 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  labs(title = "Distribución Nula con Zona de Rechazo",
-       subtitle = "Líneas púrpuras: Límites de la zona de rechazo | Línea roja: Diferencia observada",
-       x = "Diferencia Simulada",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 0.1, fill = "#958B90", color = "white") +
+  # Límites de la zona de rechazo
+  geom_vline(xintercept = c(zona_rechazo$lower, zona_rechazo$upper), 
+             color = "#A0134F", linetype = "dashed", linewidth = 0.8) +
+  # Valor observado
+  geom_vline(xintercept = dif_media_obs, color = "#7486EE", linewidth = 1.2) +
+  labs(x = "Diferencia de medias simulada (horas)",
+       y = "Frecuencia")
 
 g_dist_nula_rechazo_dif_media
 ```
@@ -2266,29 +1956,18 @@ $$
 Visualizamos la distribución bootstrap con el intervalo de confianza:
 
 ```{r}
+#| label: fig-boot-dif-prop
+#| fig-cap: "Distribución bootstrap de la diferencia de proporciones. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada"
+#| fig-asp: 0.45
 g_bootstrap_ic_dif_prop = dist_bootstrap_dif_prop %>%
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.01, 
-                 fill = "lightblue", 
-                 color = "black", 
-                 alpha = 0.7) +
-  geom_vline(xintercept = ic_lower, 
-             color = "red", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = ic_upper, 
-             color = "red", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = dif_prop_observada, 
-             color = "darkgreen", 
-             linetype = "solid", 
-             size = 1) +
-  labs(title = "Distribución bootstrap de la diferencia de proporciones",
-       subtitle = "Líneas rojas: Intervalo de confianza (95%) | Línea verde: Diferencia observada",
-       x = "Diferencia de Proporciones Bootstrap",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 0.01, fill = "#7486EE", color = "white") +
+  # Límites del intervalo de confianza
+  geom_vline(xintercept = c(ic_lower, ic_upper), linetype = "dashed", linewidth = 0.8) +
+  # Valor observado
+  geom_vline(xintercept = dif_prop_observada, linewidth = 0.8) +
+  labs(x = "Diferencia de proporciones de cada muestra bootstrap",
+       y = "Frecuencia")
 
 g_bootstrap_ic_dif_prop
 ```
@@ -2309,17 +1988,15 @@ dist_nula_dif_prop = votantes %>%
 Visualizamos la distribución nula:
 
 ```{r}
+#| label: fig-nula-dif-prop-sim
+#| fig-cap: "Distribución nula de la diferencia de proporciones en 10 000 simulaciones"
+#| fig-asp: 0.45
 g_dist_nula_dif_prop = dist_nula_dif_prop %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.015, 
-                 fill = "lightgray", 
-                 color = "black", 
-                 alpha = 0.7) +
-  labs(title = "Distribución Nula de la diferencia de proporciones",
-       subtitle = "Generada mediante permutaciones (reps = 10,000)",
-       x = "Diferencia Simulada",
-       y = "Frecuencia") +
-  theme_minimal()
+  # El ancho es el cambio mínimo posible al permutar un caso de cada grupo
+  geom_histogram(binwidth = 1/150 + 1/200, fill = "#958B90", color = "white") +
+  labs(x = "Diferencia de proporciones simulada",
+       y = "Frecuencia")
 
 g_dist_nula_dif_prop
 ```
@@ -2365,29 +2042,19 @@ $$
 Finalmente, graficamos la distribución nula con la **zona de rechazo** y la **diferencia observada**:
 
 ```{r}
+#| label: fig-rechazo-dif-prop
+#| fig-cap: "Distribución nula de la diferencia de proporciones. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada"
+#| fig-asp: 0.45
 g_dist_nula_rechazo_dif_prop = dist_nula_dif_prop %>% 
   ggplot(aes(x = stat)) +
-  geom_histogram(binwidth = 0.015, 
-                 fill = "lightgray", 
-                 color = "black", 
-                 alpha = 0.7) +
-  geom_vline(xintercept = dif_prop_obs, 
-             color = "red", 
-             linetype = "solid", 
-             size = 1) +
-  geom_vline(xintercept = zona_rechazo$lower, 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  geom_vline(xintercept = zona_rechazo$upper, 
-             color = "purple", 
-             linetype = "dashed", 
-             linewidth = 1) +
-  labs(title = "Distribución Nula con Zona de Rechazo",
-       subtitle = "Líneas púrpuras: Límites de la zona de rechazo | Línea roja: Diferencia observada",
-       x = "Diferencia Simulada",
-       y = "Frecuencia") +
-  theme_minimal()
+  geom_histogram(binwidth = 1/150 + 1/200, fill = "#958B90", color = "white") +
+  # Límites de la zona de rechazo
+  geom_vline(xintercept = c(zona_rechazo$lower, zona_rechazo$upper), 
+             color = "#A0134F", linetype = "dashed", linewidth = 0.8) +
+  # Valor observado
+  geom_vline(xintercept = dif_prop_obs, color = "#7486EE", linewidth = 1.2) +
+  labs(x = "Diferencia de proporciones simulada",
+       y = "Frecuencia")
 
 g_dist_nula_rechazo_dif_prop
 ```
@@ -2410,142 +2077,103 @@ Si no se cumplen los supuestos de normalidad o homogeneidad de varianzas, se apl
 
 ## Ejercicios
 
-**1: Un investigador realiza una prueba** $t$ **de Student para comparar dos grupos y obtiene un valor de** $t = 2.5$. **Sabiendo que el valor crítico para un nivel de significancia de** $\alpha = 0.05$ **es** $t_\text{crítico} = 2.0$, **¿cuál es la conclusión correcta?**
+Las respuestas explicadas están en el solucionario, al final del libro.
 
-A)  No podemos concluir nada sin conocer los grados de libertad.
+### Comprensión {.unnumbered .unlisted}
 
-B)  Se acepta la hipótesis nula porque el valor crítico es menor.
+**1.** Un colegio quiere saber si dos métodos de enseñanza producen puntajes promedio distintos. ¿Cuáles son las hipótesis adecuadas?
 
-C)  Se rechaza la hipótesis nula porque el valor de ( t ) supera el valor crítico.
+a)  $H_0: \mu_1 \neq \mu_2$ y $H_1: \mu_1 = \mu_2$
+b)  $H_0: \mu_1 = \mu_2$ y $H_1: \mu_1 \neq \mu_2$
+c)  $H_0: \bar{X}_1 = \bar{X}_2$ y $H_1: \bar{X}_1 \neq \bar{X}_2$
+d)  $H_0: \mu_1 > \mu_2$ y $H_1: \mu_1 < \mu_2$
 
-D)  El valor crítico indica que la diferencia entre grupos no es significativa.
+**2.** El intervalo de confianza del 95% para la diferencia entre la aprobación de una política en dos regiones va de -0.02 a 0.10. ¿Cuál es la interpretación correcta?
 
-**2: Si en una prueba** $Z$ **obtenemos un valor de** $Z = -1.96$ **con un nivel de significancia del** $5\%$, **¿qué indica este resultado?**
+a)  No hay evidencia suficiente de que la aprobación difiera entre las regiones.
+b)  La aprobación es igual en ambas regiones.
+c)  Se rechaza la hipótesis nula, porque casi todo el intervalo es positivo.
+d)  La diferencia es de 10 puntos porcentuales.
 
-A)  Estamos justo en el límite del rechazo de la hipótesis nula.
+**3.** Un estudio compara el rendimiento de estudiantes que eligieron clases presenciales con el de quienes eligieron clases virtuales. Con $\alpha = 0.05$, obtiene un p-valor de 0.03. ¿Qué se puede concluir?
 
-B)  No hay evidencia para rechazar la hipótesis nula.
+a)  No se rechaza la hipótesis nula, porque el p-valor es menor que 0.05.
+b)  La diferencia entre los grupos es del 3%.
+c)  La modalidad es la causa de la diferencia de rendimiento.
+d)  Hay evidencia de una diferencia entre las medias de ambos grupos.
 
-C)  El valor $Z$ nos dice que la diferencia es altamente significativa.
+**4.** ¿Cuál es la principal ventaja de los métodos de remuestreo, como el bootstrap y la permutación?
 
-D)  Se debe hacer otra prueba porque el valor $Z$ no es válido.
+a)  Permiten hacer inferencia sin suponer una distribución teórica para el estadístico.
+b)  Corrigen los sesgos de una muestra mal seleccionada.
+c)  Siempre producen p-valores más pequeños que las pruebas paramétricas.
+d)  Aumentan la información disponible, porque generan datos nuevos.
 
-**3: Flor se ha empeñado en evaluar si existe una diferencia en la puntuación promedio de los estudiantes al utilizar dos métodos de enseñanza distintos. Su objetivo es determinar si uno de los métodos conduce a un mejor o peor desempeño académico en comparación con el otro. Para ello, debe establecer correctamente la hipótesis nula y la hipótesis alternativa. Recordemos que la hipótesis nula representa la ausencia de diferencia entre las medias poblacionales, mientras que la hipótesis alternativa indica que sí hay una diferencia significativa. ¿Cuál de las siguientes opciones es la correcta?**
+**5.** Elige la prueba adecuada para cada situación entre las siguientes: t para muestras independientes, t para muestras pareadas, ANOVA, chi-cuadrado y Mann-Whitney.
 
-A)  La hipótesis nula establece que hay una diferencia entre los métodos, mientras que la hipótesis alternativa afirma que no hay diferencia.\
-    $H_0: \mu_1 \neq \mu_2$ y $H_a: \mu_1 = \mu_2$
+i)  Se mide la ansiedad de 40 pacientes antes y después de una terapia.
+ii) Se comparan las horas de trabajo semanales en industria, comercio y servicios.
+iii) Se analiza si la confianza en el gobierno (alta, media, baja) se asocia con el grupo de edad (jóvenes, adultos, adultos mayores).
+iv) Se compara el ingreso promedio de 200 hogares urbanos y 180 rurales.
+v)  Se comparan dos grupos de 12 personas en una variable muy asimétrica y con valores atípicos.
 
-B)  La hipótesis nula indica que no hay diferencia en la puntuación promedio entre ambos métodos, mientras que la hipótesis alternativa sostiene que sí existe una diferencia. $H_0: \mu_1 = \mu_2$ y $H_a: \mu_1 \neq \mu_2$
+### Código {.unnumbered .unlisted}
 
-C)  La hipótesis nula y la alternativa se formulan en términos de medias muestrales en lugar de medias poblacionales. $H_0: \bar{X}_1 = \bar{X}_2$ y $H_a: \bar{X}_1 \neq \bar{X}_2$
+**6.** La base `rendimiento.csv` contiene el puntaje de 50 estudiantes antes y después de un programa educativo. Un informe los compara así:
 
-D)  La hipótesis nula afirma que el primer método es mejor que el segundo, mientras que la hipótesis alternativa establece que el segundo método es superior al primero.\
-    $H_0: \mu_1 > \mu_2$ y $H_a: \mu_1 < \mu_2$
+``` r
+rendimiento = read_csv("datos/rendimiento.csv")
 
-**4.Se quiere comparar las medias de dos grupos diferentes con distribución normal y varianzas desconocidas. ¿Qué prueba se debería usar?**\
-A. ANOVA
+t.test(rendimiento$después, rendimiento$antes)
+```
 
-B. Prueba de Chi-cuadrado.\
-C. Prueba Z para dos proporciones.\
-D. Prueba t para muestras independientes.
+¿Qué supone este código sobre los datos? Corrígelo y compara los dos intervalos de confianza.
 
-**5: Flor está investigando si el nivel de confianza en el gobierno varía según el grupo etario de la población. Para ello, realiza una encuesta donde clasifica la confianza en tres niveles (alta, media, baja) y agrupa a los encuestados en tres rangos de edad (jóvenes, adultos y adultos mayores). ¿Qué prueba estadística es la más adecuada para analizar si existe una relación entre estas variables?**
+**7.** Con la base `educacion_emp.csv`, el siguiente código calcula el porcentaje de empleo formal e informal en cada nivel educativo y contrasta si ambas variables son independientes:
 
-A)  Prueba de Chi-cuadrado.
+``` r
+edu_emp = read_csv("datos/educacion_emp.csv")
+tabla = table(edu_emp$nivel_educativo, edu_emp$tipo_empleo)
 
-B)  Prueba $t$ de muestras emparejadas.
+prop.table(tabla, margin = 1)
+chisq.test(tabla)
+```
 
-C)  ANOVA de un solo factor.
+Ejecuta el código y redacta dos oraciones con el resultado. Incluye los porcentajes y el p-valor.
 
-D)  Prueba $Z$ para una muestra.
+**8.** Este código intenta comparar el ingreso promedio de las cinco regiones de `datos_bienestar.csv`, pero produce un error:
 
-**6: Un economista quiere analizar si la reciente reforma laboral ha afectado la cantidad promedio de horas trabajadas por semana en tres sectores: industria, comercio y servicios. Para ello, recopila datos de registros laborales en empresas de cada sector y desea determinar si existen diferencias significativas en la cantidad de horas trabajadas entre los grupos. ¿Qué prueba estadística es la más adecuada para este análisis?**
+``` r
+library(janitor)
+bienestar = read_csv("datos/datos_bienestar.csv") %>% 
+  clean_names()
 
-A)  Prueba $t$ de Student.
+t.test(ingreso_mensual ~ region, data = bienestar)
+```
 
-B)  ANOVA.
+Explica la causa, aplica la prueba adecuada e interpreta su resultado. ¿Corresponde hacer después la prueba de Tukey?
 
-C)  Prueba de Chi-cuadrado.
+**9.** La base `satisfaccion.csv` contiene el ingreso mensual, la zona de residencia (rural o urbana) y la satisfacción con el gobierno local, de 1 a 10, de 200 personas. Completa el código para estimar por bootstrap la diferencia de ingreso promedio entre las zonas.
 
-D)  Prueba de McNemar.
+``` r
+library(infer)
+satisfaccion = read_csv("datos/satisfaccion.csv")
 
-**7: Un investigador en psicología quiere evaluar el impacto de una terapia en los niveles de ansiedad de un grupo de pacientes. Para ello, mide la ansiedad de cada paciente antes y después del tratamiento ¿Qué prueba estadística es la más adecuada para evaluar el cambio promedio?**
+set.seed(123)
+bootstrap_ingreso = satisfaccion %>% 
+  specify(ingreso ~ ____) %>% 
+  generate(reps = 1000, type = "____") %>% 
+  calculate(stat = "____", order = c("rural", "urbana"))
 
-A)  Prueba $t$ de muestras emparejadas.
+quantile(bootstrap_ingreso$stat, c(0.025, 0.975))
+```
 
-B)  Prueba $t$ para muestras independientes.
+¿Hay evidencia de que el ingreso promedio difiera entre las zonas?
 
-C)  Prueba de Chi-cuadrado.
+### Caso {.unnumbered .unlisted}
 
-D)  Prueba de McNemar.
+**10.** Con los datos del ejercicio anterior, responde: ¿la satisfacción con el gobierno local es distinta en las zonas rurales y urbanas?
 
-**8.Si se quiere evaluar si la distribución de una variable en dos muestras independientes no normales es diferente, ¿qué prueba es la más adecuada?**
-
-A\) Prueba Z para dos muestras.
-
-B\) Prueba t de Student.\
-C) Prueba U de Mann-Whitney.
-
-D\) Prueba de Chi-cuadrado.
-
-**9.¿Cuál es el supuesto de homogeneidad de varianzas en una prueba t o ANOVA?**\
-
-A\) Que la media de los grupos sea la misma.
-
-B\) Que las varianzas de los grupos sean iguales.
-
-C\) Que la distribución de los datos sea normal en todos los casos.
-
-D\) Que siempre se rechace la hipótesis nula.
-
-**10. ¿Cuál es la principal ventaja de los métodos de permutación y bootstrapping en inferencia estadística?**
-
-A)  Permiten estimar distribuciones sin asumir normalidad.\
-B)  Solo se pueden aplicar en estudios con más de 1000 observaciones.\
-C)  Siempre proporcionan valores p más pequeños que las pruebas paramétricas.\
-D)  No dependen de los datos originales, solo de los intervalos de confianza.
-
-**11: Para estimar la diferencia entre dos medias poblacionales con un intervalo de confianza, recordemos que un intervalo se construye tomando la estimación puntual más un margen de error. ¿Cuál de las siguientes expresiones es la correcta?**
-
-A)  $\Delta \hat{p} \pm z \times \sqrt{\frac{\hat{p}_1 (1 - \hat{p}_1)}{n_1} + \frac{\hat{p}_2 (1 - \hat{p}_2)}{n_2}}$
-
-B)  $\frac{s}{\sqrt{n}}$
-
-C)  $\sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$
-
-D)  $\Delta \bar{X} \pm t \times \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$
-
-**12: Un investigador quiere analizar si existe una diferencia en el rendimiento académico entre estudiantes que asisten a clases presenciales y aquellos que estudian de manera virtual. Para ello, aplica una prueba** $t$ **para comparar las medias de ambos grupos y obtiene un valor** $p = 0.03$. **Si ha establecido un nivel de significancia de** $\alpha = 0.05$, **¿cuál es la interpretación correcta de este resultado?**
-
-A)  Se rechaza la hipótesis nula, lo que sugiere que hay evidencia suficiente para afirmar una diferencia entre los grupos.
-
-B)  No se rechaza la hipótesis nula, ya que el valor $p$ es menor que $0.05$.
-
-C)  Se concluye que la diferencia entre grupos es exactamente $3\%$.
-
-D)  Se demuestra que la modalidad virtual es la causa de la diferencia y que esta es de gran magnitud.
-
-**13: Un grupo de nutricionistas está evaluando el impacto de una nueva dieta en la pérdida de peso. Para ello, miden el peso de un grupo de participantes antes de iniciar la dieta y nuevamente después de cuatro semanas siguiendo el plan alimenticio. Si el objetivo es determinar si hubo un cambio significativo en el peso promedio tras el tratamiento, ¿qué prueba estadística es la más adecuada?**
-
-A)  Prueba $t$ para muestras independientes.
-
-B)  Prueba $t$ para muestras relacionadas (pareadas).
-
-C)  Prueba de Chi-cuadrado.
-
-D)  ANOVA de un factor.
-
-**14: Un estudio analiza la proporción de personas que aprueban una política pública en dos regiones distintas. Se obtiene un intervalo de confianza del 95% para la diferencia de proporciones que va de -0.02 a 0.10. ¿Cuál es la interpretación correcta?**\
-A) No hay evidencia concluyente de que la proporción de aprobación difiera entre las regiones.\
-B) Hay evidencia de que una región tiene mayor aprobación que la otra.\
-C) Se debe rechazar la hipótesis nula porque el intervalo incluye valores positivos.\
-D) Se debe realizar una prueba ANOVA para confirmar el resultado.
-
-**15: Un estudio analiza la relación entre nivel educativo (primaria, secundaria y universitaria) y la preferencia por un candidato político. ¿Qué prueba estadística es más adecuada para evaluar la asociación entre estas variables?**\
-
-A\) Prueba t de Student.\
-B) Prueba de correlación de Pearson.
-
-C\) ANOVA de un factor.
-
-D\) Prueba de chi-cuadrado.
+i)  Elige un gráfico para comparar las dos distribuciones.
+ii) Calcula la media de cada zona, el intervalo de confianza de la diferencia y el p-valor.
+iii) Escribe un párrafo de cuatro o cinco oraciones con la respuesta. Incluye el tamaño de la diferencia, tu resultado del ejercicio 9 y una limitación del análisis.

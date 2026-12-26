@@ -30,6 +30,10 @@ book:
 
 bibliography: references.bib
 
+# Diseño de los ejercicios y del solucionario
+filters:
+  - estilos/ejercicios.lua
+
 format:
   html:
     theme: cosmo
@@ -47,14 +51,23 @@ format:
 
     # Estilo propio y toggle para TOC móvil
     css: estilos/styles.css
-    include-after-body: estilos/toc-toggle.html
+    include-after-body:
+      - estilos/toc-toggle.html
+      - estilos/tablas-celular.html
 
   pdf:
     documentclass: scrreprt
     toc: true
+    toc-depth: 2
     number-sections: true
-    classoption: ["twoside"]
-    geometry: inner=3.2cm, outer=2.5cm, top=2.5cm, bottom=2.8cm, includeheadfoot
+    classoption: ["twoside", "open=right"]
+    fontsize: 10pt
+    # Página de 17 x 24 cm con 12.9 cm de ancho de texto. Si cambia,
+    # actualizar ancho_texto en estilos/configurar.R
+    geometry: paperwidth=17cm, paperheight=24cm, inner=2.2cm, outer=1.9cm, top=2.3cm, bottom=2cm, headsep=0.7cm
+    linkcolor: tintalibro
+    citecolor: tintalibro
+    urlcolor: magentalibro
     include-in-header: estilos/include.tex
     pdf-engine: pdflatex
 
