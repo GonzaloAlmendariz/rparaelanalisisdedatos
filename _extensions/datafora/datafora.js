@@ -459,7 +459,8 @@
       const nuevos = lista.map(([n, , color]) => n + color).join();
       if (nuevos !== rotulos) {
         rotulos = nuevos;
-        cifras.innerHTML = lista.map(([n, , color]) =>
+        // Un símbolo no queda solo en la última línea del rótulo: "Valor p", "Estadístico F"
+        cifras.innerHTML = lista.map(([n, , color]) => [n.replace(/ (?=(<i>)?[^\s<]{1,3}(<\/i>)?$)/, "\u00a0"), color]).map(([n, color]) =>
           // El color no se separa de la primera palabra
           `<div><dt>${color ? n.replace(/^[^ <]*/, (t) => `<span class="df-junto"><b class="df-color" style="background:${color}"></b>${t}</span>`) : n}</dt><dd></dd></div>`).join("");
       }
