@@ -66,12 +66,17 @@
       porque: "El dado no tiene memoria. La proporción se acerca a su valor porque cada racha pesa menos entre muchos lanzamientos." },
     { texto: "Lanza el dado trucado las veces necesarias para distinguirlo del justo: 1000 o más.", cumple: (e) => e.dado === "trucado" && e.total >= 1000,
       porque: "Con pocos lanzamientos, los dos dados se confunden. Con muchos, el 3 se acerca a 25\u00a0%." },
+    { texto: "Se lanza un dado justo 10\u00a0000 veces. ¿Cuántas veces saldrá el 3?", ops: ["Exactamente 1667", "Cerca de 1667, con una diferencia de algunas decenas", "Cualquier cantidad entre 1000 y 2500"], correcta: 1,
+      pistas: ["La proporción se acerca a 16.7\u00a0%, pero el azar no desaparece. Lanza 10\u00a0000 veces y repite.", null, "Sería una proporción de 10 a 25\u00a0%. Observa cuánto varía la línea después de 1000 lanzamientos."],
+      porque: "La cantidad suele alejarse unas 37 unidades de 1667. Entre 10\u00a0000 lanzamientos, eso cambia la proporción en menos de medio punto." },
   ];
   R.distribuciones = [
     { texto: "¿Qué distribución describe cuántas veces se acierta en 10 intentos independientes con la misma probabilidad?", ops: ["Binomial", "Poisson", "Exponencial"], correcta: 0,
       porque: "La binomial cuenta los éxitos en un número fijo de intentos." },
     { texto: "Elige los límites de una distribución normal de modo que contengan entre 94 y 96\u00a0% de los valores.", cumple: (e, d) => e.dist === "normal" && d.p >= 0.94 && d.p <= 0.96,
       porque: "En una normal, ese porcentaje queda a unas dos desviaciones estándar de la media." },
+    { texto: "Una prueba tiene 10 preguntas con 4 alternativas. Encuentra la probabilidad de acertar 5 o más respondiendo al azar.", cumple: (e) => e.dist === "binomial" && e.n === 10 && Math.abs(e.p - 0.25) < 0.001 && e.a === 5 && e.b === 10,
+      porque: "Es de 7.8\u00a0%. En un grupo de 100 personas que responden al azar, cerca de 8 llegarían a ese puntaje." },
   ];
   R.normal = [
     { texto: "¿Qué parte de los valores queda a menos de dos desviaciones estándar de la media?", ops: ["Cerca de 68\u00a0%", "Cerca de 95\u00a0%", "Todos"], correcta: 1,
@@ -121,6 +126,14 @@
     { texto: "Con una diferencia de 3 horas o más, consigue que no se rechace H\u2080.", cumple: (e, d) => e.dif >= 2.999 && d.p > 0.05,
       porque: "Con pocas personas y mucha dispersión, ni una diferencia grande se distingue del azar." },
   ];
+  R["comparar-proporciones"] = [
+    { texto: "El apoyo es de 50 % en una zona y de 40 % en otra. ¿Cómo se expresa la diferencia?", ops: ["10 puntos porcentuales", "10 %", "25 puntos porcentuales"], correcta: 0,
+      porque: "La resta de dos porcentajes se expresa en puntos porcentuales. En términos relativos, 50 es 25 % más que 40." },
+    { texto: "Consigue que los intervalos de las dos zonas se superpongan y que, aun así, se rechace la igualdad con un α de 5 %.", cumple: (e, d) => d.juntos && d.p <= 0.05,
+      porque: "El margen de la diferencia es menor que la suma de los márgenes de cada zona. Por eso la superposición no basta para decidir." },
+    { texto: "Deja el apoyo en 55 % y 50 %. Consigue que esa diferencia sea estadísticamente significativa.", cumple: (e, d) => e.a === 55 && e.b === 50 && d.p <= 0.05,
+      porque: "Hacen falta cerca de 770 personas por zona. Una muestra grande detecta diferencias pequeñas, y queda por decidir si 5 puntos importan en la práctica." },
+  ];
   R["muestras-relacionadas"] = [
     { texto: "Los mismos 50 estudiantes rinden una prueba antes y después de un programa. Si se analizan como si fueran dos grupos distintos, ¿qué cambia?", ops: ["La diferencia de medias", "El error estándar", "Los dos valores"], correcta: 1,
       porque: "La diferencia de medias es la misma. El error estándar aumenta porque incluye las diferencias entre estudiantes, que al comparar a cada uno consigo mismo no intervienen." },
@@ -167,18 +180,26 @@
       porque: "Cada persona vuelve al grupo después de cada selección. Sin reemplazo, todas las remuestras serían iguales a la muestra." },
     { texto: "Consigue un intervalo para la media de menos de 3 cm de ancho.", cumple: (e, d) => e.est === "media" && e.total >= 100 && d.alto - d.bajo < 3,
       porque: "Depende de cuántas personas hay en la muestra original. Agregar remuestras no lo hace más angosto." },
+    { texto: "Las personas de la muestra se eligieron solo en equipos de baloncesto. ¿Qué ocurre con el intervalo bootstrap de la estatura media de la población?", ops: ["Corrige el sesgo si se hacen muchas remuestras", "Repite el sesgo, porque solo usa a esas personas", "Es más ancho y así incluye la media de la población"], correcta: 1,
+      pistas: ["Cada remuestra sale de las mismas personas. Revisa de dónde vendrían los datos de alguien más bajo.", null, "El ancho depende de cuánto varían las estaturas de la muestra. No indica si la muestra representa a la población."],
+      porque: "El bootstrap mide cuánto varía la estimación entre muestras del mismo tipo. No repara la forma en que se eligió a las personas." },
   ];
   R.permutacion = [
     { texto: "Si las dos medias fueran iguales, ¿cuánto valdría el valor p?", ops: ["0", "0.5", "1"], correcta: 2,
       porque: "Toda permutación daría una diferencia igual o mayor que 0. Compruébalo con una diferencia de 0." },
     { texto: "Con una diferencia de 2 horas o menos y 100 permutaciones o más, consigue un valor p de 0.05 o menos.", cumple: (e, d) => e.dif <= 2.001 && e.total >= 100 && d.p <= 0.05,
       porque: "Con más personas por grupo, las permutaciones dan diferencias más pequeñas." },
+    { texto: "¿Por qué se reparten de nuevo las etiquetas de los grupos?", ops: ["Para que los dos grupos tengan la misma media", "Para reunir más datos de cada persona", "Porque, si H\u2080 es cierta, la etiqueta no se relaciona con las horas"], correcta: 2,
+      pistas: ["Las medias cambian en cada permutación y casi nunca son iguales.", "Las horas de cada persona son siempre las mismas. Solo cambia el grupo que se le asigna.", null],
+      porque: "Cada permutación muestra una diferencia que podría aparecer sin ninguna relación entre el grupo y las horas. La observada se compara con todas ellas." },
   ];
   R["recta-regresion"] = [
     { texto: "¿Qué recta es la de mínimos cuadrados?", ops: ["La que pasa por más puntos", "La que hace menor la suma de los residuos al cuadrado", "La que une el primer punto con el último"], correcta: 1,
       porque: "Puede no pasar por ningún punto." },
     { texto: "Ajusta la recta a mano hasta que la suma de cuadrados supere a la mínima en 5\u00a0% o menos.", cumple: (e, d) => { const x = d.sce / d.minima - 1; return x < 0.05 && x > 1e-9; },
       porque: "Hay muchas rectas casi tan buenas como la mejor. El intervalo de confianza de la pendiente describe esa incertidumbre." },
+    { texto: "Deja la pendiente en 0 y encuentra el intercepto con la menor suma de cuadrados.", cumple: (e, d) => Math.abs(e.b) < 0.001 && Math.abs(d.res.reduce((s, r) => s + r, 0) / d.res.length) <= 0.051,
+      porque: "Es la media de los precios. El R\u00b2 indica cuánto se reduce esa suma de cuadrados al usar la distancia." },
   ];
   R["correlacion-pendiente"] = [
     { texto: "Si la distancia pasa de metros a kilómetros, ¿qué ocurre con la pendiente?", ops: ["Se multiplica por 1000", "Se divide entre 1000", "No cambia"], correcta: 0,
@@ -286,6 +307,10 @@
     "El valor p es menor que 0.001. Se concluye que la diferencia de horas de ocio entre hombres y mujeres es muy grande.",
     ["El valor p debe ser mayor que 0.05 para concluir eso", VALIDA, "La diferencia es de media hora por semana, aunque sea significativa"], 2,
     "El valor p depende también del número de personas. Para saber si una diferencia importa se mira su tamaño y su intervalo, que va de 0.2 a 0.8 horas.", (e, d, c) => c.includes("0.001"));
+  revision("comparar-proporciones", { a: 60, b: 50, na: 200, nb: 200 },
+    "Un informe observa que los intervalos de confianza de las dos zonas se superponen y concluye que no hay una diferencia significativa.",
+    ["La diferencia se evalúa con su propio intervalo, y ese no incluye el 0", VALIDA, "Las dos muestras debían tener distinto tamaño"], 0,
+    "El intervalo de la diferencia va de 0.3 a 19.7 puntos porcentuales. Está muy cerca del 0, así que el resultado también debe leerse con cuidado.", (e, d) => d.juntos && Math.abs(d.desde - 0.003) < 0.0005 && Math.abs(d.hasta - 0.197) < 0.0005);
   revision("muestras-relacionadas", { datos: "libro", analisis: "pares" },
     "El puntaje medio sube 9.3 puntos y el valor p es menor que 0.001. Se concluye que el programa causó la mejora.",
     ["Falta comparar con estudiantes que no recibieron el programa", "Debió usarse la prueba para muestras independientes", VALIDA], 0,
@@ -387,6 +412,9 @@
   pistas("comparar-medias",
     ["<i>t</i> es la diferencia dividida entre el error estándar. Piensa qué le ocurre al error estándar.", null, "La diferencia es la misma, pero cambia el error estándar entre el que se divide."],
     ["Un valor p mayor daría menos evidencia de una diferencia.", "El valor p no mide el tamaño de la diferencia. Mírala en horas.", null]);
+  pistas("comparar-proporciones",
+    [null, "Un aumento de 10 % sobre 40 daría 44, no 50.", "25 % es cuánto crece 40 para llegar a 50. No es la resta entre los dos porcentajes."],
+    [null, "Revisa el intervalo de la diferencia, en la parte inferior del gráfico.", "La fórmula admite muestras de igual o distinto tamaño."]);
   pistas("muestras-relacionadas",
     ["Las medias de antes y de después son las mismas en los dos análisis.", null, "Uno de los dos no cambia: compara las medias de ambos momentos."],
     [null, "Son los mismos estudiantes en dos momentos, así que las muestras están relacionadas.", "El valor p descarta el azar como explicación. Piensa en qué otras cosas pudieron cambiar entre las dos pruebas."]);
