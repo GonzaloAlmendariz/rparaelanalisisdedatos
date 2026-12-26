@@ -1451,6 +1451,12 @@ oneway.test(nivel_satisfaccion ~ sector, data = satisfaccion)
 
 El valor p sigue siendo muy pequeño, así que nuestra conclusión no cambia: al menos un sector tiene una satisfacción media distinta. Revisar los supuestos no siempre cambia el resultado, pero nos permite confiar en él.
 
+¿Cuándo importa que las varianzas sean distintas? En la siguiente simulación hay 1000 estudios de dos grupos que tienen la misma media en la población. Con 25 personas en cada grupo, el error tipo I de la prueba t clásica está cerca del 5% esperado. Cambia los tamaños a 45 en el grupo A y 10 en el grupo B, que es el más disperso, y después elige la prueba de *Welch*.
+
+{{< datafora varianzas >}}
+
+Con 45 y 10 personas, la prueba clásica comete un error tipo I en 28.0% de los estudios, y la de Welch en 5.8%. **Las varianzas distintas importan sobre todo cuando los grupos también tienen tamaños distintos**. Por eso `t.test()` usa la corrección de Welch por defecto, y conviene informar cuántas personas hay en cada grupo y su desviación estándar.
+
 ## Pruebas no paramétricas
 
 La **prueba t** y el **ANOVA** pueden generar resultados poco confiables cuando los grupos son pequeños y sus datos son muy asimétricos o tienen valores atípicos. En estos casos, podemos recurrir a **pruebas no paramétricas**, que son más flexibles y robustas frente a distribuciones desconocidas.

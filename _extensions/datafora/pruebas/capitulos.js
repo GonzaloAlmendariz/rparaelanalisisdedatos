@@ -51,6 +51,8 @@ const CASOS = [
   ["comp", "rangos", { extra: 60 }, "de 0.019 a 0.196", ["17.2", "0.196"]],
   ["comp", "rangos", { extra: 60, prueba: "rangos" }, "el valor p sigue en 0.026", ["0.026"]],
   ["comp", "rangos", { prueba: "rangos" }, "el valor p sigue en 0.026", ["0.026"]],
+  ["comp", "varianzas", { na: 45, nb: 10 }, "un error tipo I en 28.0% de los estudios", ["28.0 %"]],
+  ["comp", "varianzas", { na: 45, nb: 10, prueba: "welch" }, "y la de Welch en 5.8%", ["5.8 %"]],
   ["comp", "muestras-relacionadas", {}, "9.3 puntos, pero el error estándar pasa de 1.11", ["9.3", "1.11"]],
   ["comp", "muestras-relacionadas", { analisis: "grupos" }, "pasa de 1.11 a 2.56", ["9.3", "2.56"]],
   ["regr", "interaccion", { modelo: "aditivo", ref: 1 }, "es de 1.73 puntos con cualquier ingreso", ["1.73 puntos"]],

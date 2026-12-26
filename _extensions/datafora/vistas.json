@@ -27,5 +27,6 @@
   "muestras-relacionadas": [["Muestras relacionadas", {}], ["Muestras independientes", {"analisis": "grupos"}]],
   "graficos-escalas": [["Eje desde 0", {}], ["Eje desde 50", {"inicio": 50}]],
   "rangos": [["Prueba t con un valor extremo", {"extra": 60}], ["Mann-Whitney con un valor extremo", {"extra": 60, "prueba": "rangos"}]],
-  "comparar-proporciones": [["50 personas por zona", {"na": 50, "nb": 50}], ["20 personas por zona", {"na": 20, "nb": 20}]]
+  "comparar-proporciones": [["50 personas por zona", {"na": 50, "nb": 50}], ["20 personas por zona", {"na": 20, "nb": 20}]],
+  "varianzas": [["Prueba clásica con 45 y 10 personas", {"na": 45, "nb": 10}], ["Prueba de Welch con 45 y 10 personas", {"na": 45, "nb": 10, "prueba": "welch"}]]
 }
