@@ -61,6 +61,14 @@ Entre los métodos inferenciales que utilizamos están:
 
 -   **Contraste de hipótesis**: Nos permite evaluar afirmaciones o suposiciones sobre la población. Para ello, planteamos una hipótesis inicial (la hipótesis nula) y la comparamos con una hipótesis alternativa. Usamos los datos de nuestra muestra (estadístico observado) para decidir si tenemos evidencia suficiente para rechazar la hipótesis nula en favor de la alternativa.
 
+```{r}
+#| label: fig-estimacion-contraste
+#| fig-cap: "Estimación y contraste de hipótesis con una misma encuesta de 350 personas"
+#| fig-asp: 0.72
+#| echo: false
+fig_estimacion_contraste()
+```
+
 Ambos métodos aprovechan la idea de la distribución muestral. Gracias al Teorema del Límite Central, sabemos que al recolectar los estadísticos de múltiples muestras estos siguen una distribución aproximadamente normal, bajo ciertas condiciones [@casella2024inference]. En este capítulo, exploraremos cómo aplicar estas técnicas para extraer conclusiones sobre una población basándonos en una muestra aleatoria representativa.
 
 ## Estimación
@@ -203,6 +211,14 @@ donde:
 -   $z$ o $t$ es el valor correspondiente al nivel de confianza deseado de la distribución normal ($z$) o t de Student($t$),
 
 -   $\text{EE}$ es el error estándar.
+
+```{r}
+#| label: fig-partes-intervalo
+#| fig-cap: "Partes de un intervalo de confianza del 95 % para una media"
+#| fig-asp: 0.46
+#| echo: false
+fig_partes_intervalo()
+```
 
 Este intervalo nos da un rango dentro del cual esperamos que se encuentre la verdadera media poblacional con el nivel de confianza seleccionado. Por ejemplo, para una distribución normal.
 
@@ -582,6 +598,14 @@ El contraste de hipótesis es una herramienta estadística que nos permite decid
 Aunque existen diversas pruebas, todas siguen un **proceso estructurado y sistemático** diseñado para diferenciar entre resultados que podrían ocurrir únicamente por variación aleatoria y aquellos que son **estadísticamente significativos**, es decir, lo suficientemente inusuales como para sugerir la presencia de un patrón o efecto real en la población.
 
 ### Pasos del Contraste de Hipótesis
+
+```{r}
+#| label: fig-pasos-contraste
+#| fig-cap: "Los cinco pasos del contraste, con una encuesta en la que el 60 % apoya a un partido"
+#| fig-asp: 0.41
+#| echo: false
+fig_pasos_contraste()
+```
 
 **I. Planteamiento de Hipótesis**:
 
@@ -976,6 +1000,14 @@ Para desglosar la tabla. En el veredicto pueden suceder **cuatro situaciones dis
 -   **Decisión correcta: Se absuelve a un inocente**\
     Ocurre cuando no se rechaza la hipótesis nula ($H_0$) y esta es verdadera. En el juicio, esto significa que el acusado es realmente inocente y la decisión tomada es declararlo inocente. En términos estadísticos, corresponde a un verdadero negativo, lo que implica que no se comete un error.
 
+```{r}
+#| label: fig-juicio
+#| fig-cap: 'Resultados esperados de 200 juicios con $\alpha = 0.05$ y un poder del 80 %. En magenta, el error tipo I, y en ocre, el error tipo II'
+#| fig-asp: 0.63
+#| echo: false
+fig_juicio()
+```
+
 Existe una relación directa entre los tipos de error y el poder de la prueba. Si reducimos la probabilidad de cometer un error tipo I ($\alpha$), generalmente aumentamos la probabilidad de cometer un error tipo II ($\beta$), y viceversa. Recuerda que somos nosotros quienes elegimos el nivel de confianza que queremos tener y que $1 - \text{Nivel de confianza} = \alpha$. Por lo que el nivel de confianza que escojamos también determina el nivel de error tipo I ($\alpha$) que estamos dispuestos a aceptar.
 
 Podemos interpretarlo intuitivamente con nuestro ejemplo del juicio: **establecer un umbral más estricto (mayor nivel de confianza) significa que seremos más exigentes con la evidencia antes de declarar culpable a alguien**. Esto reduce la posibilidad de condenar a un inocente (error tipo I), pero también hace más probable que dejemos libres a algunos culpables (error tipo II). Por otro lado, si relajamos el criterio y aceptamos condenar con menos evidencia, **disminuimos la probabilidad de absolver a culpables (error tipo II), pero corremos el riesgo de castigar a más personas inocentes (error tipo I).**
@@ -1117,6 +1149,14 @@ fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 pun
 ## Supuestos en la inferencia
 
 Todo esto suena muy bien, pero cuidado: **Hacer inferencia estadística implica asumir ciertos supuestos sobre los datos y la forma en que fueron recolectados**. Estos supuestos no son simples formalidades, sino condiciones necesarias para que los métodos sean válidos y los resultados confiables. Si alguno de estos supuestos no se cumple, las conclusiones pueden ser erróneas o, peor aún, engañosas.
+
+```{r}
+#| label: fig-supuestos
+#| fig-cap: "Supuestos de la inferencia, con un ejemplo en el que se cumplen y otro en el que no"
+#| fig-asp: 0.5
+#| echo: false
+fig_supuestos()
+```
 
 **Muestreo aleatorio e independencia de las observaciones**
 

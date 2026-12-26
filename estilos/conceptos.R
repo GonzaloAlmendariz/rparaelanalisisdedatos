@@ -18,6 +18,9 @@ rotulo_color <- function(x, y, texto, color, h = 0.5, v = 0.5, tam = 2.9) {
            family = letra, colour = color, fontface = "bold", lineheight = 1)
 }
 
+# Copia de personas(), porque los capítulos usan ese nombre para sus datos
+dibujar_personas <- personas
+
 con_menos <- function(texto) gsub("-", "\u2212", texto)
 
 # Puntos apilados: a cada valor le asigna una altura dentro de su intervalo
@@ -595,4 +598,419 @@ fig_otros_modelos <- function(semilla = 11) {
                      "Número de reuniones", 0.1)
   patchwork::wrap_plots(logistica, poisson) + patchwork::plot_layout(guides = "collect") &
     theme(legend.position = "bottom", plot.title = element_text(size = rel(0.95)))
+}
+
+# Esquemas de los conceptos -----------------------------------------------
+# Se dibujan sobre lienzo(): el ancho va de 0 a 10.
+
+# Tarjeta con encabezado. x e y son la esquina superior izquierda.
+tarjeta <- function(x, y, ancho, alto, titulo, fondo = tono_azul, cabeza = 0.75, tam = 2.8) {
+  list(
+    annotate("rect", xmin = x, xmax = x + ancho, ymin = y - alto, ymax = y,
+             fill = "white", colour = gris, linewidth = 0.4),
+    annotate("rect", xmin = x, xmax = x + ancho, ymin = y - cabeza, ymax = y,
+             fill = fondo, colour = gris, linewidth = 0.4),
+    rotulo(x + ancho / 2, y - cabeza / 2, titulo, negrita = TRUE, tam = tam)
+  )
+}
+
+# Curva normal pequeña. x es el centro, y la base.
+#   zonas   lista de c(desde, hasta) en desviaciones estándar, con nombres iguales al color
+curvita <- function(x, y, ancho, alto, zonas = list(), lim = 3.4) {
+  px <- function(z) x + z / lim * ancho / 2
+  py <- function(z) y + alto * exp(-z^2 / 2)
+  z <- seq(-lim, lim, length.out = 200)
+  areas <- lapply(seq_along(zonas), function(i) {
+    s <- seq(max(zonas[[i]][1], -lim), min(zonas[[i]][2], lim), length.out = 80)
+    annotate("polygon", x = px(c(s, rev(range(s)))), y = c(py(s), y, y), fill = names(zonas)[i])
+  })
+  c(areas, list(annotate("path", x = px(z), y = py(z), colour = tinta, linewidth = 0.6),
+                annotate("segment", x = px(-lim), xend = px(lim), y = y, yend = y,
+                         colour = gris, linewidth = 0.4)))
+}
+
+# Personas de un mismo color. x e y son los centros.
+gente_color <- function(x, y, color, escala = 1) {
+  capa <- dibujar_personas(data.frame(x = x, y = y, elegida = TRUE), escala)
+  capa$aes_params$fill <- color
+  capa
+}
+
+# Capítulo 6: inferencia --------------------------------------------------
+
+# La estimación centra la curva en el valor observado y el contraste, en la hipótesis nula
+fig_estimacion_contraste <- function(p = 0.6, nula = 0.5, n = 350) {
+  paneles <- c("Estimación: curva centrada en el valor observado",
+               "Contraste de hipótesis: curva centrada en la hipótesis nula")
+  centro <- c(p, nula); ee <- sqrt(centro * (1 - centro) / n)
+  x <- seq(0.38, 0.72, length.out = 1501)
+  d <- do.call(rbind, lapply(1:2, function(i) {
+    data.frame(panel = factor(paneles[i], paneles), x = x, y = exp(-((x - centro[i]) / ee[i])^2 / 2),
+               z = (x - centro[i]) / ee[i])
+  }))
+  z <- qnorm(0.975)
+  nota <- function(i, x, y, texto, h = 0.5, color = tinta, cara = "bold") {
+    geom_text(data = data.frame(panel = factor(paneles[i], paneles), x = x, y = y, texto = texto),
+              aes(label = texto), hjust = h, colour = color, fontface = cara, size = 2.8, lineheight = 1)
+  }
+  linea <- function(i, x, alto, color, tipo = "solid", grosor = 1) {
+    geom_segment(data = data.frame(panel = factor(paneles[i], paneles), x = x),
+                 aes(xend = x, y = 0, yend = alto), colour = color, linetype = tipo, linewidth = grosor)
+  }
+  limites <- p + c(-1, 1) * z * ee[1]
+  ggplot(d, aes(x, y)) +
+    geom_area(data = subset(d, panel == paneles[1] & abs(z) <= qnorm(0.975)), fill = azul, alpha = 0.45) +
+    geom_area(data = subset(d, panel == paneles[2] & z <= -qnorm(0.975)), fill = magenta, alpha = 0.6) +
+    geom_area(data = subset(d, panel == paneles[2] & z >= qnorm(0.975)), fill = magenta, alpha = 0.6) +
+    geom_line(colour = tinta, linewidth = 0.7) +
+    linea(1, p, 1.08, azul) + linea(2, p, 1.08, azul) +
+    linea(2, nula, 1, tinta, "22", 0.5) +
+    nota(1, p + 0.004, 1.17, "Valor observado: 60 %", 0, "#4A5BC4") +
+    nota(2, p + 0.004, 1.17, "Valor observado: 60 %", 0, "#4A5BC4") +
+    nota(1, 0.66, 0.5, sprintf("Intervalo de confianza:\nde %.0f %% a %.0f %%", 100 * limites[1], 100 * limites[2]), 0, cara = "plain") +
+    nota(2, nula - 0.004, 1.17, "Hipótesis nula: 50 %", 1) +
+    nota(2, 0.615, 0.5, "En la zona de rechazo,\nlejos de lo esperado\nsi la hipótesis nula es cierta", 0, cara = "plain") +
+    facet_wrap(~panel, ncol = 1) +
+    scale_x_continuous(breaks = seq(0.4, 0.7, 0.05), labels = function(v) paste0(round(100 * v), " %")) +
+    coord_cartesian(xlim = c(0.38, 0.75), expand = FALSE) +
+    sin_eje_y(1.28) +
+    labs(x = "Proporción de votantes")
+}
+
+# Los cinco pasos del contraste, con la encuesta del 60 % como ejemplo
+fig_pasos_contraste <- function() {
+  ancho <- 1.84; paso <- 2.04
+  x <- 0 + paso * 0:4; medio <- x + ancho / 2
+  titulos <- c("1. Hipótesis", "2. Distribución\nnula", "3. Zona de\nrechazo", "4. Valor\nobservado", "5. Decisión")
+  rechazo <- list("#C4608A" = c(-Inf, -1.96), "#C4608A" = c(1.96, Inf))
+  p <- lienzo(4.1)
+  for (i in 1:5) p <- p + tarjeta(x[i], 4.05, ancho, 4, titulos[i], if (i == 5) tono_rosa else tono_azul, 0.85, 2.6)
+  observado <- medio[4:5] + 3.75 / 4.3 * 0.8
+  p +
+    rotulo(medio[1], 2.45, "H\u2080: p = 0.5", tam = 3) +
+    rotulo(medio[1], 1.8, "H\u2081: p \u2260 0.5", tam = 3) +
+    curvita(medio[2], 1.35, 1.6, 1.25, lim = 4.3) +
+    curvita(medio[3], 1.35, 1.6, 1.25, rechazo, 4.3) +
+    curvita(medio[4], 1.35, 1.6, 1.25, rechazo, 4.3) +
+    annotate("segment", x = observado[1], xend = observado[1], y = 1.35, yend = 2.75, colour = azul, linewidth = 1.1) +
+    rotulo(medio[5], 2.45, "Se rechaza", negrita = TRUE, tam = 3) +
+    rotulo(medio[5], 2.0, "H[0]", formula = TRUE, tam = 3.4) +
+    rotulo(medio, 0.72, c("Afirmación inicial\ny alternativa", "Resultados\nesperados con H\u2080", "5 % de resultados\nmás alejados", 
+                          "60 % en la\nencuesta", "El valor cae en\nla zona de rechazo"), tam = 2.3)
+}
+
+# Partes del intervalo de confianza del 95 %
+fig_partes_intervalo <- function() {
+  ee <- 1.45; medio <- 5; margen <- 1.96 * ee
+  lim <- medio + c(-1, 1) * margen
+  corchete <- function(x1, x2, y) {
+    list(annotate("segment", x = x1, xend = x2, y = y, yend = y, colour = tinta, linewidth = 0.4),
+         annotate("segment", x = c(x1, x2), xend = c(x1, x2), y = y, yend = y + 0.14, colour = tinta, linewidth = 0.4))
+  }
+  lienzo(4.6) +
+    curvita(medio, 1.95, 2 * 3.2 * ee, 2.1, list("#C1C8F8" = c(-1.96, 1.96)), 3.2) +
+    annotate("segment", x = medio, xend = medio, y = 1.95, yend = 4.1, colour = tinta, linewidth = 0.7) +
+    rotulo(medio, 4.35, "bar(x)", formula = TRUE, tam = 3.6) +
+    rotulo(medio - 0.15, 2.45, "95 %", h = 1, negrita = TRUE, tam = 3.4) +
+    annotate("segment", x = lim, xend = lim, y = 1.95, yend = 2.75, colour = tinta, linetype = "22", linewidth = 0.6) +
+    rotulo(lim[1] - 0.1, 3.05, "Límite inferior", h = 1) +
+    rotulo(lim[1] - 0.1, 2.68, "bar(x) - 1.96 %*% EE", h = 1, formula = TRUE) +
+    rotulo(lim[2] + 0.1, 3.05, "Límite superior", h = 0) +
+    rotulo(lim[2] + 0.1, 2.68, "bar(x) + 1.96 %*% EE", h = 0, formula = TRUE) +
+    corchete(medio, medio + ee, 1.6) + rotulo(medio + ee / 2, 1.32, "1 EE") +
+    corchete(medio + ee, medio + margen, 1.6) + rotulo(medio + ee + 0.48 * ee, 1.32, "0.96 EE") +
+    corchete(medio, medio + margen, 0.85) +
+    rotulo(medio + margen / 2, 0.5, "Margen de error", negrita = TRUE) +
+    rotulo(medio + margen / 2, 0.15, "Valor crítico (1.96) × error estándar (EE)", tam = 2.6)
+}
+
+# El juicio con cien acusados inocentes y cien culpables
+fig_juicio <- function(alfa = 5, beta = 20) {
+  lado <- function(x, titulo, fondo, n, colores) {
+    centros <- expand.grid(col = 0:9, fila = 0:9)
+    px <- x + 0.47 + 0.42 * centros$col; py <- 4.3 - 0.4 * centros$fila
+    error <- seq_len(100) <= n
+    list(tarjeta(x, 5.45, 4.7, 5.4, titulo, fondo, 0.7),
+         gente_color(px[!error], py[!error], colores[2], 0.72),
+         gente_color(px[error], py[error], colores[1], 0.72))
+  }
+  clave <- function(x, y, color, texto) {
+    list(annotate("rect", xmin = x, xmax = x + 0.2, ymin = y - 0.1, ymax = y + 0.1, fill = color),
+         rotulo(x + 0.3, y, texto, h = 0, tam = 2.55))
+  }
+  lienzo(6.3) +
+    rotulo(0.05, 6.05, "Cada figura es una persona acusada", h = 0) +
+    lado(0, "100 personas inocentes", tono_azul, alfa, c(magenta, "#CFC5CA")) +
+    lado(5.3, "100 personas culpables", tono_rosa, beta, c(ocre, verde)) +
+    clave(0.3, 0.33, magenta, sprintf("Condenadas: %d", alfa)) + clave(2.4, 0.33, "#CFC5CA", sprintf("Absueltas: %d", 100 - alfa)) +
+    clave(5.6, 0.33, ocre, sprintf("Absueltas: %d", beta)) + clave(7.7, 0.33, verde, sprintf("Condenadas: %d", 100 - beta))
+}
+
+# Tres supuestos de la inferencia, cumplidos y no cumplidos
+fig_supuestos <- function() {
+  ancho <- 2.75; x <- 1.35 + c(0, 2.95, 5.9); medio <- x + ancho / 2
+  barras <- function(cx, y, alturas, color) {
+    a <- 0.2; k <- length(alturas); izq <- cx - a * k / 2 + a * (seq_len(k) - 1)
+    annotate("rect", xmin = izq, xmax = izq + a, ymin = y, ymax = y + alturas, fill = color, colour = "white", linewidth = 0.3)
+  }
+  puntos <- function(cx, y, n, color, columnas = 10) {
+    i <- seq_len(n) - 1
+    ancho_fila <- pmin(n, columnas)
+    annotate("point", x = cx + (i %% columnas - (ancho_fila - 1) / 2) * 0.21, y = y - (i %/% columnas) * 0.23,
+             colour = color, size = 1.6)
+  }
+  familia <- function(cx, y) {
+    list(annotate("segment", x = cx - 0.35, xend = cx + 0.35, y = y, yend = y, colour = magenta, linewidth = 0.8),
+         gente_color(cx + c(-0.35, 0, 0.35), rep(y, 3), magenta, 0.8))
+  }
+  p <- lienzo(5)
+  titulos <- c("Independencia", "Tamaño de la muestra", "Normalidad")
+  for (i in 1:3) p <- p + tarjeta(x[i], 4.95, ancho, 4.9, titulos[i], tono_azul, 0.55)
+  p +
+    annotate("segment", x = 0.05, xend = 10, y = 2.2, yend = 2.2, colour = "#E4DDE0", linewidth = 0.4) +
+    rotulo_color(0.05, 3.4, "Se cumple", "#4A5BC4", h = 0, tam = 2.7) +
+    rotulo_color(0.05, 1.25, "No se\ncumple", magenta, h = 0, tam = 2.7) +
+    gente_color(medio[1] + rep(c(-0.9, -0.3, 0.3, 0.9), 2), rep(c(3.95, 3.25), each = 4), azul, 0.8) +
+    rotulo(medio[1], 2.6, "Personas sin relación entre sí", tam = 2.3) +
+    familia(medio[1] - 0.6, 1.75) + familia(medio[1] + 0.6, 1.75) + familia(medio[1], 1.15) +
+    rotulo(medio[1], 0.45, "Personas de un mismo hogar", tam = 2.3) +
+    puntos(medio[2], 4, 40, azul) + rotulo(medio[2], 2.6, "40 personas", tam = 2.3) +
+    puntos(medio[2], 1.45, 8, magenta) + rotulo(medio[2], 0.45, "8 personas", tam = 2.3) +
+    barras(medio[3], 3, c(0.08, 0.25, 0.6, 1, 1.2, 1, 0.6, 0.25, 0.08), azul) +
+    rotulo(medio[3], 2.6, "Forma de campana", tam = 2.3) +
+    barras(medio[3], 0.8, c(1.2, 0.95, 0.6, 0.35, 0.2, 0.1, 0.05, 0.03, 0.08), magenta) +
+    rotulo(medio[3], 0.45, "Asimetría y valores extremos", tam = 2.3)
+}
+
+# Capítulo 7: comparación de grupos ---------------------------------------
+
+# Prueba que corresponde a la variable respuesta y a los grupos
+fig_elegir_prueba <- function() {
+  ancho <- 1.86; x <- 2.035 * 0:4; m <- x + ancho / 2
+  grupos <- c("Dos grupos", "Mismas personas,\ndos momentos", "Tres grupos\no más", "Dos grupos", "Varias\ncategorías")
+  pruebas <- c("Prueba t", "Prueba t\npareada", "ANOVA", "Prueba z", "Chi-cuadrado")
+  funciones <- c("t.test()", "t.test(\npaired = TRUE)", "aov()", "prop.test()", "chisq.test()")
+  tronco <- function(desde, hasta, y1, y2) {
+    ym <- (y1 + y2) / 2
+    annotate("segment", x = c(desde, min(hasta), hasta), xend = c(desde, max(hasta), hasta),
+             y = c(y1, ym, rep(ym, length(hasta))), yend = c(ym, ym, rep(y2, length(hasta))), colour = gris, linewidth = 0.5)
+  }
+  base <- 1.95
+  campana <- function(cx, w, color) {
+    z <- seq(-3, 3, length.out = 60)
+    annotate("polygon", x = cx + z * w, y = base + 0.95 * exp(-z^2 / 2), fill = color, alpha = 0.6)
+  }
+  apilada <- function(cx, partes, colores, w = 0.36) {
+    fin <- cumsum(partes) * 1.1
+    annotate("rect", xmin = cx - w / 2, xmax = cx + w / 2, ymin = base + c(0, head(fin, -1)), ymax = base + fin,
+             fill = colores, colour = "white", linewidth = 0.3)
+  }
+  p <- lienzo(6.15) +
+    tronco(5, c(m[2], mean(m[4:5])), 5.65, 5.3) + tronco(m[2], m[1:3], 4.85, 4.4) + tronco(mean(m[4:5]), m[4:5], 4.85, 4.4) +
+    caja(5, 5.88, 2.6, 0.48, "Variable respuesta", relleno = "#ECE7E9") +
+    caja(m[2], 5.07, 2.9, 0.5, "Numérica: medias") +
+    caja(mean(m[4:5]), 5.07, 3.5, 0.5, "Categórica: proporciones", relleno = tono_rosa)
+  for (i in 1:5) p <- p + tarjeta(x[i], 4.4, ancho, 4.35, grupos[i], if (i < 4) tono_azul else tono_rosa, 0.85, 2.5)
+  p +
+    annotate("segment", x = x + 0.15, xend = x + ancho - 0.15, y = base, yend = base, colour = gris, linewidth = 0.4) +
+    campana(m[1] - 0.25, 0.17, azul) + campana(m[1] + 0.25, 0.17, magenta) +
+    annotate("segment", x = m[2] - 0.5, xend = m[2] + 0.5, y = base + c(0.2, 0.4, 0.6), yend = base + c(0.65, 0.95, 0.8), colour = azul, linewidth = 0.6) +
+    annotate("point", x = m[2] + rep(c(-0.5, 0.5), each = 3), y = base + c(0.2, 0.4, 0.6, 0.65, 0.95, 0.8), colour = azul, size = 1.5) +
+    campana(m[3] - 0.4, 0.13, azul) + campana(m[3], 0.13, magenta) + campana(m[3] + 0.4, 0.13, ocre) +
+    apilada(m[4] - 0.3, c(0.35, 0.65), c(magenta, "#CFC5CA")) + apilada(m[4] + 0.3, c(0.7, 0.3), c(magenta, "#CFC5CA")) +
+    apilada(m[5] - 0.5, c(0.5, 0.3, 0.2), c(magenta, ocre, azul)) + apilada(m[5], c(0.3, 0.4, 0.3), c(magenta, ocre, azul)) +
+    apilada(m[5] + 0.5, c(0.2, 0.3, 0.5), c(magenta, ocre, azul)) +
+    rotulo(m, 1.35, pruebas, negrita = TRUE, tam = 2.9) +
+    annotate("text", x = m, y = 0.55, label = funciones, family = "mono", size = 2.2, colour = tinta, lineheight = 1)
+}
+
+# Grupos con varianzas parecidas y con varianzas distintas
+fig_varianzas <- function(n = 30, semilla = 8) {
+  paneles <- c("Varianzas similares", "Varianzas distintas")
+  de <- list(c(1, 1.1, 0.9), c(0.4, 1.1, 2.4))
+  d <- withr::with_seed(semilla, do.call(rbind, lapply(1:2, function(i) {
+    do.call(rbind, lapply(1:3, function(g) {
+      data.frame(panel = factor(paneles[i], paneles), g = g, x = g + runif(n, -0.22, 0.22),
+                 y = 10 + as.numeric(scale(rnorm(n))) * de[[i]][g])
+    }))
+  })))
+  r <- aggregate(y ~ g + panel, d, sd)
+  ggplot(d, aes(x, y)) +
+    geom_rect(data = r, aes(xmin = g - 0.36, xmax = g + 0.36, ymin = 10 - y, ymax = 10 + y), inherit.aes = FALSE,
+              fill = rep(c(tono_azul, tono_rosa), each = 3), alpha = 0.8) +
+    geom_point(aes(colour = panel), size = 1.1, alpha = 0.7) +
+    geom_segment(data = r, aes(x = g - 0.36, xend = g + 0.36, y = 10, yend = 10), colour = tinta, linewidth = 0.8) +
+    geom_text(data = r, aes(x = g, y = 17.2, label = sprintf("DE = %.1f", y)), size = 2.7) +
+    facet_wrap(~panel) +
+    scale_colour_manual(values = c(azul, magenta), guide = "none") +
+    scale_x_continuous(breaks = 1:3, labels = paste("Grupo", c("A", "B", "C")), limits = c(0.5, 3.5)) +
+    scale_y_continuous(limits = c(3, 17.8)) +
+    theme(axis.text.y = element_blank(), panel.grid.major.x = element_blank()) +
+    labs(x = NULL, y = "Valor de la variable")
+}
+
+# Un valor extremo cambia la media de un grupo, pero no sus rangos
+fig_rangos <- function(valores = c(12, 15, 16, 18, 21, 24), extremo = 90, grupo = c("A", "A", "B", "A", "B", "B")) {
+  fondo <- ifelse(grupo == "A", tono_rosa, tono_azul)
+  bloque_rangos <- function(y, v, titulo) {
+    b <- grupo == "B"
+    list(rotulo(0.05, y + 0.62, titulo, h = 0, negrita = TRUE),
+         rotulo(0.05, y, "Valores", h = 0), fichas(1.75, y, v, fondo),
+         rotulo(0.05, y - 0.72, "Rangos", h = 0), fichas(1.75, y - 0.72, rank(v), "white", gris),
+         rotulo(6.75, y, sprintf("Media del grupo B: %.1f", mean(v[b])), h = 0),
+         rotulo(6.75, y - 0.72, sprintf("Suma de rangos de B: %.0f", sum(rank(v)[b])), h = 0))
+  }
+  lienzo(5.1) +
+    bloque_rangos(4.1, valores, "Sin valores extremos") +
+    bloque_rangos(1.75, replace(valores, length(valores), extremo), "Con un valor extremo") +
+    annotate("rect", xmin = c(1.75, 3.3), xmax = c(1.98, 3.53), ymin = 0.12, ymax = 0.35, fill = c(tono_rosa, tono_azul)) +
+    rotulo(c(2.1, 3.65), 0.235, c("Grupo A", "Grupo B"), h = 0, tam = 2.6)
+}
+
+# Muestras simuladas con la proporción de la hipótesis nula
+fig_esquema_draw <- function(n = 10, muestras = 3, semilla = 5) {
+  votos <- withr::with_seed(semilla, matrix(runif(n * muestras) < 0.5, muestras, byrow = TRUE))
+  x <- 2.6 + 0.48 * (seq_len(n) - 1)
+  p <- lienzo(4.35) +
+    rotulo(0.05, 3.85, "Hipótesis nula", h = 0, negrita = TRUE) +
+    rotulo(2.4, 3.85, "Cada persona apoya con probabilidad 0.5", h = 0) +
+    flecha(4.76, 3.55, 4.76, 3.1) +
+    rotulo(5, 3.32, "Generación al azar", h = 0, tam = 2.6)
+  for (i in seq_len(muestras)) {
+    y <- 2.65 - 0.72 * (i - 1)
+    p <- p + rotulo(0.05, y, paste("Muestra simulada", i), h = 0) +
+      dibujar_personas(data.frame(x = x, y = y, elegida = votos[i, ]), 1.15) +
+      rotulo(7.75, y, sprintf("Proporción: %.1f", mean(votos[i, ])), h = 0)
+  }
+  p + rotulo(8.65, 0.62, "\u22ee", tam = 4) +
+    rotulo(7.75, 0.2, "Distribución nula", h = 0, tam = 2.6) +
+    dibujar_personas(data.frame(x = c(2.6, 4.2), y = 0.22, elegida = c(TRUE, FALSE)), 0.8) +
+    rotulo(c(2.85, 4.45), 0.2, c("Apoya", "No apoya"), h = 0, tam = 2.6)
+}
+
+# Las cuatro funciones de infer y lo que produce cada una
+fig_flujo_infer <- function() {
+  ancho <- 2.15; x <- c(0, 2.61, 5.22, 7.83); m <- x + ancho / 2
+  funciones <- c("specify()", "hypothesize()", "generate()", "calculate()")
+  p <- lienzo(4)
+  for (i in 1:4) {
+    p <- p + tarjeta(x[i], 3.95, ancho, 3.9, "", if (i == 2) tono_rosa else tono_azul, 0.6) +
+      annotate("text", x = m[i], y = 3.65, label = funciones[i], family = "mono", fontface = "bold", size = 2.7, colour = tinta)
+  }
+  for (i in 1:3) p <- p + flecha(x[i] + ancho + 0.05, 2.2, x[i + 1] - 0.05, 2.2)
+  filas <- expand.grid(col = 0:4, fila = 0:3)
+  tonos <- withr::with_seed(4, sample(c(azul, magenta), 20, replace = TRUE))
+  alturas <- c(0.15, 0.45, 0.95, 1.35, 0.95, 0.45, 0.15)
+  izq <- m[4] - 0.77 + 0.22 * 0:6
+  p +
+    fichas_columna(m[1], 2.95, c("172", "165", "180", "169")) +
+    rotulo(m[2], 2.2, "H[0]: mu == 170", formula = TRUE, tam = 3.4) +
+    annotate("rect", xmin = m[3] - 0.8, xmax = m[3] + 0.8, ymin = 2.72 - 0.4 * 0:3, ymax = 3.02 - 0.4 * 0:3, fill = "#F2F0F1") +
+    annotate("point", x = m[3] + (filas$col - 2) * 0.3, y = 2.87 - 0.4 * filas$fila, colour = tonos, size = 1.8) +
+    annotate("rect", xmin = izq, xmax = izq + 0.22, ymin = 1.45, ymax = 1.45 + alturas, fill = gris, colour = "white", linewidth = 0.3) +
+    rotulo(m, 0.92, c("Variable", "Hipótesis nula", "Muestras\nsimuladas", "Estadístico de\ncada muestra"), negrita = TRUE, tam = 2.6) +
+    rotulo(m[2], 0.4, "Solo en el contraste", tam = 2.4)
+}
+
+# Columna de valores dentro de celdas. x es el centro.
+fichas_columna <- function(x, y, valores, alto = 0.38) {
+  yy <- y - alto * (seq_along(valores) - 0.5) + 0.05
+  list(annotate("rect", xmin = x - 0.45, xmax = x + 0.45, ymin = yy - alto / 2, ymax = yy + alto / 2,
+                fill = "white", colour = gris, linewidth = 0.4),
+       rotulo(x, yy, valores, tam = 2.6))
+}
+
+# Capítulo 8: regresión ---------------------------------------------------
+
+# Forma de los residuos y su gráfico Q-Q
+fig_patrones_qq <- function(n = 160, semilla = 11) {
+  paneles <- c("Normal", "Asimétrica", "Con colas pesadas")
+  d <- withr::with_seed(semilla, data.frame(
+    panel = factor(rep(paneles, each = n), paneles),
+    y = c(scale(rnorm(n)), scale(rexp(n)), scale(rt(n, 2.5)))
+  ))
+  d$y <- pmax(pmin(d$y, 5), -5)
+  color <- scale_colour_manual(values = c(azul, magenta, magenta), guide = "none", aesthetics = c("colour", "fill"))
+  arriba <- ggplot(d, aes(y, fill = panel)) +
+    geom_histogram(binwidth = 0.5, boundary = 0, colour = "white", linewidth = 0.25) +
+    facet_wrap(~panel) + color + sin_eje_x() +
+    theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank()) +
+    labs(x = "Residuos", y = "Frecuencia")
+  abajo <- ggplot(d, aes(sample = y, colour = panel)) +
+    geom_qq(size = 0.9, alpha = 0.7) + geom_qq_line(colour = tinta, linewidth = 0.6) +
+    facet_wrap(~panel) + color +
+    scale_x_continuous(breaks = -2:2, labels = function(v) con_menos(v)) +
+    scale_y_continuous(labels = function(v) con_menos(v)) +
+    theme(strip.text = element_blank()) +
+    labs(x = "Cuantiles teóricos", y = "Residuos")
+  patchwork::wrap_plots(arriba, abajo, ncol = 1, heights = c(1, 1.5))
+}
+
+# Efecto de un punto sobre la recta según su posición
+fig_influencia <- function(n = 22, semilla = 6) {
+  paneles <- c("Lejos solo en y", "Lejos solo en x", "Lejos en x y en y")
+  nota <- c("Residuo grande", "Leverage alto", "Residuo grande\ny leverage alto")
+  extra <- data.frame(panel = factor(paneles, paneles), x = c(3, 11, 11), y = c(9.6, 9.6, 1.2), nota = nota)
+  base <- withr::with_seed(semilla, { x <- runif(n, 0.5, 5.5); data.frame(x = x, y = 1.9 + 0.7 * x + rnorm(n, 0, 0.5)) })
+  recta <- function(d) { b <- coef(lm(y ~ x, d)); data.frame(x = c(0, 11.8), y = b[1] + b[2] * c(0, 11.8)) }
+  lineas <- do.call(rbind, lapply(1:3, function(i) {
+    rbind(cbind(recta(base), tipo = "Sin el punto", panel = paneles[i]),
+          cbind(recta(rbind(base, extra[i, c("x", "y")])), tipo = "Con el punto", panel = paneles[i]))
+  }))
+  lineas$panel <- factor(lineas$panel, paneles)
+  ggplot(mapping = aes(x, y)) +
+    geom_point(data = base, colour = gris, size = 1, alpha = 0.7) +
+    geom_line(data = lineas, aes(colour = tipo, linetype = tipo), linewidth = 0.8) +
+    geom_point(data = extra, colour = magenta, size = 2.6) +
+    geom_text(data = transform(extra, x = 11.8, y = -0.9), aes(label = nota), hjust = 1, vjust = 0, size = 2.5, lineheight = 1) +
+    facet_wrap(~panel) +
+    scale_colour_manual(values = c("Con el punto" = magenta, "Sin el punto" = tinta)) +
+    scale_linetype_manual(values = c("Con el punto" = "solid", "Sin el punto" = "22")) +
+    coord_cartesian(ylim = c(-1, 11), xlim = c(0, 12)) +
+    sin_eje_x() + theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank()) +
+    labs(x = "x", y = "y", colour = "Recta", linetype = "Recta")
+}
+
+# Relación que cambia de signo al controlar por el tamaño de la vivienda
+fig_simpson <- function(n = 22, semilla = 9) {
+  tamanos <- c("Pequeña", "Mediana", "Grande")
+  d <- withr::with_seed(semilla, do.call(rbind, lapply(1:3, function(g) {
+    banos <- g + runif(n, -0.9, 0.9) + 0.4
+    data.frame(tamano = factor(tamanos[g], tamanos), x = banos,
+               y = 100 + 75 * g - 28 * (banos - g) + rnorm(n, 0, 9))
+  })))
+  paneles <- c("Modelo simple", "Con el tamaño como control")
+  d <- rbind(cbind(d, panel = paneles[1]), cbind(d, panel = paneles[2]))
+  d$panel <- factor(d$panel, paneles)
+  a <- subset(d, panel == paneles[1]); b <- subset(d, panel == paneles[2])
+  rotulos <- aggregate(cbind(x, y) ~ tamano + panel, b, max)
+  colores <- c(ocre, azul, magenta)
+  ggplot(d, aes(x, y)) +
+    geom_point(data = a, colour = gris, size = 1.2, alpha = 0.7) +
+    geom_smooth(data = a, method = "lm", formula = y ~ x, se = FALSE, colour = tinta, linewidth = 0.9) +
+    geom_point(data = b, aes(colour = tamano), size = 1.2, alpha = 0.6) +
+    geom_smooth(data = b, aes(colour = tamano), method = "lm", formula = y ~ x, se = FALSE, linewidth = 0.9) +
+    facet_wrap(~panel) +
+    scale_colour_manual(values = colores) +
+    sin_eje_x() + theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank()) +
+    labs(x = "Número de baños", y = "Precio", colour = "Vivienda")
+}
+
+# Información propia y compartida de dos variables explicativas
+fig_colinealidad <- function() {
+  circulo <- function(x, y, r, color) {
+    t <- seq(0, 2 * pi, length.out = 120)
+    annotate("polygon", x = x + r * cos(t), y = y + r * sin(t), fill = color, colour = color, alpha = 0.4, linewidth = 0.6)
+  }
+  caso <- function(x, separacion, titulo) {
+    list(rotulo(x, 4.75, titulo, negrita = TRUE),
+         circulo(x - separacion, 2.65, 1.2, azul), circulo(x + separacion, 2.65, 1.2, magenta))
+  }
+  lienzo(5) + caso(2.4, 0.95, "Correlación baja") + caso(7.3, 0.3, "Correlación alta") +
+    rotulo(c(1.05, 3.75), 2.65, c("Aporte\nde x\u2081", "Aporte\nde x\u2082"), tam = 2.6) +
+    rotulo(2.4, 0.9, "Parte compartida", tam = 2.6) + guia(2.4, 1.08, 2.4, 2.4) +
+    rotulo(7.3, 2.65, "Parte\ncompartida", tam = 2.6) +
+    rotulo(5.5, 0.9, "Aporte de x\u2081", tam = 2.6) + guia(5.6, 1.08, 5.95, 2.3) +
+    rotulo(9.1, 0.9, "Aporte de x\u2082", tam = 2.6) + guia(9, 1.08, 8.65, 2.3) +
+    rotulo(c(2.4, 7.3), 0.3, c("Efectos fáciles de separar", "Efectos difíciles de separar"))
 }

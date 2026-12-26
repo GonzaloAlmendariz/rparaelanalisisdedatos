@@ -839,6 +839,14 @@ Podemos ver que, en el caso de nuestro modelo para las viviendas, aunque la nube
     Aquí examinamos si los residuos siguen una distribución aproximadamente normal, como lo requiere la inferencia basada en mínimos cuadrados. Si los residuos **se alinean con la línea diagonal**, el supuesto de normalidad es razonable. Desviaciones sistemáticas (especialmente en los extremos) pueden señalar asimetría, colas pesadas o valores atípicos. El eje $y$ representa ambos extremos de la distribución en desviaciones estándar.
 
 ```{r}
+#| label: fig-patrones-qq
+#| fig-cap: "Distribución de los residuos y su gráfico Q-Q en tres casos (datos simulados)"
+#| fig-asp: 0.75
+#| echo: false
+fig_patrones_qq()
+```
+
+```{r}
 #| label: fig-diagnostico-2
 #| fig-cap: "Gráfico Q-Q de los residuos"
 #| fig-asp: 0.65
@@ -863,6 +871,14 @@ Para nuestro modelo, la dispersión de los puntos aumenta ligeramente con los va
 
 4.  **Residuals vs Leverage**\
     El gráfico **Residuals vs Leverage** nos permite identificar **observaciones que podrían estar influyendo desproporcionadamente en el ajuste del modelo**, es decir, puntos que no solo están alejados del centro de los datos en el eje $x$ (alto *leverage*), sino que además presentan residuos grandes. Estos casos son importantes porque, por su ubicación y comportamiento, **tienen mayor capacidad de "empujar" o inclinar la recta de regresión hacia sí mismos** en detrimento de las demás observaciones, afectando la estimación de los coeficientes. No todo punto con alto *leverage* es problemático, pero cuando se combina con un residuo elevado, conviene prestar atención: **puede estar distorsionando el modelo más de lo que parece**. En este gráfico, las líneas punteadas indican valores de referencia según la *Cook’s distance*, que ayuda a identificar esos puntos influyentes. Si alguna observación cae cerca o por encima de esas curvas, es recomendable revisarla con más detalle, no necesariamente para eliminarla, sino para entender **por qué se comporta de forma tan distinta al resto** y qué impacto tiene sobre el modelo.
+
+```{r}
+#| label: fig-influencia
+#| fig-cap: "Efecto de un punto sobre la recta según su posición (datos simulados)"
+#| fig-asp: 0.5
+#| echo: false
+fig_influencia()
+```
 
 ```{r}
 #| label: fig-diagnostico-5
@@ -1102,6 +1118,13 @@ casas %>%
 #| echo: false
 fig_rectas_control(casas, modelo_multiple, modelo)
 ```
+```{r}
+#| label: fig-simpson
+#| fig-cap: "Paradoja de Simpson: la relación entre baños y precio cambia de signo al controlar por el tamaño (datos simulados)"
+#| fig-asp: 0.52
+#| echo: false
+fig_simpson()
+```
 
 Una observación importante que surge al visualizar nuestros datos es que **la distancia a la estación de metro y el número de tiendas cercanas no son independientes entre sí**. Más bien, van en sentido contrario: a menor distancia al metro, mayor cantidad de tiendas de conveniencia alrededor de las viviendas. Comprender esta lógica es fundamental para interpretar correctamente los resultados y para diseñar modelos sólidos. No controlar por ciertas variables puede llevarnos a **sobreestimar o subestimar efectos**, o incluso a encontrar relaciones que se revierten cuando se incorpora más información.
 
@@ -1139,6 +1162,13 @@ library(dlookr)
 casas %>% 
   select(dist_to_mrt_m, n_convenience) %>% 
   plot_correlate()
+```
+```{r}
+#| label: fig-colinealidad
+#| fig-cap: "Información propia y compartida de dos variables explicativas"
+#| fig-asp: 0.5
+#| echo: false
+fig_colinealidad()
 ```
 
 Esto no es sorprendente desde el punto de vista urbano. Las zonas más céntricas y conectadas (cerca del transporte público) suelen estar más densamente equipadas en servicios. Pero desde el punto de vista del modelo, este resultado **nos pone en alerta**: si ambas variables explicativas se mueven juntas de forma consistente, el modelo tendrá más dificultad para separar sus efectos individuales.
