@@ -1,8 +1,8 @@
 // Datáfora interactiva: simulaciones del capítulo 5 (probabilidad)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, intervalos } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos } = window.Datafora;
 
   // Ley de los grandes números ------------------------------------------------------
   const DADO = { justo: [1, 1, 1, 1, 1, 1].map((v) => v / 6), trucado: [0.15, 0.15, 0.25, 0.15, 0.15, 0.15] };
@@ -10,6 +10,7 @@
   const PUNTOS = [[[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, 1], [-1, 1], [1, -1]],
     [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]]];
   SIMS["grandes-numeros"] = {
+    llega: 450,
     estado: { dado: "justo", total: 10, semilla: 3 },
     controles: [
       { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Justo"], ["trucado", "Trucado"]] },
@@ -40,41 +41,43 @@
       return { caras: m.vista, conteo: m.conteo, treses: m.treses, prop: m.conteo[2] / e.total };
     },
     dibujar(e, d, W) {
-      const lado = W >= 620, wA = lado ? W * 0.38 : W, hA = lado ? 300 : 190;
-      const teorica = 1 / 6, tira = 58;
+      const chico = this.compacto, lado = W >= 620 || chico, wA = lado ? W * 0.38 : W, hA = chico ? 206 : lado ? 300 : 190, hB = chico ? 206 : lado ? 300 : 220;
+      const teorica = 1 / 6, tira = 58, cae = this.cae ?? 1;
       // Caras de los últimos lanzamientos; el más reciente queda a la derecha
       const cabe = Math.floor((W - 4) / 32), ult = d.caras.slice(-Math.min(cabe, 12));
       let dados = texto(2, 14, ult.length === 1 ? "Último lanzamiento" : `Últimos ${ult.length} lanzamientos`, "start", 'class="df-eje"');
+      let fila = "";
       ult.forEach((cara, i) => {
         const x = 3 + i * 32, y = 24, fin = i === ult.length - 1, tres = cara === 2;
-        dados += barra(x, y, 26, 26, tres ? C.magenta : "#fff", `rx="5" stroke="${tres ? C.magenta : C.tinta2}" stroke-width="${fin ? 2.4 : 1}"`);
-        for (const [a, b] of PUNTOS[cara]) dados += punto(x + 13 + 7 * a, y + 13 + 7 * b, 2.5, tres ? "#fff" : C.tinta);
+        let dado = barra(x, y, 26, 26, tres ? C.magenta : "#fff", `rx="5" stroke="${tres ? C.magenta : C.tinta2}" stroke-width="${fin ? 2.4 : 1}"`);
+        for (const [a, b] of PUNTOS[cara]) dado += punto(x + 13 + 7 * a, y + 13 + 7 * b, 2.5, tres ? "#fff" : C.tinta);
+        fila += capa(fin ? tramo(cae, 0.2, 0.8) : 1, dado);
       });
+      // Con un lanzamiento nuevo, la fila se corre y el dado entra por la derecha
+      dados += `<g transform="translate(${P(32 * (1 - tramo(cae, 0, 1)) * (ult.length < d.conteo.reduce((a, b) => a + b, 0) ? 1 : 0))} 0)">${fila}</g>`;
       // Barras por cara
-      let x0 = 42, x1 = wA - 10, y0 = 36, y1 = hA - 48;
+      let x0 = chico ? 37 : 42, x1 = wA - (chico ? 6 : 10), y0 = 36, y1 = hA - 48;
       const tope = Math.max(0.4, ...d.conteo.map((c) => c / e.total)) * 1.05;
       let sy = escala(0, tope, y1, y0);
-      let s = ejeY(sy, x0, x1, "Proporción por cara", { fmt: (v) => pct(v, 0) });
+      let s = ejeY(sy, x0, x1, chico ? "Por cara" : "Proporción por cara", { fmt: (v) => pct(v, 0), cantidad: chico ? 3 : 4, aire: chico ? 4 : 8 });
       const paso = (x1 - x0) / 6;
       d.conteo.forEach((c, i) => {
         const alto = y1 - sy(c / e.total);
-        s += barra(x0 + paso * (i + 0.15), y1 - alto, paso * 0.7, alto, i === 2 ? C.magenta : C.gris);
+        s += columna(x0 + paso * (i + 0.12), y1 - alto, paso * 0.76, alto, i === 2 ? C.magenta : C.gris);
         s += texto(x0 + paso * (i + 0.5), y1 + 18, i + 1, "middle", i === 2 ? 'font-weight="600"' : "");
       });
       s += linea(x0, y1, x1, y1, C.tinta) + linea(x0, sy(teorica), x1, sy(teorica), C.tinta, 1.5, 'stroke-dasharray="4 4"');
       s += texto((x0 + x1) / 2, y1 + 40, "Cara del dado", "middle", 'class="df-eje"');
       // Proporción acumulada de 3, con eje logarítmico
       const dy = lado ? 0 : hA + 10;
-      x0 = (lado ? wA + 16 : 0) + 42; x1 = W - 14; y0 = dy + 36; y1 = dy + (lado ? 300 : 220) - 48;
+      x0 = (lado ? wA + (chico ? 6 : 16) : 0) + (chico ? 37 : 42); x1 = W - (chico ? 20 : 14); y0 = dy + 36; y1 = dy + hB - 48;
       const fin = Math.max(100, e.total);
       const sx = escala(0, Math.log10(fin), x0, x1);
       sy = escala(0, 0.6, y1, y0);
-      s += ejeY(sy, x0, x1, "Proporción de 3 acumulada", { fmt: (v) => pct(v, 0), cantidad: 3, izquierda: x0 - 40 });
-      const lista = [1, 10, 100, 1000, 10000, 100000].filter((v) => v <= fin).map(Math.log10);
-      s += ejeX(sx, y1, "Lanzamientos (escala logarítmica)", { lista, fmt: (v) => num(10 ** v), arriba: y0 });
+      s += ejeY(sy, x0, x1, "Proporción de 3 acumulada", { fmt: (v) => pct(v, 0), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
+      const lista = [1, 10, 100, 1000, 10000, 100000].filter((v, i) => v <= fin && !(chico && fin > 1000 && i % 2)).map(Math.log10);
+      s += ejeX(sx, y1, chico ? "Lanzamientos (esc. log.)" : "Lanzamientos (escala logarítmica)", { lista, fmt: (v) => num(10 ** v), arriba: y0 });
       s += linea(x0, sy(teorica), x1, sy(teorica), C.tinta, 1.5, 'stroke-dasharray="4 4"');
-      s += texto(x1, sy(0.6) + 12, "Dado justo: 16.7\u00a0%", "end") +
-        linea(x1 - 30, sy(0.6) + 18, x1 - 30, sy(teorica) - 3, C.tinta2, 0.8);
       const pts = [];
       const agregar = (i) => pts.push([sx(Math.log10(i + 1)), sy(Math.min(0.6, d.treses[i] / (i + 1)))]);
       // Un punto por píxel: en la escala logarítmica, los lanzamientos finales quedan muy juntos
@@ -84,9 +87,10 @@
         i = Math.max(i + 1, Math.ceil(10 ** sx.inversa(pts[pts.length - 1][0] + 0.8) - 1));
       }
       agregar(e.total - 1);
-      s += camino(pts, C.magenta, 2) + punto(...pts[pts.length - 1], 4.5, C.magenta);
-      return { alto: tira + dy + (lado ? 300 : 220), svg: `${dados}<g transform="translate(0 ${tira})">${s}</g>` };
+      s += camino(pts, C.magenta, 2) + punto(...pts[pts.length - 1], 5, C.magenta);
+      return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${s}</g>` };
     },
+    leyenda: [[C.tinta, "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
     cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió 3", num(d.conteo[2])],
       ["Proporción de 3", pct(d.prop), C.magenta]],
     lectura(e, d) {
@@ -175,7 +179,7 @@
     },
     dibujar(e, d, W) {
       const def = DIST[e.dist], f = def.f(e), [mn, mx] = def.dom(e);
-      const alto = 330, x0 = 48, x1 = W - 12, y0 = 38, y1 = alto - 50;
+      const alto = this.compacto ? 260 : 330, x0 = 48, x1 = W - 12, y0 = 38, y1 = alto - 50;
       let tope = 0;
       if (def.discreta) for (let k = mn; k <= mx; k++) tope = Math.max(tope, f(k));
       else for (let i = 0; i <= 400; i++) tope = Math.max(tope, Math.min(def.tope || Infinity, f(mn + (mx - mn) * i / 400)));
@@ -186,7 +190,7 @@
       if (def.discreta) {
         const w = (sx(1) - sx(0)) * 0.78;
         for (let k = mn; k <= mx; k++) {
-          s += barra(sx(k) - w / 2, sy(f(k)), w, y1 - sy(f(k)), k >= e.a && k <= e.b ? C.magenta : C.gris);
+          s += columna(sx(k) - w / 2, sy(f(k)), w, y1 - sy(f(k)), k >= e.a && k <= e.b ? C.magenta : C.gris);
         }
         const lista = marcas(mn, mx, Math.max(3, (x1 - x0) / 50)).filter(Number.isInteger);
         s += ejeX(sx, y1, def.eje, { lista, fmt: (v) => num(v) });
@@ -256,7 +260,7 @@
       return { z, a, b, p: e.zona === "x" ? E.pnorm(z) : 2 * E.pnorm(Number(e.zona)) - 1 };
     },
     dibujar(e, d, W) {
-      const alto = 350, x0 = 12, x1 = W - 12, y0 = 40, y1 = alto - 76;
+      const alto = this.compacto ? 280 : 350, x0 = 12, x1 = W - 12, y0 = 40, y1 = alto - 76;
       const sx = escala(-10, 110, x0, x1), sy = escala(0, E.dnorm(0, 0, 4) * 1.02, y1, y0);
       // La altura se comprime para que se vean bien las curvas anchas
       const f = (x) => E.dnorm(x, e.m, e.s), tope = Math.max(f(e.m), 0.0399);
