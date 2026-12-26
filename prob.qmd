@@ -1602,3 +1602,12 @@ Su informe dice: "El 3.3% de las personas dedica menos de 11 horas a las redes s
 i)  Calcula ambos porcentajes directamente con los datos, por ejemplo con `mean(internet$tiempo < 11) * 100`.
 ii) ¿Qué supuso el analista sobre la distribución? Compruébalo con un histograma.
 iii) En el capítulo usamos una distribución normal con estos mismos datos para describir las medias de muchas muestras. ¿Por qué allí sí es adecuada?
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** En un centro comunitario conviven dos grupos: jóvenes de unos 30 años y adultos mayores de unos 70. La edad media es de 50 años y casi nadie tiene esa edad. Usa la simulación {{< datafora ref limite-central pob=bimodal n=1 >}} con la población *Bimodal*, que también tiene una media de 50 y dos grupos separados.
+
+i)  Con muestras de 1 caso, ¿dónde se concentran los valores? ¿Cuántos quedan cerca de 50?
+ii) Cambia el tamaño de la muestra a 30. ¿Qué forma tiene ahora la distribución de las medias? Anota el error estándar en los dos casos.
+iii) Un informe usa una muestra de 30 personas y concluye: "La edad media es de 50 años, con un error estándar de 3.9. La mayoría de las personas tiene entre 46 y 54 años". ¿Qué parte es correcta y cuál no?
+iv) Escribe una versión corregida del informe.

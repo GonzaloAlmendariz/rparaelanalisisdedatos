@@ -474,3 +474,12 @@ i)  ¿Quiénes pudieron responder y quiénes quedaron fuera?
 ii) ¿El número de respuestas resuelve ese problema?
 iii) Propón una explicación distinta para la relación entre la distancia al parque y la insatisfacción.
 iv) Corrige las tres oraciones del informe para que solo afirmen lo que los datos permiten.
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** Un equipo quiere estimar qué porcentaje de un distrito apoya una propuesta. Con su presupuesto puede encuestar a 60 personas con un muestreo aleatorio simple o a 120 con un muestreo por conglomerados, que cuesta menos porque visita pocas manzanas y encuesta a todos sus vecinos. Usa la simulación {{< datafora ref muestreo >}} para ayudarles a elegir.
+
+i)  Antes de abrirla, anticipa cuál de las dos opciones se acercará más al valor real.
+ii) Anota la distancia media al valor real de cada opción. ¿Se cumplió lo que esperabas?
+iii) ¿Por qué 120 personas de pocas manzanas pueden dar menos información que 60 repartidas por todo el distrito?
+iv) El equipo puede pagar un muestreo estratificado de 60 personas por el mismo costo que el aleatorio simple. ¿Se lo recomendarías?

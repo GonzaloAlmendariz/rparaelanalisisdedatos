@@ -2452,3 +2452,12 @@ i)  Comprueba las cifras con los datos. Cuenta cuántos estudiantes subieron su 
 ii) Revisa el informe oración por oración e indica cuáles se sostienen con estos datos y cuáles no.
 iii) Una colega propone descartar la prueba t pareada porque `shapiro.test()` rechaza la normalidad de las diferencias. Revisa el histograma de las diferencias, aplica también la prueba de Wilcoxon y responde si cambia la conclusión.
 iv) Escribe una versión corregida del informe. Incluye el intervalo de confianza y qué haría falta para atribuir el cambio al programa.
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** Dos estudios comparan las horas de ocio semanales de dos grupos. En el estudio A, la diferencia es de 0.5 horas, la desviación estándar de cada grupo es de 1 hora y hay 100 personas por grupo. En el estudio B, la diferencia es de 2 horas, la desviación estándar es de 5 horas y hay 20 personas por grupo. Reproduce ambos en la simulación {{< datafora ref comparar-medias >}}.
+
+i)  Anota el valor p y el intervalo de confianza de cada estudio.
+ii) Un titular dice: "Solo el estudio A encontró una diferencia importante". ¿Qué confunde?
+iii) En el estudio B, sube la muestra a 100 personas por grupo sin cambiar lo demás. ¿Qué ocurre con el valor p y con el intervalo?
+iv) Escribe una o dos oraciones que comparen los estudios A y B a partir de sus intervalos.

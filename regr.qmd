@@ -2041,3 +2041,12 @@ i)  Haz el gráfico de dispersión y el de residuos frente a valores ajustados. 
 ii) Compara la predicción de 60 000 dólares con el rango de los datos.
 iii) Ajusta otro modelo con `log(gdpPercap)`. Compara su $R^2$ y calcula cuánto cambia la esperanza de vida esperada cuando el PIB per cápita se duplica.
 iv) Escribe una versión corregida del informe. Señala qué conclusión se mantiene con los dos modelos.
+
+### Simulación {.unnumbered .unlisted}
+
+**13.** Dos ciudades estudian la relación entre la distancia al metro y el precio de las viviendas. Puedes representarlas en la simulación {{< datafora ref correlacion-pendiente x=km >}}, con la distancia en kilómetros. La ciudad A corresponde a un *Tamaño de los residuos* de 100% y la ciudad B, a uno de 20%.
+
+i)  Antes de mover el control, anticipa qué cambiará entre las dos ciudades: la pendiente, la correlación o ambas.
+ii) Anota la pendiente y la correlación de cada ciudad.
+iii) ¿En qué ciudad baja más el precio esperado por cada kilómetro? ¿En cuál se puede predecir mejor el precio de una vivienda si solo conoces su distancia al metro?
+iv) Un informe concluye: "En la ciudad B la distancia al metro reduce más el precio, porque la correlación es más fuerte". Corrígelo.

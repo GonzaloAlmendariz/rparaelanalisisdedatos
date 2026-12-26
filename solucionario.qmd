@@ -89,6 +89,23 @@ iii) Los camiones de limpieza podrían pasar con menos frecuencia por las zonas 
 
 > De las 4200 personas que respondieron voluntariamente la encuesta en Facebook, el 78% está insatisfecho con la limpieza de las calles. El resultado describe a quienes respondieron y no se puede extender a todo el distrito, porque la muestra no se seleccionó al azar. Entre quienes respondieron, la insatisfacción es mayor en las personas que viven lejos del parque central, y los datos no permiten saber por qué.
 
+### Simulación {.unnumbered .unlisted}
+
+**12.** En la simulación, estas son las distancias medias al valor real:
+
+| Opción | Personas | Distancia media |
+|:--|:-:|:-:|
+| Aleatorio simple | 60 | 5.0 puntos |
+| Por conglomerados | 120 | 6.3 puntos |
+| Estratificado | 60 | 4.4 puntos |
+
+i)  Es común esperar que la muestra más grande sea la más precisa.
+ii) Aquí ocurre lo contrario: con el doble de personas, los conglomerados se alejan más del valor real, como puedes ver en la simulación {{< datafora ref muestreo metodo=conglomerados n=120 >}}.
+iii) Los vecinos de una manzana se parecen entre sí, y encuestar a uno más agrega poca información nueva. Lo que más importa es cuántas manzanas se visitan, y con 120 personas son solo 12.
+iv) Sí. Al incluir la misma cantidad de personas de cada barrio, ningún barrio queda fuera por azar. La mejora depende de que los barrios opinen distinto, como ocurre en este distrito.
+
+El muestreo por conglomerados sigue siendo una buena opción cuando no existe una lista de personas o cuando el ahorro permite visitar muchas más manzanas.
+
 ## Capítulo 2: Fundamentos de R {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -303,6 +320,21 @@ La conclusión no se mantiene. Con los valores registrados, el Centro tiene uno 
 
 Reemplazar por el promedio de toda la base acercaría entre sí los promedios de las regiones y haría que los ingresos parecieran variar menos de lo que varían. Es lo que ocurre en la simulación {{< datafora ref datos-faltantes motivo=azar trato=media >}}, donde la desviación estándar baja de 831 a 693 soles. Con un 5% de valores faltantes el cambio sería pequeño. En cualquier caso, el informe debe indicar cuántos valores faltan y qué se hizo con ellos.
 
+### Simulación {.unnumbered .unlisted}
+
+**12.** La media real es de 2471 soles. Las medias obtenidas son las siguientes:
+
+| Motivo de los datos faltantes | Eliminar | Regresión |
+|:--|:-:|:-:|
+| Pérdida al azar | 2475 | 2469 |
+| Más educación, menos respuestas | 2190 | 2460 |
+| Más ingreso, menos respuestas | 2118 | 2296 |
+
+i)  Al eliminar las filas, la diferencia es de 4, 281 y 353 soles. Con la regresión es de 2, 11 y 175.
+ii) Basta con eliminar las filas cuando los datos se pierden al azar. La regresión ayuda más en la segunda encuesta, como puedes ver en la simulación {{< datafora ref datos-faltantes motivo=educacion trato=estimar >}}.
+iii) En la segunda, la educación explica por qué faltan los datos y se conoce para todas las personas. En la tercera, entre personas con la misma educación también faltan los ingresos más altos, y la regresión no puede saberlo.
+iv) Conviene comparar a quienes respondieron con quienes no lo hicieron en las variables que sí están completas, como la educación, la edad o el distrito. Si los grupos se parecen, la pérdida al azar es más creíble. Aun así, los datos no permiten descartar el tercer caso, porque depende justamente del ingreso que falta.
+
 ## Capítulo 4: Estadística descriptiva {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -436,6 +468,15 @@ El gráfico muestra que la relación es curva. La esperanza de vida aumenta much
 
 > En 2007, la mitad de los 142 países tenía un PIB per cápita menor a 6124 dólares. Los países con un PIB per cápita mayor tienden a tener una esperanza de vida más alta (correlación de 0.68), sobre todo entre los de menores ingresos. Hay excepciones: Botsuana, Guinea Ecuatorial, Gabón y Trinidad y Tobago superan los 10 000 dólares y su esperanza de vida es menor a 70 años.
 
+### Simulación {.unnumbered .unlisted}
+
+**12.** Hay más de una solución. Estas son algunas:
+
+i)  Sube el ingreso de la persona 7 de 2200 a 3000 soles. La media pasa a 1714 y la mediana sigue en 1600, porque esa persona ya estaba por encima del centro.
+ii) Sube el ingreso de la persona 1 de 1000 a 3000 soles. Al pasar de un lado del centro al otro, cambia quién ocupa el lugar del medio: la mediana sube a 1800 y la media, a 1886.
+iii) Acerca los dos extremos al centro en la misma cantidad: la persona 1 pasa a 1400 soles y la persona 7, a 1800. La suma no cambia, así que la media sigue en 1600. La desviación estándar baja a 283. En la simulación {{< datafora ref centro-dispersion >}}, elige a cada una en *Persona* antes de cambiar su ingreso.
+iv) Le falta una medida de dispersión. Dos barrios con la misma media y la misma mediana pueden ser muy distintos: en uno los ingresos se parecen y en el otro hay personas que ganan mucho más que otras.
+
 ## Capítulo 5: Probabilidad {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -546,6 +587,17 @@ En el capítulo, la distribución normal describe las medias de muchas muestras 
 
 > En la muestra, ninguna persona dedica menos de 11 horas semanales a las redes sociales y 14 de 2000 (0.7%) dedican más de 40.
 
+### Simulación {.unnumbered .unlisted}
+
+**12.** El ejercicio distingue los valores de las personas de las medias de las muestras:
+
+i)  Los valores forman dos grupos, uno a cada lado de 50, y hay muy pocos en el centro. Con un solo caso por muestra, cada media es el valor de una persona, así que el error estándar es igual a la desviación estándar de la población: 21.2.
+ii) Las medias forman una sola cima alrededor de 50 y se parecen a una distribución normal. El error estándar baja a 3.9, como muestra la simulación {{< datafora ref limite-central pob=bimodal n=30 >}}.
+iii) La media y el error estándar son correctos. La segunda oración no lo es, porque usa el error estándar para describir a las personas. Entre 46 y 54 se encuentra cerca del 68% de las medias que se obtendrían con otras muestras de 30, y casi ninguna persona.
+iv) Esta es una versión posible:
+
+> En el centro hay dos grupos de edad muy distintos, jóvenes y adultos mayores. La edad media es de 50 años, con un error estándar de 3.9, pero casi nadie tiene esa edad. Por eso conviene presentar por separado la edad media de cada grupo.
+
 ## Capítulo 6: Estadística inferencial {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -635,6 +687,17 @@ Si la aprobación fuera del 50% en los 20 distritos, esperaríamos un valor p me
 > Se evaluó la aprobación de los alcaldes en 20 distritos. En 19 no se encontró evidencia de que fuera distinta del 50%. En el distrito restante el valor p fue de 0.03. Al realizar 20 contrastes, un resultado como este puede aparecer por azar, así que debe tomarse como un indicio. Para comprobarlo se propone realizar una nueva encuesta en ese distrito, con una muestra más grande.
 
 Informar solo el resultado significativo oculta los otros 19, que son necesarios para interpretarlo. Otra opción es usar un nivel de significancia más exigente. La corrección de Bonferroni, por ejemplo, divide 0.05 entre los 20 contrastes, y 0.03 queda muy por encima de 0.0025. La simulación {{< datafora ref comparaciones-multiples k=6 >}} del capítulo 7 muestra el mismo problema: al comparar seis grupos de dos en dos, la probabilidad de cometer al menos un error tipo I es de 36.0%.
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** El tamaño de la muestra se decide según la diferencia que interesa detectar:
+
+i)  El poder es de 26.1%. Si el apoyo real fuera de 65%, solo unas 26 de cada 100 encuestas como esta lo detectarían.
+ii) Hacen falta 590 personas, con las que el poder es de 80.4%. Con 580 es de 79.8%. Puedes verlo en la simulación {{< datafora ref tipos-error h1=0.65 n=590 >}}.
+iii) Con 300 personas el poder es de 55.0%. Aunque el apoyo real fuera de 65%, casi la mitad de las encuestas no lo detectaría.
+iv) No rechazar $H_0$ no demuestra que sea cierta, y menos con un poder tan bajo. Esta es una versión posible:
+
+> Con 300 encuestas no hallamos evidencia suficiente de que el apoyo supere el 60%. La encuesta tenía un poder de 55% para detectar un apoyo real de 65%, por lo que este resultado no permite descartarlo.
 
 ## Capítulo 7: Comparación de grupos {.unnumbered}
 
@@ -773,6 +836,22 @@ La primera oración no se sostiene, porque 7 de los 50 estudiantes bajaron su pu
 La prueba de Shapiro-Wilk rechaza la normalidad de las diferencias, y el histograma muestra un grupo pequeño de estudiantes que bajó su puntaje. Con 50 casos, la prueba t sigue siendo razonable para la media. La prueba de Wilcoxon lleva a la misma conclusión, por lo que la decisión no depende de la prueba elegida.
 
 > El puntaje promedio de los 50 participantes pasó de 48.4 a 57.7 puntos, un aumento de 9.3 puntos (intervalo de confianza del 95% de 7.1 a 11.5). Subieron su puntaje 43 estudiantes y lo bajaron 7. Como no hubo un grupo de comparación, estos datos no permiten atribuir el cambio al programa. Para evaluarlo se propone asignar al azar a los estudiantes interesados a un grupo que lo reciba y a otro que no, y comparar el cambio de ambos.
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** El valor p de un estudio no indica qué tan grande es la diferencia:
+
+| Estudio | Diferencia | Valor p | Intervalo de confianza del 95% |
+|:--|:-:|:-:|:-:|
+| A | 0.5 horas | menor que 0.001 | 0.2 a 0.8 horas |
+| B | 2 horas | 0.214 | -1.2 a 5.2 horas |
+
+i)  Los resultados están en la tabla. Los del estudio B se ven en la simulación {{< datafora ref comparar-medias dif=2 de=5 n=20 >}}.
+ii) Confunde una diferencia estadísticamente significativa con una importante. El estudio A detectó una diferencia de media hora por semana porque tiene más personas y menos dispersión. Si media hora importa o no depende del tema, no del valor p.
+iii) El valor p baja a 0.005 y el intervalo va de 0.6 a 3.4 horas. La diferencia observada es la misma, pero ahora se estima con más precisión.
+iv) Esta es una versión posible:
+
+> El estudio A estima con precisión una diferencia pequeña, de 0.2 a 0.8 horas por semana. El estudio B es compatible con que no haya diferencia y también con una de más de 5 horas, así que se necesita una muestra más grande antes de sacar una conclusión.
 
 ## Capítulo 8: Regresión {.unnumbered}
 
@@ -920,3 +999,19 @@ Los residuos forman una curva, porque la esperanza de vida aumenta rápido entre
 > En 2007, los países con mayor PIB per cápita tenían una esperanza de vida más alta. La relación no es lineal: la diferencia entre países es grande cuando el PIB per cápita es bajo y pequeña cuando es alto. Según un modelo con el logaritmo del PIB per cápita, que explica el 65.4% de la variabilidad, un país con el doble de PIB per cápita que otro tiene una esperanza de vida 5.0 años mayor, en promedio. Los datos llegan hasta 49 357 dólares y no permiten hacer predicciones más allá de ese valor. Tampoco demuestran que aumentar el PIB per cápita alargue la vida.
 
 La conclusión que se mantiene con ambos modelos es la dirección de la relación. La cifra de 0.64 años por cada 1000 dólares solo aparece si se supone una recta.
+
+### Simulación {.unnumbered .unlisted}
+
+**13.** La pendiente y la correlación responden preguntas distintas:
+
+| Ciudad | Pendiente, por kilómetro | Correlación |
+|:--|:-:|:-:|
+| A | -2.2 | -0.66 |
+| B | -2.2 | -0.98 |
+
+i)  Cambia solo la correlación. Los puntos se acercan a la recta, pero la recta es la misma.
+ii) Los valores están en la tabla. Al elevar la correlación al cuadrado se obtiene el $R^2$: cerca de 0.4 en la ciudad A y de 0.95 en la B. La ciudad B se ve en la simulación {{< datafora ref correlacion-pendiente x=km queda=20 >}}.
+iii) El precio esperado baja lo mismo en ambas: 2.2 unidades, es decir, 22 000 TWD por metro cuadrado, por cada kilómetro más. La predicción es mejor en la ciudad B, donde las viviendas se alejan menos de la recta.
+iv) Esta es una versión posible:
+
+> En las dos ciudades, cada kilómetro adicional se asocia con una reducción de 22 000 TWD por metro cuadrado en el precio esperado. En la ciudad B la relación es más fuerte: la distancia explica casi toda la variación del precio. En la A explica menos de la mitad, y el resto depende de otras características.

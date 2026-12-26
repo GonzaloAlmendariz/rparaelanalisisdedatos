@@ -1760,3 +1760,12 @@ i)  Comprueba cada oración con R. Calcula también la mediana del PIB per cápi
 ii) Indica qué oraciones tienen una cifra equivocada y cuáles tienen una cifra correcta mal interpretada.
 iii) Haz un gráfico de dispersión de las dos variables. ¿Qué muestra que la correlación no describe?
 iv) Escribe una versión corregida.
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** Los ingresos de siete personas son 1000, 1200, 1400, 1600, 1800, 2000 y 2200 soles. La media y la mediana son de 1600 soles, y la desviación estándar es de 432. Resuelve cada inciso primero en papel y compruébalo en la simulación {{< datafora ref centro-dispersion >}}.
+
+i)  Cambia el ingreso de una persona de modo que aumente la media y no la mediana.
+ii) Cambia el ingreso de una persona de modo que aumenten las dos.
+iii) Cambia dos ingresos de modo que la media y la mediana sigan en 1600 soles y la desviación estándar sea menor.
+iv) Un informe dice que dos barrios tienen "los mismos ingresos" porque su media y su mediana son iguales. Con lo que hallaste en el inciso iii, ¿qué le falta al informe?
