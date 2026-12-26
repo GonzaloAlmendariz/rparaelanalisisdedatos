@@ -112,6 +112,19 @@ local function vistas(s) return "images/datafora/" .. s.id .. ".png" end
 local INDICACION = "Dos resultados de la simulación. Para probar otros valores, ábrela en el navegador."
 local function qr(s) return "images/qr/" .. s.id .. ".png" end
 
+-- Texto alternativo de la imagen: los rótulos de los dos resultados (vistas.json)
+local ESTADOS
+local function descripcion(s)
+  if not ESTADOS then
+    local archivo = assert(io.open(quarto.utils.resolve_path("vistas.json"), "r"))
+    ESTADOS = quarto.json.decode(archivo:read("a"))
+    archivo:close()
+  end
+  local v = ESTADOS[s.id]
+  return string.format("Dos resultados de la simulación %s. A la izquierda: %s. A la derecha: %s.",
+    s.titulo, v[1][1], v[2][1])
+end
+
 local function web(s)
   return pandoc.RawBlock("html", string.format(
     '<section class="datafora" id="datafora-%s" data-sim="%s" data-titulo="%s">' ..
@@ -128,11 +141,11 @@ local function impreso_latex(s, en_capitulo, fijo)
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
   local function latex(t) return (t:gsub("#", "\\#")) end
   local ficha = string.format([[
-\begin{minipage}[c]{2.4cm}\includegraphics[width=2.2cm]{%s}\end{minipage}\hfill
+\begin{minipage}[c]{2.4cm}\href{%s}{\includegraphics[width=2.2cm]{%s}}\end{minipage}\hfill
 \begin{minipage}[c]{\dimexpr\linewidth-2.7cm\relax}\raggedright
 %s\textbf{%s}\par\smallskip
 %s{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
-\end{minipage}]], qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
+\end{minipage}]], latex(direccion(s)), qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
     en_capitulo and "{\\footnotesize " .. INDICACION .. "\\par}\\smallskip\n" or "",
     latex(direccion(s)), base, latex(pagina))
   if not en_capitulo then
@@ -156,7 +169,7 @@ local function impreso_general(s, en_capitulo)
       pandoc.Attr("", {}, { width = "110" })) }),
   })
   if en_capitulo then
-    bloques:insert(2, pandoc.Para({ pandoc.Image(INDICACION, vistas(s)) }))
+    bloques:insert(2, pandoc.Para({ pandoc.Image(descripcion(s), vistas(s)) }))
     bloques:insert(2, pandoc.Para({ pandoc.Str(INDICACION) }))
   end
   return pandoc.Div(bloques)
