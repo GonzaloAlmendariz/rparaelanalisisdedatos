@@ -10,7 +10,11 @@ source("estilos/configurar.R")
 source("estilos/conceptos.R")
 ```
 
-# Comparando grupos
+# Comparación de grupos
+
+En el capítulo anterior, Flor estimó que entre el 3.8% y el 6.3% de los peruanos confía algo o mucho en el Congreso. Ya sabe cuántos son, pero su pregunta también pide saber quiénes son. Una forma de averiguarlo es comparar grupos, y decide empezar por el sexo. Es una de las variables que eligió en el capítulo 1 y divide a las personas entrevistadas en dos grupos casi del mismo tamaño, así que le parece un buen primer caso.
+
+Flor vuelve a las respuestas del Latinobarómetro, separa a hombres y mujeres, y cuenta en cada grupo a quienes confían algo o mucho. Son 38 de 598 hombres (6.4%) y 22 de 596 mujeres (3.7%). El porcentaje de los hombres es casi el doble. ¿Quiere decir que en el Perú los hombres confían más que las mujeres? Flor ya sabe que otra encuesta habría dado porcentajes algo distintos, así que la diferencia podría deberse solo a las personas que tocó entrevistar. Y si la diferencia existe en la población, todavía le falta saber si es grande. En este capítulo aprenderemos a responder esas dos preguntas.
 
 En las ciencias sociales, es común que surjan preguntas sobre cómo difieren dos grupos en relación con un aspecto particular de interés. ¿Las mujeres dedican más tiempo al trabajo no remunerado que los hombres? ¿Los votantes urbanos muestran un mayor apoyo a políticas progresistas en comparación con los votantes rurales? Cuando comparamos dos grupos, lo que buscamos es identificar si existen patrones, diferencias o similitudes que podamos entender e interpretar sobre el fenómeno que estamos estudiando. Por ejemplo, si nos interesa el tiempo promedio que hombres y mujeres dedican a actividades de ocio, nuestra atención se centrará en observar si existe una diferencia notable entre los grupos y qué podría **explicar esta variación**.
 
@@ -64,7 +68,7 @@ fig_diferencia_muestral(ocio$horas_ocio, ocio$genero)
 
 ## Comparación entre dos medias
 
-Flor está investigando si existen diferencias en el tiempo de ocio semanal entre hombres y mujeres. Para ello, ha recolectado información sobre la cantidad de horas que cada persona dedica al ocio en una semana y desea comparar las medias de ambos grupos.
+El archivo `horas_ocio.csv` contiene las horas de ocio semanales de un grupo de hombres y mujeres. Queremos comparar las medias de ambos grupos.
 
 ```{r}
 ocio = read_csv('datos/horas_ocio.csv')
@@ -276,7 +280,7 @@ El intervalo de confianza **\[2.93, 4.27\]** con un **95% de confianza** nos dic
 
 Cuando comparamos las medias de dos grupos, el contraste de hipótesis tiene como objetivo determinar si las medias de dos poblaciones son significativamente diferentes. Es decir, evaluamos si la diferencia observada entre las dos medias es lo suficientemente extrema como para concluir que no se debe al azar.
 
-**Pasos del Contraste de Hipótesis para la Diferencia de Medias**
+**Pasos del contraste de hipótesis para la diferencia de medias**
 
 El contraste de hipótesis para la diferencia de medias entre dos grupos sigue un enfoque muy similar al contraste para una media única, pero aquí evaluamos si la diferencia observada entre las dos medias es suficientemente extrema como para concluir que no se debe al azar. A continuación, describimos los pasos intuitivos del contraste para las horas de ocio entre hombres y mujeres.
 
@@ -294,10 +298,10 @@ El primer paso es formular nuestras hipótesis estadísticas:
 
 El contraste de hipótesis nos permite evaluar si la diferencia observada en las horas de ocio promedio es lo suficientemente grande como para no atribuirse al azar. Bajo la hipótesis nula ($H_0$), asumimos que **no hay relación entre el género y las horas de ocio**, es decir, que la diferencia de medias en la población es **cero** ($\mu_1 = \mu\_2$). Si rechazamos ($H_0$), concluimos que sí hay una diferencia significativa entre ambos grupos.
 
-En nuestro caso, hemos planteado una **prueba bilateral**, donde la hipótesis alternativa ($H_A$) simplemente indica que **existe una diferencia entre los grupos**, sin especificar la dirección:
+En nuestro caso, hemos planteado una **prueba bilateral**, donde la hipótesis alternativa ($H_1$) simplemente indica que **existe una diferencia entre los grupos**, sin especificar la dirección:
 
 $$
-H_A: \mu_1 \neq \mu_2
+H_1: \mu_1 \neq \mu_2
 $$
 
 Esto significa que estamos interesados en detectar **cualquier** diferencia, ya sea que un grupo tenga más o menos horas de ocio que el otro. Sin embargo, también podríamos haber planteado una **prueba unilateral**, en la que la hipótesis alternativa especifique una dirección concreta de la diferencia. Esto se hace cuando hay una expectativa teórica o evidencia previa que sugiera que un grupo debería tener **más** o **menos** horas de ocio que el otro.
@@ -305,7 +309,7 @@ Esto significa que estamos interesados en detectar **cualquier** diferencia, ya 
 **Prueba unilateral derecha:**
 
 $$
-H_A: \mu_1 > \mu_2
+H_1: \mu_1 > \mu_2
 $$
 
 En este caso, solo nos interesa saber si **el grupo 1 dedica significativamente más horas al ocio que el grupo 2**. Se rechaza $H_0$ únicamente si la diferencia observada es suficientemente **positiva**.
@@ -313,7 +317,7 @@ En este caso, solo nos interesa saber si **el grupo 1 dedica significativamente 
 **Prueba unilateral izquierda:**
 
 $$
-H_A: \mu_1 < \mu_2
+H_1: \mu_1 < \mu_2
 $$
 
 Aquí, estamos evaluando si **el grupo 1 dedica significativamente menos horas al ocio que el grupo 2**. Se rechaza $H_0$ solo si la diferencia observada es suficientemente **negativa**.
@@ -440,7 +444,7 @@ prueba_t = t.test(horas_ocio ~ genero,
 tidy(prueba_t)
 ```
 
-La prueba nos proporciona el **p-valor**, que representa la probabilidad de obtener una diferencia tan extrema como la observada si la hipótesis nula $H_0$ fuera cierta. Del capítulo anterior, sabemos que el valor está directamente relacionado con el **estadístico t**, ya que **a mayor valor absoluto de t, menor será el p-valor, lo que indica que la diferencia observada es menos probable bajo** $H_0$. En este caso, el **p-valor es menor que** $\alpha = 0.05$ ($3.04 \times 10^{-21}$), por lo que rechazamos $H_0$ y concluimos que la diferencia en las horas de ocio entre hombres y mujeres es **estadísticamente significativa**.
+La prueba nos proporciona el **valor p**, que representa la probabilidad de obtener una diferencia tan extrema como la observada si la hipótesis nula $H_0$ fuera cierta. Del capítulo anterior, sabemos que el valor está directamente relacionado con el **estadístico t**, ya que **a mayor valor absoluto de t, menor será el valor p, lo que indica que la diferencia observada es menos probable bajo** $H_0$. En este caso, el **valor p es menor que** $\alpha = 0.05$ ($3.04 \times 10^{-21}$), por lo que rechazamos $H_0$ y concluimos que la diferencia en las horas de ocio entre hombres y mujeres es **estadísticamente significativa**.
 
 Además, esta conclusión ya se podía intuir desde la construcción del **intervalo de confianza**, donde observamos que los hombres tienen entre **2.9 y 4.3 horas más de ocio semanal** que las mujeres y, crucialmente, el intervalo **no incluía el 0**, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia **no puede atribuirse únicamente al azar**, lo que sugiere que el **género está asociado a las horas de ocio**. Asociado no quiere decir que sea la causa: la prueba nos dice que hay una diferencia, no por qué existe.
 
@@ -462,7 +466,7 @@ donde:\
 - $x$ es el número de **éxitos** (individuos que apoyan la política ambiental).\
 - $n$ es el **tamaño total de la muestra** en cada grupo.
 
-Flor está investigando si existe una diferencia en el nivel de apoyo a una **política ambiental** entre personas que viven en zonas **urbanas** y **rurales**. Para ello, ha recolectado datos sobre el porcentaje de personas de cada grupo que han expresado estar a favor de la medida. El objetivo es comparar estas proporciones y determinar si la diferencia observada en la muestra es **estadísticamente significativa** o si simplemente podría explicarse por la variabilidad del muestreo.
+Como ejemplo, compararemos el apoyo a una **política ambiental** entre personas que viven en zonas **urbanas** y **rurales**. El objetivo es comparar estas proporciones y determinar si la diferencia observada en la muestra es **estadísticamente significativa** o si simplemente podría explicarse por la variabilidad del muestreo.
 
 Así como en la comparación de medias analizamos si la diferencia entre los promedios de dos grupos es significativa, aquí evaluamos si **la diferencia entre proporciones** ($\Delta p$)es lo suficientemente grande como para no atribuirse al azar.
 
@@ -817,7 +821,7 @@ Sustituyendo: $$
 z = \frac{0.238}{0.0528} \approx 4.51.
 $$
 
-5.  Zonas de Rechazo
+**5. Zonas de rechazo**
 
 Bajo $H_0$, los límites de las zonas de rechazo se definen como:
 
@@ -875,15 +879,15 @@ Este análisis nos permite afirmar que la diferencia observada es estadísticame
 
 ## Comparaciones de dos grupos relacionados
 
-Imagina que Flor ahora está interesada en si existe una **diferencia en el rendimiento de un grupo de estudiantes antes y después de una intervención educativa**. Para ello, ha recopilado datos sobre el puntaje de los mismos estudiantes **antes y después del programa**, permitiendo analizar si hubo una mejora significativa en sus resultados.
+A veces comparamos dos mediciones de las mismas personas. Por ejemplo, podemos registrar los puntajes de un grupo de estudiantes **antes y después** de un programa educativo para analizar si cambiaron.
 
 Este es un caso de **muestras relacionadas** o pareadas, ya que cada observación en la primera condición (antes de la intervención) tiene una **relación directa** con una observación en la segunda condición (después de la intervención). A diferencia de la comparación entre grupos independientes, aquí no estamos viendo si dos poblaciones son distintas, sino si **hay un cambio dentro de la misma población en dos momentos distintos**.
 
-Flor está investigando si un **programa de refuerzo educativo** mejora el rendimiento de los estudiantes en una evaluación estandarizada. Para ello, ha diseñado un estudio donde mide el desempeño de un grupo de estudiantes **antes y después de recibir el programa de apoyo**. En este caso, se utiliza una **prueba estandarizada** con una escala de **0 a 100 puntos**. El diseño del estudio es de **muestras pareadas** porque cada estudiante tiene **dos mediciones**:\
+En nuestro ejemplo, los estudiantes reciben un **programa de refuerzo educativo** y rinden una **prueba estandarizada** con una escala de **0 a 100 puntos**. El diseño del estudio es de **muestras pareadas** porque cada estudiante tiene **dos mediciones**:\
 - **antes:** Puntaje en la prueba antes de recibir el programa de refuerzo.\
 - **después:** Puntaje en la misma prueba, aplicada nuevamente tras la intervención.
 
-Este enfoque permite analizar si el rendimiento de los estudiantes cambió después del programa, comparando los puntajes de cada individuo en dos momentos distintos. En lugar de comparar **grupos independientes**, aquí evaluamos el **cambio dentro de los mismos estudiantes**, lo que hace que el análisis sea más preciso y reduzca la variabilidad causada por diferencias individuales. Por tanto, Flor está evaluando si la diferencia observada en los puntajes antes y después del programa **es estadísticamente significativa** o si podría explicarse solo por el azar.
+Este enfoque permite analizar si el rendimiento de los estudiantes cambió después del programa, comparando los puntajes de cada individuo en dos momentos distintos. En lugar de comparar **grupos independientes**, aquí evaluamos el **cambio dentro de los mismos estudiantes**, lo que hace que el análisis sea más preciso y reduzca la variabilidad causada por diferencias individuales. Por tanto, evaluaremos si la diferencia observada en los puntajes antes y después del programa **es estadísticamente significativa** o si podría explicarse solo por el azar.
 
 Carga los datos y observa su estructura:
 
@@ -1008,7 +1012,7 @@ $$
 
 Esto significa que, con un **95% de confianza**, podemos decir que la **media de las diferencias individuales** en la población ($\mu_d$) se encuentra dentro de este rango. Como el intervalo **no incluye el 0**, esto sugiere que la diferencia observada en los puntajes **no se debe al azar**, sino que las notas subieron en promedio después del programa. Pero realicemos un contraste de hipótesis para complementar el análisis.
 
-El **t-test para muestras pareadas** nos permite evaluar si la diferencia observada es **estadísticamente significativa**.
+El **prueba t para muestras pareadas** nos permite evaluar si la diferencia observada es **estadísticamente significativa**.
 
 ```{r}
 prueba_pareada = t.test(rendimiento$después, 
@@ -1022,21 +1026,23 @@ prueba_pareada = t.test(rendimiento$después,
 tidy(prueba_pareada)
 ```
 
-Analizando el resultado de la prueba vemos que el **estadístico t** es **8.38**, lo que indica que la diferencia entre los puntajes antes y después es mucho mayor de lo que esperaríamos por azar (la diferencia observada está a más de 8 errores estándar lejos de la media de $H_0:\text{No hay diferencia}(\bar d= 0)$). Además, el **p-valor es 5.07e-11**, es decir, prácticamente **cero**, lo que nos permite rechazar la hipótesis nula $H_0$ con un altísimo nivel de confianza.
+Analizando el resultado de la prueba vemos que el **estadístico t** es **8.38**, lo que indica que la diferencia entre los puntajes antes y después es mucho mayor de lo que esperaríamos por azar (la diferencia observada está a más de 8 errores estándar lejos de la media de $H_0:\text{No hay diferencia}(\bar d= 0)$). Además, el **valor p es 5.07e-11**, es decir, prácticamente **cero**, lo que nos permite rechazar la hipótesis nula $H_0$ con un altísimo nivel de confianza.
 
-Dado que el **p-valor es menor que** $\alpha = 0.05$, tenemos evidencia suficiente para concluir que **los puntajes subieron, en promedio, después de la intervención educativa**. La consistencia entre la prueba de hipótesis y el intervalo de confianza refuerza la conclusión de que el cambio no se explica solo por el azar.
+Dado que el **valor p es menor que** $\alpha = 0.05$, tenemos evidencia suficiente para concluir que **los puntajes subieron, en promedio, después de la intervención educativa**. La consistencia entre la prueba de hipótesis y el intervalo de confianza refuerza la conclusión de que el cambio no se explica solo por el azar.
 
-Pero cuidado: esto no basta para decir que el programa causó la mejora. Como no tenemos un grupo que no lo haya recibido, no sabemos cuánto habrían subido las notas de todos modos, por ejemplo por la práctica o por el paso del tiempo.
+Esto no basta para decir que el programa causó la mejora. Como no tenemos un grupo que no lo haya recibido, no sabemos cuánto habrían subido las notas de todos modos, por ejemplo por la práctica o por el paso del tiempo.
 
 ## Comparación de múltiples grupos
 
-Perfecto, ya sabemos que cuando queremos comparar **dos grupos**, utilizamos pruebas como el **t-test** para evaluar si hay diferencias significativas en sus medias. Pero, ¿qué sucede cuando tenemos **más de dos grupos**?
+Perfecto, ya sabemos que para comparar las medias de **dos grupos** usamos la **prueba t**. Pero, ¿qué sucede cuando tenemos **más de dos grupos**?
+
+![Comparar varios grupos requiere mirar cada par](images/flor/flor-compara-grupos.png){fig-align="center" width="80%"}
 
 ### ANOVA
 
 Cuando comparamos variación en las medias de los distintos grupos, la prueba de **ANOVA (Análisis de Varianza)** es la herramienta adecuada. Las pruebas ANOVA siguen la misma lógica e intuición matemática vista en las anteriores pruebas pero los cálculos matemáticos son algo más complejos y están fuera del propósito del libro, aunque te animo a revisarlos por ti mismo.
 
-Imagina que Flor está investigando si existe una **diferencia en la satisfacción laboral** entre distintos sectores económicos. Para ello, ha recopilado datos de empleados en cinco sectores: **Tecnología, Finanzas, Educación, Salud y Manufactura**. Su objetivo es determinar si el nivel de satisfacción laboral varía significativamente entre los grupos.
+Como ejemplo, analizaremos la **satisfacción laboral** de personas empleadas en cinco sectores: **Tecnología, Finanzas, Educación, Salud y Manufactura**. El objetivo es determinar si el nivel de satisfacción laboral varía significativamente entre los grupos.
 
 Para medir la satisfacción, cada empleado calificó su experiencia laboral en una escala de **0 a 10**, donde:
 
@@ -1050,7 +1056,7 @@ Para medir la satisfacción, cada empleado calificó su experiencia laboral en u
 
 : Escala de satisfacción laboral {#tbl-escala}
 
-ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar múltiples t-tests (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo**, lo que indicaría que las diferencias observadas **no se deben al azar**.
+ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar varias pruebas t (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo**, lo que indicaría que las diferencias observadas **no se deben al azar**.
 
 El riesgo crece con cada prueba. Para comparar cinco sectores económicos de dos en dos hacen falta diez pruebas. Si fueran independientes y no existiera ninguna diferencia real, la probabilidad de cometer al menos un error tipo I llegaría al 40 %.
 
@@ -1170,14 +1176,14 @@ En la siguiente simulación puedes cambiar la variación entre los sectores y de
 
 **ANOVA** nos permite responder esta cuestión: **¿las diferencias en satisfacción laboral reflejan una diferencia real entre sectores o simplemente variaciones dentro de los grupos?** Si encontramos diferencias significativas, concluimos que la satisfacción **no es independiente** del sector y que existe una relación que merece un análisis más detallado.
 
-Utilizamos la función `aov()` que realiza un **ANOVA**. Esta función ajusta un modelo estadístico donde la variable respuesta (satisfacción laboral) se compara entre los niveles de la variable explicativa (sector económico). Al ejecutar `summary()`, obtenemos una tabla con los resultados del análisis, incluyendo el **estadístico F** y su **p-valor**, que nos indican si existe una diferencia significativa entre los grupos. Fíjate en el Pr(\>F)
+Utilizamos la función `aov()` que realiza un **ANOVA**. Esta función ajusta un modelo estadístico donde la variable respuesta (satisfacción laboral) se compara entre los niveles de la variable explicativa (sector económico). Al ejecutar `summary()`, obtenemos una tabla con los resultados del análisis, incluyendo el **estadístico F** y su **valor p**, que nos indican si existe una diferencia significativa entre los grupos. Fíjate en el Pr(\>F)
 
 ```{r}
 # Realizar ANOVA de una vía para comparar la satisfacción laboral entre sectores
 anova_resultado = aov(nivel_satisfaccion ~ sector, 
                       data = satisfaccion)
 
-# Mostrar el resumen del ANOVA con el estadístico F y el p-valor
+# Mostrar el resumen del ANOVA con el estadístico F y el valor p
 summary(anova_resultado)
 ```
 
@@ -1187,11 +1193,11 @@ Podemos usar `tidy()` de la misma forma
 tidy(anova_resultado)
 ```
 
-El **p-valor de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo está asociado al nivel de satisfacción.
+El **valor p de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo está asociado al nivel de satisfacción.
 
 Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
-Para profundizar en estos resultados, necesitamos una **prueba post-hoc**, como la **prueba de Tukey**, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
+Para profundizar en estos resultados, necesitamos una **prueba posterior** (*post hoc*), como la **prueba de Tukey**, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
 
 ```{r}
 tukey = TukeyHSD(anova_resultado)
@@ -1209,7 +1215,7 @@ fig_tukey(tukey, "Diferencia en el nivel de satisfacción")
 
 Para interpretar los resultados, observamos cuatro elementos clave. La columna **estimate** muestra la diferencia promedio en satisfacción entre los sectores comparados; un valor positivo indica que el primer sector tiene mayor satisfacción que el segundo, mientras que un valor negativo indica lo contrario. Las columnas **conf.low y conf.high** representan el intervalo de confianza del 95%, lo que significa que, si este intervalo incluye el cero, la diferencia entre los sectores no es estadísticamente significativa. Finalmente, la columna **adj.p.value** nos indica si la diferencia observada es lo suficientemente grande como para ser considerada significativa, siendo relevante cuando es menor a 0.05.
 
-En nuestra muestra, los resultados muestran que **manufactura tiene una satisfacción laboral significativamente menor** que Educación, Salud y Tecnología, con p-valores menores a 0.05. Frente a Finanzas también es menor, pero esa diferencia no llega a ser significativa (p = 0.080). Además, Salud supera de forma significativa a Finanzas (p = 0.0225). Entre los demás pares no hay diferencias significativas. Esto nos puede hacer sospechar que buena parte de la variabilidad detectada en el ANOVA se debe a Manufactura, aunque no toda.
+En nuestra muestra, los resultados muestran que **manufactura tiene una satisfacción laboral significativamente menor** que Educación, Salud y Tecnología, con valores p menores a 0.05. Frente a Finanzas también es menor, pero esa diferencia no llega a ser significativa (p = 0.080). Además, Salud supera de forma significativa a Finanzas (p = 0.0225). Entre los demás pares no hay diferencias significativas. Esto nos puede hacer sospechar que buena parte de la variabilidad detectada en el ANOVA se debe a Manufactura, aunque no toda.
 
 Para verificar si la variabilidad detectada en el ANOVA se debe principalmente a **manufactura**, realizamos nuevamente la prueba excluyendo este sector y comparando únicamente **Tecnología, Finanzas, Educación y Salud**.
 
@@ -1226,30 +1232,32 @@ anova_sin_manufactura = aov(nivel_satisfaccion ~ sector,
 tidy(anova_sin_manufactura)
 ```
 
-El nuevo ANOVA sin **Manufactura** da un **p-valor de 0.0511**, apenas por encima del umbral de 0.05. En sentido estricto, **ya no hay diferencias significativas** entre los sectores restantes (**Tecnología, Finanzas, Educación y Salud**): no tenemos suficiente evidencia para decir que sus niveles de satisfacción son distintos. Pero el resultado quedó en el borde, así que tampoco podemos afirmar que sean iguales. De hecho, la prueba de Tukey ya nos había mostrado una diferencia entre Salud y Finanzas.
+El nuevo ANOVA sin **Manufactura** da un **valor p de 0.0511**, apenas por encima del umbral de 0.05. En sentido estricto, **ya no hay diferencias significativas** entre los sectores restantes (**Tecnología, Finanzas, Educación y Salud**): no tenemos suficiente evidencia para decir que sus niveles de satisfacción son distintos. Pero el resultado quedó en el borde, así que tampoco podemos afirmar que sean iguales. De hecho, la prueba de Tukey ya nos había mostrado una diferencia entre Salud y Finanzas.
+
+Este segundo ANOVA debe leerse con cuidado. Quitamos Manufactura después de ver que tenía la media más baja, y el valor p supone que los grupos se eligieron antes de mirar los datos. Si probáramos distintas combinaciones de sectores hasta obtener un resultado que nos guste, tarde o temprano aparecería alguno, aunque no hubiera nada que encontrar. Por eso lo usamos solo como un análisis **exploratorio**, que ayuda a describir de dónde viene la variabilidad. La conclusión del estudio se apoya en el ANOVA con los cinco sectores y en la prueba de Tukey, que ya toma en cuenta todas las comparaciones.
 
 ¿Ves lo importante que es complementar un ANOVA con otras pruebas? Si solo nos hubiéramos quedado con el primer resultado, podríamos haber pensado que **todos los sectores** tenían diferencias significativas en la satisfacción laboral. Sin embargo, al hacer la prueba sin Manufactura, la evidencia es mucho más débil: **las diferencias son menores**. Esto indica que **buena parte de la variabilidad detectada en el primer ANOVA se debía a Manufactura**, que tenía niveles de satisfacción claramente más bajos.
 
-Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado las diferencias entre sectores. Aquí es donde las pruebas post-hoc como Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
+Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado las diferencias entre sectores. Aquí es donde las pruebas posteriores como la de Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
 
-El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se utiliza para comparar las medias de tres o más grupos basados en un solo factor. Este tipo de ANOVA permite determinar si existe una diferencia significativa entre las medias de los grupos. Existen otros tipos de ANOVA, como la **ANOVA de dos factores**, que evalúa la interacción entre dos factores, y la **ANOVA de medidas repetidas**, que se usa cuando se mide la misma variable en los mismos sujetos en diferentes condiciones. Sugiero le eches un vistazo a estos métodos ya que son importantes en algunos contextos más complejos.
+El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se utiliza para comparar las medias de tres o más grupos basados en un solo factor. Este tipo de ANOVA permite determinar si existe una diferencia significativa entre las medias de los grupos. Existen otros tipos de ANOVA, como la **ANOVA de dos factores**, que evalúa la interacción entre dos factores, y la **ANOVA de medidas repetidas**, que se usa cuando se mide la misma variable en los mismos sujetos en diferentes condiciones. Conviene conocerlos cuando el diseño del estudio es más complejo.
 
-### Chi-Cuadrado
+### Chi-cuadrado
 
-De acuerdo, si la prueba ANOVA nos permite comparar medias entre tres o más grupos cuando los datos son numéricos, ¿qué ocurre cuando queremos analizar proporciones en grupos diferentes? En estos casos, la prueba de Chi-cuadrado es la herramienta adecuada.
+De acuerdo, si la prueba ANOVA nos permite comparar medias entre tres o más grupos cuando los datos son numéricos, ¿qué ocurre cuando queremos analizar proporciones en grupos diferentes? En estos casos usamos la prueba de chi-cuadrado.
 
-Flor ahora está investigando si **el nivel educativo** de una persona está relacionado con el **tipo de empleo** que tiene. Para ello, ha recopilado datos de 500 personas y ha clasificado su educación en tres categorías:
+Como ejemplo, analizaremos si el **nivel educativo** de una persona está relacionado con su **tipo de empleo**. Tenemos datos de 500 personas, con la educación clasificada en tres categorías:
 
 -   **Básica**: Primaria o secundaria incompleta.\
 -   **Media**: Secundaria completa o educación técnica.\
 -   **Superior**: Educación universitaria o posgrado.
 
-También ha registrado el **tipo de empleo** de cada persona:
+Y el tipo de empleo en dos:
 
 -   **Informal**: Trabajo sin beneficios ni contrato legal.\
 -   **Formal**: Trabajo con contrato y beneficios laborales.
 
-El objetivo de Flor es determinar si **la distribución de empleo formal e informal varía según el nivel educativo**.
+El objetivo es determinar si **la distribución de empleo formal e informal varía según el nivel educativo**.
 
 Si la educación **no está relacionada** con el tipo de empleo, esperaríamos que las proporciones de empleados formales e informales sean **similares en todos los niveles educativos**. Sin embargo, si hay una relación, podríamos ver que, por ejemplo, las personas con educación superior tienen más empleo formal que aquellas con educación básica. La prueba de **Chi-cuadrado de independencia** nos ayuda a responder la pregunta:
 
@@ -1353,11 +1361,11 @@ tidy(prueba_chi)
 La prueba nos arroja una serie de estadísticos, interpretémoslos:
 
 $$
-\chi^2 = 10.3, \quad p\text{-valor} = 0.00585, \quad \text{k} = 2
+\chi^2 = 10.3, \quad \text{valor }p = 0.00585, \quad \text{k} = 2
 $$
 
 -   $\chi^2 = 10.3$ es el **estadístico de Chi-cuadrado**, que mide cuánto difieren las frecuencias observadas de las esperadas. Un valor mayor indica una mayor discrepancia entre lo que observamos en la muestra y lo que esperaríamos si las variables fueran independientes.\
--   $p\text{-valor} = 0.00585$ representa la probabilidad de obtener una diferencia tan extrema entre lo observado y lo esperado **si en realidad no hubiera relación** entre el nivel educativo y el tipo de empleo.\
+-   $\text{valor }p = 0.00585$ representa la probabilidad de obtener una diferencia tan extrema entre lo observado y lo esperado **si en realidad no hubiera relación** entre el nivel educativo y el tipo de empleo.\
 -   $\text{k} = 2$ son los **grados de libertad**, que dependen del número de categorías en cada variable y determinan la forma de la distribución de Chi-cuadrado. Se calculan como:
 
 $$
@@ -1370,9 +1378,7 @@ $$
   \text{k} = (3-1) \times (2-1) = 2
 $$\
 
-El **p-valor de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo **difícilmente se explica solo por el azar**. En el análisis descriptivo observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la proporción de personas con empleo formal**.
-
-![Comparar múltiples grupos requiere atención al detalle](images/flor/flor-compara-grupos.png){fig-align="center" width="80%"}
+El **valor p de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo **difícilmente se explica solo por el azar**. En el análisis descriptivo observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la proporción de personas con empleo formal**.
 
 En la siguiente simulación puedes cambiar los porcentajes de cada nivel educativo y comparar los conteos observados con los esperados.
 
@@ -1413,17 +1419,21 @@ library(car)
 leveneTest(nivel_satisfaccion ~ as.factor(sector), data = satisfaccion)
 ```
 
-El p-valor (0.0087) es menor que 0.05, por lo que las varianzas de los sectores no parecen iguales. En ese caso podemos usar la versión de Welch del ANOVA, que no requiere este supuesto, con la función `oneway.test()`:
+El valor p (0.0087) es menor que 0.05, por lo que las varianzas de los sectores no parecen iguales. En ese caso podemos usar la versión de Welch del ANOVA, que no requiere este supuesto, con la función `oneway.test()`:
 
 ```{r}
 oneway.test(nivel_satisfaccion ~ sector, data = satisfaccion)
 ```
 
-El p-valor sigue siendo muy pequeño, así que nuestra conclusión no cambia: al menos un sector tiene una satisfacción media distinta. Revisar los supuestos no siempre cambia el resultado, pero nos permite confiar en él.
+El valor p sigue siendo muy pequeño, así que nuestra conclusión no cambia: al menos un sector tiene una satisfacción media distinta. Revisar los supuestos no siempre cambia el resultado, pero nos permite confiar en él.
 
 ## Pruebas no paramétricas
 
-Ya vimos que cuando la **prueba de normalidad no se cumple** o cuando las **varianzas son muy desiguales**, las pruebas paramétricas como el **t-test**, el **z-test de proporciones** o el **ANOVA** pueden generar resultados poco confiables. En estos casos, podemos recurrir a **pruebas no paramétricas**, que son más flexibles y robustas frente a distribuciones desconocidas, datos asimétricos o la presencia de valores atípicos.
+La **prueba t** y el **ANOVA** pueden generar resultados poco confiables cuando los grupos son pequeños y sus datos son muy asimétricos o tienen valores atípicos. En estos casos, podemos recurrir a **pruebas no paramétricas**, que son más flexibles y robustas frente a distribuciones desconocidas.
+
+¿Y si la prueba de Shapiro-Wilk rechaza la normalidad? Como vimos en el capítulo anterior, ese resultado no decide por sí solo. Con grupos grandes, la prueba t y el ANOVA siguen siendo adecuados para comparar medias. Si el problema son las varianzas desiguales, la primera opción es la versión de Welch, que `t.test()` aplica por defecto y que en el ANOVA obtuvimos con `oneway.test()`. En las proporciones no se evalúa la normalidad de los datos, sino que haya suficientes casos en cada categoría. Con pocos casos se usan pruebas exactas, como la binomial o la de Fisher.
+
+La prueba se elige según la pregunta, el tamaño de los grupos y la forma de los datos. Aplicar varias y quedarse con la que da el valor p más bajo aumenta la probabilidad de cometer un error tipo I.
 
 Las pruebas no paramétricas **no requieren que los datos sigan una distribución normal**, y en lugar de trabajar directamente con los valores originales, suelen basarse en **rangos, conteos o permutaciones** para evaluar diferencias entre grupos o muestras. Estas pruebas son especialmente útiles en estudios con **muestras pequeñas**, donde la normalidad no puede asumirse con certeza.
 
@@ -1437,8 +1447,8 @@ fig_rangos()
 
 Aquí las principales **alternativas no paramétricas** para el análisis de **medias y proporciones**, incluyendo una alternativa para **ANOVA**, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos. Ten en cuenta que estas pruebas no comparan las medias directamente. Al trabajar con rangos, lo que evalúan es si los valores de un grupo tienden a ser mayores que los de otro.
 
-**1. Una Muestra: Prueba de Wilcoxon Signed-Rank**\
-La prueba de Wilcoxon Signed-Rank se usa como alternativa a la prueba $t$-test para una muestra cuando no se cumple la normalidad.
+**1. Una muestra: prueba de Wilcoxon de rangos con signo** (*signed-rank*)\
+Esta prueba se usa como alternativa a la prueba t para una muestra cuando no se cumple la normalidad.
 
 ```{r}
 muestra = read_csv('datos/alturas.csv')
@@ -1452,8 +1462,8 @@ wilcoxon = wilcox.test(muestra$alturas,
 tidy(wilcoxon)
 ```
 
-**2. Comparación entre Dos Grupos: Prueba de Mann-Whitney U (Wilcoxon Rank-Sum Test)**\
-La prueba de Mann-Whitney U se usa como alternativa al $t$-test para muestras independientes cuando no se cumple la normalidad o la homogeneidad de varianzas.
+**2. Comparación entre dos grupos: prueba U de Mann-Whitney**, también llamada prueba de Wilcoxon de suma de rangos (*rank-sum*)\
+La prueba U de Mann-Whitney se usa como alternativa a la prueba t para muestras independientes cuando los grupos son pequeños y no se cumple la normalidad.
 
 ```{r}
 wilcoxon_2 = wilcox.test(horas_ocio ~ genero, 
@@ -1463,7 +1473,7 @@ tidy(wilcoxon_2)
 ```
 
 **3. Comparación entre Más de Dos Grupos: Prueba de Kruskal-Wallis**\
-Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque la normalidad o la homogeneidad de varianzas no se cumplen, usamos la **prueba de Kruskal-Wallis**. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
+Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque son pequeños y no se cumple la normalidad, usamos la **prueba de Kruskal-Wallis**. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
 
 ```{r}
 kruskal = kruskal.test(nivel_satisfaccion ~ sector, data = satisfaccion)
@@ -1471,7 +1481,7 @@ kruskal = kruskal.test(nivel_satisfaccion ~ sector, data = satisfaccion)
 tidy(kruskal)
 ```
 
-Al igual que el ANOVA, Kruskal-Wallis solo nos dice si hay diferencias entre los grupos, pero no nos indica cuáles son diferentes entre sí. Para ello, realizamos una **comparación post-hoc**, como la **prueba de Dunn**, que es equivalente a la prueba de Tukey en ANOVA.
+Al igual que el ANOVA, Kruskal-Wallis solo nos dice si hay diferencias entre los grupos, pero no nos indica cuáles son diferentes entre sí. Para ello, realizamos una **comparación posterior**, como la **prueba de Dunn**, que es equivalente a la prueba de Tukey en ANOVA.
 
 ```{r, warning=FALSE}
 library(FSA)  # Para la prueba de Dunn
@@ -1479,7 +1489,7 @@ dunnTest(nivel_satisfaccion ~ sector, data = satisfaccion, method = "bonferroni"
 ```
 
 **4. Proporción en una Muestra: Prueba Binomial**\
-Cuando analizamos una proporción en una muestra, la prueba binomial se usa como alternativa al $z$-test de proporciones.
+Cuando analizamos una proporción en una muestra, la prueba binomial se usa como alternativa a la prueba z de proporciones.
 
 ```{r}
 apoyo = read_csv('datos/apoyo.csv')
@@ -1495,7 +1505,7 @@ tidy(binom)
 ```
 
 **5. Comparación de Proporciones entre Dos Grupos: Prueba de Fisher o Chi-Cuadrado**\
-Cuando se comparan proporciones en dos grupos, las pruebas de Fisher o Chi-cuadrado son alternativas al $z$-test de proporciones.
+Cuando se comparan proporciones en dos grupos, las pruebas de Fisher o Chi-cuadrado son alternativas a la prueba z de proporciones.
 
 Queremos comparar la proporción de apoyo entre zonas urbanas y rurales.
 
@@ -1513,12 +1523,12 @@ tidy(
 
 | **Situación** | **Prueba Paramétrica** | **Alternativa No Paramétrica** |
 |------------------------------|---------------------------------|-------------------------------------|
-| Media en una muestra | t-test para una muestra | Wilcoxon Signed-Rank Test |
-| Medias entre dos grupos | t-test para muestras independientes | Mann-Whitney U (Wilcoxon Rank-Sum) |
-| Medias en muestras relacionadas | t-test pareado | Wilcoxon Signed-Rank Test (`paired = TRUE`) |
-| Medias entre más de dos grupos | ANOVA | Kruskal-Wallis Test + Prueba de Dunn |
-| Proporción en una muestra | z-test de proporciones | Prueba Binomial |
-| Proporciones entre grupos | z-test de diferencia de proporciones | Fisher o Chi-Cuadrado |
+| Media en una muestra | prueba t para una muestra | Wilcoxon de rangos con signo |
+| Medias entre dos grupos | prueba t para muestras independientes | U de Mann-Whitney |
+| Medias en muestras relacionadas | prueba t pareada | Wilcoxon de rangos con signo (`paired = TRUE`) |
+| Medias entre más de dos grupos | ANOVA | Kruskal-Wallis y prueba de Dunn |
+| Proporción en una muestra | prueba z de proporciones | Prueba Binomial |
+| Proporciones entre grupos | prueba z de diferencia de proporciones | Fisher o Chi-Cuadrado |
 
 : Pruebas paramétricas y sus alternativas no paramétricas {#tbl-alternativas}
 
@@ -1532,7 +1542,7 @@ En lugar de suponer una forma específica para la distribución de los datos, es
 
 **Bootstrap: Estimación sin supuestos de normalidad**
 
-El **método bootstrap** nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas **con reemplazo** de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.
+El ***bootstrap***, o remuestreo con reemplazo, nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas **con reemplazo** de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.
 
 El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
 
@@ -1586,7 +1596,7 @@ Para poder realizar todo esto haremos uso del paquete **`infer`**. `infer` nos d
 
 3.  **Simulación de datos bajo (H0):** Con la función `generate()`, se **generan datos simulados** que reflejan el escenario donde $H_0$ es verdadera. Para pruebas de hipótesis, esto implica generar una distribución nula a través de permutaciones de los datos observados. Para estimación, el bootstrap genera múltiples muestras con reemplazo a partir de los datos originales. Este argumento es el que genera las múltiples muestras.
 
-4.  **Cálculo de la estadística de interés:** Finalmente, la función `calculate()` **evalúa una estadística específica** (como una media, proporción, diferencia, o estadístico t o z) en las distribuciones simuladas. Esto permite comparar el valor observado en los datos con la distribución nula para calcular un p-valor o construir intervalos de confianza.
+4.  **Cálculo de la estadística de interés:** Finalmente, la función `calculate()` **evalúa una estadística específica** (como una media, proporción, diferencia, o estadístico t o z) en las distribuciones simuladas. Esto permite comparar el valor observado en los datos con la distribución nula para calcular un valor p o construir intervalos de confianza.
 
 ```{r}
 #| label: fig-flujo-infer
@@ -1699,7 +1709,7 @@ media_observada = mean(muestra$alturas)
 media_observada
 ```
 
-Calcular el p-valor
+Calcular el valor p
 
 ```{r}
 p_valor_media = dist_nula_media %>%
@@ -1863,7 +1873,7 @@ prop_observada = mean(apoyo$apoyo == "A")
 prop_observada
 ```
 
-Calculamos el p-valor:
+Calculamos el valor p:
 
 ```{r}
 p_valor_prop = dist_nula_prop %>%
@@ -1874,7 +1884,7 @@ p_valor_prop = dist_nula_prop %>%
 p_valor_prop
 ```
 
-El p-valor ronda 0.0002: si la proporción real fuera 0.5, casi nunca veríamos una muestra tan alejada como la nuestra (0.6), así que rechazamos $H_0$. Si en una simulación como esta el resultado es exactamente 0, no significa que sea imposible, sino que ninguna de las 10 000 repeticiones fue tan extrema. En ese caso reportamos $p < 0.0001$.
+El valor p ronda 0.0002: si la proporción real fuera 0.5, casi nunca veríamos una muestra tan alejada como la nuestra (0.6), así que rechazamos $H_0$. Si en una simulación como esta el resultado es exactamente 0, no significa que sea imposible, sino que ninguna de las 10 000 repeticiones fue tan extrema. En ese caso reportamos $p < 0.0001$.
 
 Visualizamos
 
@@ -2003,7 +2013,7 @@ dif_media_obs = mean(ocio$horas_ocio[ocio$genero == "hombre"]) -
 dif_media_obs
 ```
 
-Calculamos el p-valor:
+Calculamos el valor p:
 
 ```{r}
 p_valor_dif_media = dist_nula_dif_media %>%
@@ -2146,7 +2156,7 @@ dif_prop_obs = mean(votantes$apoyo[votantes$zona == "urbana"] == "sí") -
 dif_prop_obs
 ```
 
-Calculamos el p-valor:
+Calculamos el valor p:
 
 ```{r}
 p_valor_dif_prop = dist_nula_dif_prop %>%
@@ -2195,6 +2205,76 @@ g_dist_nula_rechazo_dif_prop = dist_nula_dif_prop %>%
 g_dist_nula_rechazo_dif_prop
 ```
 
+## Flor y la confianza de hombres y mujeres
+
+Flor ya tiene las herramientas para responder sus dos preguntas: si la diferencia entre hombres y mujeres existe en la población, y si es grande. La **VARIABLE EXPLICATIVA** es el sexo y la **VARIABLE RESPUESTA** es si la persona confía algo o mucho en el Congreso. Como la respuesta es categórica, compara dos **PROPORCIONES**.
+
+Primero repite el conteo desde la base que preparó en el capítulo 3:
+
+```{r}
+por_sexo = read_csv("datos/latb2023.csv") %>%
+  # Perú, sin las seis personas que no respondieron
+  filter(IDENPA == 604, !is.na(P13ST.D)) %>%
+  mutate(sexo = ifelse(SEXO == 1, "Hombres", "Mujeres")) %>%
+  group_by(sexo) %>%
+  summarise(personas = n(),
+            # 1 = mucha, 2 = algo
+            confian = sum(P13ST.D <= 2),
+            porcentaje = confian / personas * 100)
+
+por_sexo
+```
+
+La diferencia en la muestra es de 2.7 puntos porcentuales. Flor plantea sus hipótesis con un nivel de significancia de $\alpha = 0.05$:
+
+$$
+H_0: \pi_{Hombres} - \pi_{Mujeres} = 0
+$$
+
+$$
+H_1: \pi_{Hombres} - \pi_{Mujeres} \neq 0
+$$
+
+La función `prop.test()` acepta directamente los conteos y los totales. Con `correct = FALSE` omite la corrección por continuidad, y el resultado equivale a la prueba z que calculamos a mano:
+
+```{r}
+prueba_sexo = prop.test(por_sexo$confian, por_sexo$personas, 
+                        correct = FALSE)
+
+prueba_sexo$p.value
+
+# Intervalo de confianza en puntos porcentuales
+round(prueba_sexo$conf.int * 100, 1)
+```
+
+El **VALOR P** (0.035) es menor que 0.05, por lo que Flor rechaza la **HIPÓTESIS NULA**. Si en la población no hubiera diferencia entre hombres y mujeres, sería poco probable obtener una diferencia como la de su muestra o mayor. La primera pregunta tiene respuesta: **hay evidencia de que la diferencia existe en la población**.
+
+¿Y es grande? El valor p no lo dice. **Un valor p pequeño no mide el tamaño de una diferencia**, y **ESTADÍSTICAMENTE SIGNIFICATIVA** no quiere decir "grande". Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **TAMAÑO DEL EFECTO**, y su **INTERVALO DE CONFIANZA**. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
+
+También importa la forma de presentar el resultado. Decir que el porcentaje de los hombres es 1.7 veces el de las mujeres es correcto, pero oculta que ambos porcentajes son muy bajos. Un gráfico con todas las personas lo muestra:
+
+```{r}
+#| label: fig-flor-sexo
+#| fig-cap: "Confianza en el Congreso según el sexo, Perú, 2023"
+#| fig-asp: 0.36
+sexo_congreso = data.frame(
+  sexo = rep(c("Hombres\n(n = 598)", "Mujeres\n(n = 596)"), times = 2),
+  respuesta = rep(c("Confía algo o mucho", "Confía poco o nada"), each = 2),
+  personas = c(38, 22, 560, 574)
+)
+
+ggplot(sexo_congreso, aes(x = personas, y = sexo, fill = respuesta)) +
+  # reverse = TRUE coloca primero a quienes confían
+  geom_col(position = position_fill(reverse = TRUE), width = 0.6) +
+  scale_x_continuous(labels = scales::percent) +
+  scale_fill_manual(values = c("#A0134F", "#958B90")) +
+  labs(x = "Porcentaje de personas", y = NULL, fill = NULL)
+```
+
+Flor añade un resultado más a su estudio: "La confianza en el Congreso es baja entre hombres (6.4%) y mujeres (3.7%). La diferencia, de 2.7 puntos porcentuales, es estadísticamente significativa, pero pequeña". La primera parte responde a su pregunta mejor que la segunda: **el sexo distingue poco a quienes confían de quienes no**.
+
+En el capítulo 4 encontró diferencias más amplias según la satisfacción con la democracia. En el siguiente capítulo buscará qué opiniones se asocian con la confianza y cuánto ayudan a explicarla.
+
 ## Resumen del capítulo
 
 En las ciencias sociales, la comparación entre grupos permite identificar patrones y diferencias en fenómenos de interés. Para ello, se analizan variables cuantitativas (como medias) y cualitativas (como proporciones), siempre considerando si la relación observada es significativa o producto del azar.
@@ -2207,9 +2287,9 @@ Para **comparaciones de proporciones**, se emplean pruebas z, intervalos de conf
 
 Cuando se analizan **grupos relacionados** (como mediciones antes y después en los mismos individuos), se utilizan pruebas pareadas como la **prueba t para muestras dependientes**, que permite evaluar si un cambio dentro del mismo grupo es estadísticamente significativo.
 
-Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza si existen diferencias entre tres o más grupos en términos de medias. Si el resultado es significativo, se recurre a pruebas post-hoc como **Tukey** para identificar cuáles grupos difieren. En el caso de variables cualitativas con múltiples categorías, la **prueba de Chi-cuadrado** evalúa la independencia entre dos variables, permitiendo determinar si la distribución de una variable depende de la otra.
+Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza si existen diferencias entre tres o más grupos en términos de medias. Si el resultado es significativo, se recurre a pruebas posteriores como la de **Tukey** para identificar cuáles grupos difieren. En el caso de variables cualitativas con múltiples categorías, la **prueba de Chi-cuadrado** evalúa la independencia entre dos variables, permitiendo determinar si la distribución de una variable depende de la otra.
 
-Si no se cumplen los supuestos de normalidad o homogeneidad de varianzas, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
+Si los grupos son pequeños y sus datos se alejan de la normalidad, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
 
 ## Ejercicios
 
@@ -2313,3 +2393,14 @@ quantile(bootstrap_ingreso$stat, c(0.025, 0.975))
 i)  Elige un gráfico para comparar las dos distribuciones.
 ii) Calcula la media de cada zona, el intervalo de confianza de la diferencia y el p-valor.
 iii) Escribe un párrafo de cuatro o cinco oraciones con la respuesta. Incluye el tamaño de la diferencia, tu resultado del ejercicio 9 y una limitación del análisis.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Los 50 estudiantes de `rendimiento.csv` se inscribieron en el programa educativo por decisión propia. El equipo que lo organizó presenta este informe:
+
+> El programa mejoró el rendimiento de todos los participantes. El puntaje promedio aumentó de 48.4 a 57.7 puntos ($p < 0.001$). Como el p-valor es tan pequeño, el efecto del programa es muy grande. Recomendamos aplicarlo en todos los colegios del país.
+
+i)  Comprueba las cifras con los datos. Cuenta cuántos estudiantes subieron su puntaje y cuántos lo bajaron.
+ii) Revisa el informe oración por oración e indica cuáles se sostienen con estos datos y cuáles no.
+iii) Una colega propone descartar la prueba t pareada porque `shapiro.test()` rechaza la normalidad de las diferencias. Revisa el histograma de las diferencias, aplica también la prueba de Wilcoxon y responde si cambia la conclusión.
+iv) Escribe una versión corregida del informe. Incluye el intervalo de confianza y qué haría falta para atribuir el cambio al programa.

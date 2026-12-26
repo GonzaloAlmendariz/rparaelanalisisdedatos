@@ -1,7 +1,8 @@
 -- Diseño de los ejercicios y del solucionario.
 --
 -- Los capítulos se escriben en markdown simple y este filtro les da formato:
---   ### Comprensión, Código, Aplicación o Caso   título del nivel
+--   ### Comprensión, Código, Aplicación,
+--       Caso o Revisión                          título del nivel
 --   **1.** Enunciado                             número del ejercicio
 --   a)  b)  c)  d)                               opciones de respuesta
 --   **1. a.** Explicación                        respuesta correcta (solucionario)
@@ -18,7 +19,8 @@ local NIVELES = {
   ["Comprensión"] = "comprension",
   ["Código"] = "codigo",
   ["Aplicación"] = "codigo",
-  ["Caso"] = "caso"
+  ["Caso"] = "caso",
+  ["Revisión"] = "codigo"
 }
 local LARGO_CORTO = 30 -- Opciones de hasta 30 caracteres: dos columnas
 
@@ -224,6 +226,10 @@ local function procesar(bloques)
       end
       if es_latex and modo == "solucionario" and numero(bloques[i + 1]) then
         salida:insert(latex("\\Needspace{" .. 55 + espacio({ bloques[i + 1], bloques[i + 2] }) .. "pt}"))
+      end
+      -- El título de la revisión no se separa de su primer ejercicio, que es largo
+      if es_latex and modo == "ejercicios" and texto_de(b) == "Revisión" then
+        salida:insert(latex("\\Needspace{260pt}"))
       end
       salida:insert(encabezado(texto_de(b), nivel, primero, ultimo, modo == "solucionario"))
       i = i + 1

@@ -12,6 +12,10 @@ source("estilos/figuras.R")
 
 # Estadística descriptiva
 
+Flor ya preparó su base y sabe que 60 de las 1194 personas que respondieron (5.0%) confían algo o mucho en el Congreso. El número por sí solo no le dice si es un caso particular o si los peruanos desconfían de todas sus instituciones. Tampoco le dice en qué se diferencian esas 60 personas de las demás. En este capítulo aprenderemos a resumir, representar y relacionar variables, y al final Flor responderá las dos preguntas para su muestra.
+
+![La estadística descriptiva nos permite encontrar orden en nuestros datos](images/flor/flor-estadistica-descriptiva.png){fig-align="center" width="95%"}
+
 En los primeros capítulos de la guía, mencionamos los fundamentos de la estadística y la importancia de comprender las características y tipos de datos recolectados en un estudio. Los datos pueden ser numéricos o categóricos, y cada tipo influye en cómo se analizan e interpretan. Los datos numéricos, que pueden ser continuos (como el ingreso mensual de un hogar) o discretos (como el número de votantes en una elección), se miden y manipulan matemáticamente. Por otro lado, los datos categóricos se dividen en nominales (sin orden intrínseco, como preferencias políticas), binarios (con solo dos valores posibles, como sí/no), y ordinales (con un orden implícito, como niveles de satisfacción).
 
 Comprender el tipo de variable es fundamental para realizar análisis iniciales. Específicamente, tomamos en cuenta los tipos de variables para aplicar la estadística descriptiva, ya que esta nos permite resumir y organizar la información para identificar patrones, tendencias y relaciones significativas en los datos. Por ejemplo, para datos numéricos, utilizamos medidas como la media, mediana y desviación estándar, mientras que para datos categóricos empleamos frecuencias y proporciones.
@@ -721,7 +725,7 @@ Podemos realizarlo para la variable a nivel mundial:
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp, y = '')) +  
   geom_boxplot(
-    # Color de relleno del boxplot 
+    # Color de relleno de las cajas
     fill = '#D5DAFA',  
     # Color de los valores atípicos
     outlier.color = '#A0134F') +  
@@ -1061,7 +1065,7 @@ El grosor de cada banda es proporcional al peso relativo de cada categoría, lo 
 
 Existen formas más detalladas de reportar tanto variables categóricas como numéricas. El proceso completo para explorar y entender los datos se denomina **análisis exploratorio de datos o (EDA)** por sus siglas en inglés (**E**xploratory **D**ata **A**nalysis).
 
-### Prácticas a evitar al crear gráficos
+### Errores frecuentes en gráficos
 
 Así como los gráficos de torta pueden no ser la mejor decisión al momento de comunicar nuestros datos o resultados, existen otros gráficos o estilos con los que se debería tener precaución. Por ejemplo:
 
@@ -1181,7 +1185,7 @@ Esto genera una tabla con los siguientes valores:
 
 7.  **skewness**: La asimetría de la distribución de la variable (positiva o negativa).
 
-8.  **kurtosis**: La curtosis, que indica qué tan pronunciada o plana es la distribución. Ojo, aquí la distribución normal vale 0 y no 3, por eso para `lifeExp` verás -0.83 y no el 2.16 de antes.
+8.  **kurtosis**: La curtosis, que indica qué tan pronunciada o plana es la distribución. En esta función la distribución normal vale 0 y no 3, por eso para `lifeExp` verás -0.83 y no el 2.16 de antes.
 
 9.  **percentiles** (p00, p01, ..., p100): Percentiles que indican el valor por debajo del cual cae un cierto porcentaje de las observaciones.
 
@@ -1367,7 +1371,7 @@ g_correlacion = gapminder_2007 %>%
 g_correlacion
 ```
 
-Con la función `geom_smooth`, podemos agregar una línea de tendencia que resume la relación lineal entre las dos variables. Si la correlación fuera perfecta ($r = 1$), todos los puntos caerían exactamente sobre la recta. Ojo, la correlación de 0.68 la calculamos con el PIB per cápita en su escala original. En el gráfico usamos su logaritmo y con él la correlación sube a 0.81, por lo que tiene sentido que la mayoría de las observaciones se aproximen a la recta.
+Con la función `geom_smooth`, podemos agregar una línea de tendencia que resume la relación lineal entre las dos variables. Si la correlación fuera perfecta ($r = 1$), todos los puntos caerían exactamente sobre la recta. La correlación de 0.68 la calculamos con el PIB per cápita en su escala original. En el gráfico usamos su logaritmo y con él la correlación sube a 0.81, por lo que tiene sentido que la mayoría de las observaciones se aproximen a la recta.
 
 ```{r}
 #| label: fig-correlacion-recta
@@ -1443,311 +1447,178 @@ fig_proporciones(tabla_contingencia)
 
 Ahora cada fila suma 1 y podemos leer, por ejemplo, qué parte de los países de África tiene una esperanza de vida baja.
 
-## Flor analiza la confianza en instituciones
+## Flor y la confianza en las instituciones
 
-Flor está interesada en comprender cómo la ciudadanía percibe y confía en las instituciones peruanas. Para ello, decide profundizar en los datos de **Latinobarómetro 2023**. El Latinobarómetro es un estudio de opinión pública que en su edición 2023 se aplicó en 17 países de América Latina, con el objetivo de medir las actitudes, percepciones y comportamientos de la población sobre diversos temas sociales, políticos y económicos.
+Flor quiere saber si la confianza en el Congreso es más baja que en otras instituciones y si se relaciona con la satisfacción con la democracia. El Latinobarómetro 2023 pregunta por la confianza en nueve instituciones, siempre con la misma escala: 1 es "mucha", 2 es "algo", 3 es "poca" y 4 es "ninguna".
 
-Dado su interés en analizar la **confianza en las instituciones** y su relación con factores socioeconómicos y políticos, Flor selecciona las variables más relevantes del conjunto de datos. Antes de comenzar el análisis, es fundamental **leer el [libro de códigos](https://www.latinobarometro.org/latContents.jsp)** del **Latinobarómetro**, ya que proporciona información detallada sobre cada variable y las escalas de medición utilizadas.
-
-La **confianza en las instituciones** se mide utilizando una escala de 1 a 4, donde valores más bajos indican mayor confianza y valores más altos reflejan mayor desconfianza. Flor selecciona las siguientes variables que capturan el nivel de confianza expresado por los ciudadanos en distintas instituciones peruanas:
-
--   `P13STGBS.A`: Confianza en el Ejército\
--   `P13STGBS.B`: Confianza en la Policía\
--   `P13ST.C`: Confianza en la Iglesia\
--   `P13ST.D`: Confianza en el Congreso\
--   `P13ST.E`: Confianza en el Gobierno\
--   `P13ST.F`: Confianza en el Poder Judicial\
--   `P13ST.G`: Confianza en los Partidos Políticos\
--   `P13ST.H`: Confianza en la Institución Electoral\
--   `P13ST.I`: Confianza en el Presidente
-
-Cada una de estas variables refleja el nivel de confianza en una institución específica. Un valor de `1` significa *"mucha confianza"*, mientras que un valor de `4` representa *"ninguna confianza"*.
-
-Además de la confianza en las instituciones, Flor también incorpora variables que reflejan la **percepción ciudadana sobre la economía y el sistema político**. Para ello, selecciona las siguientes variables:
-
--   `P5STGBS`: Situación económica actual, que evalúa cómo perciben los ciudadanos la economía del país en el momento de la encuesta.\
--   `P6STGBS`: Comparación de la economía con el año anterior, que indica si los encuestados consideran que la economía ha mejorado o empeorado en comparación con el año anterior.\
--   `P11STGBS.A`: Satisfacción con la democracia, que mide el nivel de satisfacción de los ciudadanos con el sistema democrático.\
--   `P2ST`: Percepción del progreso del país, que refleja si los encuestados consideran que el país está progresando, estancado o en retroceso.
-
-Por último, Flor incorpora variables **sociodemográficas**, que le permitirán analizar cómo la confianza en las instituciones varía según características personales de los encuestados. Considera que es relevante observar diferencias según **género y edad**. Para ello, selecciona:
-
--   `SEXO`: Género del encuestado, codificado como `1` para hombres y `2` para mujeres.\
--   `EDAD`: Edad del encuestado en años.
-
-Lo primero que hace Flor es cargar las librerías necesarias, que incluyen herramientas para manipulación de datos (`dplyr`), visualización (`ggplot2`), resumen (`dlookr`) e importación de datos (`readr`).
+Repite los pasos del capítulo 3 para importar la base, filtrar al Perú y elegir las variables. Los nombres originales provienen del [libro de códigos](https://www.latinobarometro.org/latContents.jsp).
 
 ```{r}
-# Carga paquetes necesarios
-library(readr) # Importación
-library(dplyr)    # Para manipulación de datos
-library(ggplot2)  # Para visualización de datos
-library(dlookr)   # Para EDA 
-```
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(dlookr)
 
-Luego, importa el conjunto de datos
-
-```{r}
-# Importa la base de datos 
 latb2023 = read_csv("datos/latb2023.csv")
-```
 
-Flor selecciona las variables seleccionadas para analizar la confianza en instituciones.
-
-```{r}
-# Filtra datos de Perú y selecciona variables clave
 confianza = latb2023 %>%
-  # Filtra solo las respuestas de Perú (Código 604)
-  filter(IDENPA == 604) %>%  
-         # Variables sociodemográficas
-  select(SEXO, EDAD,        
-         # Confianza en instituciones
-         P13STGBS.A:P13ST.I,
-         # Variables económicas
-         P5STGBS, P6STGBS,  
-        # Opinión sobre democracia y progreso del país
-         P11STGBS.A, P2ST)  
+  filter(IDENPA == 604) %>%
+  # nombre nuevo = nombre original
+  select(confianza_ejercito = P13STGBS.A,
+         confianza_policia = P13STGBS.B,
+         confianza_iglesia = P13ST.C,
+         confianza_congreso = P13ST.D,
+         confianza_gobierno = P13ST.E,
+         confianza_judicial = P13ST.F,
+         confianza_partidos = P13ST.G,
+         confianza_electoral = P13ST.H,
+         confianza_presidente = P13ST.I,
+         satisfaccion_democracia = P11STGBS.A,
+         situacion_economica = P5STGBS,
+         sexo = SEXO,
+         edad = EDAD)
 
-```
-
-Comprueba el nuevo data.frame y sus variables
-
-```{r}
-glimpse(confianza)
-```
-
-En total son 1200 observaciones y 15 variables las que está tomando en cuenta.
-
-Flor se da cuenta de que las variables tienen nombres poco intuitivos. Por lo tanto, decide renombrarlas con nombres más descriptivos, para ello puede hacer uso de `rename`.
-
-Primero las de confianza
-
-```{r}
-# Renombra variables de confianza en instituciones
-confianza = confianza %>%
-  rename(
-    confianza_ejercito = P13STGBS.A,
-    confianza_policia = P13STGBS.B,
-    confianza_iglesia = P13ST.C,
-    confianza_congreso = P13ST.D,
-    confianza_gobierno = P13ST.E,
-    confianza_judicial = P13ST.F,
-    confianza_partidos = P13ST.G,
-    confianza_electoral = P13ST.H,
-    confianza_presidente = P13ST.I
-  )
-```
-
-Luego las demás
-
-```{r}
-# Renombra variables de percepción económica
-confianza = confianza %>%
-  rename(
-    situacion_economica = P5STGBS,    
-    economia_vs_anterior = P6STGBS    
-  )
-
-# Renombra variables de percepción política
-confianza = confianza %>%
-  rename(
-    satisfaccion_democracia = P11STGBS.A,  
-    percepcion_progreso = P2ST             
-  )
-
-# Renombra variables sociodemográficas
-confianza = confianza %>%
-  rename(
-    sexo = SEXO,  
-    edad = EDAD     
-  )
-```
-
-Antes de calcular estadísticas descriptivas, Flor elimina las filas con valores faltantes (NA)
-
-```{r}
-# Elimina valores NA
-confianza = confianza %>%
-  drop_na()
-```
-
-```{r}
 dim(confianza)
 ```
 
-Le quedan 1147 observaciones.
+Son 1200 personas y 13 variables. Algunas personas dejaron preguntas sin responder. Flor no elimina esas filas, porque perdería también las respuestas que sí dieron. `describe()` calcula cada resumen con quienes respondieron esa pregunta y muestra cuántos son en la columna `n`.
 
-Con los datos limpios y estructurados, Flor inicia la exploración de las variables relacionadas con la confianza en las instituciones. Para ello, calcula estadísticas descriptivas que le permitan obtener un panorama general sobre la confianza que tienen los ciudadanos en cada institución.
+**Comparación de las instituciones**
 
-Las medidas que considera incluyen:
-
--   **MEDIA Y MEDIANA:** Para conocer el **nivel promedio** de confianza y el **valor central** en la distribución.\
--   **DESVIACIÓN ESTÁNDAR:** Para entender **cuánto varían** las respuestas respecto a la media.\
--   **ASIMETRÍA (SKEWNESS):** Para determinar si la **distribución** de las respuestas está **sesgada** hacia valores de mayor o menor confianza.\
--   **CURTOSIS:** Para identificar si las respuestas están **concentradas** en torno a la media o si hay una **mayor dispersión** en los datos.
+La escala es **ORDINAL**, pero sus códigos permiten calcular una **MEDIA** que sirve para comparar instituciones medidas de la misma forma. Flor obtiene los promedios y los representa en un gráfico:
 
 ```{r}
-# Resumen estadístico de confianza en instituciones
-confianza %>% 
-# Selecciona las variables de confianza  
-  select(starts_with("confianza_")) %>% 
-  describe() %>% 
-  select(described_variables, mean, p50, sd, skewness, kurtosis) %>% 
-# Los ordena por orden de confianza
-    arrange(mean)
+promedios = confianza %>%
+  select(starts_with("confianza_")) %>%
+  describe() %>%
+  select(described_variables, n, mean) %>%
+  arrange(desc(mean))
 
+promedios
 ```
 
-Flor puede entender parcialmente el comportamiento de sus variables con estas mediciones. Encuentra que, por ejemplo, la Iglesia es la institución con mayor confianza, con una **MEDIA** de **2.23** y una **MEDIANA** de **2**, lo que indica que la mayoría de los encuestados le otorgan una valoración positiva. Le sigue el **Ejército**, con una **MEDIA** de **2.60**. En contraste, las instituciones con menor confianza son los **Partidos Políticos** y el **Congreso**, con **MEDIAS** de **3.57** y **3.64**, y una **MEDIANA** de **4**, lo que indica que la mayoría de los encuestados los percibe con altos niveles de desconfianza.
-
-Sin embargo, la dispersión de las respuestas es mayor en la Iglesia, lo que se refleja en su **DESVIACIÓN ESTÁNDAR** de **1.07**, sugiriendo opiniones más variadas sobre su nivel de confianza. En contraste, el **Congreso** y los **Partidos Políticos** presentan las valoraciones más homogéneas, con **DESVIACIONES ESTÁNDAR** de **0.615** y **0.689**, respectivamente, lo que indica que la percepción de desconfianza es más uniforme.
-
-La confianza en el **Congreso** y en los **Partidos políticos** presenta la mayor **ASIMETRÍA NEGATIVA**, con valores de -1.80 y -1.65 respectivamente, lo que indica que la cola de la distribución se extiende hacia los valores bajos de la escala, mientras que la mayoría de respuestas se acumula en los valores altos. Como en esta escala los valores altos significan menos confianza, esto implica que una proporción considerable de encuestados les asigna niveles reducidos de confianza. En cuanto a la **CURTOSIS**, los valores más altos se observan también en el **Congreso** (3.27) y en los **Partidos políticos** (2.48), lo cual indica que las respuestas están muy concentradas en torno a un mismo punto de la escala (el nivel 4), con unas pocas respuestas alejadas de él.
-
-Ahora Flor quiere observar con más detalle cómo se distribuyen los niveles de confianza en algunas de las instituciones que le llamaron más la atención. Hasta ahora, ha tratado la variable como numérica discreta, lo que le ha permitido calcular medidas como la MEDIA, la MEDIANA y la DESVIACIÓN ESTÁNDAR. Sin embargo, esta variable también es **CATEGÓRICA ORDINAL**, ya que representa niveles de confianza ordenados de mayor a menor. Flor utilizará **GRÁFICOS DE BARRAS** para visualizar la distribución de la confianza en cada institución.
-
-Como la confianza en la Iglesia
-
 ```{r}
-#| label: fig-confianza-iglesia
-#| fig-cap: "Confianza en la Iglesia. Base: 1147 personas"
-#| fig-asp: 0.45
-# Nombres de los niveles de confianza
-niveles_confianza = c("1\nMucha", "2\nAlgo", "3\nPoca", "4\nNinguna")
-
-# Gráfico de barras de confianza en la Iglesia
-ggplot(confianza, aes(x = confianza_iglesia)) +
-  geom_bar(fill = "#A0134F", width = 0.7) +
-  scale_x_continuous(breaks = 1:4, labels = niveles_confianza) +
-  labs(x = "Nivel de confianza", 
-       y = "Número de personas")
+#| label: fig-flor-promedios
+#| fig-cap: "Promedio de la escala original de confianza (1 = mucha, 4 = ninguna)"
+#| fig-asp: 0.55
+ggplot(promedios, 
+       aes(x = mean, y = reorder(described_variables, mean))) +
+  geom_col(fill = "#958B90", width = 0.7) +
+  labs(x = "Promedio de la escala", y = NULL)
 ```
 
-O en el Congreso
+La barra más larga es la del Congreso. A primera vista parece la institución en la que más confían los peruanos, pero Flor ya conoce esta escala desde el capítulo 3: **un valor alto indica menos confianza**. La barra más larga corresponde entonces a la institución con **menor** confianza. El cálculo es correcto, pero el gráfico invita a leerlo al revés.
+
+Para que un valor más alto indique más confianza, Flor invierte la escala. Al restar cada respuesta de 5, el 1 se convierte en 4, el 2 en 3, el 3 en 2 y el 4 en 1. La función `across()` aplica la misma operación a todas las columnas que empiezan con `confianza_`:
 
 ```{r}
-#| label: fig-confianza-congreso
-#| fig-cap: "Confianza en el Congreso. Base: 1147 personas"
-#| fig-asp: 0.45
-# Gráfico de barras de confianza en el Congreso
-ggplot(confianza, aes(x = confianza_congreso)) +
-  geom_bar(fill = "#A0134F", width = 0.7) +
-  scale_x_continuous(breaks = 1:4, labels = niveles_confianza) +
-  labs(x = "Nivel de confianza", 
-       y = "Número de personas")
+confianza_inv = confianza %>%
+  mutate(across(starts_with("confianza_"), ~ 5 - .x))
 ```
 
-Más allá de conocer la distribución de la confianza en las instituciones, Flor se pregunta: **¿Existen factores que expliquen por qué algunas personas confían más en el Gobierno o en el Congreso?** Para responder a esta pregunta, decide analizar si la **satisfacción con la democracia** influye en el nivel de confianza que las personas depositan en el Gobierno.
-
-Para abordar esta cuestión, Flor agrupa los datos de **confianza en el Gobierno** según el nivel de **satisfacción con la democracia**. El cual pregunta "En general, ¿diría usted que está muy satisfecho, más bien satisfecho, no muy satisfecho o nada satisfecho con el funcionamiento de la democracia en su país?"
-
-Las respuestas posibles están codificadas de la siguiente manera:
-
--   1 = Muy satisfecho
-
--   2 = Más bien satisfecho
-
--   3 = No muy satisfecho
-
--   4 = Nada satisfecho
-
-Por lo que Flor, calcula el promedio de confianza dentro de cada grupo. Esto le permite observar si aquellos que se sienten más satisfechos con la democracia tienden a confiar más en el Gobierno o, por el contrario, si el descontento democrático está asociado con una mayor desconfianza en esta institución.
+Ahora calcula las medidas de **TENDENCIA CENTRAL**, **DISPERSIÓN** y **FORMA** con la escala invertida:
 
 ```{r}
-confianza %>%
-  # Agrupa por satisfacción con la democracia
-  group_by(satisfaccion_democracia) %>%  
-  # Calcula la media de confianza en el Gobierno
-  summarise(media_confianza_gobierno = 
-            mean(confianza_gobierno))  
+confianza_inv %>%
+  select(starts_with("confianza_")) %>%
+  describe() %>%
+  select(described_variables, mean, p50, sd, skewness, kurtosis) %>%
+  arrange(desc(mean))
 ```
 
-Flor puede observar que, a medida que la satisfacción con la democracia disminuye, aumenta la **desconfianza en el Gobierno** (recordemos que en las dos escalas el número mayor es el extremo negativo: menor satisfacción y menor confianza).
+La Iglesia tiene el promedio más alto (2.78) y una **MEDIANA** de 3, el valor que corresponde a "algo" de confianza. El Congreso tiene el promedio más bajo (1.36) y una mediana de 1: al menos la mitad de las personas no confía nada en él.
 
-Aquellos que están **muy satisfechos con la democracia (nivel 1)** tienen un promedio de **2.85** en confianza en el Gobierno, lo que sugiere que su nivel de desconfianza es menor en comparación con otros grupos. Conforme la satisfacción con la democracia **baja a los niveles 2 y 3**, el promedio de la escala de confianza en el Gobierno **se incrementa a 3.10 y 3.40**, respectivamente, lo que indica que la desconfianza es cada vez mayor. Además, quienes reportan estar **nada satisfechos con la democracia (nivel 4)** presentan el **nivel más alto de desconfianza en el Gobierno**, con un promedio de **3.75**.
+La Iglesia tiene también la mayor **DESVIACIÓN ESTÁNDAR** (1.07), lo que indica opiniones más variadas. La del Congreso es la menor (0.61), porque la mayoría dio la misma respuesta. Su **ASIMETRÍA** es positiva (1.80): las respuestas se acumulan en el valor más bajo de la escala y unas pocas forman la cola hacia la derecha.
 
-Para visualizar mejor esta relación, Flor crea un gráfico de barras donde cada barra representa el **promedio de confianza en el Gobierno** según el nivel de satisfacción con la democracia. Se asegura de mejorar la estética del gráfico eliminando la leyenda, ya que el eje X ya indica claramente las categorías, y utiliza una escala de colores para facilitar la interpretación.
+El promedio resume la escala en un número difícil de comunicar. Para una persona que no conoce los códigos, resulta más claro **el porcentaje que confía algo o mucho**. `pivot_longer()` coloca las nueve columnas una debajo de otra, de modo que cada fila es la respuesta de una persona sobre una institución:
 
 ```{r}
-#| label: fig-gobierno-democracia
-#| fig-cap: "Confianza promedio en el Gobierno según la satisfacción con la democracia"
-#| fig-asp: 0.52
-ggplot(confianza, aes(x = satisfaccion_democracia, 
-                      y = confianza_gobierno, 
-                      # Usa colores diferentes para cada nivel de satisfacción
-                      fill = as.factor(satisfaccion_democracia))) +  
-  # Representa la media de confianza en el Gobierno como barras
-  geom_bar(stat = "summary", fun = "mean", width = 0.7) +  
-  # Escribe la media encima de cada barra
-  geom_text(aes(label = sprintf("%.2f", after_stat(y))),
-            stat = "summary", fun = "mean", vjust = -0.5, size = 3) +
-  # De claro a oscuro según la insatisfacción
-  scale_fill_manual(values = 
-                      c("#EBCBD8", "#D693AF", "#BC4F7F", "#A0134F")) +  
-  scale_x_continuous(breaks = 1:4, 
-                     labels = c("1\nMuy satisfecho", "2\nMás bien\nsatisfecho",
-                                "3\nNo muy\nsatisfecho", "4\nNada satisfecho")) +
-  labs(x = "Satisfacción con la democracia", 
-       y = "Promedio de confianza\n(1 = mucha, 4 = ninguna)") +
-  ylim(0, 4.2) +
-  # Elimina la leyenda para evitar redundancia
+porcentajes = confianza_inv %>%
+  select(starts_with("confianza_")) %>%
+  pivot_longer(cols = everything(),
+               names_to = "institucion",
+               values_to = "valor") %>%
+  filter(!is.na(valor)) %>%
+  group_by(institucion) %>%
+  summarise(personas = n(),
+            confian = sum(valor >= 3),
+            porcentaje = confian / personas * 100) %>%
+  arrange(desc(porcentaje))
+
+porcentajes
+```
+
+```{r}
+#| label: fig-flor-instituciones
+#| fig-cap: "Personas que confían algo o mucho en cada institución (%). Bases: entre 1189 y 1196 personas"
+#| fig-asp: 0.55
+# Nombres para mostrar en el gráfico
+nombres = c(confianza_iglesia = "Iglesia", 
+            confianza_ejercito = "Ejército",
+            confianza_policia = "Policía", 
+            confianza_electoral = "Institución electoral",
+            confianza_judicial = "Poder Judicial", 
+            confianza_presidente = "Presidencia",
+            confianza_gobierno = "Gobierno", 
+            confianza_partidos = "Partidos políticos",
+            confianza_congreso = "Congreso")
+
+ggplot(porcentajes, 
+       aes(x = porcentaje, y = reorder(institucion, porcentaje),
+           # Destaca al Congreso
+           fill = institucion == "confianza_congreso")) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = sprintf("%.1f", porcentaje)), 
+            hjust = -0.2, size = 3) +
+  scale_y_discrete(labels = nombres) +
+  scale_x_continuous(limits = c(0, 68)) +
+  scale_fill_manual(values = c("#958B90", "#A0134F")) +
+  labs(x = "Porcentaje de personas", y = NULL) +
   theme(legend.position = "none")
 ```
 
-Al examinar el gráfico, Flor recuerda que una barra más alta significa menos confianza. Así, nota que a medida que aumenta la satisfacción con la democracia, también lo hace la confianza en el Gobierno. Aquellos que se declaran muy satisfechos con la democracia presentan, en promedio, una mayor confianza en el Gobierno, mientras que quienes están menos satisfechos tienden a mostrar niveles más altos de desconfianza. Flor sugiere una asociación en la que la percepción sobre el funcionamiento democrático parece estar vinculada al nivel de confianza en el Gobierno.
+En la muestra, 712 de 1189 personas (59.9%) confían algo o mucho en la Iglesia y 60 de 1194 (5.0%) en el Congreso. Los partidos políticos (7.8%) y el Gobierno (9.3%) también tienen porcentajes bajos.
 
-Este hallazgo la lleva a preguntarse si este patrón se repite con otras instituciones o si el Gobierno es un caso particular. Para ello, decide expandir su análisis. Flor también está interesada en explorar cómo la percepción económica influye en la confianza en el Congreso.
+**Relación con la satisfacción con la democracia**
 
-Ahora, se enfoca en la variable `situacion_economica`. Esta variable captura la evaluación de la ciudadanía sobre la situación económica del país y está codificada de la siguiente manera:
-
--   1 = Muy buena
--   2 = Buena
--   3 = Ni buena ni mala
--   4 = Mala
--   5 = Muy mala
-
-Calcula la media de confianza en el Congreso según la percepción económica de los encuestados.
+La segunda pregunta relaciona dos **VARIABLES CATEGÓRICAS**. La encuesta pregunta: "En general, ¿diría usted que está muy satisfecho, más bien satisfecho, no muy satisfecho o nada satisfecho con el funcionamiento de la democracia en su país?". Flor calcula el porcentaje que confía en el Congreso dentro de cada grupo e incluye el número de personas:
 
 ```{r}
-confianza %>%
-  group_by(situacion_economica) %>%
-  summarise(media_confianza_congreso = 
-            mean(confianza_congreso))
+congreso_democracia = confianza_inv %>%
+  filter(!is.na(confianza_congreso), 
+         !is.na(satisfaccion_democracia)) %>%
+  group_by(satisfaccion_democracia) %>%
+  summarise(personas = n(),
+            confian = sum(confianza_congreso >= 3),
+            porcentaje = confian / personas * 100)
+
+congreso_democracia
 ```
-
-Al organizar los datos de esta manera, nota una tendencia similar: a medida que la percepción de la situación económica empeora, el promedio de confianza en el Congreso tiende a aumentar en valor, lo que indica una mayor desconfianza.
-
-Para visualizar mejor esta relación, genera un gráfico de barras apiladas donde la confianza en el Congreso se descompone según la percepción económica.
 
 ```{r}
-#| label: fig-congreso-economia
-#| fig-cap: "Percepción de la economía según la confianza en el Congreso"
-#| fig-asp: 0.65
-ggplot(confianza, aes(x = as.factor(confianza_congreso), 
-                      fill = as.factor(situacion_economica))) +
-  # Usa "fill" para apilar las barras proporcionalmente
-  geom_bar(position = "fill", width = 0.7) +  
-  # Escribe cuántas personas hay en cada barra
-  geom_text(aes(label = paste("n =", after_stat(count)), 
-                y = after_stat(1.05), fill = NULL),
-            stat = "count", size = 3) +
-  scale_x_discrete(labels = niveles_confianza) +
-  scale_y_continuous(breaks = seq(0, 1, 0.25),
-                     # Mostrar en porcentaje
-                     labels = scales::percent_format(accuracy = 1)) +  
-  # De verde (muy buena) a magenta (muy mala)
-  scale_fill_manual(values = 
-                       c("#4FA070", "#A9CDB6", "#E4DEE1", "#D08AA8", "#A0134F"),
-                    labels = c("Muy buena", "Buena", "Regular", 
-                               "Mala", "Muy mala")) +
-  labs(x = "Confianza en el Congreso",
-       y = "Porcentaje de personas",
-       fill = "Economía")
+#| label: fig-flor-democracia
+#| fig-cap: "Personas que confían algo o mucho en el Congreso (%), según su satisfacción con la democracia"
+#| fig-asp: 0.5
+ggplot(congreso_democracia, 
+       aes(x = factor(satisfaccion_democracia), y = porcentaje)) +
+  geom_col(fill = "#A0134F", width = 0.65) +
+  geom_text(aes(label = sprintf("%.1f", porcentaje)), 
+            vjust = -0.5, size = 3) +
+  # Cada etiqueta incluye el número de personas del grupo
+  scale_x_discrete(labels = paste0(
+    c("Muy satisfecho", "Más bien\nsatisfecho", 
+      "No muy\nsatisfecho", "Nada satisfecho"),
+    "\n(n = ", congreso_democracia$personas, ")")) +
+  scale_y_continuous(limits = c(0, 30)) +
+  labs(x = "Satisfacción con la democracia",
+       y = "Porcentaje de personas")
 ```
 
-Cada barra muestra cómo ven la economía las personas de un mismo nivel de confianza. Entre quienes no confían en el Congreso (nivel 4), seis de cada diez consideran que la situación económica es mala o muy mala, mientras que entre quienes confían algo (nivel 2) lo piensa menos de un tercio.
+Confían en el Congreso 12 de las 46 personas muy satisfechas con la democracia (26.1%) y 15 de las 509 nada satisfechas (2.9%). El porcentaje disminuye en cada grupo. Los dos primeros grupos son pequeños, así que unas pocas respuestas distintas cambiarían bastante sus porcentajes. Por eso **Flor muestra siempre el número de personas**.
 
-![La estadística descriptiva nos permite entender el comportamiento de nuestras variables](images/flor/flor-estadistica-descriptiva.png){fig-align="center" width="80%"}
+En su cuaderno escribe: "En la muestra, el Congreso es la institución con menor confianza, y las personas más satisfechas con la democracia confían más en él". La frase **describe a las personas entrevistadas**. Tampoco dice que la satisfacción **cause** la confianza, porque ambas opiniones se midieron al mismo tiempo y podrían depender de otros factores.
+
+Otra encuesta del mismo tamaño habría entrevistado a otras personas. En el siguiente capítulo, Flor averiguará cuánto podría cambiar su 5%.
 
 ## Resumen del capítulo
 
@@ -1850,3 +1721,14 @@ i)  Calcula la media, la mediana, la desviación estándar y el rango intercuart
 ii) Repite el cálculo de la desviación estándar para cada continente.
 iii) Elige un gráfico que permita comparar ambos años por continente.
 iv) Escribe un párrafo de cuatro o cinco oraciones que responda la pregunta con los datos.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Un informe describe los 142 países de `gapminder` en 2007 con estas tres oraciones:
+
+> El país típico tiene un PIB per cápita de 11 680 dólares. La correlación entre el PIB per cápita y la esperanza de vida es de 0.68, es decir, el 68% de los países ricos tiene una vida más larga. En todos los países con un PIB per cápita mayor a 10 000 dólares, la esperanza de vida supera los 70 años.
+
+i)  Comprueba cada oración con R. Calcula también la mediana del PIB per cápita y el número de países que están por debajo de la media.
+ii) Indica qué oraciones tienen una cifra equivocada y cuáles tienen una cifra correcta mal interpretada.
+iii) Haz un gráfico de dispersión de las dos variables. ¿Qué muestra que la correlación no describe?
+iv) Escribe una versión corregida.

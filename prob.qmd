@@ -12,6 +12,10 @@ source("estilos/conceptos.R")
 
 # Probabilidad
 
+Flor encontró que 60 de las 1194 personas que respondieron (5.0%) confían en el Congreso. Una compañera le pregunta qué habría pasado si la encuesta hubiera entrevistado a otras 1200 personas. ¿Habría salido otra vez 5%?
+
+Para pensarlo, Flor recurre a algo más simple: una moneda. Tiene dos caras y, si no está trucada, ambas tienen la misma probabilidad de salir. En cien lanzamientos esperaríamos entonces unas cincuenta caras. Pero haz la prueba: puede que obtengas 47, y que la próxima vez sean 54. La moneda es la misma y el resultado cambia. Con las encuestas debería ocurrir algo parecido, aunque Flor todavía no sabe cuánto pueden variar. En este capítulo aprenderemos a describir ese tipo de variación, y al final Flor será capaz de simular mil encuestas para responderle a su compañera y poner a prueba sus nuevos conocimientos de probabilidad.
+
 Luego de abordar los elementos descriptivos del análisis de datos, el siguiente paso es introducir la inferencia estadística. Este enfoque permite extender los resultados obtenidos en una muestra hacia afirmaciones más generales sobre una población.
 
 Aunque suele estar presente en estudios de opinión pública o análisis de tendencias electorales, la **inferencia estadística** cumple un rol fundamental en una amplia variedad de contextos empíricos. En áreas como la educación, la salud o el desarrollo social, permite identificar patrones consistentes y contrastar hipótesis sobre desigualdades, brechas o dinámicas estructurales. Por ejemplo, si una muestra aleatoria de estudiantes de secundaria revela una diferencia significativa en el rendimiento entre zonas rurales y urbanas, una prueba estadística permite evaluar si esa diferencia es suficientemente consistente como para generalizarla al sistema educativo. De ser así, el hallazgo podría respaldar decisiones de política pública, como priorizar intervenciones específicas en determinadas regiones.
@@ -19,7 +23,7 @@ Aunque suele estar presente en estudios de opinión pública o análisis de tend
 \
 En este capítulo, sin embargo, no aplicaremos directamente técnicas inferenciales, sino que nos detendremos en los **fundamentos conceptuales y matemáticos** que las hacen posibles. Estos elementos son esenciales para aplicar con criterio las herramientas estadísticas que exploraremos más adelante (y evitar el uso automático de funciones en R sin comprender plenamente su significado).
 
-## Fundamentos de Probabilidad
+## Fundamentos de probabilidad
 
 Para analizar datos con criterio estadístico y formular conclusiones que vayan más allá de lo observado, es fundamental comprender qué implica hablar de **probabilidad**. Aunque su origen precede al desarrollo formal de la estadística, la probabilidad se ha convertido en uno de los pilares fundamentales para interpretar fenómenos aleatorios, cuantificar la incertidumbre y construir modelos que permitan realizar inferencias válidas a partir de una muestra.
 
@@ -37,6 +41,8 @@ De ahí que presenten tres **axiomas fundamentales** que toda probabilidad váli
     $$P\left( \bigcup_{n=1}^{\infty} A_n \right) = \sum_{n=1}^{\infty} P(A_n)$$
 
 Sin embargo, en un texto introductorio como este, lo más valioso es adoptar una forma intuitiva y operativa de pensar la probabilidad que sirva como base. En ese sentido, sugiero partamos de una noción algo más accesible: la **probabilidad como proporción**. Esta idea sugiere que hablar de la probabilidad de un evento es cuantificar cuán probable es su ocurrencia, comparada con todos los resultados posibles. Al lanzar una moneda, la probabilidad de obtener sello es de $\frac{1}{2}$, lo que equivale a 0.5 o al 50%. Esta proporción puede visualizarse como una fracción de veces que se espera que ocurra el evento a lo largo de múltiples repeticiones del experimento.
+
+![Cada resultado de la moneda tiene probabilidad 0.5](images/flor/flor-probabilidad.png){fig-align="center" width="65%"}
 
 Podemos visualizar la probabilidad de este evento como una **barra** que representa el resultado de la moneda que nos interesa, en relación con el total de resultados posibles.
 
@@ -372,7 +378,7 @@ En las distribuciones discretas, la probabilidad de cada evento se puede calcula
 
 {{< datafora distribuciones >}}
 
-### Distribución Binomial
+### Distribución binomial
 
 La **distribución binomial** es una distribución discreta que modela el número de éxitos en una serie de experimentos independientes donde cada uno tiene dos posibles resultados (éxito o fracaso). Por ejemplo, podríamos estar interesados en saber cuántas veces sale "cara" al lanzar una moneda 10 veces. Esta distribución es útil para situaciones en las que repetimos un experimento varias veces bajo las mismas condiciones.
 
@@ -516,7 +522,7 @@ ggplot(poissons, aes(x = eventos, y = proporcion)) +
 
 Podemos ver cómo la **distribución de Poisson** cambia según el valor de $\lambda$. Para valores pequeños de $\lambda$, la mayor parte de los eventos ocurren en el rango de pocos sucesos (por ejemplo, entre 0 y 2). A medida que $\lambda$ aumenta, la distribución se desplaza hacia valores mayores, reflejando que ocurren más eventos en ese intervalo.
 
-### Distribución Normal
+### Distribución normal
 
 La **distribución normal**, también conocida como la "curva de campana", es una distribución continua que describe cómo se distribuyen los datos alrededor de un valor central (la media). Se caracteriza por ser simétrica alrededor de la media, con valores más probables cercanos a la media, y menos probables a medida que nos alejamos de ella. Es una de las distribuciones más importantes en estadística.
 
@@ -590,7 +596,7 @@ Por otro lado, la desviación estándar controla la dispersión de los datos: un
 
 ## La distribución normal en detalle
 
-Si nos vamos a embarcar en la inferencia, sin lugar a duda la distribución más importante es la distribución normal y por ello merece su propio apartado en donde describamos sus características.
+Si nos vamos a embarcar en la inferencia, sin lugar a duda la distribución más importante es la distribución normal, y por ello merece su propio apartado, en el que describiremos sus características.
 
 Su forma es simétrica y tiene apariencia de campana. Esta distribución se define por dos parámetros clave: la media ($\mu$) y la desviación estándar ($\sigma$). La media es el valor central donde la mayor parte de los datos se agrupan, mientras que la desviación estándar mide qué tan dispersos están los datos alrededor de la media.
 
@@ -680,7 +686,7 @@ ggplot(base, aes(x, y)) +
   labs(x = "Desviaciones estándar respecto a la media (z)", y = "Densidad")
 ```
 
-No te preocupes si esto resulta particularmente complejo, lo es. Pero intenta entender y poner en práctica los siguientes ejemplos.
+No te preocupes si esto resulta particularmente complejo, lo es. Intenta entender y poner en práctica los siguientes ejemplos.
 
 Como ya sabes, la distribución normal describe fenómenos continuos simétricos. En la vida real, puede modelar características como la **altura de las personas**.
 
@@ -701,7 +707,7 @@ x = 180  # Altura específica
 dnorm(x, mean = media, sd = desviacion)
 ```
 
-El valor es 0.035. Ojo, esto no quiere decir que haya un 3.5% de probabilidad de medir 180 cm: en una variable continua, la probabilidad de un valor exacto es cero. La densidad nos sirve para comparar. En la media (175 cm) es 0.040, así que es menos común encontrar alturas cercanas a 180 cm que cercanas a 175 cm.
+El valor es 0.035. Esto no quiere decir que haya un 3.5% de probabilidad de medir 180 cm: en una variable continua, la probabilidad de un valor exacto es cero. La densidad nos sirve para comparar. En la media (175 cm) es 0.040, así que es menos común encontrar alturas cercanas a 180 cm que cercanas a 175 cm.
 
 ```{r}
 #| label: fig-dnorm
@@ -1016,9 +1022,9 @@ curva(alturas_170, c(130, 210), list("#A0134F" = c(160, 180))) +
 
 ## Distribución muestral
 
-Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribución normal, es momento de ponernos manos a la obra y ver cómo podemos integrarlo en la inferencia.
+Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribución normal, es momento de ponernos manos a la obra y ver cómo podemos integrarlas en la inferencia.
 
-Recuerdas que vimos en el capítulo anterior que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
+¿Recuerdas el capítulo anterior? Vimos que cuando extraemos una muestra de una población, calculamos resúmenes numéricos como la media, la desviación estándar o la proporción, que nos dan información sobre el comportamiento de nuestras variables. Sin embargo, como nuestras muestras representan solo una fracción de la población, es natural que las métricas obtenidas de diferentes muestras varíen. Debemos ser capaces de poder representar esa variación, para ello tenemos la **distribución muestral**: se refiere a la distribución de un estadístico (por ejemplo, la media o la proporción) calculado a partir de múltiples muestras extraídas de la misma población.
 
 | **Medida** | **Parámetro (población)** | **Estadístico (muestra)** |
 |:-----------------------------|:----------------------------:|:----------------------------:|
@@ -1187,13 +1193,15 @@ fig_medias(medias_muestrales, 0.2) +
 
 ## Teorema del límite central
 
-Exacto, lo que estamos observando es un fenómeno descrito por el **Teorema del Límite Central** (TLC). Este teorema afirma que, si tomamos muestras suficientemente grandes de una población, la distribución de sus medias tenderá a ser aproximadamente normal, independientemente de la forma de la distribución original de los datos.
+Exacto, lo que estamos observando es un resultado matemático conocido como el **Teorema del Límite Central** (TLC). Este teorema afirma que, si tomamos muestras suficientemente grandes de una población, la distribución de sus medias tenderá a ser aproximadamente normal, independientemente de la forma de la distribución original de los datos.
 
 Aquí es donde el TLC es especialmente valioso. En la práctica, los datos de una población pueden tener cualquier forma: podrían ser altamente asimétricos, como los ingresos de una población, donde la mayoría de las personas tiene ingresos bajos y unos pocos tienen ingresos muy altos. También podríamos encontrarnos con distribuciones con múltiples picos o incluso distribuciones muy sesgadas en una dirección. Sin embargo, el TLC nos asegura que, **aunque la forma original de los datos sea irregular o no normal, la distribución de las medias de muchas muestras grandes se aproximará a una distribución normal**.
 
 Pero te preguntarás, ¿por qué hemos hecho tantas simulaciones de muestras? ¿No es que, en la práctica, solo tenemos acceso a una única muestra? La razón es que este ejercicio con múltiples muestras nos permite visualizar y comprender cómo se comportaría la media muestral si pudiéramos repetir el proceso de muestreo muchas veces, aunque en la realidad usualmente solo tengamos una muestra.
 
 La Ley de los Grandes Números nos da la seguridad de que, **con una muestra suficientemente grande, la media de esa única muestra se aproximará razonablemente bien a la media de la población**, sin necesidad de repetir el muestreo varias veces. El Teorema del Límite Central añade cómo varía esa media de una muestra a otra. Estas ideas son la base de muchas herramientas estadísticas que usamos para hacer inferencias sobre las características de la población (parámetros) a partir de la información de las muestras (estadísticos). En esencia, nos evita tener que recolectar múltiples muestras en la práctica, porque sabemos (gracias a ambos resultados) que el promedio de nuestra muestra es un estimador confiable de la media poblacional.
+
+Ojo, ambos resultados suponen que las personas de la muestra se eligieron al azar. Si preguntamos por el uso de internet en un formulario virtual, quienes no se conectan quedan fuera. Con diez mil respuestas, el promedio variará muy poco de una muestra a otra, pero se acercará a la media de quienes usan internet y no a la de toda la población. Aumentar el tamaño de la muestra reduce la variación y no corrige el sesgo de selección.
 
 Así, aunque en este ejercicio hicimos simulaciones para observar el proceso y entender cómo se construye la distribución muestral, el Teorema del Límite Central nos permite saber cómo se comporta la media muestral y, con ello, hacer inferencias sobre la media de la población usando solo una muestra.
 
@@ -1252,9 +1260,9 @@ curva(function(x) dnorm(x, mu, ee), c(mu - 4 * ee, mu + 4 * ee),
 
 En los próximos capítulos, exploraremos cómo aplicar estas herramientas estadísticas en diferentes contextos.
 
-## Flor y el uso de las redes sociales
+## Práctica con horas en redes sociales
 
-Flor está interesada en analizar cuántas horas a la semana dedica un peruano adulto al uso de redes sociales. Para llevar a cabo este análisis, utilizó los resultados de una encuesta aplicada a 2000 personas, cuyos datos se encuentran en un archivo llamado `internet.csv`.
+Reunamos lo aprendido en un ejemplo. El archivo `internet.csv` contiene las respuestas de 2000 personas adultas sobre cuántas horas a la semana dedican a las redes sociales.
 
 ```{r}
 library(readr)
@@ -1263,7 +1271,7 @@ library(ggplot2)
 library(psych)
 ```
 
-Primero, Flor carga todas las librerías necesarias para su análisis e importa el archivo en R. Verifica las primeras filas para asegurarse de que los datos están organizados correctamente:
+Importamos el archivo y revisamos las primeras filas:
 
 ```{r}
 internet = read_csv("datos/internet.csv")
@@ -1272,7 +1280,7 @@ head(internet)
 
 Cada fila del archivo representa el tiempo (en horas por semana) que una persona dedica a redes sociales. Las primeras respuestas observadas fueron: **18, 28, 13, 21, 32 y 23 horas**.
 
-Luego, procede a calcular estadísticas descriptivas que resumen los datos:
+Luego calculamos las estadísticas descriptivas:
 
 ```{r}
 describe(internet$tiempo)
@@ -1280,7 +1288,7 @@ describe(internet$tiempo)
 
 Los resultados muestran lo siguiente:
 
-\- **Promedio** ($\bar{x}$): ( 21.75 ) horas/semana. En promedio, un adulto peruano dedica 21.75 horas semanales a redes sociales.
+\- **Promedio** ($\bar{x}$): ( 21.75 ) horas/semana. En promedio, las personas de la muestra dedican 21.75 horas semanales a las redes sociales.
 
 \- **Desviación estándar (**$s$): ( 5.84 ) horas. Esto indica cuánto varían las respuestas en torno al promedio.
 
@@ -1290,7 +1298,7 @@ Los resultados muestran lo siguiente:
 
 \- **Asimetría positiva:** La asimetría ($skew = 1.01$) indica que algunos encuestados pasan muchas más horas que el promedio en redes sociales.
 
-Flor utiliza un histograma para comprender mejor la distribución de las horas dedicadas a redes sociales:
+Un histograma muestra la distribución de las horas:
 
 ```{r}
 #| label: fig-internet
@@ -1304,7 +1312,7 @@ ggplot(internet, aes(x = tiempo)) +
 
 El histograma revela que la distribución es **asimétrica hacia la derecha**, con más personas concentradas en valores cercanos al promedio, pero con algunos valores altos que extienden la cola hacia la derecha.
 
-Para enfatizar esta asimetría, Flor añade líneas que marcan el promedio y la mediana:
+Para ver la asimetría, añadimos líneas que marcan el promedio y la mediana:
 
 ```{r}
 #| label: fig-internet-media
@@ -1329,9 +1337,9 @@ ggplot(internet, aes(x = tiempo)) +
 
 La línea magenta (promedio) está ligeramente por encima de la línea azul (mediana), confirmando la **asimetría positiva**.
 
-Flor sabe que, según el Teorema del Límite Central, si se toman muchas muestras de un tamaño lo suficientemente alto (aquí, $n = 2000$), las medias de esas muestras seguirán una distribución aproximadamente normal, incluso si los datos originales (en este caso, las horas semanales dedicadas a redes sociales) no tienen una distribución normal. Es decir, aunque las respuestas individuales puedan variar y estar distribuidas de forma asimétrica, las medias de múltiples muestras tenderán a concentrarse cerca de un valor central.
+Según el Teorema del Límite Central, si se toman muchas muestras de un tamaño lo suficientemente alto (aquí, $n = 2000$), las medias de esas muestras seguirán una distribución aproximadamente normal, incluso si los datos originales (en este caso, las horas semanales dedicadas a redes sociales) no tienen una distribución normal. Es decir, aunque las respuestas individuales puedan variar y estar distribuidas de forma asimétrica, las medias de múltiples muestras tenderán a concentrarse cerca de un valor central.
 
-Para entender mejor esta idea y calcular cuánta variación esperaríamos en estas medias si repitiera el estudio, Flor necesita calcular el error estándar. El error estándar es la medida que nos dice cuánto podría variar la media de una muestra debido a la aleatoriedad de los datos. Se calcula utilizando la fórmula:
+Para saber cuánta variación esperaríamos en estas medias si repitiéramos el estudio, calculamos el error estándar:
 
 $$
 \text{Error estándar (EE)} = \frac{s}{\sqrt{n}}
@@ -1343,16 +1351,16 @@ Donde:
 
 -   $n = 2000$ es el tamaño de la muestra.
 
-En R, Flor utiliza:
+En R:
 
 ```{r}
 ee = sd(internet$tiempo) / sqrt(length(internet$tiempo))
 ee
 ```
 
-El error estándar resultante es **0.13 horas**. Esto significa que si Flor repitiera esta encuesta muchas veces, las medias de cada muestra variarían en promedio $0.13$ horas alrededor del valor verdadero.
+El error estándar resultante es **0.13 horas**. Esto significa que si repitiéramos esta encuesta muchas veces, las medias de cada muestra variarían en promedio $0.13$ horas alrededor del valor verdadero.
 
-Para ilustrar el concepto del Teorema del Límite Central, Flor simula la distribución de las medias muestrales. En R, utiliza la función `rnorm` para generar 10,000 medias muestrales basadas en: - $\text{mean} = 21.75$, el promedio muestral. - $\text{sd} = 0.13$, el error estándar de la media.
+Podemos simular la distribución de las medias muestrales. La función `rnorm()` genera 10,000 valores de una distribución normal con media 21.75, el promedio de la muestra, y desviación estándar 0.13, el error estándar de la media:
 
 ```{r}
 dist_muestral = data.frame(medias = 
@@ -1364,9 +1372,7 @@ dist_muestral = data.frame(medias =
 )
 ```
 
-Para ello, utiliza rnorm, en el cual: - `n = 10000`: Genera 10,000 valores simulados. - `mean = 21.75`: La media esperada. - `sd = 0.13`: El error estándar, que representa la variación esperada de las medias muestrales.
-
-Flor luego visualiza esta distribución de medias muestrales:
+Representamos las medias simuladas:
 
 ```{r}
 #| label: fig-internet-muestral
@@ -1381,7 +1387,65 @@ dist_muestral %>%
 
 El histograma resultante muestra una **distribución normal** centrada en $21.75$ horas con una desviación estándar de $0.13$ horas, que es justamente el error estándar.
 
-![La probabilidad representa la base fundamental de la estadística inferencial](images/flor/flor-probabilidad.png){fig-align="center" width="80%"}
+## Flor y la variación entre encuestas
+
+Flor vuelve a la pregunta de su compañera. Para responderla imagina una población en la que exactamente el 5% de las personas confía en el Congreso, y simula encuestas de 1194 personas elegidas al azar de esa población.
+
+Cada persona tiene dos resultados posibles, confía o no confía, y la **PROBABILIDAD** de que confíe es 0.05. El número de personas que confían en cada encuesta sigue entonces una **DISTRIBUCIÓN BINOMIAL**, que podemos simular con `rbinom()`. Flor empieza con diez encuestas:
+
+```{r}
+set.seed(2023)
+
+encuestas = rbinom(n = 10, size = 1194, prob = 0.05)
+encuestas
+
+# En porcentajes
+round(encuestas / 1194 * 100, 1)
+```
+
+Las diez encuestas provienen de **la misma población**, y aun así los porcentajes van de 3.3% a 5.9%. Flor repite la simulación mil veces:
+
+```{r}
+mil_encuestas = data.frame(
+  confian = rbinom(n = 1000, size = 1194, prob = 0.05)
+) %>%
+  mutate(porcentaje = confian / 1194 * 100)
+
+# Encuestas en las que confían exactamente 60 personas
+sum(mil_encuestas$confian == 60)
+```
+
+Solo 50 de las mil encuestas repiten el resultado de 60 personas. **El porcentaje de la población es fijo** en esta simulación. **El de cada muestra cambia** según a quiénes se entrevista.
+
+```{r}
+#| label: fig-flor-encuestas
+#| fig-cap: "Porcentaje que confía en el Congreso en mil encuestas simuladas de 1194 personas. La línea marca el valor de la población, 5 %"
+#| fig-asp: 0.5
+ggplot(mil_encuestas, aes(x = porcentaje)) +
+  geom_histogram(binwidth = 0.25, boundary = 5, 
+                 fill = "#4FA070", color = "white") +
+  geom_vline(xintercept = 5, linewidth = 0.7) +
+  labs(x = "Porcentaje que confía en el Congreso",
+       y = "Número de encuestas")
+```
+
+El histograma es una **DISTRIBUCIÓN MUESTRAL**. Aunque cada persona solo puede confiar o no confiar, los porcentajes de las encuestas se distribuyen con una forma parecida a la normal alrededor del 5%, como anticipa el **TEOREMA DEL LÍMITE CENTRAL**.
+
+La desviación estándar de estos porcentajes indica cuánto varían de una encuesta a otra. Flor la compara con el **ERROR ESTÁNDAR** de una proporción, que se calcula con la fórmula $\sqrt{\pi(1-\pi)/n}$, donde $\pi$ es la proporción de la población:
+
+```{r}
+sd(mil_encuestas$porcentaje)
+
+sqrt(0.05 * (1 - 0.05) / 1194) * 100
+```
+
+Los dos valores son casi iguales, cerca de 0.63 puntos porcentuales. **La fórmula permite conocer esa variación sin simular nada.** Por último, Flor busca los límites que contienen al 95% central de las encuestas:
+
+```{r}
+quantile(mil_encuestas$porcentaje, c(0.025, 0.975))
+```
+
+Flor ya tiene una respuesta para su compañera: "Si en la población confiara el 5%, la mayoría de las encuestas de este tamaño daría un resultado entre 3.8% y 6.3%". Pero **Flor no conoce el porcentaje de la población**, porque eso es lo que quiere averiguar. Solo tiene el 5.0% de una muestra. En el siguiente capítulo recorrerá el camino inverso: partirá de su muestra para estimar el valor de la población.
 
 ## Resumen del capítulo
 
@@ -1499,3 +1563,22 @@ Calcula la desviación estándar de `medias` y compárala con `sd(internet$tiemp
 i)  Si la mitad del electorado apoyara al partido A, ¿cuántos votantes a favor esperarías en una muestra de 350?
 ii) Usa `pbinom(q, size, prob)`, que da la probabilidad acumulada de una binomial, para calcular la probabilidad de obtener 210 votantes a favor o más si el apoyo real fuera del 50%.
 iii) Escribe un párrafo de tres o cuatro oraciones que responda al analista.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** La base `internet.csv` contiene las horas semanales que 2000 personas dedican a las redes sociales. Un analista calcula la media y la desviación estándar, y con ellas estima dos porcentajes:
+
+``` r
+internet = read_csv("datos/internet.csv")
+media = mean(internet$tiempo)
+desviacion = sd(internet$tiempo)
+
+pnorm(11, media, desviacion) * 100
+(1 - pnorm(40, media, desviacion)) * 100
+```
+
+Su informe dice: "El 3.3% de las personas dedica menos de 11 horas a las redes sociales, y menos del 0.1% dedica más de 40".
+
+i)  Calcula ambos porcentajes directamente con los datos, por ejemplo con `mean(internet$tiempo < 11) * 100`.
+ii) ¿Qué supuso el analista sobre la distribución? Compruébalo con un histograma.
+iii) En el capítulo usamos una distribución normal con estos mismos datos para describir las medias de muchas muestras. ¿Por qué allí sí es adecuada?
