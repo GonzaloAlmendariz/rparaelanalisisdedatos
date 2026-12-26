@@ -652,7 +652,7 @@ $$
 Por lo que:
 
 $$
-\text{IC}_{\Delta \hat{p}} = [0.136, 0.340]
+\text{IC}_{\Delta \hat{p}} = [0.137, 0.340]
 $$
 
 Como siempre, podemos calcular todo ello directamente en R, aunque primero debemos generar una tabla con los resultados por grupo:
@@ -672,7 +672,7 @@ prueba_prop$conf.int
 
 **Interpretación**
 
-El intervalo de confianza indica que, con un 95% de confianza, la diferencia en las proporciones poblacionales de apoyo entre las zonas urbanas y rurales está entre $13.6$ y $34.0\%$.
+El intervalo de confianza indica que, con un 95% de confianza, la diferencia en las proporciones poblacionales de apoyo entre las zonas urbanas y rurales está entre 13.7 y 34.0 puntos porcentuales. El resultado de `prop.test()` es un poco más amplio, de 13.1 a 34.6, porque aplica una corrección por continuidad.
 
 ```{r}
 #| label: fig-ic-apoyo
@@ -680,9 +680,15 @@ El intervalo de confianza indica que, con un 95% de confianza, la diferencia en 
 #| fig-asp: 0.45
 #| echo: false
 fig_intervalo(function(x) dnorm(x, 0.238, 0.05195), 
-              0.238, c(0.13065069, 0.3401597), 0.05195, "Delta*hat(p)=='0.238'", 3,
+              0.238, c(0.1365069, 0.3401597), 0.05195, "Delta*hat(p)=='0.238'", 3,
               "Diferencia de proporciones (urbana menos rural)")
 ```
+
+¿Y si hubiéramos entrevistado a menos personas? La siguiente simulación empieza con nuestros datos. Reduce las dos muestras a 50 personas y después a 20, y observa si el intervalo de la diferencia incluye el 0.
+
+{{< datafora comparar-proporciones >}}
+
+Con 50 personas por zona, los intervalos de las dos zonas se superponen, pero el de la diferencia no incluye el 0 y el valor p es 0.015. **Para comparar dos grupos se mira el intervalo de la diferencia, no si los intervalos de cada grupo se superponen**. Con 20 personas por zona, la diferencia es parecida (25 puntos), pero su intervalo va de -4.6 a 54.6 puntos. Ese resultado no demuestra que el apoyo sea igual: la muestra es demasiado pequeña para saberlo.
 
 ### Contraste de hipótesis para la diferencia de proporciones
 
