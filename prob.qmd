@@ -309,7 +309,11 @@ ggplot(subset(series, lanzamiento >= 5), aes(lanzamiento, proporcion, group = se
 
 En otras palabras, **la precisión de la estimación depende del tamaño de la muestra** (el número de lanzamientos). A medida que el tamaño de la muestra aumenta, es decir, lanzamos el dado más veces, la probabilidad experimental se acerca más a la probabilidad teórica. Esto no solo mejora la precisión de nuestra estimación, sino que también aumenta nuestra confianza en que la probabilidad observada es cercana a la real. Un tamaño de muestra mayor reduce la variabilidad y nos permite hacer inferencias más seguras sobre la probabilidad verdadera, ya que la incertidumbre disminuye con más datos. Comprender esto es fundamental para aventurarnos al núcleo de los siguientes capítulos sobre la estadística inferencial, donde usamos una muestra para estimar parámetros desconocidos de una población más grande.
 
+En la siguiente simulación puedes lanzar el dado tantas veces como quieras. Lánzalo 10 veces, luego 100 y luego 1000, y compara la proporción de 3 con la probabilidad teórica. Después repite todo con el dado trucado. ¿Cuántos lanzamientos necesitas para darte cuenta de que está trucado?
+
 {{< datafora grandes-numeros >}}
+
+En el dado trucado, el 3 sale el 25% de las veces y no el 16.7%. Con diez lanzamientos es imposible notarlo, porque el azar produce diferencias de ese tamaño y mucho mayores. Con mil, la diferencia ya es visible. En una encuesta ocurre lo mismo: con pocas personas no podemos distinguir una diferencia real de la variación del azar.
 
 ## Distribuciones de probabilidad
 
@@ -376,7 +380,11 @@ En las distribuciones discretas, los resultados están representados por barras 
 
 En las distribuciones discretas, la probabilidad de cada evento se puede calcular como la **altura de la barra** en su correspondiente gráfico. En el caso de las distribuciones continuas, la probabilidad de un rango de valores se calcula como el **área bajo la curva** entre esos valores.
 
+Veamos ambos casos en la siguiente simulación. Con la distribución binomial, pon los dos límites en 5. Luego elige la distribución normal y pon los dos límites en 0. Las dos veces preguntamos por un solo valor, pero ¿por qué una de las probabilidades es 0?
+
 {{< datafora distribuciones >}}
+
+En la binomial, el 5 tiene su propia barra y su probabilidad es de 24.6%. En la normal, un solo valor no tiene área. Por eso, con una variable continua siempre calculamos la probabilidad de un rango. A continuación veremos con más detalle tres de estas distribuciones: la binomial, la de Poisson y la normal.
 
 ### Distribución binomial
 
@@ -638,7 +646,11 @@ curva(dnorm, c(-4, 4),
   labs(x = "Desviaciones estándar respecto a la media")
 ```
 
+Compruébalo en la siguiente simulación. Deja los límites en una desviación estándar, cambia la media y la desviación estándar, y fíjate en qué cifra se mantiene.
+
 {{< datafora normal >}}
+
+La curva se desplaza, se ensancha o se angosta, pero a menos de una desviación estándar de la media siempre está el 68.3% de los datos. Con dos desviaciones siempre es el 95.4%. Gracias a esto podremos comparar valores de distribuciones distintas con una misma medida, el valor $z$, que veremos más adelante en este capítulo.
 
 ## Funciones para distribuciones de probabilidad
 
@@ -1213,6 +1225,12 @@ Así, aunque en este ejercicio hicimos simulaciones para observar el proceso y e
 fig_tres_poblaciones() +
   labs(x = "Valores de la variable y medias de las muestras")
 ```
+
+En la siguiente simulación puedes extraer las muestras tú mismo de una población asimétrica. Prueba con muestras de 1 caso, luego de 5 y luego de 30. Observa dos cosas: la forma que toma la distribución de las medias y qué tan ancha es.
+
+{{< datafora limite-central >}}
+
+Con muestras de un solo caso, las medias se reparten igual que la población. Con muestras de 30, su distribución se parece mucho a una normal, aunque la población sigue siendo asimétrica. Además es más angosta: las medias quedan cada vez más cerca de la media de la población. Más abajo mediremos ese ancho con el error estándar.
 
 Este conocimiento abre la puerta a una serie de herramientas estadísticas que se basan en la suposición de que la distribución de nuestras estimaciones (como la media muestral) tiende a una forma normal cuando el tamaño de la muestra es suficientemente grande.
 

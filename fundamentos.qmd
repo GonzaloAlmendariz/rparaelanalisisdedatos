@@ -280,9 +280,11 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
     fig_intencional()
     ```
 
-En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real.
+En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real. Empieza con el muestreo aleatorio simple y 60 personas. Luego cambia al muestreo por conveniencia y sube la muestra a 120. ¿Crees que con el doble de personas se corrige el error?
 
 {{< datafora muestreo >}}
+
+Con 60 personas, el muestreo aleatorio simple se aleja en promedio unos 5 puntos porcentuales del valor real. El muestreo por conveniencia se aleja más de 20, incluso con 120 personas, porque todas viven cerca de la misma plaza. **Una muestra más grande no corrige una mala selección**, y al final del capítulo Flor tendrá que decidir justamente sobre esto.
 
 ### Comparación de métodos de muestreo
 

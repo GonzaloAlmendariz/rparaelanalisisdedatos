@@ -1,6 +1,7 @@
 -- Inserta las simulaciones de la Datáfora interactiva en el libro.
 --
 --   {{< datafora correlacion >}}   una simulación dentro de un capítulo
+--   {{< datafora ref correlacion >}}  mención dentro de un párrafo, con enlace
 --   {{< datafora panel >}}         la página que las reúne todas
 --
 -- En la web aparece la simulación. En el PDF y el EPUB, que no son
@@ -38,7 +39,7 @@ local SIMULACIONES = {
     capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "limite-central", titulo = "Teorema del límite central",
     resumen = "La distribución de las medias",
-    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
+    capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "intervalos-confianza", titulo = "Intervalos de confianza",
     resumen = "Cien muestras y sus intervalos",
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
@@ -109,19 +110,19 @@ local function web(s)
 end
 
 -- QR a la izquierda y texto a la derecha
-local function impreso_latex(s, introduccion)
+local function impreso_latex(s, introduccion, etiqueta)
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
   local function latex(t) return (t:gsub("#", "\\#")) end
   return pandoc.RawBlock("latex", string.format([[
-\par\medskip\noindent
+\par\medskip\noindent%s
 \begin{minipage}[c]{2.4cm}\includegraphics[width=2.2cm]{%s}\end{minipage}\hfill
 \begin{minipage}[c]{\dimexpr\linewidth-2.7cm\relax}\raggedright
 %s\textbf{%s}\par\smallskip
 {\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
 \end{minipage}
 \par\medskip
-]], qr(s), introduccion, s.titulo, latex(direccion(s)), base, latex(pagina)))
+]], etiqueta or "", qr(s), introduccion, s.titulo, latex(direccion(s)), base, latex(pagina)))
 end
 
 local function impreso_general(s, introduccion)
@@ -131,6 +132,18 @@ local function impreso_general(s, introduccion)
     pandoc.Para({ pandoc.Image("Código QR de la simulación " .. s.titulo, qr(s), "",
       pandoc.Attr("", {}, { width = "110" })) }),
   })
+end
+
+-- Mención de una simulación que está en otra parte del libro. En la web enlaza a
+-- la simulación, y en el PDF, a la página donde está su código QR.
+local function mencion(s)
+  if quarto.doc.is_format("html:js") then
+    return pandoc.Link(s.titulo, s.pagina .. ".html#datafora-" .. s.id)
+  elseif quarto.doc.is_format("latex") then
+    return pandoc.RawInline("latex", string.format(
+      "\\hyperref[datafora-%s]{%s} (página~\\pageref{datafora-%s})", s.id, s.titulo, s.id))
+  end
+  return pandoc.Link(s.titulo, direccion(s))
 end
 
 local function panel_web()
@@ -159,9 +172,14 @@ return {
       return bloques
     end
 
+    if id == "ref" then return mencion(buscar(pandoc.utils.stringify(args[2] or ""))) end
+
     local s = buscar(id)
     if es_web then return web(s) end
-    if quarto.doc.is_format("latex") then return impreso_latex(s, "Datáfora interactiva: ") end
+    if quarto.doc.is_format("latex") then
+      return impreso_latex(s, "Datáfora interactiva: ",
+        "\\phantomsection\\label{datafora-" .. s.id .. "}")
+    end
     return impreso_general(s, "Datáfora interactiva: ")
   end,
 }

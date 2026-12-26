@@ -229,8 +229,6 @@ ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
   labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 ```
 
-{{< datafora recta-regresion >}}
-
 En R podemos ajustar el modelo de regresión lineal y extraer los parámetros de la ecuación usando `lm()`. Su estructura básica sigue la lógica de una fórmula: `lm(y ~ x, data = ...)`, donde `y` representa la variable dependiente o respuesta, y `x` la variable independiente. El símbolo `~` se lee como “explicado por” o “en función de”, por lo que la expresión `y ~ x` indica que estamos tratando de explicar los valores de `y` a partir de los valores de `x`. El argumento `data = ...` especifica el nombre del data frame donde se encuentran esas variables.
 
 ```{r}
@@ -365,6 +363,12 @@ Pero ¿por qué minimizamos el cuadrado de los errores y no simplemente los erro
 
 Este método asegura que la línea recta que obtenemos sea, en cierto sentido, la "mejor representación posible" de los datos según el criterio de los mínimos cuadrados. Al aplicar el OLS, establecemos la línea recta adecuada para nuestras observaciones y, en consecuencia, podemos determinar numéricamente los valores del intercepto ($\alpha$) y la pendiente ($\beta$) que la definen.
 
+Ahora inténtalo tú. En la siguiente simulación, la recta empieza horizontal. Mueve sus dos puntos hasta que la suma de los cuadrados sea la menor que puedas conseguir, y recién entonces usa el botón *Ajustar por mínimos cuadrados* para comparar tu recta con la del modelo.
+
+{{< datafora recta-regresion >}}
+
+Con estas 40 viviendas, la recta horizontal da una suma de 694 y la de mínimos cuadrados, 341. Ninguna otra recta da una suma menor, aunque habrás notado que varias rectas parecidas se quedan muy cerca. Con otra muestra de viviendas, la mejor sería una de ellas. Volveremos a esto cuando calculemos el intervalo de confianza de la pendiente.
+
 ### Desviación estándar condicional
 
 Cuando usamos una línea de regresión para describir la relación entre dos variables, debemos recordar que no estamos representando los datos de manera exacta. La línea de regresión es una aproximación que resume, de forma promedio, cómo se relacionan las variables ($x$) (predictora) e ($y$) (respuesta). En realidad, los puntos de los datos suelen estar dispersos alrededor de esta línea, lo que significa que existe variación en los valores reales de ($y$) para cada ($x$).
@@ -441,7 +445,11 @@ fig_unidades(casas$dist_to_mrt_m, casas$price_twd_msq, 1 / 1000,
              "Precio (10 000 TWD/m²)")
 ```
 
+En la siguiente simulación puedes cambiar las unidades de la distancia y del precio. Antes de hacerlo, anticipa cuál de las dos cifras cambiará: la pendiente o la correlación.
+
 {{< datafora correlacion-pendiente >}}
+
+De metros a kilómetros, la pendiente pasa de -0.0022 a -2.2, mil veces más. Los puntos no se mueven y la correlación tampoco. Cuando leas un coeficiente en un informe, busca primero en qué unidades están las variables.
 
 ### Coeficiente de determinación
 
@@ -1106,9 +1114,11 @@ Sabemos que en muchos fenómenos del mundo real, y con aún mayor énfasis en la
 
 Desde una perspectiva más general, al pasar de un modelo simple a uno múltiple, transitamos de una lógica unidimensional a una lógica multivariable, en la que la variable respuesta se modela como una función lineal de varios predictores. Esto amplía las posibilidades del análisis, pero también introduce nuevos desafíos en términos de la interpretación de sus coeficientes y la necesidad de verificar supuestos adicionales. Incluir más variables permite construir un modelo que refleje la dinámica del fenómeno de una forma más realista. Y si bien, generalmente mejora también su capacidad explicativa, tampoco es garantía de un mejor modelo por lo que tendremos que ser cuidadosos.
 
-En la siguiente simulación, el plano se ajusta a los precios de las viviendas, según su distancia al metro y las tiendas cercanas. El gráfico gira al arrastrarlo.
+En la siguiente simulación, el plano se ajusta a los precios de las viviendas, según su distancia al metro y las tiendas cercanas. El gráfico gira al arrastrarlo. En *Variable constante*, elige las tiendas y cambia su número. Observa qué cambia en la línea y qué se mantiene.
 
 {{< datafora plano-regresion >}}
+
+Con más tiendas la línea sube, pero su inclinación es siempre la misma: el precio esperado baja 1.7 por cada kilómetro más. Eso es lo que mide un coeficiente en la regresión múltiple, el cambio en la respuesta **cuando las demás variables se mantienen constantes**.
 
 ### Modelo de regresión múltiple
 

@@ -342,9 +342,11 @@ fig_desviacion(gapminder_2007)
 
 La desviación estándar junto con la media y la mediana son las medidas más útiles y utilizadas para variables numéricas en el análisis estadístico. Seguiremos viéndolas en contextos más complejos en el transcurso del libro.
 
-En la siguiente simulación puedes cambiar el ingreso de cada persona y ver cómo se mueven la media, la mediana y la desviación estándar.
+En la siguiente simulación puedes cambiar el ingreso de cada persona y ver cómo se mueven la media, la mediana y la desviación estándar. Son las siete personas de la @fig-atipico. Lleva el ingreso de la persona 7 de 2200 a 9000 soles y fíjate en cuál de las tres medidas se queda en su lugar.
 
 {{< datafora centro-dispersion >}}
+
+La mediana sigue en 1600 soles. La media sube a 2571 y la desviación estándar pasa de 432 a 2855 soles, más que la propia media. Una sola persona basta para cambiar las dos, porque ambas usan el valor de todas. Cuando hay valores atípicos necesitamos medidas de dispersión que, como la mediana, dependan del orden de los datos. Las veremos a continuación.
 
 ### Medidas de posición
 
@@ -748,9 +750,11 @@ gapminder_2007 %>%
        y = 'Continente')
 ```
 
-En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos.
+En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos. Empieza con los intervalos de 5 años de la @fig-histograma-5, prueba con 1 y con 20, y observa qué pasa con la caja.
 
 {{< datafora histograma >}}
+
+Con intervalos de un año aparecen subidas y bajadas que se deben al azar, y con intervalos de 20 se pierde la forma de la distribución. La caja no cambia, porque se construye con los cuartiles. Tampoco nos dice que hay un grupo de países con una esperanza de vida mucho menor, algo que el histograma sí muestra. Por eso conviene mirar los dos gráficos.
 
 **Gráficos de dispersión (Scatterplots):**
 
@@ -1315,8 +1319,6 @@ ggplot(nubes, aes(x, y)) +
         panel.border = element_rect(fill = NA, colour = gris, linewidth = 0.4))
 ```
 
-{{< datafora correlacion >}}
-
 Debes ser consciente de que la correlación solo captura relaciones lineales. Si la relación entre dos variables es no lineal, la correlación podría no reflejarla adecuadamente.
 
 ```{r}
@@ -1326,6 +1328,12 @@ Debes ser consciente de que la correlación solo captura relaciones lineales. Si
 #| echo: false
 fig_no_lineal()
 ```
+
+Algo parecido ocurre con los valores atípicos. En la siguiente simulación, activa el caso atípico y arrástralo por el gráfico. ¿Cuánto puede cambiar la correlación por un solo caso?
+
+{{< datafora correlacion >}}
+
+Hay 60 casos con una correlación de 0.70, y agregar uno solo la baja a 0.53. Con menos casos el cambio es todavía mayor. El coeficiente resume la relación en un número, pero **antes de reportarlo hay que mirar el gráfico de dispersión**.
 
 El paquete `dlookr` también puede ayudarnos a realizar este análisis bivariado de manera sencilla y visual.
 

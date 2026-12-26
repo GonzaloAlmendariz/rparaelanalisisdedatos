@@ -448,9 +448,11 @@ La prueba nos proporciona el **valor p**, que representa la probabilidad de obte
 
 Además, esta conclusión ya se podía intuir desde la construcción del **intervalo de confianza**, donde observamos que los hombres tienen entre **2.9 y 4.3 horas más de ocio semanal** que las mujeres y, crucialmente, el intervalo **no incluía el 0**, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia **no puede atribuirse únicamente al azar**, lo que sugiere que el **género está asociado a las horas de ocio**. Asociado no quiere decir que sea la causa: la prueba nos dice que hay una diferencia, no por qué existe.
 
-En la siguiente simulación puedes cambiar la diferencia entre los grupos, su dispersión y el número de personas, y ver cuándo se rechaza $H_0$.
+En la siguiente simulación puedes cambiar la diferencia entre los grupos, su dispersión y el número de personas, y ver cuándo se rechaza $H_0$. Empieza con una diferencia de 1.5 horas y 20 personas por grupo. Luego sube a 40 personas, sin mover la diferencia.
 
 {{< datafora comparar-medias >}}
+
+La diferencia es la misma, pero el valor p pasa de 0.122 a 0.028, porque el error estándar baja de 0.95 a 0.67 horas. Con 20 personas por grupo no se rechazaba $H_0$, y eso no demostraba que los dos grupos fueran iguales: la muestra era pequeña para detectar una diferencia de ese tamaño. Con el botón *Usar datos del capítulo* puedes ver qué tan lejos de 0 está la diferencia de nuestro ejemplo.
 
 ## Comparación entre proporciones
 
@@ -1097,6 +1099,12 @@ fig_descomposicion(empleados$nivel_satisfaccion, empleados$sector)
 fig_variabilidad()
 ```
 
+En la siguiente simulación puedes cambiar la variación entre los sectores y dentro de ellos, y ver cómo responde el estadístico F. Baja la desviación dentro de cada sector de 1.4 a 0.8, sin mover la diferencia entre ellos.
+
+{{< datafora anova >}}
+
+Las cinco medias siguen en el mismo lugar, pero F pasa de 3.4 a 10.4. El numerador no cambió y el denominador es menor. Las mismas diferencias entre sectores se distinguen mejor cuando las personas de cada sector se parecen más entre sí.
+
 La distribución F tiene características particulares que la hacen adecuada para comparar varianzas y analizar relaciones entre grupos. Por un lado, la distribución F **siempre toma valores positivos**. Esto ocurre porque se construye a partir de la razón de dos varianzas, y una varianza nunca puede ser negativa. Por esta razón, su forma es asimétrica y se extiende hacia la derecha, lo que significa que valores grandes de F indican una mayor diferencia entre los grupos analizados.
 
 Otra propiedad importante es que la forma de la distribución F **cambia según los grados de libertad**. En cada prueba ANOVA, hay dos conjuntos de grados de libertad: uno asociado a la variabilidad entre los grupos y otro a la variabilidad dentro de los grupos. A medida que aumentan los grados de libertad, la distribución F se va pareciendo más a una distribución normal, pero sigue siendo asimétrica.
@@ -1169,10 +1177,6 @@ ggplot(satisfaccion, aes(x = nivel_satisfaccion,
 Vemos que los niveles de satisfacción varían entre los sectores, pero ¿son estas diferencias lo suficientemente grandes como para concluir que el sector está asociado a la satisfacción laboral? En otras palabras, ¿la variabilidad en la satisfacción está asociada al sector o varía de forma independiente? En ANOVA, el concepto de **independencia** significa que, si no hay relación entre el sector y la satisfacción laboral, la variabilidad en los niveles de satisfacción sería similar tanto dentro de cada sector como entre ellos. En este caso, diríamos que la satisfacción laboral es **independiente** del sector, ya que pertenecer a uno u otro no influye en la percepción de satisfacción.
 
 Por el contrario, si los niveles de satisfacción son muy distintos entre sectores pero relativamente homogéneos dentro de cada uno, significa que la satisfacción **depende** del sector económico. Es decir, el nivel de satisfacción laboral varía según el sector en el que una persona trabaja, y las diferencias observadas no pueden atribuirse únicamente al azar.
-
-En la siguiente simulación puedes cambiar la variación entre los sectores y dentro de ellos, y ver cómo responde el estadístico F.
-
-{{< datafora anova >}}
 
 **ANOVA** nos permite responder esta cuestión: **¿las diferencias en satisfacción laboral reflejan una diferencia real entre sectores o simplemente variaciones dentro de los grupos?** Si encontramos diferencias significativas, concluimos que la satisfacción **no es independiente** del sector y que existe una relación que merece un análisis más detallado.
 
@@ -1380,9 +1384,11 @@ $$\
 
 El **valor p de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo **difícilmente se explica solo por el azar**. En el análisis descriptivo observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la proporción de personas con empleo formal**.
 
-En la siguiente simulación puedes cambiar los porcentajes de cada nivel educativo y comparar los conteos observados con los esperados.
+En la siguiente simulación puedes cambiar los porcentajes de cada nivel educativo y comparar los conteos observados con los esperados. Empieza con los datos del ejemplo, así que verás el mismo $\chi^2$ que acabamos de calcular. Reduce la muestra de 500 a 200 personas sin mover los porcentajes. ¿Seguirías rechazando la hipótesis nula?
 
 {{< datafora chi-cuadrado >}}
+
+Con los mismos porcentajes y 200 personas, $\chi^2$ baja de 10.28 a 3.72 y el valor p sube a 0.156, así que ya no la rechazamos. El estadístico crece con el tamaño de la muestra. Por eso, un $\chi^2$ grande no indica que la relación sea fuerte: para saberlo hay que comparar los porcentajes de cada nivel educativo.
 
 ## Supuestos
 
@@ -1554,9 +1560,11 @@ El bootstrap es particularmente útil para construir **intervalos de confianza**
 fig_esquema_bootstrap()
 ```
 
-En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo.
+En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo. Empieza con 12 personas y agrega remuestras hasta pasar de mil. Luego cambia la muestra a 50 personas. ¿Qué hace más angosto al intervalo, tener más remuestras o tener más personas?
 
 {{< datafora bootstrap >}}
+
+Con 12 personas, el intervalo mide alrededor de 10 cm y se mantiene casi igual aunque agregues miles de remuestras. Con 50 personas se reduce a unos 5 cm. Las remuestras ayudan a calcular el intervalo con más estabilidad, pero toda la información viene de las personas que medimos.
 
 **Permutación: Pruebas de hipótesis sin distribuciones teóricas**
 
@@ -1572,9 +1580,11 @@ Si la diferencia observada en nuestros datos es mucho mayor que las diferencias 
 fig_esquema_permutacion()
 ```
 
-En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula.
+En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula. La diferencia observada es de 2 horas, con 10 personas en cada grupo. Cuenta cuántas permutaciones dan una diferencia igual o mayor, en cualquier sentido.
 
 {{< datafora permutacion >}}
+
+De las primeras 200 permutaciones, 13 llegan a 2 horas o más. Esa proporción, 0.065, es el valor p. Es el mismo razonamiento del capítulo 6: suponemos que $H_0$ es cierta y vemos con qué frecuencia el azar produce un resultado como el nuestro. Aquí la distribución nula sale de los propios datos y no de una fórmula.
 
 **Draw: Simulación de pruebas para proporciones**
 

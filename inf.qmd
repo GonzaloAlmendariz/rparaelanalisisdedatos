@@ -57,7 +57,7 @@ ggplot(estadisticos, aes(x = valor)) +
 
 Entender este concepto es clave para la estadística inferencial, la cual va a ser el tema central de este y los próximos capítulos. En base a lo que conocemos sobre la distribución muestral, podemos aplicar una serie de herramientas que nos ayuden a estimar características de la población.
 
-{{< datafora limite-central >}}
+Si quieres repasar cómo se forma, vuelve a la simulación {{< datafora ref limite-central >}} del capítulo 5.
 
 Entre los métodos inferenciales que utilizamos están:
 
@@ -180,6 +180,12 @@ En el caso de un intervalo de confianza del 95%, $\alpha = 0.05$, lo que signifi
 #| echo: false
 fig_cien_intervalos(170, 10, 50, semilla = 12, "Altura media (cm)")
 ```
+
+En la siguiente simulación cada línea es el intervalo de una encuesta distinta, hecha en la misma población. Baja el nivel de confianza de 95% a 80% y observa dos cosas: el ancho de los intervalos y cuántos dejan fuera la proporción de la población.
+
+{{< datafora intervalos-confianza >}}
+
+Con 80% los intervalos son más angostos, pero alrededor de 20 de cada 100 no contienen la proporción de la población. Con 95% son unos 5. En la simulación podemos saber cuáles fallaron porque conocemos el valor de la población. En una investigación real tendremos un solo intervalo y no sabremos si es uno de ellos.
 
 El intervalo describe la media de la población, no a las personas. Con una muestra de 350, la media se estima en un rango de unos 2 cm, pero muy pocas personas tienen una altura dentro de ese rango.
 
@@ -470,7 +476,7 @@ $$\text{IC} = 1.872 \pm 1.96 \times 0.016 = 1.872 \pm 0.031 = [1.84, 1.90]$$
 
 **Interpretación del resultado**
 
-Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población.
+Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población, como en la simulación {{< datafora ref intervalos-confianza >}}.
 
 Flor corrige su borrador: "Con un nivel de confianza del 95%, estimamos que el índice medio de confianza de la población está entre **1.84 y 1.90**". En la escala, ese rango queda por debajo de 2, el valor que corresponde a "poca" confianza.
 
@@ -622,8 +628,6 @@ prueba_prop$conf.int
 ```
 
 Los límites van de 3.9% a 6.5% y difieren un poco de los que calculamos a mano. La función `prop.test()` usa otra fórmula, con una corrección por continuidad, que funciona mejor cuando la proporción está cerca de 0 o de 1.
-
-{{< datafora intervalos-confianza >}}
 
 ## Contraste de hipótesis
 
@@ -816,10 +820,6 @@ fig_distancia_ee()
 
 El valor $t$ o $z$ observado puede estar tanto a la izquierda como a la derecha, por ello su valor absoluto.
 
-En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado.
-
-{{< datafora valor-p >}}
-
 ```{r}
 #| label: fig-valor-p
 #| fig-cap: 'Valor p de tres resultados en una prueba bilateral: área de la distribución nula igual de alejada que el resultado observado o más. Decisión con $\alpha = 0.05$'
@@ -850,6 +850,12 @@ Para tomar una decisión utilizando el valor p:
 -   Si $p > \alpha$ → No se rechaza $H_0$ ya que el resultado no es lo suficientemente extremo como para concluir que hay una diferencia significativa.
 
 Este enfoque es especialmente útil porque **las pruebas estadísticas en R reportan automáticamente el valor p**.
+
+En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado. Aquí la hipótesis nula es que el apoyo en la población es del 60%. Genera las encuestas, cuenta cuántas llegan al resultado observado y después reduce el número de personas a la mitad, sin mover nada más.
+
+{{< datafora valor-p >}}
+
+Con 200 personas, un apoyo del 66% da un valor p de 0.042 y se rechaza $H_0$. Con 100 personas, el mismo 66% da un valor p de 0.110 y no se rechaza. **El valor p depende de qué tan lejos está el resultado de la hipótesis nula y también de cuántas personas respondieron.** Por eso nunca se interpreta sin mirar el tamaño de la muestra.
 
 ### Contraste de hipótesis para una media
 
@@ -1176,7 +1182,11 @@ fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 pun
             lim = c(0.40, 0.92))
 ```
 
+La siguiente simulación reúne estos parámetros en el ejemplo del referéndum. Baja $\alpha$ de 5% a 1% y observa qué le ocurre al error tipo II. Después intenta recuperar el poder sin volver a subir $\alpha$.
+
 {{< datafora tipos-error >}}
+
+Con 100 personas y un apoyo real del 70%, bajar $\alpha$ a 1% reduce el poder de 66.4% a 38.0%. Si se encuesta a 200 personas, el poder sube a 72.5% con el mismo $\alpha$. El apoyo real no lo elegimos nosotros, pero el tamaño de la muestra sí. Por eso conviene calcularlo **antes de recoger los datos**, cuando todavía podemos cambiarlo.
 
 ## Supuestos en la inferencia
 
