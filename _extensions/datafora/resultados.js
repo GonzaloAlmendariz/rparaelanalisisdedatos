@@ -27,7 +27,25 @@
     }
     parrafo.after(fila);
   }
-  const iniciar = () => document.querySelectorAll(".datafora[data-resultados]").forEach(agregar);
+  // Las simulaciones cambian de alto al armarse y mueven el lugar al que apunta un enlace.
+  // Mientras la página termina de cargar se mantiene ese lugar a la vista, salvo que el lector se desplace.
+  function sostener() {
+    const meta = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!meta || performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
+    const vigia = new ResizeObserver(() => meta.scrollIntoView({ behavior: "instant" }));
+    const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const soltar = () => { vigia.disconnect(); gestos.forEach((g) => removeEventListener(g, soltar)); };
+    gestos.forEach((g) => addEventListener(g, soltar, { passive: true }));
+    vigia.observe(document.body);
+    if (document.readyState === "complete") setTimeout(soltar, 1500);
+    else addEventListener("load", () => setTimeout(soltar, 1500));
+  }
+  function iniciar() {
+    const cajas = document.querySelectorAll(".datafora[data-resultados]");
+    if (!cajas.length) return;
+    cajas.forEach(agregar);
+    sostener();
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
   else iniciar();
 })();

@@ -9,3 +9,5 @@
   .df-resultados span { flex-basis: 100%; }
 }
 @media print { .df-resultados { display: none; } }
+/* Al llegar por un enlace, el encabezado de la página ya deja el espacio de la barra fija */
+.datafora[data-resultados] { scroll-margin-top: 12px; }
