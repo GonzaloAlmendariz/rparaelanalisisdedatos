@@ -1157,7 +1157,7 @@ patchwork::wrap_plots(
 
 Un eje que no empieza en 0 también puede confundir. En la siguiente simulación están los promedios de esperanza de vida de 2007. Lleva el *Inicio del eje vertical* hasta 50 y compara las barras de Oceanía y África. Después cambia el gráfico a *Puntos*.
 
-{{< datafora graficos-escalas >}}
+{{< datafora graficos-escalas fijo >}}
 
 La esperanza de vida en Oceanía es 1.5 veces la de África (80.7 y 54.8 años), pero con el eje desde 50 su barra mide 6.4 veces la otra. **En un gráfico de barras comparamos alturas, y por eso el eje debe empezar en 0**. Los puntos se comparan por su posición, así que su eje puede empezar en otro valor siempre que los números se lean con claridad.
 

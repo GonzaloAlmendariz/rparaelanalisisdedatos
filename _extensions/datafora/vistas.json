@@ -25,5 +25,6 @@
   "variables-control": [["Sin controlar por la edad", {}], ["Controlando por la edad", {"controla": true}]],
   "interaccion": [["Modelo aditivo", {"modelo": "aditivo"}], ["Modelo con interacción", {}]],
   "muestras-relacionadas": [["Muestras relacionadas", {}], ["Muestras independientes", {"analisis": "grupos"}]],
-  "graficos-escalas": [["Eje desde 0", {}], ["Eje desde 50", {"inicio": 50}]]
+  "graficos-escalas": [["Eje desde 0", {}], ["Eje desde 50", {"inicio": 50}]],
+  "rangos": [["Prueba t con un valor extremo", {"extra": 60}], ["Mann-Whitney con un valor extremo", {"extra": 60, "prueba": "rangos"}]]
 }

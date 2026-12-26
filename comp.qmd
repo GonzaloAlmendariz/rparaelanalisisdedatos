@@ -1490,6 +1490,12 @@ wilcoxon_2 = wilcox.test(horas_ocio ~ genero,
 tidy(wilcoxon_2)
 ```
 
+En la siguiente simulación hay seis personas por grupo. Suma horas al valor más alto y observa el valor p de la prueba t. Después cambia a *Mann-Whitney* y repite el recorrido.
+
+{{< datafora rangos >}}
+
+Al sumar 60 horas a una sola persona, la diferencia de medias aumenta de 7.2 a 17.2 horas, pero el valor p de la prueba t también aumenta, de 0.019 a 0.196, porque el error estándar crece más que la diferencia. En la prueba de Mann-Whitney el valor p sigue en 0.026, porque esa persona ya tenía el rango más alto. **Un resultado que cambia por una sola persona debe informarse con esa advertencia**, y antes de elegir la prueba conviene revisar si el valor extremo es un error de registro.
+
 **3. Comparación entre Más de Dos Grupos: Prueba de Kruskal-Wallis**\
 Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque son pequeños y no se cumple la normalidad, usamos la **prueba de Kruskal-Wallis**. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
 
