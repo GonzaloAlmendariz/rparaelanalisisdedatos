@@ -185,6 +185,14 @@ Aunque la **mediana** es especialmente útil en la presencia de valores atípi
 
 Sin embargo, la **mediana** también tiene sus propias limitaciones. Su cálculo solo considera la posición central del conjunto de datos y, en consecuencia, ignora la información sobre los valores individuales. Por ejemplo, si evaluamos la satisfacción ciudadana hacia los servicios públicos en una escala de 1 a 4 (donde 1 es "muy insatisfecho" y 4 es "muy satisfecho") y encontramos que 600 de los 1000 encuestados seleccionaron 1, la mediana será 1. Esto indica una mayoría insatisfecha, pero no refleja la diversidad de opiniones del grupo, donde una parte considerable eligió valores como 2, 3 o 4. En contraste, la **media**, que podría ser 1.65 en este caso, captura mejor esa variabilidad al considerar todos los datos en el cálculo.
 
+```{r}
+#| label: fig-escala
+#| fig-cap: "Media y mediana de 1000 respuestas en una escala de 1 a 4"
+#| fig-asp: 0.41
+#| echo: false
+fig_escala()
+```
+
 Al final, la elección entre la **media** y la **mediana** depende del contexto y de las características del conjunto de datos. La **media** es ideal cuando queremos considerar todas las variaciones en los datos, pero puede ser afectada significativamente por valores extremos o distribuciones sesgadas (exploraremos esto más adelante). Por otro lado, la **mediana** es una opción más robusta que proporciona una visión clara del punto medio, aunque con la limitación de no utilizar toda la información disponible, lo que puede llevar a la pérdida de detalles importantes sobre la variabilidad o la influencia de valores extremos. Por ello, lo más informativo es reportar ambas.
 
 **Moda**
@@ -394,6 +402,14 @@ Podemos calcular cualquier percentil en R utilizando la función `quantile()`, e
 quantile(gapminder_2007$lifeExp, 0.90)
 ```
 
+```{r}
+#| label: fig-percentil
+#| fig-cap: "Percentil 90 de la esperanza de vida, 2007. Cada punto es un país"
+#| fig-asp: 0.42
+#| echo: false
+fig_percentil(gapminder_2007$lifeExp, 0.90)
+```
+
 **Rango intercuartílico (IQR)**
 
 El rango intercuartílico es una medida de dispersión basada en los cuartiles. Representa la diferencia entre el tercer cuartil (Q3) y el primer cuartil (Q1), y nos indica la amplitud de la "caja" central de los datos, es decir, la mitad del conjunto de datos alrededor de la mediana. Esta medida es resistente a los valores extremos, ya que solo toma en cuenta el rango intermedio de los datos.
@@ -405,6 +421,14 @@ IQR(gapminder_2007$lifeExp)
 ```
 
 El rango intercuartílico es especialmente útil cuando los datos contienen valores atípicos o extremos, ya que el IQR no se ve afectado por estos valores, a diferencia de la desviación estándar o el rango total. De esta forma, ayuda a tener una medida más robusta de la dispersión.
+
+```{r}
+#| label: fig-rango-iqr
+#| fig-cap: "Efecto de un valor atípico en el rango y en el rango intercuartílico (datos de ejemplo)"
+#| fig-asp: 0.42
+#| echo: false
+fig_rango_iqr()
+```
 
 ### Medidas de forma de la distribución
 
@@ -598,6 +622,14 @@ table(gapminder_mod$nivel_esp)
 ```
 
 La **moda** de la variable `nivel_esp` es **medio**, ya que es la categoría con mayor frecuencia (77 países). Esto indica que, en general, la mayoría de los países tienen una esperanza de vida entre 65 y 80 años en este conjunto de datos.
+
+```{r}
+#| label: fig-frecuencias
+#| fig-cap: "Frecuencia, proporción y moda del nivel de esperanza de vida, 2007. Cada cuadro es un país"
+#| fig-asp: 0.385
+#| echo: false
+fig_frecuencias(table(gapminder_mod$nivel_esp))
+```
 
 ## Gráficos descriptivos
 
@@ -1282,6 +1314,14 @@ ggplot(nubes, aes(x, y)) +
 {{< datafora correlacion >}}
 
 Debes ser consciente de que la correlación solo captura relaciones lineales. Si la relación entre dos variables es no lineal, la correlación podría no reflejarla adecuadamente.
+
+```{r}
+#| label: fig-no-lineal
+#| fig-cap: "Correlación en una relación lineal y en una relación curva (datos simulados)"
+#| fig-asp: 0.5
+#| echo: false
+fig_no_lineal()
+```
 
 El paquete `dlookr` también puede ayudarnos a realizar este análisis bivariado de manera sencilla y visual.
 

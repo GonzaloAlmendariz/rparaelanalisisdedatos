@@ -62,6 +62,14 @@ Para trabajar con R necesitamos dos programas: R y un entorno de desarrollo desd
 
 > Un **IDE (Entorno de Desarrollo Integrado)** es un programa que ayuda de manera inteligente a escribir y ejecutar el código de manera organizada. Es una herramienta todo en uno que cuenta con un área para escribir el código, verificar errores, ejecutarlo y ver los resultados. También tiene características útiles, como resaltado de comandos e intenta predecir tu próximo código y darte sugerencias de opciones mientras se escribe.
 
+```{r}
+#| label: fig-r-entorno
+#| fig-cap: "Trabajo conjunto de R y del entorno de desarrollo"
+#| fig-asp: 0.33
+#| echo: false
+fig_r_entorno()
+```
+
 **Elección del entorno**
 
 Solo necesitas instalar uno de los dos. El código de este libro es el mismo en ambos y produce los mismos resultados. Lo que cambia es el nombre y la ubicación de algunos paneles, botones y atajos, que indicaremos para cada programa.
@@ -643,6 +651,14 @@ psych::describe(iris)
 
 Proporciona un resumen estadístico de los datos: media, desviación estándar, mínimo, máximo, etc., todo sin tener que cargar todo el paquete `psych`. Si nunca has escuchado sobre estas cosas antes, no te asustes, en el capítulo 4 (Estadística descriptiva) veremos cómo calcular e interpretar estas estadísticas con un paquete similar, `dlookr`, y volveremos a usar `psych` más adelante.
 
+```{r}
+#| label: fig-instalar-cargar
+#| fig-cap: "Instalar un paquete, cargarlo e importar una de sus funciones"
+#| fig-asp: 0.46
+#| echo: false
+fig_instalar_cargar()
+```
+
 **Recuerda:**
 
 -   Cuando **instalas un paquete**, estás tomando la caja de herramientas y asegurándola en tu propio almacén.
@@ -1064,6 +1080,14 @@ Recuerda que R interpreta `TRUE = 1` y `FALSE = 0`. Combinar operaciones lógica
 sum(mi_vector > 3)
 ```
 
+```{r}
+#| label: fig-contar-condicion
+#| fig-cap: "Conteo de los elementos que cumplen una condición"
+#| fig-asp: 0.33
+#| echo: false
+fig_contar(mi_vector, 3)
+```
+
 Si deseas verificar si *todos* los elementos cumplen una condición, puedes usar `all()`:
 
 ```{r}
@@ -1178,6 +1202,14 @@ Si quisieras seleccionar elementos que sean menores que 5 **o** mayores que 10, 
 ```{r}
 # Seleccionar elementos menores que 5 o mayores que 10
 mi_vector[mi_vector < 5 | mi_vector > 10]
+```
+
+```{r}
+#| label: fig-condiciones-y-o
+#| fig-cap: "Elementos que quedan con `&` y con `|`"
+#| fig-asp: 0.39
+#| echo: false
+fig_y_o(mi_vector)
 ```
 
 Una forma sencilla de recordar esto:\

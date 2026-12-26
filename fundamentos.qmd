@@ -36,6 +36,14 @@ La **inferencia** es el proceso de usar datos para sacar conclusiones sobre algo
 
 Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y descubrimos que el 60% de los participantes apoyan una política, podemos usar esta información para estimar que algo similar podría ocurrir en toda la población. Además, la inferencia puede ayudarnos a predecir cómo cambiarán las ventas de un producto el próximo mes o a entender cómo una nueva medicina podría afectar a los pacientes en un ensayo clínico. Hablaremos más sobre la representatividad en el apartado del muestreo (1.4)
 
+```{r}
+#| label: fig-etapas-estudio
+#| fig-cap: "Diseño, descripción e inferencia en una encuesta (datos de ejemplo)"
+#| fig-asp: 0.41
+#| echo: false
+fig_etapas_estudio()
+```
+
 ## Datos
 
 En la investigación social y científica, los datos son nuestra principal fuente de información. Son mediciones, observaciones o registros recopilados para analizar y comprender fenómenos específicos. Por ejemplo, el número de personas en Perú, los departamentos donde nacieron, el nivel de educación en una población, o la relación entre la tasa de empleo y la educación, son todos ejemplos de datos.
@@ -131,6 +139,14 @@ Cuando investigamos fenómenos sociales, una de las primeras preguntas que surge
 El muestreo permite estudiar a una parte de la población en lugar de examinarla por completo, logrando así simplificar el proceso de recolección de datos. La idea principal es seleccionar un grupo más pequeño, llamado muestra, que refleje las características de la población total. Y, aunque el muestreo tenga ciertas limitaciones que aclararemos en los próximos capítulos, nos ayuda a responder nuestras preguntas sobre la sociedad de manera más rápida, económica y eficiente.
 
 Al hablar de muestreo, es inevitable considerar la **representatividad**. La representatividad asegura que la muestra refleje las características clave de la población total, como edad, género, nivel socioeconómico y región geográfica. Sin representatividad, las conclusiones obtenidas pueden estar sesgadas y no ser aplicables a toda la población. Si no logramos que la muestra sea representativa, es probable que nuestras conclusiones estén **sesgadas**. Por ejemplo, si en una encuesta sobre transporte público solo incluimos a personas que viven cerca de estaciones principales, no podremos entender las dificultades que enfrentan quienes viven en la periferia. En este caso, los resultados obtenidos no reflejarían la realidad del sistema de transporte para toda la población.
+
+```{r}
+#| label: fig-sesgo-seleccion
+#| fig-cap: "Tiempo de viaje según la forma de elegir la muestra (datos de ejemplo)"
+#| fig-asp: 0.395
+#| echo: false
+fig_sesgo_seleccion()
+```
 
 Para asegurar la representatividad, nuestra selección para la muestra debe ser lo más imparcial posible, y aquí es donde la aleatoriedad juega un papel crucial. Al seleccionar individuos al azar, se minimiza el sesgo. La **aleatoriedad** ayuda a que cada individuo tenga una probabilidad conocida de ser seleccionado (en el caso más simple, la misma para todos), aumentando la probabilidad de que la muestra refleje las características de toda la población. Por ejemplo, si la población tiene un 60% de adultos jóvenes y un 40% de adultos mayores, la aleatoriedad hace probable que la muestra tenga una proporción similar de ambos grupos. De esta manera, logramos que la muestra sea representativa y que las conclusiones obtenidas puedan ser aplicadas al resto de la población con mayor confianza.
 
@@ -253,6 +269,14 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
     ```
 
 -   **Intencional o de juicio:** Los investigadores seleccionan a participantes que consideran relevantes para el estudio. Por ejemplo, en un estudio sobre líderes comunitarios, se entrevistaría solo a líderes reconocidos en la comunidad.
+
+    ```{r}
+    #| label: fig-muestreo-intencional
+    #| fig-cap: "Muestreo intencional: se elige a quien lidera cada organización"
+    #| fig-asp: 0.395
+    #| echo: false
+    fig_intencional()
+    ```
 
 En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real.
 

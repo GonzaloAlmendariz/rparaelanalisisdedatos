@@ -169,6 +169,14 @@ ID,Edad,Género,Ingreso
 3,45,Femenino,2500
 ```
 
+```{r}
+#| label: fig-csv
+#| fig-cap: "De un archivo CSV a una tabla en R"
+#| fig-asp: 0.29
+#| echo: false
+fig_csv()
+```
+
 El paquete **`readr`** es parte del tidyverse y está diseñado para leer archivos CSV.
 
 ```{r}
@@ -299,6 +307,18 @@ dim(encuesta_csv)
 colnames(encuesta_csv)
 ```
 
+```{r}
+#| label: fig-funciones-resumen
+#| fig-cap: "Lo que muestra cada función resumen de una tabla (datos de ejemplo)"
+#| fig-asp: 0.395
+#| echo: false
+fig_funciones_resumen(data.frame(
+  genero = c("Masculino", "Femenino", "Femenino", "Masculino", "Femenino", "Masculino"),
+  medio = c("Televisión", "Redes sociales", "Radio", "Periódico", "Televisión", "Radio"),
+  edad = c(34, 25, 55, 41, 29, 62)
+))
+```
+
 Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 ## Limpieza
@@ -340,6 +360,14 @@ El **manejo de valores faltantes** es uno de los aspectos más complejos en la
 
 ```{r}
 encuesta_excel
+```
+
+```{r}
+#| label: fig-na-cero
+#| fig-cap: "Diferencia entre un valor perdido y un cero (datos de ejemplo)"
+#| fig-asp: 0.32
+#| echo: false
+fig_na_cero()
 ```
 
 En R, puedes detectar estos valores con funciones como `is.na()`, que devuelve un valor lógico (TRUE o FALSE) indicando si un valor es NA. Seleccionamos la columna.
@@ -1210,6 +1238,14 @@ ggplot(datos, aes(x = reorder(continent, n), y = n)) +
 **Histograma**
 
 Un histograma es útil para visualizar la distribución de una variable numérica. Muestra la frecuencia de valores en intervalos específicos.
+
+```{r}
+#| label: fig-construir-histograma
+#| fig-cap: "Construcción de un histograma con 20 edades (datos de ejemplo)"
+#| fig-asp: 0.37
+#| echo: false
+fig_construir_histograma()
+```
 
 Para crear un histograma en R, usamos la función `geom_histogram()`:
 

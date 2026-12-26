@@ -470,6 +470,14 @@ df = df %>%
 
 Con estas transformaciones, se evita que registros iguales aparezcan como diferentes por errores de digitación, acentos o diferencias en capitalización.
 
+```{r}
+#| label: fig-glos-texto
+#| fig-cap: "Un nombre después de cada paso de limpieza. En gris, los espacios"
+#| fig-asp: 0.415
+#| echo: false
+fig_limpiar_texto()
+```
+
 **Homogeneización de la variable** `sexo`
 
 En variables categóricas como `sexo`, donde pueden coexistir múltiples formas de referirse a una misma categoría ("masculino", "m", "hombre", etc.), es fundamental normalizar los valores. Aplicamos una transformación similar:
@@ -715,6 +723,14 @@ El paquete dplyr es uno de los más utilizados en R para manipulación y transfo
 
 ```{r, echo=FALSE, warning=FALSE, include = FALSE}
 library(dplyr)
+```
+
+```{r}
+#| label: fig-glos-verbos
+#| fig-cap: "Efecto de seis funciones de dplyr en una tabla"
+#| fig-asp: 0.4
+#| echo: false
+fig_verbos()
 ```
 
 1.  `filter`: Filtrar filas según una condición
