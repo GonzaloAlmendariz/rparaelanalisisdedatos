@@ -171,8 +171,8 @@ ID,Edad,Género,Ingreso
 
 ```{r}
 #| label: fig-csv
-#| fig-cap: "Las comas de un archivo CSV indican dónde termina cada columna"
-#| fig-asp: 0.46
+#| fig-cap: "Las comas de un archivo CSV separan las columnas"
+#| fig-asp: 0.24
 #| echo: false
 fig_csv()
 ```
@@ -310,7 +310,7 @@ colnames(encuesta_csv)
 ```{r}
 #| label: fig-funciones-resumen
 #| fig-cap: "Partes de una tabla que muestran `head()`, `tail()` y `dim()`"
-#| fig-asp: 0.41
+#| fig-asp: 0.425
 #| echo: false
 fig_funciones_resumen()
 ```
@@ -360,8 +360,8 @@ encuesta_excel
 
 ```{r}
 #| label: fig-na-cero
-#| fig-cap: "Valor perdido y cero, como una caja cerrada y una vacía (datos de ejemplo)"
-#| fig-asp: 0.44
+#| fig-cap: "Promedio del ingreso con un valor perdido y con un cero (datos de ejemplo)"
+#| fig-asp: 0.43
 #| echo: false
 fig_na_cero()
 ```
@@ -1237,8 +1237,8 @@ Un histograma es útil para visualizar la distribución de una variable numéric
 
 ```{r}
 #| label: fig-construir-histograma
-#| fig-cap: "Un histograma hecho con 20 personas (datos de ejemplo)"
-#| fig-asp: 0.5
+#| fig-cap: "Histograma de la edad de 20 personas (datos de ejemplo)"
+#| fig-asp: 0.475
 #| echo: false
 fig_construir_histograma()
 ```

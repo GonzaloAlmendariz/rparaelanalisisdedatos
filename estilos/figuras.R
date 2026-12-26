@@ -3,10 +3,13 @@
 #
 # Casi todas se dibujan sobre lienzo(): el ancho va de 0 a 10.
 
+# Los capítulos llaman personas a algunos datos. Este nombre conserva la función.
+dibujar_personas <- personas
+
 # Personas de distintos colores. d tiene x, y (centro) y color.
 gente <- function(d, escala = 1) {
   lapply(unique(d$color), function(color) {
-    capa <- personas(transform(d[d$color == color, ], elegida = TRUE), escala)
+    capa <- dibujar_personas(transform(d[d$color == color, ], elegida = TRUE), escala)
     capa$aes_params$fill <- color
     capa
   })
@@ -105,7 +108,7 @@ fig_conveniencia <- function() {
              colour = gris, linewidth = 0.4) +
     rotulo(5, 3.67, "Mercado", negrita = TRUE) +
     rotulo(c(1.75, 8.25), 3.67, "Resto del distrito") +
-    personas(d, 1) + leyenda_personas(2.6, 0.27)
+    dibujar_personas(d, 1) + leyenda_personas(2.6, 0.27)
 }
 
 # La descriptiva resume la muestra y la inferencial estima la población
@@ -653,457 +656,272 @@ fig_operadores <- function() {
     panel(x[3], 0.05, w, 1.15, "p3", tono_ocre)
 }
 
-# Escenas ------------------------------------------------------------------
+# Conceptos marcados sobre el propio objeto ---------------------------------
 #
-# Cada concepto se dibuja con una situación o un objeto cotidiano. Estas son
-# las piezas que se repiten.
+# Cada figura dibuja las personas, la tabla o los puntos de los que trata el
+# concepto y marca la idea encima, con pocas palabras.
 
-# Polígono, línea, círculos y rectángulo de esquinas redondeadas
-forma <- function(x, y, fondo, borde = NA, grosor = 0.5) {
-  annotate("polygon", x = x, y = y, fill = fondo, colour = borde, linewidth = grosor)
+# Línea, círculos y óvalo sin relleno para señalar
+linea <- function(x, y, color = tinta, grosor = 0.8, tipo = "solid") {
+  annotate("path", x = x, y = y, colour = color, linewidth = grosor, linetype = tipo)
 }
-linea <- function(x, y, color = tinta, grosor = 0.6, tipo = "solid") {
-  annotate("path", x = x, y = y, colour = color, linewidth = grosor, linetype = tipo, lineend = "round", linejoin = "round")
-}
-discos <- function(x, y, r, fondo, borde = NA, grosor = 0.4) {
-  d <- data.frame(x, y, r, fondo, borde)
+discos <- function(x, y, r, fondo) {
   t <- seq(0, 2 * pi, length.out = 40)
-  lapply(split(d, paste(d$fondo, d$borde)), function(k) {
-    p <- data.frame(x = rep(k$x, each = 40) + rep(k$r, each = 40) * cos(t), y = rep(k$y, each = 40) + rep(k$r, each = 40) * sin(t),
-                    grupo = rep(seq_len(nrow(k)), each = 40))
-    geom_polygon(data = p, aes(x, y, group = grupo), fill = k$fondo[1], colour = k$borde[1], linewidth = grosor)
+  d <- data.frame(x, y, fondo)
+  lapply(split(d, d$fondo), function(k) {
+    p <- data.frame(x = rep(k$x, each = 40) + r * cos(t), y = rep(k$y, each = 40) + r * sin(t), grupo = rep(seq_len(nrow(k)), each = 40))
+    geom_polygon(data = p, aes(x, y, group = grupo), fill = k$fondo[1])
   })
 }
-redondo <- function(x0, x1, y0, y1, r, fondo, borde = NA, grosor = 0.5) {
-  t <- seq(0, pi / 2, length.out = 10)
-  forma(c(x1 - r + r * cos(t), x0 + r - r * sin(t), x0 + r - r * cos(t), x1 - r + r * sin(t)),
-        c(y1 - r + r * sin(t), y1 - r + r * cos(t), y0 + r - r * sin(t), y0 + r - r * cos(t)), fondo, borde, grosor)
-}
-
-# Persona de pie, con la base en y
-de_pie <- function(x, y, alto, color, ancho = 0.36) {
-  r <- ancho * 0.36
-  lapply(seq_along(x), function(i) {
-    a <- rep(alto, length.out = length(x))[i]; k <- rep(color, length.out = length(x))[i]
-    list(redondo(x[i] - ancho / 2, x[i] + ancho / 2, y, y + a - 2 * r - 0.04, min(ancho / 2.1, (a - 2 * r - 0.04) / 2.1), k),
-         annotate("rect", xmin = x[i] - ancho / 2, xmax = x[i] + ancho / 2, ymin = y, ymax = y + (a - 2 * r) / 2, fill = k),
-         discos(x[i], y + a - r, r, k))
-  })
-}
-
-# Globo de diálogo con la punta hacia abajo
-globo <- function(x, y, ancho, alto, texto, fondo = "white", tam = 2.6) {
-  list(forma(x + c(-0.12, 0.12, -0.05), y - alto / 2 + c(0.03, 0.03, -0.2), fondo, tinta),
-       redondo(x - ancho / 2, x + ancho / 2, y - alto / 2, y + alto / 2, min(alto / 2.2, 0.2), fondo, tinta),
-       annotate("segment", x = x - 0.1, xend = x + 0.1, y = y - alto / 2, yend = y - alto / 2, colour = fondo, linewidth = 1.1),
-       rotulo(x, y, texto, tam = tam))
-}
-
-# Capítulo 1, escenas -----------------------------------------------------
-
-# Probar una sopa: se remueve, se mira la cucharada y se sabe cómo está la olla.
-# Tanto en la cucharada como en la olla, el 60 % son arvejas (verde).
-fig_etapas_estudio <- function() {
-  olla <- function(x, y) {
-    t <- seq(0, 2 * pi, length.out = 80)
-    list(redondo(x - 1.45, x - 1.05, y - 0.55, y - 0.3, 0.1, NA, tinta, 1.4), redondo(x + 1.05, x + 1.45, y - 0.55, y - 0.3, 0.1, NA, tinta, 1.4),
-         forma(c(x - 1.2, x - 1.2, x - 1 + 0.2 * cos(seq(pi, 1.5 * pi, length.out = 10)), x + 1 + 0.2 * cos(seq(1.5 * pi, 2 * pi, length.out = 10)), x + 1.2),
-               c(y, y - 1.3, y - 1.3 + 0.2 * sin(seq(pi, 1.5 * pi, length.out = 10)), y - 1.3 + 0.2 * sin(seq(1.5 * pi, 2 * pi, length.out = 10)), y), "#CFC5CA", tinta),
-         forma(x + 1.2 * cos(t), y + 0.42 * sin(t), tono_ocre, tinta, 0.8))
-  }
-  set.seed(4)
-  verduras <- expand.grid(i = 1:10, j = 1:4)
-  verduras$x <- -0.95 + 0.21 * (verduras$i - 1) + rep(c(0, 0.08), length.out = 4)[verduras$j]
-  verduras$y <- -0.24 + 0.16 * (verduras$j - 1)
-  dentro <- (verduras$x / 1.1)^2 + (verduras$y / 0.36)^2 < 1
-  verduras <- verduras[dentro, ]
-  verduras$color <- sample(rep(c(verde, magenta), round(nrow(verduras) * c(0.6, 0.4))))[seq_len(nrow(verduras))]
+ovalo <- function(x, y, ancho, alto, color = magenta, grosor = 1.1) {
   t <- seq(0, 2 * pi, length.out = 80)
-  cuchara <- data.frame(x = 5 + c(-0.55, -0.18, 0.2, 0.56, -0.7, -0.33, 0.05, 0.42, -0.15, 0.25), y = 2.12 + c(rep(0.22, 4), rep(-0.03, 4), -0.28, -0.28),
-                        color = c(verde, magenta, verde, verde, magenta, verde, verde, magenta, verde, magenta))
-  vapor <- function(x) lapply(c(-0.4, 0, 0.4), function(d) linea(x + d + 0.06 * sin(seq(0, 2 * pi, length.out = 20)), seq(2.95, 3.3, length.out = 20), gris))
-  lienzo(4.45) +
-    rotulo(c(1.55, 5, 8.45), 4.25, c("Diseño", "Descripción", "Inferencia"), negrita = TRUE, tam = 3.4) +
-    # Diseño: remover antes de sacar la cucharada
-    olla(1.55, 2.3) + discos(1.55 + verduras$x, 2.3 + verduras$y, 0.065, verduras$color) +
-    linea(c(1.7, 2.5), c(2.35, 3.75), tinta, 2.6) +
-    annotate("curve", x = 1.05, y = 2.95, xend = 1.95, yend = 2.95, curvature = -0.6, colour = magenta, linewidth = 0.8,
-             arrow = grid::arrow(length = grid::unit(5, "pt"), type = "closed")) +
-    # Descripción: lo que hay en la cucharada
-    linea(c(5.9, 6.6), c(2.3, 3.55), tinta, 3.4) +
-    forma(5 + 1.02 * cos(t), 2.1 + 0.62 * sin(t), tono_ocre, tinta, 1) + discos(cuchara$x, cuchara$y, 0.12, cuchara$color) +
-    # Inferencia: la olla completa
-    vapor(8.45) + olla(8.45, 2.3) + discos(8.45 + verduras$x, 2.3 + verduras$y, 0.065, verduras$color) +
-    flecha(3.15, 1.6, 3.75, 1.6) + flecha(6.25, 1.6, 6.85, 1.6) +
-    rotulo(c(1.55, 5, 8.45), 0.45, c("Remover y sacar\nuna cucharada", "6 de cada 10 trozos\nson arvejas", "Cerca del 60 % de la olla\nserán arvejas"), tam = 2.8)
+  linea(x + ancho / 2 * cos(t), y + alto / 2 * sin(t), color, grosor)
+}
+palabra <- function(x, y, texto, color = tinta, tam = 3.8, h = 0.5) {
+  annotate("text", x = x, y = y, label = texto, colour = color, size = tam, hjust = h, family = letra, fontface = "bold", lineheight = 0.95)
+}
+doble_flecha <- function(x, y, xend, yend, color = tinta) {
+  annotate("segment", x = x, y = y, xend = xend, yend = yend, colour = color, linewidth = 0.9,
+           arrow = grid::arrow(length = grid::unit(6, "pt"), type = "closed", ends = "both"))
+}
+rejilla <- function(x, y, fondos, w, h) {
+  d <- expand.grid(i = seq_len(nrow(fondos)), j = seq_len(ncol(fondos)))
+  annotate("rect", xmin = x + w * (d$j - 1), xmax = x + w * d$j, ymin = y - h * d$i, ymax = y - h * (d$i - 1),
+           fill = c(fondos), colour = tinta, linewidth = 0.45)
 }
 
-# Ruta de bus: el viaje toma 10 minutos más en cada paradero
+# Capítulo 1 --------------------------------------------------------------
+
+# Se elige a 5 de 20 personas, se resume lo que responden y se generaliza
+fig_etapas_estudio <- function() {
+  pob <- expand.grid(x = 0.4 + 0.58 * 0:4, y = 0.9 + 0.68 * 3:0)
+  elegidas <- c(2, 8, 10, 11, 19); tono <- c(azul, ocre, azul, azul, ocre)
+  fondo <- rep("#CFC5CA", 20); fondo[elegidas] <- tono
+  toda <- rep(c(azul, ocre, azul, azul, ocre), 4)[c(1:5, 8:12, 14:18, 1:5)]
+  lienzo(4.2) +
+    palabra(c(1.56, 5.2, 8.41), 3.95, c("Diseño", "Descripción", "Inferencia")) +
+    lapply(elegidas, function(i) ovalo(pob$x[i], pob$y[i], 0.6, 0.68)) + gente(transform(pob, color = fondo)) +
+    flecha(3.15, 1.95, 3.85, 1.95) +
+    annotate("rect", xmin = c(4.3, 5.35), xmax = c(5.05, 6.1), ymin = 0.65, ymax = 0.65 + c(2.4, 1.6), fill = c(azul, ocre)) +
+    linea(c(4.15, 6.25), c(0.65, 0.65)) + palabra(c(4.675, 5.725), 0.9 + c(2.4, 1.6), c("60 %", "40 %"), tam = 3.4) +
+    rotulo(c(4.675, 5.725), 0.35, c("A favor", "En contra")) +
+    flecha(6.45, 1.95, 7, 1.95) + gente(data.frame(x = pob$x + 6.85, y = pob$y, color = toda)) +
+    palabra(8.41, 0.3, "≈ 60 % a favor", azul)
+}
+
+# Muestra tomada solo alrededor de la estación
 fig_sesgo_seleccion <- function() {
-  x <- 2.35 + 0.82 * 0:8; minutos <- 10 * 1:9
-  sube <- function(z) 0.55 * ((z - 1.6) / 8.2)^2.2
-  escena <- function(y, titulo, elegidas) {
-    z <- seq(0, 10, length.out = 80)
-    casa <- function(cx, cy, k) list(annotate("rect", xmin = cx - 0.16, xmax = cx + 0.16, ymin = cy, ymax = cy + 0.24, fill = k),
-                                     forma(cx + c(-0.22, 0.22, 0), cy + c(0.24, 0.24, 0.44), "#B9ADB3"))
-    list(forma(c(5.6, 6.6, 7.6, 8.6, 9.4, 10, 10), y + c(0.2, 0.75, 0.62, 1.12, 1.02, 1.3, 0.2), "#F1ECEE"),
-         casa(7.55, y + 0.6, "#DDD5D9"), casa(8.62, y + 1.12, "#DDD5D9"), casa(9.5, y + 1.05, "#DDD5D9"),
-         linea(z, y + sube(pmax(z, 1.6)), "#CFC5CA", 5), linea(z, y + sube(pmax(z, 1.6)), "white", 0.5, "dashed"),
-         # Bus
-         redondo(0.25, 1.75, y + 0.12, y + 0.82, 0.12, azul),
-         annotate("rect", xmin = 0.4 + 0.42 * 0:2, xmax = 0.72 + 0.42 * 0:2, ymin = y + 0.45, ymax = y + 0.7, fill = "white"),
-         discos(c(0.6, 1.4), y + 0.12, 0.14, tinta), discos(c(0.6, 1.4), y + 0.12, 0.05, "white"),
-         lapply(seq_along(x), function(i) de_pie(x[i], y + 0.08 + sube(x[i]), 0.72, if (i %in% elegidas) magenta else "#CFC5CA", 0.34)),
-         rotulo(x, y - 0.23 + sube(x) * 0.85, paste0(minutos, "'"), tam = 2.3),
-         rotulo(0.1, y + 1.42, titulo, h = 0, negrita = TRUE, tam = 3),
-         rotulo(0.1, y + 1.12, sprintf("Viaje promedio: %.0f minutos", mean(minutos[elegidas])), h = 0, tam = 2.7))
-  }
-  lienzo(4.45) + escena(2.75, "Encuesta cerca de la estación", 1:3) + escena(0.45, "Encuesta en toda la ruta", c(2, 5, 8))
+  cerca <- data.frame(x = c(1.35, 2, 2.85, 3.5, 1.2, 3.65, 1.75, 2.45, 3.1), y = c(2.85, 3.15, 3.15, 2.8, 2.05, 2, 1.4, 1.25, 1.45), elegida = TRUE)
+  lejos <- data.frame(x = c(5.1, 5.7, 6.35, 7.1, 7.7, 8.4, 9.1, 9.6, 5.3, 6, 6.8, 7.4, 8.1, 8.8, 9.5, 5, 5.8, 6.5, 7.2, 8, 8.7, 9.3),
+                      y = c(3.3, 2.7, 3.4, 2.9, 3.45, 2.95, 3.4, 2.7, 2, 1.75, 2.15, 1.6, 2.2, 1.95, 1.7, 1.1, 0.8, 1.25, 0.6, 1.1, 0.7, 0.95), elegida = FALSE)
+  lienzo(4.3) + annotate("rect", xmin = 1.72, xmax = 3.18, ymin = 1.92, ymax = 2.58, fill = tinta) +
+    annotate("text", x = 2.45, y = 2.25, label = "Estación", colour = "white", family = letra, fontface = "bold", size = 3.3) +
+    dibujar_personas(rbind(cerca, lejos), 1.15) + ovalo(2.43, 2.24, 3.5, 2.8) +
+    palabra(2.43, 4, "Muestra", magenta) + palabra(7.35, 4, "Periferia, sin encuestar")
 }
 
-# En cada organización se entrevista a la persona que la lidera
+# Solo se elige a quienes son líderes
 fig_intencional <- function() {
-  x <- c(1.7, 5, 8.3); nombres <- c("Junta vecinal", "Comedor popular", "Club deportivo")
-  p <- lienzo(3.3)
-  for (i in 1:3) {
-    fila <- data.frame(x = x[i] + c(-1.02, -0.51, 0, 0.51, 1.02, -0.76, -0.25, 0.26, 0.77), y = c(rep(0.95, 5), rep(0.55, 4)), elegida = FALSE)
-    p <- p + redondo(x[i] - 1.5, x[i] + 1.5, 0.2, 2.35, 0.3, "#F4F1F2") +
-      annotate("rect", xmin = x[i] - 0.45, xmax = x[i] + 0.45, ymin = 1.28, ymax = 1.45, fill = ocre) +
-      de_pie(x[i], 1.45, 0.98, magenta, 0.5) + personas(fila, 1.05) +
-      globo(x[i] + 0.1, 2.98, 2.2, 0.42, nombres[i], tam = 2.9)
-  }
-  p
+  d <- expand.grid(x = 0.65 + 1.24 * 0:7, y = 0.5 + 0.92 * 3:0)
+  d$elegida <- seq_len(32) %in% c(4, 9, 14, 23, 26, 32)
+  lienzo(3.9) + with(d[d$elegida, ], lapply(seq_along(x), function(i) ovalo(x[i], y[i] - 0.02, 0.82, 0.76))) + dibujar_personas(d, 1.3) +
+    palabra(d$x[d$elegida], d$y[d$elegida] + 0.51, "Líder", magenta, 2.9)
 }
 
-# Capítulo 2, escenas -----------------------------------------------------
+# Capítulo 2 --------------------------------------------------------------
 
-# R es el motor del auto y el entorno de desarrollo, el tablero
+# Dentro del entorno se escribe el código, R lo ejecuta y devuelve el resultado
 fig_r_entorno <- function() {
-  rueda <- function(x) list(discos(x, 0.75, 0.55, tinta), discos(x, 0.75, 0.27, "#CFC5CA"))
-  lienzo(4.1) +
-    linea(c(0.1, 9.9), c(0.18, 0.18), gris, 1) +
-    # Carrocería y ventanas
-    forma(c(0.9, 0.95, 1.5, 2.4, 3.1, 5.2, 6.2, 8.4, 9.05, 9.15, 9.15), c(0.7, 1.75, 1.98, 2.1, 3.25, 3.25, 2.1, 1.9, 1.6, 1.2, 0.7), tono_azul, tinta, 0.8) +
-    forma(c(2.75, 3.32, 4.1, 4.1), c(2.1, 3.05, 3.05, 2.1), "white", tinta) + forma(c(4.3, 4.3, 5.08, 5.85), c(2.1, 3.05, 3.05, 2.1), "white", tinta) +
-    # Quien conduce, el tablero y el volante
-    discos(4.62, 2.66, 0.2, ocre) + forma(c(4.35, 4.35, 4.5, 4.75, 4.9, 4.9), c(2.1, 2.3, 2.42, 2.42, 2.3, 2.1), ocre) +
-    linea(c(5.12, 5.38), c(2.16, 2.55), tinta, 1.6) +
-    # Motor
-    redondo(6.35, 8.15, 0.95, 1.8, 0.12, magenta) + annotate("rect", xmin = 6.55 + 0.42 * 0:3, xmax = 6.8 + 0.42 * 0:3, ymin = 1.8, ymax = 1.94, fill = magenta) +
-    annotate("text", x = 7.25, y = 1.37, label = "R", colour = "white", family = letra, fontface = "bold", size = 8) +
-    rueda(2.45) + rueda(8.62 - 0.1) +
-    guia(5.35, 2.62, 6.2, 3.35) + rotulo(6.3, 3.55, "El tablero: RStudio o Positron", h = 0, negrita = TRUE, tam = 2.9) +
-    rotulo(6.3, 3.24, "Donde escribes y ves los resultados", h = 0, tam = 2.5) +
-    guia(7.9, 1.85, 8.05, 2.42) + rotulo(9.95, 2.78, "El motor: R", h = 1, negrita = TRUE, tam = 2.9) + rotulo(9.95, 2.5, "Hace los cálculos", h = 1, tam = 2.5) +
-    guia(4.45, 2.85, 2.75, 3.6) + rotulo(2.65, 3.68, "Tú conduces", h = 1, negrita = TRUE, tam = 2.9)
+  lienzo(2.9) +
+    annotate("rect", xmin = 0.08, xmax = 9.92, ymin = 0.08, ymax = 2.35, fill = NA, colour = azul, linewidth = 1.2) +
+    palabra(5, 2.65, "RStudio o Positron", azul) +
+    palabra(c(1.95, 8.6), 1.72, c("Código", "Resultado")) + mono(c(1.95, 8.6), 1.05, c("mean(c(2, 4, 6))", "[1] 4"), h = 0.5, v = 0.5, tam = 3.4) +
+    flecha(3.75, 1.2, 4.35, 1.2) + annotate("rect", xmin = 4.5, xmax = 6.3, ymin = 0.45, ymax = 1.95, fill = magenta) +
+    palabra(5.4, 1.2, "R", "white", 13) + flecha(6.45, 1.2, 7.35, 1.2)
 }
 
-# Martillo, llave y destornillador que salen de una caja de herramientas
-herramientas <- function(x, y, k = 1) {
-  list(linea(x + k * c(-0.42, -0.42), y + k * c(0, 0.5), ocre, 2.4 * k),
-       redondo(x - k * 0.62, x - k * 0.2, y + k * 0.46, y + k * 0.64, 0.04, tinta),
-       linea(x + k * c(0.02, 0.02), y + k * c(0, 0.42), gris, 2.6 * k),
-       discos(x + k * 0.02, y + k * 0.55, k * 0.15, gris), forma(x + k * c(-0.04, 0.08, 0.08, -0.04), y + k * c(0.55, 0.55, 0.75, 0.75), "white"),
-       linea(x + k * c(0.44, 0.44), y + k * c(0, 0.38), gris, 1.3 * k), redondo(x + k * 0.36, x + k * 0.52, y + k * 0.34, y + k * 0.72, 0.06, azul))
-}
-maletin <- function(x, y, nombre, fondo = magenta, abierto = FALSE, w = 0.75) {
-  list(if (abierto) herramientas(x, y + 0.5) else redondo(x - 0.24, x + 0.24, y + 0.45, y + 0.72, 0.08, NA, tinta, 1),
-       redondo(x - w, x + w, y, y + 0.58, 0.07, fondo),
-       annotate("text", x = x, y = y + 0.29, label = nombre, colour = "white", family = letra, fontface = "bold", size = 2.9))
-}
-
+# El paquete pasa de internet a la computadora y de ahí a la sesión
 fig_instalar_cargar <- function() {
-  toldo <- 0.12 + 0.44 * 0:5
-  lienzo(4.5) +
-    rotulo(c(1.42, 5, 8.55), 4.3, c("Tienda", "Tu almacén", "Tu mesa de trabajo"), negrita = TRUE, tam = 3.1) +
-    rotulo(c(1.42, 5, 8.55), 4, c("Internet", "La computadora", "La sesión de R"), tam = 2.6) +
-    # Tienda con toldo
-    annotate("rect", xmin = 0.25, xmax = 2.6, ymin = 0.95, ymax = 3.4, fill = "#F4F1F2", colour = gris, linewidth = 0.4) +
-    lapply(1:6, function(i) {
-      t <- seq(pi, 2 * pi, length.out = 15)
-      forma(c(toldo[i], toldo[i] + 0.44, toldo[i] + 0.22 - 0.22 * cos(t)), c(3.65, 3.65, 3.2 + 0.18 * sin(t)), if (i %% 2) magenta else "white", magenta, 0.3)
-    }) +
-    maletin(1.42, 2.05, "psych") + annotate("segment", x = 0.4, xend = 2.45, y = 2.02, yend = 2.02, colour = gris, linewidth = 1) +
-    maletin(1.42, 1.02, "dplyr", petroleo) +
-    # Almacén con techo y estantes
-    forma(c(3.65, 5, 6.35), c(3.2, 3.8, 3.2), "#CFC5CA") + annotate("rect", xmin = 3.85, xmax = 6.15, ymin = 0.95, ymax = 3.2, fill = "#F4F1F2", colour = gris, linewidth = 0.4) +
-    annotate("segment", x = 3.85, xend = 6.15, y = 2.02, yend = 2.02, colour = gris, linewidth = 1) +
-    maletin(5, 2.05, "psych") + maletin(5, 1.02, "dplyr", petroleo) +
-    # Mesa
-    maletin(8.55, 2.02, "psych", abierto = TRUE) +
-    annotate("rect", xmin = 7.25, xmax = 9.85, ymin = 1.86, ymax = 2.02, fill = ocre) +
-    annotate("rect", xmin = c(7.4, 9.5), xmax = c(7.6, 9.7), ymin = 0.95, ymax = 1.86, fill = ocre) +
-    flecha(2.75, 2.35, 3.7, 2.35, magenta) + flecha(6.3, 2.35, 7.2, 2.35, magenta) +
-    rotulo(c(3.1, 6.5, 8.98), 0.6, c("Instalar, una sola vez", "Cargar, en cada sesión", "Usar una función"), negrita = TRUE, tam = 2.6) +
-    mono(c(3.1, 6.5, 8.98), 0.27, c('install.packages("psych")', "library(psych)", "psych::describe()"), h = 0.5, v = 0.5, tam = 2.4)
+  x <- c(1.25, 5, 8.75)
+  paquete <- function(x) list(annotate("rect", xmin = x - 0.62, xmax = x + 0.62, ymin = 1.35, ymax = 1.85, fill = magenta), palabra(x, 1.6, "psych", "white", 3.4))
+  nube <- function(x, y) discos(x + c(-0.75, -0.3, 0.35, 0.8, 0), y + c(0, 0.35, 0.3, -0.02, -0.05), 0.45, tono_azul)
+  lienzo(3.1) +
+    palabra(x, 2.85, c("Internet", "Tu computadora", "Sesión de R"), tam = 3.6) +
+    nube(x[1], 1.6) +
+    annotate("rect", xmin = 3.85, xmax = 6.15, ymin = 0.95, ymax = 2.4, fill = "white", colour = tinta, linewidth = 1.3) +
+    annotate("polygon", x = c(3.85, 6.15, 6.5, 3.5), y = c(0.95, 0.95, 0.7, 0.7), fill = tinta) +
+    annotate("rect", xmin = 7.65, xmax = 9.85, ymin = 0.7, ymax = 2.4, fill = "white", colour = tinta, linewidth = 0.8) +
+    annotate("rect", xmin = 7.65, xmax = 9.85, ymin = 2.2, ymax = 2.4, fill = tinta) +
+    lapply(x, paquete) + flecha(2.65, 1.6, 3.7, 1.6) + flecha(6.35, 1.6, 7.5, 1.6) +
+    mono(c(3.05, 6.95), 0.38, c('install.packages("psych")', "library(psych)"), h = 0.5, v = 0.5, tam = 2.8, negrita = TRUE) +
+    rotulo(c(3.05, 6.95), 0.1, c("Una vez", "En cada sesión"), tam = 2.8)
 }
 
-# Un foco por elemento: se enciende si cumple la condición
+# Los TRUE de una condición, contados
 fig_contar <- function(v, limite) {
-  cumple <- v > limite; n <- length(v); x <- 0.75 + 1.22 * (seq_len(n) - 1); y <- 1.95
-  foco <- function(x, prendido) {
-    k <- if (prendido) "#F5C75B" else "#E4DDE0"; a <- seq(-0.15, 1.15, length.out = 7) * pi
-    list(if (prendido) lapply(a, function(t) linea(x + c(0.5, 0.59) * cos(t), y + c(0.5, 0.59) * sin(t), ocre, 0.8)),
-         forma(x + c(-0.17, 0.17, 0.24, -0.24), y + c(-0.55, -0.55, -0.25, -0.25), k), discos(x, y, 0.43, k),
-         redondo(x - 0.17, x + 0.17, y - 0.78, y - 0.5, 0.05, gris), linea(x + c(-0.17, 0.17), y - c(0.64, 0.64), "white", 0.5))
-  }
-  lienzo(3.2) + lapply(seq_len(n), function(i) foco(x[i], cumple[i])) +
-    rotulo(x, y, v, negrita = TRUE, tam = 4) +
-    rotulo(x, 0.88, ifelse(cumple, "TRUE", "FALSE"), tam = 2.6) + rotulo(x, 0.45, as.integer(cumple), negrita = TRUE, tam = 3.6) +
-    rotulo(x[-n] + 0.61, 0.45, "+", tam = 3.2) + rotulo(x[n] + 0.68, 0.45, "=", tam = 3.4) +
-    discos(8.75, 0.5, 0.45, magenta) + annotate("text", x = 8.75, y = 0.5, label = sum(cumple), colour = "white", family = letra, fontface = "bold", size = 6) +
-    rotulo(8.75, 1.4, "focos\nencendidos", tam = 2.8) + mono(0.3, 3.02, sprintf("¿mi_vector > %s?", limite), v = 0.5, tam = 2.9, negrita = TRUE)
+  cumple <- v > limite; n <- length(v); w <- 1.1; x <- 0.1; centro <- x + w * (seq_len(n) - 0.5)
+  lienzo(2.7) +
+    celdas(v, x, 2.6, ifelse(cumple, tono_rosa, "white"), w, 0.65, tam = 4) +
+    flecha(centro, 1.85, centro, 1.45, ifelse(cumple, magenta, gris)) +
+    celdas(ifelse(cumple, "TRUE", "FALSE"), x, 1.35, ifelse(cumple, tono_rosa, "white"), w, 0.65, tam = 3.2) +
+    lapply(centro[cumple], function(z) palabra(z, 0.35, "1", magenta, 4)) + lapply(centro[!cumple], function(z) palabra(z, 0.35, "0", gris, 4)) +
+    flecha(x + w * n + 0.25, 1.03, x + w * n + 1.05, 1.03) + palabra(8.75, 1.05, sum(cumple), magenta, 13) + rotulo(8.75, 0.3, "elementos", tam = 3)
 }
 
-# Bolas que ruedan por una tubería con compuertas
+# Los elementos en la recta numérica. Queda lo que cae en la zona de color.
 fig_y_o <- function(v) {
-  bolas <- function(x, y, w, k = azul) if (length(w)) list(discos(x + 0.36 * (seq_along(w) - 1), y, 0.17, k),
-    annotate("text", x = x + 0.36 * (seq_along(w) - 1), y = y, label = w, colour = "white", family = letra, fontface = "bold", size = 2.5))
-  tubo <- function(x, y) list(linea(x, y, gris, 13.5), linea(x, y, "#F4F1F2", 11.8))
-  compuerta <- function(x, y, texto) list(redondo(x - 0.1, x + 0.1, y - 0.4, y + 0.4, 0.05, ocre), redondo(x - 0.48, x + 0.48, y + 0.42, y + 0.86, 0.1, tono_ocre),
-                                          mono(x, y + 0.64, texto, h = 0.5, v = 0.5, tam = 2.9, negrita = TRUE))
-  a <- v[v > 5]
-  lienzo(5.5) +
-    mono(0.1, 5.28, "&", v = 0.5, tam = 4, negrita = TRUE) + rotulo(0.5, 5.28, "Hay que pasar las dos compuertas", h = 0, negrita = TRUE, tam = 3) +
-    tubo(c(0.55, 9.45), c(4, 4)) + bolas(0.5, 4, v) + compuerta(2.95, 4, "> 5") + bolas(3.6, 4, a) + compuerta(5.75, 4, "< 10") +
-    bolas(8.3, 4, a[a < 10], magenta) +
-    annotate("segment", x = 0.1, xend = 9.9, y = 3.3, yend = 3.3, colour = suave) +
-    mono(0.1, 2.95, "|", v = 0.5, tam = 4, negrita = TRUE) + rotulo(0.5, 2.95, "Basta con pasar una compuerta", h = 0, negrita = TRUE, tam = 3) +
-    lapply(list(c(gris, 13.5), c("#F4F1F2", 11.8)), function(k) lapply(c(1.85, 0.45), function(q)
-      linea(c(0.55, 2.8, 3.35, 6.3, 6.85, 9.45), c(1.2, 1.2, q, q, 1.2, 1.2), k[1], as.numeric(k[2])))) +
-    bolas(0.5, 1.2, v) + compuerta(4.05, 1.85, "< 5") + compuerta(4.05, 0.45, "> 10") +
-    bolas(4.7, 1.85, v[v < 5]) + bolas(4.7, 0.45, v[v > 10]) + bolas(7.7, 1.2, v[v < 5 | v > 10], magenta)
+  px <- function(z) 0.5 + z / 14 * 9
+  recta <- function(y, codigo, zonas, queda) {
+    list(mono(5, y + 1.32, codigo, h = 0.5, v = 0.5, tam = 3.4, negrita = TRUE),
+         lapply(zonas, function(z) annotate("rect", xmin = px(z[1]), xmax = px(z[2]), ymin = y - 0.32, ymax = y + 0.75, fill = tono_rosa)),
+         linea(c(0.3, 9.7), c(y, y)), annotate("segment", x = px(c(5, 10)), xend = px(c(5, 10)), y = y - 0.32, yend = y + 0.75, colour = magenta, linewidth = 0.9),
+         rotulo(px(c(5, 10)), y - 0.55, c(5, 10), tam = 3), discos(px(v), y, 0.25, ifelse(queda, magenta, "#B9ADB3")),
+         annotate("text", x = px(v), y = y, label = v, colour = "white", family = letra, fontface = "bold", size = 3.2))
+  }
+  lienzo(4.6) + recta(2.95, "mi_vector > 5 & mi_vector < 10", list(c(5, 10)), v > 5 & v < 10) +
+    recta(0.75, "mi_vector < 5 | mi_vector > 10", list(c(-0.3, 5), c(10, 14.3)), v < 5 | v > 10)
 }
 
-# Capítulo 3, escenas -----------------------------------------------------
+# Capítulo 3 --------------------------------------------------------------
 
-# Una tira de papel que se corta en cada coma. Cada trozo cae en su casillero.
+# Las comas del archivo son los límites de las columnas
 fig_csv <- function() {
-  x <- c(0.2, 2, 4, 7.3, 9.8); centro <- (x[-1] + x[-5]) / 2
-  tijera <- function(x, y) list(linea(x + c(-0.1, 0.13), y + c(-0.42, 0.28), tinta, 1.3), linea(x + c(0.1, -0.13), y + c(-0.42, 0.28), tinta, 1.3),
-                                discos(x + c(0.2, -0.2), y + 0.4, 0.13, "white", magenta, 1.4))
-  ondas <- function(x0, x1, y) { z <- seq(x0, x1, length.out = 30); linea(z, y + 0.03 * sin(20 * z), gris, 0.4) }
-  previas <- list(c("2", "3"), c("30", "45"), c("Masculino", "Femenino"), c("2000", "2500"))
-  lienzo(4.6) +
-    annotate("rect", xmin = 0.2, xmax = 9.8, ymin = 3.1, ymax = 3.7, fill = tono_ocre) +
-    rotulo(centro, 3.4, c("1", "25", "Femenino", "1500"), negrita = TRUE, tam = 4) +
-    rotulo(x[2:4], 3.45, ",", negrita = TRUE, tam = 7) + tijera(x[2], 3.97) + tijera(x[3], 3.97) + tijera(x[4], 3.97) +
-    flecha(centro, 2.98, centro, 2.42, magenta) +
-    lapply(1:4, function(i) {
-      a <- c(0.6, 0.65, 1.15, 0.85)[i]
-      list(forma(centro[i] + a * c(-1, -1, 1, 1), c(2.02, 0.45, 0.45, 2.02), "#F4F1F2"), linea(centro[i] + a * c(-1, -1, 1, 1), c(2.02, 0.45, 0.45, 2.02), tinta, 1.1),
-           annotate("rect", xmin = centro[i] - a + 0.12, xmax = centro[i] + a - 0.12, ymin = c(1.55, 1.05, 0.55), ymax = c(1.97, 1.47, 0.97), fill = c(tono_ocre, tono_azul, tono_azul)),
-           rotulo(centro[i], c(1.76, 1.26, 0.76), c(c("1", "25", "Femenino", "1500")[i], previas[[i]]), tam = 2.8),
-           rotulo(centro[i], 0.2, c("ID", "Edad", "Género", "Ingreso")[i], negrita = TRUE, tam = 3))
-    })
+  lineas <- c("ID,Edad,Género,Ingreso", "1,25,Femenino,1500", "2,30,Masculino,2000", "3,45,Femenino,2500")
+  datos <- data.frame(ID = 1:3, Edad = c(25, 30, 45), "Género" = c("Femenino", "Masculino", "Femenino"), Ingreso = c(1500, 2000, 2500))
+  letras <- caracteres(lineas, 2 - 0.55 * 0:3, ancho_caracter(3.2)); coma <- letras$letra_i == ","
+  a <- c(0.6, 0.85, 1.4, 1.05); x <- 10 - sum(a) - 0.05; bordes <- x + cumsum(a)[1:3]
+  lienzo(2.4) +
+    annotate("text", x = letras$x[!coma], y = letras$y[!coma], label = letras$letra_i[!coma], family = "mono", size = 3.2, colour = tinta) +
+    annotate("text", x = letras$x[coma], y = letras$y[coma], label = ",", family = "mono", size = 6, colour = magenta, fontface = "bold") +
+    flecha(4.75, 1.18, 5.75, 1.18) + dibujar_tabla(datos, x, 2.28, a, alto = 0.55, tam = 2.8) +
+    annotate("segment", x = bordes, xend = bordes, y = 0.08, yend = 2.28, colour = magenta, linewidth = 1.3)
 }
 
-# head() es la cabeza, tail() es la cola y cada franja del cuerpo es una fila
-fig_funciones_resumen <- function(n = 8) {
-  x0 <- 2.6; w <- 0.62; x <- x0 + w * (0:(n - 1)); fin <- x0 + w * n
-  tono <- c(rep(tono_rosa, 2), rep("#F4F1F2", n - 4), rep(tono_ocre, 2))
-  pata <- function(x) redondo(x - 0.17, x + 0.17, 0.95, 1.75, 0.1, "#B9ADB3")
-  lienzo(4.1) +
-    pata(x0 + 0.35) + pata(x0 + 0.85) + pata(fin - 0.95) + pata(fin - 0.4) +
-    # Cola
-    { t <- seq(0, 1, length.out = 20); linea(fin - 0.05 + 1.25 * t, 2.35 + 0.95 * t^2, ocre, 5) } +
-    redondo(x0 - 0.18, fin + 0.18, 1.55, 2.65, 0.3, "#B9ADB3") +
-    annotate("rect", xmin = x, xmax = x + w, ymin = 1.55, ymax = 2.65, fill = tono, colour = gris, linewidth = 0.4) +
-    rotulo(x + w / 2, 2.1, seq_len(n), negrita = TRUE, tam = 3.2) +
-    # Cabeza, oreja, ojo y nariz
-    forma(c(2.6, 2.6, 2.05, 1.95), c(1.95, 2.65, 3.1, 2.45), magenta) + discos(1.98, 2.88, 0.45, magenta) + redondo(0.95, 2, 2.53, 2.93, 0.18, magenta) +
-    discos(0.98, 2.85, 0.1, tinta) + discos(1.75, 3.05, 0.06, "white") + redondo(2.05, 2.42, 2.3, 3.05, 0.17, "#7C0F3D") +
-    mono(c(1.7, 9.2), 3.68, c("head()", "tail()"), h = 0.5, v = 0.5, tam = 3.4, negrita = TRUE) +
-    rotulo(c(2.35, 8.55), 3.7, c("la cabeza, las primeras filas", "la cola, las últimas filas"), h = c(0, 1), tam = 2.7) +
-    # Regla que mide el cuerpo
-    annotate("rect", xmin = x0, xmax = fin, ymin = 0.4, ymax = 0.75, fill = tono_azul, colour = azul, linewidth = 0.5) +
-    annotate("segment", x = x0 + w / 2 * 0:(2 * n), xend = x0 + w / 2 * 0:(2 * n), y = 0.75, yend = rep(c(0.55, 0.65), length.out = 2 * n + 1), colour = azul, linewidth = 0.5) +
-    mono(x0 - 0.15, 0.57, "dim()", h = 1, v = 0.5, tam = 3.4, negrita = TRUE) + rotulo(fin + 0.15, 0.57, sprintf("%d filas de largo", n), h = 0, tam = 2.7)
+# Partes de la tabla que devuelven head(), tail() y dim()
+fig_funciones_resumen <- function() {
+  x <- 2.7; w <- 1.35; h <- 0.4; arriba <- 4.15; fin <- x + 3 * w; abajo <- arriba - 9 * h
+  fondos <- matrix("white", 9, 3); fondos[1, ] <- tinta; fondos[2:3, ] <- tono_rosa; fondos[8:9, ] <- tono_azul
+  marco <- function(y0, y1, color) annotate("rect", xmin = x - 0.08, xmax = fin + 0.08, ymin = y0 - 0.05, ymax = y1 + 0.05, fill = NA, colour = color, linewidth = 1.3)
+  lienzo(4.25) + rejilla(x, arriba, fondos, w, h) + marco(arriba - 3 * h, arriba - h, magenta) + marco(abajo, abajo + 2 * h, azul) +
+    mono(fin + 0.3, c(arriba - 2 * h, abajo + h), c("head(datos, 2)", "tail(datos, 2)"), v = 0.5, tam = 3.5, negrita = TRUE) +
+    doble_flecha(x - 0.35, abajo, x - 0.35, arriba - h) + doble_flecha(x, abajo - 0.27, fin, abajo - 0.27) +
+    rotulo(x - 0.55, (abajo + arriba - h) / 2, "8 filas", h = 1, tam = 3.2) + rotulo(fin + 0.15, abajo - 0.27, "3 columnas", h = 0, tam = 3.2) +
+    mono(x - 0.55, abajo - 0.27, "dim(datos)", h = 1, v = 0.5, tam = 3.5, negrita = TRUE)
 }
 
-# Una caja cerrada no es una caja vacía. Cada moneda vale 500 soles.
+# El ingreso de tres personas y su promedio
 fig_na_cero <- function() {
-  caja_abierta <- function(x, y, monedas) {
-    f <- c(-0.27, 0, 0.27, -0.14, 0.14)
-    list(forma(x + c(-0.45, 0.45, 0.34, -0.34), y + c(0.55, 0.55, 0.72, 0.72), "#8A6D3F"), if (monedas) discos(x + f[seq_len(monedas)], y + c(0.62, 0.62, 0.62, 0.84, 0.84)[seq_len(monedas)], 0.14, "#F5C75B", ocre),
-         forma(x + c(-0.45, 0.45, 0.45, -0.45), y + c(0, 0, 0.55, 0.55), "#DDC7A0"),
-         forma(x + c(-0.45, -0.72, -0.62), y + c(0.55, 0.42, 0.72), "#C9AE80"), forma(x + c(0.45, 0.72, 0.62), y + c(0.55, 0.42, 0.72), "#C9AE80"))
+  alto <- function(s) 0.75 + s / 1000
+  escena <- function(x0, titulo, luis) {
+    x <- x0 + c(0.85, 2.2, 3.55); s <- c(1500, luis, 2500); media <- mean(s, na.rm = TRUE); ok <- which(!is.na(s) & s > 0)
+    list(palabra(x0 + 2.2, 4.05, titulo, magenta), annotate("rect", xmin = x[ok] - 0.42, xmax = x[ok] + 0.42, ymin = 0.75, ymax = alto(s[ok]), fill = tono_azul),
+         if (is.na(luis)) list(annotate("rect", xmin = x[2] - 0.42, xmax = x[2] + 0.42, ymin = 0.75, ymax = 2.75, fill = NA, colour = magenta, linewidth = 0.8, linetype = "dashed"),
+                               palabra(x[2], 1.55, "?", magenta, 8)) else palabra(x[2], 1, "0", magenta, 4.5),
+         rotulo(x[ok], 1, s[ok], negrita = TRUE, tam = 3), linea(c(x0, x0 + 4.4), c(0.75, 0.75)),
+         rotulo(x, 0.48, c("Ana", "Luis", "Rosa"), tam = 3.1),
+         linea(c(x0, x0 + 4.4), rep(alto(media), 2), magenta, 1), palabra(x0 + 0.02, alto(media) + 0.22, sprintf("Media: %.0f", media), magenta, 3, 0))
   }
-  cerrada <- function(x, y) list(annotate("rect", xmin = x - 0.45, xmax = x + 0.45, ymin = y, ymax = y + 0.62, fill = "#DDC7A0"),
-    annotate("rect", xmin = x - 0.5, xmax = x + 0.5, ymin = y + 0.52, ymax = y + 0.72, fill = "#C9AE80"), rotulo(x, y + 0.27, "?", negrita = TRUE, tam = 5.5))
-  escena <- function(x0, titulo, luis, media, base) {
-    x <- x0 + c(0.75, 2.35, 3.95)
-    list(rotulo(x0 + 2.35, 4.2, titulo, negrita = TRUE, tam = 3.1), de_pie(x, 2.05, 1.35, c(azul, magenta, azul), 0.62),
-         rotulo(x, 3.68, c("Ana", "Luis", "Rosa"), tam = 2.7), caja_abierta(x[1], 1.45, 3), caja_abierta(x[3], 1.45, 5),
-         if (is.na(luis)) cerrada(x[2], 1.45) else caja_abierta(x[2], 1.45, 0),
-         rotulo(x, 1.18, c("1500", if (is.na(luis)) "NA" else "0", "2500"), negrita = TRUE, tam = 3),
-         rotulo(x0 + 2.35, 0.62, sprintf("Promedio de %d personas: %d", base, media), tam = 2.9))
-  }
-  lienzo(4.4) + escena(0.1, "Valor perdido: caja cerrada", NA, 2000, 2) + annotate("segment", x = 5, xend = 5, y = 0.4, yend = 4.3, colour = suave) +
-    escena(5.2, "Cero: caja vacía", 0, 1333, 3)
+  lienzo(4.3) + escena(0.15, "NA", NA) + escena(5.4, "0", 0)
 }
 
-# Las personas forman una columna por cada grupo de edad
+# Cada persona se ubica en la columna de su grupo de edad
 fig_construir_histograma <- function() {
   v <- c(41, 44, 46, 47, 49, 51, 52, 53, 54, 56, 57, 58, 59, 59, 61, 62, 64, 66, 68, 73)
-  i <- (v - 40) %/% 5; orden <- ave(v, i, FUN = seq_along); k <- as.numeric(table(i)); w <- 1.15; x0 <- 0.95; h <- 0.72
-  x <- x0 + w * (i + 0.5); y <- 0.75 + h * (orden - 1)
-  lienzo(5) +
+  i <- (v - 40) %/% 5; orden <- ave(v, i, FUN = seq_along); k <- as.numeric(table(i)); w <- 1.25; x0 <- 0.6; h <- 0.72
+  x <- x0 + w * (i + 0.5); y <- 0.78 + h * (orden - 1) + 0.28
+  lienzo(4.75) +
     annotate("rect", xmin = x0 + w * 0:6, xmax = x0 + w * 1:7, ymin = 0.7, ymax = 0.7 + h * k, fill = tono_azul, colour = "white", linewidth = 1) +
-    lapply(seq_along(v), function(j) de_pie(x[j], y[j], 0.62, azul, 0.5)) +
-    annotate("text", x = x, y = y + 0.13, label = v, colour = "white", family = letra, fontface = "bold", size = 2.4) +
-    linea(c(x0, x0 + 7 * w), c(0.7, 0.7), tinta, 0.8) + rotulo(x0 + w * 0:7, 0.45, 40 + 5 * 0:7, tam = 2.7) + rotulo(5, 0.17, "Edad", tam = 2.9) +
-    rotulo(x0 + w * (0:6 + 0.5), 0.88 + h * k, k, negrita = TRUE, tam = 3.2) +
-    guia(x0 + 4 * w - 0.02, 4.1, x0 + 4.45 * w, 4.4) + rotulo(x0 + 4.5 * w, 4.45, "5 personas tienen\nentre 55 y 59 años", h = 0, tam = 2.8)
+    gente(data.frame(x, y, color = azul), 1.25) +
+    annotate("text", x = x, y = y - 0.16, label = v, colour = "white", family = letra, fontface = "bold", size = 2.4) +
+    linea(c(x0, x0 + 7 * w), c(0.7, 0.7)) + rotulo(x0 + w * 0:7, 0.45, 40 + 5 * 0:7, tam = 3) + rotulo(x0 + 3.5 * w, 0.14, "Edad", tam = 3.1) +
+    palabra(x0 + w * (0:6 + 0.5), 0.92 + h * k, k)
 }
 
-# Capítulo 4, escenas -----------------------------------------------------
+# Capítulo 4 --------------------------------------------------------------
 
-# Caras de una escala de satisfacción. Cada cara son 50 de las 1000 personas.
-cara <- function(x, y, r, nivel) {
-  tono <- c("#C4708F", "#E3B9CA", tono_ocre, "#A9D3B9")[nivel]; curva <- c(-0.3, -0.12, 0.14, 0.34)[nivel]
-  lapply(seq_along(x), function(i) {
-    z <- seq(-0.42, 0.42, length.out = 12); a <- rep(curva, length.out = length(x))[i]
-    list(discos(x[i], y[i], r, rep(tono, length.out = length(x))[i]), discos(x[i] + c(-0.32, 0.32) * r, y[i] + 0.22 * r, 0.1 * r, tinta),
-         linea(x[i] + z * r, y[i] + r * (-0.36 + a * ((z / 0.42)^2 - 0.5)), tinta, 0.55))
-  })
-}
+# 1000 respuestas de 1 a 4. Cada persona representa a 50.
 fig_escala <- function() {
-  k <- c(600, 200, 150, 50) / 50; media <- sum(1:4 * k) / sum(k); nivel <- rep(1:4, k); px <- function(z) 1.3 + 2.45 * (z - 1)
-  f <- 0.29 + 0.496 * (seq_along(nivel) - 1); orden <- sequence(k)
-  p <- lienzo(5.55) +
-    rotulo(0.05, 5.35, "Mediana: la persona que está en la mitad de la fila", h = 0, negrita = TRUE, tam = 3) + cara(f, rep(4.5, 20), 0.22, nivel) +
-    linea(rep(mean(f[10:11]), 2), c(4.12, 4.9), azul, 1.3) + rotulo(mean(f[10:11]), 3.9, "La mediana es 1", negrita = TRUE, tam = 2.8) +
-    annotate("segment", x = 0.05, xend = 9.95, y = 3.55, yend = 3.55, colour = suave) +
-    rotulo(0.05, 3.25, "Media: el punto en el que la tabla queda en equilibrio", h = 0, negrita = TRUE, tam = 3)
-  columnas <- c(6, 4, 3, 1)
-  for (i in 1:4) {
-    j <- seq_len(k[i]) - 1; cols <- min(columnas[i], 4)
-    p <- p + cara(px(i) - 0.23 * (cols - 1) + 0.46 * (j %% cols), 1.42 + 0.46 * (j %/% cols), 0.21, rep(i, k[i]))
-  }
-  p + redondo(0.25, 9.6, 1.03, 1.19, 0.06, ocre) + forma(px(media) + c(-0.28, 0.28, 0), c(0.5, 0.5, 1.03), magenta) +
-    rotulo(px(1:4) + c(0, 0.15, 0, 0), 0.82, 1:4, negrita = TRUE, tam = 3) + rotulo(px(media), 0.25, sprintf("La media es %.2f", media), negrita = TRUE, tam = 2.8) +
-    rotulo(c(0.3, 9.6), 0.42, c("Muy insatisfecho", "Muy satisfecho"), h = c(0, 1), tam = 2.6) +
-    rotulo(9.95, 5.35, "Cada cara son 50 personas", h = 1, tam = 2.6)
+  k <- c(600, 200, 150, 50) / 50; media <- sum(1:4 * k) / sum(k); px <- function(z) 1.35 + 2.4 * (z - 1); cols <- 2
+  d <- do.call(rbind, lapply(1:4, function(i) { j <- seq_len(k[i]) - 1
+    data.frame(x = px(i) + 0.5 * (j %% cols - (min(k[i], cols) - 1) / 2), y = 1.2 + 0.52 * (j %/% cols), elegida = FALSE) }))
+  lienzo(4.85) + dibujar_personas(d, 1.05) + linea(c(0.4, 9.6), c(0.9, 0.9)) + palabra(px(1:4), 0.65, 1:4) +
+    rotulo(px(c(1, 4)), 0.3, c("Muy insatisfecho", "Muy satisfecho"), tam = 3) +
+    linea(rep(px(1), 2), c(0.9, 4.2), azul, 1.3) + linea(rep(px(media), 2), c(0.9, 4.2), magenta, 1.3) +
+    palabra(px(1), 4.5, "Mediana: 1", azul) + palabra(px(media) + 0.05, 4.5, sprintf("Media: %.2f", media), magenta, h = 0.15)
 }
 
-# Los países en fila, del menor al mayor. Cada persona es la décima parte de ellos.
+# Países ordenados y punto que deja al 90 % por debajo. Las columnas de puntos
+# miden un año y empiezan en el percentil, para que la línea las separe.
 fig_percentil <- function(v, p) {
-  v <- sort(v); decimo <- ceiling(10 * seq_along(v) / length(v)); m <- tapply(v, decimo, mean); corte <- unname(quantile(v, p))
-  x <- 0.65 + 0.93 * 0:9; alto <- 0.8 + (m - 40) / 42 * 2.1
-  xc <- mean(x[9:10])
-  lienzo(4.65) +
-    de_pie(x, 0.75, alto, ifelse(1:10 <= 10 * p, azul, magenta), 0.6) + linea(c(0.1, 9.75), c(0.75, 0.75), tinta, 0.8) +
-    rotulo(x, 0.52, round(m), tam = 2.7) + rotulo(4.4, 0.18, "Esperanza de vida promedio de cada décima parte de los países (años)", tam = 2.6) +
-    linea(rep(xc, 2), c(0.75, 4.2), tinta, 1) + rotulo(xc, 4.43, sprintf("Percentil %.0f: %.1f años", 100 * p, corte), negrita = TRUE, tam = 3) +
-    annotate("segment", x = xc - 0.12, xend = 0.3, y = 3.98, yend = 3.98, colour = azul, linewidth = 0.8, arrow = grid::arrow(length = grid::unit(5, "pt"), type = "closed")) +
-    rotulo(3.3, 3.7, "90 % de los países", negrita = TRUE, tam = 3) + rotulo(xc + 0.12, 3.98, "10 %", h = 0, negrita = TRUE, tam = 3)
+  v <- sort(v); corte <- unname(quantile(v, p)); debajo <- v <= corte; columna <- floor(v - corte)
+  px <- function(z) 0.2 + (z - 38) / 50 * 9.6; y <- 0.75 + 0.215 * (ave(v, columna, FUN = seq_along) - 0.5)
+  lienzo(4.1) + discos(px(corte + columna + 0.5), y, 0.09, ifelse(debajo, azul, magenta)) +
+    linea(c(0.1, 9.9), c(0.75, 0.75)) + linea(rep(px(corte), 2), c(0.75, 3.6), tinta, 1) +
+    rotulo(px(seq(40, 80, 10)), 0.5, seq(40, 80, 10), tam = 3) + rotulo(5, 0.17, "Esperanza de vida (años)", tam = 3) +
+    palabra(px(corte), 3.85, sprintf("Percentil %.0f", 100 * p)) + palabra(px(57), 3, "90 %", azul, 7) + palabra(px(84.4), 3, "10 %", magenta, 7)
 }
 
-# Una cinta mide de la primera a la última persona. El rango intercuartílico es
-# el espacio que ocupa la mitad central.
+# Rango e IQR de los mismos datos, sin y con un valor atípico
 fig_rango_iqr <- function() {
-  a <- c(12, 14, 15, 17, 18, 20, 21, 23, 24, 26); b <- replace(a, 10, 48)
-  px <- function(z) 0.45 + (z - 12) / 36 * 8.95
-  escena <- function(v, y, titulo) {
-    q <- unname(quantile(v, c(0.25, 0.75))); m <- range(v); marcas <- seq(px(m[1]), px(m[2]), by = 0.249)
-    list(rotulo(0.05, y + 1.85, titulo, h = 0, negrita = TRUE, tam = 3),
-         redondo(px(q[1]), px(q[2]), y + 0.3, y + 1.35, 0.12, tono_verde), rotulo(px(mean(q)), y + 1.5, sprintf("Rango intercuartílico: %g", diff(q)), tam = 2.7),
-         de_pie(px(v), y + 0.42, 0.74, ifelse(v > 40, magenta, azul), 0.235),
-         annotate("rect", xmin = px(m[1]), xmax = px(m[2]), ymin = y, ymax = y + 0.2, fill = "#F5C75B"),
-         annotate("segment", x = marcas, xend = marcas, y = y + 0.2, yend = y + rep(c(0.06, 0.12), length.out = length(marcas)), colour = tinta, linewidth = 0.35),
-         annotate("rect", xmin = px(m) - 0.05, xmax = px(m) + 0.05, ymin = y - 0.05, ymax = y + 0.25, fill = tinta),
-         rotulo(px(mean(m)), y - 0.2, paste("Rango:", diff(m)), tam = 2.7))
+  a <- c(12, 14, 15, 17, 18, 20, 21, 23, 24, 26); b <- replace(a, 10, 48); px <- function(z) 0.4 + (z - 12) / 36 * 9.2
+  escena <- function(v, y) {
+    q <- unname(quantile(v, c(0.25, 0.75))); m <- range(v)
+    list(annotate("rect", xmin = px(q[1]), xmax = px(q[2]), ymin = y - 0.3, ymax = y + 0.3, fill = tono_azul), linea(c(0.1, 9.9), c(y, y), gris, 0.5),
+         discos(px(v), y, 0.11, ifelse(v > 40, magenta, azul)), doble_flecha(px(q[1]), y + 0.48, px(q[2]), y + 0.48, azul),
+         palabra(px(mean(q)), y + 0.75, sprintf("IQR: %g", diff(q)), azul, 3.5), doble_flecha(px(m[1]), y - 0.5, px(m[2]), y - 0.5),
+         palabra(px(mean(m)), y - 0.78, paste("Rango:", diff(m)), tam = 3.5))
   }
-  lienzo(4.75) + escena(a, 2.75, "Todos están cerca") + escena(b, 0.4, "Una persona se aleja")
+  lienzo(4.15) + escena(a, 3.1) + escena(b, 1) + palabra(px(48), 1.4, "Valor atípico", magenta, 3.2, 0.85)
 }
 
-# Un frasco por categoría y una bolita por país
+# Un punto por país. La moda es la categoría con más puntos.
 fig_frecuencias <- function(tabla) {
-  k <- as.numeric(tabla); n <- sum(k); x <- c(1.7, 5, 8.3); r <- 0.125; porfila <- c(9, 8)
-  bolitas <- function(m, cx) {
-    fila <- rep(1:20, times = rep(porfila, 10))[seq_len(m)]; pos <- ave(fila, fila, FUN = seq_along); por <- porfila[2 - fila %% 2]
-    data.frame(x = cx + 2 * r * (pos - (por + 1) / 2), y = 0.98 + r + 1.75 * r * (fila - 1))
-  }
-  lienzo(4.15) + lapply(seq_along(k), function(i) {
-    b <- bolitas(k[i], x[i])
-    list(redondo(x[i] - 1.24, x[i] + 1.24, 0.9, 3.35, 0.2, "#F8F6F7", gris, 1), discos(b$x, b$y, r * 0.95, if (k[i] == max(k)) magenta else azul),
-         redondo(x[i] - 1.02, x[i] + 1.02, 3.35, 3.6, 0.06, ocre),
-         rotulo(x[i], 3.88, paste("Nivel", names(tabla)[i]), negrita = TRUE, tam = 3.1),
-         rotulo(x[i], 0.6, sprintf("%d países%s", k[i], if (k[i] == max(k)) ", la moda" else ""), negrita = TRUE, tam = 3),
-         rotulo(x[i], 0.25, sprintf("%.0f %% del total", 100 * k[i] / n), tam = 2.7))
+  k <- as.numeric(tabla); n <- sum(k); x <- c(1.7, 5, 8.3); cols <- 8; paso <- 0.27
+  lienzo(4.55) + linea(c(0.3, 9.7), c(0.9, 0.9)) + lapply(seq_along(k), function(i) {
+    j <- seq_len(k[i]) - 1; moda <- k[i] == max(k); arriba <- 0.95 + paso * ceiling(k[i] / cols)
+    list(discos(x[i] + paso * (j %% cols - (cols - 1) / 2), 0.95 + paso * (j %/% cols + 0.5), 0.115, if (moda) magenta else azul),
+         palabra(x[i], arriba + 0.25, k[i], if (moda) magenta else azul, 4.6), palabra(x[i], 0.62, names(tabla)[i]),
+         rotulo(x[i], 0.24, sprintf("%.0f %%", 100 * k[i] / n), tam = 3.2), if (moda) palabra(x[i], arriba + 0.7, "Moda"))
   })
 }
 
-# Altura de una planta según el agua que recibe: poca o demasiada la marchitan
+# La recta de una relación curva puede salir horizontal
 fig_no_lineal <- function() {
-  agua <- 1:9; altura <- 2.35 - 0.125 * (agua - 5)^2; r <- cor(agua, altura); x <- 0.85 + 0.95 * (agua - 1)
-  planta <- function(x, h, i) {
-    vivo <- c("#C2A05A", "#A9AD62", verde)[1 + (h > 0.8) + (h > 1.5)]; t <- seq(0, 2 * pi, length.out = 30)
-    hoja <- function(y, lado, k) { a <- 0.55 * lado; u <- 0.2 * k * cos(t); w <- 0.08 * k * sin(t)
-      forma(x + lado * 0.19 * k + u * cos(a) - w * sin(a), y + 0.08 + u * sin(a) + w * cos(a), vivo) }
-    ys <- 1.2 + h * seq(0.35, 0.95, length.out = max(1, round(h * 2)))
-    list(linea(c(x, x), c(1.2, 1.2 + h), vivo, 1.3), Map(function(y, j) hoja(y, if (j %% 2) 1 else -1, 0.8 + h / 5), ys, seq_along(ys)),
-         if (h > 1.5) list(discos(x + 0.13 * cos(2 * pi * 1:5 / 5), 1.2 + h + 0.13 * sin(2 * pi * 1:5 / 5), 0.095, magenta), discos(x, 1.2 + h, 0.08, "#F5C75B")),
-         forma(x + c(-0.24, 0.24, 0.17, -0.17), c(1.25, 1.25, 0.82, 0.82), ocre))
+  x <- seq(-3, 3, length.out = 41); ruido <- 0.55 * sin(seq_along(x) * 2.4)
+  escena <- function(x0, y, titulo) {
+    esc <- function(z) 0.75 + (z - min(y)) / diff(range(y)) * 2.7; px <- function(z) x0 + 0.3 + (z + 3) / 6 * 3.9
+    r <- cor(x, y); recta <- coef(lm(y ~ x)); r <- if (abs(r) < 0.005) 0 else r
+    list(flecha(x0, 0.5, x0 + 4.5, 0.5), flecha(x0, 0.5, x0, 3.75), discos(px(x), esc(y), 0.075, azul),
+         linea(px(c(-3, 3)), esc(recta[1] + recta[2] * c(-3, 3)), magenta, 1.2), palabra(x0 + 2.25, 4.05, titulo),
+         palabra(x0 + 2.25, 0.2, sprintf("r = %.2f", r), magenta))
   }
-  gota <- function(x, y, k) forma(x + k * c(0, 0.09 * sin(seq(0.5, 2 * pi - 0.5, length.out = 20))), y + k * c(0.24, 0.09 * cos(seq(0.5, 2 * pi - 0.5, length.out = 20))), azul)
-  lienzo(4.4) +
-    Map(planta, x, altura, agua) + linea(c(0.35, 9), 1.2 + rep(mean(altura), 2), azul, 1.2, "longdash") +
-    rotulo(9.95, 1.52 + mean(altura), sprintf("Recta: r = %.2f", abs(r)), h = 1, negrita = TRUE, tam = 2.9) +
-    Map(function(x, a) gota(x, 0.45, 0.5 + a * 0.13), x, agua) + rotulo(5, 0.13, "Agua que recibe cada planta", tam = 2.9) +
-    rotulo(c(0.35, 9.95), 4.1, c("Poca agua", "Demasiada agua"), h = c(0, 1), tam = 2.7) + rotulo(x[5], 4.15, "La cantidad justa", tam = 2.7)
+  lienzo(4.3) + escena(0.2, 1.1 * x + 2 * ruido, "Lineal") + escena(5.3, x^2 + ruido, "Curva")
 }
 
-# Capítulo 9, escenas -----------------------------------------------------
+# Capítulo 9 --------------------------------------------------------------
 
-# Etiqueta con un nombre que avanza por una faja y pierde una suciedad en cada paso
+# Problemas de un nombre, marcados sobre el texto, y el nombre corregido
 fig_limpiar_texto <- function() {
-  s <- "  LUCÍA__Huert@ "
-  p1 <- stringr::str_to_lower(s); p2 <- stringr::str_replace_all(p1, "í", "i")
-  p3 <- stringr::str_replace_all(stringr::str_replace_all(p2, "@", "a"), "_", " ")
-  p4 <- stringr::str_trim(stringr::str_replace_all(p3, "[[:space:]]+", " ")); p5 <- stringr::str_to_title(p4)
-  textos <- c(s, p1, p2, p3, p4, p5)
-  paso <- c("Como llegó", "Todo en minúsculas", "Sin tildes", "Sin símbolos", "Sin espacios de más", "Con mayúsculas al inicio")
-  codigo <- c("", "str_to_lower()", "str_replace_all()", "str_replace_all()", "str_trim()", "str_to_title()")
-  x <- rep(c(1.75, 5.05, 8.35), 2); y <- rep(c(3.15, 0.75), each = 3); a <- 0.165
-  p <- lienzo(4.45)
-  for (f in c(2.7, 0.3)) p <- p + redondo(0.1, 9.9, f - 0.14, f + 0.1, 0.12, "#CFC5CA") + discos(0.35 + 0.66 * 0:14, f - 0.02, 0.07, tinta)
-  for (i in 1:6) {
-    letras <- strsplit(textos[i], "")[[1]]; n <- length(letras); xs <- x[i] + a * (seq_len(n) - (n + 1) / 2)
-    sucias <- max(0, 5 - i)
-    p <- p + redondo(x[i] - 1.45, x[i] + 1.45, y[i] - 0.32, y[i] + 0.42, 0.12, "white", tinta, 0.7) +
-      (if (sucias) discos(x[i] + c(-1.22, 1.2, 0.5, -0.55)[seq_len(sucias)], y[i] + c(0.27, -0.18, 0.27, -0.2)[seq_len(sucias)], c(0.1, 0.11, 0.08, 0.08)[seq_len(sucias)], "#D9C39A")) +
-      annotate("text", x = xs, y = y[i] + 0.05, label = letras, family = letra, size = 3.3, colour = if (i == 6) magenta else tinta, fontface = "bold") +
-      rotulo(x[i], y[i] + 0.92, paste0(i, ". ", paso[i]), negrita = TRUE, tam = 2.7) + mono(x[i], y[i] + 0.63, codigo[i], h = 0.5, v = 0.5, tam = 2.3)
-    if (i == 6) for (q in 1:3) { cx <- x[i] + c(1.42, 1.25, -1.45)[q]; cy <- y[i] + c(0.5, 0.2, 0.42)[q]; g <- c(0.2, 0.12, 0.14)[q]
-      p <- p + forma(cx + g * c(0, 0.22, 1, 0.22, 0, -0.22, -1, -0.22), cy + g * c(1, 0.22, 0, -0.22, -1, -0.22, 0, 0.22), "#F5C75B") }
-  }
-  p
+  sucio <- "LUCÍA__Huert@"; w <- 0.62; x <- 5 + w * (seq_len(nchar(sucio)) - (nchar(sucio) + 1) / 2)
+  texto <- function(s, y, color) { l <- strsplit(s, "")[[1]]; annotate("text", x = 5 + w * (seq_along(l) - (length(l) + 1) / 2), y = y, label = l, family = "mono", fontface = "bold", size = 8, colour = color) }
+  lienzo(4) + texto(sucio, 2.55, tinta) +
+    ovalo(mean(x[2:5]), 2.5, 2.75, 1.25) + ovalo(x[4] + 0.02, 2.87, 0.34, 0.3, azul) + ovalo(mean(x[6:7]), 2.4, 1.3, 0.8, ocre) + ovalo(x[13], 2.52, 0.8, 0.95, verde) +
+    palabra(x[2] - 0.35, 3.5, "Mayúsculas", magenta) + palabra(x[4] + 0.05, 3.5, "Tilde", azul) + palabra(mean(x[6:7]) + 0.3, 3.5, "Guiones", ocre) + palabra(x[13] - 0.1, 3.5, "Símbolo", verde) +
+    flecha(5, 1.75, 5, 1.15) + texto("Lucia Huerta", 0.6, magenta)
 }
 
-# Cada fila de la tabla es una persona
+# Tabla con lo que usa cada función y tabla que devuelve
 fig_verbos <- function() {
-  gorro <- function(x, y, k = verde) list(redondo(x - 0.13, x + 0.13, y, y + 0.18, 0.08, k), redondo(x - 0.2, x + 0.2, y - 0.05, y + 0.04, 0.03, k))
-  fila <- function(x, y, altos, tonos, gorros = FALSE) list(de_pie(x, y, altos, tonos, 0.3), if (gorros) Map(function(x, a) gorro(x, y + a - 0.04), x, altos))
-  altos <- c(0.75, 1.05, 0.6, 0.9); tonos <- c(azul, ocre, azul, ocre); xs <- 0.42 * 0:3
-  marco <- function(i) c(0.05 + 5.05 * ((i - 1) %% 2), 6.2 - 2.1 * ((i - 1) %/% 2))
-  nombres <- c("filter()", "arrange()", "mutate()", "select()", "group_by()", "summarise()")
-  detalle <- c("Solo quienes cumplen", "En orden", "Una característica nueva", "Solo una característica", "En grupos", "Un dato por grupo")
-  p <- lienzo(6.25)
-  for (i in 1:6) {
-    m <- marco(i); b <- m[2] - 1.8; x <- m[1] + 0.35; z <- m[1] + 2.95
-    p <- p + redondo(m[1], m[1] + 4.8, m[2] - 1.98, m[2], 0.12, "#F8F6F7") + mono(m[1] + 0.18, m[2] - 0.25, nombres[i], v = 0.5, tam = 3, negrita = TRUE) +
-      rotulo(m[1] + 4.65, m[2] - 0.25, detalle[i], h = 1, tam = 2.6) + flecha(m[1] + 2.05, b + 0.5, m[1] + 2.6, b + 0.5, magenta) +
-      fila(x + xs, b, altos, tonos, i == 4) +
-      switch(i, fila(z + xs[1:2] + 0.3, b, altos[c(1, 3)], tonos[c(1, 3)]),
-             { o <- order(altos); fila(z + xs, b, altos[o], tonos[o]) },
-             fila(z + xs, b, altos, tonos, TRUE), Map(function(x) gorro(x, b + 0.4), z + xs + 0.05 * 0:3),
-             list(redondo(z - 0.28, z + 0.68, b - 0.08, b + 1.15, 0.12, tono_azul), redondo(z + 0.77, z + 1.73, b - 0.08, b + 1.15, 0.12, tono_ocre),
-                  fila(z + c(0, 0.42), b, altos[c(1, 3)], azul), fila(z + c(1.05, 1.47), b, altos[c(2, 4)], ocre)),
-             list(fila(z + c(0, 1.04), b, c(mean(altos[c(1, 3)]), mean(altos[c(2, 4)])), c(azul, ocre)),
-                  linea(c(z + 0.27, z + 0.27), b + c(0, mean(altos[c(1, 3)])), tinta, 0.7), linea(c(z + 1.31, z + 1.31), b + c(0, mean(altos[c(2, 4)])), tinta, 0.7),
-                  rotulo(z + c(0.32, 1.36), b + 0.3, "media", h = 0, tam = 2)))
+  b <- matrix("white", 4, 3); am <- "#F5C75B"; az <- "#AEB9F6"; ro <- "#D797B0"; rampa <- c("#F6E7ED", "#E3B9CA", "#C4708F", magenta)
+  con <- function(i, j, k) { m <- b; m[i, j] <- k; m }
+  casos <- list(filter = list(con(c(1, 3), 1:3, am), matrix(am, 2, 3)), select = list(con(1:4, c(1, 3), am), matrix(am, 4, 2)),
+    arrange = list(matrix(rampa[c(3, 1, 4, 2)], 4, 3), matrix(rampa, 4, 3)), mutate = list(cbind(az, rep("white", 4), rep(ro, 4)), cbind(az, rep("white", 4), rep(ro, 4), am)),
+    summarise = list(matrix(c(az, az, ro, ro), 4, 3), matrix(c(az, ro), 2, 2)), relocate = list(con(1:4, 3, am), con(1:4, 1, am)))
+  w <- 0.46; h <- 0.27; p <- lienzo(6)
+  for (i in seq_along(casos)) {
+    x <- 0.15 + 5.15 * ((i - 1) %% 2); y <- 5.95 - 2.03 * ((i - 1) %/% 2); k <- casos[[i]]; f <- nrow(k[[2]])
+    p <- p + mono(x, y - 0.2, paste0(names(casos)[i], "()"), v = 0.5, tam = 3.6, negrita = TRUE) + rejilla(x, y - 0.45, rbind(tinta, k[[1]]), w, h) +
+      flecha(x + 1.65, y - 1.12, x + 2.4, y - 1.12) + rejilla(x + 2.65, y - 1.12 + h * (f + 1) / 2, rbind(tinta, k[[2]]), w, h)
   }
   p
 }
