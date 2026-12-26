@@ -30,8 +30,9 @@ book:
 
 bibliography: references.bib
 
-# Diseño de los ejercicios y del solucionario
+# Composición de las páginas del PDF, y diseño de los ejercicios y del solucionario
 filters:
+  - estilos/paginas.lua
   - estilos/ejercicios.lua
 
 format:
