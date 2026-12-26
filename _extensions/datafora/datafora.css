@@ -52,7 +52,11 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
 @container (max-width: 520px) {
   .df-cabeza { padding: 11px 14px; }
   .df-marca { order: 0; width: 100%; margin-left: 0 !important; font-size: var(--df-t-nota); }
-  .datafora a.df-enlace { margin: 6px 0 2px; }
+  /* El título y el enlace comparten fila: en el teléfono el enlace dice solo "Explicación" */
+  .df-cabeza:has(.df-enlace) { flex-wrap: nowrap; }
+  .df-cabeza:has(.df-enlace) .df-titulo { flex: 1; min-width: 0; }
+  .datafora a.df-enlace { flex: none; }
+  .df-enlace span { display: none; }
 }
 
 /* Cuerpo: resultado y gráfico a la izquierda, panel de controles a la derecha si cabe */
@@ -84,6 +88,7 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
 .datafora .df-lectura { min-height: 4.5em; padding: 14px; max-width: 72ch; }
 .datafora .df-pie { padding: 0 14px 14px; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
 
+.datafora .df-pie code { font-size: var(--df-t-nota); }
 .datafora .df-lectura[hidden] + .df-pie { padding-top: 14px; }
 
 /* Panel: una pestaña para explorar, otra para la explicación y otra para los retos */
@@ -108,6 +113,12 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
   .datafora .df-pie { padding: 0 20px 16px; }
   .df-cuerpo > .df-panel { grid-column: 2; grid-row: 1 / span 4; border-block: 0; border-left: 1px solid var(--df-linea); }
   .df-hoja { padding: 18px 20px 14px; }
+}
+/* Con el gráfico angosto, las cifras se mantienen en una fila y sus rótulos pasan a dos líneas */
+@container (min-width: 700px) and (max-width: 899px) {
+  .datafora .df-cifras { flex-wrap: nowrap; }
+  .df-cifras > div { display: flex; flex-direction: column; justify-content: flex-end; }
+  .df-cifras dd { white-space: nowrap; }
 }
 @container (min-width: 900px) { .df-cuerpo { grid-template-columns: minmax(0, 1fr) 330px; } }
 

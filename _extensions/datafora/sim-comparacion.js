@@ -134,7 +134,7 @@
       return { alto: fin + 28, svg: s };
     },
     leyenda: [[C.petroleo, "Grupo A"], [C.azul, "Grupo B"], [C.tinta, "Media de la muestra"]],
-    cifras: (e, d) => { const q = d.visto[e.prueba]; return [["Diferencia de medias", num(d.visto.dif, 1)], ["Error estándar", num(q.ee, 1)], ["Valor p", q.p < 0.001 ? "&lt; 0.001" : num(q.p, 3)], ["Error tipo I", pct(d.tasa), C.magenta]]; },
+    cifras: (e, d) => { const q = d.visto[e.prueba]; return [["Diferencia de medias", num(d.visto.dif, 1)], ["Error estándar", num(q.ee, 1)], ["Valor p", q.p < 0.001 ? "&lt; 0.001" : num(q.p, 3)], ["Error tipo\u00a0I", pct(d.tasa), C.magenta]]; },
     lectura(e, d) {
       const parecidas = Math.abs(Math.log(e.da / e.db)) < 0.2, c = d.clasica, orden = Math.sign(e.da - e.db) * Math.sign(e.na - e.nb);
       if (e.prueba === "welch") return `Las medias son iguales en la población, así que cada rechazo es un error tipo I. La prueba de Welch lo comete en ${pct(d.welch)} de los estudios${d.welch >= 0.03 && d.welch <= 0.07 ? ", cerca del 5\u00a0% elegido, porque no supone varianzas iguales" : ""}.`;
@@ -185,8 +185,8 @@
         s += capa(t(2, 2.6), linea(sx(acota(q.desde)), yc(i), sx(acota(q.hasta)), yc(i), c, 4, 'stroke-linecap="round"') + punto(sx(q.p), yc(i), 5, c, 'stroke="#fff" stroke-width="1.5"'));
       });
       const marcasD = []; for (let v = Math.ceil(-d.r.p * 5 - 1e-9); v <= (1 - d.r.p) * 5 + 1e-9; v++) if (sd(v / 5) > 22 && sd(v / 5) < W - 22) marcasD.push(v / 5);
-      s += capa(ver, texto(2, yd - (chico ? 21 : 26), "Diferencia, urbana \u2212 rural", "start", 'class="df-eje"') + linea(sd(0), yd, sd(d.dif), yd, C.magenta, 1.5) + punto(sd(d.dif), yd, 6.5, C.magenta) +
-        marcasD.map((v) => texto(sd(v), fin + 18, num(100 * v, 0), "middle")).join("") + linea(x0, fin, x1, fin, C.tinta, 1) + texto((x0 + x1) / 2, fin + 38, "Puntos porcentuales", "middle", 'class="df-eje"'));
+      s += capa(ver, texto(2, yd - (chico ? 21 : 26), chico ? "Diferencia" : "Diferencia, urbana \u2212 rural", "start", 'class="df-eje"') + linea(sd(0), yd, sd(d.dif), yd, C.magenta, 1.5) + punto(sd(d.dif), yd, 6.5, C.magenta) +
+        marcasD.map((v) => texto(sd(v), fin + 18, num(100 * v, 0), "middle")).join("") + linea(x0, fin, x1, fin, C.tinta, 1) + texto((x0 + x1) / 2, fin + 38, chico ? "Urbana menos rural, en puntos porcentuales" : "Puntos porcentuales", "middle", 'class="df-eje"'));
       s += capa(t(3, 3.6), linea(sd(d.desde), yd, sd(d.hasta), yd, C.magenta, 5, 'stroke-linecap="round"'));
       s += capa(t(4, 4.5), texto(x1, yd - (chico ? 21 : 26), dentro ? "Incluye el 0" : "No incluye el 0", "end", 'font-weight="600"'));
       return { alto: fin + 46, svg: s };
@@ -599,6 +599,8 @@
       const h = chico ? 48 : e.n === 12 ? 62 : 72, ya = 24 + h, yb = ya + h + (chico ? 28 : 36), color = (i) => (d.veces[i] ? C.azul : C.gris);
       const n1 = apilar(d.original, ancho), copia = d.ultima.map((i) => d.original[i]), n2 = apilar(copia, ancho);
       let s = texto(2, 14, `Muestra original: ${e.n} personas`, "start", 'class="df-eje"') + linea(x0, ya, x1, ya, C.tinta);
+      // Los dos conjuntos comparten la escala, distinta de la del gráfico de abajo
+      for (const y of [ya, yb]) s += texto(2, y - 5, "145", "start", 'class="df-chico df-eje"') + texto(W - 2, y - 5, "205", "end", 'class="df-chico df-eje"');
       d.original.forEach((v, i) => { s += punto(sx(v), ya - r - 1 - n1[i] * 2 * r, r, av === undefined ? color(i) : tinte(C.azul, color(i), tramo(av, 1.7, 2)), 'stroke="#fff" stroke-width="0.6"'); });
       s += texto(2, ya + (chico ? 18 : 22), "Última remuestra", "start", 'class="df-eje"') + linea(x0, yb, x1, yb, C.tinta);
       copia.forEach((v, j) => {

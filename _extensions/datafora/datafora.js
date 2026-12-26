@@ -72,7 +72,8 @@
     caja.textContent = "";
     const cabeza = crear("div", "df-cabeza", `<p class="df-marca">Datáfora interactiva</p><div class="df-titulo" role="heading" aria-level="${caja.dataset.nivel || 3}" id="${id}-t">${caja.dataset.titulo}</div>`);
     if (caja.dataset.enlace) {
-      const a = crear("a", "df-enlace", caja.dataset.enlaceTexto);
+      const a = crear("a", "df-enlace", caja.dataset.enlaceTexto.replace(" en el libro", "<span>&nbsp;en el libro</span>"));
+      a.setAttribute("aria-label", caja.dataset.enlaceTexto);
       a.href = caja.dataset.enlace;
       cabeza.append(a);
     }
