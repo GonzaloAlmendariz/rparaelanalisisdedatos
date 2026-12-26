@@ -54,7 +54,7 @@ const CASOS = [
   ["comp", "varianzas", { na: 45, nb: 10 }, "un error tipo I en 28.0% de los estudios", ["28.0 %"]],
   ["comp", "varianzas", { na: 45, nb: 10, prueba: "welch" }, "y la de Welch en 5.8%", ["5.8 %"]],
   ["statdesc", "tablas-contingencia", {}, "Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7%", ["18", "34.6 %", "94.7 %"]],
-  ["statdesc", "tablas-contingencia", { baja: 60 }, "el porcentaje de África sube a 76.9%", ["76.9 %"]],
+  ["statdesc", "tablas-contingencia", { baja: 60 }, "los países de África en ese nivel pasan de 34.6% a 76.9%", ["76.9 %"]],
   ["regr", "variables-categoricas", {}, "`house_age_years30 to 45 = –1.76`", ["−1.76", "53.2 %"]],
   ["regr", "variables-categoricas", { ref: "1" }, "la diferencia es de -0.17 y su intervalo incluye el 0", ["−0.17", "53.2 %"]],
   ["statdesc", "forma-distribucion", {}, "la asimetría de -0.68 a 0.49 y la curtosis de 2.16 a 7.17", ["−0.68", "2.16"]],

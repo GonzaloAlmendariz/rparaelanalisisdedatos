@@ -1334,7 +1334,7 @@ En la siguiente simulación puedes ver qué pasa cuando la correlación sí es a
 
 {{< datafora multicolinealidad >}}
 
-Con una correlación de 0.90, el VIF es 5.3 y ninguno de los dos coeficientes es significativo (valores p de 0.148 y 0.135), aunque el modelo explica el 43.8% de la variación del puntaje. Con 0.60, el VIF baja a 1.6 y los dos lo son. **Que un coeficiente no sea significativo no indica que la variable no importe**: puede que el modelo no logre separarla de la otra. Con 300 estudiantes y la misma correlación de 0.90, los dos coeficientes vuelven a ser significativos.
+Con una correlación de 0.90, el VIF es 5.3 y ninguno de los dos coeficientes es significativo (valores p de 0.148 y 0.135), aunque el modelo explica el 43.8% de la variación del puntaje. Con 0.60, el VIF baja a 1.6 y los dos son significativos. **Que un coeficiente no sea significativo no indica que la variable no importe**: puede que el modelo no logre separarla de la otra. Con 300 estudiantes y la misma correlación de 0.90, los dos coeficientes vuelven a ser significativos.
 
 Evaluar la multicolinealidad no es una formalidad técnica, sino parte del proceso de asegurarnos que **las interpretaciones que extraemos del modelo son válidas y estables**. Si las variables explicativas están correlacionadas, el modelo puede seguir ajustándose bien, pero las inferencias sobre el efecto de cada predictor **deben leerse como efectos condicionales**, es decir, suponiendo que las demás variables se mantienen constantes.
 

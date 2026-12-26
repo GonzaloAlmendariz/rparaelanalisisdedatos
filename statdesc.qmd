@@ -1471,7 +1471,7 @@ En la siguiente simulación está la misma tabla. Elige la celda de África con 
 
 {{< datafora tablas-contingencia >}}
 
-Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7% de los países con esperanza de vida baja. Los dos porcentajes son correctos y responden preguntas distintas. **Cuando leas un porcentaje, busca primero sobre qué total se calculó**. También importa dónde se corta la variable: si el nivel bajo llega hasta los 60 años en vez de los 50, el porcentaje de África sube a 76.9%.
+Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7% de los países con esperanza de vida baja. Los dos porcentajes son correctos y responden preguntas distintas. **Cuando leas un porcentaje, busca primero sobre qué total se calculó**. También importa dónde se corta la variable: si el nivel bajo llega hasta los 60 años en vez de los 50, los países de África en ese nivel pasan de 34.6% a 76.9%.
 
 ## Flor y la confianza en las instituciones
 
