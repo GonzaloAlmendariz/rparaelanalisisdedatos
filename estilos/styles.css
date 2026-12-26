@@ -396,3 +396,7 @@ main.content .ejercicio table:not(.resultado table) thead { background: var(--ni
   white-space: normal;
 }
 .ejercicio td > code { white-space: nowrap; overflow-wrap: normal; }
+
+
+/* Direcciones largas de la bibliografía en pantallas angostas */
+#refs a { overflow-wrap: anywhere; }

@@ -2,17 +2,23 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.5.57">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>1&nbsp; Fundamentos de la Estadística – R para el análisis de datos</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -24,7 +30,6 @@ ul.task-list li input[type="checkbox"] {
 div.csl-bib-body { }
 div.csl-entry {
   clear: both;
-  margin-bottom: 0em;
 }
 .hanging-indent div.csl-entry {
   margin-left:2em;
@@ -52,15 +57,30 @@ div.csl-indent {
 <meta name="quarto:offset" content="./">
 <link href="./fundamentosR.html" rel="next">
 <link href="./summary.html" rel="prev">
-<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0a87c7b8f262361b8dd4888aea5a13d3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/datafora-3.3.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.3.0/datafora.js"></script>
+<link href="site_libs/quarto-contrib/datafora-3.3.0/datafora.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -75,7 +95,7 @@ div.csl-indent {
   ],
   "show-item-context": false,
   "language": {
-    "search-no-results-text": "Sin resultados",
+    "search-no-results-text": "No se han encontrado resultados",
     "search-matching-documents-text": "documentos encontrados",
     "search-copy-link-title": "Copiar el enlace en la búsqueda",
     "search-hide-matches-text": "Ocultar resultados adicionales",
@@ -91,20 +111,20 @@ div.csl-indent {
 <style>html{ scroll-behavior: smooth; }</style>
 
 
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="estilos/styles.css">
 </head>
 
-<body class="nav-sidebar floating">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Barra de herramientas">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./fundamentos.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Fundamentos de la Estadística</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./fundamentos.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Fundamentos de la Estadística</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -115,7 +135,7 @@ div.csl-indent {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sitio web">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="./">R para el análisis de datos</a> 
@@ -211,8 +231,14 @@ div.csl-indent {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./datafora.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datáfora interactiva</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./references.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Bilbiografía</span></a>
+ <span class="menu-text">Bibliografía</span></a>
   </div>
 </li>
     </ul>
@@ -221,7 +247,7 @@ div.csl-indent {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
     <h2 id="toc-title">Tabla de contenidos</h2>
    
   <ul>
@@ -244,7 +270,7 @@ div.csl-indent {
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -266,26 +292,26 @@ div.csl-indent {
 
 
 <p>La estadística tiene una presencia constante en nuestra vida, aunque rara vez le prestemos atención. Está en las decisiones que tomamos, en las recomendaciones que recibimos y en cómo entendemos el mundo que nos rodea.</p>
-<p>Hoy existimos inmersos en datos: cada visita al médico, cada interacción en línea o compra registrada por un dispositivo móvil produce información que alimenta sistemas sobre quiénes somos y qué deseamos. Este flujo constante de datos ha hecho que la estadística sea una herramienta poderosa en varios campos de nuestra sociedad. En salud, por ejemplo, se utilizan estadísticas para medir riesgos, evaluar el efecto de tratamientos y diseñar estrategias para prevenir enfermedades. El análisis estadístico sustenta los ensayos clínicos que prueban nuevos medicamentos, con el objetivo de confirmar su seguridad y eficacia. En deportes, se aplica para estudiar la efectividad de jugadores y equipos, lo que puede optimizar estrategias que son el factor decisivo entre perder o ganar un partido. En educación, las estadísticas son críticas en la evaluación del rendimiento académico, identificando áreas que necesitan un atención y adaptando métodos de enseñanza a las necesidades de los estudiantes.</p>
-<p>Incluso en nuestras vidas digitales, las estadísticas son la base de los algoritmos que personalizan lo que vemos en las redes sociales, sugieren qué película ver o qué ruta tomar para evitar un atasco de tráfico. Realizamos, incluso en situaciones cotidianas y sin ser plenamente conscientes de ello, pequeños análisis estadísticos: comparando precios mientras compramos, calculando promedios en nuestros gastos mensuales o verificando si debemos abrigarnos, según el pronóstico del tiempo del tiempo.</p>
-<p>Y es que la base de la estadística es la capacidad de recolectar, organizar, analizar, interpretar y presentar datos. Sin embargo, en este libro nos enfocaremos en explorar la Ciencia Estadística en su sentido más riguroso y estructurado. La Ciencia Estadística es un conjunto metódico de herramientas y técnicas que nos permite no solo recolectar datos, sino también analizarlos con profundidad e inferir conclusiones significativas <span class="citation" data-cites="agresti2023">(<a href="references.html#ref-agresti2023" role="doc-biblioref">Agresti, Franklin, y Klingenberg 2023</a>)</span>. Desde el diseño de experimentos hasta la interpretación de resultados, esta disciplina busca comprender la incertidumbre inherente a la realidad para tomar decisiones informadas en diversos campos como la economía, la medicina, la ingeniería y, en particular, las ciencias sociales, que serán nuestro enfoque principal.</p>
+<p>Hoy existimos inmersos en datos: cada visita al médico, cada interacción en línea o compra registrada por un dispositivo móvil produce información que alimenta sistemas sobre quiénes somos y qué deseamos. Este flujo constante de datos ha hecho que la estadística sea una herramienta poderosa en varios campos de nuestra sociedad. En salud, por ejemplo, se utilizan estadísticas para medir riesgos, evaluar el efecto de tratamientos y diseñar estrategias para prevenir enfermedades. El análisis estadístico sustenta los ensayos clínicos que prueban nuevos medicamentos, con el objetivo de confirmar su seguridad y eficacia. En deportes, se aplica para estudiar la efectividad de jugadores y equipos, lo que puede optimizar estrategias que son el factor decisivo entre perder o ganar un partido. En educación, las estadísticas son críticas en la evaluación del rendimiento académico, identificando áreas que necesitan atención y adaptando métodos de enseñanza a las necesidades de los estudiantes.</p>
+<p>Incluso en nuestras vidas digitales, las estadísticas son la base de los algoritmos que personalizan lo que vemos en las redes sociales, sugieren qué película ver o qué ruta tomar para evitar un atasco de tráfico. Realizamos, incluso en situaciones cotidianas y sin ser plenamente conscientes de ello, pequeños análisis estadísticos: comparando precios mientras compramos, calculando promedios en nuestros gastos mensuales o verificando si debemos abrigarnos, según el pronóstico del tiempo.</p>
+<p>Y es que la base de la estadística es la capacidad de recolectar, organizar, analizar, interpretar y presentar datos. Sin embargo, en este libro nos enfocaremos en explorar la Ciencia Estadística en su sentido más riguroso y estructurado. La Ciencia Estadística es un conjunto metódico de herramientas y técnicas que nos permite no solo recolectar datos, sino también analizarlos con profundidad e inferir conclusiones significativas <span class="citation" data-cites="agresti2023">(<a href="references.html#ref-agresti2023" role="doc-biblioref">Agresti et&nbsp;al. 2023</a>)</span>. Desde el diseño de experimentos hasta la interpretación de resultados, esta disciplina busca comprender la incertidumbre inherente a la realidad para tomar decisiones informadas en diversos campos como la economía, la medicina, la ingeniería y, en particular, las ciencias sociales, que serán nuestro enfoque principal.</p>
 <section id="la-estadística-y-las-ciencias-sociales" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="la-estadística-y-las-ciencias-sociales"><span class="header-section-number">1.1</span> La estadística y las ciencias sociales</h2>
 <p>Como investigador social, te enfrentas al desafío de comprender la realidad social, un reto que involucra la interacción de las personas, las instituciones y los sistemas que las estructuran. Nuestro objeto de estudio no son solo los números, sino las experiencias humanas, los comportamientos y las estructuras que dan forma a nuestras sociedades.</p>
-<p>En este proceso, la estadística nos permite organizar y describir los datos de manera clara y estructurada, así como poder aplicar las herramientas necesarias para inferir conclusiones válidas a partir de la información disponible. A través de métodos estadísticos, podemos identificar tendencias, asociaciones y relaciones entre variables que puede que no estén a simple vista o deseemos poder tener un una forma objetiva de probarlo. La estadística intenta ser un puente entre la complejidad de los fenómenos sociales y la capacidad de generar conocimiento preciso y fundamentado. Nos ayuda a transformar datos dispersos en información útil y a construir modelos que nos permitan hacer predicciones y recomendaciones basadas en nuestros datos.</p>
+<p>En este proceso, la estadística nos permite organizar y describir los datos de manera clara y estructurada, así como poder aplicar las herramientas necesarias para inferir conclusiones válidas a partir de la información disponible. A través de métodos estadísticos, podemos identificar tendencias, asociaciones y relaciones entre variables que puede que no estén a simple vista o deseemos poder tener una forma objetiva de probarlo. La estadística intenta ser un puente entre la complejidad de los fenómenos sociales y la capacidad de generar conocimiento preciso y fundamentado. Nos ayuda a transformar datos dispersos en información útil y a construir modelos que nos permitan hacer predicciones y recomendaciones basadas en nuestros datos.</p>
 <p>Para hacer el viaje más ameno, en los primeros capítulos nos aventuraremos junto a <strong><em>Flor</em></strong>, una joven investigadora social que, como tú, está comenzando. Flor será nuestra compañera, mostrando, a través de sus propias experiencias y aprendizajes, los desafíos, dudas y obstáculos que surgen al aplicar la estadística en la investigación social.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/Ilustración_sin_título 2-2.png" class="img-fluid figure-img" width="494"></p>
+<p><img src="images/flor/flor-bienvenida.png" class="img-fluid figure-img" style="width:80.0%"></p>
 <figcaption>Flor te da la bienvenida</figcaption>
 </figure>
 </div>
 <p>La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. Pero, ¿a qué herramientas nos referimos? <span class="citation" data-cites="agresti2018">Agresti (<a href="references.html#ref-agresti2018" role="doc-biblioref">2018</a>)</span> divide los métodos en tres categorías: diseño, descripción e inferencia.</p>
 <p>El <strong>diseño</strong> es generalmente el primer paso en la investigación. Se refiere a planificar un estudio para recopilar y analizar pruebas empíricas de manera que el investigador pueda responder a las preguntas planteadas <span class="citation" data-cites="ragin2007construccion">(<a href="references.html#ref-ragin2007construccion" role="doc-biblioref">Ragin 2007</a>)</span>. Por ejemplo, en una encuesta, el diseño determina cómo seleccionar a las personas que se entrevistarán y cómo elaborar el cuestionario que se administrará.</p>
-<p>La <strong>descripció</strong>n implica resumir los datos para facilitar su comprensión y permitir extraer información útil. Los datos en bruto, como una lista completa de observaciones persona por persona, son difíciles de interpretar. Por ello, usamos herramientas como gráficos, tablas o medidas resumen (como promedios y porcentajes) para condensar la información.</p>
+<p>La <strong>descripción</strong> implica resumir los datos para facilitar su comprensión y permitir extraer información útil. Los datos en bruto, como una lista completa de observaciones persona por persona, son difíciles de interpretar. Por ello, usamos herramientas como gráficos, tablas o medidas resumen (como promedios y porcentajes) para condensar la información.</p>
 <p>Por ejemplo, si realizamos una encuesta sobre la opinión pública respecto a una política gubernamental, en lugar de listar cada respuesta individual, podríamos presentar los resultados mediante un gráfico de barras que muestre el porcentaje de personas a favor, en contra o neutrales. Estos resúmenes visuales y numéricos se denominan <strong>estadísticas descriptivas</strong>. Utilizamos las estadísticas descriptivas para simplificar los datos a una forma más manejable y comprensible para describir el comportamiento de nuestros datos y explorar posibles asociaciones importantes.</p>
 <p>La <strong>inferencia</strong> es el proceso de usar datos para sacar conclusiones sobre algo más amplio. Nos ayuda a entender y generalizar sobre aquello que está sucediendo en el presente y también nos permite predecir cómo podrían comportarse los datos en el futuro o bajo diferentes condiciones. Este enfoque es especialmente útil cuando no podemos observar todas los casos posibles, pero contamos con una muestra representativa.</p>
-<p>Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y descubrimos que el 60% de los participantes apoyan una política, podemos usar esta información para estimar que algo similar podría ocurrir en toda la población. Además, la inferencia puede ayudarnos a predecir cómo cambiarán las ventas de un producto el próximo mes o a entender cómo una nueva medicina podría afectar a los pacientes en un ensayo clínico. Hablaremos más sobre la representatividad en el apartado del muestreo (4.4)</p>
+<p>Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y descubrimos que el 60% de los participantes apoyan una política, podemos usar esta información para estimar que algo similar podría ocurrir en toda la población. Además, la inferencia puede ayudarnos a predecir cómo cambiarán las ventas de un producto el próximo mes o a entender cómo una nueva medicina podría afectar a los pacientes en un ensayo clínico. Hablaremos más sobre la representatividad en el apartado del muestreo (1.4)</p>
 </section>
 <section id="datos" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="datos"><span class="header-section-number">1.2</span> Datos</h2>
@@ -308,11 +334,19 @@ div.csl-indent {
 </ul></li>
 </ol>
 <p>Un <strong>conjunto de datos</strong> es una colección organizada de todas las observaciones recolectadas. Por lo general, se presenta en formato tabular, donde las filas representan las observaciones y las columnas representan las variables.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/Observación-2.png" class="img-fluid figure-img"></p>
-<figcaption>Elaboración propia</figcaption>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-observacion-lima" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-observacion-lima-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-observacion-lima-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-observacion-lima-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.1: Observación y variable en un conjunto de datos de Lima
+</figcaption>
 </figure>
+</div>
+</div>
 </div>
 </section>
 <section id="variables-y-variabilidad" class="level2" data-number="1.3">
@@ -324,35 +358,33 @@ div.csl-indent {
 <p><strong>Variables Numéricas</strong></p>
 <p>Los datos numéricos se refieren a cualquier tipo de información que puede ser medida y expresada en números. Estos datos pueden ser manipulados matemáticamente y se dividen en dos subcategorías:</p>
 <ol type="1">
-<li><p><strong>Varibles Continuas:</strong> Pueden tomar cualquier valor dentro de un rango continuo. Estos datos no están restringidos a valores enteros y pueden incluir fracciones y decimales. Por ejemplo:</p>
+<li><p><strong>Variables Continuas:</strong> Pueden tomar cualquier valor dentro de un rango continuo. Estos datos no están restringidos a valores enteros y pueden incluir fracciones y decimales. Por ejemplo:</p>
 <ul>
 <li><p><strong>Ingreso mensual de un hogar</strong>: El ingreso puede variar desde cero hasta cualquier cantidad máxima, sin limitaciones específicas. Puede ser 2000.50, 3000.75, etc.</p></li>
 <li><p><strong>Tiempo dedicado a ver televisión por semana</strong>: Este tiempo puede ser fraccionado en minutos y segundos, variando de forma continua. Por ejemplo, 5.5 horas, 10.25 horas, etc.</p></li>
 </ul></li>
-<li><p><strong>Varibles Discretas:</strong> Toman valores específicos y separados. Estos datos son contables y no pueden ser fraccionados. Por ejemplo:</p>
+<li><p><strong>Variables Discretas:</strong> Toman valores específicos y separados. Estos datos son contables y no pueden ser fraccionados. Por ejemplo:</p>
 <ul>
 <li><p><strong>Número de votantes en una elección</strong>: Se cuenta en números enteros (1000, 2000, etc.).</p></li>
 <li><p><strong>Conteo de delitos en una ciudad</strong>: El número de incidentes reportados se registra en valores enteros como 150, 300, etc.</p></li>
 </ul></li>
 </ol>
 <!-- -->
-<ol type="1">
-<li><strong>Varibles Categóricas</strong></li>
-</ol>
+<p><strong>Variables Categóricas</strong></p>
 <p>Los datos categóricos se refieren a información que puede ser dividida en grupos distintos, cada uno de los cuales representa una categoría o una cualidad diferente. Estos datos no tienen un valor numérico intrínseco y se dividen en tres subcategorías:</p>
 <ol type="1">
-<li><p><strong>Varibles Nominales:</strong> No tienen un orden intrínseco. Estos datos representan categorías sin un orden específico. Por ejemplo:</p>
+<li><p><strong>Variables Nominales:</strong> No tienen un orden intrínseco. Estos datos representan categorías sin un orden específico. Por ejemplo:</p>
 <ul>
 <li><p><strong>Nacionalidad</strong>: Perú, Colombia, Venezuela.</p></li>
 <li><p><strong>Preferencias políticas</strong>: Liberal, conservador, independiente.</p></li>
 </ul></li>
-<li><p><strong>Varibles Binaria:</strong> Estos datos pueden ser tratados como casos especiales de las variables nominales. Solo pueden tomar uno de dos valores posibles. También llamados variables dicotómicas, representando una de dos categorías opuestas. Por ejemplo:</p>
+<li><p><strong>Variables Binarias:</strong> Estos datos pueden ser tratados como casos especiales de las variables nominales. Solo pueden tomar uno de dos valores posibles. También llamados variables dicotómicas, representando una de dos categorías opuestas. Por ejemplo:</p>
 <ul>
 <li><p><strong>0/1</strong>: Presencia o ausencia de una característica.</p></li>
 <li><p><strong>Sí/No</strong>: Respuesta a una pregunta específica.</p></li>
 <li><p><strong>Verdadero/Falso</strong>: Estado de una condición.</p></li>
 </ul></li>
-<li><p><strong>Varibles Ordinales:</strong> Tienen un orden o jerarquía implícita. Aunque las categorías son ordenadas, la diferencia entre ellas no necesariamente es igual. Por ejemplo:</p>
+<li><p><strong>Variables Ordinales:</strong> Tienen un orden o jerarquía implícita. Aunque las categorías son ordenadas, la diferencia entre ellas no necesariamente es igual. Por ejemplo:</p>
 <ul>
 <li><p><strong>Escala de satisfacción con el gobierno</strong>: Muy insatisfecho, insatisfecho, neutral, satisfecho, muy satisfecho.</p></li>
 <li><p><strong>Nivel de educación:</strong> Primaria, secundaria, universidad, posgrado.</p></li>
@@ -364,64 +396,105 @@ div.csl-indent {
 <section id="muestreo" class="level2" data-number="1.4">
 <h2 data-number="1.4" class="anchored" data-anchor-id="muestreo"><span class="header-section-number">1.4</span> Muestreo</h2>
 <p>Cuando investigamos fenómenos sociales, una de las primeras preguntas que surge es cómo recolectar datos de una población amplia sin la necesidad de entrevistar a cada uno de sus miembros. Esta tarea puede ser especialmente compleja en ciudades grandes o regiones extensas, donde abarcar a toda la población es prácticamente imposible debido a las limitaciones de tiempo, recursos y logística. Por ello, el&nbsp;<strong>muestreo</strong>&nbsp;es una herramienta indispensable.</p>
-<p>El muestreo permite estudiar a una parte de la población en lugar de examinarla por completo, logrando así simplificar el proceso de recolección de datos. La idea principal es seleccionar un grupo más pequeño, llamado muestra, que refleje las características de la población total. Y, aunque el muestreo tengas ciertas limitaciones que aclararemos en los próximos capítulos, nos ayuda a responder nuestras preguntas sobre la sociedad de manera más rápida, económica y eficiente.</p>
-<p>Al hablar de muestreo, es inevitable considerar la <strong>representatividad</strong>. La representatividad asegura que la muestra refleje las características clave de la población total, como edad, género, nivel socioeconómico y región geográfica. Sin representatividad, las conclusiones obtenidas pueden estar sesgadas y no ser aplicables a toda la población. Si no logramos que la muestra sea representativa, es probable que nuestras conclusiones estén <strong>sesgadas</strong>. Por ejemplo, si en una encuesta sobre transporte público solo incluimos a personas que viven cerca de estaciones principales, no podremos entender las dificultades que enfrentan quienes viven fuera de la periferia. En este caso, los resultados obtenidos no reflejarían la realidad del sistema de transporte para toda la población.</p>
-<p>Para asegurar la representatividad, nuestra selección para la muestra debe ser lo más imparcial posible, y aquí es donde la aleatoriedad juega un papel crucial. Al seleccionar individuos al azar, se minimiza el sesgo. La <strong>aleatoriedad</strong> ayuda a que cada individuo tenga la misma oportunidad de ser seleccionado, aumentando la probabilidad de que la muestra refleje las características de toda la población. Por ejemplo, si la población tiene un 60% de adultos jóvenes y un 40% de adultos mayores, la aleatoriedad tiende a garantizar que la muestra tenga una proporción similar de ambos grupos. De esta manera, logramos que la muestra sea representativa y que las conclusiones obtenidas puedan ser aplicadas al resto de la población con mayor confianza.</p>
+<p>El muestreo permite estudiar a una parte de la población en lugar de examinarla por completo, logrando así simplificar el proceso de recolección de datos. La idea principal es seleccionar un grupo más pequeño, llamado muestra, que refleje las características de la población total. Y, aunque el muestreo tenga ciertas limitaciones que aclararemos en los próximos capítulos, nos ayuda a responder nuestras preguntas sobre la sociedad de manera más rápida, económica y eficiente.</p>
+<p>Al hablar de muestreo, es inevitable considerar la <strong>representatividad</strong>. La representatividad asegura que la muestra refleje las características clave de la población total, como edad, género, nivel socioeconómico y región geográfica. Sin representatividad, las conclusiones obtenidas pueden estar sesgadas y no ser aplicables a toda la población. Si no logramos que la muestra sea representativa, es probable que nuestras conclusiones estén <strong>sesgadas</strong>. Por ejemplo, si en una encuesta sobre transporte público solo incluimos a personas que viven cerca de estaciones principales, no podremos entender las dificultades que enfrentan quienes viven en la periferia. En este caso, los resultados obtenidos no reflejarían la realidad del sistema de transporte para toda la población.</p>
+<p>Para asegurar la representatividad, nuestra selección para la muestra debe ser lo más imparcial posible, y aquí es donde la aleatoriedad juega un papel crucial. Al seleccionar individuos al azar, se minimiza el sesgo. La <strong>aleatoriedad</strong> ayuda a que cada individuo tenga una probabilidad conocida de ser seleccionado (en el caso más simple, la misma para todos), aumentando la probabilidad de que la muestra refleje las características de toda la población. Por ejemplo, si la población tiene un 60% de adultos jóvenes y un 40% de adultos mayores, la aleatoriedad hace probable que la muestra tenga una proporción similar de ambos grupos. De esta manera, logramos que la muestra sea representativa y que las conclusiones obtenidas puedan ser aplicadas al resto de la población con mayor confianza.</p>
 <section id="tipos-de-muestreo" class="level3" data-number="1.4.1">
 <h3 data-number="1.4.1" class="anchored" data-anchor-id="tipos-de-muestreo"><span class="header-section-number">1.4.1</span> Tipos de muestreo</h3>
-<p>Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo. Una muestra será representativa si todos los sujetos de la población tienen la misma posibilidad de ser seleccionados y si el tamaño de la muestra refleja adecuadamente las características de la población en términos de la distribución de las variables estudiadas. <span class="citation" data-cites="otzen2017muestreo">Otzen y Manterola (<a href="references.html#ref-otzen2017muestreo" role="doc-biblioref">2017</a>)</span> establecen una clara disntinción:</p>
+<p>Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo. Para acercarnos a eso, cada sujeto de la población debe tener una probabilidad conocida de ser seleccionado (puede ser distinta entre grupos, si después se corrige con ponderadores) y la muestra debe tener un tamaño suficiente para reflejar la distribución de las variables estudiadas. <span class="citation" data-cites="otzen2017muestreo">Otzen y Manterola (<a href="references.html#ref-otzen2017muestreo" role="doc-biblioref">2017</a>)</span> establecen una clara distinción:</p>
 <p><strong>Técnicas de muestreo probabilístico</strong></p>
-<p>En el muestreo probabilístico, cada individuo de la población tiene una probabilidad conocida y no nula de ser seleccionado. Esto garantiza que la muestra sea representativa y que las conclusiones puedan generalizarse a la población total.</p>
+<p>En el muestreo probabilístico, cada individuo de la población tiene una probabilidad conocida y no nula de ser seleccionado. Esto no garantiza que una muestra en particular sea un retrato exacto de la población, pero sí permite generalizar las conclusiones y medir cuánto suele equivocarse el método.</p>
 <ul>
 <li><p><strong>Aleatorio simple:</strong> Cada miembro de la población tiene la misma probabilidad de ser seleccionado. Por ejemplo, en un estudio sobre la percepción de los servicios municipales en una ciudad, se obtiene una lista de los residentes inscritos en el padrón electoral. Luego, asigna un número a cada residente y selecciona al azar a 300 personas. Este enfoque asegura que cada persona de la ciudad tenga la misma probabilidad de ser seleccionada.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/2.png" class="img-fluid figure-img"></p>
-<figcaption>Elaboración propia</figcaption>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-muestreo-simple" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-muestreo-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-muestreo-simple-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.2: Muestreo aleatorio simple: 8 personas elegidas al azar entre 32
+</figcaption>
 </figure>
+</div>
+</div>
 </div></li>
 <li><p><strong>Estratificado:</strong> Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/3.png" class="img-fluid figure-img"></p>
-<figcaption>Elaboración propia</figcaption>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-muestreo-estratificado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-muestreo-estratificado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-muestreo-estratificado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-estratificado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.3: Muestreo estratificado: selección al azar de un tercio de cada estrato
+</figcaption>
 </figure>
+</div>
+</div>
 </div></li>
 <li><p><strong>Sistemático:</strong> Se selecciona cada “k-ésimo” individuo de una lista organizada. Por ejemplo, en una encuesta sobre hábitos de consumo en mercados locales, se obtiene una lista de 1,000 comerciantes registrados. Se decide seleccionar a cada décimo comerciante de la lista (k=10), comenzando por un número inicial que se elige al azar. Este método es práctico, especialmente cuando se trabaja con grandes poblaciones.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/5.png" class="img-fluid figure-img"></p>
-<figcaption>Elaboración propia</figcaption>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-muestreo-sistematico" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-muestreo-sistematico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-muestreo-sistematico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-sistematico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.4: Muestreo sistemático: una de cada cuatro personas de la lista (k = 4)
+</figcaption>
 </figure>
+</div>
+</div>
 </div></li>
 <li><p><strong>Por conglomerados:</strong> Se divide la población en grupos naturales, como barrios o comunidades, y se seleccionan algunos de estos conglomerados para estudiar a todos sus miembros. Por ejemplo, en un estudio sobre acceso a educación en comunidades rurales, se seleccionan tres provincias al azar dentro de una región. Luego, en cada provincia, se eligen dos distritos y se encuestan a todas las familias de estos distritos. Este método reduce los costos y el tiempo necesario para cubrir grandes áreas geográficas.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/4.png" class="img-fluid figure-img"></p>
-<figcaption>Elaboración propia</figcaption>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-muestreo-conglomerados" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-muestreo-conglomerados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fundamentos_files/figure-html/fig-muestreo-conglomerados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-conglomerados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.5: Muestreo por conglomerados: tres distritos elegidos al azar, con todos sus habitantes
+</figcaption>
 </figure>
+</div>
+</div>
 </div></li>
 </ul>
 <p><strong>Técnicas de muestreo no probabilístico</strong></p>
 <p>En el muestreo no probabilístico, la selección de participantes no sigue un principio de aleatoriedad, lo que limita su representatividad. Sin embargo, estas técnicas son útiles en estudios exploratorios o cualitativos.</p>
 <ul>
-<li><p><strong>Por conveniencia:</strong> Se seleccionan participantes accesibles y disponibles. Por ejemplo, se realiza un estudio sobre los efectos del alza de precios de los alimentos se realiza entrevistando a las personas que asisten a un mercado local durante un fin de semana. Los participantes son seleccionados por su proximidad al encuestador, lo que permite recolectar datos rápidamente, aunque con un sesgo hacia personas que frecuentan ese mercado en particular o a esa hora en específico.</p></li>
+<li><p><strong>Por conveniencia:</strong> Se seleccionan participantes accesibles y disponibles. Por ejemplo, un estudio sobre los efectos del alza de precios de los alimentos se realiza entrevistando a las personas que asisten a un mercado local durante un fin de semana. Los participantes son seleccionados por su proximidad al encuestador, lo que permite recolectar datos rápidamente, aunque con un sesgo hacia personas que frecuentan ese mercado en particular o a esa hora en específico.</p></li>
 <li><p><strong>Intencional o de juicio:</strong> Los investigadores seleccionan a participantes que consideran relevantes para el estudio. Por ejemplo, en un estudio sobre líderes comunitarios, se entrevistaría solo a líderes reconocidos en la comunidad.</p></li>
 </ul>
+<p>En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real.</p>
+<section class="datafora" id="datafora-muestreo" data-sim="muestreo" data-titulo="Métodos de muestreo"><p>Datáfora interactiva: Métodos de muestreo. Esta simulación necesita JavaScript.</p></section>
 </section>
 <section id="comparación-de-métodos-de-muestreo" class="level3" data-number="1.4.2">
 <h3 data-number="1.4.2" class="anchored" data-anchor-id="comparación-de-métodos-de-muestreo"><span class="header-section-number">1.4.2</span> Comparación de métodos de muestreo</h3>
+<p>La <a href="#tbl-muestreo" class="quarto-xref">Tabla&nbsp;<span>1.1</span></a> resume las ventajas y limitaciones de los métodos descritos.</p>
+<div id="tbl-muestreo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-muestreo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla&nbsp;1.1: Métodos de muestreo, ventajas y limitaciones
+</figcaption>
+<div aria-describedby="tbl-muestreo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 18%">
+<col style="width: 17%">
+<col style="width: 32%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
 <th><strong>Método</strong></th>
-<th><strong>Probabilístico</strong></th>
+<th><strong>Tipo</strong></th>
 <th><strong>Ventajas</strong></th>
 <th><strong>Limitaciones</strong></th>
 </tr>
@@ -449,7 +522,7 @@ div.csl-indent {
 <td><strong>Por conglomerados</strong></td>
 <td>Probabilístico</td>
 <td>Práctico y económico para poblaciones grandes y dispersas.</td>
-<td>Menor precisión si los conglomerados no son representativos.</td>
+<td>Menor precisión si las personas de un mismo conglomerado se parecen mucho entre sí.</td>
 </tr>
 <tr class="odd">
 <td><strong>Por conveniencia</strong></td>
@@ -465,6 +538,9 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Elegir el método de muestreo adecuado depende de los objetivos del estudio, las características de la población y los recursos disponibles.</p>
 </section>
 </section>
@@ -491,7 +567,7 @@ div.csl-indent {
 <section id="flor-y-el-transporte-público-en-lima-metropolitana" class="level2" data-number="1.6">
 <h2 data-number="1.6" class="anchored" data-anchor-id="flor-y-el-transporte-público-en-lima-metropolitana"><span class="header-section-number">1.6</span> Flor y el transporte público en Lima Metropolitana</h2>
 <p>Flor se dispuso a comprender cómo perciben los limeños el transporte público. Para ello, comenzó por planificar cuidadosamente el <strong>DISEÑO</strong> de su investigación, definiendo los elementos esenciales que estructurarían su estudio.</p>
-<p>Consciente de que entrevistar a toda la población de Lima Metropolitana sería inviable, Flor decidió trabajar con una <strong>MUESTRA</strong> representativa. Para ello, tomó en cuenta todos los distritos de la ciudad, tratándolos como grupos independientes para asegurar una buena cobertura territorial. Luego, dentro de cada distrito, seleccionó al azar algunas calles donde realizaría las entrevistas a sus domicilios. Este método, que combina un <strong>muestreo estratificado</strong> con un <strong>muestreo por conglomerados</strong>, lo que permitió incluir tanto zonas céntricas como periféricas, mientras que mantiene el carácter <strong>probabilístico</strong>.</p>
+<p>Consciente de que entrevistar a toda la población de Lima Metropolitana sería inviable, Flor decidió trabajar con una <strong>MUESTRA</strong> representativa. Para ello, tomó en cuenta todos los distritos de la ciudad, tratándolos como grupos independientes para asegurar una buena cobertura territorial. Luego, dentro de cada distrito, seleccionó al azar algunas calles donde realizaría las entrevistas a sus domicilios. Este método, que combina un <strong>muestreo estratificado</strong> con un <strong>muestreo por conglomerados</strong>, permitió incluir tanto zonas céntricas como periféricas y mantener el carácter <strong>probabilístico</strong>.</p>
 <p>En el diseño, definió su <strong>UNIDAD DE OBSERVACIÓN</strong>, es decir, las personas usuarias del transporte público en Lima. Estas serían quienes proporcionarían las respuestas a su cuestionario. Para cada una, estableció las <strong>VARIABLES</strong> que mediría:</p>
 <ul>
 <li><p><strong>Variables continuas</strong>, como el tiempo diario dedicado al transporte (en horas).</p></li>
@@ -520,74 +596,221 @@ div.csl-indent {
 </section>
 <section id="ejercicios" class="level2" data-number="1.8">
 <h2 data-number="1.8" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">1.8</span> Ejercicios</h2>
-<p><strong>1.En un estudio sobre hábitos de transporte, los investigadores registran:</strong></p>
+<p>Las respuestas explicadas están en el solucionario, al final del libro.</p>
+<div class="nivel nivel-comprension">
+<span>Comprensión</span><span class="nivel-rango">Ejercicios 1 a 5</span>
+</div>
+<div class="ejercicio nivel-comprension">
+<div class="ejercicio-numero">
+1
+</div>
+<div class="ejercicio-cuerpo">
+<p>En un estudio sobre hábitos de transporte se registran el tipo de transporte utilizado (bus, taxi, bicicleta), el tiempo de viaje diario en minutos y el nivel de satisfacción (muy satisfecho, satisfecho, neutral, insatisfecho, muy insatisfecho). ¿Cuál de las siguientes clasificaciones es correcta?</p>
+<div class="opciones">
+<ol type="a">
+<li>Tiempo de viaje: continua. Tipo de transporte: nominal. Nivel de satisfacción: ordinal.</li>
+<li>Tiempo de viaje: discreta. Tipo de transporte: ordinal. Nivel de satisfacción: nominal.</li>
+<li>Tiempo de viaje: continua. Tipo de transporte: ordinal. Nivel de satisfacción: nominal.</li>
+<li>Tiempo de viaje: discreta. Tipo de transporte: nominal. Nivel de satisfacción: ordinal.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="ejercicio nivel-comprension">
+<div class="ejercicio-numero">
+2
+</div>
+<div class="ejercicio-cuerpo">
+<p>En un censo escolar se registran la edad, el grado cursado y la asignatura preferida de cada estudiante. ¿Cuál es la unidad de observación?</p>
+<div class="opciones opciones-cortas">
+<ol type="a">
+<li>La escuela</li>
+<li>El grado escolar</li>
+<li>La asignatura</li>
+<li>El estudiante</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="ejercicio nivel-comprension">
+<div class="ejercicio-numero">
+3
+</div>
+<div class="ejercicio-cuerpo">
+<p>Para un estudio sobre el uso del transporte público, se divide a la población según su nivel socioeconómico (alto, medio, bajo) y se selecciona al azar una muestra proporcional de cada grupo. ¿Qué tipo de muestreo se aplica?</p>
+<div class="opciones opciones-cortas">
+<ol type="a">
+<li>Aleatorio simple</li>
+<li>Estratificado</li>
+<li>Sistemático</li>
+<li>Por conglomerados</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="ejercicio nivel-comprension">
+<div class="ejercicio-numero">
+4
+</div>
+<div class="ejercicio-cuerpo">
+<p>Un equipo tiene la lista de 5000 usuarios de una biblioteca. Elige al azar un punto de inicio y, desde allí, selecciona a una de cada diez personas de la lista. ¿Qué tipo de muestreo utiliza?</p>
+<div class="opciones opciones-cortas">
+<ol type="a">
+<li>Aleatorio simple</li>
+<li>Sistemático</li>
+<li>Estratificado</li>
+<li>Por conveniencia</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="ejercicio nivel-comprension">
+<div class="ejercicio-numero">
+5
+</div>
+<div class="ejercicio-cuerpo">
+<p>Una investigadora elabora una tabla con el tiempo promedio de espera de las personas encuestadas en los paraderos de cada distrito. ¿Qué tipo de análisis realiza?</p>
+<div class="opciones opciones-cortas">
+<ol type="a">
+<li>Estadística descriptiva</li>
+<li>Un intervalo de confianza</li>
+<li>Una prueba de hipótesis</li>
+<li>Un modelo de regresión</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="nivel nivel-codigo">
+<span>Aplicación</span><span class="nivel-rango">Ejercicios 6 a 9</span>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+6
+</div>
+<div class="ejercicio-cuerpo">
+<p>Una universidad quiere saber cuánto demoran sus 24000 estudiantes en llegar al campus. Selecciona al azar a 600 personas de la lista de matrícula y registra, para cada una, su distrito de residencia, los minutos que tarda en llegar y cuántos días a la semana asiste. Identifica la población, la muestra, la unidad de observación y las variables.</p>
+</div>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+7
+</div>
+<div class="ejercicio-cuerpo">
+<p>Estas son tres filas de una base de datos sobre usuarios del transporte público. La columna <code>ubigeo</code> contiene el código oficial del distrito de residencia. En <code>satisfaccion</code>, 1 significa “muy insatisfecho” y 5, “muy satisfecho”.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 11%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>id</th>
+<th>ubigeo</th>
+<th>minutos_viaje</th>
+<th>viajes_semana</th>
+<th>medio_pasaje</th>
+<th>satisfaccion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>150101</td>
+<td>35.5</td>
+<td>10</td>
+<td>Sí</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>150132</td>
+<td>82.0</td>
+<td>12</td>
+<td>No</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>150110</td>
+<td>64.5</td>
+<td>6</td>
+<td>No</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>Clasifica las variables desde <code>ubigeo</code> hasta <code>satisfaccion</code>. Después indica en cuáles no tiene sentido calcular un promedio, aunque sus valores sean números.</p>
+</div>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+8
+</div>
+<div class="ejercicio-cuerpo">
+<p>Identifica el tipo de muestreo de cada situación, indica si es probabilístico y señala una limitación.</p>
+<div class="incisos">
+<ol type="i">
+<li>Una organización difunde un cuestionario en sus redes sociales y analiza las respuestas de quienes decidieron contestar.</li>
+<li>Una dirección regional de educación selecciona al azar 12 colegios y encuesta a todos sus docentes.</li>
+<li>Un estudio sobre gestión municipal entrevista a diez exalcaldes elegidos por su experiencia.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+9
+</div>
+<div class="ejercicio-cuerpo">
+<p>A partir de una encuesta con una muestra aleatoria de 800 votantes, un informe presenta los siguientes resultados. Indica cuáles son descriptivos y cuáles son inferenciales.</p>
+<div class="incisos">
+<ol type="i">
+<li>El 58% de las personas encuestadas declaró estar interesada en la política.</li>
+<li>Con un 95% de confianza, entre el 54.6% y el 61.4% del electorado está interesado en la política.</li>
+<li>La edad mediana de la muestra es de 41 años.</li>
+<li>Se rechaza la hipótesis de que el interés en la política es igual entre votantes urbanos y rurales.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="nivel nivel-caso">
+<span>Caso</span><span class="nivel-rango">Ejercicio 10</span>
+</div>
+<div class="ejercicio nivel-caso">
+<div class="ejercicio-numero">
+10
+</div>
+<div class="ejercicio-cuerpo">
+<p>Un equipo de investigación quiere responder la siguiente pregunta: ¿las personas que viajan más tiempo en transporte público están menos satisfechas con el servicio? Escribe un diseño breve, de una página como máximo, que incluya:</p>
 <ul>
-<li><p>Tipo de transporte utilizado (bus, taxi, bicicleta),</p></li>
-<li><p>Tiempo de viaje diario (en minutos),</p></li>
-<li><p>Nivel de satisfacción (Muy satisfecho, Satisfecho, Neutral, Insatisfecho, Muy insatisfecho).</p></li>
+<li>La población y la unidad de observación.</li>
+<li>El tipo de muestreo, con la razón por la que lo eliges.</li>
+<li>Al menos tres variables, con su tipo y sus valores posibles.</li>
+<li>Un análisis descriptivo y uno inferencial que ayuden a responder la pregunta.</li>
 </ul>
-<p>¿Cuál de las siguientes clasificaciones de variables es correcta?</p>
-<p><br>
-a) Tiempo de viaje: Continua; Tipo de transporte: Nominal; Nivel de satisfacción: Ordinal<br>
-b) Tiempo de viaje: Discreta; Tipo de transporte: Ordinal; Nivel de satisfacción: Nominal<br>
-c) Tiempo de viaje: Continua; Tipo de transporte: Ordinal; Nivel de satisfacción: Nominal<br>
-d) Tiempo de viaje: Discreta; Tipo de transporte: Nominal; Nivel de satisfacción: Ordinal</p>
-<p><strong>2.Un investigador desea estudiar la percepción de seguridad en parques de una ciudad. Para ello, utiliza un listado de todos los visitantes registrados y selecciona al azar 200 personas. ¿Qué método de muestreo está utilizando?</strong></p>
-<p><br>
-a) Muestreo por conglomerados<br>
-b) Muestreo aleatorio simple<br>
-c) Muestreo estratificado<br>
-d) Muestreo por conveniencia</p>
-<p><strong>3.En un censo escolar, se registran datos como “Edad”, “Grado cursado” y “Preferencia por asignaturas”. ¿Cuál es la unidad de observación?</strong></p>
-<p><br>
-a) La escuela<br>
-b) El grado escolar<br>
-c) Las asignaturas<br>
-d) El estudiante</p>
-<p><strong>4.Para un estudio sobre el uso de transporte público, se divide a la población en grupos según su nivel socioeconómico (alto, medio, bajo) y se selecciona aleatoriamente una muestra proporcional de cada grupo. ¿Qué tipo de muestreo se está aplicando?</strong></p>
-<p><br>
-a) Muestreo aleatorio simple<br>
-b) Muestreo estratificado<br>
-c) Muestreo sistemático<br>
-d) Muestreo por conglomerados</p>
-<p><strong>5.Un investigador organiza una tabla para mostrar el tiempo promedio de espera en paradas de buses según diferentes distritos. ¿Qué tipo de análisis está realizando?</strong></p>
-<p><br>
-a) Estadística descriptiva<br>
-b) Estadística inferencial<br>
-c) Pruebas de hipótesis<br>
-d) Modelos de regresión</p>
-<p><strong>6.Un estudio encuentra que los tiempos de viaje (en horas) más largos se observan en usuarios de transporte público de distritos periféricos. ¿Qué tipos de variables se está utilizando para esta asociación? (2 respuestas)</strong></p>
-<p><br>
-a) Variable continua<br>
-b) Variable categórica nominal<br>
-c) Variable ordinal<br>
-d) Variable binaria</p>
-<p><strong>7.Un investigador selecciona una muestra de cada décima persona en una lista de usuarios de transporte público. ¿Qué tipo de muestreo está utilizando?</strong></p>
-<p><br>
-a) Muestreo aleatorio simple<br>
-b) Muestreo sistemático<br>
-c) Muestreo estratificado<br>
-d) Muestreo por conveniencia</p>
-<p><strong>8.Un estudio clasifica a los usuarios según su nivel de satisfacción con el transporte (Muy satisfecho, Satisfecho, Neutral, Insatisfecho, Muy insatisfecho). ¿Qué tipo de variable es el nivel de satisfacción?</strong></p>
-<p><br>
-a) Continua<br>
-b) Discreta<br>
-c) Ordinal<br>
-d) Nominal</p>
 
 
-<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
+<div id="3ade8a4a-fb1d-4a6c-8409-ac45482d5fc9" class="hidden">
+
+</div>
+</div>
+</div>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
 <div id="ref-agresti2018" class="csl-entry" role="listitem">
-Agresti, Alan. 2018. <em>Statistical methods for the social sciences</em>. Fifth edition. Boston: Pearson.
+Agresti, Alan. 2018. <em>Statistical methods for the social sciences</em>. Fifth edition. Pearson.
 </div>
 <div id="ref-agresti2023" class="csl-entry" role="listitem">
-Agresti, Alan, Christine A. Franklin, y Bernhard Klingenberg. 2023. <em>Statistics: the art and science of learning from data</em>. Fifth edition, global edition. Harlow, United Kingdom: Pearson.
+Agresti, Alan, Christine A. Franklin, y Bernhard Klingenberg. 2023. <em>Statistics: the art and science of learning from data</em>. Fifth edition, global edition. Pearson.
 </div>
 <div id="ref-otzen2017muestreo" class="csl-entry" role="listitem">
 Otzen, Tamara, y Carlos Manterola. 2017. <span>«Técnicas de Muestreo sobre una Población a Estudio»</span>. <em>International Journal of Morphology</em> 35 (1): 227-32. <a href="https://doi.org/10.4067/s0717-95022017000100037">https://doi.org/10.4067/s0717-95022017000100037</a>.
 </div>
 <div id="ref-ragin2007construccion" class="csl-entry" role="listitem">
-Ragin, Charles C. 2007. <em>Construcción de la investigación social: Introducción a los métodos y su diversidad</em>. Bogotá, Colombia: Siglo del Hombre Editores.
+Ragin, Charles C. 2007. <em>Construcción de la investigación social: Introducción a los métodos y su diversidad</em>. Siglo del Hombre Editores.
 </div>
 </div>
 </section>
@@ -612,240 +835,347 @@ Ragin, Charles C. 2007. <em>Construcción de la investigación social: Introducc
     });
   })();
 </script>
+<!-- En el celular, las tablas del texto que no caben se muestran como fichas:
+     una por fila, con el nombre de cada columna. Estilos en styles.css. -->
+<script>
+(function () {
+  const celular = window.matchMedia("(max-width: 767.98px)");
+  const tablas = [...document.querySelectorAll("main.content table")].filter(
+    (t) => !t.closest(".resultado, .cell-output") && t.tHead && t.tHead.rows.length === 1 && t.tHead.rows[0].cells.length > 2
+  );
+
+  tablas.forEach((t) => {
+    const rotulos = [...t.tHead.rows[0].cells];
+    [...t.tBodies].forEach((cuerpo) => [...cuerpo.rows].forEach((fila) => {
+      if (fila.cells.length !== rotulos.length) return;
+      [...fila.cells].forEach((celda, i) => {
+        const valor = document.createElement("div");
+        valor.className = "ficha-valor";
+        valor.append(...celda.childNodes);
+        const rotulo = document.createElement("div");
+        rotulo.className = "ficha-rotulo";
+        rotulo.setAttribute("aria-hidden", "true");
+        rotulo.append(...[...rotulos[i].cloneNode(true).childNodes]);
+        celda.append(rotulo, valor);
+      });
+    }));
+  });
+
+  function ajustar() {
+    tablas.forEach((t) => {
+      t.classList.remove("en-fichas");
+      if (celular.matches && t.scrollWidth > t.clientWidth + 1) t.classList.add("en-fichas");
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Las fórmulas cambian el ancho de las tablas cuando terminan de dibujarse
+    window.MathJax?.startup?.promise?.then(ajustar);
+  });
+  celular.addEventListener("change", ajustar);
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
-window.document.addEventListener("DOMContentLoaded", function (event) {
-  const toggleBodyColorMode = (bsSheetEl) => {
-    const mode = bsSheetEl.getAttribute("data-mode");
-    const bodyEl = window.document.querySelector("body");
-    if (mode === "dark") {
-      bodyEl.classList.add("quarto-dark");
-      bodyEl.classList.remove("quarto-light");
-    } else {
-      bodyEl.classList.add("quarto-light");
-      bodyEl.classList.remove("quarto-dark");
-    }
-  }
-  const toggleBodyColorPrimary = () => {
-    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
-    if (bsSheetEl) {
-      toggleBodyColorMode(bsSheetEl);
-    }
-  }
-  toggleBodyColorPrimary();  
-  const icon = "";
-  const anchorJS = new window.AnchorJS();
-  anchorJS.options = {
-    placement: 'right',
-    icon: icon
-  };
-  anchorJS.add('.anchored');
-  const isCodeAnnotation = (el) => {
-    for (const clz of el.classList) {
-      if (clz.startsWith('code-annotation-')) {                     
-        return true;
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
       }
+      return false;
     }
-    return false;
-  }
-  const onCopySuccess = function(e) {
-    // button target
-    const button = e.trigger;
-    // don't keep focus
-    button.blur();
-    // flash "checked"
-    button.classList.add('code-copy-button-checked');
-    var currentTitle = button.getAttribute("title");
-    button.setAttribute("title", "Copiado");
-    let tooltip;
-    if (window.bootstrap) {
-      button.setAttribute("data-bs-toggle", "tooltip");
-      button.setAttribute("data-bs-placement", "left");
-      button.setAttribute("data-bs-title", "Copiado");
-      tooltip = new bootstrap.Tooltip(button, 
-        { trigger: "manual", 
-          customClass: "code-copy-button-tooltip",
-          offset: [0, -8]});
-      tooltip.show();    
-    }
-    setTimeout(function() {
-      if (tooltip) {
-        tooltip.hide();
-        button.removeAttribute("data-bs-title");
-        button.removeAttribute("data-bs-toggle");
-        button.removeAttribute("data-bs-placement");
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
       }
-      button.setAttribute("title", currentTitle);
-      button.classList.remove('code-copy-button-checked');
-    }, 1000);
-    // clear code selection
-    e.clearSelection();
-  }
-  const getTextToCopy = function(trigger) {
-      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
       for (const childEl of codeEl.children) {
         if (isCodeAnnotation(childEl)) {
           childEl.remove();
         }
       }
       return codeEl.innerText;
-  }
-  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-    text: getTextToCopy
-  });
-  clipboard.on('success', onCopySuccess);
-  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-    // For code content inside modals, clipBoardJS needs to be initialized with a container option
-    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
-    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-      text: getTextToCopy,
-      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
     });
-    clipboardModal.on('success', onCopySuccess);
-  }
-    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-    var mailtoRegex = new RegExp(/^mailto:/);
-      var filterRegex = new RegExp("https:\/\/gonzaloalmendariz\.github\.io\/rparaelanalisisdedatos\/");
-    var isInternal = (href) => {
-        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
     }
-    // Inspect non-navigation links and adorn them if external
- 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-    for (var i=0; i<links.length; i++) {
-      const link = links[i];
-      if (!isInternal(link.href)) {
-        // undo the damage that might have been done by quarto-nav.js in the case of
-        // links that we want to consider external
-        if (link.dataset.originalHref !== undefined) {
-          link.href = link.dataset.originalHref;
-        }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/gonzaloalmendariz\.github\.io\/rparaelanalisisdedatos\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
-    }
-  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-    const config = {
-      allowHTML: true,
-      maxWidth: 500,
-      delay: 100,
-      arrow: false,
-      appendTo: function(el) {
-          return el.parentElement;
-      },
-      interactive: true,
-      interactiveBorder: 10,
-      theme: 'quarto',
-      placement: 'bottom-start',
-    };
-    if (contentFn) {
-      config.content = contentFn;
-    }
-    if (onTriggerFn) {
-      config.onTrigger = onTriggerFn;
-    }
-    if (onUntriggerFn) {
-      config.onUntrigger = onUntriggerFn;
-    }
-    window.tippy(el, config); 
-  }
-  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-  for (var i=0; i<noterefs.length; i++) {
-    const ref = noterefs[i];
-    tippyHover(ref, function() {
-      // use id or data attribute instead here
-      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-      try { href = new URL(href).hash; } catch {}
-      const id = href.replace(/^#\/?/, "");
-      const note = window.document.getElementById(id);
-      if (note) {
-        return note.innerHTML;
-      } else {
-        return "";
-      }
-    });
-  }
-  const xrefs = window.document.querySelectorAll('a.quarto-xref');
-  const processXRef = (id, note) => {
-    // Strip column container classes
-    const stripColumnClz = (el) => {
-      el.classList.remove("page-full", "page-columns");
-      if (el.children) {
-        for (const child of el.children) {
-          stripColumnClz(child);
-        }
-      }
-    }
-    stripColumnClz(note)
-    if (id === null || id.startsWith('sec-')) {
-      // Special case sections, only their first couple elements
-      const container = document.createElement("div");
-      if (note.children && note.children.length > 2) {
-        container.appendChild(note.children[0].cloneNode(true));
-        for (let i = 1; i < note.children.length; i++) {
-          const child = note.children[i];
-          if (child.tagName === "P" && child.innerText === "") {
-            continue;
-          } else {
-            container.appendChild(child.cloneNode(true));
-            break;
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
           }
         }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(container);
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
         }
-        return container.innerHTML
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
       } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
         if (window.Quarto?.typesetMath) {
           window.Quarto.typesetMath(note);
         }
-        return note.innerHTML;
-      }
-    } else {
-      // Remove any anchor links if they are present
-      const anchorLink = note.querySelector('a.anchorjs-link');
-      if (anchorLink) {
-        anchorLink.remove();
-      }
-      if (window.Quarto?.typesetMath) {
-        window.Quarto.typesetMath(note);
-      }
-      // TODO in 1.5, we should make sure this works without a callout special case
-      if (note.classList.contains("callout")) {
-        return note.outerHTML;
-      } else {
-        return note.innerHTML;
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
       }
     }
-  }
-  for (var i=0; i<xrefs.length; i++) {
-    const xref = xrefs[i];
-    tippyHover(xref, undefined, function(instance) {
-      instance.disable();
-      let url = xref.getAttribute('href');
-      let hash = undefined; 
-      if (url.startsWith('#')) {
-        hash = url;
-      } else {
-        try { hash = new URL(url).hash; } catch {}
-      }
-      if (hash) {
-        const id = hash.replace(/^#\/?/, "");
-        const note = window.document.getElementById(id);
-        if (note !== null) {
-          try {
-            const html = processXRef(id, note.cloneNode(true));
-            instance.setContent(html);
-          } finally {
-            instance.enable();
-            instance.show();
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
           }
         } else {
-          // See if we can fetch this
-          fetch(url.split('#')[0])
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
           .then(res => res.text())
           .then(html => {
             const parser = new DOMParser();
             const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.getElementById(id);
+            const note = htmlDoc.querySelector('main.content');
             if (note !== null) {
-              const html = processXRef(id, note);
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
               instance.setContent(html);
             } 
           }).finally(() => {
@@ -853,65 +1183,55 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             instance.show();
           });
         }
-      } else {
-        // See if we can fetch a full url (with no hash to target)
-        // This is a special case and we should probably do some content thinning / targeting
-        fetch(url)
-        .then(res => res.text())
-        .then(html => {
-          const parser = new DOMParser();
-          const htmlDoc = parser.parseFromString(html, "text/html");
-          const note = htmlDoc.querySelector('main.content');
-          if (note !== null) {
-            // This should only happen for chapter cross references
-            // (since there is no id in the URL)
-            // remove the first header
-            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-              note.children[0].remove();
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
             }
-            const html = processXRef(null, note);
-            instance.setContent(html);
-          } 
-        }).finally(() => {
-          instance.enable();
-          instance.show();
-        });
-      }
-    }, function(instance) {
-    });
-  }
-      let selectedAnnoteEl;
-      const selectorForAnnotation = ( cell, annotation) => {
-        let cellAttr = 'data-code-cell="' + cell + '"';
-        let lineAttr = 'data-code-annotation="' +  annotation + '"';
-        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-        return selector;
-      }
-      const selectCodeLines = (annoteEl) => {
-        const doc = window.document;
-        const targetCell = annoteEl.getAttribute("data-target-cell");
-        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-        const lineIds = lines.map((line) => {
-          return targetCell + "-" + line;
-        })
-        let top = null;
-        let height = null;
-        let parent = null;
-        if (lineIds.length > 0) {
-            //compute the position of the single el (top and bottom and make a div)
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
             const el = window.document.getElementById(lineIds[0]);
-            top = el.offsetTop;
-            height = el.offsetHeight;
-            parent = el.parentElement.parentElement;
-          if (lineIds.length > 1) {
             const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-            height = bottom - top;
-          }
-          if (top !== null && height !== null && parent !== null) {
-            // cook up a div (if necessary) and position it 
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
             let div = window.document.getElementById("code-annotation-line-highlight");
             if (div === null) {
               div = window.document.createElement("div");
@@ -919,9 +1239,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
               div.style.position = 'absolute';
               parent.appendChild(div);
             }
-            div.style.top = top - 2 + "px";
-            div.style.height = height + 4 + "px";
-            div.style.left = 0;
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
             let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
             if (gutterDiv === null) {
               gutterDiv = window.document.createElement("div");
@@ -931,108 +1249,109 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
               const gutter = codeCell.querySelector('.code-annotation-gutter');
               gutter.appendChild(gutterDiv);
             }
-            gutterDiv.style.top = top - 2 + "px";
-            gutterDiv.style.height = height + 4 + "px";
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
           }
-          selectedAnnoteEl = annoteEl;
-        }
-      };
-      const unselectCodeLines = () => {
-        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-        elementsIds.forEach((elId) => {
-          const div = window.document.getElementById(elId);
-          if (div) {
-            div.remove();
-          }
-        });
-        selectedAnnoteEl = undefined;
-      };
-        // Handle positioning of the toggle
-    window.addEventListener(
-      "resize",
-      throttle(() => {
-        elRect = undefined;
-        if (selectedAnnoteEl) {
-          selectCodeLines(selectedAnnoteEl);
-        }
-      }, 10)
-    );
-    function throttle(fn, ms) {
-    let throttle = false;
-    let timer;
-      return (...args) => {
-        if(!throttle) { // first call gets through
-            fn.apply(this, args);
-            throttle = true;
-        } else { // all the others get throttled
-            if(timer) clearTimeout(timer); // cancel #2
-            timer = setTimeout(() => {
-              fn.apply(this, args);
-              timer = throttle = false;
-            }, ms);
-        }
-      };
-    }
-      // Attach click handler to the DT
-      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-      for (const annoteDlNode of annoteDls) {
-        annoteDlNode.addEventListener('click', (event) => {
-          const clickedEl = event.target;
-          if (clickedEl !== selectedAnnoteEl) {
-            unselectCodeLines();
-            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-            if (activeEl) {
-              activeEl.classList.remove('code-annotation-active');
-            }
-            selectCodeLines(clickedEl);
-            clickedEl.classList.add('code-annotation-active');
-          } else {
-            // Unselect the line
-            unselectCodeLines();
-            clickedEl.classList.remove('code-annotation-active');
-          }
-        });
-      }
-  const findCites = (el) => {
-    const parentEl = el.parentElement;
-    if (parentEl) {
-      const cites = parentEl.dataset.cites;
-      if (cites) {
-        return {
-          el,
-          cites: cites.split(' ')
         };
-      } else {
-        return findCites(el.parentElement)
-      }
-    } else {
-      return undefined;
-    }
-  };
-  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-  for (var i=0; i<bibliorefs.length; i++) {
-    const ref = bibliorefs[i];
-    const citeInfo = findCites(ref);
-    if (citeInfo) {
-      tippyHover(citeInfo.el, function() {
-        var popup = window.document.createElement('div');
-        citeInfo.cites.forEach(function(cite) {
-          var citeDiv = window.document.createElement('div');
-          citeDiv.classList.add('hanging-indent');
-          citeDiv.classList.add('csl-entry');
-          var biblioDiv = window.document.getElementById('ref-' + cite);
-          if (biblioDiv) {
-            citeDiv.innerHTML = biblioDiv.innerHTML;
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
           }
-          popup.appendChild(citeDiv);
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
         });
-        return popup.innerHTML;
-      });
+      }
     }
-  }
-});
-</script>
-<nav class="page-navigation">
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+<nav class="page-navigation" aria-label="Página">
   <div class="nav-page nav-page-previous">
       <a href="./summary.html" class="pagination-link" aria-label="Estructura del libro">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Estructura del libro</span>
