@@ -1101,7 +1101,7 @@ fig_verbos <- function() {
              fila(z + xs, b, altos, tonos, TRUE), Map(function(x) gorro(x, b + 0.4), z + xs + 0.05 * 0:3),
              list(redondo(z - 0.28, z + 0.68, b - 0.08, b + 1.15, 0.12, tono_azul), redondo(z + 0.77, z + 1.73, b - 0.08, b + 1.15, 0.12, tono_ocre),
                   fila(z + c(0, 0.42), b, altos[c(1, 3)], azul), fila(z + c(1.05, 1.47), b, altos[c(2, 4)], ocre)),
-             list(fila(z + c(0, 1.04), b, c(mean(altos[c(1, 3)]), mean(altos[c(2, 4)])), c(azul, ocre)), 
+             list(fila(z + c(0, 1.04), b, c(mean(altos[c(1, 3)]), mean(altos[c(2, 4)])), c(azul, ocre)),
                   linea(c(z + 0.27, z + 0.27), b + c(0, mean(altos[c(1, 3)])), tinta, 0.7), linea(c(z + 1.31, z + 1.31), b + c(0, mean(altos[c(2, 4)])), tinta, 0.7),
                   rotulo(z + c(0.32, 1.36), b + 0.3, "media", h = 0, tam = 2)))
   }
