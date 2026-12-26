@@ -301,7 +301,7 @@ bienestar %>%
 
 La conclusión no se mantiene. Con los valores registrados, el Centro tiene uno de los dos promedios más altos (2537), casi igual al del Oeste (2538). El error lo afecta más porque tiene el mayor porcentaje de valores faltantes, 6.5%, y cada uno se contó como cero.
 
-Reemplazar por el promedio de toda la base acercaría entre sí los promedios de las regiones y haría que los ingresos parecieran variar menos de lo que varían. Con un 5% de valores faltantes el cambio sería pequeño. En cualquier caso, el informe debe indicar cuántos valores faltan y qué se hizo con ellos.
+Reemplazar por el promedio de toda la base acercaría entre sí los promedios de las regiones y haría que los ingresos parecieran variar menos de lo que varían. Es lo que ocurre en la simulación {{< datafora ref datos-faltantes motivo=azar trato=media >}}, donde la desviación estándar baja de 831 a 693 soles. Con un 5% de valores faltantes el cambio sería pequeño. En cualquier caso, el informe debe indicar cuántos valores faltan y qué se hizo con ellos.
 
 ## Capítulo 4: Estadística descriptiva {.unnumbered}
 
@@ -552,9 +552,9 @@ En el capítulo, la distribución normal describe las medias de muchas muestras 
 
 **1. b.** Un nivel de confianza mayor utiliza un valor crítico mayor, lo que aumenta el margen de error. Para ganar confianza sin perder precisión se necesita una muestra más grande. Compáralos en la simulación {{< datafora ref intervalos-confianza >}}, cambiando solo el nivel de confianza.
 
-**2. d.** El p-valor se calcula suponiendo que $H_0$ es cierta. Por eso no puede ser la probabilidad de que $H_0$ sea verdadera, que es la interpretación errónea más extendida (opción a).
+**2. d.** El valor p se calcula suponiendo que $H_0$ es cierta. Por eso no puede ser la probabilidad de que $H_0$ sea verdadera, que es la interpretación errónea más extendida (opción a).
 
-**3. a.** El programa no tuvo efecto, así que $H_0$ era verdadera y el estudio la rechazó. La opción d es incorrecta porque un p-valor menor que $\alpha$ no garantiza que la decisión sea acertada: con $\alpha = 0.05$, el 5% de los contrastes en los que $H_0$ es cierta la rechaza.
+**3. a.** El programa no tuvo efecto, así que $H_0$ era verdadera y el estudio la rechazó. La opción d es incorrecta porque un valor p menor que $\alpha$ no garantiza que la decisión sea acertada: con $\alpha = 0.05$, el 5% de los contrastes en los que $H_0$ es cierta la rechaza.
 
 **4. b.** Con más datos disminuye el error estándar y es más fácil detectar un efecto real. La probabilidad que permanece en 0.05 es la del error tipo I, porque la fija el investigador. En la simulación {{< datafora ref tipos-error h1=0.65 >}}, con un apoyo real de 65%, pasar de 100 a 400 personas reduce el error tipo II de 73.9% a 34.2%.
 
@@ -569,7 +569,7 @@ prop.test(210, 350, conf.level = 0.95)
 prop.test(30, 50, conf.level = 0.95)
 ```
 
-En la primera, el intervalo va de 54.6% a 65.1% y no incluye el 50%, por lo que hay evidencia de que el apoyo es distinto de la mitad (p-valor de 0.0002). En la segunda va de 45.2% a 73.3%, incluye el 50% y el p-valor es de 0.203. Un mismo 60% puede bastar o no para rechazar $H_0$, según el tamaño de la muestra.
+En la primera, el intervalo va de 54.6% a 65.1% y no incluye el 50%, por lo que hay evidencia de que el apoyo es distinto de la mitad (valor p de 0.0002). En la segunda va de 45.2% a 73.3%, incluye el 50% y el valor p es de 0.203. Un mismo 60% puede bastar o no para rechazar $H_0$, según el tamaño de la muestra.
 
 **7.** `prop.test()` espera dos números: la cantidad de casos favorables y el total. R entendió que había 0.6 personas a favor de 350, lo que equivale a 0.0017. Hay que indicar el conteo:
 
@@ -599,9 +599,9 @@ t.test(bienestar_completo$ingreso_mensual)$conf.int
 
 El error frecuente es escribir `qt(0.95, ...)`. En un intervalo del 95%, el 5% restante se reparte entre las dos colas, y el límite superior deja 97.5% a su izquierda.
 
-**9.** La conclusión es incorrecta. Un p-valor de 0.203 indica que no hay evidencia suficiente para rechazar que el apoyo sea del 50%, pero no demuestra que lo sea. El intervalo de confianza, de 45.2% a 73.3%, es compatible con valores muy distintos. Una versión adecuada:
+**9.** La conclusión es incorrecta. Un valor p de 0.203 indica que no hay evidencia suficiente para rechazar que el apoyo sea del 50%, pero no demuestra que lo sea. El intervalo de confianza, de 45.2% a 73.3%, es compatible con valores muy distintos. Una versión adecuada:
 
-> En la muestra, 30 de 50 personas (60%) apoyan la ley. Con estos datos no se puede descartar que el apoyo en la población sea del 50% (p-valor de 0.203). El intervalo de confianza del 95% va de 45.2% a 73.3%, por lo que se necesita una muestra más grande para obtener una estimación precisa.
+> En la muestra, 30 de 50 personas (60%) apoyan la ley. Con estos datos no se puede descartar que el apoyo en la población sea del 50% (valor p de 0.203). El intervalo de confianza del 95% va de 45.2% a 73.3%, por lo que se necesita una muestra más grande para obtener una estimación precisa.
 
 ### Caso {.unnumbered .unlisted}
 
@@ -614,27 +614,27 @@ t.test(bienestar$acceso_a_servicios, mu = 85)
 mean(bienestar$acceso_a_servicios < 85) * 100
 ```
 
-> En las 1020 localidades analizadas, el acceso promedio a servicios básicos es de 87.4%. Se rechaza la hipótesis de que el promedio poblacional sea igual a la meta de 85% (p-valor menor que 0.001). Con un 95% de confianza, el promedio se encuentra entre 86.7% y 88.2%, es decir, entre 1.7 y 3.2 puntos por encima de la meta. La diferencia es estadísticamente significativa, aunque moderada. Además, 368 localidades (36.1%) tienen un acceso menor a 85%, un dato que el promedio no muestra.
+> En las 1020 localidades analizadas, el acceso promedio a servicios básicos es de 87.4%. Se rechaza la hipótesis de que el promedio poblacional sea igual a la meta de 85% (valor p menor que 0.001). Con un 95% de confianza, el promedio se encuentra entre 86.7% y 88.2%, es decir, entre 1.7 y 3.2 puntos por encima de la meta. La diferencia es estadísticamente significativa, aunque moderada. Además, 368 localidades (36.1%) tienen un acceso menor a 85%, un dato que el promedio no muestra.
 
-Un p-valor muy pequeño indica que la diferencia difícilmente se debe al azar, pero no que sea grande. Con más de mil casos, incluso diferencias pequeñas pueden resultar significativas.
+Un valor p muy pequeño indica que la diferencia difícilmente se debe al azar, pero no que sea grande. Con más de mil casos, incluso diferencias pequeñas pueden resultar significativas.
 
 ### Revisión {.unnumbered .unlisted}
 
 **11.** Los cálculos muestran que un resultado así es esperable aunque no ocurra nada especial en ese distrito:
 
 ```{r}
-# Contrastes con p-valor menor que 0.05 que se esperan por azar
+# Contrastes con valor p menor que 0.05 que se esperan por azar
 20 * 0.05
 
 # Probabilidad de encontrar al menos uno
 1 - 0.95^20
 ```
 
-Si la aprobación fuera del 50% en los 20 distritos, esperaríamos un p-valor menor que 0.05 en uno de ellos, y la probabilidad de encontrar al menos uno sería del 64%. La segunda oración confunde el p-valor con la probabilidad de que el resultado se deba al azar. El valor de 0.03 indica con qué frecuencia se obtendría un resultado igual o más extremo si la aprobación real fuera del 50%.
+Si la aprobación fuera del 50% en los 20 distritos, esperaríamos un valor p menor que 0.05 en uno de ellos, y la probabilidad de encontrar al menos uno sería del 64%. La segunda oración confunde el valor p con la probabilidad de que el resultado se deba al azar. El valor de 0.03 indica con qué frecuencia se obtendría un resultado igual o más extremo si la aprobación real fuera del 50%.
 
-> Se evaluó la aprobación de los alcaldes en 20 distritos. En 19 no se encontró evidencia de que fuera distinta del 50%. En el distrito restante el p-valor fue de 0.03. Al realizar 20 contrastes, un resultado como este puede aparecer por azar, así que debe tomarse como un indicio. Para comprobarlo se propone realizar una nueva encuesta en ese distrito, con una muestra más grande.
+> Se evaluó la aprobación de los alcaldes en 20 distritos. En 19 no se encontró evidencia de que fuera distinta del 50%. En el distrito restante el valor p fue de 0.03. Al realizar 20 contrastes, un resultado como este puede aparecer por azar, así que debe tomarse como un indicio. Para comprobarlo se propone realizar una nueva encuesta en ese distrito, con una muestra más grande.
 
-Informar solo el resultado significativo oculta los otros 19, que son necesarios para interpretarlo. Otra opción es usar un nivel de significancia más exigente. La corrección de Bonferroni, por ejemplo, divide 0.05 entre los 20 contrastes, y 0.03 queda muy por encima de 0.0025.
+Informar solo el resultado significativo oculta los otros 19, que son necesarios para interpretarlo. Otra opción es usar un nivel de significancia más exigente. La corrección de Bonferroni, por ejemplo, divide 0.05 entre los 20 contrastes, y 0.03 queda muy por encima de 0.0025. La simulación {{< datafora ref comparaciones-multiples k=7 >}} del capítulo 7 muestra el mismo problema: al comparar siete grupos de dos en dos, la probabilidad de cometer al menos un error tipo I es de 43.4%.
 
 ## Capítulo 7: Comparación de grupos {.unnumbered}
 
@@ -642,9 +642,9 @@ Informar solo el resultado significativo oculta los otros 19, que son necesarios
 
 **1. b.** La hipótesis nula expresa la ausencia de diferencia y se refiere a las medias poblacionales. La opción c usa las medias muestrales, que ya se conocen y no necesitan una hipótesis.
 
-**2. a.** El intervalo incluye el cero, así que los datos son compatibles con que no haya diferencia. También son compatibles con una diferencia de hasta 10 puntos, por lo que no se puede afirmar que las proporciones sean iguales (opción b).
+**2. a.** El intervalo incluye el cero, así que los datos son compatibles con que no haya diferencia. También son compatibles con una diferencia de hasta 10 puntos, por lo que no se puede afirmar que las proporciones sean iguales (opción b). Un caso parecido aparece en la simulación {{< datafora ref comparar-proporciones b=60.5 >}} con un apoyo rural de 60.5%: el intervalo va de -0.2 a 19.9 puntos.
 
-**3. d.** El p-valor es menor que 0.05 y se rechaza la hipótesis nula. No informa el tamaño de la diferencia. Tampoco permite atribuirla a la modalidad, porque los estudiantes la eligieron y los grupos podían ser distintos desde el inicio.
+**3. d.** El valor p es menor que 0.05 y se rechaza la hipótesis nula. No informa el tamaño de la diferencia. Tampoco permite atribuirla a la modalidad, porque los estudiantes la eligieron y los grupos podían ser distintos desde el inicio.
 
 **4. a.** El remuestreo construye la distribución del estadístico a partir de los propios datos. Por esa misma razón, si la muestra está sesgada, los resultados también lo estarán. Tampoco agrega información: en la simulación {{< datafora ref bootstrap >}}, el intervalo casi no cambia al pasar de 200 a 5000 remuestras.
 
@@ -654,7 +654,7 @@ i)  t para muestras pareadas, porque cada paciente se mide dos veces.
 ii) ANOVA, porque se comparan las medias de tres grupos.
 iii) Chi-cuadrado, porque las dos variables son categóricas.
 iv) t para muestras independientes, porque se comparan las medias de dos grupos distintos.
-v)  Mann-Whitney, porque los grupos son pequeños y la media es sensible a los valores atípicos.
+v)  Mann-Whitney, porque los grupos son pequeños y la media es sensible a los valores atípicos. La simulación {{< datafora ref rangos extra=60 >}} permite comparar esta prueba con la prueba t.
 
 Dos preguntas orientan la elección: si la variable respuesta es numérica o categórica, y cuántos grupos hay y si sus casos están relacionados.
 
@@ -673,7 +673,7 @@ t.test(rendimiento$después, rendimiento$antes,
        paired = TRUE)$conf.int
 ```
 
-La diferencia promedio es la misma en ambos casos (9.3 puntos), pero el intervalo pareado es más estrecho: de 7.1 a 11.5 puntos, frente a uno de 4.2 a 14.4. La prueba pareada analiza el cambio de cada estudiante y descarta las diferencias de nivel que ya existían entre ellos.
+La diferencia promedio es la misma en ambos casos (9.3 puntos), pero el intervalo pareado es más estrecho: de 7.1 a 11.5 puntos, frente a uno de 4.2 a 14.4. La prueba pareada analiza el cambio de cada estudiante y descarta las diferencias de nivel que ya existían entre ellos. En la simulación {{< datafora ref muestras-relacionadas >}} puedes ver los dos intervalos con estos mismos datos.
 
 **7.** La tabla contiene la proporción de cada tipo de empleo dentro de cada nivel educativo:
 
@@ -684,7 +684,7 @@ prop.table(tabla, margin = 1)
 chisq.test(tabla)
 ```
 
-> El empleo formal es más frecuente a mayor nivel educativo: lo tiene el 41.2% de las personas con educación básica, el 52.3% de las que tienen educación media y el 59.4% de las que tienen educación superior. La asociación entre ambas variables es estadísticamente significativa ($\chi^2 = 10.28$, 2 grados de libertad, p-valor de 0.006).
+> El empleo formal es más frecuente a mayor nivel educativo: lo tiene el 41.2% de las personas con educación básica, el 52.3% de las que tienen educación media y el 59.4% de las que tienen educación superior. La asociación entre ambas variables es estadísticamente significativa ($\chi^2 = 10.28$, 2 grados de libertad, valor p de 0.006).
 
 La prueba indica que existe una asociación. Los porcentajes muestran su dirección y su tamaño, y por eso se reportan juntos.
 
@@ -695,7 +695,7 @@ anova_region = aov(ingreso_mensual ~ region, data = bienestar)
 summary(anova_region)
 ```
 
-El p-valor es de 0.595, por lo que no hay evidencia de que el ingreso promedio difiera entre las regiones. No corresponde aplicar la prueba de Tukey, que sirve para identificar qué grupos difieren cuando el ANOVA es significativo. Hacer diez pruebas t, una por cada par de regiones, aumentaría la probabilidad de cometer un error tipo I.
+El valor p es de 0.595, por lo que no hay evidencia de que el ingreso promedio difiera entre las regiones. No corresponde aplicar la prueba de Tukey, que sirve para identificar qué grupos difieren cuando el ANOVA es significativo. Hacer diez pruebas t, una por cada par de regiones, aumentaría la probabilidad de cometer un error tipo I.
 
 **9.** Los espacios se completan con `zona`, `bootstrap` y `diff in means`:
 
@@ -736,7 +736,7 @@ satisfaccion %>%
 t.test(satisfaccion ~ zona, data = satisfaccion)
 ```
 
-> La satisfacción promedio con el gobierno local es de 5.5 puntos en las zonas rurales (97 personas) y de 3.7 en las urbanas (103 personas), en una escala de 1 a 10. La diferencia de 1.8 puntos es estadísticamente significativa (p-valor menor que 0.001), con un intervalo de confianza del 95% de 1.4 a 2.3 puntos. En el ejercicio 9 no se encontró evidencia de que los ingresos promedio difieran entre las zonas, por lo que el ingreso no parece explicar esta brecha por sí solo. Los datos no permiten atribuirla a la zona de residencia, porque no se consideraron otras características, como la edad o la calidad de los servicios.
+> La satisfacción promedio con el gobierno local es de 5.5 puntos en las zonas rurales (97 personas) y de 3.7 en las urbanas (103 personas), en una escala de 1 a 10. La diferencia de 1.8 puntos es estadísticamente significativa (valor p menor que 0.001), con un intervalo de confianza del 95% de 1.4 a 2.3 puntos. En el ejercicio 9 no se encontró evidencia de que los ingresos promedio difieran entre las zonas, por lo que el ingreso no parece explicar esta brecha por sí solo. Los datos no permiten atribuirla a la zona de residencia, porque no se consideraron otras características, como la edad o la calidad de los servicios.
 
 El capítulo 8 presenta la regresión múltiple, que permite analizar la zona y el ingreso en un mismo modelo.
 
@@ -768,7 +768,7 @@ t.test(diferencias)
 wilcox.test(diferencias, conf.int = TRUE, exact = FALSE)
 ```
 
-La primera oración no se sostiene, porque 7 de los 50 estudiantes bajaron su puntaje. La segunda es correcta. La tercera confunde el p-valor con el tamaño de la diferencia: un p-valor pequeño indica que el cambio promedio difícilmente se debe al azar, y su tamaño se lee en los 9.3 puntos y en su intervalo. La recomendación tampoco se sostiene. No hubo un grupo de comparación, así que el aumento pudo deberse a la práctica con el examen o a las clases regulares. Además, los estudiantes se inscribieron por decisión propia y podían estar más motivados que los demás.
+La primera oración no se sostiene, porque 7 de los 50 estudiantes bajaron su puntaje. La segunda es correcta. La tercera confunde el valor p con el tamaño de la diferencia: un valor p pequeño indica que el cambio promedio difícilmente se debe al azar, y su tamaño se lee en los 9.3 puntos y en su intervalo. La recomendación tampoco se sostiene. No hubo un grupo de comparación, así que el aumento pudo deberse a la práctica con el examen o a las clases regulares. Además, los estudiantes se inscribieron por decisión propia y podían estar más motivados que los demás.
 
 La prueba de Shapiro-Wilk rechaza la normalidad de las diferencias, y el histograma muestra un grupo pequeño de estudiantes que bajó su puntaje. Con 50 casos, la prueba t sigue siendo razonable para la media. La prueba de Wilcoxon lleva a la misma conclusión, por lo que la decisión no depende de la prueba elegida.
 
@@ -836,7 +836,7 @@ unname(b["ingreso"]) * 1000
 unname(b["ingreso"] + b["ingreso:zonaurbana"]) * 1000
 ```
 
-En la zona rural, que es el grupo de referencia, 1000 soles más de ingreso se asocian con 1.08 puntos más de satisfacción. En la urbana, con 0.40 puntos. El error frecuente es leer `ingreso:zonaurbana` como la pendiente urbana: es la diferencia entre ambas pendientes, y por eso se suma a la de referencia.
+En la zona rural, que es el grupo de referencia, 1000 soles más de ingreso se asocian con 1.08 puntos más de satisfacción. En la urbana, con 0.40 puntos. El error frecuente es leer `ingreso:zonaurbana` como la pendiente urbana: es la diferencia entre ambas pendientes, y por eso se suma a la de referencia. La simulación {{< datafora ref interaccion >}} muestra las dos pendientes y su diferencia, -0.69.
 
 ### Caso {.unnumbered .unlisted}
 
@@ -866,7 +866,7 @@ summary(modelo_ingreso)
 plot(modelo_ingreso, which = 1)
 ```
 
-> En una muestra de 500 personas, la edad es la única característica del modelo que se asocia de forma significativa con el ingreso. Por cada año adicional, el ingreso aumenta en promedio 50.1 unidades, con la educación y el género constantes (p-valor menor que 0.001). No hay evidencia de que el ingreso difiera entre los niveles educativos ni entre los géneros: sus p-valores son mayores que 0.7. El $R^2$ ajustado es de 0.462, es decir, el modelo explica cerca del 46% de la variabilidad del ingreso. Los datos son observacionales y pueden faltar variables relevantes, como la experiencia laboral o la ocupación, que suelen variar con la edad. Por esa razón, la asociación no demuestra que cumplir años cause un mayor ingreso.
+> En una muestra de 500 personas, la edad es la única característica del modelo que se asocia de forma significativa con el ingreso. Por cada año adicional, el ingreso aumenta en promedio 50.1 unidades, con la educación y el género constantes (valor p menor que 0.001). No hay evidencia de que el ingreso difiera entre los niveles educativos ni entre los géneros: sus valores p son mayores que 0.7. El $R^2$ ajustado es de 0.462, es decir, el modelo explica cerca del 46% de la variabilidad del ingreso. Los datos son observacionales y pueden faltar variables relevantes, como la experiencia laboral o la ocupación, que suelen variar con la edad. Por esa razón, la asociación no demuestra que cumplir años cause un mayor ingreso.
 
 Los residuos se reparten alrededor de cero sin formar una curva marcada, lo que es compatible con una relación lineal. Que la educación no resulte significativa en estos datos no implica que carezca de relación con el ingreso en otras poblaciones.
 
@@ -915,7 +915,7 @@ summary(modelo_log)$r.squared
 unname(coef(modelo_log)[2] * log(2))
 ```
 
-Los residuos forman una curva, porque la esperanza de vida aumenta rápido entre los países de menor PIB per cápita y despacio entre los más ricos. El p-valor pequeño indica que hay una relación, y no que una recta sea la forma adecuada de describirla. La predicción para 60 000 dólares está fuera del rango de los datos, cuyo máximo es 49 357. El $R^2$ de 46.1% es la proporción de la variabilidad que explica el modelo, y no el porcentaje de países en los que acierta. Con el logaritmo, sube a 65.4%.
+Los residuos forman una curva, porque la esperanza de vida aumenta rápido entre los países de menor PIB per cápita y despacio entre los más ricos. El valor p pequeño indica que hay una relación, y no que una recta sea la forma adecuada de describirla. La predicción para 60 000 dólares está fuera del rango de los datos, cuyo máximo es 49 357. El $R^2$ de 46.1% es la proporción de la variabilidad que explica el modelo, y no el porcentaje de países en los que acierta. Con el logaritmo, sube a 65.4%.
 
 > En 2007, los países con mayor PIB per cápita tenían una esperanza de vida más alta. La relación no es lineal: la diferencia entre países es grande cuando el PIB per cápita es bajo y pequeña cuando es alto. Según un modelo con el logaritmo del PIB per cápita, que explica el 65.4% de la variabilidad, un país con el doble de PIB per cápita que otro tiene una esperanza de vida 5.0 años mayor, en promedio. Los datos llegan hasta 49 357 dólares y no permiten hacer predicciones más allá de ese valor. Tampoco demuestran que aumentar el PIB per cápita alargue la vida.
 

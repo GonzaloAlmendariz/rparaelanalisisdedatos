@@ -56,6 +56,9 @@ const CASOS = [
   ["regr", "interaccion", { modelo: "aditivo", ref: 1 }, "es de 1.73 puntos con cualquier ingreso", ["1.73 puntos"]],
   ["regr", "interaccion", { ref: 1 }, "es de 0.38 puntos entre quienes ganan 1000", ["0.38 puntos"]],
   ["regr", "interaccion", { ref: 5 }, "de 3.13 entre quienes ganan 5000", ["3.13 puntos"]],
+  ["solucionario", "datos-faltantes", { motivo: "azar", trato: "media" }, "baja de 831 a 693 soles", ["831", "693"]],
+  ["solucionario", "comparaciones-multiples", { k: 7 }, "error tipo I es de 43.4%", ["43.4 %"]],
+  ["solucionario", "comparar-proporciones", { b: 60.5 }, "va de -0.2 a 19.9 puntos", ["−0.2 a 19.9"]],
   ["solucionario", "tipos-error", { h1: 0.65 }, "de 73.9%", ["73.9 %"]],
   ["solucionario", "tipos-error", { h1: 0.65, n: 400 }, "a 34.2%", ["34.2 %"]],
 ];

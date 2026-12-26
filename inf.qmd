@@ -1289,7 +1289,7 @@ b)  Más amplio
 c)  Igual
 d)  Más estrecho o más amplio, según la desviación estándar
 
-**2.** ¿Qué representa el p-valor en un contraste de hipótesis?
+**2.** ¿Qué representa el valor p en un contraste de hipótesis?
 
 a)  La probabilidad de que $H_0$ sea verdadera, dado el resultado observado
 b)  La probabilidad de cometer un error tipo II
@@ -1301,7 +1301,7 @@ d)  La probabilidad de obtener un resultado igual o más extremo que el observad
 a)  Un error tipo I, porque se rechazó una $H_0$ verdadera
 b)  Un error tipo II, porque no se rechazó una $H_0$ falsa
 c)  Un error tipo II, porque se rechazó una $H_0$ verdadera
-d)  Ningún error, porque el p-valor fue menor que $\alpha$
+d)  Ningún error, porque el valor p fue menor que $\alpha$
 
 **4.** Un equipo aumenta el tamaño de su muestra de 100 a 400 personas y mantiene $\alpha = 0.05$. ¿Qué ocurre con la probabilidad de cometer un error tipo II?
 
@@ -1353,7 +1353,7 @@ media - valor_critico * error_estandar
 media + valor_critico * error_estandar
 ```
 
-**9.** Una encuesta contrasta si el apoyo a una ley es distinto del 50% y obtiene un p-valor de 0.203, con 30 personas a favor de 50. El informe concluye: "Se demostró que la población está dividida por la mitad". ¿Es correcta la conclusión? Redacta una versión adecuada.
+**9.** Una encuesta contrasta si el apoyo a una ley es distinto del 50% y obtiene un valor p de 0.203, con 30 personas a favor de 50. El informe concluye: "Se demostró que la población está dividida por la mitad". ¿Es correcta la conclusión? Redacta una versión adecuada.
 
 ### Caso {.unnumbered .unlisted}
 
@@ -1366,11 +1366,11 @@ iv) Un promedio superior a la meta puede ocultar localidades que no la alcanzan.
 
 ### Revisión {.unnumbered .unlisted}
 
-**11.** Una consultora encuesta a los habitantes de 20 distritos y evalúa, en cada uno, si la aprobación de su alcalde es distinta del 50%. En 19 distritos el p-valor es mayor que 0.05. En el distrito restante es de 0.03, y el informe solo presenta ese resultado:
+**11.** Una consultora encuesta a los habitantes de 20 distritos y evalúa, en cada uno, si la aprobación de su alcalde es distinta del 50%. En 19 distritos el valor p es mayor que 0.05. En el distrito restante es de 0.03, y el informe solo presenta ese resultado:
 
 > Se demostró que la aprobación en este distrito es distinta del 50%. La probabilidad de que el resultado se deba al azar es de apenas 3%.
 
-i)  Supón que la aprobación real es del 50% en los 20 distritos. ¿En cuántos esperarías un p-valor menor que 0.05?
-ii) En esa misma situación, calcula la probabilidad de encontrar al menos un p-valor menor que 0.05 con `1 - 0.95^20`. Supón que los contrastes son independientes.
+i)  Supón que la aprobación real es del 50% en los 20 distritos. ¿En cuántos esperarías un valor p menor que 0.05?
+ii) En esa misma situación, calcula la probabilidad de encontrar al menos un valor p menor que 0.05 con `1 - 0.95^20`. Supón que los contrastes son independientes.
 iii) ¿Qué error de interpretación tiene la segunda oración del informe?
 iv) Redacta de nuevo el informe con la información que falta y propón cómo comprobar el resultado de ese distrito.

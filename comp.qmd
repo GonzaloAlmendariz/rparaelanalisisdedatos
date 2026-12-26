@@ -2347,9 +2347,9 @@ b)  La aprobación es igual en ambas regiones.
 c)  Se rechaza la hipótesis nula, porque casi todo el intervalo es positivo.
 d)  La diferencia es de 10 puntos porcentuales.
 
-**3.** Un estudio compara el rendimiento de estudiantes que eligieron clases presenciales con el de quienes eligieron clases virtuales. Con $\alpha = 0.05$, obtiene un p-valor de 0.03. ¿Qué se puede concluir?
+**3.** Un estudio compara el rendimiento de estudiantes que eligieron clases presenciales con el de quienes eligieron clases virtuales. Con $\alpha = 0.05$, obtiene un valor p de 0.03. ¿Qué se puede concluir?
 
-a)  No se rechaza la hipótesis nula, porque el p-valor es menor que 0.05.
+a)  No se rechaza la hipótesis nula, porque el valor p es menor que 0.05.
 b)  La diferencia entre los grupos es del 3%.
 c)  La modalidad es la causa de la diferencia de rendimiento.
 d)  Hay evidencia de una diferencia entre las medias de ambos grupos.
@@ -2358,7 +2358,7 @@ d)  Hay evidencia de una diferencia entre las medias de ambos grupos.
 
 a)  Permiten hacer inferencia sin suponer una distribución teórica para el estadístico.
 b)  Corrigen los sesgos de una muestra mal seleccionada.
-c)  Siempre producen p-valores más pequeños que las pruebas paramétricas.
+c)  Siempre producen valores p más pequeños que las pruebas paramétricas.
 d)  Aumentan la información disponible, porque generan datos nuevos.
 
 **5.** Elige la prueba adecuada para cada situación entre las siguientes: t para muestras independientes, t para muestras pareadas, ANOVA, chi-cuadrado y Mann-Whitney.
@@ -2391,7 +2391,7 @@ prop.table(tabla, margin = 1)
 chisq.test(tabla)
 ```
 
-Ejecuta el código y redacta dos oraciones con el resultado. Incluye los porcentajes y el p-valor.
+Ejecuta el código y redacta dos oraciones con el resultado. Incluye los porcentajes y el valor p.
 
 **8.** Este código intenta comparar el ingreso promedio de las cinco regiones de `datos_bienestar.csv`, pero produce un error:
 
@@ -2427,14 +2427,14 @@ quantile(bootstrap_ingreso$stat, c(0.025, 0.975))
 **10.** Con los datos del ejercicio anterior, responde: ¿la satisfacción con el gobierno local es distinta en las zonas rurales y urbanas?
 
 i)  Elige un gráfico para comparar las dos distribuciones.
-ii) Calcula la media de cada zona, el intervalo de confianza de la diferencia y el p-valor.
+ii) Calcula la media de cada zona, el intervalo de confianza de la diferencia y el valor p.
 iii) Escribe un párrafo de cuatro o cinco oraciones con la respuesta. Incluye el tamaño de la diferencia, tu resultado del ejercicio 9 y una limitación del análisis.
 
 ### Revisión {.unnumbered .unlisted}
 
 **11.** Los 50 estudiantes de `rendimiento.csv` se inscribieron en el programa educativo por decisión propia. El equipo que lo organizó presenta este informe:
 
-> El programa mejoró el rendimiento de todos los participantes. El puntaje promedio aumentó de 48.4 a 57.7 puntos ($p < 0.001$). Como el p-valor es tan pequeño, el efecto del programa es muy grande. Recomendamos aplicarlo en todos los colegios del país.
+> El programa mejoró el rendimiento de todos los participantes. El puntaje promedio aumentó de 48.4 a 57.7 puntos ($p < 0.001$). Como el valor p es tan pequeño, el efecto del programa es muy grande. Recomendamos aplicarlo en todos los colegios del país.
 
 i)  Comprueba las cifras con los datos. Cuenta cuántos estudiantes subieron su puntaje y cuántos lo bajaron.
 ii) Revisa el informe oración por oración e indica cuáles se sostienen con estos datos y cuáles no.
