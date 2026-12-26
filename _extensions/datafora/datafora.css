@@ -29,6 +29,8 @@
 }
 .datafora p, .datafora dl, .datafora dd, .datafora ul { margin: 0; }
 main.content .datafora p { text-align: left; hyphens: manual; }
+/* Dentro del libro, los párrafos, las listas y los desplegables tienen márgenes propios que aquí separarían de más */
+main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom: 0; }
 
 /* Encabezado */
 .df-cabeza {
@@ -50,7 +52,7 @@ main.content .datafora p { text-align: left; hyphens: manual; }
 @container (max-width: 520px) {
   .df-cabeza { padding: 11px 14px; }
   .df-marca { order: 0; width: 100%; margin-left: 0 !important; font-size: var(--df-t-nota); }
-  .datafora a.df-enlace { margin-left: 0; }
+  .datafora a.df-enlace { margin: 6px 0 2px; }
 }
 
 /* Cuerpo: resultado y gráfico a la izquierda, panel de controles a la derecha si cabe */
@@ -259,6 +261,7 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
 .df-bienvenida img { flex: none; width: auto; height: 210px; }
 .df-bienvenida div { max-width: 46ch; font-size: var(--df-t-cuerpo); }
 main.content .datafora-panel p { text-align: left; hyphens: manual; }
+main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 10px; }
 .df-bienvenida p { margin: 0 0 10px; }
 .df-bienvenida .df-avance { margin: 0; font-size: var(--df-t-cuerpo); font-weight: 600; font-variant-numeric: tabular-nums; }
 .df-buscar label { display: block; margin: 0 0 6px; font-size: var(--df-t-control); font-weight: 600; }
@@ -283,6 +286,9 @@ main.content .datafora-panel p { text-align: left; hyphens: manual; }
 .df-tarjeta-pie { padding: 4px 14px 0; font-size: var(--df-t-control); line-height: 1.4; color: var(--df-tinta-2); }
 .df-tarjeta-retos { margin-top: auto; padding: 8px 14px 12px; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
 @container (max-width: 519px) {
+  /* En el teléfono, los resultados aparecen justo debajo del campo */
+  .df-buscar { order: -1; }
+  .df-buscando .df-bienvenida { display: none; }
   .df-bienvenida { flex-direction: column; align-items: flex-start; gap: 12px; }
   .df-bienvenida img { height: 170px; }
   .df-tarjetas { gap: 10px; }
