@@ -22,7 +22,7 @@
       porque: "Un continente sin filas después de <code>filter()</code> ya no forma un grupo." },
   ];
   R["datos-faltantes"] = [
-    { texto: "Quienes más ganan no declaran su ingreso. ¿Qué ocurre con la media si se completan los datos faltantes con la media de quienes respondieron?", ops: ["Se acerca a la real", "Queda igual que al eliminar las filas", "Se aleja más de la real"], correcta: 1,
+    { texto: "Quienes más ganan no declaran su ingreso. ¿Qué ocurre con la media si se completan los datos faltantes con la media de quienes respondieron?", ops: ["Se acerca más a la media real", "Queda igual que al eliminar las filas", "Se aleja más de la media real"], correcta: 1,
       porque: "Agregar valores iguales a la media no la cambia. El sesgo se mantiene y la desviación estándar se reduce." },
     { texto: "Con 40\u00a0% o más de los ingresos sin registrar y menos respuestas de quienes más estudiaron, consigue una media a 100 soles o menos de la real.", cumple: (e, d) => e.motivo === "educacion" && e.falta >= 0.395 && Math.abs(d.media - d.real) <= 100,
       porque: "La educación se conoce para todas las personas y explica por qué faltan los datos. Por eso sirve para estimar los ingresos." },
@@ -62,11 +62,11 @@
       porque: "Un caso muy alejado de la recta la oculta. Conviene mirar el gráfico antes de reportar el número." },
   ];
   R["grandes-numeros"] = [
-    { texto: "El 3 no ha salido en los últimos diez lanzamientos de un dado justo. ¿Qué pasa con su probabilidad en el siguiente?", ops: ["Sube", "Sigue siendo 1 de 6", "Baja"], correcta: 1,
+    { texto: "El 3 no ha salido en los últimos diez lanzamientos de un dado justo. ¿Qué pasa con su probabilidad en el siguiente?", ops: ["Sube, porque el 3 está atrasado", "Sigue siendo 1 de 6", "Baja, porque el dado evita el 3"], correcta: 1,
       porque: "El dado no tiene memoria. La proporción se acerca a su valor porque cada racha pesa menos entre muchos lanzamientos." },
     { texto: "Lanza el dado trucado las veces necesarias para distinguirlo del justo: 1000 o más.", cumple: (e) => e.dado === "trucado" && e.total >= 1000,
       porque: "Con pocos lanzamientos, los dos dados se confunden. Con muchos, el 3 se acerca a 25\u00a0%." },
-    { texto: "Se lanza un dado justo 10\u00a0000 veces. ¿Cuántas veces saldrá el 3?", ops: ["Exactamente 1667", "Cerca de 1667, con una diferencia de algunas decenas", "Cualquier cantidad entre 1000 y 2500"], correcta: 1,
+    { texto: "Se lanza un dado justo 10\u00a0000 veces. ¿Cuántas veces saldrá el 3?", ops: ["Exactamente 1667, porque son muchos lanzamientos", "Cerca de 1667, con una diferencia de decenas", "Cualquier cantidad entre 1000 y 2500 es posible"], correcta: 1,
       pistas: ["La proporción se acerca a 16.7\u00a0%, pero el azar no desaparece. Lanza 10\u00a0000 veces y repite.", null, "Sería una proporción de 10 a 25\u00a0%. Observa cuánto varía la línea después de 1000 lanzamientos."],
       porque: "La cantidad suele alejarse unas 37 unidades de 1667. Entre 10\u00a0000 lanzamientos, eso cambia la proporción en menos de medio punto." },
   ];
@@ -103,7 +103,7 @@
       porque: "Alrededor de 800 lo contienen: el nivel de confianza describe al procedimiento repetido." },
   ];
   R["valor-p"] = [
-    { texto: "¿Qué significa un valor p de 0.04?", ops: ["H\u2080 tiene 4\u00a0% de probabilidad de ser cierta", "Si H\u2080 fuera cierta, 4 de cada 100 muestras darían un resultado así o más extremo", "Hay 4\u00a0% de probabilidad de que el resultado se repita"], correcta: 1,
+    { texto: "¿Qué significa un valor p de 0.04?", ops: ["Según los datos de la muestra, H\u2080 tiene 4\u00a0% de probabilidad de ser cierta", "Si H\u2080 fuera cierta, 4 de cada 100 muestras darían un resultado así o más extremo", "Hay 4\u00a0% de probabilidad de obtener el mismo resultado en otra encuesta"], correcta: 1,
       porque: "El valor p parte de que H\u2080 es cierta y mide qué tan raro sería el resultado. No es la probabilidad de H\u2080." },
     { texto: "Con un apoyo de 55\u00a0% en la encuesta, un \u03b1 de 5\u00a0% y la alternativa distinta, rechaza H\u2080.", cumple: (e, d) => igual(e.obs, 0.55) && igual(e.alfa, 0.05) && e.cola === "distinta" && d.p <= 0.05,
       porque: "La misma diferencia de 5 puntos resulta significativa si la muestra es más grande." },
@@ -168,7 +168,7 @@
       porque: "Hay 20 formas de repartir seis rangos entre dos grupos de tres. Las dos más extremas dan 2/20 = 0.10, y ningún resultado puede dar menos." },
   ];
   R["chi-cuadrado"] = [
-    { texto: "Si se duplica el número de personas y los porcentajes se mantienen, ¿qué pasa con \u03c7²?", ops: ["No cambia", "Se duplica aproximadamente", "Se reduce a la mitad"], correcta: 1,
+    { texto: "Si se duplica el número de personas y los porcentajes se mantienen, ¿qué pasa con \u03c7²?", ops: ["No cambia", "Se duplica", "Se reduce a la mitad"], correcta: 1,
       porque: "\u03c7² crece con el tamaño de la muestra. Por eso no mide qué tan fuerte es la relación." },
     { texto: "Con 500 personas, baja \u03c7² a menos de 1.", cumple: (e, d) => Math.round(e.n) === 500 && d.chi < 1,
       porque: "Ocurre cuando los tres niveles tienen casi el mismo porcentaje de empleo informal." },
@@ -189,12 +189,12 @@
       porque: "Toda permutación daría una diferencia igual o mayor que 0. Compruébalo con una diferencia de 0." },
     { texto: "Con una diferencia de 2 horas o menos y 100 permutaciones o más, consigue un valor p de 0.05 o menos.", cumple: (e, d) => e.dif <= 2.001 && e.total >= 100 && d.p <= 0.05,
       porque: "Con más personas por grupo, las permutaciones dan diferencias más pequeñas." },
-    { texto: "¿Por qué se reparten de nuevo las etiquetas de los grupos?", ops: ["Para que los dos grupos tengan la misma media", "Para reunir más datos de cada persona", "Porque, si H\u2080 es cierta, la etiqueta no se relaciona con las horas"], correcta: 2,
+    { texto: "¿Por qué se reparten de nuevo las etiquetas de los grupos?", ops: ["Para que los dos grupos queden con la misma media de horas", "Para reunir más datos sin tener que encuestar a más personas", "Porque, si H\u2080 es cierta, la etiqueta no se relaciona con las horas"], correcta: 2,
       pistas: ["Las medias cambian en cada permutación y casi nunca son iguales.", "Las horas de cada persona son siempre las mismas. Solo cambia el grupo que se le asigna.", null],
       porque: "Cada permutación muestra una diferencia que podría aparecer sin ninguna relación entre el grupo y las horas. La observada se compara con todas ellas." },
   ];
   R["recta-regresion"] = [
-    { texto: "¿Qué recta es la de mínimos cuadrados?", ops: ["La que pasa por más puntos", "La que hace menor la suma de los residuos al cuadrado", "La que une el primer punto con el último"], correcta: 1,
+    { texto: "¿Qué recta es la de mínimos cuadrados?", ops: ["La que pasa por la mayor cantidad de puntos", "La que hace menor la suma de los residuos al cuadrado", "La que deja la misma cantidad de puntos a cada lado"], correcta: 1,
       porque: "Puede no pasar por ningún punto." },
     { texto: "Ajusta la recta a mano hasta que la suma de cuadrados supere a la mínima en 5\u00a0% o menos.", cumple: (e, d) => { const x = d.sce / d.minima - 1; return x < 0.05 && x > 1e-9; },
       porque: "Hay muchas rectas casi tan buenas como la mejor. El intervalo de confianza de la pendiente describe esa incertidumbre." },
@@ -210,7 +210,7 @@
       porque: "Con residuos más pequeños, la distancia permite estimar mejor el precio. La recta y su pendiente son las mismas." },
   ];
   R["plano-regresion"] = [
-    { texto: "En el modelo simple, el precio baja 2.2 decenas de miles de TWD por kilómetro. Al agregar las tiendas, baja 1.7. ¿Por qué cambia?", ops: ["Las viviendas alejadas también tienen menos tiendas", "Hay menos viviendas en el modelo", "Cambia la unidad de la distancia"], correcta: 0,
+    { texto: "En el modelo simple, el precio baja 2.2 decenas de miles de TWD por kilómetro. Al agregar las tiendas, baja 1.7. ¿Por qué cambia?", ops: ["Las viviendas alejadas también tienen menos tiendas", "Hay menos viviendas en el modelo", "La distancia se mide en otra unidad en el segundo modelo"], correcta: 0,
       porque: "El modelo simple atribuye a la distancia una parte de la diferencia que corresponde a las tiendas." },
     { texto: "Gira el gráfico hasta que el plano se vea como una recta.", cumple: (e, d) => Math.abs(d.frente) < 0.035,
       porque: "Desde ese lado, los residuos se ven como en la regresión simple: son distancias verticales a una recta." },
@@ -249,11 +249,11 @@
   const revision = (id, caso, texto, ops, correcta, porque, dice) => R[id].push({ caso, texto, ops, correcta, porque, dice });
   revision("muestreo", { metodo: "conveniencia", n: 120 },
     "Un informe encuestó a 120 personas en la plaza del barrio F y concluye que 77.5\u00a0% del distrito apoya la propuesta.",
-    ["Hace falta encuestar a más personas en la plaza", "La muestra solo representa a quienes están cerca de la plaza", VALIDA], 1,
+    ["Hace falta encuestar a más personas de esa misma plaza", "La muestra solo representa a quienes están cerca de la plaza", VALIDA], 1,
     "En el distrito el apoyo es de 50.5\u00a0%. Con más personas del mismo lugar, el error se mantiene.", (e, d, c) => c.includes("77.5"));
   revision("verbos-dplyr", { av: 6, filtro: "vida50", resumen: "media", orden: "desc" },
     "Con esta tabla se informa que la esperanza de vida media de los países africanos de la base es de 54.1 años.",
-    ["El filtro quitó a un país africano antes de calcular la media", "La media se debe calcular después de <code>arrange()</code>", VALIDA], 0,
+    ["El filtro quitó a un país africano antes de calcular la media", "La media solo se puede calcular después de ordenar los países", VALIDA], 0,
     "Nigeria tiene 46.9 años y no pasa el filtro <code>lifeExp &gt; 50</code>. La cifra describe solo a Kenia. Conviene revisar qué casos quedan fuera antes de resumir.");
   revision("datos-faltantes", { motivo: "ingreso", trato: "eliminar", falta: 0.3, n: 120, semilla: 3 },
     "En una encuesta, 36 de 120 personas no declararon su ingreso. El informe elimina esas filas e indica que el ingreso medio es de 2118 soles.",
@@ -269,7 +269,7 @@
     "Con intervalos de 5 años o menos se distingue un segundo grupo de países con esperanza de vida baja. Conviene probar varios anchos antes de describir la forma.");
   revision("graficos-escalas", { variable: "pib", forma: "barras", inicio: 2500, orden: "nombre" },
     "Un informe muestra este gráfico y concluye que el PIB per cápita medio de Oceanía es más de 40 veces el de África.",
-    [VALIDA, "La conclusión se basa en la altura de las barras, y el eje no empieza en 0", "Los continentes debían ordenarse de mayor a menor"], 1,
+    [VALIDA, "La conclusión se basa en la altura de las barras, y el eje no empieza en 0", "Los continentes debían ordenarse de mayor a menor para comparar sus valores"], 1,
     "Los valores son 29 810 y 3089 dólares: el de Oceanía es 9.7 veces el de África.", (e, d) => d.dibujo > 40 && Math.abs(d.razon - 9.65) < 0.05);
   revision("correlacion", { forma: "lineal", r: 0, n: 10, atipico: true, ax: 4, ay: 4 },
     "La correlación es de 0.62. Se concluye que las dos variables aumentan juntas.",
@@ -277,43 +277,43 @@
     "Sin el caso atípico, la correlación es 0. El número por sí solo no lo muestra, el gráfico sí.", (e, d, c) => c.includes("0.62"));
   revision("grandes-numeros", { dado: "justo", total: 10 },
     "El 3 salió en 30\u00a0% de los lanzamientos, casi el doble de lo esperado. Se concluye que el dado está trucado.",
-    ["Son muy pocos lanzamientos para distinguirlo de un dado justo", "Se debe comparar con 50\u00a0% y no con 16.7\u00a0%", VALIDA], 0,
+    ["Son muy pocos lanzamientos para distinguirlo de un dado justo", "Lo esperado para el 3 es 50\u00a0% de los lanzamientos y no 16.7\u00a0%", VALIDA], 0,
     "Con 10 lanzamientos de un dado justo, el 3 sale tres veces o más en 22 de cada 100 intentos.", (e, d, c) => c.includes("30.0"));
   revision("distribuciones", { dist: "normal", m: 2, s: 2, a: -12, b: 0 },
     "El tiempo de espera en una clínica se describe con una distribución normal de media 2 horas y desviación estándar 2 horas.",
     ["Una distribución normal no puede tener la media igual a la desviación", VALIDA, "El modelo asigna 15.9\u00a0% de probabilidad a tiempos negativos"], 2,
     "Un modelo tiene que ser compatible con los valores posibles. Para tiempos de espera suele servir la distribución exponencial.", (e, d, c) => c.includes("15.9"));
   revision("normal", { m: 60, s: 20, zona: "x", x: 70 },
-    "Dos personas obtuvieron 70 puntos, cada una en una prueba distinta. Esta prueba tiene media 60 y desviación 20. La otra, media 50 y desviación 10. Se concluye que destacaron por igual.",
-    [VALIDA, "Destacó más quien rindió la otra prueba", "Destacó más quien rindió esta prueba"], 1,
+    "Dos personas obtuvieron 70 puntos, cada una en una prueba distinta. Esta prueba tiene media 60 y desviación 20. La otra, media 50 y desviación 10. Se concluye que destacó más quien rindió la otra prueba.",
+    ["Tienen el mismo puntaje, así que destacaron por igual", VALIDA, "Destacó más quien rindió esta prueba, porque su media es mayor"], 1,
     "Aquí 70 supera a 69.1\u00a0% de los puntajes, con un valor z de 0.5. En la otra prueba supera a 97.7\u00a0%, con un valor z de 2.", (e, d, c) => c.includes("69.1"));
   revision("limite-central", { pob: "asimetrica", n: 60, total: 1000 },
-    "Cada muestra tiene 60 casos. Se concluye que, por el teorema del límite central, los valores de la población siguen una distribución normal.",
-    ["Lo que se acerca a la normal es la distribución de las medias", "Hacen falta al menos 100 casos por muestra", VALIDA], 0,
-    "La población sigue siendo asimétrica. El tamaño de la muestra cambia la forma del gráfico de abajo, no la del gráfico de arriba.");
+    "La población es asimétrica y cada muestra tiene 60 casos. Se concluye que las medias de las muestras siguen una distribución cercana a la normal.",
+    ["La población no es normal, así que las medias tampoco pueden serlo", "Los que siguen una distribución normal son los valores de la población", VALIDA], 2,
+    "Es lo que describe el teorema del límite central. La población sigue siendo asimétrica: el tamaño de la muestra cambia la forma del gráfico de abajo, no la del gráfico de arriba.");
   revision("intervalos-confianza", { nivel: 0.95, p: 0.4, n: 200, total: 1 },
-    "El intervalo de 95\u00a0% va de 38.6 a 52.4\u00a0%. Se concluye que 95\u00a0% de las personas tiene una opinión dentro de ese rango.",
-    [VALIDA, "El intervalo describe a la muestra y no a la población", "El intervalo estima la proporción de la población, no describe a cada persona"], 2,
-    "El 95\u00a0% se refiere al procedimiento: de cada 100 muestras, se espera que 95 den un intervalo que contiene la proporción de la población.", (e, d) => Math.abs(d.lista[0].a - 0.386) < 0.0005 && Math.abs(d.lista[0].b - 0.524) < 0.0005);
+    "El intervalo de 95\u00a0% va de 38.6 a 52.4\u00a0%. Se concluye que un apoyo de 50\u00a0% en la población es compatible con estos datos.",
+    [VALIDA, "El 50\u00a0% queda lejos del centro del intervalo y por eso se descarta", "El intervalo indica entre qué valores está la opinión de 95\u00a0% de las personas"], 0,
+    "El intervalo reúne los valores compatibles con la muestra, y 50\u00a0% es uno de ellos. El 95\u00a0% se refiere al procedimiento: de cada 100 muestras, se espera que 95 den un intervalo que contiene la proporción de la población.", (e, d) => Math.abs(d.lista[0].a - 0.386) < 0.0005 && Math.abs(d.lista[0].b - 0.524) < 0.0005);
   revision("valor-p", { obs: 0.55, n: 100, cola: "distinta", alfa: 0.05, total: 0 },
-    "El valor p es 0.317. Se concluye que el apoyo en la población es de 50\u00a0%.",
-    ["El valor p es alto, así que se debe rechazar H\u2080", "No rechazar H\u2080 no demuestra que sea cierta", VALIDA], 1,
-    "Los datos son compatibles con 50\u00a0%, pero también con 55 o 60\u00a0%. Con más personas se podría distinguir entre esos valores.", (e, d, c) => c.includes("0.317"));
+    "El valor p es 0.317. Se concluye que los datos son compatibles con un apoyo de 50\u00a0% en la población.",
+    ["El valor p es alto, así que se debe rechazar H\u2080", VALIDA, "Se debe concluir que el apoyo es exactamente de 50\u00a0%"], 1,
+    "Los datos también son compatibles con 55 o 60\u00a0%, así que no rechazar H\u2080 no demuestra que sea cierta. Con más personas se podría distinguir entre esos valores.", (e, d, c) => c.includes("0.317"));
   revision("tipos-error", { n: 50, h1: 0.65, alfa: 0.05 },
     "Con 50 personas, un estudio no encontró evidencia de que el apoyo supere 60\u00a0%. Se concluye que no lo supera.",
     ["El estudio tenía poca capacidad para detectarlo", "El nivel de significancia debía ser menor", VALIDA], 0,
     "Si el apoyo real fuera de 65\u00a0%, solo 17 de cada 100 encuestas como esta lo detectarían. El tamaño de la muestra se decide antes, a partir del poder.", (e, d) => Math.round(100 * d.poder) === 17);
   revision("comparar-medias", { dif: 0.5, de: 1, n: 100 },
     "El valor p es menor que 0.001. Se concluye que la diferencia de horas de ocio entre hombres y mujeres es muy grande.",
-    ["El valor p debe ser mayor que 0.05 para concluir eso", VALIDA, "La diferencia es de media hora por semana, aunque sea significativa"], 2,
+    ["El valor p debe ser mayor que 0.05 para concluir que hay una diferencia", VALIDA, "La diferencia es de media hora por semana, aunque sea significativa"], 2,
     "El valor p depende también del número de personas. Para saber si una diferencia importa se mira su tamaño y su intervalo, que va de 0.2 a 0.8 horas.", (e, d, c) => c.includes("0.001"));
   revision("comparar-proporciones", { a: 60, b: 50, na: 200, nb: 200 },
     "Un informe observa que los intervalos de confianza de las dos zonas se superponen y concluye que no hay una diferencia significativa.",
-    ["La diferencia se evalúa con su propio intervalo, y ese no incluye el 0", VALIDA, "Las dos muestras debían tener distinto tamaño"], 0,
+    ["La diferencia se evalúa con su propio intervalo, y ese no incluye el 0", VALIDA, "Las muestras tienen el mismo tamaño y sus intervalos no se pueden comparar"], 0,
     "El intervalo de la diferencia va de 0.3 a 19.7 puntos porcentuales. Está muy cerca del 0, así que el resultado también debe leerse con cuidado.", (e, d) => d.juntos && Math.abs(d.desde - 0.003) < 0.0005 && Math.abs(d.hasta - 0.197) < 0.0005);
   revision("muestras-relacionadas", { datos: "libro", analisis: "pares" },
     "El puntaje medio sube 9.3 puntos y el valor p es menor que 0.001. Se concluye que el programa causó la mejora.",
-    ["Falta comparar con estudiantes que no recibieron el programa", "Debió usarse la prueba para muestras independientes", VALIDA], 0,
+    ["Falta comparar con estudiantes que no recibieron el programa", "Debió usarse la prueba t para muestras independientes", VALIDA], 0,
     "La prueba indica que el cambio es mayor que el esperado por azar, no su causa. Los puntajes también pueden subir por la práctica o el paso del tiempo.", (e, d, c) => c.includes("9.3") && d.pares.p < 0.001);
   revision("anova", { entre: 0.5, dentro: 1.4, n: 15 },
     "El valor p es 0.013. Se concluye que al menos un sector tiene una satisfacción media distinta, y que falta otra prueba para saber cuál.",
@@ -325,11 +325,11 @@
     "Aquí las medias son iguales en la población. Al aplicar Tukey o Bonferroni, ese par deja de ser significativo.", (e, d) => d.propios === 1 && d.m === 10 && Math.abs(d.prob - 0.28) < 0.01);
   revision("rangos", { dif: 6, extra: 40, n: 6, prueba: "rangos" },
     "Un informe aplica la prueba de Mann-Whitney a estos datos y concluye que el grupo B tiene, en promedio, 14 horas libres más que el grupo A.",
-    [VALIDA, "La prueba no evalúa las medias, y la diferencia de 14 horas depende sobre todo de una persona", "El valor p es mayor que 0.05"], 1,
+    [VALIDA, "La prueba no evalúa las medias, y la diferencia de 14 horas depende sobre todo de una persona", "El valor p es mayor que 0.05, así que no se puede afirmar que los grupos sean distintos"], 1,
     "La prueba indica que los valores de B tienden a ser mayores. Sin las 40 horas agregadas a una persona, la diferencia de medias sería de 7 horas.", (e, d) => d.u.p <= 0.05 && Math.round(d.t.diferencia) === 14);
   revision("chi-cuadrado", { a: 58.5, b: 47.5, c: 40.5, n: 500 },
     "El valor p es 0.006. Se concluye que estudiar más hace que una persona consiga un empleo formal.",
-    ["El valor p es muy bajo para hablar de una relación", "La prueba muestra una relación, no que una variable cause la otra", VALIDA], 1,
+    ["El valor p es demasiado bajo para afirmar que hay una relación", "La prueba muestra una relación, no que una variable cause la otra", VALIDA], 1,
     "Otras variables, como la edad o el lugar donde vive cada persona, pueden influir en las dos.", (e, d, c) => c.includes("0.006"));
   revision("bootstrap", { n: 12, est: "media", total: 10000 },
     "Se hicieron 10\u00a0000 remuestras. Se concluye que la estimación es tan precisa como la de una encuesta a 10\u00a0000 personas.",
@@ -337,11 +337,11 @@
     "Más remuestras describen mejor la forma de la distribución, pero no agregan datos. El intervalo va de 167.1 a 177.0 cm.", (e, d, c) => c.includes("167.1 a 177.0"));
   revision("permutacion", { dif: 4, n: 10, total: 100 },
     "Ninguna de las 100 permutaciones dio una diferencia tan grande como la observada. Se informa que el valor p es exactamente 0.",
-    ["Con 100 permutaciones solo se puede decir que es menor que 0.01", "Un valor p de 0 demuestra que las medias son distintas", VALIDA], 0,
+    ["Con 100 permutaciones solo se puede decir que es menor que 0.01", "Un valor p de 0 demuestra que las medias son distintas en la población", VALIDA], 0,
     "Con más permutaciones podría aparecer alguna. Agrégalas y compruébalo.", (e, d) => d.extremas === 0);
   revision("recta-regresion", { a: 13.9, b: -2.2 },
     "Con la recta de mínimos cuadrados se estima que una vivienda a 8 km del metro cuesta \u22123.7 decenas de miles de TWD por metro cuadrado.",
-    ["La recta está mal calculada", VALIDA, "La recta se usa a una distancia que los datos no incluyen"], 2,
+    ["La recta está mal calculada, porque un precio no es negativo", VALIDA, "La recta se usa a una distancia que los datos no incluyen"], 2,
     "La vivienda más lejana de la muestra está a 4.1 km. Fuera de ese rango no hay datos que respalden la recta, y aquí da un precio imposible.");
   revision("correlacion-pendiente", { x: "km", y: "diez" },
     "En metros la pendiente es \u22120.0022 y en kilómetros es \u22122.2. Se concluye que la relación es igual de fuerte en ambos casos.",
@@ -362,7 +362,7 @@
 
   revision("interaccion", { datos: "libro", modelo: "interaccion", ref: 0 },
     "En el modelo con interacción, el coeficiente de la zona urbana es 0.31. Se concluye que, con el mismo ingreso, las personas de zonas urbanas están 0.31 puntos más satisfechas que las de zonas rurales.",
-    [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente de la zona urbana"], 1,
+    [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente del ingreso en la zona urbana"], 1,
     "Con 3000 soles la diferencia es de 1.75 puntos a favor de la zona rural. Además, ninguna persona de la base tiene un ingreso cercano a 0.", (e, d) => Math.abs(d.brecha - 0.31) < 0.005 && Math.abs(d.en("interaccion", 3) + 1.75) < 0.006);
 
   // Orientación para cada respuesta equivocada: dice en qué falla, sin dar la correcta. Sigue el orden de las alternativas, con null en la correcta.
@@ -399,10 +399,10 @@
     ["La diferencia con la media es de 10 puntos en una prueba y de 20 en la otra, y tampoco se dispersan igual.", null, "Aquí 70 está a media desviación estándar de la media. Calcula lo mismo para la otra prueba."]);
   pistas("limite-central",
     [null, "El error estándar se divide entre la raíz de <i>n</i>, no entre <i>n</i>.", "Con más casos, las medias varían menos de una muestra a otra."],
-    [null, "Aumentar el tamaño de la muestra no cambia la forma de la población.", "Compara la forma de los dos gráficos: el de la población y el de las medias."]);
+    ["Compara la forma de los dos gráficos: el de la población y el de las medias.", "Aumentar el tamaño de la muestra no cambia la forma de la población.", null]);
   pistas("intervalos-confianza",
     [null, "Un intervalo más angosto deja fuera más valores, y contendría la proporción menos veces.", "El nivel de confianza interviene en el margen de error. Cámbialo y mira la cifra."],
-    ["Una persona apoya o no apoya: no tiene un valor entre 38.6 y 52.4\u00a0%.", "La proporción de la muestra se conoce con exactitud y no necesita un intervalo.", null]);
+    [null, "Revisa si 50\u00a0% está dentro de los dos límites. La distancia al centro no lo descarta.", "Una persona apoya o no apoya: no tiene un valor entre 38.6 y 52.4\u00a0%."]);
   pistas("valor-p",
     ["El valor p se calcula suponiendo que H\u2080 es cierta, así que no puede medir su probabilidad.", null, "El cálculo no se refiere a estudios futuros, sino a lo que ocurriría si H\u2080 fuera cierta."],
     ["Se rechaza H\u2080 cuando el valor p es bajo, no cuando es alto.", null, "Un resultado de 55\u00a0% también es compatible con otros porcentajes, como 52 o 58\u00a0%."]);
@@ -437,7 +437,7 @@
     ["Un valor p de 0 indicaría que ninguna permutación iguala lo observado. Aquí ocurre lo contrario.", "La mitad de las permutaciones da una diferencia positiva, pero se cuentan las de ambos lados.", null],
     [null, "Que no apareciera ninguna en 100 no quiere decir que no exista. Hay muchas más permutaciones posibles.", "Agrega 1000 permutaciones y mira si el conteo sigue en 0."]);
   pistas("recta-regresion",
-    ["El criterio usa las distancias de todos los puntos a la recta, no cuántos toca.", null, "Usaría solo dos viviendas y dejaría fuera la información de las demás."],
+    ["El criterio usa las distancias de todos los puntos a la recta, no cuántos toca.", null, "Muchas rectas dejan la mitad de los puntos a cada lado, y casi todas tienen residuos grandes."],
     ["La recta es la correcta para estos datos. El problema está en dónde se usa.", "Un precio no puede ser negativo. Mira hasta dónde llegan los datos en el eje horizontal.", null]);
   pistas("correlacion-pendiente",
     [null, "La pendiente es el cambio del precio por cada unidad de distancia. Un kilómetro es más distancia que un metro.", "La recta no se mueve, pero la pendiente se expresa por cada unidad de distancia."],
