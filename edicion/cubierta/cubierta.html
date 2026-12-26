@@ -24,19 +24,19 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
   transform: rotate(90deg); transform-origin: 0 0; display: grid; grid-template-columns: 1fr auto; align-items: center; }
 .lomo .t { font: 600 17pt Literata; } .lomo .a { font: 500 10.5pt Inter; }
 .texto { position: absolute; left: 18mm; right: 15mm; top: 8.5mm; color: #FFF4DC; }
-.texto p { font: 400 9.8pt/4.9mm Literata; text-wrap: pretty; }
+.texto p { font: 400 9.5pt/4.65mm Literata; text-align: justify; hyphens: auto; }
 .texto p + p { margin-top: 2.2mm; }
-.cierre { position: absolute; left: 18mm; bottom: 15mm; width: 90mm; color: #FFF4DC; font: 500 7.8pt/4mm Inter; }
-.cierre p + p { margin-top: 2mm; }
-.isbn { position: absolute; right: 15mm; bottom: 15mm; width: 39mm; height: 27mm; background: #fff; color: #333;
+.cierre { position: absolute; left: 18mm; bottom: 14mm; width: 91mm; color: #FFF4DC; font: 500 7.6pt/3.8mm Inter; text-align: justify; hyphens: auto; }
+.cierre .datos { margin-top: 2mm; text-align: left; hyphens: none; }
+.isbn { position: absolute; right: 15mm; bottom: 14mm; width: 39mm; height: 27mm; background: #fff; color: #333;
   font: 500 7pt/3.6mm Inter; display: flex; align-items: center; justify-content: center; text-align: center; }
 /* Portada: la ilustración original completa, sin agregados */
 .frente img { height: 246mm; right: 0; top: 0; }
 
 /* Contraportada: ilustración arriba y franja con el texto abajo */
-.atras .marco { position: absolute; inset: 0 0 120mm 0; overflow: hidden; }
-.atras img { height: 246mm; right: 0; top: -70.5mm; }
-.franja { position: absolute; left: 0; right: 0; bottom: 0; height: 120mm; background: var(--vino); }
+.atras .marco { position: absolute; inset: 0 0 124mm 0; overflow: hidden; }
+.atras img { height: 246mm; right: 0; top: -74mm; }
+.franja { position: absolute; left: 0; right: 0; bottom: 0; height: 124mm; background: var(--vino); }
 .cubierta { background: var(--vino); }
 .lomo { background: var(--vino); color: var(--crema); }
 </style>
@@ -47,14 +47,14 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
     <div class="marco"><img src="ilustraciones/contraportada.jpg" alt=""></div>
     <div class="franja">
       <div class="texto">
-        <p>Este libro es una introducción a la estadística para estudiantes e investigadores de ciencias sociales. Presenta los métodos que se utilizan para describir un conjunto de datos y para obtener, a partir de una muestra, conclusiones sobre una población.</p>
-        <p>Los análisis se realizan en R, un lenguaje de programación gratuito creado para el análisis estadístico y la elaboración de gráficos. El libro explica su instalación y su uso desde el nivel inicial, por lo que no requiere conocimientos previos de programación.</p>
-        <p>Los primeros capítulos tratan los tipos de datos, el muestreo y el manejo de R. Los siguientes abordan la descripción de datos, la probabilidad, la estimación, las pruebas de hipótesis, la comparación de grupos y el estudio de la relación entre variables mediante la regresión. Se explican los supuestos de los métodos, la interpretación de sus resultados y sus limitaciones.</p>
-        <p>Incluye casos de investigación social y ejercicios con respuestas desarrolladas.</p>
+        <p>Este libro nació de una carencia que conocí como estudiante de Ciencia Política: la estadística se enseñaba sin detenerse en el sentido de sus conceptos, y había pocos materiales en español para estudiarla por cuenta propia. Pude aprenderla porque leía en inglés, una posibilidad que no todos tienen.</p>
+        <p>En 2024 empecé a dar clases y a preparar los materiales que hoy forman estas páginas. Las escribí para quien se acerca por primera vez a la estadística y quiere comprender qué hace cada método, cuándo conviene usarlo y cuáles son sus límites.</p>
+        <p>El recorrido comienza con los datos y las muestras, continúa con la probabilidad y llega al estudio de las relaciones entre variables. Los análisis se hacen en R, un programa gratuito cuyo uso se explica desde la instalación, con casos de investigación social y ejercicios resueltos.</p>
+        <p>El libro es de libre acceso y lo seguirá siendo, porque la educación debe estar al servicio de todas y todos.</p>
       </div>
       <div class="cierre">
-        <p>Gonzalo Almendariz Villanueva es politólogo. Fue asistente de cátedra del curso de estadística con R en la Universidad Nacional Mayor de San Marcos.</p>
-        <p>Edición de libre acceso: gonzaloalmendariz.github.io/rparaelanalisisdedatos<br>Ilustraciones: Rafaela Prado</p>
+        <p>Gonzalo Almendariz Villanueva es bachiller en Ciencia Política por la Universidad Nacional Mayor de San Marcos. Es analista de proyectos en Pulso PUCP, donde diseña muestras y coordina estudios por encuesta. Desarrolla aplicaciones para la investigación social y ha enseñado estadística y R en San Marcos, Skill, Métrica 23 y Lab Datos Perú.</p>
+        <p class="datos">gonzaloalmendariz.github.io/rparaelanalisisdedatos<br>Ilustraciones: Rafaela Prado</p>
       </div>
     </div>
     <div class="isbn">Espacio para el<br>código de barras<br>de la segunda edición</div>
