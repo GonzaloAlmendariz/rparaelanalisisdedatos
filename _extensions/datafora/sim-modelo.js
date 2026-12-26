@@ -130,7 +130,7 @@
       // Valor elegido, en los dos gráficos
       const px = sx(d.valor), pe = sy(d.estimado), alLado = px > x0 + wp * 0.6;
       const marca = linea(px, y1, px, pe, C.magenta, 1.4, 'stroke-dasharray="4 4"') + punto(px, pe, 6, C.magenta, 'stroke="#fff" stroke-width="2"') +
-        linea(px, pe - 6, px, pe - 34, C.magenta, 1.4) + texto(px + (alLado ? 8 : -8), pe - 40, `Estimado: ${num(d.estimado, 2)}`, alLado ? "end" : "start", 'font-weight="600"') +
+        linea(px, pe - 6, px, pe - 34, C.magenta, 1.4) + texto(px + (alLado ? 8 : -8), Math.max(13, pe - 40), `Estimado: ${num(d.estimado, 2)}`, alLado ? "end" : "start", 'font-weight="600"') +
         linea(rx(d.estimado), y1 + by, rx(d.estimado), y0 + by, C.magenta, 1.4, 'stroke-dasharray="4 4"') + tirador(px, y1, C.magenta);
       s += capa(guiado ? 0 : 1, marca);
       this.g = { sx, y1, valor: d.valor, k };

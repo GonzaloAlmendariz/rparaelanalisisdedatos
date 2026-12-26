@@ -272,13 +272,15 @@
       s += ejeX(sx, y + 8, "", { lista: marcas(0, 10000, W < 420 ? 3 : 5).filter((v) => Math.abs(sx(v) - sx(d.media)) > 32) });
       s += barra(x0, y, x1 - x0, 8, C.tinta, 'rx="4"');
       const xm = sx(d.media), xd = sx(d.mediana);
-      s += linea(xd, 40, xd, y, C.verde, 2, 'stroke-dasharray="4 3"') + texto(xd + (xd > W - 130 ? -6 : 6), 38, `Mediana: ${num(d.mediana)}`, xd > W - 130 ? "end" : "start");
       const niveles = [];
       d.v.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]).forEach(([v, i]) => {
         let n = 0;
         while (niveles.some((q) => q.n === n && Math.abs(q.x - sx(v)) < 17)) n++;
         niveles.push({ x: sx(v), n, i });
       });
+      // El rótulo de la mediana se corre si la pila de personas llega a su altura
+      const libre = Math.max(xd + 6, ...niveles.filter((q) => y - 26 - 17 * q.n < 42 && Math.abs(q.x - xd) < 60).map((q) => q.x + 13));
+      s += linea(xd, 40, xd, y, C.verde, 2, 'stroke-dasharray="4 3"') + texto(xd > W - 130 ? xd - 6 : libre, 38, `Mediana: ${num(d.mediana)}`, xd > W - 130 ? "end" : "start");
       const punta = {};
       for (const q of niveles) {
         const cy = y - 9 - 17 * q.n, elegido = String(q.i + 1) === e.caso;
@@ -398,7 +400,7 @@
     cifras: (e, d) => { const f = (v) => num(v, SERIES[e.serie].dec); return [["Primer cuartil", f(d.q1), C.magenta], ["Mediana", f(d.q2), C.magenta], ["Tercer cuartil", f(d.q3), C.magenta], ["Media", f(d.media), C.ocre], ["Atípicos", num(d.fuera.length)]]; },
     lectura(e, d) {
       const n = d.barras.length, forma = { vida: "La media queda a la izquierda de la mediana, porque un grupo de países con esperanza de vida baja la arrastra.", pib: "La media queda muy a la derecha de la mediana, porque pocos países concentran los valores altos.", alturas: "La distribución es casi simétrica, por eso la media y la mediana están muy cerca." }[e.serie];
-      const vista = n <= 4 ? "Con tan pocos intervalos se pierde la forma de la distribución. " : n >= 40 ? "Con intervalos tan angostos, las barras muestran variaciones que se deben al azar. " : "";
+      const vista = n <= 4 ? "Con tan pocos intervalos se pierde la forma de la distribución. " : n >= 40 ? "Con intervalos tan angostos caen pocos casos en cada uno, y las barras suben y bajan sin mostrar la forma general. " : "";
       return `${vista}${forma} El diagrama de caja no cambia con el ancho de los intervalos.`;
     },
     codigo: (e) => { const S = SERIES[e.serie]; return `datos = ${S.r}\n\nggplot(datos, aes(x = valor)) +\n  geom_histogram(binwidth = ${e.ancho}, boundary = ${S.dom[0]})\n\nggplot(datos, aes(x = valor)) +\n  geom_boxplot()\n\nquantile(datos$valor)`; },
@@ -494,9 +496,9 @@
     lectura(e, d) {
       const r = d.todo.r;
       if (e.atipico) return `Un solo caso cambia la correlación de ${num(d.base.r, 2)} a ${num(r, 2)}. La línea punteada es la recta sin ese caso.`;
-      if (e.forma === "curva") return `X y Y están relacionadas, pero la correlación es ${num(r, 2)}, porque solo mide la relación lineal.`;
+      if (e.forma === "curva") return `X e Y están relacionadas, pero la correlación es ${num(r, 2)}, porque solo mide la relación lineal.`;
       if (Math.abs(r) > 0.995) return "Todos los puntos están sobre la recta.";
-      if (Math.abs(r) < 0.025) return "No hay relación lineal: conocer X no ayuda a anticipar Y.";
+      if (Math.abs(r) < 0.025) return "No hay relación lineal: una recta no permite anticipar Y a partir de X.";
       return `Cuando X aumenta, Y tiende a ${r > 0 ? "aumentar" : "disminuir"}. Los puntos se acercan más a la recta cuanto más cerca está <i>r</i> de ${r > 0 ? "1" : "\u22121"}.`;
     },
     codigo: (e) => e.forma === "lineal"

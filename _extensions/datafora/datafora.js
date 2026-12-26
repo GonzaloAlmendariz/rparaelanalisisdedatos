@@ -217,7 +217,7 @@
         return `<button type="button" class="df-boton ${vista}" data-opcion="${j}" ${hecho ? `disabled aria-describedby="${id}-porque"` : ""}>${t}</button>`;
       }).join("")}</div>` : "";
       const estadoReto = hecho ? `<p class="df-reto-nota" id="${id}-porque"><b class="df-hecho">Resuelto.</b> ${reto.porque}</p>`
-        : resp !== undefined ? '<p class="df-reto-nota">Esa no es la respuesta. Compruébalo en la simulación y vuelve a intentarlo.</p>'
+        : resp !== undefined ? `<p class="df-reto-nota"><b>No es correcto.</b> ${reto.pistas[resp]}</p>`
           : reto.ops ? "" : '<p class="df-reto-nota">Se resuelve con los controles.</p>';
       const sigue = hecho ? lista.findIndex((_, i) => !hechos.includes(i)) : -1;
       retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div>${reto.caso ? '<p class="df-reto-tipo">Revisión de una conclusión</p>' : ""}<p class="df-reto-texto">${reto.texto}</p>${reto.caso ? `<button type="button" class="df-boton df-ver-caso" data-caso>${verCaso === actual ? "Volver a mis valores" : "Ver el caso en el gráfico"}</button><p class="df-sobre df-que-responder">Evaluación de la conclusión</p>` : ""}${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : ""}`);
@@ -247,7 +247,7 @@
         if (bien) lograr(SIM, actual); else respuestas[actual] = j;
         ponerRetos();
         if (bien) pintar();
-        aviso.textContent = bien ? `Correcto. ${sinEtiquetas(reto.porque)}` : "Esa no es la respuesta.";
+        aviso.textContent = bien ? `Correcto. ${sinEtiquetas(reto.porque)}` : `No es correcto. ${sinEtiquetas(reto.pistas[j])}`;
         (retos.querySelector(`[data-opcion="${j}"]:not(:disabled)`) || retos.querySelector(".df-principal") || retos.querySelector("[aria-current]")).focus({ preventScroll: true });
       });
     }

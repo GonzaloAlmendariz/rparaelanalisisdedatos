@@ -148,6 +148,7 @@
     },
     cifras(e, d) { return [["Pendiente (\u03b2)", num(d.pendiente, decimalesPendiente(d)), C.magenta], ["Correlación (<i>r</i>)", num(d.r, 2), C.azul]]; },
     lectura(e, d) {
+      if (e.queda === 0) return `Sin residuos, todos los puntos están sobre la recta y la correlación es \u22121. La pendiente es la misma que con los datos reales.`;
       if (e.queda < 100) return `Los residuos se redujeron al ${pct(e.queda / 100, 0)} de su tamaño. La correlación pasa de ${num(AJUSTE.r, 2)} a ${num(d.r, 2)} porque los puntos están más cerca de la recta. La pendiente es la misma: el precio esperado baja lo mismo por cada ${DIST_U[e.x][4]}.`;
       return `Por cada ${DIST_U[e.x][4]}, el precio esperado baja ${num(-d.pendiente, decimalesPendiente(d))} ${PRECIO_U[e.y][3]} por metro cuadrado. Al cambiar la unidad cambia la pendiente, pero no la nube de puntos ni la correlación.`;
     },
@@ -234,26 +235,34 @@
         q += une(ver(-1, vf, Z(p)), ver(1, vf, Z(p)), C.suave, 1) + une(ver(uf, -1, Z(p)), ver(uf, 1, Z(p)), C.suave, 1);
       }
       // Rótulos: cada eje aparece cuando se ve lo bastante largo
-      const eje = (largo) => tramo(largo, 0.35, 0.6), rotulos = [];
+      const eje = (largo) => tramo(largo, 0.35, 0.6), rotulos = [], puestos = [];
+      // Un número se atenúa cuando se acerca a otro rótulo ya puesto
+      const poner = (x, y, t, ancla, fuerza) => {
+        const w = t.length * 7, x0 = ancla === "end" ? x - w : x - w / 2;
+        const aire = Math.min(99, ...puestos.map((q) => Math.max(q.x0 - x0 - w, x0 - q.x0 - q.w, Math.abs(q.y - y) - 9)));
+        if (fuerza > 0.3) puestos.push({ x0, y, w });
+        return capa(tramo(aire, -1, 4), texto(x, y, t, ancla));
+      };
       const ancho = (t) => t.length * 3.4 + 4, cabe = (x, t) => Math.max(ancho(t), Math.min(W - ancho(t), x));
       const ejePiso = (lista, a, b, nombre) => {
         // Los rótulos se alejan del piso en perpendicular al borde
         const medio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], largo = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, lado = Math.sign(medio[0] - cx) || 1;
         const ny = Math.abs(b[0] - a[0]) / largo, nx = lado * Math.sqrt(1 - ny * ny), aparte = lado * 9 * ny * Math.min(1, Math.abs(medio[0] - cx) / 40);
-        let r = "";
-        for (const [t, p] of lista) r += texto(p[0] + nx * 16 + aparte, p[1] + ny * 14 + 4, t, "middle");
         const d = 36 + ancho(nombre) * Math.abs(nx);
         // Si el borde queda vertical, el nombre pasa a su extremo de arriba para no tapar los puntos
         const sube = tramo(Math.abs(nx), 0.75, 0.98), punta = a[1] < b[1] ? a : b;
-        r += texto(cabe(mezcla(medio[0] + nx * d + aparte, punta[0], sube), nombre), mezcla(medio[1] + ny * d + 4, punta[1] - 16, sube), nombre, "middle", 'class="df-eje"');
-        rotulos.push(capa(eje(largo / (2 * s)), r));
+        const xn = cabe(mezcla(medio[0] + nx * d + aparte, punta[0], sube), nombre), yn = mezcla(medio[1] + ny * d + 4, punta[1] - 16, sube), fuerza = eje(largo / (2 * s));
+        if (fuerza > 0.3) puestos.push({ x0: xn - ancho(nombre), y: yn, w: 2 * ancho(nombre) });
+        // Primero se ubican los nombres de los ejes y después los números
+        return () => rotulos.push(capa(fuerza, lista.map(([t, p]) => poner(p[0] + nx * 16 + aparte, p[1] + ny * 14 + 4, t, "middle", fuerza)).join("") + texto(xn, yn, nombre, "middle", 'class="df-eje"')));
       };
-      ejePiso([0, 1, 2, 3, 4].map((km) => [num(km), ver(U(km), -vf, 0)]), ver(-1, -vf, 0), ver(1, -vf, 0), "Distancia (km)");
-      ejePiso([0, 2, 4, 6, 8, 10].map((t) => [num(t), ver(-uf, V(t), 0)]), ver(-uf, -1, 0), ver(-uf, 1, 0), "Tiendas cercanas");
+      const numeros = [ejePiso([0, 1, 2, 3, 4].map((km) => [num(km), ver(U(km), -vf, 0)]), ver(-1, -vf, 0), ver(1, -vf, 0), "Distancia (km)"),
+        ejePiso([0, 2, 4, 6, 8, 10].map((t) => [num(t), ver(-uf, V(t), 0)]), ver(-uf, -1, 0), ver(-uf, 1, 0), "Tiendas cercanas")];
       const [ui, vi] = [cg > 0 ? -1 : 1, sg > 0 ? -1 : 1]; // esquina que queda a la izquierda
       let precio = une(ver(ui, vi, 0), ver(ui, vi, ALTO_3D), C.tinta, 1);
-      for (const p of [0, 5, 10, 15, 20]) { const a = ver(ui, vi, Z(p)); precio += texto(a[0] - 8, a[1] + 4, num(p), "end"); }
+      for (const p of [0, 5, 10, 15, 20]) { const a = ver(ui, vi, Z(p)); precio += poner(a[0] - 8, a[1] + 4, num(p), "end", eje(ch)); }
       rotulos.push(capa(eje(ch), precio + texto(2, 14, "Precio (10\u00a0000 TWD/m²)", "start", 'class="df-eje"')));
+      for (const f of numeros) f();
       q += une(ver(-1, -vf, 0), ver(1, -vf, 0), C.tinta, 1) + une(ver(-uf, -1, 0), ver(-uf, 1, 0), C.tinta, 1);
       // Cada vivienda queda entera a un lado del plano: las de atrás se dibujan antes y las de adelante, después
       const fija = e.fija !== "ninguna", atenua = av === undefined ? 1 : tramo(av, 4, 4.15);
@@ -305,8 +314,8 @@
     leyenda: [[C.azul, "Vivienda"], [C.magenta, "Plano de regresión"], [C.ocre, "Residuo"]],
     cifras: () => [["Distancia (\u03b2\u2081)", num(PLANO.b1, 1), C.magenta], ["Tiendas (\u03b2\u2082)", num(PLANO.b2, 1), C.magenta], ["<i>R</i>²", num(PLANO.r2, 2)]],
     lectura(e, d) {
-      if (e.fija === "tiendas") return `Entre las viviendas con ${plural(Math.round(e.tiendas), "tienda cercana", "tiendas cercanas")}, el precio esperado baja ${num(-PLANO.b1, 1)} por cada kilómetro más. La línea sube o baja según las tiendas, pero su pendiente no cambia.`;
-      if (e.fija === "km") return `Entre las viviendas a ${num(e.km, 1)} km del metro, el precio esperado sube ${num(PLANO.b2, 1)} por cada tienda más. La línea sube o baja según la distancia, pero su pendiente no cambia.`;
+      if (e.fija === "tiendas") return `Entre las viviendas con ${plural(Math.round(e.tiendas), "tienda cercana", "tiendas cercanas")}, el precio esperado baja ${num(-PLANO.b1, 1)} decenas de miles de TWD por cada kilómetro más. La línea sube o baja según las tiendas, pero su pendiente no cambia.`;
+      if (e.fija === "km") return `Entre las viviendas a ${num(e.km, 1)} km del metro, el precio esperado sube ${num(PLANO.b2, 1)} decenas de miles de TWD por cada tienda más. La línea sube o baja según la distancia, pero su pendiente no cambia.`;
       if (Math.abs(d.frente) < 0.035) return "Desde aquí el plano se ve como una recta, y los residuos son las distancias verticales a esa recta.";
       if (cerca(e, 0)) return `De frente solo se ven la distancia y el precio, como en la regresión simple. Sin las tiendas en el modelo, la pendiente de la distancia sería ${num(SIMPLE.pendiente, 1)}.`;
       if (cerca(e, 90)) return "De frente solo se ven las tiendas y el precio, como en la regresión simple.";

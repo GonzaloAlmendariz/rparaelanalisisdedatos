@@ -335,7 +335,7 @@
       s += ejeX(sx, y1, "Apoyo estimado en la encuesta", { fmt: (v) => pct(v, 0) });
       const xc = sx(d.critico);
       s += capa(p(1), linea(xc, y1, xc, y0 - 34, C.tinta, 2) + tirador(xc, y1, C.tinta) +
-        texto(xc - 8, 16, "No se rechaza H\u2080", "end") + texto(xc + 8, 16, "Se rechaza H\u2080", "start", 'font-weight="600"'));
+        texto(Math.min(xc, W - 102) - 8, 16, "No se rechaza H\u2080", "end") + texto(Math.min(xc, W - 102) + 8, 16, "Se rechaza H\u2080", "start", 'font-weight="600"'));
       this.g = { sx, d };
       return { alto, svg: s };
     },

@@ -123,7 +123,7 @@
     lectura(e, d) {
       if (e.entre === 0) return "Las cinco muestras tienen la misma media: toda la variación está dentro de los sectores y F es 0.";
       return d.p <= 0.05 ? `La variación entre sectores es ${num(d.f, 1)} veces la que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, se rechaza que todas las medias sean iguales. El ANOVA no indica cuáles difieren.`
-        : `La variación entre sectores es ${num(d.f, 1)} veces la que hay dentro de ellos. Con estos datos, las diferencias pueden deberse al azar del muestreo.`;
+        : `La variación entre sectores es ${num(d.f, 1)} veces la que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, no se rechaza que las medias sean iguales: diferencias como estas pueden deberse al azar del muestreo.`;
     },
     codigo: (e) => `medias = c(${SECTORES.map(([, m]) => Number((5 + e.entre * m).toFixed(3))).join(", ")})\n\ndatos = tibble(\n  sector = rep(c(${SECTORES.map((x) => `"${x[0]}"`).join(", ")}), each = ${e.n}),\n  media = rep(medias, each = ${e.n})\n) %>%\n  group_by(sector) %>%\n  mutate(satisfaccion = media + ${num(e.dentro, 1)} * scale(runif(${e.n}))[, 1]) %>%\n  ungroup()\n\nsummary(aov(satisfaccion ~ sector, data = datos))`,
     pie: "Los datos son simulados. Con 100 % de diferencia, las distancias entre sectores son las de datos/base_satisfaccion.csv.",
@@ -242,7 +242,7 @@
       const ult = d.ultimo;
       s += capa(fase(2, 3, 0.55, 0.68), `<path d="M${P(sx(ult))} ${yb + 3}l6 11h-12z" fill="${C.verde}"/>` + texto(sx(ult) + 11, yb + 15, `${ESTAD[e.est][0]}: ${num(ult, 1)} cm`));
       // Distribución de los estadísticos, con un eje más detallado
-      const lim = { 12: e.est === "mediana" ? 12 : 9, 50: 5, 350: 3 }[e.n], c = Math.round(d.valor), y0 = yb + (chico ? 50 : 58), y1 = y0 + (chico ? 86 : 128), baja = tramo(cae, 0.68, 1), s2 = escala(c - lim, c + lim, x0, x1);
+      const lim = { 12: e.est === "mediana" ? 12 : 9, 50: e.est === "mediana" ? 7 : 5, 350: 3 }[e.n], c = Math.round(d.valor), y0 = yb + (chico ? 50 : 58), y1 = y0 + (chico ? 86 : 128), baja = tramo(cae, 0.68, 1), s2 = escala(c - lim, c + lim, x0, x1);
       s += texto(2, y0 - 12, `${ESTAD[e.est][4]} de ${plural(e.total, "remuestra", "remuestras")}`, "start", 'class="df-eje"');
       if (e.total < 30) {
         apilar(d.valores, 9 / (s2(1) - s2(0))).forEach((n, i) => { const nuevo = cae < 1 && i === e.total - 1, t = nuevo ? baja : e.total === 1 ? p(2) : 1; if (t) s += punto(s2(d.valores[i]), nuevo ? mezcla(y0, y1 - 6 - 9 * n, baja) : y1 - 6 - 9 * n, 4.4, C.verde); });
@@ -254,7 +254,11 @@
           s += columna(s2(b.desde) + 0.5, sy(b.cuenta), s2(b.hasta) - s2(b.desde) - 1, y1 - sy(b.cuenta), dentro ? C.verde : tinte(C.verde, C.gris, op), 'fill-opacity="0.85"');
         }
         s += capa(cae < 1 && baja > 0 ? 1 : 0, punto(s2(ult), mezcla(y0, y1 - 6, baja), 4.6, C.verde, 'stroke="#331723" stroke-width="1.2"'));
-        s += capa(op, [d.bajo, d.alto].map((v, i) => linea(s2(v), y1, s2(v), y0 + 8, C.tinta, 1.8) + texto(s2(v) + (i ? 6 : -6), y0 + 16, num(v, 1), i ? "start" : "end", 'font-weight="600"')).join(""));
+        // Cada límite lleva su rótulo por fuera, salvo que no quepa
+        s += capa(op, [d.bajo, d.alto].map((v, i) => {
+          const der = i ? s2(v) < W - 48 : s2(v) < 48;
+          return linea(s2(v), y1, s2(v), y0 + 8, C.tinta, 1.8) + texto(s2(v) + (der ? 6 : -6), y0 + 16, num(v, 1), der ? "start" : "end", 'font-weight="600"');
+        }).join(""));
       }
       s += ejeX(s2, y1, `${ESTAD[e.est][0]} de la estatura (cm)`);
       return { alto: y1 + 46, svg: s };
