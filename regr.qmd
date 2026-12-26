@@ -7,6 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/conceptos.R")
 ```
 
 # Regresión
@@ -307,6 +308,13 @@ ggplot(puntos, aes(x, y)) +
   scale_x_continuous(breaks = 1:10) +
   labs(x = "Variable independiente (x)", y = "Variable dependiente (y)")
 ```
+```{r}
+#| label: fig-cuadrados
+#| fig-cap: "El cuadrado de cada error en dos rectas. La de mínimos cuadrados tiene la menor suma posible (datos de ejemplo)"
+#| fig-asp: 0.5
+#| echo: false
+fig_cuadrados(puntos, otra = c(1.7, 0.62))
+```
 
 El error es cero si el punto está sobre la recta, positivo si está por encima y negativo si está por debajo. El método eleva cada error al cuadrado y los suma:
 
@@ -379,6 +387,16 @@ Los datos son los mismos y la relación tiene la misma fuerza. Solo cambió la u
 
 El **coeficiente de correlación** de Pearson ($r$), que vimos en el capítulo 4, no depende de las unidades. Su valor es el mismo si medimos la distancia en metros o en kilómetros. Un valor cercano a 1 o a -1 indica que los puntos están cerca de la recta, y un valor cercano a 0 indica que están muy dispersos o que no hay relación lineal. Por eso usamos la pendiente para interpretar el cambio esperado en $y$, y la correlación para comparar la fuerza de distintas relaciones.
 
+```{r}
+#| label: fig-unidades
+#| fig-cap: "Las mismas viviendas con la distancia en metros y en kilómetros"
+#| fig-asp: 0.5
+#| echo: false
+fig_unidades(casas$dist_to_mrt_m, casas$price_twd_msq, 1 / 1000, 
+             c("Distancia al metro (metros)", "Distancia al metro (kilómetros)"), 
+             "Precio (10 000 TWD/m²)")
+```
+
 {{< datafora correlacion-pendiente >}}
 
 ### Coeficiente de determinación
@@ -406,7 +424,8 @@ set.seed(42)
 x <- seq(0, 10, length.out = 50)
 y <- 2.5 * x + rnorm(50, mean = 0, sd = 5)
 ajuste <- lm(y ~ x)
-paneles <- c("Predicción con la media (TSS)", "Predicción con la recta (SSE)")
+paneles <- sprintf(c("Con la media: TSS = %.0f", "Con la recta: SSE = %.0f"), 
+                   c(sum((y - mean(y))^2), sum(resid(ajuste)^2)))
 
 errores <- rbind(
   data.frame(x, y, prediccion = mean(y), panel = paneles[1]),
@@ -552,6 +571,16 @@ IC_{95\%}(\beta) = b \pm t_{(0.975, \, n - 2)} \cdot \text{EE}(b)
 $$
 
 El error estándar $\text{EE}(b)$ mide la incertidumbre de la estimación. Cuanto menor sea, más estrecho será el intervalo. Su fórmula es más extensa que las anteriores, pero R lo calcula al ajustar el modelo y lo muestra en la columna `Std. Error`:
+
+Para ver qué mide el error estándar, tomamos 100 muestras de 50 viviendas de nuestros datos y ajustamos una recta en cada una. La pendiente cambia de una muestra a otra, y el error estándar mide esa variación.
+
+```{r}
+#| label: fig-pendientes-muestras
+#| fig-cap: "Rectas de 100 muestras de 50 viviendas (simulación). La pendiente $b$ es el cambio del precio por cada 1000 metros. En magenta, abajo, la recta con todas las viviendas"
+#| fig-asp: 0.62
+#| echo: false
+fig_pendientes_muestras(casas$dist_to_mrt_m, casas$price_twd_msq)
+```
 
 ```{r}
 #| label: fig-resumen-ee
@@ -712,6 +741,14 @@ Varios de estos supuestos se evalúan con los residuos, que contienen lo que el 
 Sirve para evaluar la linealidad. Con un modelo adecuado, los puntos se reparten alrededor de la línea horizontal en cero sin formar curvas.
 
 ```{r}
+#| label: fig-patrones-residuos
+#| fig-cap: "Tres patrones de residuos: uno adecuado y dos que indican un problema (datos simulados)"
+#| fig-asp: 0.42
+#| echo: false
+fig_patrones_residuos()
+```
+
+```{r}
 #| label: fig-diagnostico-1
 #| fig-cap: "Residuos frente a valores ajustados"
 #| fig-asp: 0.65
@@ -724,6 +761,14 @@ En el modelo de las viviendas, la línea de suavizado forma una curva: está por
 **2. Gráfico Q-Q** (*Q-Q Residuals*)
 
 Sirve para evaluar la normalidad. Si los residuos son aproximadamente normales, los puntos siguen la línea diagonal.
+
+```{r}
+#| label: fig-patrones-qq
+#| fig-cap: "Distribución de los residuos y su gráfico Q-Q en tres casos (datos simulados)"
+#| fig-asp: 0.75
+#| echo: false
+fig_patrones_qq()
+```
 
 ```{r}
 #| label: fig-diagnostico-2
@@ -752,6 +797,14 @@ La dispersión aumenta un poco con los valores ajustados, lo que sugiere una het
 **4. Residuos frente a apalancamiento** (*Residuals vs Leverage*)
 
 Sirve para detectar observaciones que influyen demasiado en la recta. El **apalancamiento** (*leverage*) mide cuánto se aleja una observación del centro de los valores de $x$. Un punto con apalancamiento alto y un residuo grande puede inclinar la recta hacia sí. Las líneas punteadas son valores de referencia de la **distancia de Cook**, que combina ambas medidas. Si un punto está cerca de esas líneas o las supera, conviene revisarlo y entender por qué es distinto antes de decidir qué hacer con él.
+
+```{r}
+#| label: fig-influencia
+#| fig-cap: "Efecto de un punto sobre la recta según su posición (datos simulados)"
+#| fig-asp: 0.5
+#| echo: false
+fig_influencia()
+```
 
 ```{r}
 #| label: fig-diagnostico-5
@@ -1043,6 +1096,20 @@ casas %>%
        color = "Tiendas cercanas") +
   theme(legend.key.width = unit(1, "cm"))
 ```
+```{r}
+#| label: fig-rectas-control
+#| fig-cap: "Precio esperado con 0, 5 y 10 tiendas cercanas según el modelo múltiple, junto a la recta del modelo simple"
+#| fig-asp: 0.72
+#| echo: false
+fig_rectas_control(casas, modelo_multiple, modelo)
+```
+```{r}
+#| label: fig-simpson
+#| fig-cap: "Paradoja de Simpson: la relación entre baños y precio cambia de signo al controlar por el tamaño (datos simulados)"
+#| fig-asp: 0.52
+#| echo: false
+fig_simpson()
+```
 
 Los puntos más oscuros se concentran a la izquierda: las viviendas cercanas al metro tienen más tiendas alrededor. Las dos variables explicativas están relacionadas, y por eso la pendiente de la distancia cambió al incluir las tiendas. Si la relación entre las variables explicativas es muy fuerte, puede aparecer un problema, que veremos a continuación.
 
@@ -1074,6 +1141,13 @@ library(dlookr)
 casas %>% 
   select(dist_to_mrt_m, n_convenience) %>% 
   plot_correlate()
+```
+```{r}
+#| label: fig-colinealidad
+#| fig-cap: "Información propia y compartida de dos variables explicativas"
+#| fig-asp: 0.5
+#| echo: false
+fig_colinealidad()
 ```
 
 La correlación compara las variables de dos en dos. Para evaluar cuánto afecta al modelo la relación entre todas las variables explicativas usamos el **VIF** (*Variance Inflation Factor*), que indica cuántas veces aumenta la varianza de un coeficiente debido a su relación con las demás:
@@ -1131,6 +1205,14 @@ summary(modelo_multiple)$adj.r.squared
 
 summary(modelo_completo)$r.squared
 summary(modelo_completo)$adj.r.squared
+```
+```{r}
+#| label: fig-r2-modelos
+#| fig-cap: 'Porcentaje de la variación del precio que explica cada modelo ($R^2$)'
+#| fig-asp: 0.38
+#| echo: false
+fig_r2(list("Distancia" = modelo, "Distancia y tiendas" = modelo_multiple,
+            "Distancia, tiendas\ny antigüedad" = modelo_completo))
 ```
 
 | Modelo | $R^2$ | $R^2$ ajustado |
@@ -1545,6 +1627,13 @@ MASS::polr(confianza ~ edad + educacion, data = encuesta)
 
 # Regresión multinomial
 nnet::multinom(partido ~ edad + educacion, data = encuesta)
+```
+```{r}
+#| label: fig-otros-modelos
+#| fig-cap: "Una recta y el modelo adecuado para una respuesta binaria y para un conteo (datos simulados)"
+#| fig-asp: 0.55
+#| echo: false
+fig_otros_modelos()
 ```
 
 ## Resumen del capítulo

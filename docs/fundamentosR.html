@@ -84,7 +84,6 @@ div.csl-indent {
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="site_libs/quarto-search/fuse.min.js"></script>
@@ -92,6 +91,7 @@ div.csl-indent {
 <meta name="quarto:offset" content="./">
 <link href="./integración.html" rel="next">
 <link href="./fundamentos.html" rel="prev">
+<link href="./images/web/icono.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -99,15 +99,15 @@ div.csl-indent {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0a87c7b8f262361b8dd4888aea5a13d3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-53a37125ef48fd28fdbba7aa6500d071.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
+  "panel-placement": "end",
   "type": "textbox",
   "limit": 50,
   "keyboard-shortcut": [
@@ -115,16 +115,15 @@ div.csl-indent {
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
-    "search-no-results-text": "No se han encontrado resultados",
-    "search-matching-documents-text": "documentos encontrados",
+    "search-no-results-text": "Sin resultados",
+    "search-matching-documents-text": "páginas con resultados",
     "search-copy-link-title": "Copiar el enlace en la búsqueda",
-    "search-hide-matches-text": "Ocultar resultados adicionales",
-    "search-more-match-text": "resultado adicional en este documento",
-    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-hide-matches-text": "Ocultar los demás resultados",
+    "search-more-match-text": "resultado más en esta página",
+    "search-more-matches-text": "resultados más en esta página",
     "search-clear-button-title": "Borrar",
-    "search-text-placeholder": "",
+    "search-text-placeholder": "Buscar en el libro",
     "search-detached-cancel-button-title": "Cancelar",
     "search-submit-button-title": "Enviar",
     "search-label": "Buscar"
@@ -136,10 +135,53 @@ div.csl-indent {
 <link rel="stylesheet" href="estilos/styles.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Sitio web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/web/icono.png" alt="Página de inicio" class="navbar-logo light-content">
+    <img src="./images/web/icono.png" alt="Página de inicio" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">R para el análisis de datos</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./datafora.html" aria-current="page"> 
+<span class="menu-text">Datáfora interactiva</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-descargar" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Descargar</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-descargar">    
+        <li>
+    <a class="dropdown-item" href="./R-para-el-análisis-de-datos.pdf">
+ <span class="dropdown-text">PDF</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./R-para-el-análisis-de-datos.epub">
+ <span class="dropdown-text">EPUB</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/gonzaloalmendariz/rparaelanalisisdedatos" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
   <nav class="quarto-secondary-nav" aria-label="Barra de herramientas">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -148,29 +190,13 @@ div.csl-indent {
         <nav class="quarto-page-breadcrumbs" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./fundamentosR.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Fundamentos de R</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
-      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
-        <i class="bi bi-search"></i>
-      </button>
     </div>
   </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sitio web">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
-    <div class="sidebar-title mb-0 py-0">
-      <a href="./">R para el análisis de datos</a> 
-        <div class="sidebar-tools-main">
-    <a href="https://github.com/gonzaloalmendariz/rparaelanalisisdedatos" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
-</div>
-    </div>
-      </div>
-        <div class="mt-2 flex-shrink-0 align-items-center">
-        <div class="sidebar-search">
-        <div id="quarto-search" class="" title="Buscar"></div>
-        </div>
-        </div>
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Sección">
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
@@ -270,7 +296,7 @@ div.csl-indent {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
-    <h2 id="toc-title">Tabla de contenidos</h2>
+    <h2 id="toc-title">En este capítulo</h2>
    
   <ul>
   <li><a href="#r-como-lenguaje-de-programación" id="toc-r-como-lenguaje-de-programación" class="nav-link active" data-scroll-target="#r-como-lenguaje-de-programación"><span class="header-section-number">2.1</span> R como lenguaje de programación</a></li>
@@ -402,7 +428,7 @@ div.csl-indent {
 <p>La <a href="#fig-rstudio-paneles" class="quarto-xref">Figura&nbsp;<span>2.1</span></a> muestra la distribución inicial de RStudio.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-rstudio-paneles" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-rstudio-paneles" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rstudio-paneles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-rstudio-paneles-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -542,7 +568,7 @@ Tabla&nbsp;2.1: Equivalencias entre RStudio y Positron
 <li><p>Ve al panel <strong>Archivos (Files)</strong>, ubicado generalmente en la parte inferior derecha.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-panel-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-panel-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-panel-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-panel-files-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -558,7 +584,7 @@ Figura&nbsp;2.3: Panel Archivos (Files) de RStudio, con la carpeta del proyecto 
 <li><p>Navega hasta la carpeta que creaste, abre el menú <strong>Más (More)</strong> y selecciona <strong>Fijar como directorio de trabajo (Set As Working Directory)</strong>. Desde ese momento, R buscará y guardará los archivos en esa carpeta.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-directorio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-directorio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-directorio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-directorio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -577,7 +603,7 @@ Figura&nbsp;2.4: Menú Más (More) de RStudio, con la opción que fija el direct
 <li><p>La ventana se abrirá de nuevo con esa carpeta. Sus archivos aparecerán en el panel <strong>Archivos (Explorer)</strong>, y R la usará como directorio de trabajo.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-positron-carpeta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-positron-carpeta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-positron-carpeta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-positron-carpeta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -609,7 +635,7 @@ Figura&nbsp;2.5: Menú Archivo (File) de Positron, con la opción para abrir una
 <li><p>En el panel <strong>Archivos (Files)</strong>, haz clic en el botón <strong>Archivo nuevo (New Blank File)</strong> y selecciona <strong>Documento Quarto (Quarto Doc…)</strong>.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nuevo-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-nuevo-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -629,7 +655,7 @@ Figura&nbsp;2.6: Menú Archivo nuevo (New Blank File) de RStudio, con la opción
 <li><p>Abre el menú <strong>Archivo (File)</strong>, selecciona <strong>Archivo nuevo (New File)</strong> y elige <strong>Documento Quarto (Quarto Document)</strong>.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-positron-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-positron-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-positron-nuevo-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-positron-nuevo-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -663,7 +689,7 @@ Figura&nbsp;2.7: Menú Archivo (File) de Positron, con la opción para crear un 
 <p>Aunque puedes escribir directamente en la consola, las instrucciones que ingresas allí no se guardan automáticamente, por lo que no es ideal para documentar o reproducir tu trabajo.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-consola" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-consola" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-consola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-consola-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -678,7 +704,7 @@ Figura&nbsp;2.8: Una suma escrita directamente en la consola
 <p><strong>El panel de código</strong>, que en nuestro caso muestra un documento Quarto, actúa como un registro estructurado de tu análisis.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-documento-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-documento-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-documento-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-documento-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -702,7 +728,7 @@ Figura&nbsp;2.9: Partes de un documento Quarto
 <p>Al ejecutar el&nbsp;bloque, R procesará todas las líneas que contiene. RStudio muestra el resultado debajo del bloque. Positron lo muestra en la consola o debajo del bloque, según la opción <code>quarto.inlineOutput.enabled</code> de su configuración.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-boton-run" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-boton-run" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boton-run-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-boton-run-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -717,7 +743,7 @@ Figura&nbsp;2.10: Bloque de código con su botón de ejecución
 <p>Estos bloques permiten escribir instrucciones que la consola ejecutará, pero al estar integrados en el documento, también puedes guardarlos y reproducirlos en el futuro. Esto hace que el documento Quarto sea una herramienta ideal para registrar tus pasos, explicar tus decisiones y presentar los resultados de forma clara. Los casos generalmente son los siguientes:</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-recorrido-codigo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-recorrido-codigo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-recorrido-codigo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-recorrido-codigo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -750,7 +776,7 @@ Figura&nbsp;2.11: Recorrido del código entre los paneles. Cuando el nombre camb
 <li><p><strong>Texto explicativo</strong>: Una de las ventajas de Quarto es que permite intercalar texto explicativo con los bloques de código. Esto facilita documentar el análisis y explicar los resultados, haciendo que el trabajo sea más comprensible y presentable.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-documento-generado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-documento-generado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-documento-generado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-documento-generado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -771,7 +797,7 @@ Figura&nbsp;2.12: Documento Quarto y el archivo HTML que se genera
 <p>Cuando completes tu análisis, genera el documento final con el botón que está en la parte superior del archivo Quarto: <strong>Generar (Render)</strong> en RStudio y <strong>Vista previa (Preview)</strong> en Positron.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-boton-render" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-boton-render" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boton-render-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-boton-render-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -810,7 +836,7 @@ Figura&nbsp;2.13: Botón que genera el documento en RStudio (arriba) y en Positr
 <p>Los objetos se almacenan en el entorno (Environment) de R y los puedes ver en el panel <strong>Entorno (Environment)</strong> de RStudio o en el panel <strong>Variables</strong> de Positron. En adelante, las figuras muestran el nombre que usa RStudio.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-objetos-entorno" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-objetos-entorno" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-objetos-entorno-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-objetos-entorno-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -829,7 +855,7 @@ Figura&nbsp;2.14: Objetos creados en el código y guardados en el entorno
 <p>Anteriormente mencionamos que R es un lenguaje de programación que nos permite comunicarnos con la computadora para que esta realice tareas utilizando nuestros datos de entrada y nos devuelva un resultado. Para que estas tareas se lleven a cabo, primero debemos indicarle a la computadora cómo hacerlo, y estas indicaciones se dan a través de&nbsp;<strong>funciones</strong>. Las funciones son instrucciones representadas por palabras seguidas de paréntesis, que le dicen a R que ejecute una acción específica.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-funcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-funcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-funcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-funcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1334,7 +1360,7 @@ Tabla&nbsp;2.3: Tipos de variables y su equivalente en R
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-vectores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-entorno-vectores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-vectores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-vectores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1377,7 +1403,7 @@ Figura&nbsp;2.16: Vectores en el entorno, con el tipo de sus elementos
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-matrices" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-entorno-matrices" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-matrices-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-matrices-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1417,7 +1443,7 @@ Figura&nbsp;2.17: Matrices en el entorno, con el tipo de sus elementos
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-lista" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-entorno-lista" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-lista-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-lista-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1451,7 +1477,7 @@ Figura&nbsp;2.18: Lista en el entorno, con un vector numérico, uno de texto y u
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-factores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-entorno-factores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-factores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-factores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -1492,7 +1518,7 @@ Figura&nbsp;2.19: Factores en el entorno, con sus niveles
 <p>Este libro muestra los data frames como tablas. Debajo del nombre de cada columna aparece su tipo: <code>&lt;dbl&gt;</code> para números, <code>&lt;chr&gt;</code> para texto, <code>&lt;fct&gt;</code> para factores y <code>&lt;ord&gt;</code> para factores ordenados. En la consola verás los mismos datos en texto simple.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-entorno-dataframe" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
+<div id="fig-entorno-dataframe" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-dataframe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="fundamentosR_files/figure-html/fig-entorno-dataframe-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
@@ -2093,24 +2119,192 @@ DataCamp. 2023. <em>All About R: A Popular Language for Data Science</em>. <a hr
 </section>
 
 </main> <!-- /main -->
-<button id="toc-toggle-btn" aria-label="Abrir contenido">Contenido ▤</button>
+<!-- Navegación de la web: grupos del menú, barra del teléfono, hojas
+     inferiores del menú y del índice, y ajustes del buscador. Aspecto en tema.scss. -->
 <script>
-  (function () {
-    const btn = document.getElementById('toc-toggle-btn');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      document.body.classList.toggle('toc-open');
-    });
-    // Cierra el drawer al tocar fuera del panel (móviles)
-    document.addEventListener('click', function (e) {
-      const panel = document.getElementById('quarto-margin-sidebar');
-      if (!panel) return;
-      const clickedInside = panel.contains(e.target) || btn.contains(e.target);
-      if (!clickedInside && document.body.classList.contains('toc-open')) {
-        document.body.classList.remove('toc-open');
+(function () {
+  // El buscador encuentra las palabras con tilde aunque se escriban sin ella
+  const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const Fuse = window.Fuse;
+  if (Fuse) {
+    window.Fuse = class extends Fuse {
+      constructor(datos, opciones, indice) {
+        super(datos, { ...opciones, getFn: (doc, ruta) => {
+          const valor = Fuse.config.getFn(doc, ruta);
+          return typeof valor === "string" ? sinTildes(valor) : valor;
+        } }, indice);
       }
+      add(doc) {
+        if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
+        // El texto de una sección empieza con su título, que el resultado ya muestra
+        const { section, text } = doc;
+        super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
+      }
+      search(consulta, opciones) {
+        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+      }
+    };
+  }
+
+  // Resalta en el resultado la palabra con tilde que se buscó sin ella
+  const resaltar = window.highlightMatch;
+  if (resaltar) window.highlightMatch = (consulta, texto) => {
+    const plano = texto ? sinTildes(texto).toLowerCase() : "";
+    const lugar = plano.length === texto?.length ? plano.indexOf(sinTildes(consulta).toLowerCase()) : -1;
+    return resaltar(lugar < 0 ? consulta : texto.slice(lugar, lugar + consulta.length), texto);
+  };
+
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() === "k" && (mac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && window.quartoOpenSearch) {
+      e.preventDefault();
+      window.quartoOpenSearch();
+    }
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    const campo = document.querySelector("#quarto-search .aa-Form");
+    if (campo) campo.insertAdjacentHTML("beforeend", `<kbd class="atajo" aria-hidden="true">${mac ? "⌘" : "Ctrl"} K</kbd>`);
+  });
+
+  // Sin el espacio fijo que separa el número del título: la distancia va en tema.scss
+  document.querySelectorAll("#title-block-header .chapter-number, #quarto-sidebar .chapter-number").forEach((n) => {
+    if (n.nextSibling?.nodeType === Node.TEXT_NODE) n.nextSibling.remove();
+  });
+  document.querySelectorAll(".quarto-navigation-tool, .navbar a[href*='github.com']").forEach((a) => {
+    a.setAttribute("aria-label", "Código del libro en GitHub");
+    a.title = "Código del libro en GitHub";
+  });
+
+
+  // Grupos del menú lateral
+  const enlaces = [...document.querySelectorAll("#quarto-sidebar .sidebar-item")];
+  const inicio = enlaces.find((li) => li.querySelector('a[href$="index.html"]'));
+  if (inicio) inicio.querySelector(".menu-text").textContent = "Inicio";
+  const conNumero = (li) => li.querySelector(".chapter-number");
+  const grupo = (nombre, li) => li && li.insertAdjacentHTML("beforebegin", `<li class="grupo">${nombre}</li>`);
+  const primero = enlaces.findIndex(conNumero);
+  if (primero > 0) {
+    grupo("Presentación", enlaces.find((li) => li !== inicio));
+    grupo("Capítulos", enlaces[primero]);
+    grupo("Recursos", enlaces.slice(primero).find((li) => !conNumero(li)));
+  }
+  document.querySelector("#quarto-sidebar .sidebar-link.active")?.setAttribute("aria-current", "page");
+
+  // La página actual y la sección que se lee quedan siempre a la vista en su menú
+  const mostrar = (enlace, panel) => {
+    if (!enlace || !panel) return;
+    const a = enlace.getBoundingClientRect(), b = panel.getBoundingClientRect();
+    if (a.top < b.top + 40 || a.bottom > Math.min(b.bottom, window.innerHeight) - 40) panel.scrollTop += a.top - b.top - b.height / 2;
+  };
+  mostrar(document.querySelector("#quarto-sidebar .sidebar-link.active"), document.getElementById("quarto-sidebar"));
+  const secciones = document.getElementById("TOC");
+  if (secciones) new MutationObserver(() => {
+    if (!document.body.classList.contains("hoja-abierta")) mostrar(secciones.querySelector("a.active"), document.getElementById("quarto-margin-sidebar"));
+  }).observe(secciones, { subtree: true, attributes: true, attributeFilter: ["class"] });
+
+  // Teléfono y tableta: una barra con menú, buscador e índice. El menú y el
+  // índice se abren en una hoja inferior con el mismo encabezado y los mismos gestos
+  const barra = document.querySelector(".quarto-secondary-nav .container-fluid");
+  const angosta = window.matchMedia("(max-width: 991.98px)");
+  const icono = (nombre) => `<i class="bi bi-${nombre}" aria-hidden="true"></i>`;
+
+  function hoja(panel, boton, nombre, encabezado) {
+    const telon = document.createElement("div");
+    telon.className = "telon";
+    panel.before(telon);
+    panel.classList.add("hoja");
+    panel.insertAdjacentHTML("afterbegin", `<div class="hoja-encabezado"><div>${encabezado}</div><button type="button" class="hoja-cerrar" aria-label="Cerrar">${icono("x-lg")}</button></div>`);
+    const cabeza = panel.querySelector(".hoja-encabezado"), cerrar = panel.querySelector(".hoja-cerrar");
+    boton.setAttribute("aria-label", nombre);
+    boton.setAttribute("aria-controls", panel.id);
+    const abierta = () => panel.classList.contains("abierta");
+
+    function abrir(si, devolverFoco) {
+      panel.classList.toggle("abierta", si);
+      document.body.classList.toggle("hoja-abierta", si);
+      boton.setAttribute("aria-expanded", String(si));
+      panel.inert = angosta.matches && !si;
+      if (si) {
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-modal", "true");
+        const actual = panel.querySelector("a.active");
+        const lugar = actual && actual.offsetParent ? actual.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + panel.scrollTop : 0;
+        panel.scrollTop = lugar > panel.clientHeight - 60 ? lugar - panel.clientHeight / 2 : 0; // la fila actual queda a la vista
+        cerrar.focus({ preventScroll: true });
+      } else {
+        panel.removeAttribute("role");
+        panel.removeAttribute("aria-modal");
+        if (devolverFoco) boton.focus({ preventScroll: true });
+      }
+    }
+    abrir(false);
+    angosta.addEventListener("change", () => abrir(false));
+    boton.addEventListener("click", () => abrir(!abierta()));
+    cerrar.addEventListener("click", () => abrir(false, true));
+    telon.addEventListener("click", () => abrir(false, true));
+    panel.addEventListener("click", (e) => { if (abierta() && e.target.closest("a[href]")) abrir(false); });
+    panel.addEventListener("keydown", (e) => {
+      if (!abierta()) return;
+      if (e.key === "Escape") abrir(false, true);
+      if (e.key !== "Tab") return;
+      const focos = [...panel.querySelectorAll("button, a[href]")].filter((x) => x.getClientRects().length);
+      const [primero, ultimo] = [focos[0], focos[focos.length - 1]];
+      if (document.activeElement === (e.shiftKey ? primero : ultimo)) { e.preventDefault(); (e.shiftKey ? ultimo : primero).focus(); }
     });
-  })();
+
+    // Deslizar el encabezado hacia abajo también cierra
+    let desde = null;
+    cabeza.addEventListener("touchstart", (e) => { desde = e.touches[0].clientY; panel.style.transition = "none"; }, { passive: true });
+    cabeza.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      panel.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - desde)}px)`;
+    }, { passive: false });
+    const soltar = (e) => {
+      panel.style.transition = panel.style.transform = "";
+      if (e.type === "touchend" && e.changedTouches[0].clientY - desde > 80) abrir(false, true);
+    };
+    cabeza.addEventListener("touchend", soltar);
+    cabeza.addEventListener("touchcancel", soltar);
+  }
+
+  const TITULO = '<p class="hoja-titulo">R para el análisis de datos</p>';
+  const soltarBootstrap = (x) => ["data-bs-toggle", "data-bs-target", "onclick", "role"].forEach((a) => x.removeAttribute(a));
+
+  // La página de inicio no tiene menú lateral: se arma con su lista de capítulos
+  const botonInicio = document.querySelector(".navbar-toggler");
+  if (!barra) {
+    const fila = (a, texto) => `<li class="sidebar-item"><a class="sidebar-link" href="${a.getAttribute("href")}"><span class="menu-text">${texto}</span></a></li>`;
+    const capitulos = [...document.querySelectorAll(".indice ol a")].map((a) => fila(a,
+      `<span class="chapter-number">${a.querySelector(".indice-numero").textContent}</span><span class="chapter-title">${a.querySelector(".indice-titulo").innerHTML}</span>`));
+    const otras = [...document.querySelectorAll(".indice ul a")].map((a) => fila(a, a.innerHTML));
+    if (!botonInicio || !capitulos.length) return;
+    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Otras secciones</li>${otras.join("")}</ul></div></nav>`);
+    soltarBootstrap(botonInicio);
+    botonInicio.innerHTML = icono("list");
+    hoja(document.getElementById("quarto-sidebar"), botonInicio, "Menú del libro", TITULO);
+    return;
+  }
+
+  const menu = document.getElementById("quarto-sidebar"), botonMenu = barra.querySelector(".quarto-btn-toggle");
+  if (menu && botonMenu) {
+    // El menú deja de usar el panel lateral de Quarto
+    [botonMenu, ...barra.querySelectorAll("[data-bs-toggle]")].forEach(soltarBootstrap);
+    botonMenu.innerHTML = icono("list");
+    hoja(menu, botonMenu, "Menú del libro", TITULO);
+  }
+
+  barra.insertAdjacentHTML("beforeend", `<button type="button" class="btn barra-buscar" aria-label="Buscar en el libro">${icono("search")}</button>`);
+  barra.querySelector(".barra-buscar").addEventListener("click", () => window.quartoOpenSearch?.());
+
+  const indice = document.getElementById("quarto-margin-sidebar");
+  if (indice?.querySelector("#TOC a")) {
+    barra.insertAdjacentHTML("beforeend", `<button type="button" class="btn barra-indice">${icono("list-nested")}</button>`);
+    const numero = document.querySelector("#title-block-header .chapter-number")?.textContent;
+    const titulo = (document.querySelector("#title-block-header .chapter-title") ?? document.querySelector("#title-block-header h1.title"))?.innerHTML ?? "";
+    hoja(indice, barra.querySelector(".barra-indice"), "En este capítulo",
+      `${numero ? `<p class="hoja-capitulo">Capítulo ${numero}</p>` : ""}<p class="hoja-titulo">${titulo}</p>`);
+  }
+})();
 </script>
 <!-- En el celular, las tablas del texto que no caben se muestran como fichas:
      una por fila, con el nombre de cada columna. Estilos en styles.css. -->

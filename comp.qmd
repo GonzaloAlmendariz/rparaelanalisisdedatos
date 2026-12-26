@@ -7,6 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/conceptos.R")
 ```
 
 # Comparación de grupos
@@ -29,6 +30,14 @@ Ahora, la variable respuesta puede ser de dos tipos:
 
 La relación entre estas dos variables es lo que define el análisis. Queremos ver cómo la variable respuesta cambia o se distribuye según las categorías de la variable explicativa. Si estamos comparando el apoyo a una política entre votantes rurales y urbanos, podemos calcular directamente las proporciones de apoyo en cada grupo y observar si son distintas. Si queremos analizar los ingresos entre hombres y mujeres, podemos calcular las medias de cada grupo y compararlas.
 
+```{r}
+#| label: fig-elegir-prueba
+#| fig-cap: "Pruebas del capítulo según la variable respuesta y los grupos que se comparan"
+#| fig-asp: 0.615
+#| echo: false
+fig_elegir_prueba()
+```
+
 Este capítulo explora cómo comparar dos grupos cuando trabajamos con variables cuantitativas y cualitativas, pruebas con más de dos grupos y un acercamiento a herramientas no paramétricas.
 
 ```{r}
@@ -45,6 +54,17 @@ Recuerda que en estadística inferencial, cuando tomamos una muestra, no estamos
 -   Estimación: Calculamos la diferencia entre las medias de los dos grupos y **construimos un intervalo de confianza que nos indique un rango plausible para esa diferencia en la población**.
 
 -   Contraste de hipótesis: **Evaluamos si la diferencia observada entre los grupos es lo suficientemente grande como para considerarla estadísticamente significativa**, es decir, si no se debe simplemente al azar.
+
+En cada muestra cambian las dos medias, y con ellas la diferencia. Por eso el error estándar de la diferencia es mayor que el de cada media.
+
+```{r}
+#| label: fig-diferencia-muestral
+#| fig-cap: "Media de horas de ocio de mujeres y hombres en cinco muestras de 20 personas por grupo, y diferencia entre ambas (simulación)"
+#| fig-asp: 0.555
+#| echo: false
+ocio <- read.csv("datos/horas_ocio.csv")
+fig_diferencia_muestral(ocio$horas_ocio, ocio$genero)
+```
 
 ## Comparación entre dos medias
 
@@ -482,11 +502,16 @@ Visualizamos las proporciones de cada grupo, al ser variables categóricas utili
 #| fig-asp: 0.5
 votantes %>%
   group_by(zona, apoyo) %>%
-  summarise(n = n(), .groups = "drop") %>%
+  # Con "drop_last", la proporción se calcula dentro de cada zona
+  summarise(n = n(), .groups = "drop_last") %>%
   mutate(proporcion = n / sum(n)) %>%
   ggplot(aes(x = zona, y = proporcion, fill = apoyo)) +
-  # Esto permite realizar barras apiladas
-  geom_bar(stat = "identity", position = "fill", width = 0.6) + 
+  # geom_col() apila las barras de cada zona
+  geom_col(width = 0.6) + 
+  geom_text(aes(label = paste(round(100 * proporcion, 1), "%")),
+            position = position_stack(vjust = 0.5), 
+            color = "white", fontface = "bold") +
+  scale_fill_manual(values = c("no" = "#958B90", "sí" = "#A0134F")) +
   labs(y = "Proporción",
        x = "Zona",
        fill = "Apoyo")
@@ -897,6 +922,14 @@ rendimiento %>%
   labs(x = "", y = "Puntaje")
 ```
 
+```{r}
+#| label: fig-puntajes-pares
+#| fig-cap: "Cambio de cada estudiante y distribución de las diferencias. La línea magenta une los promedios"
+#| fig-asp: 0.6
+#| echo: false
+fig_pares(rendimiento$antes, rendimiento$después, "Puntaje")
+```
+
 Vemos que efectivamente hay una diferencia. La clave aquí es determinar **qué tan grande es la diferencia y si puede explicarse solo por el azar**.
 
 Dado que estamos trabajando con **muestras pareadas**, en lugar de comparar las medias de dos grupos independientes, calculamos **las diferencias dentro de cada individuo**
@@ -1025,6 +1058,16 @@ Para medir la satisfacción, cada empleado calificó su experiencia laboral en u
 
 ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar varias pruebas t (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo**, lo que indicaría que las diferencias observadas **no se deben al azar**.
 
+El riesgo crece con cada prueba. Para comparar cinco sectores económicos de dos en dos hacen falta diez pruebas. Si fueran independientes y no existiera ninguna diferencia real, la probabilidad de cometer al menos un error tipo I llegaría al 40 %.
+
+```{r}
+#| label: fig-pruebas-multiples
+#| fig-cap: 'Comparaciones de dos en dos entre dos, tres y cinco sectores, y probabilidad de cometer al menos un error tipo I si las pruebas fueran independientes, con $\alpha = 0.05$'
+#| fig-asp: 0.505
+#| echo: false
+fig_pruebas_multiples()
+```
+
 En pruebas anteriores vimos que, cuando comparamos **dos grupos**, usamos la **distribución t** para evaluar la diferencia entre sus medias. La distribución $t$ es útil para comparar dos muestras porque se basa en la diferencia de medias y la variabilidad dentro de cada grupo. En lugar de eso, ANOVA utiliza la **distribución F**, que compara la **variabilidad entre los grupos** con la **variabilidad dentro de los grupos** en una sola prueba.
 
 El **estadístico F** se define como:
@@ -1034,6 +1077,25 @@ F = \frac{\text{Variabilidad entre grupos}}{\text{Variabilidad dentro de los gru
 $$\
 
 ¿Pero por qué nos interesa comparar la **variabilidad entre los grupos** con la **variabilidad dentro de los grupos**? Porque esto nos dice si las diferencias observadas son reales o simplemente producto del azar. Si la variabilidad entre los grupos es similar a la variabilidad dentro de ellos, significa que las diferencias en las medias no son mayores que las fluctuaciones normales que ocurren dentro de cada grupo. En otras palabras, aunque haya cierta dispersión en los datos, esta dispersión es comparable en todos los grupos, por lo que no hay razones para pensar que alguno de ellos sea realmente diferente. Sin embargo, si la variabilidad entre los grupos es mucho mayor que la variabilidad dentro de ellos, entonces estamos viendo diferencias que van más allá de la variación esperada dentro de cada grupo. Esto nos sugiere que al menos un grupo tiene una media que se aleja significativamente de los demás. Esa es la clave del ANOVA.
+
+La distancia entre una persona y la media general se separa en dos partes. La primera va de la media general a la media de su sector y la segunda, de la media de su sector a la persona. ANOVA reúne estas distancias en todas las personas para calcular $F$.
+
+```{r}
+#| label: fig-descomposicion
+#| fig-cap: "Satisfacción de los empleados de cinco sectores. Las líneas magenta marcan la media de cada sector"
+#| fig-asp: 0.545
+#| echo: false
+empleados <- read.csv("datos/base_satisfaccion.csv")
+fig_descomposicion(empleados$nivel_satisfaccion, empleados$sector)
+```
+
+```{r}
+#| label: fig-anova-variabilidad
+#| fig-cap: "Tres grupos con las mismas medias y distinta variabilidad dentro de ellos (datos simulados). La línea discontinua marca la media general"
+#| fig-asp: 0.6
+#| echo: false
+fig_variabilidad()
+```
 
 La distribución F tiene características particulares que la hacen adecuada para comparar varianzas y analizar relaciones entre grupos. Por un lado, la distribución F **siempre toma valores positivos**. Esto ocurre porque se construye a partir de la razón de dos varianzas, y una varianza nunca puede ser negativa. Por esta razón, su forma es asimétrica y se extiende hacia la derecha, lo que significa que valores grandes de F indican una mayor diferencia entre los grupos analizados.
 
@@ -1141,6 +1203,14 @@ Para profundizar en estos resultados, necesitamos una **prueba posterior** (*pos
 tukey = TukeyHSD(anova_resultado)
 
 tidy(tukey)
+```
+
+```{r}
+#| label: fig-tukey
+#| fig-cap: "Diferencia entre las medias de cada par de sectores, con el intervalo de confianza del 95 % de la prueba de Tukey"
+#| fig-asp: 0.62
+#| echo: false
+fig_tukey(tukey, "Diferencia en el nivel de satisfacción")
 ```
 
 Para interpretar los resultados, observamos cuatro elementos clave. La columna **estimate** muestra la diferencia promedio en satisfacción entre los sectores comparados; un valor positivo indica que el primer sector tiene mayor satisfacción que el segundo, mientras que un valor negativo indica lo contrario. Las columnas **conf.low y conf.high** representan el intervalo de confianza del 95%, lo que significa que, si este intervalo incluye el cero, la diferencia entre los sectores no es estadísticamente significativa. Finalmente, la columna **adj.p.value** nos indica si la diferencia observada es lo suficientemente grande como para ser considerada significativa, siendo relevante cuando es menor a 0.05.
@@ -1251,6 +1321,24 @@ Al igual que ANOVA utiliza la **distribución F** para comparar **varianzas entr
 En la prueba de Chi-cuadrado para tablas de contingencia, el estadístico $\chi^2$ mide **qué tan grandes son las diferencias entre las frecuencias observadas y las frecuencias esperadas bajo la hipótesis nula**. Si las diferencias son pequeñas, el estadístico $\chi^2$ tomará valores bajos, lo que sugiere que los grupos tienen distribuciones similares. Pero si las diferencias son grandes, el valor de $\chi^2$ será alto, lo que indica que al menos una de las categorías se aleja de lo esperado. La región de rechazo se encuentra en la **cola derecha de la distribución**, ya que valores altos de $\chi^2$ implican una mayor discrepancia entre lo observado y lo esperado.
 
 ```{r}
+#| label: fig-observados-esperados
+#| fig-cap: "Personas observadas y esperadas en cada combinación. En magenta, la diferencia entre ambas"
+#| fig-asp: 0.58
+#| echo: false
+fig_observados_esperados(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo), "Nivel educativo")
+```
+
+En cada combinación hay más o menos personas que las esperadas si no hubiera relación. Cuanto mayor es esa diferencia respecto a lo esperado, mayor es el aporte a $\chi^2$. Los mayores aportes vienen de la educación básica.
+
+```{r}
+#| label: fig-aporte-chi
+#| fig-cap: 'Diferencia entre las personas observadas y las esperadas en cada combinación, y su aporte a $\chi^2$. Cada figura equivale a unas cinco personas'
+#| fig-asp: 0.675
+#| echo: false
+fig_aporte_chi(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo))
+```
+
+```{r}
 #| label: fig-chi-cuadrado
 #| fig-cap: "Distribución chi-cuadrado según los grados de libertad"
 #| fig-asp: 0.58
@@ -1316,6 +1404,14 @@ En la comparación de grupos, este supuesto debe cumplirse no solo para cada gru
 
 Adicionalmente, tenemos un supuesto específico de la comparación de grupo. La homogeneidad de las varianzas. Este supuesto establece que la variabilidad dentro de cada grupo debe ser similar. Si las varianzas son significativamente diferentes, el grupo con mayor variabilidad tendrá un impacto desproporcionado en el cálculo del estadístico. Las pruebas que asumen homogeneidad pueden arrojar resultados sesgados.
 
+```{r}
+#| label: fig-varianzas
+#| fig-cap: "Grupos con varianzas similares y distintas (datos simulados). Cada banda abarca una desviación estándar (DE) a cada lado de la media"
+#| fig-asp: 0.5
+#| echo: false
+fig_varianzas()
+```
+
 Para evaluarlo podemos usar la **prueba de Levene**, cuya hipótesis nula es que las varianzas de los grupos son iguales. Veamos qué ocurre con la satisfacción laboral por sector que analizamos con ANOVA:
 
 ```{r, message=FALSE, warning=FALSE}
@@ -1340,6 +1436,14 @@ La **prueba t** y el **ANOVA** pueden generar resultados poco confiables cuando 
 La prueba se elige según la pregunta, el tamaño de los grupos y la forma de los datos. Aplicar varias y quedarse con la que da el valor p más bajo aumenta la probabilidad de cometer un error tipo I.
 
 Las pruebas no paramétricas **no requieren que los datos sigan una distribución normal**, y en lugar de trabajar directamente con los valores originales, suelen basarse en **rangos, conteos o permutaciones** para evaluar diferencias entre grupos o muestras. Estas pruebas son especialmente útiles en estudios con **muestras pequeñas**, donde la normalidad no puede asumirse con certeza.
+
+```{r}
+#| label: fig-rangos
+#| fig-cap: "Valores y rangos de dos grupos. El valor extremo cambia la media, pero no los rangos"
+#| fig-asp: 0.51
+#| echo: false
+fig_rangos()
+```
 
 Aquí las principales **alternativas no paramétricas** para el análisis de **medias y proporciones**, incluyendo una alternativa para **ANOVA**, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos. Ten en cuenta que estas pruebas no comparan las medias directamente. Al trabajar con rangos, lo que evalúan es si los valores de un grupo tienden a ser mayores que los de otro.
 
@@ -1442,6 +1546,14 @@ El ***bootstrap***, o remuestreo con reemplazo, nos permite estimar la variabili
 
 El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
 
+```{r}
+#| label: fig-esquema-bootstrap
+#| fig-cap: "Remuestreo con reemplazo de una muestra de cinco estaturas. Algunas se repiten y otras no aparecen"
+#| fig-asp: 0.435
+#| echo: false
+fig_esquema_bootstrap()
+```
+
 En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo.
 
 {{< datafora bootstrap >}}
@@ -1452,6 +1564,14 @@ El **método de permutación** se usa en pruebas de hipótesis cuando queremos e
 
 Si la diferencia observada en nuestros datos es mucho mayor que las diferencias obtenidas en las permutaciones aleatorias, entonces podemos concluir que es poco probable que se deba al azar, lo que nos da evidencia para rechazar la hipótesis nula.
 
+```{r}
+#| label: fig-esquema-permutacion
+#| fig-cap: "Permutación de las etiquetas de dos grupos. Los valores no cambian de lugar"
+#| fig-asp: 0.435
+#| echo: false
+fig_esquema_permutacion()
+```
+
 En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula.
 
 {{< datafora permutacion >}}
@@ -1459,6 +1579,14 @@ En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos 
 **Draw: Simulación de pruebas para proporciones**
 
 Cuando queremos evaluar hipótesis sobre una proporción, el método **draw** nos permite generar una distribución empírica basada en simulaciones de datos bajo la hipótesis nula. En este caso, en lugar de reorganizar los datos existentes (como en la permutación), generamos nuevos valores aleatorios siguiendo un modelo binomial que representa el escenario nulo.
+
+```{r}
+#| label: fig-esquema-draw
+#| fig-cap: "Simulación de muestras de diez personas con la proporción de la hipótesis nula"
+#| fig-asp: 0.435
+#| echo: false
+fig_esquema_draw()
+```
 
 Para poder realizar todo esto haremos uso del paquete **`infer`**. `infer` nos da una serie de herramientas y metodología que facilita la implementación de estos métodos sin necesidad de escribir código complejo. Nos permite realizar pruebas estadísticas. El análisis con **infer** sigue un proceso estructurado:
 
@@ -1469,6 +1597,14 @@ Para poder realizar todo esto haremos uso del paquete **`infer`**. `infer` nos d
 3.  **Simulación de datos bajo (H0):** Con la función `generate()`, se **generan datos simulados** que reflejan el escenario donde $H_0$ es verdadera. Para pruebas de hipótesis, esto implica generar una distribución nula a través de permutaciones de los datos observados. Para estimación, el bootstrap genera múltiples muestras con reemplazo a partir de los datos originales. Este argumento es el que genera las múltiples muestras.
 
 4.  **Cálculo de la estadística de interés:** Finalmente, la función `calculate()` **evalúa una estadística específica** (como una media, proporción, diferencia, o estadístico t o z) en las distribuciones simuladas. Esto permite comparar el valor observado en los datos con la distribución nula para calcular un valor p o construir intervalos de confianza.
+
+```{r}
+#| label: fig-flujo-infer
+#| fig-cap: "Funciones de infer y resultado de cada paso"
+#| fig-asp: 0.4
+#| echo: false
+fig_flujo_infer()
+```
 
 Utilizaremos los ejemplos que llevamos usando estos dos capítulos:
 

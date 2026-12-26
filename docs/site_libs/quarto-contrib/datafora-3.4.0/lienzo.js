@@ -19,6 +19,12 @@
       const nodo = { tipo: m[2], crudo: m[3], hijos: [] };
       pila[pila.length - 1].hijos.push(nodo);
       if (m[4]) continue;
+      if (m[3].startsWith(' data-quieta')) {
+        const fin = texto.indexOf("</g><!--q-->", pieza.lastIndex);
+        nodo.bloque = texto.slice(pieza.lastIndex, fin);
+        pieza.lastIndex = fin + 12;
+        continue;
+      }
       if (m[2] === "text") {
         const fin = texto.indexOf("</text>", pieza.lastIndex);
         nodo.dentro = texto.slice(pieza.lastIndex, fin);
@@ -88,6 +94,7 @@
       const el = nodo.el = document.createElementNS(SVG, nodo.tipo), a = atributos(nodo);
       for (const k in a) el.setAttribute(k, a[k]);
       if (nodo.dentro !== undefined) el.innerHTML = nodo.dentro;
+      if (nodo.bloque !== undefined) nodo.hijos = leer(nodo.bloque);
       for (const h of nodo.hijos) el.append(crear(h));
       return el;
     }
@@ -105,6 +112,8 @@
     }
     function igualar(viejo, nuevo) {
       const el = nuevo.el = viejo.el;
+      if (nuevo.bloque !== undefined && nuevo.bloque === viejo.bloque) { nuevo.hijos = viejo.hijos; return; }
+      if (nuevo.bloque !== undefined) nuevo.hijos = leer(nuevo.bloque);
       if (viejo.crudo === nuevo.crudo) nuevo.atributos = viejo.atributos;
       else {
         const a = atributos(viejo), b = atributos(nuevo);

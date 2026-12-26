@@ -7,6 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/figuras.R")
 
 # Hasta la sección de themes se muestran los valores predeterminados de ggplot2
 theme_set(theme_gray(base_size = 9.5, base_family = letra))
@@ -170,6 +171,14 @@ ID,Edad,Género,Ingreso
 3,45,Femenino,2500
 ```
 
+```{r}
+#| label: fig-csv
+#| fig-cap: "Las comas de un archivo CSV separan las columnas"
+#| fig-asp: 0.24
+#| echo: false
+fig_csv()
+```
+
 El paquete **`readr`** es parte del tidyverse y está diseñado para leer archivos CSV.
 
 ```{r}
@@ -300,6 +309,14 @@ dim(encuesta_csv)
 colnames(encuesta_csv)
 ```
 
+```{r}
+#| label: fig-funciones-resumen
+#| fig-cap: "Partes de una tabla que muestran `head()`, `tail()` y `dim()`"
+#| fig-asp: 0.425
+#| echo: false
+fig_funciones_resumen()
+```
+
 Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 ## Limpieza
@@ -341,6 +358,14 @@ El **manejo de valores faltantes** es uno de los aspectos más complejos en la
 
 ```{r}
 encuesta_excel
+```
+
+```{r}
+#| label: fig-na-cero
+#| fig-cap: "Promedio del ingreso con un valor perdido y con un cero (datos de ejemplo)"
+#| fig-asp: 0.43
+#| echo: false
+fig_na_cero()
 ```
 
 En R, puedes detectar estos valores con funciones como `is.na()`, que devuelve un valor lógico (TRUE o FALSE) indicando si un valor es NA. Seleccionamos la columna.
@@ -821,16 +846,13 @@ La función `group_by` le dice a dplyr que realice las operaciones por grupos en
 ```{r}
 #| label: fig-group-by
 #| fig-cap: "Un resumen por cada año con group_by() y summarise()"
-#| fig-asp: 0.33
+#| fig-asp: 0.41
 #| echo: false
 por_anio <- aggregate(as.numeric(lifeExp) ~ year, mini, mean)
 names(por_anio)[2] <- "media"
 por_anio$media <- sprintf("%.1f", por_anio$media)
 tono_anio <- c("2002" = tono_azul, "2007" = tono_ocre)
-fig_verbo("group_by(year) %>% summarise(media = mean(lifeExp))", mini, por_anio,
-          anchos_mini, c(0.95, 1.2),
-          fondos_antes = por_filas(tono_anio[as.character(mini$year)], 3),
-          fondos_despues = por_filas(tono_anio, 2))
+fig_grupos(mini, por_anio, tono_anio, c(1.05, 0.8, 1.05))
 ```
 
 Para ello simplemente tenemos que especificar la variable a agrupar, en este caso, los años.
@@ -969,27 +991,10 @@ Piensa en cada uno de ellos como una capa que va encima. Para construir un gráf
 
 ```{r}
 #| label: fig-capas-ggplot
-#| fig-cap: "Capas de un gráfico de ggplot2"
-#| fig-asp: 0.8
+#| fig-cap: "Capas de un gráfico de ggplot2 y lo que aporta cada una"
+#| fig-asp: 0.73
 #| echo: false
-capas <- data.frame(
-  nivel = 1:7,
-  nombre = c("Datos", "Estética", "Geometría", "Facetas", "Estadísticas",
-             "Coordenadas", "Tema"),
-  codigo = c("ggplot(datos)", "aes()", "geom_*()", "facet_*()", "stat_*()",
-             "coord_*()", "theme()")
-)
-rombos <- do.call(rbind, lapply(capas$nivel, function(i) {
-  data.frame(nivel = i, x = c(3, 5, 7, 5), y = i + c(0, -0.62, 0, 0.62))
-}))
-lienzo(8) +
-  geom_polygon(data = rombos, aes(x, y, group = nivel, fill = nivel),
-               alpha = 0.85, colour = "white", linewidth = 0.5) +
-  geom_text(data = capas, aes(x = 2.75, y = nivel, label = nombre),
-            hjust = 1, size = 3.1, fontface = "bold") +
-  geom_text(data = capas, aes(x = 7.25, y = nivel, label = codigo),
-            hjust = 0, size = 2.8, family = "mono") +
-  scale_fill_gradient(low = magenta, high = "#D5DAFA", guide = "none")
+fig_capas()
 ```
 
 Vamos a empezar con un gráfico de dispersión básico utilizando el conjunto de datos `gapminder`. Este conjunto contiene datos sobre el Producto Interno Bruto (PIB) per cápita, la esperanza de vida y otros indicadores para varios países a lo largo del tiempo.
@@ -1172,6 +1177,14 @@ El archivo usa `theme_set()`, que define el tema de todos los gráficos siguient
 
 Así como existen diferentes tipos de variables, también hay diversos gráficos que se pueden utilizar para representarlas adecuadamente. A continuación, se presentan algunos de los gráficos más importantes y que se utilizarán en los próximos capítulos.
 
+```{r}
+#| label: fig-elegir-grafico
+#| fig-cap: "Gráfico según el tipo y la cantidad de variables"
+#| fig-asp: 0.44
+#| echo: false
+fig_elegir_grafico()
+```
+
 **Gráfico de barras**
 
 Un gráfico de barras es útil para visualizar la frecuencia de categorías o la comparación de cantidades entre diferentes categorías.
@@ -1245,6 +1258,14 @@ ggplot(datos, aes(x = reorder(continent, n), y = n)) +
 **Histograma**
 
 Un histograma es útil para visualizar la distribución de una variable numérica. Muestra la frecuencia de valores en intervalos específicos.
+
+```{r}
+#| label: fig-construir-histograma
+#| fig-cap: "Histograma de la edad de 20 personas (datos de ejemplo)"
+#| fig-asp: 0.475
+#| echo: false
+fig_construir_histograma()
+```
 
 Para crear un histograma en R, usamos la función `geom_histogram()`:
 

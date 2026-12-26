@@ -1,3 +1,17 @@
+---
+format:
+  html:
+    pagetitle: "R para el análisis de datos"
+    sidebar: false
+    toc: false
+    page-layout: custom
+filters:
+  - estilos/inicio.lua
+---
+
+<!-- En la web, esta es la página de inicio: estilos/inicio.lua agrega la portada
+     y la lista de capítulos antes de los agradecimientos. -->
+
 # Agradecimientos {.unnumbered}
 
 Deseo expresar, en primer lugar, mi más profundo agradecimiento a mi abuela Nonoy, quien ha sido un pilar fundamental de apoyo emocional durante los momentos más difíciles de mi vida personal, en paralelo al proceso de elaboración de este libro. Su compañía constante, su fortaleza y su amor incondicional han sostenido este proyecto desde sus cimientos. Sin ella, nada de esto habría sido posible.

@@ -57,7 +57,7 @@
     const mandos = crear("div", "df-mandos"), guia = crear("div", "df-guia"), retos = crear("div", "df-retos");
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("role", "img");
-    const leyenda = crear("ul", "df-leyenda", (sim.leyenda || []).map(([c, t]) => `<li><b class="df-color" style="background:${c}"></b>${t}</li>`).join(""));
+    const leyenda = crear("ul", "df-leyenda", (sim.leyenda || []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join(""));
     const nota = crear("p", "df-nota"), cifras = crear("dl", "df-cifras"), lectura = crear("p", "df-lectura");
     const aviso = crear("p", "df-oculto");
     aviso.setAttribute("aria-live", "polite");
@@ -97,11 +97,13 @@
 
     // Controles
     let cuadro = 0;
-    const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; };
+    const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; sim.cae = 1; };
     // Duración del paso de un dibujo a otro: al mover un control, al arrastrar y al elegir una opción
     const AL_MOVER = { ms: 160, freno: true }, AL_ARRASTRAR = { ms: 90, freno: true }, AL_ELEGIR = { ms: 450 };
     // Al acumular casos, cada barra sigue a su valor sin temblar
     const ACUMULAR = { ms: 140, freno: true, entra: 160 };
+    // En la explicación, cada pieza sigue de cerca al avance: así también es continuo el cambio de un paso a otro
+    const SEGUIR = { ms: 110, freno: true, entra: 180 };
     let guardar, voz, paso = -1, avance = 0, tocado = false;
     // Lo que borra valores se puede deshacer con el mismo botón, hasta el cambio siguiente
     let deshacer = null;
@@ -123,8 +125,8 @@
         acciones.llevar(destino);
       });
     }
-    const cambiar = (k, v, como = AL_ELEGIR) => { cortar(); olvidar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); pintar((sim.vista || []).includes(k) ? undefined : como); };
-    function animar(duracion, paso, acumula = false) {
+    const cambiar = (k, v, como = AL_ELEGIR) => { cortar(); olvidar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); if ((sim.llegaAl || []).includes(k)) { acciones.llegar(); return; } pintar((sim.vista || []).includes(k) ? undefined : como); };
+    function animar(duracion, paso, como = { entra: 160 }) {
       cortar();
       if (quieto.matches) { paso(1); pintar(); return; }
       let antes, pasado = 0;
@@ -135,7 +137,7 @@
         const t = Math.min(1, pasado / duracion);
         paso(t);
         cuadro = t < 1 ? requestAnimationFrame(mover) : 0;
-        pintar(t === 1 ? { ms: sim.vista ? 0 : 260 } : acumula ? ACUMULAR : { entra: 160 });
+        pintar(t === 1 ? { ms: sim.vista ? 0 : 260, entra: 200 } : como);
       };
       cuadro = requestAnimationFrame(mover);
     }
@@ -159,7 +161,7 @@
       mandos.hidden = modo === "pasos";
       lectura.hidden = modo === "pasos"; // el texto del paso ocupa su lugar
       if (enPagina && location.hash.slice(1).split("/")[0] === SIM) ponerDireccion(direccionActual());
-      if (modo === "pasos") irAlPaso(0); else pintar();
+      if (modo === "pasos") irAlPaso(0); else pintar(ancho && medida ? AL_ELEGIR : undefined);
     }
     pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) abrirModo(b.dataset.modo); });
     pestanas.addEventListener("keydown", (ev) => {
@@ -181,12 +183,14 @@
       const hasta = paso + 1, tiempo = volver ? 900 : 1600 * (hasta - desde);
       avance = desde;
       ponerGuia();
-      animar(tiempo, (t) => { avance = t === 1 ? hasta : desde + (hasta - desde) * t; }, "total" in estado);
+      animar(tiempo, (t) => { avance = t === 1 ? hasta : desde + (hasta - desde) * t; }, sim.vista ? undefined : SEGUIR);
       if (foco) guia.querySelector(`[data-ir="${foco === "-1" && !paso ? "1" : foco}"]`).focus({ preventScroll: true });
     }
     function ponerGuia() {
-      guia.innerHTML = `<div class="df-guia-texto" aria-live="polite"><p class="df-sobre">Paso ${paso + 1} de ${sim.pasos.length}</p><p class="df-guia-titulo">${sim.pasos[paso].titulo}</p><p class="df-guia-detalle"></p></div>
-        <div class="df-botones df-navegar"><button type="button" class="df-boton" data-ir="-1"${paso ? "" : ' style="visibility:hidden"'}>Anterior</button><button type="button" class="df-boton df-principal" data-ir="1">${paso === sim.pasos.length - 1 ? "Terminar" : "Siguiente"}</button></div>
+      // Los botones van antes del texto: quedan junto al gráfico y no cambian de lugar entre pasos
+      guia.innerHTML = `<div class="df-navegar"><button type="button" class="df-boton" data-ir="-1"${paso ? "" : ' style="visibility:hidden"'}>Anterior</button><span class="df-sobre">Paso ${paso + 1} de ${sim.pasos.length}</span><button type="button" class="df-boton df-principal" data-ir="1">${paso === sim.pasos.length - 1 ? "Terminar" : "Siguiente"}</button></div>
+        <div class="df-tramos" aria-hidden="true">${sim.pasos.map(() => "<i><b></b></i>").join("")}</div>
+        <div class="df-guia-texto" aria-live="polite"><p class="df-guia-titulo">${sim.pasos[paso].titulo}</p><p class="df-guia-detalle"></p></div>
         <button type="button" class="df-discreto" data-ir="0">Repetir este paso</button>`;
     }
     guia.addEventListener("click", (ev) => {
@@ -245,9 +249,11 @@
       // Agrega casos poco a poco para que se vea cómo se forma el resultado
       sumar(k, cantidad, tope) {
         const desde = estado[k], hasta = Math.min(tope, desde + cantidad);
-        if (cantidad === 1) { cortar(); estado[k] = hasta; pintar(AL_ELEGIR); return; }
-        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, true);
+        if (cantidad === 1) { cortar(); if (hasta === desde) return; estado[k] = hasta; if (sim.llega) acciones.llegar(); else pintar(AL_ELEGIR); return; }
+        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, ACUMULAR);
       },
+      // Un caso nuevo recorre el gráfico hasta su lugar. sim.cae es el avance de esa llegada, de 0 a 1
+      llegar() { animar(sim.llega, (t) => { sim.cae = t; }, ACUMULAR); },
       // Reemplaza todos los casos a la vista por otros, en un solo movimiento
       pasar(k, cantidad, tope) { cortar(); estado[k] = Math.min(tope, estado[k] + cantidad); pintar({ ms: 600 }); },
       llevar(destino) {
@@ -340,6 +346,13 @@
     const ANCHO_MINIMO = 326;
     let ancho = 0, reduccion = 1, medida = "", rotulos = "", detalle = "";
     const dibujo = lienzo(svg);
+    // En el celular, el gráfico queda a la vista mientras se mueven los controles, si deja lugar para ellos
+    let altoVentana = window.innerHeight, anchoVentana = window.innerWidth;
+    function fijar() {
+      // La barra del navegador cambia la altura al desplazarse: solo se vuelve a medir si cambia el ancho
+      if (window.innerWidth !== anchoVentana) { altoVentana = window.innerHeight; anchoVentana = window.innerWidth; }
+      caja.classList.toggle("df-fija", anchoVentana < 768 && vista.offsetHeight <= 0.68 * altoVentana);
+    }
     function medir() {
       const real = Math.floor(svg.getBoundingClientRect().width), nuevo = real && Math.max(ANCHO_MINIMO, real);
       if (!real || (nuevo === ancho && real / nuevo === reduccion)) return false;
@@ -352,7 +365,8 @@
       if (nuevos !== rotulos) {
         rotulos = nuevos;
         cifras.innerHTML = lista.map(([n, , color]) =>
-          `<div><dt>${color ? `<b class="df-color" style="background:${color}"></b>` : ""}<span>${n}</span></dt><dd></dd></div>`).join("");
+          // El color no se separa de la primera palabra
+          `<div><dt>${color ? n.replace(/^[^ <]*/, (t) => `<span class="df-junto"><b class="df-color" style="background:${color}"></b>${t}</span>`) : n}</dt><dd></dd></div>`).join("");
       }
       lista.forEach(([, v], i) => {
         const dd = cifras.children[i].lastChild;
@@ -365,10 +379,12 @@
     }
     function pintar(como = {}) {
       if (!ancho) return;
-      sim.fluye = cuadro !== 0;
+      sim.fluye = cuadro !== 0 && !(sim.cae < 1);
+      sim.compacto = ancho < 480;
       const guiado = paso >= 0, e = guiado && sim.preparar ? sim.preparar(estado, avance) : estado;
       const d = sim.calcular(e), { alto, svg: piezasSvg } = sim.dibujar(e, d, ancho, guiado ? avance : undefined);
       if (guiado) {
+        guia.querySelectorAll(".df-tramos b").forEach((b, i) => { b.style.transform = `scaleX(${Math.max(0, Math.min(1, avance - i))})`; });
         const t = sim.pasos[paso].texto;
         const nuevo = cuadro ? "" : juntar(typeof t === "function" ? t(e, d) : t), lugar = guia.querySelector(".df-guia-detalle");
         if (nuevo !== detalle || !lugar.innerHTML) lugar.innerHTML = detalle = nuevo;
@@ -387,10 +403,12 @@
       clearTimeout(voz);
       // El texto y el código se escriben cuando el movimiento termina
       if (cuadro) return;
+      fijar();
       const frase = sim.lectura(e, d), ayuda = sim.nota && !guiado ? sim.nota(estado) : "";
       lectura.innerHTML = juntar(frase);
       nota.textContent = ayuda;
       nota.hidden = !ayuda;
+      apoyo.hidden = !sim.leyenda && !ayuda;
       pre.textContent = sim.codigo(e, d);
       comprobarRetos(d);
       svg.setAttribute("aria-label", `Gráfico. ${lectura.textContent}`);
