@@ -1038,13 +1038,13 @@ Analizando el resultado de la prueba vemos que el **estadístico t** es **8.38**
 
 Dado que el **valor p es menor que** $\alpha = 0.05$, tenemos evidencia suficiente para concluir que **los puntajes subieron, en promedio, después de la intervención educativa**. La consistencia entre la prueba de hipótesis y el intervalo de confianza refuerza la conclusión de que el cambio no se explica solo por el azar.
 
+Esto no basta para decir que el programa causó la mejora. Como no tenemos un grupo que no lo haya recibido, no sabemos cuánto habrían subido las notas de todos modos, por ejemplo por la práctica o por el paso del tiempo.
+
 ¿Qué pasaría si olvidamos que son los mismos estudiantes? En la siguiente simulación están sus puntajes. Cambia la prueba de *Relacionadas* a *Independientes* y compara el error estándar.
 
 {{< datafora muestras-relacionadas >}}
 
 La diferencia de medias es la misma, 9.3 puntos, pero el error estándar pasa de 1.11 a 2.56. La prueba para muestras independientes incluye cuánto difieren los estudiantes entre sí, y aquí solo interesa cuánto cambió cada uno. **La prueba se elige por la forma en que se recogieron los datos**: si cada persona tiene dos mediciones, las muestras están relacionadas.
-
-Esto no basta para decir que el programa causó la mejora. Como no tenemos un grupo que no lo haya recibido, no sabemos cuánto habrían subido las notas de todos modos, por ejemplo por la práctica o por el paso del tiempo.
 
 ## Comparación de múltiples grupos
 
@@ -1219,7 +1219,9 @@ Para profundizar en estos resultados, necesitamos una **prueba posterior** (*pos
 
 {{< datafora comparaciones-multiples >}}
 
-Con cinco sectores hay 10 comparaciones. Cada una tiene un 5% de probabilidad de error tipo I, pero la probabilidad de cometer al menos uno en todo el conjunto es de 28.1%. Agregar personas no lo resuelve, porque depende sobre todo del número de comparaciones. Con el ajuste de Tukey, esa probabilidad vuelve a 5%. **Cuando un informe presenta solo la comparación que resultó significativa, pregunta cuántas se hicieron.** Ahora aplicamos la prueba a nuestros datos.
+Con cinco sectores hay 10 comparaciones. Cada una tiene un 5% de probabilidad de error tipo I, pero la probabilidad de cometer al menos uno en todo el conjunto es de 28.1%. Agregar personas no lo resuelve, porque depende sobre todo del número de comparaciones. Con el ajuste de Tukey, esa probabilidad vuelve a 5%. **Cuando un informe presenta solo la comparación que resultó significativa, pregunta cuántas se hicieron.**
+
+Ahora aplicamos la prueba a nuestros datos.
 
 ```{r}
 tukey = TukeyHSD(anova_resultado)

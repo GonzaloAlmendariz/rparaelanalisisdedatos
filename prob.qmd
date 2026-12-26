@@ -380,7 +380,7 @@ En las distribuciones discretas, los resultados están representados por barras 
 
 En las distribuciones discretas, la probabilidad de cada evento se puede calcular como la **altura de la barra** en su correspondiente gráfico. En el caso de las distribuciones continuas, la probabilidad de un rango de valores se calcula como el **área bajo la curva** entre esos valores.
 
-Veamos ambos casos en la siguiente simulación. Con la distribución binomial, pon los dos límites en 5. Luego elige la distribución normal y pon los dos límites en 0. Las dos veces preguntamos por un solo valor, pero ¿por qué una de las probabilidades es 0?
+Veamos ambos casos en la siguiente simulación. La distribución binomial cuenta, por ejemplo, cuántas veces sale cara en 10 lanzamientos de una moneda: pon sus dos límites en 5. Luego elige la distribución normal y pon los dos límites en 0. Las dos veces preguntamos por un solo valor, pero ¿por qué una de las probabilidades es 0?
 
 {{< datafora distribuciones >}}
 

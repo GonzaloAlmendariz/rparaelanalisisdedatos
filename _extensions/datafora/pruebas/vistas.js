@@ -14,7 +14,7 @@ const PANEL = 326;
   await pagina.setContent('<body><div id="todo" class="datafora"></div></body>');
   await pagina.addStyleTag({ path: path.join(EXT, "datafora.css") });
   await pagina.addStyleTag({ content: `body { margin: 0; background: #fff; }
-    #todo { width: ${2 * PANEL + 28}px; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-family: Inter, sans-serif; }
+    #todo { min-height: 0; width: ${2 * PANEL + 28}px; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-family: Inter, sans-serif; }
     .dos { display: grid; grid-template-columns: ${PANEL}px ${PANEL}px; column-gap: 28px; }
     .dos .df-vista { padding: 0; } .dos svg { overflow: hidden; } .df-halo { display: none; } .df-tirador { r: 5px; }
     .rotulo { margin: 0 0 9px; padding-bottom: 6px; border-bottom: 2px solid #a0134f; font: 600 14.5px Inter, sans-serif; }

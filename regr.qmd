@@ -445,11 +445,11 @@ fig_unidades(casas$dist_to_mrt_m, casas$price_twd_msq, 1 / 1000,
              "Precio (10 000 TWD/m²)")
 ```
 
-En la siguiente simulación puedes cambiar las unidades de la distancia y del precio. Antes de hacerlo, anticipa cuál de las dos cifras cambiará: la pendiente o la correlación.
+En la siguiente simulación también puedes cambiar la unidad del precio. Pasa la distancia a kilómetros y el precio a dólares taiwaneses (*TWD*), y observa cuánto crece la pendiente. ¿La relación es ahora más fuerte?
 
 {{< datafora correlacion-pendiente >}}
 
-De metros a kilómetros, la pendiente pasa de -0.0022 a -2.2, mil veces más. Los puntos no se mueven y la correlación tampoco. Cuando leas un coeficiente en un informe, busca primero en qué unidades están las variables.
+La pendiente pasa de -0.0022 a -21 972, diez millones de veces más, y la correlación sigue en -0.67. Los puntos no se mueven: la relación es la misma. Cuando leas un coeficiente en un informe, busca primero en qué unidades están las variables.
 
 ### Coeficiente de determinación
 
@@ -1059,12 +1059,6 @@ plot(modelo_log, which = 1)
 
 La línea queda casi plana en la mayor parte del gráfico. El modelo sigue sin ser perfecto: en las viviendas más cercanas al metro estima precios mayores que los reales, y la observación 271, que tiene un precio muy alto, permanece lejos de la curva. Aun así, comete errores menores que la recta y no muestra un patrón tan marcado.
 
-En la siguiente simulación puedes pasar de la distancia original a su logaritmo y ver cómo cambian al mismo tiempo el modelo y sus residuos. Después elige los datos de *Dispersión creciente*. ¿Qué supuesto no se cumple ahí? ¿Lo resuelve el logaritmo?
-
-{{< datafora residuos >}}
-
-En las viviendas, los residuos formaban una curva y el logaritmo la reduce. Con la dispersión creciente no hay curva: los residuos se abren, así que lo que falla es la homocedasticidad. Si ahí usamos el logaritmo, aparece una curva que antes no estaba. **Cada patrón señala un problema distinto**, y transformar la variable explicativa ayuda cuando el problema es la forma de la relación, no cuando lo que cambia es la dispersión.
-
 La interpretación de la pendiente también cambia. Ahora se refiere a cuántas veces se multiplica la distancia. Para saber cuánto cambia el precio cuando la distancia se duplica, multiplicamos la pendiente por el logaritmo de 2:
 
 ```{r}
@@ -1076,6 +1070,12 @@ Cada vez que la distancia se duplica, el precio esperado es 1.87 unidades menor,
 Volvamos ahora a nuestras conclusiones. Una se mantiene: las viviendas más alejadas del metro son más baratas, y los dos modelos coinciden en ello. Otra cambia: ya no podemos decir que el precio baja 2200 dólares por cada cien metros, porque la diferencia depende de qué tan cerca esté la vivienda. Si solo hubiéramos mirado el valor p, que es casi cero en ambos modelos, no lo habríamos notado.
 
 Elegimos el logaritmo por la forma de la relación y de los residuos. Probar transformaciones hasta que un valor p baje de 0.05 sería otra cosa, porque alguna podría lograrlo por azar.
+
+¿El logaritmo corrige cualquier problema de los residuos? En la siguiente simulación puedes pasar de la distancia original a su logaritmo y ver cómo cambian al mismo tiempo el modelo y sus residuos. Después elige los datos de *Dispersión creciente*. ¿Qué supuesto no se cumple ahí?
+
+{{< datafora residuos >}}
+
+En las viviendas, los residuos formaban una curva y el logaritmo la reduce. Con la dispersión creciente no hay curva: los residuos se abren, así que lo que falla es la homocedasticidad. Si ahí usamos el logaritmo, aparece una curva que antes no estaba. **Cada patrón señala un problema distinto**, y transformar la variable explicativa ayuda cuando el problema es la forma de la relación, no cuando lo que cambia es la dispersión.
 
 En las secciones que siguen volveremos a la distancia en metros, porque sus coeficientes son más fáciles de leer mientras aprendemos a incluir más variables. Al final comprobaremos si los resultados se mantienen con el logaritmo.
 
@@ -1548,13 +1548,13 @@ La lógica aquí es exactamente la misma: esta estimación representa la diferen
 
 Lo que este modelo nos está mostrando, entonces, es **un precio mayor en las viviendas de menos de 15 años**, dentro de un contexto urbano en el que el acceso al metro y a tiendas permanece constante. Es decir, el valor no depende solo de dónde estás o qué servicios tienes cerca, **sino también de cuán nuevo o viejo es el inmueble mismo**.
 
+Todos los valores $p$ están muy por debajo del umbral convencional de 0.05 (los asteriscos también te informan aquello), lo que significa que **todos estos efectos son estadísticamente significativos**. Pero, como ya hemos discutido antes, eso no quiere decir que sean “grandes” o “decisivos” por sí solos, sino que **tenemos evidencia suficiente en esta muestra como para afirmar que su efecto es distinto de cero en la población**.
+
 En la siguiente simulación puedes cambiar la categoría de referencia. Elige la de 15 a 30 años y observa el coeficiente de las viviendas de 30 a 45. Después quita los controles con la opción *Antigüedad*.
 
 {{< datafora variables-categoricas >}}
 
 Al cambiar la referencia cambian los coeficientes, pero el modelo es el mismo y su $R^2$ ajustado sigue en 53.2%. Entre las viviendas de 15 a 30 y las de 30 a 45 años la diferencia es de -0.17 y su intervalo incluye el 0, así que no hay evidencia de que el precio siga bajando después de los 30 años. **Cada coeficiente de una variable categórica es una comparación con la referencia**, y conviene elegir como referencia el grupo con el que queremos comparar. Sin controles, las viviendas de 30 a 45 años parecen más caras que las de 15 a 30 porque en esta base están más cerca del metro y tienen más tiendas alrededor.
-
-Todos los valores $p$ están muy por debajo del umbral convencional de 0.05 (los asteriscos también te informan aquello), lo que significa que **todos estos efectos son estadísticamente significativos**. Pero, como ya hemos discutido antes, eso no quiere decir que sean “grandes” o “decisivos” por sí solos, sino que **tenemos evidencia suficiente en esta muestra como para afirmar que su efecto es distinto de cero en la población**.
 
 Nos queda una comprobación pendiente. Estos modelos usan la distancia en metros, y ya vimos que el logaritmo describe mejor su relación con el precio. Ajustamos el modelo completo con esa transformación:
 
