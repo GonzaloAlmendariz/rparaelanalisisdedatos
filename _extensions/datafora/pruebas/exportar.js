@@ -61,7 +61,7 @@ probar(`${tabla}$expected[3, 2]`, c.esperados[2][1]);
 probar(`${xy}scale(y)[4, 1]`, E.estandarizar(y)[3]);
 // Residuos y supuestos, con la base completa de viviendas (la web guarda la distancia con un decimal y el precio con dos)
 global.window = global;
-for (const f of ["datos", "base", "sim-modelo"]) require(`../${f}.js`);
+for (const f of ["datos", "base", "sim-regresion", "sim-modelo"]) require(`../${f}.js`);
 const { SIMS } = global.Datafora, calcular = (id, cambios) => SIMS[id].calcular({ ...SIMS[id].estado, ...cambios });
 const base = 'v = read.csv("datos/taiwan_casas.csv"); v = data.frame(x = round(v$dist_to_mrt_m, 1), y = round(v$price_twd_msq, 2)); ';
 for (const [escala, x] of [["original", "x"], ["log", "log(x)"]]) {
@@ -144,8 +144,8 @@ for (const [modelo, x] of [["simple", ""], ["control", "x + n_convenience + "]])
 }
 // Asimetría y curtosis, con y sin un caso agregado
 for (const [datos, x] of [["vida", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$lifeExp'], ["pib", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$gdpPercap'], ["exponencial", "qexp(ppoints(1000))"], ["colas", "qt(ppoints(1000), 5)"], ["dos", "c(qnorm(ppoints(500), -2), qnorm(ppoints(500), 2))"]]) for (const extra of [0, -5]) {
-  const d = calcular("forma-distribucion", { datos, extra, medida: "asimetria" }), M = datos === "pib" || datos === "vida" ? 1 : 0;
-  const m = `x = ${x}; ${M ? `x = round(x, ${datos === "pib" ? 0 : 1}); ` : ""}s = sqrt(mean((x - mean(x))^2)); ${extra ? `x = c(x, mean(x) + ${extra} * s); ` : ""}z = (x - mean(x)) / sqrt(mean((x - mean(x))^2)); `;
+  const d = calcular("forma-distribucion", { datos, extra, medida: "asimetria" });
+  const m = `x = ${x}; ${datos === "pib" ? "x = round(x); " : ""}s = sqrt(mean((x - mean(x))^2)); ${extra ? `x = c(x, mean(x) + ${extra} * s); ` : ""}z = (x - mean(x)) / sqrt(mean((x - mean(x))^2)); `;
   probar(`${m}mean(z^3)`, d.f.A); probar(`${m}mean(z^4)`, d.f.K); probar(`${m}sum(z[z < 0]^3) / length(z)`, d.izq); probar(`${m}sum(z[abs(z) > 2]^4) / sum(z^4)`, d.aporte);
 }
 // Prueba exacta de Fisher y la aproximación del chi-cuadrado
@@ -176,5 +176,16 @@ for (const caso of [{}, { na: 45, nb: 10, semilla: 3 }, { na: 5, nb: 60, da: 4, 
   const d = calcular("varianzas", caso), datos = `c(${d.a}), c(${d.b})`;
   probar(`t.test(${datos}, var.equal = TRUE)$p.value`, d.visto.clasica.p); probar(`t.test(${datos}, var.equal = TRUE)$stderr`, d.visto.clasica.ee);
   probar(`t.test(${datos})$p.value`, d.visto.welch.p); probar(`t.test(${datos})$stderr`, d.visto.welch.ee);
+}
+// Resultados que las simulaciones muestran con las bases del libro
+{
+  const g = 'g = read.csv("datos/gapminder.csv"); g = g[g$year == 2007, ]; ', c = 'c = read.csv("datos/taiwan_casas.csv"); c$km = round(c$dist_to_mrt_m, 1) / 1000; c$price_twd_msq = round(c$price_twd_msq, 2); ';
+  const D = global.DataforaDatos, orden = [...D.vida].sort((a, b) => a - b);
+  probar(`${g}mean(g$lifeExp)`, E.media(D.vida)); probar(`${g}median(g$lifeExp)`, (orden[70] + orden[71]) / 2);
+  const p = calcular("correlacion-pendiente", { x: "km" });
+  probar(`${c}coef(lm(price_twd_msq ~ km, c))[[2]]`, p.pendiente); probar(`${c}cor(c$km, c$price_twd_msq)`, p.r);
+  const m = E.plano(D.casas.map((v) => v[0] / 1000), D.casasTiendas, D.casas.map((v) => v[1]));
+  probar(`${c}coef(lm(price_twd_msq ~ km + n_convenience, c))[[2]]`, m.b1); probar(`${c}coef(lm(price_twd_msq ~ km + n_convenience, c))[[3]]`, m.b2);
+  probar(`${c}summary(lm(price_twd_msq ~ km + n_convenience, c))$r.squared`, m.r2);
 }
 console.log(JSON.stringify(casos));
