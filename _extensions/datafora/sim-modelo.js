@@ -437,8 +437,8 @@
     leyenda: [[C.gris, "Otras muestras"], [C.magenta, "Muestra actual"], [C.verde, "Efecto real", "dashed"]],
     cifras: (e, d) => [["VIF", num(d.vif, 1)], ["Estudio, valor p", d.p1 < 0.001 ? "&lt; 0.001" : num(d.p1, 3), C.magenta], ["Clases, valor p", d.p2 < 0.001 ? "&lt; 0.001" : num(d.p2, 3), C.magenta], ["<i>R</i>²", pct(d.r2)]],
     lectura(e, d) {
-      const si = [d.p1, d.p2].filter((p) => p < 0.05).length, vif = `El VIF de ${num(d.vif, 1)} indica que la correlación multiplica por ${num(Math.sqrt(d.vif), 1)} el error estándar de cada coeficiente.`;
-      if (e.r === 0) return "Sin correlación, el VIF es 1. Cada coeficiente se estima con la misma precisión que si la otra variable no aportara información repetida.";
+      const si = [d.p1, d.p2].filter((p) => p < 0.05).length, vif = d.vif < 1.1 ? `El VIF es ${num(d.vif, 2)}: con una correlación tan baja, los coeficientes casi no pierden precisión.` : `El VIF de ${num(d.vif, 1)} indica que la correlación multiplica por ${num(Math.sqrt(d.vif), 1)} el error estándar de cada coeficiente.`;
+      if (e.r === 0) return "Sin correlación, el VIF es 1: incluir una variable no le resta precisión al coeficiente de la otra.";
       if (!si && d.f < 0.05) return `${vif} Ningún coeficiente es significativo, aunque las dos variables juntas explican el ${pct(d.r2)} de la variación del puntaje.`;
       if (si === 1) return `${vif} Solo un coeficiente es significativo, aunque el efecto real de las dos variables es el mismo. En otra muestra puede ocurrir lo contrario.`;
       return `${vif} ${si === 2 ? `Con ${e.n} estudiantes, los dos coeficientes son significativos.` : "En esta muestra, ningún coeficiente es significativo."}`;
@@ -518,10 +518,10 @@
     cifras: (e, d) => [[`Referencia: ${EDADES[d.r]}`, num(d.m.nivel[d.r], 2)], ...d.filas.map((f) => [EDADES[f.g], num(f.v, 2), C.magenta]), ["<i>R</i>² ajustado", pct(d.m.r2)]],
     lectura(e, d) {
       const dice = (f) => `una de ${EDADES[f.g]} cuesta en promedio ${num(Math.abs(f.v), 2)} ${f.v < 0 ? "menos" : "más"}`, dudosa = d.filas.find((f) => f.p > 0.05), [a, b] = d.filas.map((f) => EDADES[f.g]);
-      return `Frente a una vivienda de ${EDADES[d.r]}${e.modelo === "control" ? ", con la misma distancia al metro y las mismas tiendas" : ""}, ${dice(d.filas[0])} y ${dice(d.filas[1])}. ${dudosa ? `La diferencia con las de ${EDADES[dudosa.g]} no es significativa: su intervalo incluye el 0.` : `La tabla no indica si las de ${a} y las de ${b} difieren entre sí. Para verlo se cambia la referencia.`}`;
+      return `Frente a una vivienda de ${EDADES[d.r]}${e.modelo === "control" ? ", con la misma distancia al metro y las mismas tiendas" : ""}, ${dice(d.filas[0])} (en 10\u00a0000 TWD/m²) y ${dice(d.filas[1])}. ${dudosa ? `La diferencia con las de ${EDADES[dudosa.g]} no es significativa: su intervalo incluye el 0.` : `La tabla no indica si las de ${a} y las de ${b} difieren entre sí. Para verlo se cambia la referencia.`}`;
     },
     codigo: (e, d) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(antiguedad = relevel(as.factor(house_age_years),\n                              ref = "${NIVELES_R[d.r]}"))\n\nmodelo = lm(price_twd_msq ~ ${e.modelo === "control" ? "dist_to_mrt_m + n_convenience +\n              " : ""}antiguedad,\n            data = casas)\nsummary(modelo)\nconfint(modelo)`,
-    pie: "Los precios están en decenas de miles de TWD por metro cuadrado. En R, el intercepto con controles corresponde a una vivienda sin tiendas y a 0 metros del metro. Aquí se muestra el precio con la distancia y las tiendas promedio.",
+    pie: "Los precios están en decenas de miles de TWD por metro cuadrado. El precio de la referencia con controles es el de una vivienda con la distancia y las tiendas promedio. Por eso no coincide con el intercepto de R (12.46 con la referencia de 0 a 15 años), que corresponde a una vivienda sin tiendas y a 0 metros del metro.",
   };
 
   // Interacción ------------------------------------------------------------------------------------------------------
