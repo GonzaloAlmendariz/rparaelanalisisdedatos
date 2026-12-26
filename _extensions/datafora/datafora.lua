@@ -121,7 +121,8 @@ end
 
 -- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
 -- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
--- {{< datafora id fijo >}} queda en su lugar, útil al final de una sección.
+-- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
+-- en su lugar. La caja vacía permite pasar de página cuando no cabe bajo esas figuras.
 local function impreso_latex(s, en_capitulo, fijo)
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
@@ -138,12 +139,12 @@ local function impreso_latex(s, en_capitulo, fijo)
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
   end
   return pandoc.RawBlock("latex", string.format([[
-\begin{figure}[%s]
+%s
 \phantomsection\label{datafora-%s}\noindent
 %s
 \par\medskip\noindent\includegraphics[width=\linewidth]{%s}
 \end{figure}
-]], fijo and "H" or "!htbp", s.id, ficha, vistas(s)))
+]], fijo and "\\FloatBarrier\n\\hbox{}\\vfil\\penalty0\\vfilneg\n\\begin{figure}[H]" or "\\begin{figure}[!htbp]", s.id, ficha, vistas(s)))
 end
 
 local function impreso_general(s, en_capitulo)
