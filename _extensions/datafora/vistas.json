@@ -14,6 +14,7 @@
   "tipos-error": [["Nivel de significancia de 5 %", {}], ["Nivel de significancia de 1 %", {"alfa": 0.01}]],
   "comparar-medias": [["20 personas por grupo", {}], ["40 personas por grupo", {"n": 40}]],
   "anova": [["Desviación dentro del sector: 1.4", {}], ["Desviación dentro del sector: 0.8", {"dentro": 0.8}]],
+  "comparaciones-multiples": [["Sin ajuste", {}], ["Con el ajuste de Tukey", {"ajuste": "tukey"}]],
   "chi-cuadrado": [["500 personas", {}], ["200 personas", {"n": 200}]],
   "bootstrap": [["12 personas, 1000 remuestras", {"total": 1000}], ["50 personas, 1000 remuestras", {"n": 50, "total": 1000}]],
   "permutacion": [["10 personas por grupo", {}], ["20 personas por grupo", {"n": 20}]],

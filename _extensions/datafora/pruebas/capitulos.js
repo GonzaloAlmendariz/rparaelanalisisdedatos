@@ -31,6 +31,8 @@ const CASOS = [
   ["comp", "comparar-medias", { dif: 0.9, n: 100 }, "y de 0.035 con 100", ["0.035"]],
   ["comp", "anova", {}, "F pasa de 3.4", ["3.4"]],
   ["comp", "anova", { dentro: 0.8 }, "3.4 a 10.4", ["10.4"]],
+  ["comp", "comparaciones-multiples", {}, "en todo el conjunto es de 28.1%", ["10", "28.1 %"]],
+  ["comp", "comparaciones-multiples", { ajuste: "tukey" }, "esa probabilidad vuelve a 5%", ["5.0 %"]],
   ["comp", "chi-cuadrado", {}, "baja de 10.28", ["10.28"]],
   ["comp", "chi-cuadrado", { n: 200 }, "a 3.72 y el valor p sube a 0.156", ["3.72", "0.156"]],
   ["comp", "permutacion", {}, "De las primeras 200 permutaciones, 13", ["13 de 200", "0.065"]],

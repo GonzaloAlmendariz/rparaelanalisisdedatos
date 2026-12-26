@@ -1203,6 +1203,12 @@ Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas 
 
 Para profundizar en estos resultados, necesitamos una **prueba posterior** (*post hoc*), como la **prueba de Tukey**, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
 
+¿Por qué hace falta ajustar los valores p? En la siguiente simulación hay cinco sectores que tienen la misma satisfacción media en la población, así que cualquier diferencia significativa es un error tipo I. Mira cuántos de los 100 estudios encuentran al menos una y después cambia el ajuste a *Tukey*.
+
+{{< datafora comparaciones-multiples >}}
+
+Con cinco sectores hay 10 comparaciones. Cada una tiene un 5% de probabilidad de error tipo I, pero la probabilidad de cometer al menos uno en todo el conjunto es de 28.1%. Agregar personas no lo resuelve, porque depende sobre todo del número de comparaciones. Con el ajuste de Tukey, esa probabilidad vuelve a 5%. **Cuando un informe presenta solo la comparación que resultó significativa, pregunta cuántas se hicieron.** Ahora aplicamos la prueba a nuestros datos.
+
 ```{r}
 tukey = TukeyHSD(anova_resultado)
 
