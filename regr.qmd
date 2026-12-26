@@ -628,6 +628,16 @@ Este intervalo nos da un rango plausible de valores para el verdadero $\beta$ en
 
 Para nuestro modelo de viviendas podemos ver que para nuestra variable `dist_to_mrt_m` la columna `Std. Error` nos indica el EE
 
+Para ver qué mide el error estándar, tomamos 100 muestras de 50 viviendas de nuestros datos y ajustamos una recta en cada una. Las pendientes cambian de una muestra a otra y forman la distribución muestral de $b$.
+
+```{r}
+#| label: fig-pendientes-muestras
+#| fig-cap: "Rectas y pendientes de 100 muestras de 50 viviendas (simulación). En magenta, la recta y la pendiente con todas las viviendas"
+#| fig-asp: 0.5
+#| echo: false
+fig_pendientes_muestras(casas$dist_to_mrt_m, casas$price_twd_msq)
+```
+
 ```{r}
 #| label: fig-resumen-ee
 #| fig-cap: "Error estándar de la pendiente en el resumen y en la distribución muestral de la pendiente"

@@ -51,6 +51,16 @@ Recuerda que en estadística inferencial, cuando tomamos una muestra, no estamos
 
 -   Contraste de hipótesis: **Evaluamos si la diferencia observada entre los grupos es lo suficientemente grande como para considerarla estadísticamente significativa**, es decir, si no se debe simplemente al azar.
 
+La diferencia reúne la variación de las dos medias. Por eso su error estándar es mayor que el de cada media, aunque menor que la suma de ambos.
+
+```{r}
+#| label: fig-diferencia-muestral
+#| fig-cap: "Distribución muestral de la media de dos grupos y de su diferencia, con el error estándar (EE) de cada una (datos de ejemplo)"
+#| fig-asp: 0.45
+#| echo: false
+fig_diferencia_muestral()
+```
+
 ## Comparación entre dos medias
 
 Flor está investigando si existen diferencias en el tiempo de ocio semanal entre hombres y mujeres. Para ello, ha recolectado información sobre la cantidad de horas que cada persona dedica al ocio en una semana y desea comparar las medias de ambos grupos.
@@ -1041,6 +1051,16 @@ Para medir la satisfacción, cada empleado calificó su experiencia laboral en u
 
 ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar múltiples t-tests (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo**, lo que indicaría que las diferencias observadas **no se deben al azar**.
 
+El riesgo crece con cada prueba. Si hacemos diez pruebas independientes con $\alpha = 0.05$ y no existe ninguna diferencia real, la probabilidad de cometer al menos un error tipo I llega al 40 %.
+
+```{r}
+#| label: fig-pruebas-multiples
+#| fig-cap: 'Probabilidad de cometer al menos un error tipo I según el número de pruebas independientes, con $\alpha = 0.05$'
+#| fig-asp: 0.5
+#| echo: false
+fig_pruebas_multiples()
+```
+
 En pruebas anteriores vimos que, cuando comparamos **dos grupos**, usamos la **distribución t** para evaluar la diferencia entre sus medias. La distribución $t$ es útil para comparar dos muestras porque se basa en la diferencia de medias y la variabilidad dentro de cada grupo. En lugar de eso, ANOVA utiliza la **distribución F**, que compara la **variabilidad entre los grupos** con la **variabilidad dentro de los grupos** en una sola prueba.
 
 El **estadístico F** se define como:
@@ -1050,6 +1070,16 @@ F = \frac{\text{Variabilidad entre grupos}}{\text{Variabilidad dentro de los gru
 $$\
 
 ¿Pero por qué nos interesa comparar la **variabilidad entre los grupos** con la **variabilidad dentro de los grupos**? Porque esto nos dice si las diferencias observadas son reales o simplemente producto del azar. Si la variabilidad entre los grupos es similar a la variabilidad dentro de ellos, significa que las diferencias en las medias no son mayores que las fluctuaciones normales que ocurren dentro de cada grupo. En otras palabras, aunque haya cierta dispersión en los datos, esta dispersión es comparable en todos los grupos, por lo que no hay razones para pensar que alguno de ellos sea realmente diferente. Sin embargo, si la variabilidad entre los grupos es mucho mayor que la variabilidad dentro de ellos, entonces estamos viendo diferencias que van más allá de la variación esperada dentro de cada grupo. Esto nos sugiere que al menos un grupo tiene una media que se aleja significativamente de los demás. Esa es la clave del ANOVA.
+
+La variabilidad total se separa en dos partes: la distancia de la media de cada grupo a la media general y la distancia de cada valor a la media de su grupo. Para calcular $F$, cada suma se divide antes entre sus grados de libertad.
+
+```{r}
+#| label: fig-descomposicion
+#| fig-cap: "Suma de las distancias al cuadrado: total, entre grupos y dentro de los grupos (datos de ejemplo)"
+#| fig-asp: 0.5
+#| echo: false
+fig_descomposicion()
+```
 
 ```{r}
 #| label: fig-anova-variabilidad
@@ -1286,6 +1316,16 @@ En la prueba de Chi-cuadrado para tablas de contingencia, el estadístico $\chi^
 #| fig-asp: 0.58
 #| echo: false
 fig_observados_esperados(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo), "Nivel educativo")
+```
+
+Cada combinación aporta una parte de $\chi^2$. Los mayores aportes vienen de la educación básica, donde lo observado se aleja más de lo esperado.
+
+```{r}
+#| label: fig-aporte-chi
+#| fig-cap: 'Aporte de cada combinación al estadístico $\chi^2$'
+#| fig-asp: 0.45
+#| echo: false
+fig_aporte_chi(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo), "Nivel educativo")
 ```
 
 ```{r}

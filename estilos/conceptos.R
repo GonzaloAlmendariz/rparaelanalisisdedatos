@@ -1014,3 +1014,281 @@ fig_colinealidad <- function() {
     rotulo(9.1, 0.9, "Aporte de x\u2082", tam = 2.6) + guia(9, 1.08, 8.65, 2.3) +
     rotulo(c(2.4, 7.3), 0.3, c("Efectos fáciles de separar", "Efectos difíciles de separar"))
 }
+
+# Ideas detrás de la estimación y el contraste ----------------------------
+
+# La distancia de la media muestral a la poblacional es la misma en los dos sentidos
+fig_misma_distancia <- function() {
+  ee <- 0.95; mu <- 5; margen <- 1.96 * ee
+  medias <- mu + c(1.1, -2.45) * ee; y <- c(1.75, 0.75); colores <- c(azul, magenta)
+  p <- lienzo(5.6) +
+    curvita(mu, 2.75, 6.8 * ee, 2, setNames(list(c(-1.96, 1.96)), tono_verde), 3.4) +
+    annotate("segment", x = mu, xend = mu, y = 0.25, yend = 4.95, colour = tinta, linetype = "22", linewidth = 0.6) +
+    rotulo(mu, 5.2, "Media de la población (\u03bc)", negrita = TRUE) +
+    rotulo(8.05, 4.1, "95 % de las muestras:\nmedia a menos de 1.96 EE de \u03bc", tam = 2.6) + guia(7.3, 3.72, 6.15, 3.2)
+  for (i in 1:2) {
+    p <- p +
+      annotate("segment", x = medias[i], xend = medias[i], y = y[i], yend = 2.75, colour = colores[i], linewidth = 0.4, linetype = "12") +
+      annotate("segment", x = medias[i] - margen, xend = medias[i] + margen, y = y[i], yend = y[i], colour = colores[i], linewidth = 1.4) +
+      annotate("segment", x = medias[i] + c(-1, 1) * margen, xend = medias[i] + c(-1, 1) * margen, y = y[i] - 0.13, yend = y[i] + 0.13, colour = colores[i], linewidth = 1.1) +
+      annotate("point", x = medias[i], y = c(y[i], 2.75), colour = colores[i], size = 2.6)
+  }
+  p + rotulo_color(medias[1] + margen + 0.15, y[1], "Muestra A:\ncontiene \u03bc", "#4A5BC4", h = 0, tam = 2.7) +
+    rotulo_color(mu + 0.2, y[2], "Muestra B: no contiene \u03bc", magenta, h = 0, tam = 2.7)
+}
+
+# Ancho del intervalo según la confianza y según el tamaño de la muestra
+fig_ancho_intervalo <- function(media = 170, de = 10) {
+  paneles <- c("Muestra de 100 personas", "Confianza del 95 %")
+  d <- data.frame(panel = factor(rep(paneles, each = 3), paneles),
+                  fila = c("90 %", "95 %", "99 %", "n = 25", "n = 100", "n = 400"),
+                  conf = c(0.9, 0.95, 0.99, 0.95, 0.95, 0.95), n = c(100, 100, 100, 25, 100, 400))
+  d$fila <- factor(d$fila, rev(d$fila))
+  d$m <- qnorm(1 - (1 - d$conf) / 2) * de / sqrt(d$n)
+  ggplot(d, aes(y = fila)) +
+    geom_vline(xintercept = media, colour = tinta, linetype = "22", linewidth = 0.4) +
+    geom_segment(aes(x = media - m, xend = media + m, yend = fila), colour = azul, linewidth = 2) +
+    geom_point(aes(x = media), colour = tinta, size = 2) +
+    geom_text(aes(x = media, label = sprintf("\u00b1 %.1f cm", m)), vjust = -1.1, hjust = -0.15, size = 2.7) +
+    facet_wrap(~panel, scales = "free_y") +
+    scale_x_continuous(limits = media + c(-4.6, 4.6), breaks = c(166, 168, 170, 172, 174)) +
+    theme(panel.grid.major.y = element_blank()) +
+    labs(x = "Altura media (cm)", y = NULL)
+}
+
+# El intervalo describe a la media, no a las personas
+fig_ic_personas <- function(n = 350, media = 170, de = 10, semilla = 3) {
+  d <- withr::with_seed(semilla, data.frame(x = media + de * as.numeric(scale(rnorm(n))), y = runif(n, 0.15, 1)))
+  m <- 1.96 * de / sqrt(n)
+  dentro <- mean(abs(d$x - media) <= m)
+  ggplot(d, aes(x, y)) +
+    annotate("rect", xmin = media - m, xmax = media + m, ymin = -0.45, ymax = 1.05, fill = azul, alpha = 0.45) +
+    geom_point(colour = gris, size = 1, alpha = 0.7) +
+    annotate("segment", x = media - m, xend = media + m, y = -0.3, yend = -0.3, colour = azul, linewidth = 2.4) +
+    rotulo(media - m - 0.6, -0.3, sprintf("Intervalo de la media:\n%.1f a %.1f cm", media - m, media + m), h = 1) +
+    rotulo(media + m + 0.6, -0.3, sprintf("Solo %.0f %% de las personas\nmide entre esos valores", 100 * dentro), h = 0) +
+    rotulo(min(d$x), 1.2, sprintf("Cada punto es una persona: de %.0f a %.0f cm", min(d$x), max(d$x)), h = 0) +
+    scale_y_continuous(limits = c(-0.5, 1.3), expand = c(0, 0)) +
+    theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank()) +
+    labs(x = "Altura (cm)", y = NULL)
+}
+
+# Con la media fija, el último valor depende de los demás
+fig_grados_libertad <- function(casos = list(c(8, 13, 9), c(5, 12, 16)), media = 10) {
+  n <- length(casos[[1]]) + 1
+  p <- lienzo(3.5) +
+    rotulo(3.82, 3.2, "Tres valores libres", negrita = TRUE) +
+    rotulo(6.45, 3.2, "Valor determinado", negrita = TRUE)
+  for (i in seq_along(casos)) {
+    v <- casos[[i]]; y <- 2.4 - 1.15 * (i - 1); ultimo <- n * media - sum(v)
+    p <- p + rotulo(0.05, y, sprintf("Muestra %s\nMedia: %d, suma: %d", LETTERS[i], media, n * media), h = 0) +
+      fichas(3, y, v, tono_azul) + fichas(6.45, y, ultimo, tono_ocre) +
+      flecha(5.1, y, 6, y) +
+      rotulo(7, y, sprintf("%d \u2212 %s = %d", n * media, paste(v, collapse = " \u2212 "), ultimo), h = 0)
+  }
+  p + rotulo(5, 0.3, sprintf("Grados de libertad: %d \u2212 1 = %d", n, n - 1), negrita = TRUE, tam = 3.1)
+}
+
+# Encuestas simuladas en una población donde la hipótesis nula es cierta
+encuestas_nulas <- function(cuantas = 200, n = 100, nula = 0.5, semilla = 99) {
+  withr::with_seed(semilla, 100 * rbinom(cuantas, n, nula) / n)
+}
+
+# Formación de la distribución nula, encuesta por encuesta
+fig_mundo_nulo <- function(cantidades = c(10, 50, 200)) {
+  x <- encuestas_nulas(max(cantidades))
+  paneles <- paste(cantidades, "encuestas")
+  d <- do.call(rbind, lapply(seq_along(cantidades), function(i) {
+    cbind(apilar(x[seq_len(cantidades[i])], 1, 0.5), panel = factor(paneles[i], paneles))
+  }))
+  ggplot(d, aes(x, y - 0.5)) +
+    geom_vline(xintercept = 50, colour = tinta, linetype = "22", linewidth = 0.4) +
+    geom_point(colour = gris, size = 0.95) +
+    facet_wrap(~panel) +
+    scale_x_continuous(limits = c(33, 67), breaks = c(35, 50, 65), labels = function(v) paste(v, "%")) +
+    sin_eje_y(max(d$y) + 1) +
+    labs(x = "Apoyo en cada encuesta simulada")
+}
+
+# El valor p como proporción de encuestas simuladas tan alejadas como la observada
+fig_valor_p_conteo <- function(observado = 61) {
+  x <- encuestas_nulas(); d <- apilar(x, 1, 0.5)
+  distancia <- observado - 50
+  d$lejos <- abs(d$x - 50) >= distancia
+  ggplot(d, aes(x, y - 0.5)) +
+    annotate("rect", xmin = c(33, observado - 0.5), xmax = c(50 - distancia + 0.5, 67), ymin = 0, ymax = Inf, fill = tono_rosa, alpha = 0.45) +
+    geom_point(aes(colour = lejos), size = 1.9) +
+    annotate("segment", x = observado, xend = observado, y = 0, yend = 13.5, colour = azul, linewidth = 1) +
+    rotulo_color(observado + 0.5, 13, sprintf("Encuesta\nobservada: %d %%", observado), "#4A5BC4", h = 0) +
+    rotulo(33.4, 13, sprintf("Igual de alejadas o más:\n%d de %d encuestas\nValor p: %.3f", sum(d$lejos), nrow(d), mean(d$lejos)), h = 0, v = 0.7) +
+    scale_colour_manual(values = c(gris, magenta), guide = "none") +
+    scale_x_continuous(limits = c(33, 68), breaks = seq(35, 65, 5), labels = function(v) paste(v, "%")) +
+    sin_eje_y(max(d$y) + 1) +
+    labs(x = "Apoyo en cada encuesta simulada")
+}
+
+# El estadístico z como número de errores estándar entre lo observado y la hipótesis nula
+fig_distancia_ee <- function(observado = 0.6, nula = 0.5, n = 350) {
+  ee <- sqrt(nula * (1 - nula) / n); z <- (observado - nula) / ee
+  px <- function(k) 1 + 1.95 * k
+  salto <- function(a, b) {
+    t <- seq(0, pi, length.out = 40)
+    annotate("path", x = px((a + b) / 2 - (b - a) / 2 * cos(t)), y = 1.75 + 0.62 * (b - a) * sin(t), colour = azul, linewidth = 0.7)
+  }
+  cortes <- c(0:floor(z), z)
+  p <- lienzo(3.6) +
+    annotate("rect", xmin = px(1.96), xmax = 9.6, ymin = 1.55, ymax = 2.75, fill = tono_rosa, alpha = 0.6) +
+    rotulo(9.5, 2.95, "Zona de rechazo: más de 1.96 errores estándar", h = 1, tam = 2.6) +
+    annotate("segment", x = 0.5, xend = 9.6, y = 1.75, yend = 1.75, colour = tinta, linewidth = 0.5)
+  for (i in seq_len(length(cortes) - 1)) p <- p + salto(cortes[i], cortes[i + 1])
+  p +
+    annotate("segment", x = px(0:4), xend = px(0:4), y = 1.65, yend = 1.85, colour = tinta, linewidth = 0.4) +
+    annotate("point", x = px(c(0, z)), y = 1.75, colour = c(tinta, azul), size = 2.8) +
+    rotulo(px(0:4), 1.35, sprintf("%.1f %%", 100 * (nula + ee * 0:4))) +
+    rotulo(px(0:4), 1, c("0 EE", "1 EE", "2 EE", "3 EE", "4 EE"), tam = 2.6) +
+    rotulo(px(0), 2.75, "Hipótesis nula:\n50 %", negrita = TRUE) +
+    guia(px(0), 2.45, px(0), 1.95) +
+    rotulo_color(px(z) - 0.05, 3.3, "Valor observado: 60 %", "#4A5BC4") +
+    rotulo(5, 0.35, sprintf("z = (60 %% \u2212 50 %%) / %.2f %% = %.2f", 100 * ee, z), negrita = TRUE, tam = 3.1)
+}
+
+# El intervalo y el contraste llevan a la misma decisión
+fig_ic_contraste <- function(p = c(0.6, 0.53, 0.43), nula = 0.5, n = 350) {
+  m <- 1.96 * sqrt(p * (1 - p) / n)
+  valor <- 2 * pnorm(-abs(p - nula) / sqrt(nula * (1 - nula) / n))
+  d <- data.frame(fila = factor(paste("Encuesta", LETTERS[seq_along(p)]), rev(paste("Encuesta", LETTERS[seq_along(p)]))),
+                  p = p, m = m, rechaza = abs(p - nula) > m)
+  d$texto <- sprintf("%s H\u2080\nValor p: %s", ifelse(d$rechaza, "Se rechaza", "No se rechaza"),
+                     ifelse(valor < 0.001, "menos de 0.001", sprintf("%.3f", valor)))
+  ggplot(d, aes(y = fila, colour = rechaza)) +
+    geom_vline(xintercept = nula, colour = tinta, linetype = "22", linewidth = 0.5) +
+    geom_segment(aes(x = p - m, xend = p + m, yend = fila), linewidth = 1.6) +
+    geom_point(aes(x = p), size = 2.8) +
+    geom_text(aes(x = 0.67, label = texto), hjust = 0, size = 2.8, colour = tinta, lineheight = 1) +
+    annotate("text", x = nula + 0.004, y = 3.6, label = "Hipótesis nula: 50 %", hjust = 0, size = 2.9, fontface = "bold", family = letra, colour = tinta) +
+    scale_colour_manual(values = c(gris, magenta), guide = "none") +
+    scale_x_continuous(limits = c(0.37, 0.79), breaks = seq(0.4, 0.65, 0.05), labels = function(v) paste0(round(100 * v), " %")) +
+    scale_y_discrete(expand = expansion(add = c(0.5, 0.8))) +
+    theme(panel.grid.major.y = element_blank()) +
+    labs(x = "Intervalo de confianza del 95 %", y = NULL)
+}
+
+# La misma diferencia con tres tamaños de muestra
+fig_significancia_tamano <- function(observado = 0.52, nula = 0.5, n = c(100, 1000, 10000)) {
+  ee <- sqrt(nula * (1 - nula) / n); valor <- 2 * pnorm(-(observado - nula) / ee)
+  paneles <- sprintf("%s personas, valor p %s", c("100", "1000", "10 000"), ifelse(valor < 0.001, "menor que 0.001", sprintf("= %.2f", valor)))
+  x <- seq(0.38, 0.62, length.out = 2401)
+  d <- do.call(rbind, lapply(seq_along(n), function(i) {
+    data.frame(panel = factor(paneles[i], paneles), x = x, z = (x - nula) / ee[i], y = exp(-((x - nula) / ee[i])^2 / 2))
+  }))
+  notas <- data.frame(panel = factor(paneles, paneles), texto = ifelse(valor < 0.05, "Se rechaza H\u2080", "No se rechaza H\u2080"))
+  ggplot(d, aes(x, y)) +
+    geom_area(data = subset(d, z <= -1.96), fill = magenta, alpha = 0.6) +
+    geom_area(data = subset(d, z >= 1.96), fill = magenta, alpha = 0.6) +
+    geom_line(colour = tinta, linewidth = 0.7) +
+    annotate("segment", x = observado, xend = observado, y = 0, yend = 1.08, colour = azul, linewidth = 1.1) +
+    geom_text(data = notas, aes(x = 0.57, y = 0.7, label = texto), hjust = 0, size = 2.9, fontface = "bold") +
+    facet_wrap(~panel, ncol = 1) +
+    scale_x_continuous(breaks = c(0.4, 0.45, 0.5, 0.52, 0.55, 0.6), labels = function(v) paste0(round(100 * v), " %")) +
+    sin_eje_y(1.15) +
+    labs(x = "Proporción de la encuesta")
+}
+
+# De las medias de dos grupos a la distribución de su diferencia
+fig_diferencia_muestral <- function(medias = c(12, 15), ee = c(0.6, 0.8)) {
+  paneles <- c("Media de cada grupo", "Diferencia entre las medias")
+  densidad <- function(m, s, panel, grupo) {
+    x <- seq(m - 3.6 * s, m + 3.6 * s, length.out = 300)
+    data.frame(panel = factor(panel, paneles), x = x, y = dnorm(x, m, s), grupo = grupo)
+  }
+  ee_d <- sqrt(sum(ee^2)); dif <- diff(medias)
+  d <- rbind(densidad(medias[1], ee[1], paneles[1], "A"), densidad(medias[2], ee[2], paneles[1], "B"), densidad(dif, ee_d, paneles[2], "D"))
+  tope <- max(d$y)
+  notas <- data.frame(panel = factor(paneles[c(1, 1, 2)], paneles), x = c(medias, dif), y = c(dnorm(0, 0, ee), dnorm(0, 0, ee_d)) + tope * 0.13,
+                      texto = sprintf(c("Grupo A: %.0f\nEE: %.1f", "Grupo B: %.0f\nEE: %.1f", "B \u2212 A: %.0f\nEE: %.1f"), c(medias, dif), c(ee, ee_d)))
+  ggplot(d, aes(x, y)) +
+    geom_area(aes(fill = grupo, group = grupo), alpha = 0.5, position = "identity") +
+    geom_line(aes(group = grupo), colour = tinta, linewidth = 0.6) +
+    geom_text(data = notas, aes(label = texto), size = 2.8, fontface = "bold", lineheight = 1) +
+    geom_vline(data = data.frame(panel = factor(paneles[2], paneles), x = 0), aes(xintercept = x), colour = tinta, linetype = "22", linewidth = 0.5) +
+    geom_text(data = data.frame(panel = factor(paneles[2], paneles), x = 0.15, y = tope * 0.93), aes(label = "Sin diferencia"), hjust = 0, size = 2.6) +
+    facet_wrap(~panel, scales = "free_x") +
+    scale_fill_manual(values = c(A = magenta, B = azul, D = verde), guide = "none") +
+    scale_x_continuous(breaks = function(l) seq(ceiling(l[1] / 2) * 2, l[2], 2)) +
+    sin_eje_y(tope * 1.3) +
+    labs(x = "Horas a la semana")
+}
+
+# Probabilidad de algún error tipo I al repetir pruebas
+fig_pruebas_multiples <- function(alfa = 0.05, maximo = 15, destacados = c(1, 3, 10)) {
+  d <- data.frame(k = seq_len(maximo)); d$p <- 1 - (1 - alfa)^d$k; d$destaca <- d$k %in% destacados
+  ggplot(d, aes(k, p)) +
+    geom_col(aes(fill = destaca), width = 0.7) +
+    geom_text(data = subset(d, destaca), aes(label = sprintf("%.0f %%", 100 * p)), vjust = -0.6, size = 3, fontface = "bold") +
+    scale_fill_manual(values = c("#CFC5CA", magenta), guide = "none") +
+    scale_x_continuous(breaks = seq_len(maximo)) +
+    scale_y_continuous(limits = c(0, 0.6), expand = c(0, 0), labels = function(v) paste0(round(100 * v), " %")) +
+    theme(panel.grid.major.x = element_blank()) +
+    labs(x = "Número de pruebas", y = "Al menos un error tipo I")
+}
+
+# Variabilidad total como suma de la que hay entre grupos y dentro de ellos
+fig_descomposicion <- function() {
+  y <- list(A = c(3, 4, 5, 4.5, 3.5), B = c(5, 6.5, 6, 5.5, 7), C = c(8, 7, 9, 8.5, 7.5))
+  d <- data.frame(g = rep(1:3, each = 5), y = unlist(y)); d$x <- d$g + rep(seq(-0.28, 0.28, length.out = 5), 3)
+  general <- mean(d$y); d$media <- ave(d$y, d$g)
+  sumas <- c(sum((d$y - general)^2), sum((d$media - general)^2), sum((d$y - d$media)^2))
+  paneles <- sprintf(c("Total: %.1f", "Entre grupos: %.1f", "Dentro de los grupos: %.1f"), sumas)
+  l <- rbind(data.frame(panel = paneles[1], x = d$x, y1 = general, y2 = d$y, color = "t"),
+             data.frame(panel = paneles[2], x = d$x, y1 = general, y2 = d$media, color = "e"),
+             data.frame(panel = paneles[3], x = d$x, y1 = d$media, y2 = d$y, color = "d"))
+  l$panel <- factor(l$panel, paneles)
+  m <- unique(d[c("g", "media")]); m <- merge(m, data.frame(panel = factor(paneles[2:3], paneles)))
+  ggplot(l) +
+    geom_hline(data = data.frame(panel = factor(paneles[1:2], paneles), y = general), aes(yintercept = y), colour = tinta, linetype = "22", linewidth = 0.5) +
+    geom_segment(aes(x = x, xend = x, y = y1, yend = y2, colour = color), linewidth = 0.9) +
+    geom_segment(data = m, aes(x = g - 0.38, xend = g + 0.38, y = media, yend = media), colour = tinta, linewidth = 0.9) +
+    geom_point(data = data.frame(x = d$x, y = d$y), aes(x, y), colour = tinta, size = 1.1) +
+    facet_wrap(~panel) +
+    scale_colour_manual(values = c(t = gris, e = magenta, d = azul), guide = "none") +
+    scale_x_continuous(breaks = 1:3, labels = c("A", "B", "C")) +
+    theme(axis.text.y = element_blank(), panel.grid.major = element_blank(), strip.text = element_text(size = 7.8)) +
+    labs(x = "Grupo", y = "Valor de la variable")
+}
+
+# Aporte de cada casilla al estadístico chi-cuadrado
+fig_aporte_chi <- function(tabla, eje) {
+  esperado <- outer(rowSums(tabla), colSums(tabla)) / sum(tabla)
+  d <- as.data.frame(as.table(tabla), stringsAsFactors = FALSE); names(d) <- c("fila", "columna", "o")
+  d$e <- as.vector(esperado); d$aporte <- (d$o - d$e)^2 / d$e
+  d$cuenta <- sprintf("(%d \u2212 %.1f)\u00b2 / %.1f", d$o, d$e, d$e)
+  d$columna <- factor(d$columna, rev(unique(d$columna)))
+  ggplot(d, aes(factor(fila, rownames(tabla)), columna)) +
+    geom_tile(aes(fill = aporte), colour = "white", linewidth = 1) +
+    geom_text(aes(label = sprintf("%.2f", aporte), colour = aporte > 2), size = 4.2, fontface = "bold", nudge_y = 0.13) +
+    geom_text(aes(label = cuenta, colour = aporte > 2), size = 2.6, nudge_y = -0.2) +
+    scale_fill_gradient(low = "#FBF5F7", high = magenta, limits = c(0, max(d$aporte) * 1.15), guide = "none") +
+    scale_colour_manual(values = c(tinta, "white"), guide = "none") +
+    theme(panel.grid.major = element_blank()) +
+    labs(x = eje, y = NULL, subtitle = sprintf("Suma de los seis aportes: %.2f", sum(d$aporte)))
+}
+
+# Rectas y pendientes de muchas muestras
+fig_pendientes_muestras <- function(x, y, n = 50, muestras = 100, semilla = 4) {
+  b <- withr::with_seed(semilla, t(replicate(muestras, { i <- sample(length(x), n); coef(lm(y[i] ~ x[i])) })))
+  todas <- coef(lm(y ~ x)); lim <- c(0, 6500)
+  l <- data.frame(id = seq_len(muestras), y1 = b[, 1], y2 = b[, 1] + b[, 2] * lim[2])
+  izquierda <- ggplot(l) +
+    geom_segment(aes(x = lim[1], xend = lim[2], y = y1, yend = y2, group = id), colour = gris, linewidth = 0.3, alpha = 0.45) +
+    annotate("segment", x = lim[1], xend = lim[2], y = todas[1], yend = todas[1] + todas[2] * lim[2], colour = magenta, linewidth = 1.1) +
+    scale_x_continuous(breaks = c(0, 3000, 6000)) +
+    labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)", subtitle = "Una recta por muestra")
+  p <- apilar(1000 * b[, 2], 0.2)
+  derecha <- ggplot(p, aes(x, y - 0.5)) +
+    geom_point(colour = verde, size = 1.5) +
+    annotate("segment", x = 1000 * todas[2], xend = 1000 * todas[2], y = 0, yend = max(p$y) + 1, colour = magenta, linewidth = 1) +
+    scale_x_continuous(labels = function(v) con_menos(v)) +
+    sin_eje_y(max(p$y) + 2) +
+    labs(x = "Pendiente por cada 1000 metros", subtitle = "Una pendiente por muestra")
+  patchwork::wrap_plots(izquierda, derecha, nrow = 1)
+}
