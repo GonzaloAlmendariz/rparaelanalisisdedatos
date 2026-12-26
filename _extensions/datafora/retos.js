@@ -58,7 +58,7 @@
       porque: "En una normal, ese porcentaje queda a unas dos desviaciones estándar de la media." },
   ];
   R.normal = [
-    { texto: "¿Qué parte de los valores queda a menos de una desviación estándar de la media?", ops: ["Cerca de 50\u00a0%", "Cerca de 68\u00a0%", "Cerca de 95\u00a0%"], correcta: 1,
+    { texto: "¿Qué parte de los valores queda a menos de dos desviaciones estándar de la media?", ops: ["Cerca de 68\u00a0%", "Cerca de 95\u00a0%", "Todos"], correcta: 1,
       porque: "Se cumple en toda distribución normal, con cualquier media y desviación estándar." },
     { texto: "Con un puntaje, supera entre 89 y 91\u00a0% de los casos.", cumple: (e, d) => e.zona === "x" && d.p >= 0.89 && d.p <= 0.91,
       porque: "Corresponde a un valor z cercano a 1.28." },
@@ -122,8 +122,8 @@
       porque: "Con pocas personas, solo se detectan diferencias grandes." },
   ];
   R.bootstrap = [
-    { texto: "¿Por qué algunas personas salen más de una vez en una remuestra?", ops: ["Porque el sorteo es con reemplazo", "Porque hay personas con la misma estatura", "Porque la muestra es pequeña"], correcta: 0,
-      porque: "Cada persona vuelve al grupo después del sorteo. Sin reemplazo, todas las remuestras serían iguales a la muestra." },
+    { texto: "¿Por qué algunas personas salen más de una vez en una remuestra?", ops: ["Porque la selección es con reemplazo", "Porque hay personas con la misma estatura", "Porque la muestra es pequeña"], correcta: 0,
+      porque: "Cada persona vuelve al grupo después de cada selección. Sin reemplazo, todas las remuestras serían iguales a la muestra." },
     { texto: "Consigue un intervalo para la media de menos de 3 cm de ancho.", cumple: (e, d) => e.est === "media" && e.total >= 100 && d.alto - d.bajo < 3,
       porque: "Depende de cuántas personas hay en la muestra original. Agregar remuestras no lo hace más angosto." },
   ];

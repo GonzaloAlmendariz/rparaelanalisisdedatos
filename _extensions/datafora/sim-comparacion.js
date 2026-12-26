@@ -219,7 +219,7 @@
     preparar: (e, av) => ({ ...e, total: Math.round(1 + 999 * tramo(av, 3, 4) ** 2) }),
     pasos: [
       { titulo: "La muestra", texto: (e, d) => `Se midió la estatura de ${e.n} personas. Su ${e.est} es ${num(d.valor, 1)} cm y es todo lo que se sabe de la población.` },
-      { titulo: "Una remuestra", texto: (e, d) => `Se sortean ${e.n} personas de la propia muestra. Después de cada sorteo la persona vuelve al grupo, así que puede salir otra vez. En esta remuestra, ${d.veces.filter((v) => v > 1).length} salen más de una vez y ${d.veces.filter((v) => v === 0).length} no salen.` },
+      { titulo: "Una remuestra", texto: (e, d) => `Se seleccionan al azar ${e.n} personas de la propia muestra. Después de cada selección, la persona vuelve al grupo, así que puede salir otra vez. En esta remuestra, ${d.veces.filter((v) => v > 1).length} salen más de una vez y ${d.veces.filter((v) => v === 0).length} no salen.` },
       { titulo: "El estadístico", texto: (e, d) => `Se calcula la ${e.est} de la remuestra, ${num(d.valores[0], 1)} cm, y se anota.` },
       { titulo: "Mil remuestras", texto: (e) => `Al repetirlo 1000 veces se ve cuánto varía la ${e.est} de una muestra a otra, sin suponer que los datos son normales.` },
       { titulo: "El intervalo", texto: (e, d) => `Entre los percentiles 2.5 y 97.5 queda el 95\u00a0% central de las remuestras. El intervalo de confianza va de ${num(d.bajo, 1)} a ${num(d.alto, 1)} cm.` },

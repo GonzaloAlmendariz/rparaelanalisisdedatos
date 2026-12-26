@@ -144,7 +144,9 @@
     }
     // En la explicación, el texto del paso ocupa el lugar de la lectura. En una revisión sin resolver, la lectura daría la respuesta.
     const enRevision = () => modo === "retos" && verCaso === actual && !(logrados[SIM] || []).includes(actual);
-    const ponerLectura = () => { lectura.hidden = modo === "pasos" || enRevision(); };
+    // Una pregunta se responde antes de probar: los controles aparecen después de la primera respuesta
+    const porResponder = () => modo === "retos" && Boolean(lista[actual].ops) && respuestas[actual] === undefined && !(logrados[SIM] || []).includes(actual);
+    const ponerLectura = () => { lectura.hidden = modo === "pasos" || enRevision() || porResponder(); mandos.hidden = modo === "pasos" || porResponder(); };
     // Pestañas: explorar con los controles, seguir la explicación o resolver los retos
     let modo = "";
     const direccionActual = () => `#${SIM}${modo === "explorar" ? "" : `/${modo}`}`;
@@ -162,7 +164,6 @@
       hoja.setAttribute("aria-labelledby", `${id}-${modo}`);
       guia.hidden = modo !== "pasos";
       retos.hidden = modo !== "retos";
-      mandos.hidden = modo === "pasos";
       ponerLectura();
       if (enPagina && location.hash.slice(1).split("/")[0] === SIM) ponerDireccion(direccionActual());
       if (modo === "pasos") irAlPaso(0); else pintar(ancho && medida ? AL_ELEGIR : undefined);
@@ -428,13 +429,13 @@
       apoyo.hidden = !sim.leyenda && !ayuda;
       pre.textContent = sim.codigo(e, d);
       comprobarRetos(d);
-      svg.setAttribute("aria-label", enRevision() ? "Gráfico del caso que se revisa" : `Gráfico. ${lectura.textContent}`);
+      svg.setAttribute("aria-label", lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : `Gráfico. ${lectura.textContent}`);
       if (enPagina && !guiado) {
         clearTimeout(guardar);
         guardar = setTimeout(() => { try { sessionStorage.setItem(guardado, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }, 250);
       }
       // Los lectores de pantalla anuncian el resultado cuando el control se detiene
-      voz = setTimeout(() => { if (!guiado && !enRevision() && caja.contains(document.activeElement)) aviso.textContent = lectura.textContent; }, 700);
+      voz = setTimeout(() => { if (!guiado && !lectura.hidden && caja.contains(document.activeElement)) aviso.textContent = lectura.textContent; }, 700);
     }
 
     // Arrastre dentro del gráfico. Cada arrastre tiene también un control.
@@ -492,14 +493,14 @@
   function miniatura(id) {
     const sim = Object.create(SIMS[id]), e = { ...sim.estado, ...(sim.miniatura || {}) };
     const { alto, svg } = sim.dibujar(e, sim.calcular(e), 460), clave = `dfm-${id}`;
-    return `<svg viewBox="0 0 460 ${Math.min(alto, 300)}" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${svg.replaceAll("df-recorte", clave)}</svg>`;
+    return `<svg viewBox="0 0 460 ${Math.min(alto, 290)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg.replaceAll("df-recorte", clave)}</svg>`;
   }
   function montarPortada(lista, grupos, imagenes) {
     const portada = crear("div", "df-portada");
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
       <p>Cambia un valor y observa qué ocurre. Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
       <p class="df-avance"></p></div></div>` +
-      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${Math.min(4, lista.filter((s) => s.capitulo === g).length)}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><h2>${g}</h2></div>
+      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${lista.filter((s) => s.capitulo === g).length}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><h2>${g}</h2></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
     const ver = new IntersectionObserver((entradas) => {
