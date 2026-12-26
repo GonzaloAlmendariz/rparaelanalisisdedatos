@@ -573,6 +573,12 @@ El valor de **curtosis** de `lifeExp` es **2.16** lo que indica que es **platic�
 
 Ambas medidas de forma, asimetría y curtosis, nos ayudan a entender mejor la forma de la distribución y a identificar posibles anomalías o valores extremos que no serían evidentes solo con las medidas de tendencia central y dispersión.
 
+En la siguiente simulación está la esperanza de vida de los 142 países. Mueve el *Caso agregado* hasta 6, es decir, a 6 desviaciones estándar por encima de la media, como ocurriría con un error de registro. Observa la asimetría y la curtosis. Después regrésalo a 0 y elige los datos de *Dos grupos separados*.
+
+{{< datafora forma-distribucion >}}
+
+Un solo caso entre 143 cambia la asimetría de -0.68 a 0.49 y la curtosis de 2.16 a 7.17. **La curtosis depende sobre todo de los casos más alejados de la media**, y por eso un valor alto es un motivo para revisar los valores atípicos. En los dos grupos separados la asimetría es 0, igual que en una distribución normal, aunque la forma es muy distinta. Un número no reemplaza al gráfico: conviene mirar ambos.
+
 ## Resúmenes categóricos
 
 Las **variables categóricas** son aquellas que representan grupos o categorías en lugar de valores numéricos. A diferencia de las variables numéricas, que pueden ser descritas mediante medidas como la media o la desviación estándar, las variables categóricas no se prestan a una descripción numérica directa. En lugar de esto, necesitamos utilizar otras técnicas para resumir y entender estas variables.

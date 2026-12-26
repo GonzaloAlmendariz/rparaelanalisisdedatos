@@ -37,6 +37,14 @@
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
       porque: "Un valor muy bajo arrastra a la media hacia la izquierda." },
   ];
+  R["forma-distribucion"] = [
+    { texto: "La asimetría de los ingresos de una ciudad es 2.5. ¿Qué indica?", ops: ["La mayoría gana más que la media", "Unos pocos ingresos son mucho más altos que los demás", "El ingreso medio es 2.5 veces la mediana"], correcta: 1,
+      porque: "Los casos más alejados están por encima de la media. Llevan la media hacia arriba, así que la mayoría suele quedar por debajo de ella." },
+    { texto: "Encuentra unos datos con una asimetría casi nula en los que los casos no se concentren alrededor de la media.", cumple: (e, d) => Math.abs(d.f.A) < 0.1 && d.f.K < 2,
+      porque: "La asimetría solo compara los dos lados. Una distribución pareja o con dos grupos separados también puede dar 0." },
+    { texto: "En la esperanza de vida, agrega un caso que vuelva positiva la asimetría.", cumple: (e, d) => e.datos === "vida" && e.extra !== 0 && d.f.A > 0,
+      porque: "Un solo valor muy alejado puede cambiar el signo. Antes de interpretar la medida conviene mirar el gráfico y revisar los valores extremos." },
+  ];
   R.histograma = [
     { texto: "Si cambias el ancho de los intervalos, ¿cambia el diagrama de caja?", ops: ["Sí", "No"], correcta: 1,
       porque: "La caja se construye con los cuartiles, que se calculan con los valores y no con los intervalos." },
@@ -183,6 +191,14 @@
       pistas: [null, "Cuenta de cuántas formas se pueden repartir seis rangos en dos grupos de tres.", "Con tan pocas personas hay pocos resultados posibles. Cuenta cuántos son."],
       porque: "Hay 20 formas de repartir seis rangos entre dos grupos de tres. Las dos más extremas dan 2/20 = 0.10, y ningún resultado puede dar menos." },
   ];
+  R["prueba-fisher"] = [
+    { texto: "¿Qué probabilidades suma el valor p de la prueba de Fisher?", ops: ["Solo la de la tabla que se observó", "La de la tabla observada y las que son igual o menos probables", "Las de las tablas con conteos esperados menores que 5"], correcta: 1,
+      porque: "Es la misma idea de cualquier valor p: qué tan probable es un resultado así de alejado, o más, si la zona no influye." },
+    { texto: "Mantén 80 % de apoyo en la zona urbana y 30 % en la rural, y consigue que las dos pruebas sean significativas al 5 %.", cumple: (e, d) => e.a === 80 && e.b === 30 && d.fisher < 0.05 && d.chi < 0.05,
+      porque: "La diferencia es la misma, pero con más personas es menos probable que se deba al azar. Además, las dos pruebas se acercan." },
+    { texto: "Con 10 personas por zona, consigue que la prueba de Fisher sea significativa al 5 %.", cumple: (e, d) => e.n === 10 && d.fisher < 0.05,
+      porque: "Hace falta una diferencia de 50 puntos o más, según el caso. Con tan pocas personas, una diferencia menor no se distingue del azar." },
+  ];
   R["chi-cuadrado"] = [
     { texto: "Si se duplica el número de personas y los porcentajes se mantienen, ¿qué pasa con \u03c7²?", ops: ["No cambia", "Se duplica", "Se reduce a la mitad"], correcta: 1,
       porque: "\u03c7² crece con el tamaño de la muestra. Por eso no mide qué tan fuerte es la relación." },
@@ -287,6 +303,10 @@
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
     "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("forma-distribucion", { datos: "vida", medida: "asimetria", extra: 0 },
+    "La asimetría de la esperanza de vida es \u22120.68. Se concluye que los países más alejados de la media tienen una esperanza de vida baja.",
+    ["Una asimetría negativa indica que la esperanza de vida está bajando", "Una asimetría negativa indica que la mayoría está debajo de la media", VALIDA], 2,
+    "El signo indica de qué lado están los casos más alejados. Aquí es el izquierdo, el de los valores bajos.", (e, d, c) => c.includes("\u22120.68"));
   revision("histograma", { serie: "vida", ancho: 20 },
     "Con este histograma se concluye que los países se concentran en una sola zona de esperanza de vida.",
     ["Los intervalos son muy anchos y pueden ocultar otra concentración", "Un histograma no sirve para ver la forma de una distribución", VALIDA], 0,
@@ -359,6 +379,10 @@
     "Un informe aplica la prueba de Mann-Whitney a estos datos y concluye que el grupo B tiene, en promedio, 14 horas libres más que el grupo A.",
     [VALIDA, "La prueba no evalúa las medias, y la diferencia de 14 horas depende sobre todo de una persona", "El valor p es mayor que 0.05, así que no se puede afirmar que los grupos sean distintos"], 1,
     "La prueba indica que los valores de B tienden a ser mayores. Sin las 40 horas agregadas a una persona, la diferencia de medias sería de 7 horas.", (e, d) => d.u.p <= 0.05 && Math.round(d.t.diferencia) === 14);
+  revision("prueba-fisher", { a: 80, b: 30, n: 10 },
+    "Se encuestó a 10 personas por zona. El chi-cuadrado sin corrección da un valor p de 0.025, y se concluye que el apoyo depende de la zona.",
+    ["El valor p debe ser mayor que 0.05 para rechazar la hipótesis nula", "Con conteos esperados menores que 5, esa aproximación no es confiable", VALIDA], 1,
+    "El menor conteo esperado es 4.5. La prueba exacta da 0.070, que no permite rechazar la hipótesis nula con un nivel de 5 %.", (e, d, c) => c.includes("0.025") && d.minimo < 5 && d.fisher.toFixed(3) === "0.070");
   revision("chi-cuadrado", { a: 58.5, b: 47.5, c: 40.5, n: 500 },
     "El valor p es 0.006. Se concluye que estudiar más hace que una persona consiga un empleo formal.",
     ["El valor p es demasiado bajo para afirmar que hay una relación", "La prueba muestra una relación, no que una variable cause la otra", VALIDA], 1,
@@ -415,6 +439,9 @@
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("forma-distribucion",
+    ["Elige la distribución exponencial, que también tiene asimetría positiva, y compara la media con la mediana.", null, "La asimetría no compara la media con la mediana en esos términos. Resume qué lado tiene los casos más alejados."],
+    ["Los datos son de un solo año, así que no muestran un cambio en el tiempo.", "Compara la media con la mediana: la mitad de los países supera la mediana, que es mayor que la media.", null]);
   pistas("histograma",
     ["Cambian las barras. La caja depende de otros cálculos: mueve el ancho y obsérvala.", null],
     [null, "Sí sirve, pero lo que se ve depende del ancho elegido.", "Prueba un ancho de 5 años y compara la forma."]);
@@ -469,6 +496,9 @@
   pistas("rangos",
     ["La diferencia crece, pero el estadístico t la divide entre el error estándar. Compara cuánto cambia cada uno.", "La prueba t usa todos los valores, y uno solo puede cambiar la media y la dispersión.", null],
     ["Revisa qué compara la prueba y de dónde salen las 14 horas.", null, "El valor p de Mann-Whitney está en las cifras, sobre el gráfico."]);
+  pistas("prueba-fisher",
+    ["Faltan los repartos menos probables. Mira cuántas barras tienen color.", null, "Los conteos esperados ayudan a elegir la prueba, pero no intervienen en este valor p."],
+    ["Es al revés: la hipótesis nula se rechaza cuando el valor p es menor que el nivel de significancia.", null, "Compara el valor p con el de la prueba exacta y revisa el menor conteo esperado."]);
   pistas("chi-cuadrado",
     ["Los porcentajes son iguales, pero la diferencia en número de personas entre lo observado y lo esperado se duplica.", null, "Con más personas hay más evidencia, no menos."],
     ["Un valor p bajo sí indica una relación. Falta ver de qué tipo.", null, "Piensa si otra característica de las personas puede influir en su educación y en su empleo."]);

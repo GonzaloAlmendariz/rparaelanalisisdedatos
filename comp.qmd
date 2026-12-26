@@ -1557,6 +1557,12 @@ tidy(
 )
 ```
 
+¿Cuándo conviene la prueba de Fisher? En la siguiente simulación hay 10 personas por zona: 8 apoyan la propuesta en la urbana y 3 en la rural. Compara los valores p de las dos pruebas y después sube a 20 personas por zona.
+
+{{< datafora prueba-fisher >}}
+
+Con 10 personas por zona, el valor p es 0.070 con la prueba de Fisher y 0.025 con chi-cuadrado sin corrección, así que llevan a decisiones distintas. El menor conteo esperado es 4.5, y la aproximación de chi-cuadrado es confiable cuando todos los conteos esperados son de al menos 5. Con 20 personas, los valores son 0.004 y 0.001, y la decisión es la misma. **Con pocos casos se usa la prueba de Fisher, y esa elección se hace a partir de los conteos esperados, no del valor p que se obtiene**.
+
 | **Situación** | **Prueba Paramétrica** | **Alternativa No Paramétrica** |
 |------------------------------|---------------------------------|-------------------------------------|
 | Media en una muestra | prueba t para una muestra | Wilcoxon de rangos con signo |

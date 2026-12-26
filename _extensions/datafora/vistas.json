@@ -30,5 +30,7 @@
   "comparar-proporciones": [["50 personas por zona", {"na": 50, "nb": 50}], ["20 personas por zona", {"na": 20, "nb": 20}]],
   "varianzas": [["Prueba clásica con 45 y 10 personas", {"na": 45, "nb": 10}], ["Prueba de Welch con 45 y 10 personas", {"na": 45, "nb": 10, "prueba": "welch"}]],
   "tablas-contingencia": [["Porcentajes por fila", {}], ["Porcentajes por columna", {"base": "columna"}]],
-  "variables-categoricas": [["Referencia: 0 a 15 años", {}], ["Referencia: 15 a 30 años", {"ref": "1"}]]
+  "variables-categoricas": [["Referencia: 0 a 15 años", {}], ["Referencia: 15 a 30 años", {"ref": "1"}]],
+  "forma-distribucion": [["Los 142 países", {}], ["Con un caso a 6 desviaciones estándar", {"extra": 6}]],
+  "prueba-fisher": [["10 personas por zona", {}], ["20 personas por zona", {"n": 20}]]
 }
