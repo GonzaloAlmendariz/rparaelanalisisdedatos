@@ -10,6 +10,7 @@ const S = {muestreo:[,{metodo:"conveniencia",n:120},{metodo:"estratificado",n:90
   "datos-faltantes": [, { motivo: "educacion", trato: "estimar", falta: 0.4 }, { trato: "media", falta: 0.6 }],
   "centro-dispersion": [,{x7:9000},{x1:0}],
   histograma: [,{serie:"pib",ancho:5000},{ancho:20}],
+  "graficos-escalas": [, { inicio: 45 }, { variable: "paises", forma: "torta" }],
 correlacion:[,{r:0,n:10,atipico:true,ax:4,ay:4},{r:.9,n:20,atipico:true,ax:4,ay:-4}],
   "grandes-numeros": [,{dado:"trucado",total:1000}],
   normal: [,{zona:"x",x:63},{zona:"x",x:70,s:20}],
