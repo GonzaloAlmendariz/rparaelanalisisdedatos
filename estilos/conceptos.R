@@ -1015,355 +1015,277 @@ fig_colinealidad <- function() {
     rotulo(c(2.4, 7.3), 0.3, c("Efectos fáciles de separar", "Efectos difíciles de separar"))
 }
 
-# Escenas de la estimación y el contraste ---------------------------------
-# Cada concepto se representa con una situación conocida: un perro con correa,
-# una red de pesca, una cuenta por pagar, un paraguas.
-
-# Dibujos -----------------------------------------------------------------
-
-forma <- function(x, y, relleno, alfa = 1) annotate("polygon", x = x, y = y, fill = relleno, alpha = alfa)
-
-elipse <- function(x, y, rx, ry = rx, relleno, alfa = 1) {
-  t <- seq(0, 2 * pi, length.out = 40)
-  forma(x + rx * cos(t), y + ry * sin(t), relleno, alfa)
-}
+# Estimación y contraste, paso a paso -------------------------------------
+# Las figuras muestran las curvas, los datos y las personas encuestadas con los
+# ejemplos del capítulo: las alturas, el apoyo al partido A y las horas de ocio.
 
 linea <- function(x, y, color = tinta, grosor = 0.6, ...) {
   annotate("path", x = x, y = y, colour = color, linewidth = grosor, lineend = "round", ...)
 }
 
-suelo <- function(y, desde = 0.1, hasta = 9.9) linea(c(desde, hasta), c(y, y), gris, 0.6)
-
-# Persona de cuerpo entero. x es el centro, y el suelo.
-persona_pie <- function(x, y, alto = 1.5, color = azul, alfa = 1) {
-  a <- alto; h <- 0.17 * a; s <- seq(0, pi, length.out = 24)
-  tronco_x <- c(x + h * cos(s), x - h, x - 0.115 * a, x - 0.115 * a, x + 0.115 * a, x + 0.115 * a, x + h)
-  tronco_y <- c(y + a * (0.66 + 0.1 * sin(s)), y + a * c(0.42, 0.42, 0, 0, 0.42, 0.42))
-  list(elipse(x, y + 0.89 * a, 0.105 * a, relleno = color, alfa = alfa), forma(tronco_x, tronco_y, color, alfa),
-       if (alfa == 1) linea(c(x, x), y + a * c(0, 0.38), "white", 0.7))
+flecha_doble <- function(x1, x2, y, color = tinta) {
+  linea(c(x1, x2), c(y, y), color, 0.5, arrow = grid::arrow(ends = "both", length = grid::unit(4, "pt"), type = "closed"))
 }
 
-# Perro de perfil. lado es 1 si mira a la derecha y -1 si mira a la izquierda.
-perro <- function(x, y, e = 1, color = ocre, lado = 1) {
-  px <- function(v) x + lado * e * v
-  py <- function(v) y + e * v
-  s <- seq(0, 1, length.out = 20)
-  pata <- function(v) forma(px(c(v, v + 0.09, v + 0.09, v)), py(c(0, 0, 0.35, 0.35)), color)
-  list(linea(px(-0.42 - 0.2 * s), py(0.5 + 0.3 * s^1.6), color, 1.5 * e),
-       pata(-0.4), pata(-0.26), pata(0.18), pata(0.31),
-       forma(px(c(-0.42, -0.46, -0.4, 0.3, 0.44, 0.4)), py(c(0.28, 0.45, 0.56, 0.58, 0.48, 0.3)), color),
-       forma(px(c(0.22, 0.42, 0.62, 0.42)), py(c(0.5, 0.82, 0.7, 0.36)), color),
-       elipse(px(0.53), py(0.76), 0.16 * e, 0.14 * e, color), elipse(px(0.68), py(0.71), 0.12 * e, 0.075 * e, color),
-       elipse(px(0.79), py(0.73), 0.028 * e, relleno = tinta), elipse(px(0.57), py(0.8), 0.02 * e, relleno = tinta),
-       forma(px(c(0.4, 0.48, 0.46, 0.36)), py(c(0.88, 0.86, 0.6, 0.63)), "#7D5A0B"))
+# Curva normal dentro de un lienzo. px lleva los valores al eje del lienzo.
+campana <- function(px, media, ee, y, alto, lim, zonas = list()) {
+  f <- function(v) y + alto * exp(-((v - media) / ee)^2 / 2)
+  v <- seq(lim[1], lim[2], length.out = 400)
+  areas <- lapply(seq_along(zonas), function(i) {
+    s <- seq(max(zonas[[i]][1], lim[1]), min(zonas[[i]][2], lim[2]), length.out = 150)
+    annotate("polygon", x = px(c(s, rev(range(s)))), y = c(f(s), y, y), fill = names(zonas)[i], alpha = 0.45)
+  })
+  c(areas, list(linea(px(lim), c(y, y), gris, 0.4), linea(px(v), f(v), tinta, 0.7)))
 }
 
-# Capítulo 6: inferencia --------------------------------------------------
-
-# El perro y su correa: la media de una muestra no se aleja mucho de la media poblacional
-fig_misma_distancia <- function() {
-  alcance <- 2.35; persona <- 4.6; animal <- 6.2
-  tramo <- function(centro, y, color, texto) {
-    list(annotate("rect", xmin = centro - alcance, xmax = centro + alcance, ymin = y - 0.16, ymax = y, fill = color),
-         linea(centro + c(-1, 1) * alcance, c(y - 0.36, y - 0.36), tinta, 0.4, arrow = grid::arrow(ends = "both", length = grid::unit(4, "pt"), type = "closed")),
-         rotulo(centro, y - 0.58, texto, tam = 2.6))
-  }
-  correa <- function(y, tipo = "solid") {
-    s <- seq(0, 1, length.out = 30); x1 <- persona + 0.3; x2 <- animal + 0.4
-    linea(x1 + (x2 - x1) * s, y + 0.95 - 0.33 * s - 0.6 * s * (1 - s), magenta, 0.8, linetype = tipo)
-  }
-  a <- 4.2; b <- 0.85
-  lienzo(6.5) +
-    rotulo(0.05, 6.25, "Con la persona a la vista", h = 0, negrita = TRUE, tam = 3.1) +
-    suelo(a) + tramo(persona, a, tono_verde, "Largo de la correa a cada lado: 1.96 errores estándar") +
-    correa(a) + persona_pie(persona, a, 1.6, tinta) + perro(animal, a, 0.95) +
-    rotulo(persona - 0.45, a + 1.05, "Persona: media\nde la población", h = 1) +
-    rotulo(animal + 1, a + 0.65, "Perro: media\nde la muestra", h = 0) +
-    rotulo(0.05, 2.95, "Con solo el perro a la vista", h = 0, negrita = TRUE, tam = 3.1) +
-    suelo(b) + tramo(animal, b, "#C1C8F8", "Intervalo de confianza: el mismo largo, medido desde el perro") +
-    correa(b, "22") + persona_pie(persona, b, 1.6, "#CFC5CA") + perro(animal, b, 0.95) +
-    rotulo(persona, b + 0.88, "?", negrita = TRUE, tam = 5) +
-    rotulo(persona - 0.55, b + 1.05, "La persona está\na una correa\nde distancia", h = 1)
+# Personas de pie con su altura. py lleva los centímetros al eje del lienzo.
+siluetas <- function(x, altura, py, color) {
+  s <- seq(0, pi, length.out = 20); t <- seq(0, 2 * pi, length.out = 30)
+  lapply(seq_along(x), function(i) {
+    cima <- py(altura[i])
+    list(annotate("polygon", x = x[i] + 0.13 * cos(t), y = cima - 0.15 + 0.15 * sin(t), fill = color[i]),
+         annotate("polygon", x = c(x[i] + 0.165 * cos(s), x[i] - 0.165, x[i] + 0.165), y = c(cima - 0.52 + 0.17 * sin(s), 0.35, 0.35), fill = color[i]))
+  })
 }
 
-# Redes de pesca de distinto ancho
-fig_ancho_intervalo <- function(de = 10) {
-  red <- function(x, y, w) {
-    hondo <- 0.95; t <- seq(pi, 2 * pi, length.out = 40)
-    borde <- function(u) -hondo * sqrt(pmax(0, 1 - u^2))
-    malla <- lapply(seq(-0.8, 0.8, length.out = max(3, round(w * 9))), function(u) linea(x + w * c(u, u), y + c(0, borde(u)), "#A9B3EE", 0.3))
-    filas <- lapply(c(0.25, 0.5, 0.75), function(v) { u <- sqrt(1 - v^2); linea(x + w * c(-u, u), y - hondo * c(v, v), "#A9B3EE", 0.3) })
-    list(forma(x + w * cos(t), y + hondo * sin(t), "#EEF0FD"), malla, filas,
-         linea(x + w * cos(t), y + hondo * sin(t), azul, 0.7),
-         linea(x + c(-w, w), c(y, y), azul, 1.6), linea(c(x + w, x + w + 0.42), c(y, y + 0.5), "#7D5A0B", 2))
-  }
-  pez <- function(x, y, e = 0.2) {
-    list(elipse(x, y, e, e * 0.55, magenta), forma(x + e * c(-0.8, -1.5, -1.5), y + e * c(0, 0.5, -0.5), magenta), elipse(x + e * 0.5, y + e * 0.12, 0.025, relleno = "white"))
-  }
-  confianza <- c(0.9, 0.95, 0.99, 0.95, 0.95, 0.95); n <- c(100, 100, 100, 25, 100, 400)
-  m <- qnorm(1 - (1 - confianza) / 2) * de / sqrt(n)
-  x <- rep(c(1.75, 5, 8.25), 2); y <- rep(c(5.75, 2), each = 3)
-  titulos <- c("Confianza del 90 %", "Confianza del 95 %", "Confianza del 99 %", "25 personas", "100 personas", "400 personas")
-  p <- lienzo(7.6) +
-    rotulo(0.05, 7.35, "Más confianza, red más ancha (100 personas)", h = 0, negrita = TRUE, tam = 3.1) +
-    rotulo(0.05, 3.55, "Más personas, red más angosta (confianza del 95 %)", h = 0, negrita = TRUE, tam = 3.1)
-  for (i in 1:6) {
-    p <- p + red(x[i], y[i], 0.36 * m[i]) + pez(x[i] + 0.03, y[i] - 0.45, if (m[i] < 1.2) 0.17 else 0.22) +
-      rotulo(x[i], y[i] + 0.78, titulos[i]) +
-      rotulo(x[i], y[i] - 1.2, sprintf("\u00b1 %.1f cm", m[i]), negrita = TRUE) +
-      rotulo(x[i], y[i] - 1.6, sprintf("Atrapa al pez\n%.0f de cada 100 veces", 100 * confianza[i]), tam = 2.4)
+# Capítulo 6 --------------------------------------------------------------
+
+# La misma distancia medida desde la media de la población y desde la media de la muestra
+fig_misma_distancia <- function(poblacion = 170, muestra = 170.3, ee = 0.51) {
+  m <- 1.96 * ee; lim <- c(167.9, 172.4); px <- function(v) 0.2 + (v - lim[1]) / diff(lim) * 9.6
+  panel <- function(y, centro, color, texto, tinte) list(
+    campana(px, centro, ee, y, 1.75, lim, setNames(list(centro + c(-m, m)), color)),
+    flecha_doble(px(centro - m), px(centro), y - 0.25), flecha_doble(px(centro), px(centro + m), y - 0.25),
+    rotulo(px(centro + c(-m, m) / 2), y - 0.55, "1 cm", negrita = TRUE),
+    rotulo(px(centro - 0.52), y + 0.45, "95 %", negrita = TRUE, tam = 3.4),
+    rotulo(0.2, y + 1.65, texto, h = 0, negrita = TRUE, tam = 3.1))
+  lienzo(6.3) + panel(3.75, poblacion, verde, "Medias de todas\nlas muestras") + panel(0.8, muestra, azul, "Intervalo de\nnuestra muestra") +
+    linea(px(c(poblacion, poblacion)), c(0.8, 5.75), tinta, 0.8) + linea(px(c(muestra, muestra)), c(0.8, 5.75), azul, 1) +
+    rotulo(px(poblacion) - 0.1, 6.02, "Población: 170 cm", h = 1, negrita = TRUE) + rotulo_color(px(muestra) + 0.1, 6.02, "Muestra: 170.3 cm", "#4A5BC4", h = 0)
+}
+
+# Intervalo de la altura media con muestras de distinto tamaño
+fig_ancho_intervalo <- function(n = c(25, 100, 400), media = 170, de = 10) {
+  ee <- de / sqrt(n); lim <- c(164.2, 175.8); px <- function(v) 2.7 + (v - lim[1]) / diff(lim) * 7.2
+  y <- c(4.75, 2.95, 0.55); alto <- c(0.5, 0.95, 1.7)
+  p <- lienzo(5.9)
+  for (i in seq_along(n)) {
+    k <- sqrt(n[i]); g <- expand.grid(c = seq_len(k) - 1, f = seq_len(k) - 1); m <- 1.96 * ee[i]
+    p <- p + annotate("point", x = 0.15 + 0.095 * g$c, y = y[i] + 0.05 + 0.095 * g$f, colour = azul, size = 0.55) +
+      rotulo(0.1, y[i] - 0.25, sprintf("%d personas", n[i]), h = 0, negrita = TRUE) +
+      campana(px, media, ee[i], y[i], alto[i], lim, list("#7486EE" = media + c(-m, m))) +
+      flecha_doble(px(media - m), px(media + m), y[i] - 0.17, azul) +
+      rotulo(px(media - m) - 0.1, y[i] - 0.17, sprintf("%.0f cm", media - m), h = 1) + rotulo(px(media + m) + 0.1, y[i] - 0.17, sprintf("%.0f cm", media + m), h = 0)
   }
   p
 }
 
-# Personas de distinta altura frente a la franja del intervalo de la media
-fig_ic_personas <- function(personas_n = 24, media = 170, de = 10, n = 350, semilla = 5) {
-  h <- withr::with_seed(semilla, sample(media + de * qnorm(ppoints(personas_n))))
+# Altura de cada persona e intervalo de la altura media
+fig_ic_personas <- function(cuantas = 24, media = 170.3, de = 9.57, n = 350, semilla = 5) {
+  h <- withr::with_seed(semilla, sample(media + de * qnorm(ppoints(cuantas))))
   m <- 1.96 * de / sqrt(n); py <- function(v) 0.35 + (v - 143) * 0.082
-  x <- 1.05 + 0.375 * (seq_len(personas_n) - 1); dentro <- abs(h - media) <= m
-  p <- lienzo(5.5)
-  for (v in seq(150, 190, 10)) p <- p + linea(c(0.75, 9.95), py(c(v, v)), "#E4DDE0", 0.4) + rotulo(0.65, py(v), paste(v, "cm"), h = 1, tam = 2.4)
-  for (i in seq_len(personas_n)) {
-    color <- if (dentro[i]) azul else "#BDB2B7"; s <- seq(0, pi, length.out = 20); cima <- py(h[i])
-    p <- p + elipse(x[i], cima - 0.15, 0.13, 0.15, color) +
-      forma(c(x[i] + 0.165 * cos(s), x[i] - 0.165, x[i] + 0.165), c(cima - 0.52 + 0.17 * sin(s), 0.35, 0.35), color)
-  }
-  p + annotate("rect", xmin = 0.75, xmax = 9.95, ymin = py(media - m), ymax = py(media + m), fill = magenta, alpha = 0.55) +
-    suelo(0.35, 0.75, 9.95) +
-    rotulo_color(0.8, 5.25, sprintf("Franja magenta: intervalo de la media, de %.0f a %.0f cm", media - m, media + m), magenta, h = 0) +
-    rotulo(0.8, 4.9, sprintf("En azul, las %d personas de %d cuya altura cae en la franja", sum(dentro), personas_n), h = 0)
+  dentro <- abs(h - media) <= m
+  p <- lienzo(5.3)
+  for (v in seq(150, 190, 10)) p <- p + linea(c(0.75, 9.95), py(c(v, v)), "#E4DDE0", 0.4) + rotulo(0.65, py(v), paste(v, "cm"), h = 1, tam = 2.5)
+  p + siluetas(1.05 + 0.375 * (seq_len(cuantas) - 1), h, py, ifelse(dentro, magenta, "#BDB2B7")) +
+    annotate("rect", xmin = 0.75, xmax = 9.95, ymin = py(media - m), ymax = py(media + m), fill = azul, alpha = 0.6) +
+    linea(c(0.75, 9.95), c(0.35, 0.35), gris, 0.6) +
+    rotulo_color(0.8, 5.05, sprintf("Intervalo de la media: %.0f a %.0f cm", media - m, media + m), "#4A5BC4", h = 0, tam = 3.1) +
+    rotulo_color(0.8, 4.65, sprintf("%d de %d personas dentro", sum(dentro), cuantas), magenta, h = 0, tam = 3.1)
 }
 
-# Una cuenta entre cuatro: los tres primeros eligen y el último completa
-fig_grados_libertad <- function(casos = list(c(8, 13, 9), c(5, 12, 16)), cuenta = 40) {
-  monedas <- function(x, y, k) lapply(seq_len(k), function(j) list(elipse(x, y + 0.058 * j, 0.2, 0.062, "#7D5A0B"), elipse(x, y + 0.058 * j + 0.018, 0.2, 0.055, "#E2B44C")))
-  x <- c(2.5, 4.05, 5.6, 8.3)
-  p <- lienzo(5.2) +
-    annotate("rect", xmin = 7.3, xmax = 9.95, ymin = 0.1, ymax = 5.1, fill = tono_ocre, alpha = 0.55) +
-    rotulo(4.2, 4.85, "Pagan lo que quieren", negrita = TRUE) + rotulo(8.62, 4.85, "Paga lo que falta", negrita = TRUE)
-  for (i in seq_along(casos)) {
-    y <- c(3, 0.6)[i]; pagos <- c(casos[[i]], cuenta - sum(casos[[i]]))
-    p <- p + rotulo(0.05, y + 0.75, sprintf("Cena %s\nCuenta: S/ %d\nPromedio: S/ %d", c("A", "B")[i], cuenta, cuenta / 4), h = 0) +
-      linea(c(1.9, 9.85), c(y, y), gris, 0.5) + flecha(6.75, y + 0.6, 7.2, y + 0.6)
-    for (j in 1:4) p <- p + persona_pie(x[j], y, 1.35, if (j < 4) azul else ocre) + monedas(x[j] + 0.65, y - 0.02, pagos[j]) +
-      rotulo(x[j] + 0.3, y - 0.27, sprintf("S/ %d", pagos[j]), negrita = TRUE)
+# Con una media fija, la última altura queda determinada
+fig_grados_libertad <- function(libres = list(c(165, 178, 160), c(172, 158, 181)), media = 170) {
+  py <- function(v) 0.35 + (v - 143) * 0.075; p <- lienzo(4.55)
+  for (i in 1:2) {
+    h <- c(libres[[i]], 4 * media - sum(libres[[i]])); x0 <- c(0, 5.25)[i]; x <- x0 + c(0.55, 1.6, 2.65, 4.05)
+    p <- p + annotate("rect", xmin = x0 + 3.45, xmax = x0 + 4.65, ymin = 0.35, ymax = 3.75, fill = tono_ocre, alpha = 0.7) +
+      linea(c(x0 + 0.1, x0 + 4.65), py(c(media, media)), tinta, 0.5, linetype = "22") +
+      siluetas(x, h, py, c(rep(azul, 3), ocre)) + linea(c(x0 + 0.1, x0 + 4.65), c(0.35, 0.35), gris, 0.6) +
+      rotulo(x, 0.12, paste(h, "cm"), negrita = TRUE) +
+      rotulo(x0 + 1.6, 4, "Libres", negrita = TRUE, tam = 3.1) + rotulo(x0 + 4.05, 4, "Fija", negrita = TRUE, tam = 3.1) +
+      rotulo(x0 + 0.1, 4.4, sprintf("Muestra %d, media de %d cm", i, media), h = 0)
   }
   p
 }
 
-# De una población dividida por la mitad a la distribución nula
+# De la población con H0 cierta a la distribución nula
 fig_mundo_nulo <- function(encuestas = 100, semilla = 21) {
   x <- withr::with_seed(semilla, rbinom(encuestas, 10, 0.5)); pilas <- table(factor(x, 0:10))
   gente <- expand.grid(c = 0:6, f = 0:7); apoya <- withr::with_seed(2, sample(rep(c(TRUE, FALSE), 28)))
   filas <- withr::with_seed(9, lapply(c(4, 6, 5), function(k) sample(rep(c(TRUE, FALSE), c(k, 10 - k)))))
   altura <- 0.135; base <- 0.75; px <- function(k) 7.3 + 0.238 * k
-  p <- lienzo(4.9) +
-    rotulo(1.1, 4.65, "Población", negrita = TRUE) + rotulo(1.1, 4.3, "La mitad apoya", tam = 2.6) +
-    rotulo(4.55, 4.65, "Encuestas", negrita = TRUE) + rotulo(4.55, 4.3, "10 personas al azar", tam = 2.6) +
-    rotulo(8.49, 4.65, sprintf("%d encuestas", encuestas), negrita = TRUE) + rotulo(8.49, 4.3, "Una bola por encuesta", tam = 2.6) +
-    dibujar_personas(data.frame(x = 0.2 + 0.3 * gente$c, y = 3.75 - 0.4 * gente$f, elegida = apoya), 0.68) +
-    flecha(2.35, 2.4, 2.8, 2.4)
+  p <- lienzo(4.75) +
+    rotulo(1.1, 4.5, "Población", negrita = TRUE, tam = 3.1) + rotulo(1.1, 4.15, "50 % apoya") +
+    rotulo(4.45, 4.5, "Encuestas", negrita = TRUE, tam = 3.1) + rotulo(4.45, 4.15, "10 personas") +
+    rotulo(8.49, 4.5, sprintf("%d encuestas", encuestas), negrita = TRUE, tam = 3.1) +
+    dibujar_personas(data.frame(x = 0.2 + 0.3 * gente$c, y = 3.65 - 0.4 * gente$f, elegida = apoya), 0.68) +
+    flecha(2.3, 2.3, 2.75, 2.3)
   for (i in 1:3) {
-    y <- 3.45 - 1.05 * (i - 1)
-    p <- p + annotate("rect", xmin = 2.95, xmax = 5.55, ymin = y - 0.27, ymax = y + 0.27, fill = "#F2F0F1") +
-      dibujar_personas(data.frame(x = 3.1 + 0.255 * 0:9, y = y, elegida = filas[[i]]), 0.58) +
-      elipse(5.95, y, 0.27, relleno = gris) +
-      annotate("text", x = 5.95, y = y, label = paste0(10 * sum(filas[[i]]), "%"), colour = "white", size = 2.2, fontface = "bold", family = letra)
+    y <- 3.35 - 1.05 * (i - 1)
+    p <- p + annotate("rect", xmin = 2.9, xmax = 5.5, ymin = y - 0.27, ymax = y + 0.27, fill = "#F2F0F1") +
+      dibujar_personas(data.frame(x = 3.05 + 0.255 * 0:9, y = y, elegida = filas[[i]]), 0.58) +
+      rotulo(5.62, y, paste(10 * sum(filas[[i]]), "%"), h = 0, negrita = TRUE)
   }
-  p <- p + rotulo(4.4, 0.72, "\u22ee", tam = 4) + flecha(6.4, 2.4, 6.85, 2.4) + linea(c(7.1, 9.85), c(base, base) - 0.07, tinta, 0.5)
   bolas <- do.call(rbind, lapply(0:10, function(k) if (pilas[k + 1] > 0) data.frame(x = px(k), y = base + altura * (seq_len(pilas[k + 1]) - 0.5))))
-  p + annotate("point", x = bolas$x, y = bolas$y, colour = gris, size = 1.75) +
-    rotulo(px(c(0, 5, 10)), base - 0.27, c("0 %", "50 %", "100 %"), tam = 2.5) +
-    rotulo(8.49, 0.12, "Apoyo en la encuesta", tam = 2.6)
+  p + rotulo(4.2, 0.62, "\u22ee", tam = 4) + flecha(6.4, 2.3, 6.85, 2.3) + linea(c(7.1, 9.85), c(base, base) - 0.07, tinta, 0.5) +
+    annotate("point", x = bolas$x, y = bolas$y, colour = gris, size = 1.75) +
+    rotulo(px(c(0, 5, 10)), base - 0.27, c("0 %", "50 %", "100 %"), tam = 2.6) + rotulo(8.49, 0.12, "Apoyo en cada encuesta")
 }
 
-# Pasos de un error estándar desde la hipótesis nula
-fig_distancia_ee <- function(observado = 0.6, nula = 0.5, n = 350) {
-  ee <- sqrt(nula * (1 - nula) / n); z <- (observado - nula) / ee
-  y <- 1.15; px <- function(k) 1.25 + 1.95 * k; limite <- px(1.96)
-  huella <- function(k) list(elipse(px(k), y - 0.17, 0.13, 0.05, tinta), elipse(px(k) - 0.17, y - 0.17, 0.045, 0.038, tinta))
-  p <- lienzo(4.45) +
-    annotate("rect", xmin = limite, xmax = 9.95, ymin = y, ymax = 4.3, fill = tono_rosa, alpha = 0.55) +
-    suelo(y) +
-    forma(c(0.55, 0.55, 1.65, 1.65), c(y, y + 0.95, y + 0.95, y), "#CFC5CA") + forma(c(0.35, 1.1, 1.85), y + c(0.95, 1.6, 0.95), magenta) +
-    forma(c(0.95, 0.95, 1.25, 1.25), c(y, y + 0.55, y + 0.55, y), tinta) +
-    rotulo(1.1, y + 2.1, "Hipótesis nula:\n50 %", negrita = TRUE) +
-    linea(c(limite, limite), c(y, y + 1.35), "#7D5A0B", 1.6) +
-    forma(limite + c(-0.85, -0.85, 0.85, 0.85), y + c(1.25, 1.95, 1.95, 1.25), "#F3DDB5") +
-    rotulo(limite, y + 1.6, "Límite:\n1.96 pasos", tam = 2.6, negrita = TRUE) +
-    persona_pie(px(z), y, 1.75, azul) + rotulo_color(px(z), y + 2.12, "Encuesta: 60 %", "#4A5BC4") +
-    rotulo((limite + 9.95) / 2, 4, "Zona de rechazo", negrita = TRUE)
-  for (k in 1:floor(z)) {
-    s <- seq(0, pi, length.out = 30)
-    p <- p + huella(k) + linea(px(k - 0.5) - 0.8 * cos(s), y + 0.12 + 0.35 * sin(s), azul, 0.6) + rotulo(px(k), y - 0.43, paste(k, if (k == 1) "paso" else "pasos"), tam = 2.6)
+# Errores estándar entre la hipótesis nula y la encuesta
+fig_distancia_ee <- function(observado = 60, nula = 50, n = 350) {
+  ee <- 100 * sqrt(0.25 / n); z <- (observado - nula) / ee; lim <- c(41.3, 61.8); y <- 1.45
+  px <- function(v) 0.1 + (v - lim[1]) / diff(lim) * 9.8; corte <- c(0:floor(z), z)
+  p <- lienzo(4.75) + campana(px, nula, ee, y, 2.6, lim, list("#A0134F" = c(-Inf, nula - 1.96 * ee), "#A0134F" = c(nula + 1.96 * ee, Inf))) +
+    linea(px(c(nula, nula)), c(y, y + 2.75), tinta, 0.8) + linea(px(c(observado, observado)), c(y, y + 2.75), azul, 1.3) +
+    rotulo(px(nula), y + 3, "Hipótesis nula: 50 %", negrita = TRUE, tam = 3.1) + rotulo_color(px(observado) + 0.6, y + 3, "Encuesta: 60 %", "#4A5BC4", h = 1, tam = 3.1) +
+    rotulo_color(px(nula + 2.75 * ee), y + 0.75, "Zona de\nrechazo", magenta) +
+    annotate("segment", x = px(nula + corte * ee), xend = px(nula + corte * ee), y = y - 0.12, yend = y - 0.42, colour = azul, linewidth = 0.8) +
+    linea(px(c(nula, observado)), c(y, y) - 0.27, azul, 0.8)
+  for (k in seq_along(corte)[-1]) {
+    a <- if (k < length(corte)) "1 EE" else sprintf("%.2f EE", z - floor(z))
+    p <- p + rotulo(px(nula + mean(corte[k - 1:0]) * ee), y - 0.62, a)
   }
-  p <- p + linea(px(3.05) + 0.52 * (1 - cos(s)), y + 0.12 + 0.24 * sin(s), azul, 0.6)
-  p + rotulo(px(z), y - 0.43, sprintf("%.2f pasos", z), negrita = TRUE, tam = 2.7) +
-    rotulo(5, 0.2, sprintf("Cada paso es un error estándar: %.2f puntos porcentuales", 100 * ee))
+  p + rotulo(px(mean(c(nula, observado))), y - 1.1, sprintf("z = %.2f errores estándar", z), negrita = TRUE, tam = 3.4)
 }
 
-# El valor p como la proporción de bolas magenta en un frasco
+# El valor p como conteo de encuestas simuladas
 fig_valor_p_conteo <- function(observado = 61, semilla = 99) {
-  x <- withr::with_seed(semilla, rbinom(200, 100, 0.5)); d <- apilar(x, 1, 0.5); lejos <- abs(d$x - 50) >= observado - 50
-  px <- function(v) 0.35 + (v - 36) * 0.196; base <- 0.75; paso <- 0.196
-  tope <- base + 3.3
-  filas <- expand.grid(c = 0:13, f = 0:14)[1:200, ]
-  mezcla <- withr::with_seed(4, sample(rep(c(TRUE, FALSE), c(sum(lejos), 200 - sum(lejos)))))
-  fx <- 7.42 + 0.153 * filas$c + 0.076 * (filas$f %% 2); fy <- 0.62 + 0.172 * filas$f
-  lienzo(5) +
-    rotulo(3.1, 4.8, "200 encuestas con H\u2080 cierta", negrita = TRUE) +
-    linea(c(0.15, 6.2), c(base, base) - 0.02, tinta, 0.5) +
-    annotate("point", x = px(d$x), y = base + paso * (d$y - 0.45), colour = ifelse(lejos, magenta, "#BDB2B7"), size = 2.15) +
-    rotulo(px(c(40, 50, 60)), base - 0.27, c("40 %", "50 %", "60 %"), tam = 2.6) + rotulo(3.1, 0.12, "Apoyo en la encuesta", tam = 2.6) +
-    rotulo_color(px(observado) - 0.1, 3.3, "Encuesta\nobservada: 61 %", "#4A5BC4") +
-    flecha(px(observado), 2.95, px(observado), 1.3, azul) +
-    flecha(6.45, 2.2, 7, 2.2) +
-    rotulo(8.48, 4.8, "Las 200 en un frasco", negrita = TRUE, tam = 2.7) +
-    annotate("rect", xmin = 7.2, xmax = 9.75, ymin = 0.48, ymax = 3.55, fill = "#F4F5FD", colour = gris, linewidth = 0.8) +
-    annotate("rect", xmin = 7.45, xmax = 9.5, ymin = 3.55, ymax = 3.85, fill = "#7D5A0B") +
-    annotate("point", x = fx, y = fy, colour = ifelse(mezcla, magenta, "#BDB2B7"), size = 1.85) +
-    rotulo(8.48, 4.3, sprintf("%d de 200 son magenta", sum(lejos)), tam = 2.7) +
-    rotulo_color(8.48, 0.17, sprintf("Valor p: %d / 200 = %.3f", sum(lejos), mean(lejos)), magenta)
+  x <- withr::with_seed(semilla, rbinom(200, 100, 0.5)); d <- apilar(x, 1, 0.5); d$x <- round(d$x)
+  lejos <- abs(d$x - 50) >= observado - 50; paso <- 0.235; base <- 0.75; px <- function(v) 5 + (v - 50) * 0.3
+  lienzo(5.3) + linea(c(0.4, 9.7), c(base, base) - 0.03, tinta, 0.5) +
+    annotate("point", x = px(d$x), y = base + paso * (d$y - 0.5), colour = ifelse(lejos, magenta, "#BDB2B7"), size = 2.6) +
+    rotulo(px(seq(35, 65, 5)), base - 0.28, paste(seq(35, 65, 5), "%")) + rotulo(5, 0.12, "Apoyo en cada encuesta simulada") +
+    linea(px(c(observado, observado) - 0.5), c(base, 3.1), azul, 1) + linea(px(100 - c(observado, observado) + 0.5), c(base, 3.1), azul, 1, linetype = "22") +
+    rotulo_color(px(observado - 0.2), 2.85, "Observado:\n61 %", "#4A5BC4", h = 0, tam = 3.1) +
+    rotulo_color(px(63.2), 1.75, sprintf("%d encuestas", sum(d$x >= observado)), magenta, tam = 3.1) +
+    rotulo_color(px(36.6), 1.75, sprintf("%d encuestas", sum(d$x <= 100 - observado)), magenta, tam = 3.1) +
+    rotulo_color(0.4, 4.9, sprintf("Valor p: %d de %d = %.3f", sum(lejos), 200, mean(lejos)), magenta, h = 0, tam = 3.6)
 }
 
-# La hipótesis nula debajo o fuera del paraguas
-fig_ic_contraste <- function(p = c(0.6, 0.53, 0.43), nula = 0.5, n = 350) {
-  k <- 15; m <- 1.96 * sqrt(p * (1 - p) / n); quien <- c(1.1, 4.85, 8.85); base <- 1.35; alto <- 2.35
-  g <- lienzo(5)
-  lluvia <- expand.grid(x = seq(0.15, 9.9, 0.27), y = seq(1.6, 4.55, 0.36)); lluvia$x <- lluvia$x + 0.13 * (round(lluvia$y / 0.36) %% 2)
-  centro <- quien + k * (p - nula); media <- k * m
-  seco <- Reduce(`|`, lapply(1:3, function(i) abs(lluvia$x - centro[i]) < media[i] + 0.05 & lluvia$y < base + alto + 0.05))
-  encima <- Reduce(`|`, lapply(1:3, function(i) abs(lluvia$x - centro[i]) < media[i] + 0.05 & lluvia$y < base + alto + 0.7 * sqrt(pmax(0, 1 - ((lluvia$x - centro[i]) / media[i])^2)) + 0.1))
-  gotas <- lluvia[!(seco | encima), ]
-  g <- g + annotate("segment", x = gotas$x, xend = gotas$x - 0.05, y = gotas$y, yend = gotas$y - 0.17, colour = "#B9C2F4", linewidth = 0.5) + suelo(base)
-  for (i in 1:3) {
-    dentro <- abs(p[i] - nula) <= m[i]; w <- media[i]; cx <- centro[i]; y <- base + alto; t <- seq(0, pi, length.out = 40)
-    puntas <- lapply(1:4, function(j) { u <- seq(0, pi, length.out = 12); a <- w / 4; elipse(cx - w + a * (2 * j - 1), y, a, 0.09, "white") })
-    g <- g + linea(c(cx, cx), c(base, y + 0.7), tinta, 0.9) + forma(cx + w * cos(t), y + 0.68 * sin(t), azul) + puntas +
-      persona_pie(quien[i], base, 1.55, if (dentro) tinta else magenta) +
-      annotate("label", x = quien[i] + c(0, -0.1, 0)[i], y = base + 1.82, label = "H\u2080: 50 %", size = 2.6, fontface = "bold", family = letra, colour = tinta, fill = "white", linewidth = 0) +
-      rotulo(cx, y + 0.95, sprintf("Encuesta: %.0f %%", 100 * p[i]), negrita = TRUE, tam = 2.7) +
-      rotulo((cx + quien[i]) / 2, base - 0.55, sprintf("Paraguas: %.0f a %.0f %%\n%s", 100 * (p[i] - m[i]), 100 * (p[i] + m[i]), if (dentro) "Queda debajo" else "Queda fuera"), tam = 2.6) +
-      rotulo((cx + quien[i]) / 2, base - 1.12, if (dentro) "No se rechaza H\u2080" else "Se rechaza H\u2080", negrita = TRUE)
-  }
-  g
-}
-
-# La misma diferencia en tres fotos con distinto enfoque
-fig_significancia_tamano <- function(n = c(100, 1000, 10000), nula = 50, observado = 52, semilla = 3) {
-  ee <- 50 / sqrt(n); valor <- 2 * pnorm(-(observado - nula) / ee); x <- c(0, 3.45, 6.9); ancho <- 3.05
-  p <- lienzo(4.75)
-  for (i in 1:3) {
-    copias <- if (ee[i] < 0.6) 1 else 26; m <- x[i] + ancho / 2; sd <- if (copias == 1) 0 else ee[i] * 0.066
-    p <- p + annotate("rect", xmin = x[i], xmax = x[i] + ancho, ymin = 0.05, ymax = 4.15, fill = "white", colour = gris, linewidth = 0.5) +
-      annotate("rect", xmin = x[i] + 0.15, xmax = x[i] + ancho - 0.15, ymin = 1.17, ymax = 4, fill = "#F4F1EC") +
-      rotulo(m, 4.45, c("100 personas", "1000 personas", "10 000 personas")[i], negrita = TRUE)
-    dx <- withr::with_seed(semilla, matrix(rnorm(4 * copias), copias)) * sd; dx <- pmax(pmin(dx, 0.42), -0.42)
-    for (j in seq_len(copias)) {
-      alfa <- if (copias == 1) 1 else 0.075
-      p <- p + persona_pie(m - 0.6 + dx[j, 1] * 0.8, 1.68 + dx[j, 2] * 0.7, 1.75, tinta, alfa) + persona_pie(m + 0.6 + dx[j, 3] * 0.8, 1.68 + dx[j, 4] * 0.7, 2.05, azul, alfa)
-    }
-    p <- p + rotulo(m + c(-0.6, 0.6), 1.36, c("50 %", "52 %"), tam = 2.4) +
-      rotulo(m, 0.88, c("Foto borrosa", "Foto algo borrosa", "Foto nítida")[i]) +
-      rotulo(m, 0.42, sprintf("Valor p: %s\n%s", if (valor[i] < 0.001) "menor que 0.001" else sprintf("%.2f", valor[i]), if (valor[i] < 0.05) "Se rechaza H\u2080" else "No se rechaza H\u2080"), tam = 2.5)
+# El valor de la hipótesis nula dentro o fuera del intervalo
+fig_ic_contraste <- function() {
+  casos <- list(list(m = 170.3, ee = 0.51, h0 = 170, u = "cm", t = "Altura media", d = 1), list(m = 60, ee = 2.62, h0 = 50, u = "%", t = "Voto por el partido A", d = 0))
+  p <- lienzo(5.7)
+  for (i in 1:2) {
+    k <- casos[[i]]; y <- c(3.45, 0.55)[i]; px <- function(v) 6.35 + (v - k$m) / k$ee * 0.82; ic <- k$m + c(-1.96, 1.96) * k$ee; dentro <- k$h0 > ic[1]; num <- function(v) sprintf("%.*f", k$d, v)
+    p <- p + campana(px, k$m, k$ee, y, 1.65, k$m + c(-4.9, 4.3) * k$ee, list("#7486EE" = ic)) +
+      linea(px(c(k$h0, k$h0)), c(y, y + 1.85), if (dentro) tinta else magenta, 1.1) +
+      rotulo_color(px(k$h0) + if (dentro) -0.1 else 0.1, y + if (dentro) 1.7 else 1.2, sprintf("H\u2080: %d %s", k$h0, k$u), if (dentro) tinta else magenta, h = if (dentro) 1 else 0, tam = 3.1) +
+      rotulo(px(ic[1]), y - 0.25, num(ic[1])) + rotulo(px(ic[2]), y - 0.25, num(ic[2])) + rotulo(px(k$m), y + 0.45, "95 %", negrita = TRUE, tam = 3.4) +
+      rotulo(0.05, y + 1.95, k$t, h = 0, negrita = TRUE, tam = 3.1) +
+      rotulo(8.15, y + 1.35, if (dentro) "Dentro:\nno se rechaza" else "Fuera:\nse rechaza", h = 0, negrita = TRUE, tam = 3.1)
   }
   p
 }
 
-# Capítulo 7: comparación de grupos ---------------------------------------
-
-# Dos perros con correa: la distancia entre ellos varía más que cada uno
-fig_diferencia_muestral <- function(medias = c(12, 15), ee = c(0.6, 0.8)) {
-  k <- 1.33; centros <- c(3.2, 3.2 + k * diff(medias)); alcance <- 1.96 * ee * k; y <- c(3.75, 2.25, 0.75)
-  pos <- rbind(c(0.1, -0.1), c(0.95, -1.1), c(-0.9, 1.25)); colores <- c(magenta, azul)
-  p <- lienzo(5.9)
-  for (g in 1:2) p <- p + annotate("rect", xmin = centros[g] - alcance[g], xmax = centros[g] + alcance[g], ymin = 0.35, ymax = 5.05, fill = c(tono_rosa, tono_azul)[g], alpha = 0.6) +
-    rotulo_color(centros[g], 5.55, sprintf("Grupo %s\nMedia: %d horas", c("A", "B")[g], medias[g]), c(magenta, "#4A5BC4")[g])
+# El mismo 52 % con tres tamaños de muestra
+fig_significancia_tamano <- function(n = c(100, 1000, 10000), nula = 50, observado = 52) {
+  ee <- 50 / sqrt(n); lim <- c(41, 59); px <- function(v) 3.7 + (v - lim[1]) / diff(lim) * 4.3; y <- c(3.95, 2.15, 0.35)
+  g <- expand.grid(c = 0:9, f = 0:9)
+  p <- lienzo(5.8) + rotulo_color(1.5, 4.75, "52 de cada 100\na favor", magenta, tam = 3.4) +
+    dibujar_personas(data.frame(x = 0.2 + 0.29 * g$c, y = 4.05 - 0.36 * g$f, elegida = seq_len(100) <= observado), 0.66)
   for (i in 1:3) {
-    x <- centros + pos[i, ] * ee * k
-    p <- p + suelo(y[i], 1.3, 9.9) + rotulo(0.05, y[i] + 0.35, paste("Muestra", i), h = 0) +
-      perro(x[1], y[i], 0.72, magenta) + perro(x[2], y[i], 0.72, azul, -1) +
-      linea(x + c(0.1, -0.1), rep(y[i] + 0.86, 2), tinta, 0.5, arrow = grid::arrow(ends = "both", length = grid::unit(4, "pt"), type = "closed")) +
-      annotate("label", x = mean(x), y = y[i] + 0.86, label = sprintf("%.1f horas", diff(x) / k), size = 2.8, fontface = "bold", family = letra, colour = tinta, fill = "white", linewidth = 0)
+    m <- 1.96 * ee[i]; fuera <- observado > nula + m
+    zonas <- if (nula + m < lim[2]) list("#A0134F" = c(-Inf, nula - m), "#A0134F" = c(nula + m, Inf)) else list()
+    p <- p + campana(px, nula, ee[i], y[i], 1.25, lim, zonas) +
+      linea(px(c(nula, nula)), c(y[i], y[i] + 1.3), tinta, 0.5, linetype = "22") + linea(px(c(observado, observado)), c(y[i], y[i] + 1.3), azul, 1.3) +
+      rotulo(px(lim[2]) + 0.05, y[i] + 1.1, c("100 personas", "1000 personas", "10 000 personas")[i], h = 0, negrita = TRUE, tam = 2.8) +
+      rotulo_color(px(lim[2]) + 0.05, y[i] + 0.7, if (fuera) "Se rechaza H\u2080" else "No se rechaza H\u2080", if (fuera) magenta else tinta, h = 0, tam = 2.7)
   }
-  p
+  p + rotulo(px(nula) - 0.05, 0.1, "50 %", h = 1) + rotulo_color(px(observado) - 0.05, 0.1, "52 %", "#4A5BC4", h = 0)
 }
 
-# Estudios con alguna falsa alarma según el número de pruebas
-fig_pruebas_multiples <- function(pruebas = c(1, 3, 10), alfa = 0.05) {
-  x <- c(0, 3.45, 6.9); ancho <- 3.05; p <- lienzo(5)
+# Capítulo 7 --------------------------------------------------------------
+
+# Medias de hombres y mujeres, y su diferencia, en varias muestras
+fig_diferencia_muestral <- function(horas, genero, muestras = 5, semilla = 6) {
+  m <- withr::with_seed(semilla, t(replicate(muestras, tapply(horas, genero, function(v) mean(sample(v, 20))))))
+  px <- function(v) 1.9 + (v - 10.8) * 0.98; y <- 1.1 + 0.85 * (muestras:1 - 1)
+  p <- lienzo(5.55) + rotulo_color(px(12.1), 5.25, "Mujeres", magenta, tam = 3.1) + rotulo_color(px(15.7), 5.25, "Hombres", "#4A5BC4", tam = 3.1) + rotulo(9.2, 5.25, "Diferencia", negrita = TRUE, tam = 3.1)
+  for (i in seq_len(muestras)) {
+    a <- px(m[i, "mujer"]); b <- px(m[i, "hombre"])
+    p <- p + rotulo(0.05, y[i], paste("Muestra", i), h = 0) + linea(px(c(10.9, 17.2)), c(y[i], y[i]) - 0.22, "#E4DDE0", 0.5) +
+      flecha_doble(a + 0.28, b - 0.28, y[i]) + gente_color(a, y[i], magenta, 1) + gente_color(b, y[i], azul, 1) +
+      rotulo(9.2, y[i], sprintf("%.1f horas", m[i, "hombre"] - m[i, "mujer"]), negrita = TRUE, tam = 3.2)
+  }
+  p + rotulo(px(seq(11, 17, 2)), 0.6, seq(11, 17, 2)) + rotulo(px(14), 0.2, "Media de horas de ocio a la semana")
+}
+
+# Pruebas entre pares de sectores y riesgo de al menos un error tipo I
+fig_pruebas_multiples <- function(sectores = c("Salud", "Finanzas", "Educación", "Manufactura", "Tecnología"), alfa = 0.05) {
+  p <- lienzo(5.05); cx <- c(1.35, 4.5, 7.95); r <- c(0.75, 0.95, 1.15)
   for (i in 1:3) {
-    k <- round(100 * (1 - (1 - alfa)^pruebas[i])); g <- expand.grid(c = 0:9, f = 0:9)
-    alarma <- withr::with_seed(i, sample(rep(c(TRUE, FALSE), c(k, 100 - k))))
-    p <- p + tarjeta(x[i], 4.95, ancho, 4.9, paste(pruebas[i], if (pruebas[i] == 1) "prueba por persona" else "pruebas por persona"), tono_azul, 0.6) +
-      dibujar_personas(data.frame(x = x[i] + 0.24 + 0.285 * g$c, y = 4.05 - 0.315 * g$f, elegida = alarma), 0.58) +
-      rotulo_color(x[i] + ancho / 2, 0.62, sprintf("%d de 100", k), magenta, tam = 3.6) + rotulo(x[i] + ancho / 2, 0.27, "con una falsa alarma o más", tam = 2.35)
+    k <- c(2, 3, 5)[i]; t <- if (k == 2) c(pi, 0) else pi / 2 - 2 * pi * (seq_len(k) - 1) / k
+    x <- cx[i] + r[i] * cos(t); y <- 2.85 + r[i] * sin(t); pares <- combn(k, 2); c0 <- ncol(pares)
+    for (j in seq_len(c0)) p <- p + linea(x[pares[, j]], y[pares[, j]], magenta, 0.7)
+    dy <- if (k == 2) c(-0.33, -0.33) else ifelse(sin(t) > 0.9, 0.33, ifelse(sin(t) < 0, -0.33, 0.33))
+    p <- p + annotate("point", x = x, y = y, colour = azul, size = 4.5) + rotulo(x, y + dy, sectores[seq_len(k)], h = if (k == 5) c(0.5, 0.2, 0.5, 0.5, 0.8) else 0.5, tam = 2.6) +
+      rotulo(cx[i], 4.8, paste(c0, if (c0 == 1) "prueba" else "pruebas"), negrita = TRUE, tam = 3.3) +
+      rotulo_color(cx[i], 0.75, sprintf("%.0f %%", 100 * (1 - (1 - alfa)^c0)), magenta, tam = 5.5)
   }
-  p
+  p + rotulo(5, 0.2, "Probabilidad de al menos un error tipo I")
 }
 
-# Plataformas y personas: variación entre grupos y dentro de ellos
-fig_descomposicion <- function() {
-  escena <- function(x0, plataformas, alturas, titulo, notas) {
-    piezas <- list(rotulo(x0 + 2.3, 5.2, titulo, negrita = TRUE, tam = 3.2))
-    for (g in 1:3) {
-      xg <- x0 + 0.05 + 1.55 * (g - 1); color <- c(magenta, azul, ocre)[g]
-      piezas <- c(piezas, list(annotate("rect", xmin = xg, xmax = xg + 1.45, ymin = 0.95, ymax = 0.95 + plataformas[g], fill = c(tono_rosa, tono_azul, tono_ocre)[g]),
-        lapply(1:3, function(j) persona_pie(xg + 0.28 + 0.45 * (j - 1), 0.95 + plataformas[g], alturas[g, j], color)),
-        rotulo(xg + 0.72, 0.95 + min(plataformas[g] / 2, 0.3), paste("Grupo", c("A", "B", "C")[g]), tam = 2.5)))
-    }
-    c(piezas, list(suelo(0.95, x0, x0 + 4.65), rotulo(x0 + 2.3, 0.42, notas, tam = 2.6)))
-  }
-  iguales <- matrix(c(1.12, 1.2, 1.15, 1.18, 1.1, 1.16, 1.14, 1.2, 1.1), 3, byrow = TRUE)
-  distintas <- matrix(c(0.75, 1.55, 1.15, 1.55, 0.8, 1.25, 1.1, 0.75, 1.6), 3, byrow = TRUE)
-  lienzo(5.5) +
-    escena(0, c(0.5, 1.5, 2.5), iguales, "F grande", "Plataformas a distinta altura\ny personas parecidas en cada una") +
-    escena(5.3, c(0.8, 1, 1.2), distintas, "F pequeña", "Plataformas a altura similar\ny personas muy distintas en cada una")
+# Una persona, la media de su sector y la media general
+fig_descomposicion <- function(valor, grupo, sector = "Salud", persona = 9, semilla = 3) {
+  medias <- sort(tapply(valor, grupo, mean)); orden <- c(setdiff(names(medias), sector), sector); g <- match(grupo, orden)
+  x <- withr::with_seed(semilla, 1.25 + 1.45 * (g - 1) + runif(length(g), -0.42, 0.42)); py <- function(v) 0.75 + 0.42 * v
+  total <- mean(valor); xs <- 1.25 + 1.45 * (seq_along(orden) - 1); xp <- max(xs) + 0.62
+  p <- lienzo(5.45)
+  for (v in seq(0, 10, 2)) p <- p + linea(c(0.55, 9.95), py(c(v, v)), "#EDE8EA", 0.4) + rotulo(0.4, py(v), v, h = 1)
+  p + annotate("point", x = x, y = py(valor), colour = "#BDB2B7", size = 1) +
+    linea(c(0.55, 9.95), py(c(total, total)), tinta, 0.6, linetype = "22") +
+    annotate("segment", x = xs - 0.55, xend = xs + 0.55, y = py(medias[orden]), yend = py(medias[orden]), colour = magenta, linewidth = 1.4) +
+    annotate("segment", x = max(xs) + 0.55, xend = xp + 0.1, y = py(medias[sector]), yend = py(medias[sector]), colour = magenta, linewidth = 0.4) +
+    annotate("point", x = xp, y = py(persona), colour = azul, size = 3) +
+    flecha(xp, py(total), xp, py(medias[sector]) - 0.03, magenta) + flecha(xp, py(medias[sector]), xp, py(persona) - 0.12, azul) +
+    rotulo_color(xp + 0.18, py(mean(c(total, medias[sector]))), "Entre\ngrupos", magenta, h = 0, tam = 3.1) +
+    rotulo_color(xp + 0.18, py(mean(c(persona, medias[sector]))), "Dentro\ndel grupo", "#4A5BC4", h = 0, tam = 3.1) +
+    rotulo_color(xp + 0.18, py(persona), "Una persona", "#4A5BC4", h = 0, tam = 2.7) +
+    rotulo(9.95, py(total) - 0.2, "Media general", h = 1, tam = 2.7) +
+    rotulo(xs, 0.4, orden) + rotulo(0.05, 5.25, "Nivel de satisfacción", h = 0)
 }
 
-# Sillas para las personas esperadas y personas que llegaron
-fig_aporte_chi <- function(tabla, por_icono = 5) {
+# Personas de más y de menos en cada combinación
+fig_aporte_chi <- function(tabla, por_figura = 5) {
   esperado <- outer(rowSums(tabla), colSums(tabla)) / sum(tabla); aporte <- (tabla - esperado)^2 / esperado
-  silla <- function(x, y) list(linea(c(x - 0.13, x - 0.13), c(y - 0.2, y + 0.22), gris, 0.8), linea(c(x - 0.13, x + 0.13, x + 0.13), c(y, y, y - 0.2), gris, 0.8))
-  p <- lienzo(7.55); ancho <- 2.85
+  p <- lienzo(6.75); ancho <- 2.85
   for (f in seq_len(ncol(tabla))) for (g in seq_len(nrow(tabla))) {
-    x0 <- 1.05 + 3.02 * (g - 1); y0 <- c(6.9, 3.75)[f]; sillas <- round(esperado[g, f] / por_icono); llegan <- round(tabla[g, f] / por_icono)
-    i <- seq_len(max(sillas, llegan)) - 1; x <- x0 + 0.27 + 0.385 * (i %% 7); y <- y0 - 0.35 - 0.55 * (i %/% 7)
-    p <- p + annotate("rect", xmin = x0, xmax = x0 + ancho, ymin = y0 - 2.95, ymax = y0, fill = "white", colour = gris, linewidth = 0.4)
-    for (s in seq_len(sillas)) p <- p + silla(x[s], y[s])
-    sentadas <- i < min(sillas, llegan); de_pie <- i >= sillas & i < llegan
-    p <- p + gente_color(x[sentadas], y[sentadas] + 0.04, azul, 0.72)
-    if (any(de_pie)) p <- p + gente_color(x[de_pie], y[de_pie] + 0.04, magenta, 0.72)
-    p <- p + rotulo(x0 + ancho / 2, y0 - 2.13, sprintf("%.0f sillas, %d personas", esperado[g, f], tabla[g, f]), tam = 2.5) +
-      rotulo(x0 + ancho / 2, y0 - 2.58, sprintf("Aporte: %.2f", aporte[g, f]), negrita = TRUE, tam = 3)
-    if (f == 1) p <- p + rotulo(x0 + ancho / 2, 7.25, rownames(tabla)[g], negrita = TRUE)
-    if (g == 1) p <- p + rotulo(0.02, y0 - 1.4, paste0("Empleo\n", tolower(colnames(tabla)[f])), h = 0, negrita = TRUE, tam = 2.6)
+    x0 <- 1.05 + 3.02 * (g - 1); y0 <- c(6.1, 3.25)[f]; e <- round(esperado[g, f] / por_figura); o <- round(tabla[g, f] / por_figura)
+    i <- seq_len(max(e, o)); comun <- i <= min(e, o); xs <- x0 + 0.27 + 0.385 * ((i - 1) %% 7); ys <- y0 - 0.35 - 0.5 * ((i - 1) %/% 7)
+    p <- p + annotate("rect", xmin = x0, xmax = x0 + ancho, ymin = y0 - 2.7, ymax = y0, fill = "white", colour = gris, linewidth = 0.4) +
+      gente_color(xs[comun], ys[comun], azul, 0.85) + (if (any(!comun)) gente_color(xs[!comun], ys[!comun], if (o > e) magenta else "#DDD5D9", 0.85)) +
+      rotulo_color(x0 + ancho / 2, y0 - 1.9, con_menos(sprintf("%+.0f personas", tabla[g, f] - esperado[g, f])), if (o > e) magenta else if (o < e) "#7A6A71" else tinta, tam = 3.1) +
+      rotulo(x0 + ancho / 2, y0 - 2.35, sprintf("Aporte: %.2f", aporte[g, f]), tam = 3)
+    if (f == 1) p <- p + rotulo(x0 + ancho / 2, 6.45, rownames(tabla)[g], negrita = TRUE, tam = 3.1)
+    if (g == 1) p <- p + rotulo(0.02, y0 - 1.35, colnames(tabla)[f], h = 0, negrita = TRUE, tam = 3.1)
   }
-  p + silla(1.25, 0.32) + rotulo(1.5, 0.32, "Silla vacía", h = 0, tam = 2.5) + gente_color(3.35, 0.32, azul, 0.72) + rotulo(3.6, 0.32, "Persona con silla", h = 0, tam = 2.5) +
-    gente_color(6.15, 0.32, magenta, 0.72) + rotulo(6.4, 0.32, "Persona sin silla", h = 0, tam = 2.5) + rotulo(9.92, 0.32, sprintf("Suma: %.2f", sum(aporte)), h = 1, negrita = TRUE)
+  p + gente_color(1.3, 0.22, azul, 0.8) + rotulo(1.55, 0.22, "Esperadas y observadas", h = 0, tam = 2.6) + gente_color(4.75, 0.22, magenta, 0.8) + rotulo(5, 0.22, "De más", h = 0, tam = 2.6) +
+    gente_color(6.45, 0.22, "#DDD5D9", 0.8) + rotulo(6.7, 0.22, "De menos", h = 0, tam = 2.6) + rotulo(9.92, 0.22, sprintf("Suma: %.2f", sum(aporte)), h = 1, negrita = TRUE)
 }
 
-# Capítulo 8: regresión ---------------------------------------------------
+# Capítulo 8 --------------------------------------------------------------
 
-# Cada persona visita 50 viviendas y traza su propia recta
+# Rectas de varias muestras de viviendas
 fig_pendientes_muestras <- function(x, y, n = 50, muestras = 100, semilla = 4) {
   indices <- withr::with_seed(semilla, replicate(muestras, sample(length(x), n)))
   b <- apply(indices, 2, function(i) coef(lm(y[i] ~ x[i]))); todas <- coef(lm(y ~ x))
   ex <- function(v, x0, w) x0 + v / 6500 * w
   ey <- function(v, y0, h) y0 + (v + 8) / 36 * h
-  p <- lienzo(6.6) + rotulo(5, 6.35, "Cuatro personas, cada una con 50 viviendas distintas", negrita = TRUE)
-  colores <- c(azul, ocre, verde, "#0B5E90"); ancho <- 2.35; elegidas <- order(b[2, ])[c(4, 38, 66, 97)]
+  p <- lienzo(6.2); ancho <- 2.35; elegidas <- order(b[2, ])[c(4, 38, 66, 97)]
   for (i in 1:4) {
     x0 <- 2.55 * (i - 1); k <- indices[, elegidas[i]]; bk <- b[, elegidas[i]]; visible <- y[k] < 28
-    p <- p + annotate("rect", xmin = x0 + 0.02, xmax = x0 + ancho, ymin = 3.95, ymax = 6.05, fill = "#F7F5F6") +
-      annotate("point", x = ex(x[k][visible], x0 + 0.1, ancho - 0.2), y = ey(y[k][visible], 3.95, 2), colour = colores[i], size = 0.7, alpha = 0.6) +
-      linea(ex(c(0, 6500), x0 + 0.1, ancho - 0.2), ey(bk[1] + bk[2] * c(0, 6500), 3.95, 2), colores[i], 1) +
-      persona_pie(x0 + 0.4, 2.75, 1.05, colores[i]) +
-      rotulo(x0 + 0.75, 3.25, sprintf("Pendiente:\n%s", con_menos(sprintf("%.1f", 1000 * bk[2]))), h = 0, tam = 2.6)
+    p <- p + rotulo(x0 + 0.02, 5.95, paste("Muestra", i), h = 0, negrita = TRUE, tam = 3.1) +
+      annotate("rect", xmin = x0 + 0.02, xmax = x0 + ancho, ymin = 3.65, ymax = 5.7, fill = "#F7F5F6") +
+      annotate("point", x = ex(x[k][visible], x0 + 0.1, ancho - 0.2), y = ey(y[k][visible], 3.65, 2), colour = azul, size = 0.7, alpha = 0.7) +
+      linea(ex(c(0, 6500), x0 + 0.1, ancho - 0.2), ey(bk[1] + bk[2] * c(0, 6500), 3.65, 2), magenta, 1.1) +
+      rotulo(x0 + ancho / 2, 3.35, con_menos(sprintf("b = %.1f", 1000 * bk[2])), negrita = TRUE, tam = 3.2)
   }
-  y1 <- b[1, ]; y2 <- b[1, ] + b[2, ] * 6500
-  p <- p + rotulo(5, 2.35, "Las rectas de 100 personas juntas", negrita = TRUE) +
-    annotate("segment", x = 1.2, xend = 8.8, y = ey(y1, 0.1, 2.9), yend = ey(y2, 0.1, 2.9), colour = gris, linewidth = 0.3, alpha = 0.45) +
-    linea(c(1.2, 8.8), ey(todas[1] + todas[2] * c(0, 6500), 0.1, 2.9), magenta, 1.2)
-  p + rotulo(1.1, 1.75, "Cerca\ndel metro", h = 1, tam = 2.6) + rotulo(8.95, 0.75, "Lejos\ndel metro", h = 0, tam = 2.6)
+  y2 <- b[1, ] + b[2, ] * 6500; h <- function(v) ey(v, 0.3, 2.5)
+  p + rotulo(0.02, 2.75, "100 muestras", h = 0, negrita = TRUE, tam = 3.1) +
+    annotate("segment", x = 0.4, xend = 9.6, y = h(b[1, ]), yend = h(y2), colour = gris, linewidth = 0.3, alpha = 0.45) +
+    linea(c(0.4, 9.6), h(todas[1] + todas[2] * c(0, 6500)), magenta, 1.2) + linea(c(0.4, 9.6), c(0.42, 0.42), gris, 0.4) +
+    rotulo(c(0.4, 9.6), 0.2, c("0 m", "6500 m"), h = c(0, 1)) + rotulo(5, 0.2, "Distancia al metro")
 }
