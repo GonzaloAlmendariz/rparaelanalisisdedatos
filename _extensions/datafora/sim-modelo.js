@@ -163,6 +163,87 @@
     return `Los residuos se reparten de forma pareja alrededor de 0. ${forma} es una descripción razonable de estos datos.`;
   }
 
+  // Valores influyentes --------------------------------------------------------------------------------------------
+  const puesto = (d) => (d.h > 4 / d.n ? (Math.abs(d.res) > 2 || d.cook > 0.5 ? "ambos" : "lejos") : Math.abs(d.res) > 2 ? "alto" : "comun");
+  SIMS["valores-influyentes"] = {
+    estado: { x: 19, y: 30, casos: 20, semilla: 4 },
+    controles: [
+      { tipo: "rango", k: "x", grupo: "Caso agregado", nombre: "Horas de estudio", min: 0, max: 20, paso: 0.5, fmt: (v) => num(v, 1) },
+      { tipo: "rango", k: "y", nombre: "Puntaje", min: 0, max: 100, paso: 1 },
+      { tipo: "rango", k: "casos", grupo: "Los demás casos", nombre: "Número de casos", min: 10, max: 200, paso: 10 },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const clave = `${e.casos}|${e.semilla}`;
+      if (!this.memoria || this.memoria.clave !== clave) {
+        const u = E.azar(e.semilla * 15485863 + 9), x = [], y = [];
+        for (let i = 0; i < e.casos; i++) { const v = 2 + 10 * u(); x.push(v); y.push(Math.max(2, Math.min(98, 42 + 2.4 * v + 7 * E.rnorm(u)))); }
+        this.memoria = { clave, x, y, sin: E.regresion(x, y) };
+      }
+      const { x, y, sin } = this.memoria, X = [...x, e.x], Y = [...y, e.y], con = E.regresion(X, Y), n = X.length, mx = E.media(X), sxx = X.reduce((s, v) => s + (v - mx) ** 2, 0), s = Math.sqrt(con.sce / (n - 2));
+      const puntos = X.map((v, i) => { const h = 1 / n + (v - mx) ** 2 / sxx, r = (Y[i] - con.intercepto - con.pendiente * v) / (s * Math.sqrt(1 - h)); return [h, r]; });
+      const [h, res] = puntos[n - 1];
+      return { x, y, sin, con, n, puntos, h, res, cook: res * res * h / (2 * (1 - h)), en: (m, v) => m.intercepto + m.pendiente * v };
+    },
+    preparar(e, av) {
+      // El caso recorre tres lugares: arriba en el centro, lejos sobre la recta y lejos fuera de ella
+      const { sin } = this.calcular(e), lugar = [[7, 98], [19.5, Math.min(97, sin.intercepto + sin.pendiente * 19.5)], [19.5, 25]], a = tramo(av, 2.1, 2.8), b = tramo(av, 3.1, 3.8);
+      return { ...e, falta: av <= 1, x: mezcla(mezcla(lugar[0][0], lugar[1][0], a), lugar[2][0], b), y: mezcla(mezcla(lugar[0][1], lugar[1][1], a), lugar[2][1], b) };
+    },
+    pasos: [
+      { titulo: "La recta de los demás casos", texto: (e, d) => `Son ${d.x.length} estudiantes. Según la recta, cada hora adicional de estudio se asocia con ${num(d.sin.pendiente, 2)} puntos más.` },
+      { titulo: "Un caso lejos en vertical", texto: (e, d) => `Se agrega un puntaje muy alto con unas horas de estudio comunes. La recta sube un poco, pero su pendiente casi no cambia: pasa de ${num(d.sin.pendiente, 2)} a ${num(d.con.pendiente, 2)}.` },
+      { titulo: "Un caso lejos en horizontal", texto: (e, d) => `Ahora tiene muchas más horas que el resto, así que su apalancamiento es alto: ${num(d.h, 2)}. Como sigue la misma relación, la recta casi no se mueve.` },
+      { titulo: "Un caso lejos en los dos sentidos", texto: (e, d) => `Con esas mismas horas y un puntaje bajo, la pendiente pasa de ${num(d.sin.pendiente, 2)} a ${num(d.con.pendiente, 2)}. Un solo caso cambia la conclusión.` },
+      { titulo: "La distancia de Cook", texto: (e, d) => `Este gráfico reúne las dos condiciones. Los casos que pasan las curvas tienen un apalancamiento alto y un residuo grande. La distancia de Cook de este es ${num(d.cook, 2)}, y desde 0.5 conviene revisarlo.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, hueco = 64;
+      const x0 = 36, partes = guiado ? tramo(av, 4, 4.4) : 1, x1 = chico ? W - 10 : mezcla(W - 10, Math.round(W * 0.56), partes), y0 = chico ? 24 : 32, y1 = y0 + (chico ? 124 : 262), sx = escala(-0.5, 20.5, x0, x1), sy = escala(0, 100, y1, y0);
+      let s = ejeY(sy, x0, x1, "Puntaje", { cantidad: chico ? 3 : 5 }) + ejeX(sx, y1, "Horas de estudio", { lista: [0, 5, 10, 15, 20] });
+      const llega = t(1, 1.5), v = (x) => mezcla(d.en(d.sin, x), d.en(d.con, x), llega), recta = (f, color, g, extra) => {
+        const p = Array.from({ length: 43 }, (_, i) => [-0.5 + i / 2, f(-0.5 + i / 2)]).filter(([, y]) => y >= 0 && y <= 100);
+        return p.length > 1 ? linea(sx(p[0][0]), sy(p[0][1]), sx(p[p.length - 1][0]), sy(p[p.length - 1][1]), color, g, extra) : linea(0, 0, 0, 0, color, 0);
+      };
+      s += capa(1, nube(d.x.map((x, i) => [sx(x), sy(d.y[i])]), d.x.length > 100 ? 2.8 : 3.6));
+      s += recta((x) => d.en(d.sin, x), C.gris, 2, 'stroke-dasharray="5 5"') + recta(v, C.tinta, 2.8, 'stroke-linecap="round"');
+      s += capa(llega, linea(sx(e.x), sy(e.y), sx(e.x), sy(Math.max(0, Math.min(100, v(e.x)))), C.magenta, 1.8, 'stroke-dasharray="3 4"') + (guiado ? punto(sx(e.x), sy(e.y), 7, C.magenta, 'stroke="#fff" stroke-width="2"') : tirador(sx(e.x), sy(e.y), C.magenta)));
+      this.g = { sx, sy };
+      // Apalancamiento y residuo, con las curvas de la distancia de Cook
+      const a0 = chico ? 36 : Math.round(W * 0.56) + hueco, a1 = W - 16, b0 = chico ? y1 + 74 : y0, b1 = b0 + (chico ? 96 : 262), hm = Math.max(0.25, Math.min(1, d.h * 1.25)), rm = Math.max(3.4, Math.ceil(Math.max(...d.puntos.map((p) => Math.abs(p[1])))) + 0.4), ax = escala(0, hm, a0, a1), ay = escala(-rm, rm, b1, b0);
+      const dos = guiado ? tramo(av, 4.3, 4.7) : 1;
+      let q = ejeY(ay, a0, a1, "Residuo estandarizado", { lista: rm > 6 ? [-6, -3, 0, 3, 6] : [-3, 0, 3], izquierda: chico ? 2 : a0 - 30 }) + ejeX(ax, b1, "Apalancamiento", { fmt: (z) => num(z, 2) });
+      for (const D of [0.5, 1]) for (const lado of [1, -1]) {
+        const f = (h) => Math.sqrt(2 * D * (1 - h) / h), desde = 2 * D / (2 * D + rm * rm), p = Array.from({ length: 41 }, (_, i) => { const h = desde + (Math.min(hm, 0.999) - desde) * (i / 40) ** 2; return [ax(h), ay(lado * Math.min(rm, f(h)))]; });
+        q += camino(desde < hm ? p : [[a1, b0], [a1, b0]], C.ocre, D === 1 ? 2 : 1.4, D === 1 ? "" : 'stroke-dasharray="6 4"');
+        if (lado > 0) q += capa(desde < hm ? 1 : 0, texto(a1 - 2, ay(Math.min(rm, f(Math.min(hm, 0.999)))) + (D === 1 ? -6 : 15), num(D, 1), "end"));
+      }
+      q += capa(1, nube(d.puntos.slice(0, -1).map(([h, r]) => [ax(h), ay(r)]), d.x.length > 100 ? 2.6 : 3.2)) + punto(ax(d.h), ay(d.res), 6.5, C.magenta, 'stroke="#fff" stroke-width="2"');
+      s += capa(dos, q);
+      return { alto: b1 + 48, svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x, y) => Math.hypot(x - g.sx(e.x), y - g.sy(e.y)) < 28,
+      mueve(e, g, x, y) {
+        e.x = Math.round(2 * Math.max(0, Math.min(20, g.sx.inversa(x)))) / 2;
+        e.y = Math.round(Math.max(0, Math.min(100, g.sy.inversa(y))));
+      },
+    },
+    leyenda: [[C.magenta, "Caso agregado"], [C.tinta, "Recta con el caso"], [C.gris, "Recta sin el caso", "dashed"], [C.ocre, "Distancia de Cook"]],
+    nota: () => "El caso agregado se puede arrastrar.",
+    cifras: (e, d) => [["Pendiente sin el caso", num(d.sin.pendiente, 2), C.gris], ["Pendiente con el caso", e.falta ? "\u2013" : num(d.con.pendiente, 2), C.tinta], ["Apalancamiento", e.falta ? "\u2013" : num(d.h, 2)], ["Distancia de Cook", e.falta ? "\u2013" : num(d.cook, 2), C.ocre]],
+    lectura(e, d) {
+      const cambio = `La pendiente pasa de ${num(d.sin.pendiente, 2)} a ${num(d.con.pendiente, 2)}`;
+      if (d.cook > 0.5) return `${cambio}. El caso es influyente: su distancia de Cook es ${num(d.cook, 2)}. Conviene revisar si es un error de registro y mostrar el resultado con el caso y sin él.`;
+      return { ambos: `${cambio}. El caso tiene un apalancamiento alto y un residuo grande, pero ${d.n > 60 ? "los demás son muchos y compensan su efecto" : "su distancia de Cook es menor que 0.5"}.`,
+        lejos: `${cambio}. El caso tiene muchas o muy pocas horas en comparación con el resto, pero su puntaje está cerca de lo que indica la recta.`,
+        alto: `${cambio}. El puntaje se aleja mucho de la recta, pero las horas son comunes. Por eso el caso influye más en la altura de la recta que en su pendiente.`,
+        comun: `${cambio}. El caso se parece a los demás y no destaca en el gráfico de la distancia de Cook.` }[puesto(d)];
+    },
+    codigo: (e) => `# Datos simulados y el caso agregado\nhoras = c(runif(${e.casos}, 2, 12), ${e.x})\npuntaje = c(42 + 2.4 * horas[1:${e.casos}] + rnorm(${e.casos}, sd = 7), ${e.y})\n\nmodelo = lm(puntaje ~ horas)\nmodelo_sin = lm(puntaje ~ horas, subset = 1:${e.casos})\ncoef(modelo)\ncoef(modelo_sin)\n\ntail(hatvalues(modelo), 1)       # apalancamiento\ntail(rstandard(modelo), 1)       # residuo estandarizado\ntail(cooks.distance(modelo), 1)  # distancia de Cook\n\nplot(modelo, which = 5)`,
+    pie: "Los estudiantes son simulados. Los límites de 0.5 y 1 son los que dibuja R en el gráfico de residuos frente a apalancamiento. Sirven para decidir qué revisar, no para eliminar casos.",
+  };
+
   // Variables de control ---------------------------------------------------------------------------------------------
   const REAL = 0.32;
   // Tercera variable, en tres grupos. (a, b): cuánto influye o depende, con la intensidad al máximo
@@ -295,6 +376,77 @@
     }[e.tercera];
   }
 
+  // Multicolinealidad ----------------------------------------------------------------------------------------------
+  const NUBE_B = (() => { const u = E.azar(321); return Array.from({ length: 200 }, () => [E.rnorm(u), E.rnorm(u)]); })(), REAL_B = 2, RUIDO_Y = 8;
+  SIMS.multicolinealidad = {
+    estado: { r: 0.9, n: 60, semilla: 8 },
+    controles: [
+      { tipo: "rango", k: "r", nombre: "Correlación entre las variables", min: 0, max: 0.95, paso: 0.05, fmt: (v) => num(v, 2) },
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Número de estudiantes", min: 30, max: 300, paso: 30 },
+      { tipo: "acciones", ops: [["Generar otra muestra", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const { n, r } = e, clave = `${n}|${e.semilla}`;
+      if (!this.memoria || this.memoria.clave !== clave) {
+        // Las horas dependen solo del tamaño. Entre una muestra y otra cambia lo que el modelo no explica.
+        const u = E.azar(n * 7907 + 11), tipico = (v) => { const m = E.media(v), s = E.desviacion(v); return v.map((x) => (x - m) / s); };
+        const a = tipico(Array.from({ length: n }, () => E.rnorm(u))), libre = Array.from({ length: n }, () => E.rnorm(u)), g = E.regresion(a, libre), b = tipico(libre.map((v, i) => v - g.intercepto - g.pendiente * a[i]));
+        const w = E.azar(e.semilla * 49979687 + n), ruido = Array.from({ length: n }, () => RUIDO_Y * E.rnorm(w));
+        this.memoria = { clave, a, b, ruido };
+      }
+      const { a, b, ruido } = this.memoria, x1 = a.map((v) => 10 + 2 * v), x2 = a.map((v, i) => 10 + 2 * (r * v + Math.sqrt(1 - r * r) * b[i])), y = x1.map((v, i) => 20 + REAL_B * v + REAL_B * x2[i] + ruido[i]);
+      // Con la misma varianza en las dos variables, X'X solo depende de n y de la correlación
+      const my = E.media(y), sxx = 4 * (n - 1), sxy = sxx * r, c1 = x1.reduce((s, v, i) => s + (v - 10) * (y[i] - my), 0), c2 = x2.reduce((s, v, i) => s + (v - 10) * (y[i] - my), 0), det = sxx * sxx - sxy * sxy;
+      const b1 = (sxx * c1 - sxy * c2) / det, b2 = (sxx * c2 - sxy * c1) / det, sct = y.reduce((s, v) => s + (v - my) ** 2, 0), sce = sct - b1 * c1 - b2 * c2, s2 = sce / (n - 3), vif = 1 / (1 - r * r);
+      const ee = Math.sqrt(s2 * sxx / det), eeSuma = Math.sqrt(s2 * 2 / (sxx + sxy)), t = E.qt(0.975, n - 3), p = (b, s) => 2 * E.pt(-Math.abs(b / s), n - 3);
+      // Coeficientes de otras muestras con las mismas horas
+      const l = RUIDO_Y / Math.sqrt(sxx), otras = NUBE_B.map(([z, q]) => { const m = z * l * Math.sqrt(1 / (1 + r)), d = q * l * Math.sqrt(1 / (1 - r)); return [REAL_B + (m + d) / Math.SQRT2, REAL_B + (m - d) / Math.SQRT2]; });
+      return { x1, x2, b1, b2, ee, eeSuma, t, vif, otras, r2: 1 - sce / sct, p1: p(b1, ee), p2: p(b2, ee), f: 1 - E.pf(((sct - sce) / 2) / s2, 2, n - 3) };
+    },
+    preparar: (e, av) => ({ ...e, r: mezcla(0, Math.max(0.9, e.r), tramo(av, 2, 2.9)) }),
+    pasos: [
+      { titulo: "Las dos variables explicativas", texto: (e) => `Cada punto es uno de ${e.n} estudiantes. En este primer caso, las horas de estudio y las de clase no están correlacionadas: saber unas no ayuda a anticipar las otras.` },
+      { titulo: "Los coeficientes de muchas muestras", texto: `Cada punto gris da los dos coeficientes que se obtienen con una muestra. El efecto real es de ${REAL_B} puntos por hora en ambos, y las estimaciones quedan alrededor.` },
+      { titulo: "Dos variables correlacionadas", texto: (e) => `Ahora la correlación es ${num(e.r, 2)}: quienes estudian más también asisten a más clases. Los coeficientes varían mucho entre muestras, y cuando uno sale alto, el otro sale bajo.` },
+      { titulo: "Los intervalos de una muestra", texto: (e, d) => `En la muestra resaltada, los coeficientes son ${num(d.b1, 2)} y ${num(d.b2, 2)}, con intervalos amplios. La suma de los dos es mucho más precisa: el modelo no logra separar cuánto corresponde a cada variable.` },
+      { titulo: "El VIF", texto: (e, d) => `El VIF es ${num(d.vif, 1)}. La varianza de cada coeficiente es ${num(d.vif, 1)} veces la que tendría sin correlación, y su error estándar, ${num(Math.sqrt(d.vif), 1)} veces.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, y0 = chico ? 26 : 32, x0 = 34, hueco = chico ? 50 : 64, lado = (W - x0 - hueco - 8) / 2, y1 = y0 + Math.min(lado, chico ? 140 : 236);
+      const sx = escala(3, 17, x0, x0 + lado), sy = escala(3, 17, y1, y0), a0 = x0 + lado + hueco, bx = escala(-5, 9, a0, a0 + lado), by = escala(-5, 9, y1, y0), dentro = (v) => Math.max(-5, Math.min(9, v));
+      let s = ejeY(sy, x0, x0 + lado, chico ? "Clases" : "Horas de clase", { lista: [5, 10, 15] }) + ejeX(sx, y1, chico ? "Estudio" : "Horas de estudio", { lista: [5, 10, 15] });
+      s += capa(1, nube(d.x1.map((v, i) => [sx(v), sy(d.x2[i])]), (chico ? 2.8 : 3.8) - (e.n > 150 ? 0.8 : 0)));
+      const otras = Array(8).fill("");
+      d.otras.forEach(([a, b], i) => { if (a > -5 && a < 9 && b > -5 && b < 9) otras[i % 8] += `M${P(bx(a))} ${P(by(b))}h0.01`; });
+      let q = ejeY(by, a0, a0 + lado, chico ? "Coef. de clases" : "Coeficiente de clases", { lista: [-4, 0, 4, 8], izquierda: a0 - (chico ? 26 : 30) }) + ejeX(bx, y1, chico ? "Coef. de estudio" : "Coeficiente de estudio", { lista: [-4, 0, 4, 8] });
+      q += capa(1, otras.map((p) => trazos(p || "M0 0", C.gris, chico ? 3.4 : 4.4, p ? 0.55 : 0)).join(""));
+      q += linea(bx(REAL_B), y0, bx(REAL_B), y1, C.verde, 1.4, 'stroke-dasharray="5 4"') + linea(a0, by(REAL_B), a0 + lado, by(REAL_B), C.verde, 1.4, 'stroke-dasharray="5 4"');
+      s += capa(t(1, 1.5), q);
+      s += capa(t(3, 3.3), punto(bx(dentro(d.b1)), by(dentro(d.b2)), chico ? 5 : 6.5, C.magenta, 'stroke="#fff" stroke-width="1.8"'));
+      // Intervalos de la muestra resaltada
+      const py = y1 + (chico ? 84 : 98), cada = chico ? 22 : 28, p0 = chico ? 92 : 150, p1 = W - (chico ? 44 : 58), sp = escala(-5, 9, p0, p1);
+      let f = texto(2, py - (chico ? 20 : 26), chico ? "Puntos por hora, con intervalo de 95\u00a0%" : "Puntos por cada hora adicional, con su intervalo de confianza de 95\u00a0%", "start", 'class="df-eje"') + linea(sp(0), py - 12, sp(0), py + 2 * cada + 12, C.tinta, 1.4, 'stroke-dasharray="5 4"');
+      [["Estudio", d.b1, d.ee], ["Clases", d.b2, d.ee], [chico ? "La suma" : "Suma de los dos", d.b1 + d.b2, d.eeSuma]].forEach(([nombre, v, ee], i) => {
+        const y = py + i * cada, h = d.t * ee, c = i === 2 ? C.tinta : C.magenta;
+        f += texto(2, y + 4, nombre) + linea(sp(dentro(v - h)), y, sp(dentro(v + h)), y, c, 3, 'stroke-linecap="round"') + punto(sp(dentro(v)), y, 5, c) + texto(W - 2, y + 4, num(v, 2), "end", 'font-weight="600"');
+      });
+      f += ejeX(sp, py + 2 * cada + 13, "", { lista: [-4, 0, 4, 8] });
+      s += capa(t(3.2, 3.7), f);
+      return { alto: py + 2 * cada + 38, svg: s };
+    },
+    leyenda: [[C.gris, "Otras muestras"], [C.magenta, "Muestra actual"], [C.verde, "Efecto real", "dashed"]],
+    cifras: (e, d) => [["VIF", num(d.vif, 1)], ["Estudio, valor p", d.p1 < 0.001 ? "&lt; 0.001" : num(d.p1, 3), C.magenta], ["Clases, valor p", d.p2 < 0.001 ? "&lt; 0.001" : num(d.p2, 3), C.magenta], ["<i>R</i>²", pct(d.r2)]],
+    lectura(e, d) {
+      const si = [d.p1, d.p2].filter((p) => p < 0.05).length, vif = d.vif < 1.1 ? `El VIF es ${num(d.vif, 2)}: con una correlación tan baja, los coeficientes casi no pierden precisión.` : `El VIF de ${num(d.vif, 1)} indica que la correlación multiplica por ${num(Math.sqrt(d.vif), 1)} el error estándar de cada coeficiente.`;
+      if (e.r === 0) return "Sin correlación, el VIF es 1: incluir una variable no le resta precisión al coeficiente de la otra.";
+      if (!si && d.f < 0.05) return `${vif} Ningún coeficiente es significativo, aunque las dos variables juntas explican el ${pct(d.r2)} de la variación del puntaje.`;
+      if (si === 1) return `${vif} Solo un coeficiente es significativo, aunque el efecto real de las dos variables es el mismo. En otra muestra puede ocurrir lo contrario.`;
+      return `${vif} ${si === 2 ? `Con ${e.n} estudiantes, los dos coeficientes son significativos.` : "En esta muestra, ningún coeficiente es significativo."}`;
+    },
+    codigo: (e) => `# Datos simulados: las dos variables comparten información\nestudio = rnorm(${e.n}, mean = 10, sd = 2)\nclases = 10 + ${num(e.r, 2)} * (estudio - 10) +\n  sqrt(1 - ${num(e.r, 2)}^2) * rnorm(${e.n}, sd = 2)\npuntaje = 20 + 2 * estudio + 2 * clases + rnorm(${e.n}, sd = 8)\n\nmodelo = lm(puntaje ~ estudio + clases)\nsummary(modelo)\nconfint(modelo)\n\n# VIF con dos variables explicativas\n1 / (1 - cor(estudio, clases)^2)\n\n# Con el paquete car se obtiene igual: vif(modelo)`,
+    pie: "Los estudiantes son simulados. Las muestras del segundo gráfico tienen las mismas horas y distintos puntajes. El efecto real de cada variable es de 2 puntos por hora.",
+  };
+
   // Variables categóricas ------------------------------------------------------------------------------------------
   const EDADES = ["0 a 15 años", "15 a 30 años", "30 a 45 años"], NIVELES_R = ["0 to 15", "15 to 30", "30 to 45"], COLOR_E = [C.azul, C.verde, C.ocre];
   const TIENDAS = window.DataforaDatos.casasTiendas, EDAD = [...window.DataforaDatos.casasEdad].map(Number);
@@ -366,10 +518,10 @@
     cifras: (e, d) => [[`Referencia: ${EDADES[d.r]}`, num(d.m.nivel[d.r], 2)], ...d.filas.map((f) => [EDADES[f.g], num(f.v, 2), C.magenta]), ["<i>R</i>² ajustado", pct(d.m.r2)]],
     lectura(e, d) {
       const dice = (f) => `una de ${EDADES[f.g]} cuesta en promedio ${num(Math.abs(f.v), 2)} ${f.v < 0 ? "menos" : "más"}`, dudosa = d.filas.find((f) => f.p > 0.05), [a, b] = d.filas.map((f) => EDADES[f.g]);
-      return `Frente a una vivienda de ${EDADES[d.r]}${e.modelo === "control" ? ", con la misma distancia al metro y las mismas tiendas" : ""}, ${dice(d.filas[0])} y ${dice(d.filas[1])}. ${dudosa ? `La diferencia con las de ${EDADES[dudosa.g]} no es significativa: su intervalo incluye el 0.` : `La tabla no indica si las de ${a} y las de ${b} difieren entre sí. Para verlo se cambia la referencia.`}`;
+      return `Frente a una vivienda de ${EDADES[d.r]}${e.modelo === "control" ? ", con la misma distancia al metro y las mismas tiendas" : ""}, ${dice(d.filas[0])} (en 10\u00a0000 TWD/m²) y ${dice(d.filas[1])}. ${dudosa ? `La diferencia con las de ${EDADES[dudosa.g]} no es significativa: su intervalo incluye el 0.` : `La tabla no indica si las de ${a} y las de ${b} difieren entre sí. Para verlo se cambia la referencia.`}`;
     },
     codigo: (e, d) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(antiguedad = relevel(as.factor(house_age_years),\n                              ref = "${NIVELES_R[d.r]}"))\n\nmodelo = lm(price_twd_msq ~ ${e.modelo === "control" ? "dist_to_mrt_m + n_convenience +\n              " : ""}antiguedad,\n            data = casas)\nsummary(modelo)\nconfint(modelo)`,
-    pie: "Los precios están en decenas de miles de TWD por metro cuadrado. En R, el intercepto con controles corresponde a una vivienda sin tiendas y a 0 metros del metro. Aquí se muestra el precio con la distancia y las tiendas promedio.",
+    pie: "Los precios están en decenas de miles de TWD por metro cuadrado. El precio de la referencia con controles es el de una vivienda con la distancia y las tiendas promedio. Por eso no coincide con el intercepto de R (12.46 con la referencia de 0 a 15 años), que corresponde a una vivienda sin tiendas y a 0 metros del metro.",
   };
 
   // Interacción ------------------------------------------------------------------------------------------------------

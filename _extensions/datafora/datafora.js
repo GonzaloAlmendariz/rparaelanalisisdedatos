@@ -578,13 +578,15 @@
     "chi-cuadrado": "ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
     bootstrap: "remuestreo reemplazo intervalo",
     permutacion: "aleatorización remuestreo etiquetas valor p",
-    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm",
+    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm R2 r cuadrado coeficiente de determinación",
     "correlacion-pendiente": "regresión coeficiente beta unidades R2",
-    "plano-regresion": "regresión múltiple 3D dos predictores lm",
-    residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo",
-    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo",
+    "plano-regresion": "regresión múltiple 3D dos predictores lm R2 r cuadrado",
+    residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo R2 r cuadrado lm homocedasticidad heterocedasticidad",
+    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm",
     "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",
-    interaccion: "moderación moderadora efecto regresión múltiple",
+    "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico lm",
+    multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple lm",
+    interaccion: "moderación moderadora efecto regresión múltiple lm",
   };
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function montarPortada(lista, grupos, imagenes) {

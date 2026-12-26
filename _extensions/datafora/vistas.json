@@ -32,5 +32,7 @@
   "tablas-contingencia": [["Porcentajes por fila", {}], ["Porcentajes por columna", {"base": "columna"}]],
   "variables-categoricas": [["Referencia: 0 a 15 años", {}], ["Referencia: 15 a 30 años", {"ref": "1"}]],
   "forma-distribucion": [["Los 142 países", {}], ["Con un caso a 6 desviaciones estándar", {"extra": 6}]],
-  "prueba-fisher": [["10 personas por zona", {}], ["20 personas por zona", {"n": 20}]]
+  "prueba-fisher": [["10 personas por zona", {}], ["20 personas por zona", {"n": 20}]],
+  "valores-influyentes": [["Caso con 19 horas y 30 puntos", {}], ["Caso con 7 horas y 98 puntos", {"x": 7, "y": 98}]],
+  "multicolinealidad": [["Correlación de 0.90", {}], ["Correlación de 0.60", {"r": 0.6}]]
 }
