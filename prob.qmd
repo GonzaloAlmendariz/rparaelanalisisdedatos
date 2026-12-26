@@ -1181,6 +1181,8 @@ Pero te preguntarás, ¿por qué hemos hecho tantas simulaciones de muestras? ¿
 
 La Ley de los Grandes Números nos da la seguridad de que, **con una muestra suficientemente grande, la media de esa única muestra se aproximará razonablemente bien a la media de la población**, sin necesidad de repetir el muestreo varias veces. El Teorema del Límite Central añade cómo varía esa media de una muestra a otra. Estas ideas son la base de muchas herramientas estadísticas que usamos para hacer inferencias sobre las características de la población (parámetros) a partir de la información de las muestras (estadísticos). En esencia, nos evita tener que recolectar múltiples muestras en la práctica, porque sabemos (gracias a ambos resultados) que el promedio de nuestra muestra es un estimador confiable de la media poblacional.
 
+Ojo, ambos resultados suponen que las personas de la muestra se eligieron al azar. Si preguntamos por el uso de internet en un formulario virtual, quienes no se conectan quedan fuera. Con diez mil respuestas, el promedio variará muy poco de una muestra a otra, pero se acercará a la media de quienes usan internet y no a la de toda la población. Aumentar el tamaño de la muestra reduce la variación y no corrige el sesgo de selección.
+
 Así, aunque en este ejercicio hicimos simulaciones para observar el proceso y entender cómo se construye la distribución muestral, el Teorema del Límite Central nos permite saber cómo se comporta la media muestral y, con ello, hacer inferencias sobre la media de la población usando solo una muestra.
 
 ```{r}
@@ -1562,3 +1564,22 @@ Calcula la desviación estándar de `medias` y compárala con `sd(internet$tiemp
 i)  Si la mitad del electorado apoyara al partido A, ¿cuántos votantes a favor esperarías en una muestra de 350?
 ii) Usa `pbinom(q, size, prob)`, que da la probabilidad acumulada de una binomial, para calcular la probabilidad de obtener 210 votantes a favor o más si el apoyo real fuera del 50%.
 iii) Escribe un párrafo de tres o cuatro oraciones que responda al analista.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** La base `internet.csv` contiene las horas semanales que 2000 personas dedican a las redes sociales. Un analista calcula la media y la desviación estándar, y con ellas estima dos porcentajes:
+
+``` r
+internet = read_csv("datos/internet.csv")
+media = mean(internet$tiempo)
+desviacion = sd(internet$tiempo)
+
+pnorm(11, media, desviacion) * 100
+(1 - pnorm(40, media, desviacion)) * 100
+```
+
+Su informe dice: "El 3.3% de las personas dedica menos de 11 horas a las redes sociales, y menos del 0.1% dedica más de 40".
+
+i)  Calcula ambos porcentajes directamente con los datos, por ejemplo con `mean(internet$tiempo < 11) * 100`.
+ii) ¿Qué supuso el analista sobre la distribución? Compruébalo con un histograma.
+iii) En el capítulo usamos una distribución normal con estos mismos datos para describir las medias de muchas muestras. ¿Por qué allí sí es adecuada?

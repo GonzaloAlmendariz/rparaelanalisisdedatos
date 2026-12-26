@@ -1390,3 +1390,21 @@ Con estos datos, responde:
 i)  ¿En qué elecciones la participación superó el promedio del periodo? Obtén solo los años con la función `names()`.
 ii) ¿A cuántos puntos porcentuales del promedio estuvo cada elección?
 iii) Escribe un párrafo de tres o cuatro oraciones que resuma los resultados. Incluye una pregunta que estos datos no permitan responder.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Un curso se aprueba con 11 puntos o más. Un docente analiza las notas de sus ocho estudiantes con este código:
+
+``` r
+notas = c(14, 9, 11, 17, 8, 11, 15, 12)
+
+aprobados = sum(notas > 11)
+aprobados / 10 * 100
+mean(notas)
+```
+
+Después escribe: "Aprobó el 40% del curso. Las personas aprobadas obtuvieron un promedio de 12.1 puntos". El código se ejecuta sin errores, pero las dos cifras son incorrectas.
+
+i)  Encuentra los tres problemas del código. Puedes ayudarte contando las notas a mano.
+ii) Corrige el código. Usa `length(notas)` para obtener el número de estudiantes.
+iii) Escribe de nuevo las dos oraciones.

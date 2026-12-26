@@ -388,7 +388,27 @@ encuesta_sin_na = drop_na(encuesta_excel, edad)
 encuesta_sin_na
 ```
 
-Aunque eliminar valores faltantes puede ser un enfoque válido en algunos casos, no siempre es ideal. Si eliminamos demasiadas filas, podemos perder una cantidad significativa de información, lo que podría alterar los resultados de nuestro análisis. Por eso, en lugar de eliminar, muchas veces es preferible **imputar** los valores faltantes, es decir, reemplazarlos con un valor estimado. Por ejemplo, algunas estrategias comunes para imputar valores incluyen **reemplazar por el promedio** en el caso de variables numéricas o **reemplazar por la moda** en variables categóricas donde los valores faltantes pueden ser reemplazados por el valor más frecuente (la moda).
+Aunque eliminar valores faltantes puede ser un enfoque válido en algunos casos, no siempre es ideal. Si eliminamos demasiadas filas, podemos perder una cantidad significativa de información. La alternativa es **imputar** los valores faltantes, es decir, reemplazarlos con un valor estimado. La forma más simple usa el **promedio** en las variables numéricas y la **moda**, el valor más frecuente, en las categóricas.
+
+Pero, ¿cuál de las dos opciones conviene? Depende de por qué faltan los datos. Si se perdieron por azar, por ejemplo porque se dañaron algunos cuestionarios, las personas que quedan se parecen a las que faltan, y eliminar unas pocas filas casi no cambia los resultados. Si las personas con ingresos altos prefieren no declararlos, las respuestas disponibles provienen sobre todo de quienes ganan menos. El promedio calculado será más bajo que el real, y ese problema continúa tanto si eliminamos las filas como si las completamos con ese mismo promedio.
+
+Reemplazar por el promedio tiene además otra consecuencia. Veámosla con los ingresos de siete personas, dos de las cuales no respondieron. La función `replace_na()` de **tidyr** reemplaza los `NA` por el valor que le indiquemos:
+
+```{r}
+ingresos = c(900, 1200, NA, 1500, NA, 2100, 4300)
+
+# Reemplazamos los NA por el promedio de los demás
+ingresos_imputados = replace_na(ingresos, mean(ingresos, na.rm = TRUE))
+ingresos_imputados
+
+# Desviación estándar antes y después
+sd(ingresos, na.rm = TRUE)
+sd(ingresos_imputados)
+```
+
+El promedio sigue siendo 2000 soles, pero la desviación estándar, que mide cuánto se alejan los datos del promedio y que veremos en el siguiente capítulo, baja de 1360 a 1111. Las dos personas sin respuesta recibieron el mismo ingreso, así que los datos parecen variar menos de lo que varían. Cuantos más valores se reemplazan de esta manera, mayor es la distorsión.
+
+Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la **imputación múltiple** del paquete `mice`, que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.
 
 Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.
 
@@ -428,7 +448,7 @@ colnames(datos_problema)
 
 **Eliminación de duplicados**
 
-En algunos casos, los datos pueden contener filas duplicadas que distorsionan el análisis. Podemos identificar y eliminar estas filas utilizando la función `distinct()` de `dplyr`.
+En algunos casos, los datos pueden contener filas duplicadas que distorsionan el análisis. Antes de eliminarlas, comprueba que se trate del mismo caso registrado dos veces. Si la base no tiene un identificador, dos filas iguales pueden ser dos personas que dieron las mismas respuestas. Podemos identificar y eliminar estas filas utilizando la función `distinct()` de `dplyr`.
 
 ```{r}
 # Cargamos dplyr
@@ -1327,7 +1347,29 @@ Luego contamos los valores faltantes de `ingreso_mensual`.
 sum(is.na(bienestar$ingreso_mensual)) 
 ```
 
-Hay 51 valores perdidos. En este ejemplo los eliminamos.
+Hay 51 valores perdidos en 1020 filas, el 5%. Antes de decidir qué hacer con ellos, vemos si se concentran en alguna región:
+
+```{r}
+bienestar %>%
+  group_by(region) %>%
+  summarise(
+    faltantes = sum(is.na(ingreso_mensual)),
+    porcentaje = mean(is.na(ingreso_mensual)) * 100
+  )
+```
+
+El porcentaje va de 4.0% en el Oeste a 6.5% en el Centro, de modo que ninguna región reúne la mayoría de los casos. También comparamos el acceso a servicios de las filas con y sin ingreso registrado:
+
+```{r}
+bienestar %>%
+  group_by(falta_ingreso = is.na(ingreso_mensual)) %>%
+  summarise(
+    filas = n(),
+    acceso_promedio = mean(acceso_a_servicios)
+  )
+```
+
+Los promedios son parecidos, 87.4% y 88.7%. Como faltan pocos valores y no vemos un patrón claro, eliminamos esas filas. Esta revisión no garantiza que los datos falten por azar, porque los ingresos que no se registraron no se pueden comparar.
 
 ```{r}
 library(tidyr)
@@ -1657,3 +1699,22 @@ El código se ejecuta sin errores, pero no responde la pregunta. ¿Qué calcula 
 i)  Calcula el aumento de cada país y ordénalos de mayor a menor. En la base, los nombres de los países están en inglés.
 ii) Representa la evolución de los cinco países en un gráfico de líneas.
 iii) Escribe un párrafo de tres o cuatro oraciones con la respuesta. Compara el orden de los aumentos con el nivel que tenía cada país en 1952.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Un informe presenta el ingreso promedio de cada región a partir de este código:
+
+``` r
+bienestar %>% 
+  mutate(ingreso_mensual = replace_na(ingreso_mensual, 0)) %>% 
+  group_by(region) %>% 
+  summarise(ingreso_promedio = mean(ingreso_mensual)) %>% 
+  arrange(ingreso_promedio)
+```
+
+El informe concluye: "El Centro es la segunda región con menor ingreso".
+
+i)  ¿Qué hace la segunda línea del código y qué supone sobre las localidades sin información?
+ii) Calcula el ingreso promedio de cada región solo con los valores registrados. ¿Se mantiene la conclusión?
+iii) ¿Por qué el error afecta más al Centro que a otras regiones? Calcula el porcentaje de valores faltantes de cada una.
+iv) Reemplazar los valores faltantes por el promedio de toda la base evitaría el problema del cero. ¿Qué inconveniente tendría?

@@ -224,7 +224,7 @@ $$
 \text{Precio de la vivienda} = 13.87 - 0.0022 \cdot \text{Distancia en metros}
 $$
 
-La pendiente es $-0.0022$. Por cada metro adicional de distancia a la estación, el precio promedio por metro cuadrado es 0.0022 unidades menor, es decir, unos 22 dólares taiwaneses. Un metro es una distancia muy corta, así que resulta más claro pensar en cien: el precio esperado es unos 2200 dólares taiwaneses menor por cada cien metros.
+La pendiente es $-0.0022$. Por cada metro adicional de distancia a la estación, el precio promedio por metro cuadrado es 0.0022 unidades menor, es decir, unos 22 dólares taiwaneses. Un metro es una distancia muy corta, así que resulta más claro pensar en cien: el precio esperado es unos 2200 dólares taiwaneses menor por cada cien metros. La recta aplica ese mismo ritmo a todas las distancias. Al revisar los supuestos veremos si eso describe bien a las viviendas.
 
 El intercepto es $13.87$. Una vivienda ubicada junto a la estación ($x = 0$) tendría un precio estimado de 13.87 decenas de miles, unos 138 700 dólares taiwaneses por metro cuadrado. Puede que no exista ninguna vivienda a cero metros, pero el valor completa la ecuación de la recta.
 
@@ -719,7 +719,7 @@ Sirve para evaluar la linealidad. Con un modelo adecuado, los puntos se reparten
 plot(modelo, which = 1)
 ```
 
-En el modelo de las viviendas, la línea de suavizado tiene una ligera curvatura, sobre todo en los extremos. La relación entre la distancia y el precio no es del todo lineal, y el modelo se ajusta peor en las viviendas más alejadas.
+En el modelo de las viviendas, la línea de suavizado forma una curva: está por encima de cero en los extremos y por debajo en el centro. La relación entre la distancia y el precio no es lineal. Al terminar los cuatro gráficos veremos qué consecuencias tiene.
 
 **2. Gráfico Q-Q** (*Q-Q Residuals*)
 
@@ -809,7 +809,98 @@ par(mfrow = c(2, 2))
 plot(modelo)
 ```
 
-En conjunto, el modelo describe bien la tendencia general, pero no es perfecto. Para mejorarlo podríamos transformar las variables o incorporar otras que expliquen los precios de los extremos. Esta revisión forma parte del análisis: R calcula coeficientes y valores p aunque los supuestos no se cumplan.
+En conjunto, el modelo describe la tendencia general, pero la curvatura del primer gráfico indica que la recta no recoge la forma de la relación. R calcula coeficientes y valores p aunque los supuestos no se cumplan. ¿Qué hacemos entonces con este modelo?
+
+### Transformación de una variable
+
+Primero veamos cuánto importa el problema. La función `predict()` calcula el precio que estima el modelo para las distancias que le indiquemos. Elegimos cuatro, y la última es la de la vivienda más alejada de la base:
+
+```{r}
+distancias = data.frame(dist_to_mrt_m = c(100, 1000, 3000, 6488))
+
+predict(modelo, distancias)
+```
+
+Para la vivienda más alejada, el modelo estima un precio de -0.38. Un precio negativo es imposible, y el precio real de esa vivienda es 3.39, unos 33 900 dólares taiwaneses por metro cuadrado. No podemos atribuirlo a una predicción fuera de rango, porque esa distancia está en nuestros datos.
+
+Para saber dónde más se equivoca, agrupamos las viviendas por tramos de distancia con `cut()` y comparamos el precio promedio real con el que estima la recta:
+
+```{r}
+casas %>%
+  mutate(
+    estimado = predict(modelo),
+    tramo = cut(dist_to_mrt_m, 
+                breaks = c(0, 500, 1000, 2000, 4000, 6500),
+                labels = c("Hasta 500 m", "500 a 1000 m", "1000 a 2000 m", 
+                           "2000 a 4000 m", "Más de 4000 m"))
+  ) %>%
+  group_by(tramo) %>%
+  summarise(viviendas = n(),
+            precio_real = mean(price_twd_msq),
+            precio_estimado = mean(estimado))
+```
+
+Los errores siguen un orden. Muy cerca del metro y muy lejos de él, la recta estima precios menores que los reales. Entre 1000 y 2000 metros estima 10.6 cuando el promedio es 8.0, unos 26 000 dólares de más por metro cuadrado. El precio baja rápido en los primeros cientos de metros y después baja despacio, y una recta solo puede bajar siempre al mismo ritmo.
+
+Cuando la relación tiene esa forma, una opción es usar el **logaritmo** de la variable explicativa. En la escala logarítmica, pasar de 100 a 200 metros equivale a pasar de 1000 a 2000, porque en ambos casos la distancia se duplica. En R basta con escribir `log()` dentro de la fórmula:
+
+```{r}
+modelo_log = lm(price_twd_msq ~ log(dist_to_mrt_m), data = casas)
+
+coef(modelo_log)
+```
+
+Comparemos los dos modelos sobre los datos:
+
+```{r}
+#| label: fig-casas-log
+#| fig-cap: "Precio estimado con la distancia en metros (gris) y con su logaritmo (magenta)"
+ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
+  geom_point(alpha = 0.4, color = "#7486EE") +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, 
+              color = "#958B90") +
+  geom_smooth(method = "lm", formula = y ~ log(x), se = FALSE, 
+              color = "#A0134F") +
+  labs(x = "Distancia al metro (metros)", 
+       y = "Precio (10 000 TWD/m²)")
+```
+
+La curva sigue mejor el descenso de los precios. Lo comprobamos con las predicciones y con $R^2$:
+
+```{r}
+predict(modelo_log, distancias)
+
+summary(modelo)$r.squared
+summary(modelo_log)$r.squared
+```
+
+El precio estimado de la vivienda más alejada es ahora 5.05, y ninguna predicción es negativa. $R^2$ pasa de 45.4% a 53.9% con el mismo número de variables. Podemos comparar ambos valores porque los dos modelos explican la misma variable respuesta, el precio en su escala original.
+
+Falta revisar los residuos del nuevo modelo:
+
+```{r}
+#| label: fig-diagnostico-log
+#| fig-cap: "Residuos frente a valores ajustados del modelo con logaritmo"
+#| fig-asp: 0.65
+#| r_base: true
+plot(modelo_log, which = 1)
+```
+
+La línea queda casi plana en la mayor parte del gráfico. El modelo sigue sin ser perfecto: en las viviendas más cercanas al metro estima precios mayores que los reales, y la observación 271, que tiene un precio muy alto, permanece lejos de la curva. Aun así, comete errores menores que la recta y no muestra un patrón tan marcado.
+
+La interpretación de la pendiente también cambia. Ahora se refiere a cuántas veces se multiplica la distancia. Para saber cuánto cambia el precio cuando la distancia se duplica, multiplicamos la pendiente por el logaritmo de 2:
+
+```{r}
+coef(modelo_log)[2] * log(2)
+```
+
+Cada vez que la distancia se duplica, el precio esperado es 1.87 unidades menor, unos 18 700 dólares taiwaneses por metro cuadrado. Esa es la diferencia entre vivir a 100 y a 200 metros del metro. Entre 3000 y 3100 metros, en cambio, la diferencia es de unos 900 dólares.
+
+Volvamos ahora a nuestras conclusiones. Una se mantiene: las viviendas más alejadas del metro son más baratas, y los dos modelos coinciden en ello. Otra cambia: ya no podemos decir que el precio baja 2200 dólares por cada cien metros, porque la diferencia depende de qué tan cerca esté la vivienda. Si solo hubiéramos mirado el valor p, que es casi cero en ambos modelos, no lo habríamos notado.
+
+Elegimos el logaritmo por la forma de la relación y de los residuos. Probar transformaciones hasta que un valor p baje de 0.05 sería otra cosa, porque alguna podría lograrlo por azar.
+
+En las secciones que siguen volveremos a la distancia en metros, porque sus coeficientes son más fáciles de leer mientras aprendemos a incluir más variables. Al final comprobaremos si los resultados se mantienen con el logaritmo.
 
 ## Regresión múltiple
 
@@ -913,7 +1004,7 @@ El coeficiente de `n_convenience` es 0.36. Entre viviendas ubicadas a la misma d
 
 Pero, ¿qué significa exactamente "controlar por" una variable? Cuando interpretamos un coeficiente manteniendo constantes las demás variables, decimos que **controlamos** por ellas. La pregunta del modelo simple es qué relación hay entre $x_1$ e $y$. La del modelo múltiple es qué relación queda entre $x_1$ e $y$ después de tomar en cuenta a $x_2$, $x_3$ y las demás.
 
-El control importa cuando las variables explicativas están relacionadas entre sí. En un estudio sobre participación electoral podríamos encontrar que las personas mayores votan más que las jóvenes. Si las personas mayores también tienen más interés en la política, una parte de la diferencia que atribuimos a la edad se debe a ese interés. Al incluir ambas variables podemos ver qué parte se mantiene.
+El control importa cuando las variables explicativas están relacionadas entre sí. En un estudio sobre participación electoral podríamos encontrar que las personas mayores votan más que las jóvenes. Si las personas mayores también tienen más interés en la política, una parte de la diferencia que atribuimos a la edad se debe a ese interés. Al incluir ambas variables podemos ver qué parte se mantiene. Más adelante veremos que esas dos cifras responden preguntas distintas.
 
 A veces el control cambia incluso el signo de la relación. Las viviendas con más baños suelen costar más. También suelen ser más grandes, y al comparar viviendas del mismo tamaño podría ocurrir que las que tienen más baños cuesten menos, porque les queda menos espacio para otros ambientes. Este cambio de dirección al tomar en cuenta otra variable se conoce como **paradoja de Simpson**.
 
@@ -1052,6 +1143,97 @@ summary(modelo_completo)$adj.r.squared
 
 Con cada variable aumentan los dos coeficientes, por lo que las tres aportan información sobre el precio. El modelo completo explica algo más de la mitad de la variabilidad. La decisión de incluir una variable depende de este resultado y también de la teoría: cada una debe tener una razón para estar en el modelo.
 
+### Elección de las variables de control
+
+¿Y cuál puede ser esa razón? Si solo queremos predecir el precio de una vivienda, basta con que la variable mejore las predicciones. Si queremos saber cómo se relaciona una variable explicativa con la respuesta, incluir más variables no siempre ayuda. Depende del lugar que ocupa cada una entre las otras dos.
+
+Supongamos que estudiamos si las personas con más años de educación participan más en las elecciones. Podríamos controlar por otras tres variables:
+
+```{r}
+#| label: fig-variables-control
+#| fig-cap: "Lugar de una tercera variable en la relación entre la educación y la participación electoral. Cada flecha va de una variable a otra en la que influye"
+#| fig-asp: 0.36
+#| fig-width: 7
+#| echo: false
+casos <- c("Confusora", "Intermedia", "Consecuencia de ambas")
+en_caso <- function(x) factor(x, levels = casos)
+cajas <- data.frame(
+  caso = en_caso(rep(casos, each = 3)),
+  x = rep(c(0, 2, 1), 3), y = c(0, 0, 1, 0, 0, 1, 1, 1, 0),
+  texto = c("Educación", "Participación", "Edad",
+            "Educación", "Participación", "Interés\npolítico",
+            "Educación", "Participación", "Conocimiento\nde resultados"),
+  tipo = rep(c("principal", "principal", "control"), 3))
+flechas <- data.frame(
+  caso = en_caso(rep(casos, each = 3)),
+  x    = c(0.66, 0.78, 1.22,  0.66, 0.18, 1.28,  0.66, 0.18, 1.82),
+  xend = c(1.2, 0.18, 1.82,  1.2, 0.72, 1.82,  1.2, 0.72, 1.28),
+  y    = c(0, 0.78, 0.78,  0, 0.22, 0.78,  1, 0.78, 0.78),
+  yend = c(0, 0.22, 0.22,  0, 0.78, 0.22,  1, 0.22, 0.22),
+  tipo = rep(c("principal", "control", "control"), 3))
+ggplot() +
+  geom_segment(data = flechas, aes(x, y, xend = xend, yend = yend, colour = tipo), linewidth = 0.7,
+               arrow = arrow(length = unit(0.08, "in"), type = "closed")) +
+  geom_label(data = cajas, aes(x, y, label = texto, fill = tipo), colour = "white", size = 3.1, family = letra,
+             fontface = "bold", lineheight = 0.9, label.size = 0, label.padding = unit(0.32, "lines")) +
+  facet_wrap(~caso) +
+  scale_colour_manual(values = c(principal = gris, control = magenta), guide = "none") +
+  scale_fill_manual(values = c(principal = azul, control = magenta), guide = "none") +
+  coord_cartesian(xlim = c(-0.6, 2.7), ylim = c(-0.25, 1.25), clip = "off") +
+  theme_void(base_family = letra) +
+  theme(strip.text = element_text(face = "bold", colour = tinta, size = 9, margin = margin(b = 6)),
+        panel.spacing = unit(0.5, "cm"), plot.margin = margin(4, 4, 4, 4))
+```
+
+-   **Variable confusora.** Influye en las otras dos. Las personas mayores suelen tener menos años de educación, porque en su juventud era más difícil estudiar, y suelen votar más. Si no incluimos la edad, su relación con el voto se mezcla con la de la educación. Conviene controlar por ella.
+-   **Variable intermedia.** Está en el camino entre las otras dos. La educación puede despertar el interés por la política, y ese interés lleva a votar. Si controlamos por el interés, quitamos una parte de lo que queríamos medir.
+-   **Consecuencia de ambas.** Las personas con más educación suelen conocer mejor los resultados de una elección, y quienes votaron también. Si controlamos por ese conocimiento, la relación entre la educación y el voto se distorsiona. No conviene incluirlo.
+
+Veamos cuánto cambia el resultado con datos simulados de 2000 personas. Como nosotros los construimos, sabemos la respuesta: cada año de educación aumenta la participación en 0.32 puntos, de los cuales 0.20 son directos y 0.12 pasan por el interés político ($0.3 \times 0.4$).
+
+```{r}
+set.seed(123)
+n = 2000
+
+votantes = tibble(
+  edad = runif(n, 18, 80),
+  # A mayor edad, menos años de educación
+  educacion = 17 - 0.08 * edad + rnorm(n, 0, 2.5),
+  interes = 0.3 * educacion + rnorm(n),
+  participacion = 0.2 * educacion + 0.4 * interes + 
+    0.06 * edad + rnorm(n),
+  conocimiento = 0.3 * educacion + 0.6 * participacion + rnorm(n)
+)
+```
+
+Ajustamos cuatro modelos y reunimos en una tabla el coeficiente de la educación y el $R^2$ ajustado de cada uno:
+
+```{r}
+modelos = list(
+  "Sin controles" = lm(participacion ~ educacion, data = votantes),
+  "Edad" = lm(participacion ~ educacion + edad, data = votantes),
+  "Edad e interés" = lm(participacion ~ educacion + edad + interes, 
+                        data = votantes),
+  "Edad y conocimiento" = lm(participacion ~ educacion + edad + 
+                               conocimiento, data = votantes)
+)
+
+tibble(
+  controles = names(modelos),
+  # sapply() repite el cálculo en cada modelo
+  coef_educacion = sapply(modelos, function(m) coef(m)["educacion"]),
+  r2_ajustado = sapply(modelos, function(m) summary(m)$adj.r.squared)
+)
+```
+
+Sin controles, el coeficiente es 0.13, menos de la mitad del valor real, porque las personas con más educación son también más jóvenes y votan menos. Al incluir la edad sube a 0.31, muy cerca de 0.32. Con el interés político baja a 0.19. Ese número es correcto si preguntamos cuánto se relaciona la educación con el voto entre personas igual de interesadas, y sería un error presentarlo como toda la relación. Con el conocimiento de los resultados cae a 0.06, un valor que no responde ninguna de las dos preguntas.
+
+Fíjate en el $R^2$ ajustado. El valor más alto es el del último modelo, el más alejado de la respuesta. R tampoco muestra ninguna advertencia. Ni $R^2$ ni los valores p indican qué variables deben estar en el modelo cuando queremos interpretar un coeficiente.
+
+En un estudio real no conocemos la respuesta de antemano. Por eso conviene dibujar un esquema como el de la figura antes de ajustar el modelo, a partir de la teoría y de estudios anteriores. El orden en el tiempo ayuda: lo que ocurre antes que la variable explicativa puede ser una confusora, y lo que ocurre después puede ser una variable intermedia o una consecuencia. Cuando hay dudas sobre una variable, se pueden presentar los resultados con ella y sin ella.
+
+¿Qué ocurre con nuestras viviendas? Si las tiendas se instalan en una zona porque hay una estación cerca, el número de tiendas es una variable intermedia. En ese caso, -0.0022 resume toda la diferencia de precio asociada con la distancia, y -0.0017 es la parte que queda entre viviendas con las mismas tiendas. Las dos cifras son útiles, siempre que indiquemos cuál estamos usando.
+
 ### Inferencia de coeficientes
 
 Las pruebas y los intervalos de confianza funcionan igual que en la regresión simple. Cambia la hipótesis nula de cada coeficiente, que ahora es que la variable no aporta nada una vez que las demás están en el modelo.
@@ -1072,6 +1254,19 @@ La antigüedad tiene dos coeficientes, aunque es una sola variable. Cuando una v
 -   `house_age_years30 to 45` (-1.76): una vivienda de 30 a 45 años cuesta 1.76 unidades menos que una de 0 a 15 años en las mismas condiciones.
 
 Todos los valores p son menores que 0.05, así que rechazamos la hipótesis nula para cada coeficiente. Igual que en el capítulo anterior, la significancia no dice si el efecto es grande. Para eso hay que mirar el coeficiente en sus unidades.
+
+Nos queda una comprobación pendiente. Estos modelos usan la distancia en metros, y ya vimos que el logaritmo describe mejor su relación con el precio. Ajustamos el modelo completo con esa transformación:
+
+```{r}
+modelo_completo_log = lm(price_twd_msq ~ log(dist_to_mrt_m) + 
+                           n_convenience + house_age_years, 
+                         data = casas)
+
+coef(modelo_completo_log)
+summary(modelo_completo_log)$adj.r.squared
+```
+
+Los signos son los mismos y el $R^2$ ajustado sube de 53.2% a 57.0%. El coeficiente de las tiendas, sin embargo, baja de 0.398 a 0.229. Una explicación posible es que la recta estimaba precios demasiado bajos cerca del metro, donde hay más tiendas, y el modelo atribuía a las tiendas una parte de lo que correspondía a la distancia. La forma en que incluimos una variable también afecta a los coeficientes de las demás. En un informe sobre estos precios presentaríamos el modelo con el logaritmo.
 
 ### Modelos múltiples con interacción
 
@@ -1259,7 +1454,7 @@ confint(modelo_confianza)
 
 Flor interpreta cada coeficiente manteniendo constantes los demás:
 
--   **Economía** (0.145). La pendiente bajó de 0.21 a 0.145. Quienes evalúan mejor la economía suelen estar también más satisfechos con la democracia, y el modelo simple reunía ambas relaciones en una.
+-   **Economía** (0.145). La pendiente bajó de 0.21 a 0.145. Quienes evalúan mejor la economía suelen estar también más satisfechos con la democracia, y el modelo simple reunía ambas relaciones en una. Flor no sabe si la satisfacción es una confusora o una variable intermedia, porque quien ve bien la economía puede estar más satisfecho con la democracia por esa misma razón. Por eso anota las dos pendientes.
 -   **Satisfacción con la democracia** (0.217). Cada nivel más de satisfacción se asocia con un índice 0.22 puntos mayor.
 -   **Edad** (-0.0036). El índice es menor a mayor edad. La diferencia es pequeña: 0.04 puntos por cada diez años.
 -   **Sexo** (-0.036). La diferencia entre mujeres y hombres no es estadísticamente significativa ($p = 0.221$). En el capítulo 7 sí lo fue para el Congreso, pero este índice reúne nueve instituciones.
@@ -1297,7 +1492,7 @@ El mundo de las regresiones es más amplio que la línea recta. El modelo lineal
 
 ### Relaciones no lineales
 
-Una opción es **transformar** las variables. Al inicio del capítulo usamos el logaritmo del PIB per cápita por esa razón. La transformación cambia la interpretación: con el logaritmo de una variable explicativa, la pendiente se refiere a cambios porcentuales de esa variable y no a cambios de una unidad.
+Una opción es **transformar** las variables. Lo hicimos con el logaritmo del PIB per cápita y con el de la distancia al metro. La transformación cambia la interpretación: con el logaritmo de una variable explicativa, la pendiente se refiere a cambios porcentuales de esa variable y no a cambios de una unidad.
 
 Otra opción es la **regresión polinómica**, que incluye una variable y también su cuadrado o su cubo. Sirve para relaciones curvas y suaves. La relación entre la edad y la satisfacción política, por ejemplo, podría subir hasta cierta edad y luego bajar, algo que una recta no puede representar.
 
@@ -1358,15 +1553,15 @@ La regresión es una herramienta estadística que permite modelar la relación e
 
 El coeficiente $\beta$ representa el cambio promedio en $y$ ante un cambio de una unidad en $x$, mientras que $\alpha$ indica el valor esperado de $y$ cuando $x = 0$. La calidad del ajuste se evalúa con el coeficiente de determinación $R^2$, que mide qué proporción de la variabilidad en $y$ es explicada por el modelo. El error estándar residual ($\sigma$) resume la dispersión de los datos en torno a la recta ajustada.
 
-La inferencia sobre los coeficientes se realiza mediante pruebas $t$, intervalos de confianza y valores p. Se parte de la hipótesis nula de que $\beta = 0$, es decir, que no hay relación lineal en la población. Para interpretar correctamente estos resultados, el modelo debe cumplir con ciertos supuestos: linealidad, independencia, homocedasticidad y normalidad de los errores. Estas condiciones se verifican mediante el análisis gráfico de residuos.
+La inferencia sobre los coeficientes se realiza mediante pruebas $t$, intervalos de confianza y valores p. Se parte de la hipótesis nula de que $\beta = 0$, es decir, que no hay relación lineal en la población. Para interpretar correctamente estos resultados, el modelo debe cumplir con ciertos supuestos: linealidad, independencia, homocedasticidad y normalidad de los errores. Estas condiciones se verifican mediante el análisis gráfico de residuos. Si la relación es curva, se puede transformar una variable, por ejemplo con el logaritmo, y comprobar qué conclusiones se mantienen con el nuevo modelo.
 
-La regresión múltiple extiende el modelo lineal para incluir varias variables explicativas. Cada coeficiente estimado representa el efecto de una variable, manteniendo constante el resto. El VIF permite evaluar la multicolinealidad y el $R^2$ ajustado como medida más precisa del ajuste cuando se incluyen múltiples variables. Las variables categóricas se interpretan en comparación con una categoría de referencia. En los modelos con interacción, la relación de una variable con la respuesta puede depender del valor de otra. Estos modelos incluyen un término multiplicativo que modifica la pendiente, permitiendo estimar relaciones diferenciadas según grupos.
+La regresión múltiple extiende el modelo lineal para incluir varias variables explicativas. Cada coeficiente estimado representa el efecto de una variable, manteniendo constante el resto. Para interpretar un coeficiente conviene controlar por las variables confusoras. Incluir una variable intermedia o una consecuencia de las otras dos cambia lo que mide el coeficiente, y $R^2$ no lo advierte. El VIF permite evaluar la multicolinealidad, y el $R^2$ ajustado compara modelos con distinto número de variables. Las variables categóricas se interpretan en comparación con una categoría de referencia. En los modelos con interacción, la relación de una variable con la respuesta puede depender del valor de otra. Estos modelos incluyen un término multiplicativo que modifica la pendiente, permitiendo estimar relaciones diferenciadas según grupos.
 
 Existen otros modelos de regresión para otros tipos de datos: regresión logística para variables binarias, ordinal para escalas tipo Likert, multinomial para respuestas sin orden, Poisson para conteos, polinómica para relaciones curvas, y modelos multinivel para datos jerárquicos. Varios de ellos se agrupan dentro de la familia de los Modelos Lineales Generalizados (GLM), que permiten adaptar la regresión a diferentes tipos de distribución y estructura de datos. La elección del modelo debe hacerse en función del tipo de variable respuesta y de los supuestos que se puedan sostener en el análisis.
 
 ## Ejercicios
 
-Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios de código usan `taiwan_casas.csv`, `satisfaccion.csv` y `glosario.csv`.
+Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios con datos usan `taiwan_casas.csv`, `satisfaccion.csv`, `glosario.csv` y `gapminder.csv`.
 
 ### Comprensión {.unnumbered .unlisted}
 
@@ -1456,3 +1651,35 @@ i)  Representa la relación entre `Edad` e `Ingreso`.
 ii) Ajusta un modelo de `Ingreso` en función de `Edad`, `Educacion` y `Genero`.
 iii) Revisa los residuos con `plot(modelo, which = 1)`.
 iv) Escribe un párrafo de cinco o seis oraciones con la respuesta. Interpreta el coeficiente de la edad, explica qué ocurre con la educación, indica el $R^2$ ajustado y aclara por qué estos resultados no demuestran causalidad.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Un estudio quiere saber cuánto se diferencian los ingresos, a los 30 años, de quienes recibieron una beca universitaria y de quienes no la recibieron. El equipo puede controlar por estas variables:
+
+-   El ingreso del hogar cuando la persona estaba en secundaria.
+-   Sus calificaciones en secundaria.
+-   Haber terminado la universidad.
+-   Tener ahorros a los 35 años.
+
+i)  Indica si cada una puede ser una variable confusora, una intermedia o una consecuencia de las otras dos. Dibuja un esquema con flechas.
+ii) ¿Por cuáles conviene controlar para estimar toda la diferencia asociada con la beca?
+iii) Un integrante propone incluir las cuatro porque así aumenta el $R^2$ ajustado. ¿Qué le responderías?
+iv) ¿Qué pregunta respondería el coeficiente de la beca si el modelo controlara por haber terminado la universidad?
+
+**12.** Un informe analiza la relación entre el PIB per cápita y la esperanza de vida de 142 países en 2007:
+
+``` r
+gapminder_2007 = read_csv("datos/gapminder.csv") %>% 
+  filter(year == 2007)
+
+modelo = lm(lifeExp ~ gdpPercap, data = gapminder_2007)
+summary(modelo)
+predict(modelo, data.frame(gdpPercap = 60000))
+```
+
+> La relación es significativa ($p < 0.001$), por lo que el modelo es adecuado. Por cada 1000 dólares adicionales de PIB per cápita, la esperanza de vida aumenta 0.64 años. Un país que llegue a 60 000 dólares alcanzará una esperanza de vida de 97.8 años. El modelo acierta en el 46% de los países.
+
+i)  Haz el gráfico de dispersión y el de residuos frente a valores ajustados. ¿Qué problema tiene el modelo?
+ii) Compara la predicción de 60 000 dólares con el rango de los datos.
+iii) Ajusta otro modelo con `log(gdpPercap)`. Compara su $R^2$ y calcula cuánto cambia la esperanza de vida esperada cuando el PIB per cápita se duplica.
+iv) Escribe una versión corregida del informe. Señala qué conclusión se mantiene con los dos modelos.

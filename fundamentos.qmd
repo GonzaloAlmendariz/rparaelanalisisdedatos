@@ -398,3 +398,14 @@ iv) Se rechaza la hipótesis de que el interés en la política es igual entre v
 -   El tipo de muestreo, con la razón por la que lo eliges.
 -   Al menos tres variables, con su tipo y sus valores posibles.
 -   Un análisis descriptivo y uno inferencial que ayuden a responder la pregunta.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Una municipalidad publicó en su página de Facebook una encuesta sobre la limpieza de las calles. Respondieron 4200 personas de un distrito con 180 000 habitantes. El informe concluye:
+
+> El 78% de los vecinos del distrito está insatisfecho con la limpieza de las calles. Con 4200 respuestas, la encuesta es representativa. Además, la insatisfacción es mayor entre quienes viven lejos del parque central, por lo que vivir lejos del parque causa insatisfacción.
+
+i)  ¿Quiénes pudieron responder y quiénes quedaron fuera?
+ii) ¿El número de respuestas resuelve ese problema?
+iii) Propón una explicación distinta para la relación entre la distancia al parque y la insatisfacción.
+iv) Corrige las tres oraciones del informe para que solo afirmen lo que los datos permiten.

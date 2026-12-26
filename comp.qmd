@@ -1164,6 +1164,8 @@ tidy(anova_sin_manufactura)
 
 El nuevo ANOVA sin **Manufactura** da un **valor p de 0.0511**, apenas por encima del umbral de 0.05. En sentido estricto, **ya no hay diferencias significativas** entre los sectores restantes (**Tecnología, Finanzas, Educación y Salud**): no tenemos suficiente evidencia para decir que sus niveles de satisfacción son distintos. Pero el resultado quedó en el borde, así que tampoco podemos afirmar que sean iguales. De hecho, la prueba de Tukey ya nos había mostrado una diferencia entre Salud y Finanzas.
 
+Este segundo ANOVA debe leerse con cuidado. Quitamos Manufactura después de ver que tenía la media más baja, y el valor p supone que los grupos se eligieron antes de mirar los datos. Si probáramos distintas combinaciones de sectores hasta obtener un resultado que nos guste, tarde o temprano aparecería alguno, aunque no hubiera nada que encontrar. Por eso lo usamos solo como un análisis **exploratorio**, que ayuda a describir de dónde viene la variabilidad. La conclusión del estudio se apoya en el ANOVA con los cinco sectores y en la prueba de Tukey, que ya toma en cuenta todas las comparaciones.
+
 ¿Ves lo importante que es complementar un ANOVA con otras pruebas? Si solo nos hubiéramos quedado con el primer resultado, podríamos haber pensado que **todos los sectores** tenían diferencias significativas en la satisfacción laboral. Sin embargo, al hacer la prueba sin Manufactura, la evidencia es mucho más débil: **las diferencias son menores**. Esto indica que **buena parte de la variabilidad detectada en el primer ANOVA se debía a Manufactura**, que tenía niveles de satisfacción claramente más bajos.
 
 Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado las diferencias entre sectores. Aquí es donde las pruebas posteriores como la de Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
@@ -1331,7 +1333,11 @@ El valor p sigue siendo muy pequeño, así que nuestra conclusión no cambia: al
 
 ## Pruebas no paramétricas
 
-Ya vimos que cuando la **prueba de normalidad no se cumple** o cuando las **varianzas son muy desiguales**, las pruebas paramétricas como la **prueba t**, la **prueba z de proporciones** o el **ANOVA** pueden generar resultados poco confiables. En estos casos, podemos recurrir a **pruebas no paramétricas**, que son más flexibles y robustas frente a distribuciones desconocidas, datos asimétricos o la presencia de valores atípicos.
+La **prueba t** y el **ANOVA** pueden generar resultados poco confiables cuando los grupos son pequeños y sus datos son muy asimétricos o tienen valores atípicos. En estos casos, podemos recurrir a **pruebas no paramétricas**, que son más flexibles y robustas frente a distribuciones desconocidas.
+
+¿Y si la prueba de Shapiro-Wilk rechaza la normalidad? Como vimos en el capítulo anterior, ese resultado no decide por sí solo. Con grupos grandes, la prueba t y el ANOVA siguen siendo adecuados para comparar medias. Si el problema son las varianzas desiguales, la primera opción es la versión de Welch, que `t.test()` aplica por defecto y que en el ANOVA obtuvimos con `oneway.test()`. En las proporciones no se evalúa la normalidad de los datos, sino que haya suficientes casos en cada categoría. Con pocos casos se usan pruebas exactas, como la binomial o la de Fisher.
+
+La prueba se elige según la pregunta, el tamaño de los grupos y la forma de los datos. Aplicar varias y quedarse con la que da el valor p más bajo aumenta la probabilidad de cometer un error tipo I.
 
 Las pruebas no paramétricas **no requieren que los datos sigan una distribución normal**, y en lugar de trabajar directamente con los valores originales, suelen basarse en **rangos, conteos o permutaciones** para evaluar diferencias entre grupos o muestras. Estas pruebas son especialmente útiles en estudios con **muestras pequeñas**, donde la normalidad no puede asumirse con certeza.
 
@@ -1353,7 +1359,7 @@ tidy(wilcoxon)
 ```
 
 **2. Comparación entre dos grupos: prueba U de Mann-Whitney**, también llamada prueba de Wilcoxon de suma de rangos (*rank-sum*)\
-La prueba U de Mann-Whitney se usa como alternativa a la prueba t para muestras independientes cuando no se cumple la normalidad o la homogeneidad de varianzas.
+La prueba U de Mann-Whitney se usa como alternativa a la prueba t para muestras independientes cuando los grupos son pequeños y no se cumple la normalidad.
 
 ```{r}
 wilcoxon_2 = wilcox.test(horas_ocio ~ genero, 
@@ -1363,7 +1369,7 @@ tidy(wilcoxon_2)
 ```
 
 **3. Comparación entre Más de Dos Grupos: Prueba de Kruskal-Wallis**\
-Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque la normalidad o la homogeneidad de varianzas no se cumplen, usamos la **prueba de Kruskal-Wallis**. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
+Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque son pequeños y no se cumple la normalidad, usamos la **prueba de Kruskal-Wallis**. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
 
 ```{r}
 kruskal = kruskal.test(nivel_satisfaccion ~ sector, data = satisfaccion)
@@ -2137,7 +2143,7 @@ Cuando se analizan **grupos relacionados** (como mediciones antes y después en 
 
 Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza si existen diferencias entre tres o más grupos en términos de medias. Si el resultado es significativo, se recurre a pruebas posteriores como la de **Tukey** para identificar cuáles grupos difieren. En el caso de variables cualitativas con múltiples categorías, la **prueba de Chi-cuadrado** evalúa la independencia entre dos variables, permitiendo determinar si la distribución de una variable depende de la otra.
 
-Si no se cumplen los supuestos de normalidad o homogeneidad de varianzas, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
+Si los grupos son pequeños y sus datos se alejan de la normalidad, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
 
 ## Ejercicios
 
@@ -2241,3 +2247,14 @@ quantile(bootstrap_ingreso$stat, c(0.025, 0.975))
 i)  Elige un gráfico para comparar las dos distribuciones.
 ii) Calcula la media de cada zona, el intervalo de confianza de la diferencia y el p-valor.
 iii) Escribe un párrafo de cuatro o cinco oraciones con la respuesta. Incluye el tamaño de la diferencia, tu resultado del ejercicio 9 y una limitación del análisis.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Los 50 estudiantes de `rendimiento.csv` se inscribieron en el programa educativo por decisión propia. El equipo que lo organizó presenta este informe:
+
+> El programa mejoró el rendimiento de todos los participantes. El puntaje promedio aumentó de 48.4 a 57.7 puntos ($p < 0.001$). Como el p-valor es tan pequeño, el efecto del programa es muy grande. Recomendamos aplicarlo en todos los colegios del país.
+
+i)  Comprueba las cifras con los datos. Cuenta cuántos estudiantes subieron su puntaje y cuántos lo bajaron.
+ii) Revisa el informe oración por oración e indica cuáles se sostienen con estos datos y cuáles no.
+iii) Una colega propone descartar la prueba t pareada porque `shapiro.test()` rechaza la normalidad de las diferencias. Revisa el histograma de las diferencias, aplica también la prueba de Wilcoxon y responde si cambia la conclusión.
+iv) Escribe una versión corregida del informe. Incluye el intervalo de confianza y qué haría falta para atribuir el cambio al programa.

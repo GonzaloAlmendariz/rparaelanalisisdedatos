@@ -1679,3 +1679,14 @@ i)  Calcula la media, la mediana, la desviación estándar y el rango intercuart
 ii) Repite el cálculo de la desviación estándar para cada continente.
 iii) Elige un gráfico que permita comparar ambos años por continente.
 iv) Escribe un párrafo de cuatro o cinco oraciones que responda la pregunta con los datos.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Un informe describe los 142 países de `gapminder` en 2007 con estas tres oraciones:
+
+> El país típico tiene un PIB per cápita de 11 680 dólares. La correlación entre el PIB per cápita y la esperanza de vida es de 0.68, es decir, el 68% de los países ricos tiene una vida más larga. En todos los países con un PIB per cápita mayor a 10 000 dólares, la esperanza de vida supera los 70 años.
+
+i)  Comprueba cada oración con R. Calcula también la mediana del PIB per cápita y el número de países que están por debajo de la media.
+ii) Indica qué oraciones tienen una cifra equivocada y cuáles tienen una cifra correcta mal interpretada.
+iii) Haz un gráfico de dispersión de las dos variables. ¿Qué muestra que la correlación no describe?
+iv) Escribe una versión corregida.

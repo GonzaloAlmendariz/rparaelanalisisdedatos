@@ -79,6 +79,16 @@ iii) Intencional, no probabilístico. Permite conocer con detalle la experiencia
 
 Comprueba tres puntos en tu respuesta: que la unidad de observación coincida con lo que se mide, que la selección incluya algún mecanismo aleatorio si quieres generalizar y que los dos análisis utilicen las variables de la pregunta. Este diseño permite detectar una asociación, pero no demuestra que el tiempo de viaje cause la insatisfacción.
 
+### Revisión {.unnumbered .unlisted}
+
+**11.** El informe tiene un problema de selección, uno de interpretación del tamaño y uno de causalidad.
+
+i)  Respondieron personas que usan Facebook, siguen la página de la municipalidad y decidieron contestar. Quedaron fuera quienes no usan esa red, y es probable que las personas molestas con el servicio tuvieran más motivos para responder.
+ii) No. Una muestra más grande reduce la variación por azar, pero si la forma de seleccionar excluye a una parte de la población, el resultado seguirá alejado de ella. Una muestra aleatoria de 400 vecinos daría mejor información que 4200 respuestas voluntarias.
+iii) Los camiones de limpieza podrían pasar con menos frecuencia por las zonas alejadas. En ese caso, la insatisfacción se debería al servicio que reciben y no a la distancia.
+
+> De las 4200 personas que respondieron voluntariamente la encuesta en Facebook, el 78% está insatisfecho con la limpieza de las calles. El resultado describe a quienes respondieron y no se puede extender a todo el distrito, porque la muestra no se seleccionó al azar. Entre quienes respondieron, la insatisfacción es mayor en las personas que viven lejos del parque central, y los datos no permiten saber por qué.
+
 ## Capítulo 2: Fundamentos de R {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -163,6 +173,22 @@ round(participacion - promedio, 1)
 > Entre 2012 y 2022, la participación electoral promedio de la región fue de 70.2%. Solo dos de las seis elecciones, las de 2014 y 2018, superaron ese valor. La de 2018 tuvo la participación más alta, 8.1 puntos por encima del promedio, y la de 2016 la más baja, 4.4 puntos por debajo. Los datos no permiten saber por qué la participación aumentó en esos dos años.
 
 La diferencia entre dos porcentajes se expresa en puntos porcentuales. Escribir "8.1% más" indicaría otra cantidad: un aumento relativo respecto de 70.2.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Los tres problemas son la condición, el total y el vector que se promedia. `notas > 11` deja fuera a las dos personas que obtuvieron exactamente 11, el curso tiene 8 estudiantes y no 10, y `mean(notas)` promedia a todo el curso y no solo a quienes aprobaron.
+
+```{r}
+notas = c(14, 9, 11, 17, 8, 11, 15, 12)
+
+aprobados = notas[notas >= 11]
+length(aprobados) / length(notas) * 100
+mean(aprobados)
+```
+
+> Aprobaron 6 de los 8 estudiantes del curso (75%). Las personas aprobadas obtuvieron un promedio de 13.3 puntos.
+
+Con pocos datos, contar a mano es una forma rápida de comprobar el código. Con muchos, se puede probar primero con un vector pequeño cuyo resultado ya se conoce.
 
 ## Capítulo 3: Integración {.unnumbered}
 
@@ -257,6 +283,25 @@ andinos %>%
 > Entre 1952 y 2007, el Perú fue el país andino donde más aumentó la esperanza de vida: pasó de 43.9 a 71.4 años, un incremento de 27.5. Le siguieron Ecuador (26.6) y Bolivia (25.1). Los tres países que más avanzaron eran los que partían de los niveles más bajos en 1952. Aun así, en 2007 Bolivia seguía teniendo la esperanza de vida más baja del grupo (65.6 años) y Chile, la más alta (78.6 años).
 
 El país con el mayor aumento y el país con el nivel más alto son distintos, y el párrafo debe dejar claro de cuál se habla.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** La segunda línea reemplaza cada valor faltante por 0. Supone que esas localidades no tienen ningún ingreso, cuando en realidad no sabemos cuánto tienen. El promedio de todas las regiones baja.
+
+```{r}
+bienestar %>% 
+  group_by(region) %>% 
+  summarise(
+    con_ceros = mean(replace_na(ingreso_mensual, 0)),
+    solo_registrados = mean(ingreso_mensual, na.rm = TRUE),
+    porcentaje_faltante = mean(is.na(ingreso_mensual)) * 100
+  ) %>% 
+  arrange(solo_registrados)
+```
+
+La conclusión no se mantiene. Con los valores registrados, el Centro tiene uno de los dos promedios más altos (2537), casi igual al del Oeste (2538). El error lo afecta más porque tiene el mayor porcentaje de valores faltantes, 6.5%, y cada uno se contó como cero.
+
+Reemplazar por el promedio de toda la base acercaría entre sí los promedios de las regiones y haría que los ingresos parecieran variar menos de lo que varían. Con un 5% de valores faltantes el cambio sería pequeño. En cualquier caso, el informe debe indicar cuántos valores faltan y qué se hizo con ellos.
 
 ## Capítulo 4: Estadística descriptiva {.unnumbered}
 
@@ -360,6 +405,37 @@ dos_periodos %>%
 
 Un aumento de la media no informa sobre la dispersión, por lo que ambas medidas se reportan juntas. En Oceanía la base solo incluye dos países y su desviación estándar no permite sacar conclusiones.
 
+### Revisión {.unnumbered .unlisted}
+
+**11.** Se comprueba cada oración con los datos de 2007:
+
+```{r}
+gapminder_2007 %>% 
+  summarise(media = mean(gdpPercap),
+            mediana = median(gdpPercap),
+            bajo_la_media = sum(gdpPercap < mean(gdpPercap)),
+            correlacion = cor(gdpPercap, lifeExp))
+
+gapminder_2007 %>% 
+  filter(gdpPercap > 10000, lifeExp < 70) %>% 
+  select(country, lifeExp, gdpPercap)
+```
+
+```{r}
+#| fig-asp: 0.6
+gapminder_2007 %>% 
+  ggplot(aes(x = gdpPercap, y = lifeExp)) +
+  geom_point(alpha = 0.6, color = "#7486EE") +
+  labs(x = "PIB per cápita (dólares)", 
+       y = "Esperanza de vida (años)")
+```
+
+La primera oración usa una cifra correcta con una interpretación equivocada. La media es 11 680 dólares, pero 95 de los 142 países están por debajo de ella, porque unos pocos países muy ricos la elevan. La mediana, 6124 dólares, describe mejor a un país típico. La segunda también interpreta mal una cifra correcta: una correlación de 0.68 no es un porcentaje de países. La tercera es falsa, porque hay cuatro países que no la cumplen.
+
+El gráfico muestra que la relación es curva. La esperanza de vida aumenta mucho entre los países de menor PIB per cápita y casi nada entre los más ricos. La correlación resume la relación como si fuera una recta.
+
+> En 2007, la mitad de los 142 países tenía un PIB per cápita menor a 6124 dólares. Los países con un PIB per cápita mayor tienden a tener una esperanza de vida más alta (correlación de 0.68), sobre todo entre los de menores ingresos. Hay excepciones: Botsuana, Guinea Ecuatorial, Gabón y Trinidad y Tobago superan los 10 000 dólares y su esperanza de vida es menor a 70 años.
+
 ## Capítulo 5: Probabilidad {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -437,6 +513,39 @@ La dispersión simulada (1.06) es muy cercana a la que indica la fórmula del er
 
 Se escribe 209 porque `pbinom()` incluye el valor indicado: al restar la probabilidad de 209 o menos queda la de 210 o más. El capítulo 6 convierte este razonamiento en un contraste de hipótesis.
 
+### Revisión {.unnumbered .unlisted}
+
+**11.** Los porcentajes calculados con los datos son distintos de los del informe:
+
+```{r}
+media = mean(internet$tiempo)
+desviacion = sd(internet$tiempo)
+
+# Según la distribución normal
+pnorm(11, media, desviacion) * 100
+(1 - pnorm(40, media, desviacion)) * 100
+
+# Según los datos
+mean(internet$tiempo < 11) * 100
+mean(internet$tiempo > 40) * 100
+min(internet$tiempo)
+```
+
+```{r}
+#| fig-asp: 0.55
+internet %>% 
+  ggplot(aes(x = tiempo)) +
+  geom_histogram(binwidth = 2, fill = "#7486EE", color = "white") +
+  labs(x = "Horas semanales en redes sociales", 
+       y = "Personas")
+```
+
+Ninguna persona dedica menos de 11 horas, que es el valor mínimo de la base. Más de 40 horas dedican 14 personas, el 0.7%, unas ocho veces lo que indica el informe. El analista supuso que las horas siguen una distribución normal, y el histograma muestra una cola larga hacia la derecha.
+
+En el capítulo, la distribución normal describe las medias de muchas muestras de 2000 personas. Según el Teorema del Límite Central, esas medias se distribuyen de forma aproximadamente normal aunque las horas de cada persona no lo hagan. Antes de usar `pnorm()` hay que preguntarse si se describe a las personas o a las medias.
+
+> En la muestra, ninguna persona dedica menos de 11 horas semanales a las redes sociales y 14 de 2000 (0.7%) dedican más de 40.
+
 ## Capítulo 6: Estadística inferencial {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -508,6 +617,24 @@ mean(bienestar$acceso_a_servicios < 85) * 100
 > En las 1020 localidades analizadas, el acceso promedio a servicios básicos es de 87.4%. Se rechaza la hipótesis de que el promedio poblacional sea igual a la meta de 85% (p-valor menor que 0.001). Con un 95% de confianza, el promedio se encuentra entre 86.7% y 88.2%, es decir, entre 1.7 y 3.2 puntos por encima de la meta. La diferencia es estadísticamente significativa, aunque moderada. Además, 368 localidades (36.1%) tienen un acceso menor a 85%, un dato que el promedio no muestra.
 
 Un p-valor muy pequeño indica que la diferencia difícilmente se debe al azar, pero no que sea grande. Con más de mil casos, incluso diferencias pequeñas pueden resultar significativas.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Los cálculos muestran que un resultado así es esperable aunque no ocurra nada especial en ese distrito:
+
+```{r}
+# Contrastes con p-valor menor que 0.05 que se esperan por azar
+20 * 0.05
+
+# Probabilidad de encontrar al menos uno
+1 - 0.95^20
+```
+
+Si la aprobación fuera del 50% en los 20 distritos, esperaríamos un p-valor menor que 0.05 en uno de ellos, y la probabilidad de encontrar al menos uno sería del 64%. La segunda oración confunde el p-valor con la probabilidad de que el resultado se deba al azar. El valor de 0.03 indica con qué frecuencia se obtendría un resultado igual o más extremo si la aprobación real fuera del 50%.
+
+> Se evaluó la aprobación de los alcaldes en 20 distritos. En 19 no se encontró evidencia de que fuera distinta del 50%. En el distrito restante el p-valor fue de 0.03. Al realizar 20 contrastes, un resultado como este puede aparecer por azar, así que debe tomarse como un indicio. Para comprobarlo se propone realizar una nueva encuesta en ese distrito, con una muestra más grande.
+
+Informar solo el resultado significativo oculta los otros 19, que son necesarios para interpretarlo. Otra opción es usar un nivel de significancia más exigente. La corrección de Bonferroni, por ejemplo, divide 0.05 entre los 20 contrastes, y 0.03 queda muy por encima de 0.0025.
 
 ## Capítulo 7: Comparación de grupos {.unnumbered}
 
@@ -613,6 +740,40 @@ t.test(satisfaccion ~ zona, data = satisfaccion)
 
 El capítulo 8 presenta la regresión múltiple, que permite analizar la zona y el ingreso en un mismo modelo.
 
+### Revisión {.unnumbered .unlisted}
+
+**11.** Se calcula la diferencia de cada estudiante y se comparan las dos pruebas:
+
+```{r}
+diferencias = rendimiento$después - rendimiento$antes
+
+mean(rendimiento$antes)
+mean(rendimiento$después)
+
+# Estudiantes que subieron y que bajaron su puntaje
+sum(diferencias > 0)
+sum(diferencias < 0)
+```
+
+```{r}
+#| fig-asp: 0.5
+ggplot(tibble(diferencias), aes(x = diferencias)) +
+  geom_histogram(binwidth = 3, fill = "#7486EE", color = "white") +
+  labs(x = "Cambio en el puntaje", y = "Estudiantes")
+```
+
+```{r}
+shapiro.test(diferencias)$p.value
+t.test(diferencias)
+wilcox.test(diferencias, conf.int = TRUE, exact = FALSE)
+```
+
+La primera oración no se sostiene, porque 7 de los 50 estudiantes bajaron su puntaje. La segunda es correcta. La tercera confunde el p-valor con el tamaño de la diferencia: un p-valor pequeño indica que el cambio promedio difícilmente se debe al azar, y su tamaño se lee en los 9.3 puntos y en su intervalo. La recomendación tampoco se sostiene. No hubo un grupo de comparación, así que el aumento pudo deberse a la práctica con el examen o a las clases regulares. Además, los estudiantes se inscribieron por decisión propia y podían estar más motivados que los demás.
+
+La prueba de Shapiro-Wilk rechaza la normalidad de las diferencias, y el histograma muestra un grupo pequeño de estudiantes que bajó su puntaje. Con 50 casos, la prueba t sigue siendo razonable para la media. La prueba de Wilcoxon lleva a la misma conclusión, por lo que la decisión no depende de la prueba elegida.
+
+> El puntaje promedio de los 50 participantes pasó de 48.4 a 57.7 puntos, un aumento de 9.3 puntos (intervalo de confianza del 95% de 7.1 a 11.5). Subieron su puntaje 43 estudiantes y lo bajaron 7. Como no hubo un grupo de comparación, estos datos no permiten atribuir el cambio al programa. Para evaluarlo se propone asignar al azar a los estudiantes interesados a un grupo que lo reciba y a otro que no, y comparar el cambio de ambos.
+
 ## Capítulo 8: Regresión {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -708,3 +869,54 @@ plot(modelo_ingreso, which = 1)
 > En una muestra de 500 personas, la edad es la única característica del modelo que se asocia de forma significativa con el ingreso. Por cada año adicional, el ingreso aumenta en promedio 50.1 unidades, con la educación y el género constantes (p-valor menor que 0.001). No hay evidencia de que el ingreso difiera entre los niveles educativos ni entre los géneros: sus p-valores son mayores que 0.7. El $R^2$ ajustado es de 0.462, es decir, el modelo explica cerca del 46% de la variabilidad del ingreso. Los datos son observacionales y pueden faltar variables relevantes, como la experiencia laboral o la ocupación, que suelen variar con la edad. Por esa razón, la asociación no demuestra que cumplir años cause un mayor ingreso.
 
 Los residuos se reparten alrededor de cero sin formar una curva marcada, lo que es compatible con una relación lineal. Que la educación no resulte significativa en estos datos no implica que carezca de relación con el ingreso en otras poblaciones.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** La clasificación depende de lo que se sabe sobre el tema. Esta es una respuesta razonable:
+
+i)  El ingreso del hogar y las calificaciones en secundaria son anteriores a la beca y pueden influir tanto en recibirla como en los ingresos posteriores, así que son confusoras. Haber terminado la universidad es una variable intermedia, porque la beca facilita terminarla y el título aumenta los ingresos. Tener ahorros a los 35 años es una consecuencia de ambas: depende del ingreso a los 30 y también de la beca, que evita deudas de estudio.
+ii) Por el ingreso del hogar y las calificaciones en secundaria.
+iii) El $R^2$ ajustado indica si el modelo describe mejor los ingresos, y no si el coeficiente de la beca responde la pregunta del estudio. Los ahorros harían aumentar el $R^2$ ajustado porque están muy relacionados con el ingreso, pero distorsionarían la comparación.
+iv) Respondería cuánto se diferencian los ingresos de becados y no becados entre personas que coinciden en haber terminado o no la universidad. Si la beca aumenta los ingresos sobre todo porque permite terminar la carrera, ese coeficiente sería pequeño aunque la beca fuera muy útil.
+
+**12.** Se ajustan los dos modelos y se revisan los residuos del primero:
+
+```{r}
+modelo_lineal = lm(lifeExp ~ gdpPercap, data = gapminder_2007)
+modelo_log = lm(lifeExp ~ log(gdpPercap), data = gapminder_2007)
+```
+
+```{r}
+#| fig-asp: 0.6
+gapminder_2007 %>% 
+  ggplot(aes(x = gdpPercap, y = lifeExp)) +
+  geom_point(alpha = 0.5, color = "#7486EE") +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, 
+              color = "#958B90") +
+  geom_smooth(method = "lm", formula = y ~ log(x), se = FALSE, 
+              color = "#A0134F") +
+  labs(x = "PIB per cápita (dólares)", 
+       y = "Esperanza de vida (años)")
+```
+
+```{r}
+#| fig-asp: 0.7
+#| r_base: true
+plot(modelo_lineal, which = 1)
+```
+
+```{r}
+range(gapminder_2007$gdpPercap)
+
+summary(modelo_lineal)$r.squared
+summary(modelo_log)$r.squared
+
+# Cambio esperado cuando el PIB per cápita se duplica
+unname(coef(modelo_log)[2] * log(2))
+```
+
+Los residuos forman una curva, porque la esperanza de vida aumenta rápido entre los países de menor PIB per cápita y despacio entre los más ricos. El p-valor pequeño indica que hay una relación, y no que una recta sea la forma adecuada de describirla. La predicción para 60 000 dólares está fuera del rango de los datos, cuyo máximo es 49 357. El $R^2$ de 46.1% es la proporción de la variabilidad que explica el modelo, y no el porcentaje de países en los que acierta. Con el logaritmo, sube a 65.4%.
+
+> En 2007, los países con mayor PIB per cápita tenían una esperanza de vida más alta. La relación no es lineal: la diferencia entre países es grande cuando el PIB per cápita es bajo y pequeña cuando es alto. Según un modelo con el logaritmo del PIB per cápita, que explica el 65.4% de la variabilidad, un país con el doble de PIB per cápita que otro tiene una esperanza de vida 5.0 años mayor, en promedio. Los datos llegan hasta 49 357 dólares y no permiten hacer predicciones más allá de ese valor. Tampoco demuestran que aumentar el PIB per cápita alargue la vida.
+
+La conclusión que se mantiene con ambos modelos es la dirección de la relación. La cifra de 0.64 años por cada 1000 dólares solo aparece si se supone una recta.
