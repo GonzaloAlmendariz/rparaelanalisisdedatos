@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cubierta de R para el análisis de datos</title>
+<style>
+/* Medidas en milímetros. generar.py escribe el ancho del lomo en --lomo. */
+@font-face { font-family: Literata; src: url(letras/literata-400.woff2); font-weight: 400; }
+@font-face { font-family: Literata; src: url(letras/literata-600.woff2); font-weight: 600; }
+@font-face { font-family: Inter; src: url(letras/inter-500.woff2); font-weight: 500; }
+:root {
+  --lomo: 28mm; --sangre: 3mm;
+  --vino: #4A0C2B; --crema: #F6E3AE;
+}
+@page { size: calc(346mm + var(--lomo)) 246mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: Inter; }
+.cubierta { position: relative; width: calc(346mm + var(--lomo)); height: 246mm; overflow: hidden; }
+.cara { position: absolute; top: 0; height: 246mm; width: 173mm; overflow: hidden; }
+.atras { left: 0; } .frente { right: 0; }
+.cara img { position: absolute; display: block; }
+.lomo { position: absolute; top: 0; left: 173mm; width: var(--lomo); height: 246mm; }
+.lomo div { position: absolute; top: 14mm; left: 50%; width: 218mm; height: 12mm; margin-left: 6mm;
+  transform: rotate(90deg); transform-origin: 0 0; display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.lomo .t { font: 600 17pt Literata; } .lomo .a { font: 500 10.5pt Inter; }
+.texto { position: absolute; left: 18mm; right: 15mm; top: 7.5mm; color: #FFF4DC; }
+.texto p { font: 400 9.3pt/4.5mm Literata; text-align: justify; hyphens: auto; }
+.texto p + p { margin-top: 2mm; }
+.cierre { position: absolute; left: 18mm; bottom: 11mm; width: 91mm; color: #FFF4DC; font: 500 7.6pt/3.8mm Inter; text-align: justify; hyphens: auto; }
+.cierre .datos { margin-top: 2mm; text-align: left; hyphens: none; }
+.isbn { position: absolute; right: 15mm; bottom: 11mm; width: 39mm; height: 27mm; background: #fff; color: #333;
+  font: 500 7pt/3.6mm Inter; display: flex; align-items: center; justify-content: center; text-align: center; }
+/* Portada: la ilustración original completa, sin agregados */
+.frente img { height: 246mm; right: 0; top: 0; }
+
+/* Contraportada: ilustración arriba y franja con el texto abajo */
+.atras .marco { position: absolute; inset: 0 0 128mm 0; overflow: hidden; }
+.atras img { height: 246mm; right: 0; top: -78mm; }
+.franja { position: absolute; left: 0; right: 0; bottom: 0; height: 128mm; background: var(--vino); }
+.cubierta { background: var(--vino); }
+.lomo { background: var(--vino); color: var(--crema); }
+</style>
+</head>
+<body>
+<div class="cubierta">
+  <div class="cara atras">
+    <div class="marco"><img src="ilustraciones/contraportada.jpg" alt=""></div>
+    <div class="franja">
+      <div class="texto">
+        <p>La estadística permite obtener conclusiones a partir de datos y saber cuánta certeza tienen. Este libro te invita a aprenderla desde sus conceptos fundamentales y a ponerla en práctica con R, un lenguaje de programación gratuito y de uso extendido.</p>
+        <p>El recorrido comienza con el planteamiento de un estudio y con una idea central: una muestra bien elegida puede representar a toda una población. Una vez reunidos los datos, aprenderás a resumirlos y a reconocer cuánto varían. Esa variación da paso a la probabilidad, con la que podrás estimar lo que ocurre en la población, evaluar si la diferencia entre dos grupos podría deberse al azar y, finalmente, estudiar la relación entre variables.</p>
+        <p>El libro está pensado como una clase: los conceptos se explican a partir de ejemplos y gráficos, y desde ellos se llega a las fórmulas. En ese camino te acompaña Flor, un personaje que aplica lo aprendido en cada capítulo para investigar quiénes confían en el Congreso del Perú. También contarás con la Datáfora interactiva, una plataforma para explorar los conceptos y reforzar tus conocimientos con ejemplos, visualizaciones y simulaciones.</p>
+        <p>Si bien este libro está orientado a las ciencias sociales y usa ejemplos de ese campo, invito a leerlo a estudiantes de cualquier carrera y a toda persona que quiera entender la estadística y emprender sus propios análisis.</p>
+      </div>
+      <div class="cierre">
+        <p>Gonzalo Almendariz Villanueva es bachiller en Ciencia Política por la Universidad Nacional Mayor de San Marcos. Trabaja en el diseño y el análisis de estudios por encuesta, y ha dictado cursos de estadística y R en la misma universidad y en otros espacios de formación.</p>
+        <p class="datos">gonzaloalmendariz.github.io/rparaelanalisisdedatos<br>Ilustraciones: Rafaela Prado</p>
+      </div>
+    </div>
+    <div class="isbn">Espacio para el<br>código de barras<br>de la segunda edición</div>
+  </div>
+  <div class="lomo"><div><span class="t">R para el análisis de datos</span><span class="a">Gonzalo Almendariz Villanueva</span></div></div>
+  <div class="cara frente"><img src="ilustraciones/portada.jpg" alt=""></div>
+</div>
+</body>
+</html>
