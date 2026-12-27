@@ -2,35 +2,61 @@
 // Uso, desde la carpeta del libro: node _extensions/datafora/pruebas/retos.js
 global.window = global;
 const d = require("path").join(__dirname, "..") + "/";
-for (const f of ["estadistica","datos","base","sim-descriptiva","sim-probabilidad","sim-inferencia","sim-comparacion","sim-regresion","retos"])require(d+f+".js");
+for (const f of ["estadistica","datos","base","sim-descriptiva","sim-probabilidad","sim-inferencia","sim-comparacion","sim-regresion","sim-modelo","retos"])require(d+f+".js");
 const {SIMS,RETOS}=Datafora;
-// Un estado que logra cada meta, en el orden de retos.js (el primer reto es siempre una pregunta)
+// Media de los precios, con la precisión del control
+const MEDIA = 10 + Math.round(SIMS["recta-regresion"].calcular({ a: 10, b: 0 }).res.reduce((s, r, i, v) => s + r / v.length, 0) * 10) / 10;
+// Un estado que logra cada meta, en el orden de retos.js (el primer reto es una pregunta y el último, una revisión)
 const S = {muestreo:[,{metodo:"conveniencia",n:120},{metodo:"estratificado",n:90}],
   "verbos-dplyr": [,{av:6,orden:"asc"},{av:6,filtro:"africa"}],
+  "datos-faltantes": [, { motivo: "educacion", trato: "estimar", falta: 0.4 }, { trato: "media", falta: 0.6 }],
   "centro-dispersion": [,{x7:9000},{x1:0}],
+  "forma-distribucion": [, { datos: "dos" }, { extra: 8 }],
   histograma: [,{serie:"pib",ancho:5000},{ancho:20}],
+  "graficos-escalas": [, { inicio: 45 }, { variable: "paises", forma: "torta" }],
+  "tablas-contingencia": [, { continente: "3", nivel: "2" }, { baja: 60 }],
 correlacion:[,{r:0,n:10,atipico:true,ax:4,ay:4},{r:.9,n:20,atipico:true,ax:4,ay:-4}],
   "grandes-numeros": [,{dado:"trucado",total:1000}],
   normal: [,{zona:"x",x:63},{zona:"x",x:70,s:20}],
-distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }],
+distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomial", n: 10, p: 0.25, a: 5, b: 10 }],
   "limite-central": [,{n:60},{pob:"bimodal",n:30,total:1000}],
   "intervalos-confianza": [,{n:1050},{nivel:.8,total:1000}],
-  "valor-p": [,{obs:.63,n:750},{total:1000}],
+  "valor-p": [,{obs:.55,n:450},{total:1000}],
   "tipos-error": [,{n:150},{n:300,alfa:.045}],
 "comparar-medias":[,{dif:1,n:75},{dif:3,n:5,de:5}],
+  "comparar-proporciones": [, { a: 60, b: 50, na: 200, nb: 200 }, { a: 55, b: 50, na: 1000, nb: 1000 }],
+  varianzas: [, { na: 45, nb: 10 }, { na: 10, nb: 45 }],
+  "muestras-relacionadas": [, { datos: "simulados", cambio: 4, r: 0.8 }, { datos: "simulados", r: 0, n: 100, semilla: 3 }],
   anova: [,{n:5,entre:1.2,dentro:.8},{entre:.1,dentro:1.6}],
+  "comparaciones-multiples": [, { k: 6 }, { ajuste: "tukey", estudio: 19 }],
+  rangos: [, { extra: 40 }, ],
+  "prueba-fisher": [, { n: 20 }, { a: 90 }],
   "chi-cuadrado": [,{a:49,b:49,c:49},{n:100,a:80,b:50,c:20}],
   bootstrap: [,{n:350}],
   permutacion: [,{n:20}],
-  "recta-regresion": [,{a:13.7,b:-2}],
-  "correlacion-pendiente": [,{x:"km",y:"uno"}],
-  "plano-regresion": [,{giro:-26,altura:0},{fija:"tiendas",tiendas:9}]};
+  "recta-regresion": [,{a:13.7,b:-2},{a:MEDIA,b:0}],
+  "correlacion-pendiente": [,{x:"km",y:"uno"},{queda:40}],
+  "plano-regresion": [,{giro:-26,altura:0},{fija:"tiendas",tiendas:9}],
+  residuos: [, { escala: "log" }, { datos: "curva", fuerza: 0.6 }],
+  "variables-categoricas": [, { ref: "2" }, { ref: "1" }],
+  "valores-influyentes": [, { x: 20, y: 0 }, { casos: 200 }],
+  multicolinealidad: [, { n: 300 }, { r: 0.95 }],
+  interaccion: [, { ref: 5 }, { datos: "simulados", rural: 0.8, urbana: 0.6, n: 40 }],
+  "variables-control": [, { fuerza: 1, n: 300 }, { tercera: "intermedia", controla: true }]};
 const fallas = [];
 let total = 0;
-for (const id in SIMS) if (!RETOS[id]) fallas.push(`${id} no tiene retos`);
+for (const id in SIMS) if (!RETOS[id]) fallas.push(`${id} no tiene retos`); else if (RETOS[id].filter((r) => r.caso).length !== 1) fallas.push(`${id} no tiene un reto de revisión`);
 for (const id in RETOS) RETOS[id].forEach((r, i) => {
   total++;
   if (!r.porque) fallas.push(`${id} ${i + 1}: falta la explicación`);
+  if (r.caso) {
+    // La conclusión que se revisa cita cifras de la simulación: tienen que ser las que se ven
+    const sim = Object.create(SIMS[id]), e = { ...sim.estado, ...r.caso };
+    for (const k in r.caso) if (!(k in sim.estado) && id !== "distribuciones") fallas.push(`${id} ${i + 1}: el caso usa ${k}, que no existe`);
+    const d = sim.calcular(e), cifras = sim.cifras(e, d).map((c) => c[1]).join(" ");
+    if (r.dice && !r.dice(e, d, cifras)) fallas.push(`${id} ${i + 1}: las cifras del texto no coinciden con ${cifras}`);
+  }
+  if (r.ops && !(r.pistas && r.pistas.length === r.ops.length && r.pistas.every((t, j) => (j === r.correcta ? t === null : Boolean(t))))) fallas.push(`${id} ${i + 1}: cada respuesta equivocada necesita su orientación`);
   if (!r.cumple) { if (!r.ops[r.correcta]) fallas.push(`${id} ${i + 1}: la respuesta no existe`); return; }
   const cumple = (e) => { const sim = Object.create(SIMS[id]); return Boolean(r.cumple(e, sim.calcular(e))); };
   const inicio = SIMS[id].estado;

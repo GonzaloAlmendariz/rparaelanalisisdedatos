@@ -19,6 +19,13 @@
     return true;
   }
 
+  // La primera simulación con retos pendientes, a partir de una y volviendo al inicio
+  let enOrden = [];
+  function conRetosPendientes(lista, desde) {
+    const i = lista.findIndex((s) => s.id === desde) + 1;
+    return [...lista.slice(i), ...lista.slice(0, i)].find((s) => cuantos(s.id) < (RETOS[s.id] || []).length);
+  }
+
   function crear(etiqueta, clase, html) {
     const el = document.createElement(etiqueta);
     if (clase) el.className = clase;
@@ -29,9 +36,34 @@
   // Cambia la dirección sin agregar un paso al historial
   const ponerDireccion = (d) => { try { history.replaceState(null, "", d); } catch { /* la página no permite cambiarla */ } };
 
-  // "valor p" no se corta al final de una línea
-  const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ");
+  // "valor p" y "5 %" no se cortan al final de una línea
+  const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ").replace(/(\d) %/g, "$1\u00a0%");
   const sinEtiquetas = (t) => crear("p", "", t).textContent;
+
+  // Un enlace puede llevar los valores de la simulación: #correlacion?r=0.5&n=100
+  // Solo se aceptan los que sus controles permiten. "semilla" y "total" repiten el mismo azar.
+  const topes = (base) => ({ semilla: 1e6, total: base.tope || 5000 });
+  function escribirValores(base, estado) {
+    const q = new URLSearchParams();
+    for (const k in estado) if (estado[k] !== base.estado[k]) q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
+    return q.size ? `?${q}` : "";
+  }
+  function leerValores(base, consulta) {
+    const q = new URLSearchParams(consulta), estado = { ...base.estado }, valor = (v) => (typeof v === "function" ? v(estado) : v);
+    const controles = base.controles.filter((c) => c.k && q.has(c.k));
+    for (const c of controles) {
+      const t = q.get(c.k), ops = c.tipo === "lista" ? c.grupos.flatMap(([, o]) => o) : c.ops;
+      if (c.tipo === "interruptor") estado[c.k] = t === "true";
+      else if (ops) { const op = ops.find(([v]) => String(v) === t); if (op) estado[c.k] = op[0]; } else continue;
+      if (base.alCambiar) base.alCambiar(estado, c.k);
+    }
+    for (const c of controles) {
+      const v = Number(q.get(c.k));
+      if (c.tipo === "rango" && Number.isFinite(v) && (!c.si || c.si(estado))) estado[c.k] = Math.max(valor(c.min), Math.min(valor(c.max), v));
+    }
+    for (const [k, tope] of Object.entries(topes(base))) if (k in estado && q.has(k)) { const v = Math.round(Number(q.get(k))); if (v >= 0) estado[k] = Math.min(tope, v); }
+    return estado;
+  }
 
   function montar(caja) {
     const base = SIMS[caja.dataset.sim];
@@ -40,13 +72,15 @@
     const sim = Object.create(base), estado = { ...base.estado }, id = `df${++contador}`;
     // En la página de la Datáfora, recargar conserva los valores y la pestaña
     const enPagina = caja.dataset.nivel === "2", guardado = `datafora-${caja.dataset.sim}`;
-    if (enPagina) try { Object.assign(estado, JSON.parse(sessionStorage.getItem(guardado))); } catch { /* sin almacenamiento se usan los iniciales */ }
+    if (caja.dataset.valores) Object.assign(estado, leerValores(base, caja.dataset.valores));
+    else if (enPagina) try { Object.assign(estado, JSON.parse(sessionStorage.getItem(guardado))); } catch { /* sin almacenamiento se usan los iniciales */ }
     const valor = (v) => (typeof v === "function" ? v(estado) : v);
 
     caja.textContent = "";
     const cabeza = crear("div", "df-cabeza", `<p class="df-marca">Datáfora interactiva</p><div class="df-titulo" role="heading" aria-level="${caja.dataset.nivel || 3}" id="${id}-t">${caja.dataset.titulo}</div>`);
     if (caja.dataset.enlace) {
-      const a = crear("a", "df-enlace", caja.dataset.enlaceTexto);
+      const a = crear("a", "df-enlace", caja.dataset.enlaceTexto.replace(" en el libro", "<span>&nbsp;en el libro</span>"));
+      a.setAttribute("aria-label", caja.dataset.enlaceTexto);
       a.href = caja.dataset.enlace;
       cabeza.append(a);
     }
@@ -57,7 +91,8 @@
     const mandos = crear("div", "df-mandos"), guia = crear("div", "df-guia"), retos = crear("div", "df-retos");
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("role", "img");
-    const leyenda = crear("ul", "df-leyenda", (sim.leyenda || []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join(""));
+    const listar = (e = estado) => (typeof sim.leyenda === "function" ? sim.leyenda(e) : sim.leyenda || []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join("");
+    const leyenda = crear("ul", "df-leyenda", listar());
     const nota = crear("p", "df-nota"), cifras = crear("dl", "df-cifras"), lectura = crear("p", "df-lectura");
     const aviso = crear("p", "df-oculto");
     aviso.setAttribute("aria-live", "polite");
@@ -73,12 +108,16 @@
     hoja.setAttribute("role", "tabpanel");
     hoja.append(guia, retos, mandos);
     panel.append(pestanas, hoja);
-    cuerpo.append(vista, apoyo, panel, lectura);
+    // Con el panel al lado, esta columna queda a la vista mientras se recorren los controles
+    const lado = crear("div", "df-lado");
+    lado.append(vista, apoyo, lectura);
+    cuerpo.append(lado, panel);
     for (const [el, k] of [[vista, "resultado"], [pestanas, "pestanas"], [hoja, "controles"]]) el.dataset.ayuda = k;
     const codigo = crear("details", "df-codigo", "<summary>Código en R</summary>");
     const pre = crear("pre"), copiar = crear("button", "df-boton", "Copiar");
     copiar.type = "button";
-    codigo.append(pre, copiar);
+    const archivo = crear("div", "df-archivo");
+    codigo.append(pre, copiar, archivo);
     codigo.dataset.ayuda = "codigo";
     caja.append(cabeza, cuerpo, aviso);
     if (sim.pie) lectura.after(crear("p", "df-pie", sim.pie));
@@ -141,6 +180,21 @@
       };
       cuadro = requestAnimationFrame(mover);
     }
+    // En la explicación, el texto del paso ocupa el lugar de la lectura. En una revisión sin resolver, la lectura daría la respuesta.
+    const enRevision = () => modo === "retos" && verCaso === actual && !(logrados[SIM] || []).includes(actual);
+    // Una pregunta se responde antes de probar: los controles aparecen después de la primera respuesta
+    const porResponder = () => modo === "retos" && Boolean(lista[actual].ops) && respuestas[actual] === undefined && !(logrados[SIM] || []).includes(actual);
+    const ponerLectura = () => { lectura.hidden = modo === "pasos" || enRevision() || porResponder(); mandos.hidden = modo === "pasos" || porResponder(); };
+    // Desplaza la página lo necesario para ver desde un elemento hasta otro, debajo del gráfico cuando este se mantiene fijo
+    function dejarALaVista(desde, hasta) {
+      if (!desde || desde.closest("[hidden]")) return;
+      const vista = caja.querySelector(".df-vista"), fijo = caja.classList.contains("df-fija") && getComputedStyle(vista).position === "sticky";
+      const limite = (fijo ? parseFloat(getComputedStyle(vista).top) + vista.offsetHeight : 64) + 8;
+      const inicio = desde.getBoundingClientRect().top, fin = (hasta || desde).getBoundingClientRect().bottom + 12;
+      const salto = inicio < limite ? inicio - limite : fin > window.innerHeight ? Math.min(fin - window.innerHeight, inicio - limite) : 0;
+      if (Math.abs(salto) > 2) window.scrollTo({ top: window.scrollY + salto, behavior: quieto.matches ? "instant" : "smooth" });
+    }
+    const mostrarHoja = () => { if (modo === "pasos") dejarALaVista(guia.querySelector(".df-navegar"), guia.querySelector(".df-guia-texto")); else if (modo === "retos") dejarALaVista(retos.querySelector(".df-lugares"), retos.querySelector(".df-alternativas") || retos.querySelector(".df-reto-nota")); };
     // Pestañas: explorar con los controles, seguir la explicación o resolver los retos
     let modo = "";
     const direccionActual = () => `#${SIM}${modo === "explorar" ? "" : `/${modo}`}`;
@@ -158,12 +212,11 @@
       hoja.setAttribute("aria-labelledby", `${id}-${modo}`);
       guia.hidden = modo !== "pasos";
       retos.hidden = modo !== "retos";
-      mandos.hidden = modo === "pasos";
-      lectura.hidden = modo === "pasos"; // el texto del paso ocupa su lugar
-      if (enPagina && location.hash.slice(1).split("/")[0] === SIM) ponerDireccion(direccionActual());
+      ponerLectura();
+      if (enPagina && location.hash.slice(1).split(/[/?]/)[0] === SIM) ponerDireccion(direccionActual());
       if (modo === "pasos") irAlPaso(0); else pintar(ancho && medida ? AL_ELEGIR : undefined);
     }
-    pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) abrirModo(b.dataset.modo); });
+    pestanas.addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (b) { abrirModo(b.dataset.modo); mostrarHoja(); } });
     pestanas.addEventListener("keydown", (ev) => {
       const salto = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
       if (!salto) return;
@@ -195,11 +248,12 @@
     }
     guia.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-ir]");
-      if (b) irAlPaso(paso + Number(b.dataset.ir));
+      if (b) { irAlPaso(paso + Number(b.dataset.ir)); mostrarHoja(); }
     });
 
     // Retos: preguntas para anticipar el resultado y metas que se comprueban con la simulación. Se ve uno a la vez
     const respuestas = {};
+    let verCaso = -1, propios = null; // el caso que se está viendo y los valores que había antes
     let actual = Math.max(0, lista.findIndex((_, i) => !(logrados[SIM] || []).includes(i)));
     const marcaLogro = '<svg class="df-logro" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#2e7a4f"/><path d="M4.4 8.3l2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="1.8"/></svg>';
     function ponerRetos() {
@@ -211,26 +265,40 @@
         return `<button type="button" class="df-boton ${vista}" data-opcion="${j}" ${hecho ? `disabled aria-describedby="${id}-porque"` : ""}>${t}</button>`;
       }).join("")}</div>` : "";
       const estadoReto = hecho ? `<p class="df-reto-nota" id="${id}-porque"><b class="df-hecho">Resuelto.</b> ${reto.porque}</p>`
-        : resp !== undefined ? '<p class="df-reto-nota">Esa no es la respuesta. Compruébalo en la simulación y vuelve a intentarlo.</p>'
+        : resp !== undefined ? `<p class="df-reto-nota"><b>No es correcto.</b> ${reto.pistas[resp]}</p>`
           : reto.ops ? "" : '<p class="df-reto-nota">Se resuelve con los controles.</p>';
       const sigue = hecho ? lista.findIndex((_, i) => !hechos.includes(i)) : -1;
-      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div><p class="df-reto-texto">${reto.texto}</p>${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : ""}`);
+      const proxima = hecho && enPagina && sigue < 0 ? conRetosPendientes(enOrden, SIM) : undefined;
+      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div>${reto.caso ? '<p class="df-reto-tipo">Revisión de una conclusión</p>' : ""}<p class="df-reto-texto">${reto.texto}</p>${reto.caso ? `<button type="button" class="df-boton df-ver-caso" data-caso>${verCaso === actual ? "Volver a mis valores" : "Ver el caso en el gráfico"}</button><p class="df-sobre df-que-responder">Evaluación de la conclusión</p>` : ""}${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : hecho && proxima ? `<a class="df-boton df-principal df-otra" href="#${proxima.id}/retos"><span>Más retos</span>${proxima.titulo}</a>` : ""}`);
+      ponerLectura();
     }
     if (lista.length) {
       ponerRetos();
       retos.addEventListener("click", (ev) => {
         const b = ev.target.closest("button");
         if (!b) return;
+        if (b.dataset.caso !== undefined) {
+          cortar();
+          olvidar();
+          if (verCaso === actual) { Object.assign(estado, propios); verCaso = -1; } else { if (verCaso < 0) propios = { ...estado }; Object.assign(estado, base.estado, lista[actual].caso); verCaso = actual; tocado = false; }
+          ponerRetos();
+          retos.querySelector("[data-caso]").focus({ preventScroll: true });
+          pintar(AL_ELEGIR);
+          return;
+        }
         if (b.dataset.ver !== undefined) {
           actual = Number(b.dataset.ver);
           ponerRetos();
           retos.querySelector("[aria-current]").focus({ preventScroll: true });
+          mostrarHoja();
           return;
         }
         const j = Number(b.dataset.opcion), reto = lista[actual], bien = j === reto.correcta;
         if (bien) lograr(SIM, actual); else respuestas[actual] = j;
         ponerRetos();
-        aviso.textContent = bien ? `Correcto. ${sinEtiquetas(reto.porque)}` : "Esa no es la respuesta.";
+        if (bien) pintar();
+        mostrarNota();
+        aviso.textContent = bien ? `Correcto. ${sinEtiquetas(reto.porque)}` : `No es correcto. ${sinEtiquetas(reto.pistas[j])}`;
         (retos.querySelector(`[data-opcion="${j}"]:not(:disabled)`) || retos.querySelector(".df-principal") || retos.querySelector("[aria-current]")).focus({ preventScroll: true });
       });
     }
@@ -242,8 +310,19 @@
         nuevo = true;
         if (modo !== "retos") actual = i;
       });
-      if (nuevo) { ponerRetos(); clearTimeout(voz); aviso.textContent = "Reto resuelto."; }
+      if (!nuevo) return;
+      clearTimeout(voz);
+      aviso.textContent = "Reto resuelto.";
+      // La explicación mueve los controles hacia abajo: espera a que se suelte el que se está usando
+      if (modo === "retos" && pulsado) porMostrar = true; else { ponerRetos(); mostrarNota(); }
     }
+    let pulsado = false, porMostrar = false;
+    caja.addEventListener("pointerdown", () => { pulsado = true; });
+    for (const tipo of ["pointerup", "pointercancel"]) window.addEventListener(tipo, () => {
+      pulsado = false;
+      if (porMostrar) { porMostrar = false; ponerRetos(); mostrarNota(); }
+    });
+    const mostrarNota = () => dejarALaVista(retos.querySelector(".df-reto-nota"), retos.querySelector(".df-principal"));
 
     const acciones = {
       // Agrega casos poco a poco para que se vea cómo se forma el resultado
@@ -337,9 +416,28 @@
       }
       seccion.append(p.el);
     }
-    const inicial = crear("button", "df-discreto df-inicial", "Restablecer valores");
+    const inicial = crear("button", "df-discreto", "Restablecer valores");
     reversible(inicial, () => { tocado = false; Object.assign(estado, base.estado); });
-    mandos.append(inicial);
+    const enlazar = crear("button", "df-discreto", "Copiar enlace"), final = crear("div", "df-final");
+    enlazar.type = "button";
+    enlazar.title = "El enlace abre la simulación con los valores elegidos";
+    enlazar.addEventListener("click", async () => {
+      const pagina = enPagina ? location.href.split("#")[0] : new URL("datafora.html", location.href).href, enlace = `${pagina}#${SIM}${escribirValores(base, estado)}`;
+      try { await navigator.clipboard.writeText(enlace); } catch {
+        // Sin permiso para el portapapeles, se copia desde un campo de texto
+        const campo = crear("textarea", "df-oculto");
+        campo.value = enlace;
+        mandos.append(campo);
+        campo.select();
+        document.execCommand("copy");
+        campo.remove();
+        enlazar.focus({ preventScroll: true });
+      }
+      enlazar.textContent = "Enlace con estos valores copiado";
+      setTimeout(() => { enlazar.textContent = "Copiar enlace"; }, 2000);
+    });
+    final.append(inicial, enlazar);
+    mandos.append(final);
 
     // Dibujo
     // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
@@ -364,7 +462,8 @@
       const nuevos = lista.map(([n, , color]) => n + color).join();
       if (nuevos !== rotulos) {
         rotulos = nuevos;
-        cifras.innerHTML = lista.map(([n, , color]) =>
+        // Un símbolo no queda solo en la última línea del rótulo: "Valor p", "Estadístico F"
+        cifras.innerHTML = lista.map(([n, , color]) => [n.replace(/ (?=(<i>)?[^\s<]{1,3}(<\/i>)?$)/, "\u00a0"), color]).map(([n, color]) =>
           // El color no se separa de la primera palabra
           `<div><dt>${color ? n.replace(/^[^ <]*/, (t) => `<span class="df-junto"><b class="df-color" style="background:${color}"></b>${t}</span>`) : n}</dt><dd></dd></div>`).join("");
       }
@@ -406,18 +505,29 @@
       fijar();
       const frase = sim.lectura(e, d), ayuda = sim.nota && !guiado ? sim.nota(estado) : "";
       lectura.innerHTML = juntar(frase);
+      if (typeof sim.leyenda === "function") leyenda.innerHTML = listar(e);
       nota.textContent = ayuda;
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
-      pre.textContent = sim.codigo(e, d);
+      const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
+      if (pre.textContent !== codigoR) pre.textContent = codigoR;
+      // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
+      const alAzar = /\b(rnorm|runif|rexp|rbinom|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
+      const clave = `${tabla || ""} ${alAzar}`;
+      archivo.hidden = !tabla && !alAzar;
+      if (archivo.dataset.base !== clave) {
+        archivo.dataset.base = clave;
+        archivo.innerHTML = (tabla ? `<a class="df-boton" href="https://github.com/gonzaloalmendariz/rparaelanalisisdedatos/blob/main/datos/${tabla}" target="_blank" rel="noopener">Obtener ${tabla}</a><span>El archivo se guarda en la carpeta <code>datos</code> del proyecto.</span>` : "") +
+          (alAzar ? "<span>El código usa valores al azar y su resultado cambia en cada ejecución. Con <code>set.seed(123)</code> en la primera línea, se repite.</span>" : "");
+      }
       comprobarRetos(d);
-      svg.setAttribute("aria-label", `Gráfico. ${lectura.textContent}`);
+      svg.setAttribute("aria-label", lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : `Gráfico. ${lectura.textContent}`);
       if (enPagina && !guiado) {
         clearTimeout(guardar);
         guardar = setTimeout(() => { try { sessionStorage.setItem(guardado, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }, 250);
       }
       // Los lectores de pantalla anuncian el resultado cuando el control se detiene
-      voz = setTimeout(() => { if (!guiado && caja.contains(document.activeElement)) aviso.textContent = lectura.textContent; }, 700);
+      voz = setTimeout(() => { if (!guiado && !lectura.hidden && caja.contains(document.activeElement)) aviso.textContent = lectura.textContent; }, 700);
     }
 
     // Arrastre dentro del gráfico. Cada arrastre tiene también un control.
@@ -467,41 +577,149 @@
     new ResizeObserver(() => { if (medir()) pintar(); }).observe(svg);
     medir();
     abrirModo(modos.some(([k]) => k === caja.dataset.modo) ? caja.dataset.modo : "explorar");
-    caja.datafora = { estado, pintar, sim, abrirModo, direccion: direccionActual };
+    caja.datafora = { estado, pintar, sim, abrirModo, mostrarHoja, direccion: direccionActual,
+      llevarA(consulta) { cortar(); olvidar(); abrirModo("explorar"); Object.assign(estado, leerValores(base, consulta)); pintar(AL_ELEGIR); } };
   }
+
+  // Al imprimir, los controles no salen: sus valores, el texto del paso o el reto pasan a un bloque que solo se ve en papel
+  function valoresElegidos(caja) {
+    const guia = caja.querySelector(".df-guia");
+    if (guia && !guia.hidden) return `<b>${guia.querySelector(".df-guia-titulo").innerHTML}.</b> ${guia.querySelector(".df-guia-detalle").innerHTML}`;
+    const retos = caja.querySelector(".df-retos");
+    const reto = retos && !retos.hidden ? `<div><b>Reto ${retos.querySelector("[aria-current]").textContent}.</b> ${retos.querySelector(".df-reto-texto").innerHTML}</div>` +
+      [...retos.querySelectorAll("[data-opcion]")].map((b, i) => `<div>${"abcd"[i]}) ${b.innerHTML}</div>`).join("") : "";
+    const campos = (seccion) => [...seccion.querySelectorAll(".df-campo")].filter((c) => !c.closest("[hidden]")).map((c) => {
+      const casilla = c.querySelector("input[type=checkbox]");
+      if (casilla) return `${c.querySelector("label").textContent.trim()}: ${casilla.checked ? "sí" : "no"}.`;
+      const elegida = c.querySelector("select")?.selectedOptions[0].textContent ?? (c.querySelector("input:checked + span") || c.querySelector("output"))?.innerHTML;
+      return elegida ? `${c.querySelector("legend, label").innerHTML}: ${elegida}.` : "";
+    }).filter(Boolean).join(" ");
+    return reto + [...caja.querySelectorAll(".df-mandos:not([hidden]) .df-seccion")].map((seccion) => {
+      const valores = campos(seccion), grupo = seccion.querySelector(".df-sobre");
+      return valores && grupo ? `<b>${grupo.innerHTML}.</b> ${valores}` : valores;
+    }).filter(Boolean).join(" ");
+  }
+  window.addEventListener("beforeprint", () => document.querySelectorAll(".datafora").forEach((caja) => {
+    const lectura = caja.querySelector(".df-lectura");
+    if (!lectura) return;
+    const papel = caja.querySelector(".df-papel") || lectura.parentNode.insertBefore(crear("div", "df-papel"), lectura);
+    papel.innerHTML = valoresElegidos(caja);
+  }));
 
   // Página de la Datáfora: una portada y una simulación a la vez, cada una con su dirección -------------------
   // Miniatura: el mismo gráfico de la simulación, sin sus textos
   function miniatura(id) {
     const sim = Object.create(SIMS[id]), e = { ...sim.estado, ...(sim.miniatura || {}) };
     const { alto, svg } = sim.dibujar(e, sim.calcular(e), 460), clave = `dfm-${id}`;
-    return `<svg viewBox="0 0 460 ${Math.min(alto, 300)}" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${svg.replaceAll("df-recorte", clave)}</svg>`;
+    return `<svg viewBox="0 0 460 ${Math.min(alto, 290)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg.replaceAll("df-recorte", clave)}</svg>`;
   }
+  // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
+  const ALIAS = {
+    muestreo: "muestra aleatoria simple estratificado conglomerados conveniencia sistemático sesgo encuesta población",
+    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
+    "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
+    "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
+    "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma",
+    histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
+    "tablas-contingencia": "tabla cruzada doble entrada bivariado categóricas frecuencias relativas prop.table margin table count porcentajes condicional",
+    "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",
+    correlacion: "Pearson dispersión atípico relación asociación cor scatterplot",
+    "grandes-numeros": "dado azar probabilidad proporción frecuencia",
+    distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",
+    normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm",
+    "limite-central": "TLC distribución muestral error estándar media",
+    "intervalos-confianza": "IC margen de error nivel de confianza cobertura",
+    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba",
+    "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
+    "comparar-medias": "prueba t Student Welch t.test dos grupos independientes",
+    varianzas: "homogeneidad homocedasticidad Levene leveneTest var.equal t.test supuestos error tipo I Student",
+    "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia",
+    "muestras-relacionadas": "pareadas apareadas dependientes prueba t antes después t.test paired",
+    anova: "análisis de varianza F aov tres grupos o más",
+    "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD",
+    rangos: "no paramétrica Mann-Whitney Wilcoxon wilcox.test atípico extremo Kruskal",
+    "prueba-fisher": "fisher.test exacta hipergeométrica tabla 2x2 conteos pequeños no paramétrica corrección por continuidad Yates",
+    "chi-cuadrado": "ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
+    bootstrap: "remuestreo reemplazo intervalo",
+    permutacion: "aleatorización remuestreo etiquetas valor p",
+    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm R2 r cuadrado coeficiente de determinación",
+    "correlacion-pendiente": "regresión coeficiente beta unidades R2",
+    "plano-regresion": "regresión múltiple 3D dos predictores lm R2 r cuadrado",
+    residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo R2 r cuadrado lm homocedasticidad heterocedasticidad",
+    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm",
+    "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",
+    "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico lm",
+    multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple lm",
+    interaccion: "moderación moderadora efecto regresión múltiple lm",
+  };
+  const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function montarPortada(lista, grupos, imagenes) {
     const portada = crear("div", "df-portada");
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
-      <p>Cambia un valor y observa qué ocurre. Muchas simulaciones incluyen una explicación paso a paso, y todas tienen retos.</p>
-      <p class="df-avance"></p></div></div>` +
-      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${Math.min(4, lista.filter((s) => s.capitulo === g).length)}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><h2>${g}</h2></div>
+      <p>Cambia un valor y observa qué ocurre. Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
+      <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
+      <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
+      <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton" data-ir="${i}">${g}</button>`).join("")}</nav>` +
+      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
+    const dibujarMini = (x) => { ver.unobserve(x); if (!x.firstChild) x.innerHTML = miniatura(x.dataset.mini); };
     const ver = new IntersectionObserver((entradas) => {
-      for (const x of entradas) if (x.isIntersecting) { ver.unobserve(x.target); x.target.innerHTML = miniatura(x.target.dataset.mini); }
+      for (const x of entradas) if (x.isIntersecting) dibujarMini(x.target);
     }, { rootMargin: "300px" });
+    window.addEventListener("beforeprint", () => portada.querySelectorAll("[data-mini]").forEach(dibujarMini));
     portada.querySelectorAll("[data-mini]").forEach((x) => ver.observe(x));
+    portada.querySelector(".df-capitulos").addEventListener("click", (ev) => {
+      const boton = ev.target.closest("[data-ir]");
+      if (!boton) return;
+      const grupo = portada.querySelectorAll(".df-grupo")[boton.dataset.ir];
+      grupo.scrollIntoView({ block: "start", behavior: quieto.matches ? "auto" : "smooth" });
+      grupo.querySelector("h2").focus({ preventScroll: true });
+    });
+    // La búsqueda no distingue tildes ni mayúsculas, y todas las palabras tienen que aparecer
+    const campo = portada.querySelector("#df-buscar"), quitar = portada.querySelector(".df-buscar button"), estado = portada.querySelector(".df-buscar [role=status]");
+    const indice = lista.map((s) => [portada.querySelector(`.df-tarjeta[href="#${s.id}"]`), sinTildes([s.titulo, s.resumen, s.capitulo, ALIAS[s.id] || ""].join(" "))]);
+    const filtrar = () => {
+      const palabras = sinTildes(campo.value).split(/\s+/).filter(Boolean), hay = palabras.length > 0;
+      let n = 0;
+      for (const [tarjeta, t] of indice) { const si = palabras.every((x) => (x.length < 3 ? ` ${t} `.includes(` ${x} `) : t.includes(x))); tarjeta.hidden = !si; n += si; }
+      portada.classList.toggle("df-buscando", hay);
+      quitar.hidden = !hay;
+      estado.textContent = !hay ? "" : n ? (n === 1 ? "1 simulación" : `${n} simulaciones`) : "Ninguna simulación coincide. Prueba con el nombre de un concepto o de una función de R.";
+    };
+    campo.addEventListener("input", filtrar);
+    campo.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && campo.value) { ev.preventDefault(); campo.value = ""; filtrar(); }
+      const unica = indice.filter(([t]) => !t.hidden);
+      if (ev.key === "Enter" && campo.value.trim() && unica.length) location.hash = unica[0][0].getAttribute("href");
+    });
+    quitar.addEventListener("click", () => { campo.value = ""; filtrar(); campo.focus(); });
     portada.actualizar = () => {
       let hechos = 0, total = 0;
+      const partes = new Map(); // capítulo: [resueltos, total]
       for (const s of lista) {
         const t = (RETOS[s.id] || []).length, h = Math.min(t, cuantos(s.id));
         hechos += h; total += t;
+        const [a, b] = partes.get(s.capitulo) || [0, 0];
+        partes.set(s.capitulo, [a + h, b + t]);
         portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : `${t} retos`;
       }
+      // El avance de un capítulo aparece desde su primer reto resuelto
+      portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.firstChild.textContent = `Retos resueltos: ${h} de ${t}`;
+        const s = conRetosPendientes(lista.filter((x) => x.capitulo === grupos[i])), a = p.lastChild;
+        a.hidden = !s;
+        if (s) { a.href = `#${s.id}/retos`; a.setAttribute("aria-label", `Continuar con los retos de ${s.titulo}`); }
+      });
+      const s = conRetosPendientes(lista), seguir = portada.querySelector(".df-seguir");
+      seguir.hidden = !s;
+      if (s) { seguir.href = `#${s.id}/retos`; seguir.textContent = hechos ? `Continuar con los retos: ${s.titulo}` : "Empezar con los retos"; }
       portada.querySelector(".df-avance").textContent = `${lista.length} simulaciones. Retos resueltos: ${hechos} de ${total}.`;
     };
     return portada;
   }
   function montarPanel(panel) {
     const lista = JSON.parse(panel.querySelector("script").textContent), titulo = document.title;
+    enOrden = lista;
     const imagenes = panel.dataset.imagenes || new URL("flor/", ORIGEN).href;
     panel.textContent = "";
     const barraPagina = crear("nav", "df-barra"), lugar = crear("div", "df-lugar");
@@ -511,7 +729,7 @@
     barraPagina.innerHTML = `<a class="df-volver" href="#inicio">Todas las simulaciones</a>
       <button type="button" class="df-ayuda" data-recorrido="simulacion" data-pasos="${recorrido.pasos}"><b aria-hidden="true">?</b><span>Ver cómo funciona</span></button>
       <div class="df-elegir"><button type="button" class="df-elegir-boton" data-ayuda="lista" aria-expanded="false" aria-controls="df-menu"><span><small></small><b></b></span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="df-menu" id="df-menu" hidden><div>${grupos.map((g) => { const del = lista.filter((s) => s.capitulo === g); return `<section><p><img src="${imagenes}${del[0].imagen}.webp" alt="">${g}</p><ul>${del.map((s) =>
+      <div class="df-menu" id="df-menu" hidden><div>${grupos.map((g) => { const del = lista.filter((s) => s.capitulo === g); return `<section><p><img src="${imagenes}${del[0].imagen}.webp" alt="" loading="lazy">${g}</p><ul>${del.map((s) =>
         `<li><a href="#${s.id}"><span>${s.titulo}</span><small></small></a></li>`).join("")}</ul></section>`; }).join("")}</div></div></div>`;
     barraPagina.querySelector(".df-ayuda").addEventListener("click", recorrido.iniciar);
     const abridor = barraPagina.querySelector(".df-elegir-boton"), menu = barraPagina.querySelector(".df-menu"), opciones = [...menu.querySelectorAll("a")];
@@ -544,9 +762,9 @@
     const portada = montarPortada(lista, grupos, imagenes);
     panel.append(barraPagina, lugar, portada);
     const cajas = {};
-    let primera = true, altura = 0;
+    let primera = true, altura = 0, anterior;
     function abrir() {
-      const [id, modo] = decodeURIComponent(location.hash.slice(1)).split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
+      const [ruta, consulta] = decodeURIComponent(location.hash.slice(1)).split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
       if (s && !portada.hidden) altura = window.scrollY;
       panel.classList.toggle("df-en-portada", !s);
       portada.hidden = Boolean(s);
@@ -554,31 +772,43 @@
       if (!s) {
         portada.actualizar();
         document.title = titulo;
-        if (!primera) window.scrollTo(0, altura);
+        if (!primera) window.scrollTo({ top: altura, behavior: "instant" });
+        // La tarjeta de la que se vuelve queda a la vista
+        const tarjeta = anterior && portada.querySelector(`.df-tarjeta[href="#${anterior}"]`), r = tarjeta && tarjeta.getBoundingClientRect();
+        if (r && r.height && (r.top < 60 || r.bottom > window.innerHeight)) tarjeta.scrollIntoView({ block: "center", behavior: "instant" });
       } else {
         if (!cajas[s.id]) {
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
-          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", ...(modo ? { modo } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
+          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
           bloque.append(caja, pie);
           cajas[s.id] = bloque;
           lugar.append(bloque);
           montar(caja);
         } else {
-          const { abrirModo, direccion } = cajas[s.id].querySelector(".datafora").datafora;
+          const { abrirModo, direccion, llevarA } = cajas[s.id].querySelector(".datafora").datafora;
+          if (consulta) llevarA(consulta);
           if (["pasos", "retos"].includes(modo)) abrirModo(modo);
           ponerDireccion(direccion());
         }
         document.title = `${s.titulo}. ${titulo}`;
         // Al pasar de una simulación a otra se vuelve al comienzo
         const y = panel.getBoundingClientRect().top + window.scrollY - 90;
-        if (!primera && window.scrollY > y) window.scrollTo(0, y);
+        if (!primera && window.scrollY > y) window.scrollTo({ top: y, behavior: "instant" });
+        // Un acceso a los retos termina en el enunciado, que en el teléfono queda bajo el gráfico
+        if (!primera && modo) requestAnimationFrame(() => requestAnimationFrame(() => cajas[s.id].querySelector(".datafora").datafora.mostrarHoja()));
       }
       if (s) {
         abridor.querySelector("small").textContent = s.capitulo;
         abridor.querySelector("b").textContent = s.titulo;
         opciones.forEach((a, k) => { if (k === i) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
       }
+      // Con el teclado, el foco sigue en la simulación abierta o vuelve a su tarjeta
+      if (!primera && !document.activeElement.offsetParent) {
+        const destino = s ? cajas[s.id].querySelector(".df-titulo") : portada.querySelector(`.df-tarjeta[href="#${anterior}"]`);
+        if (destino) { if (s) destino.tabIndex = -1; destino.focus({ preventScroll: true }); }
+      }
+      anterior = s && s.id;
       primera = false;
     }
     window.addEventListener("hashchange", abrir);

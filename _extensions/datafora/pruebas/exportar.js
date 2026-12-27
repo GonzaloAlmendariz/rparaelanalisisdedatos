@@ -59,4 +59,133 @@ probar(`unname(${tabla}$statistic)`, c.chi);
 probar(`${tabla}$p.value`, c.p);
 probar(`${tabla}$expected[3, 2]`, c.esperados[2][1]);
 probar(`${xy}scale(y)[4, 1]`, E.estandarizar(y)[3]);
+// Residuos y supuestos, con la base completa de viviendas (la web guarda la distancia con un decimal y el precio con dos)
+global.window = global;
+for (const f of ["datos", "base", "sim-regresion", "sim-modelo"]) require(`../${f}.js`);
+const { SIMS } = global.Datafora, calcular = (id, cambios) => SIMS[id].calcular({ ...SIMS[id].estado, ...cambios });
+const base = 'v = read.csv("datos/taiwan_casas.csv"); v = data.frame(x = round(v$dist_to_mrt_m, 1), y = round(v$price_twd_msq, 2)); ';
+for (const [escala, x] of [["original", "x"], ["log", "log(x)"]]) {
+  const m = calcular("residuos", { escala });
+  probar(`${base}summary(lm(y ~ ${x}, v))$r.squared`, m.r2);
+  probar(`${base}unname(predict(lm(y ~ ${x}, v), data.frame(x = 6488)))`, m.estimado);
+}
+// Variables de control: la pendiente que resulta de restar el promedio de cada grupo es la del modelo con la variable
+for (const tercera of ["confusora", "intermedia", "consecuencia"]) {
+  const m = calcular("variables-control", { tercera, n: 60 });
+  const d = `x = c(${m.x}); y = c(${m.y}); g = factor(c(${m.g})); `;
+  probar(`${d}unname(coef(lm(y ~ x))[2])`, m.simple.pendiente);
+  probar(`${d}unname(coef(lm(y ~ x + g))[2])`, m.dentro.pendiente);
+  probar(`${d}summary(lm(y ~ x))$adj.r.squared`, m.r2[0]);
+  probar(`${d}summary(lm(y ~ x + g))$adj.r.squared`, m.r2[1]);
+}
+// Datos faltantes: media, desviación estándar y recta con quienes respondieron
+require("../sim-descriptiva.js");
+for (const motivo of ["azar", "educacion", "ingreso"]) {
+  const m = calcular("datos-faltantes", { motivo, trato: "media", n: 60 }), z = calcular("datos-faltantes", { motivo, trato: "estimar", n: 60 });
+  const d = `x = c(${m.x}); y = c(${m.y}); y[c(${m.falta.map((f) => (f ? "TRUE" : "FALSE"))})] = NA; `;
+  probar(`${d}mean(y, na.rm = TRUE)`, m.observada);
+  probar(`${d}sd(ifelse(is.na(y), mean(y, na.rm = TRUE), y))`, m.de);
+  const estima = `${d}m = lm(y ~ x); w = ifelse(is.na(y), predict(m, data.frame(x)) + sigma(m) * c(${m.ruido}), y); `;
+  probar(`${estima}mean(w)`, z.media);
+  probar(`${estima}sd(w)`, z.de);
+}
+// Comparaciones múltiples: valores críticos y probabilidad de al menos un error. La integral se compara con seis decimales.
+require("../sim-comparacion.js");
+for (const [k, n] of [[3, 10], [4, 30], [5, 20], [6, 60]]) {
+  const [m] = ["ninguno", "bonferroni", "tukey"].map((ajuste) => calcular("comparaciones-multiples", { k, n, ajuste })), seis = (v) => Math.round(v * 1e6) / 1e6, est = m.actual;
+  probar(`round(ptukey(qt(0.975, ${m.gl}) * sqrt(2), ${k}, ${m.gl}), 6)`, seis(1 - m.alguno.ninguno));
+  probar(`round(qtukey(0.95, ${k}, ${m.gl}) / sqrt(2), 6)`, seis(m.critico.tukey));
+  probar(`qt(1 - 0.025 / choose(${k}, 2), ${m.gl})`, m.critico.bonferroni);
+  probar(`round(ptukey(qt(1 - 0.025 / choose(${k}, 2), ${m.gl}) * sqrt(2), ${k}, ${m.gl}), 6)`, seis(1 - m.alguno.bonferroni));
+  probar(`y = c(${est.grupos.flat()}); g = factor(rep(1:${k}, each = ${n})); sigma(lm(y ~ g)) * sqrt(2 / ${n})`, est.ee);
+}
+// Interacción: los tres modelos con la base del capítulo 8 y con datos simulados
+for (const datos of ["libro", "simulados"]) for (const [modelo, f] of [["una", "i"], ["aditivo", "i + z"], ["interaccion", "i * z"]]) {
+  const m = calcular("interaccion", { datos, modelo, ref: 2, n: 80 }), A = m.ajuste[modelo];
+  const d = `d = data.frame(i = c(${m.x}), y = c(${m.y}), z = factor(c(${m.z}))); m = lm(y ~ ${f}, d); `;
+  probar(`${d}unname(diff(predict(m, data.frame(i = 2, z = factor(0:1)))))`, m.brecha);
+  probar(`${d}summary(m)$adj.r.squared`, A.r2);
+  probar(`${d}summary(m)$coefficients["i", 1]`, m.R[0].b);
+  probar(`${d}summary(m)$coefficients["i", 2]`, A.ee[0]);
+  if (modelo === "interaccion") { probar(`${d}summary(m)$coefficients["i:z1", 2]`, m.eeInter); probar(`${d}summary(m)$coefficients["i:z1", 4]`, m.p); }
+}
+// Muestras relacionadas: las dos pruebas t
+for (const datos of ["libro", "simulados"]) {
+  const m = calcular("muestras-relacionadas", { datos }), d = `t.test(c(${m.despues}), c(${m.antes}), paired = `;
+  for (const [k, v] of [["pares", "TRUE"], ["grupos", "FALSE"]]) {
+    probar(`unname(${d}${v})$statistic)`, m[k].t);
+    probar(`${d}${v})$p.value`, m[k].p);
+    probar(`${d}${v})$conf.int[1]`, m[k].desde);
+    probar(`${d}${v})$stderr`, m[k].ee);
+  }
+}
+// Gráficos y escalas: los valores guardados son los de gapminder.csv
+for (const [variable, f] of [["vida", "tapply(g$lifeExp, g$continent, mean)"], ["pib", "tapply(g$gdpPercap, g$continent, mean)"], ["paises", "table(g$continent)"]])
+  calcular("graficos-escalas", { variable }).v.forEach((v, i) => probar(`g = subset(read.csv("datos/gapminder.csv"), year == 2007); signif(unname(c(${f})[${i + 1}]), 7)`, Number(v.toPrecision(7))));
+// Valores y rangos
+for (const n of [3, 6, 10]) for (const [dif, extra] of [[0, 0], [6, 0], [6, 40], [12, 60]]) {
+  const { a, b, t, u } = calcular("rangos", { n, dif, extra }), va = `c(${a})`, vb = `c(${b})`;
+  probar(`wilcox.test(${vb}, ${va})$p.value`, u.p); probar(`unname(wilcox.test(${vb}, ${va})$statistic)`, u.w); probar(`t.test(${vb}, ${va})$p.value`, t.p);
+}
+// Comparación de proporciones
+probar('with(read.csv("datos/votantes.csv"), sum(zona == "urbana" & apoyo != "no"))', calcular("comparar-proporciones", {}).u.x);
+probar('with(read.csv("datos/votantes.csv"), sum(zona == "rural" & apoyo != "no"))', calcular("comparar-proporciones", {}).r.x);
+for (const caso of [{}, { a: 60, b: 50, na: 200, nb: 200 }, { a: 30, b: 45, na: 60, nb: 900 }, { a: 50, b: 50, na: 100, nb: 100 }]) {
+  const d = calcular("comparar-proporciones", caso), prueba = `prop.test(c(${d.u.x}, ${d.r.x}), c(${d.u.n}, ${d.r.n}), correct = FALSE)`;
+  probar(`${prueba}$p.value`, d.p); probar(`${prueba}$conf.int[1]`, d.desde); probar(`${prueba}$conf.int[2]`, d.hasta);
+}
+// Variables categóricas: los coeficientes con cada referencia. Los datos de la simulación están redondeados.
+require("../sim-modelo.js");
+for (const [modelo, x] of [["simple", ""], ["control", "x + n_convenience + "]]) for (const ref of ["0", "1", "2"]) {
+  const d = calcular("variables-categoricas", { modelo, ref });
+  const m = `h = read.csv("datos/taiwan_casas.csv"); h$x = round(h$dist_to_mrt_m, 1); h$y = round(h$price_twd_msq, 2); h$a = relevel(factor(h$house_age_years), ref = ${Number(ref) + 1}); m = lm(y ~ ${x}a, h); `;
+  d.filas.forEach((f, i) => { const k = `nrow(coef(summary(m))) - ${1 - i}`; probar(`${m}coef(summary(m))[${k}, 1]`, f.v); probar(`${m}coef(summary(m))[${k}, 2]`, f.ee); probar(`${m}coef(summary(m))[${k}, 4]`, f.p); probar(`${m}confint(m)[${k}, 1]`, f.desde); });
+  probar(`${m}summary(m)$adj.r.squared`, d.m.r2);
+}
+// Asimetría y curtosis, con y sin un caso agregado
+for (const [datos, x] of [["vida", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$lifeExp'], ["pib", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$gdpPercap'], ["exponencial", "qexp(ppoints(1000))"], ["colas", "qt(ppoints(1000), 5)"], ["dos", "c(qnorm(ppoints(500), -2), qnorm(ppoints(500), 2))"]]) for (const extra of [0, -5]) {
+  const d = calcular("forma-distribucion", { datos, extra, medida: "asimetria" });
+  const m = `x = ${x}; ${datos === "pib" ? "x = round(x); " : ""}s = sqrt(mean((x - mean(x))^2)); ${extra ? `x = c(x, mean(x) + ${extra} * s); ` : ""}z = (x - mean(x)) / sqrt(mean((x - mean(x))^2)); `;
+  probar(`${m}mean(z^3)`, d.f.A); probar(`${m}mean(z^4)`, d.f.K); probar(`${m}sum(z[z < 0]^3) / length(z)`, d.izq); probar(`${m}sum(z[abs(z) > 2]^4) / sum(z^4)`, d.aporte);
+}
+// Prueba exacta de Fisher y la aproximación del chi-cuadrado
+for (const [a, b, n] of [[80, 30, 10], [90, 30, 10], [40, 40, 10], [10, 0, 30], [60, 50, 100], [80, 30, 50], [20, 40, 100]]) {
+  const d = calcular("prueba-fisher", { a, b, n }), m = `m = matrix(c(${d.a}, ${n - d.a}, ${d.b}, ${n - d.b}), 2, byrow = TRUE); `;
+  probar(`${m}fisher.test(m)$p.value`, d.fisher); probar(`${m}suppressWarnings(chisq.test(m, correct = FALSE)$p.value)`, d.chi); probar(`${m}suppressWarnings(chisq.test(m)$p.value)`, d.corregido); probar(`${m}min(suppressWarnings(chisq.test(m))$expected)`, d.minimo);
+}
+// Valores influyentes: apalancamiento, residuo estandarizado y distancia de Cook
+for (const [x, y, casos] of [[19, 30, 20], [7, 98, 10], [0, 40, 50]]) {
+  const d = calcular("valores-influyentes", { x, y, casos, semilla: 4 }), m = `x = c(${[...d.x, x].join(",")}); y = c(${[...d.y, y].join(",")}); m = lm(y ~ x); `;
+  probar(`${m}coef(m)[2]`, d.con.pendiente); probar(`${m}tail(hatvalues(m), 1)`, d.h); probar(`${m}tail(rstandard(m), 1)`, d.res); probar(`${m}tail(cooks.distance(m), 1)`, d.cook);
+}
+// Multicolinealidad: coeficientes, errores, valores p y VIF con los datos simulados
+for (const [r, n, semilla] of [[0.9, 60, 1], [0, 30, 2], [0.95, 90, 3]]) {
+  const s = Datafora.SIMS.multicolinealidad, d = calcular("multicolinealidad", { r, n, semilla }), y = d.x1.map((v, i) => 20 + 2 * v + 2 * d.x2[i] + s.memoria.ruido[i]);
+  const m = `a = c(${d.x1.join(",")}); b = c(${d.x2.join(",")}); y = c(${y.join(",")}); m = lm(y ~ a + b); k = coef(summary(m)); `;
+  probar(`${m}k[2, 1]`, d.b1); probar(`${m}k[3, 1]`, d.b2); probar(`${m}k[2, 2]`, d.ee); probar(`${m}k[2, 4]`, d.p1); probar(`${m}summary(m)$r.squared`, d.r2); probar(`${m}1 / (1 - cor(a, b)^2)`, d.vif); probar(`${m}sqrt(sum(vcov(m)[2:3, 2:3]))`, d.eeSuma);
+}
+// Tablas de contingencia: conteos y porcentajes con varios límites
+for (const [baja, alta] of [[50, 70], [45, 80], [60, 65], [55, 75]]) {
+  const d = calcular("tablas-contingencia", { baja, alta, continente: "2", nivel: "1" });
+  const t = `g = read.csv("datos/gapminder.csv"); g = g[g$year == 2007, ]; t = table(g$continent, cut(g$lifeExp, c(0, ${baja}, ${alta}, Inf))); `;
+  d.tabla.forEach((f, i) => f.forEach((n, j) => probar(`${t}t[${i + 1}, ${j + 1}]`, n)));
+  probar(`${t}prop.table(t)[3, 2]`, d.n / d.entre.total); probar(`${t}prop.table(t, 1)[3, 2]`, d.n / d.entre.fila); probar(`${t}prop.table(t, 2)[3, 2]`, d.n / d.entre.columna);
+}
+// Prueba t clásica y de Welch en el estudio a la vista
+for (const caso of [{}, { na: 45, nb: 10, semilla: 3 }, { na: 5, nb: 60, da: 4, db: 20 }]) {
+  const d = calcular("varianzas", caso), datos = `c(${d.a}), c(${d.b})`;
+  probar(`t.test(${datos}, var.equal = TRUE)$p.value`, d.visto.clasica.p); probar(`t.test(${datos}, var.equal = TRUE)$stderr`, d.visto.clasica.ee);
+  probar(`t.test(${datos})$p.value`, d.visto.welch.p); probar(`t.test(${datos})$stderr`, d.visto.welch.ee);
+}
+// Resultados que las simulaciones muestran con las bases del libro
+{
+  const g = 'g = read.csv("datos/gapminder.csv"); g = g[g$year == 2007, ]; ', c = 'c = read.csv("datos/taiwan_casas.csv"); c$km = round(c$dist_to_mrt_m, 1) / 1000; c$price_twd_msq = round(c$price_twd_msq, 2); ';
+  const D = global.DataforaDatos, orden = [...D.vida].sort((a, b) => a - b);
+  probar(`${g}mean(g$lifeExp)`, E.media(D.vida)); probar(`${g}median(g$lifeExp)`, (orden[70] + orden[71]) / 2);
+  const p = calcular("correlacion-pendiente", { x: "km" });
+  probar(`${c}coef(lm(price_twd_msq ~ km, c))[[2]]`, p.pendiente); probar(`${c}cor(c$km, c$price_twd_msq)`, p.r);
+  const m = E.plano(D.casas.map((v) => v[0] / 1000), D.casasTiendas, D.casas.map((v) => v[1]));
+  probar(`${c}coef(lm(price_twd_msq ~ km + n_convenience, c))[[2]]`, m.b1); probar(`${c}coef(lm(price_twd_msq ~ km + n_convenience, c))[[3]]`, m.b2);
+  probar(`${c}summary(lm(price_twd_msq ~ km + n_convenience, c))$r.squared`, m.r2);
+}
 console.log(JSON.stringify(casos));
