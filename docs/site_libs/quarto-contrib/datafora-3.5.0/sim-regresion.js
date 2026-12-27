@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, nube, quieta, intervalos } = window.Datafora;
 
   const f1 = (v) => num(v, 1);
 
@@ -90,44 +90,79 @@
       if (mas < 0.05) return "La recta está muy cerca de la de mínimos cuadrados.";
       return `Los residuos son las distancias verticales entre cada vivienda y la recta. La suma de sus cuadrados es ${num(d.sce / AJUSTE.sce, 1)} veces la mínima posible.`;
     },
-    codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n\n# Suma de cuadrados de la recta elegida\nresiduos = casas$price_twd_msq -\n  (${Number(e.a.toFixed(1))} + ${e.b < 0 ? `(${Number(e.b.toFixed(1))})` : Number(e.b.toFixed(1))} * casas$distancia_km)\nsum(residuos^2)\n\n# Recta de mínimos cuadrados\nlm(price_twd_msq ~ distancia_km, data = casas)`,
+    codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n\n# Suma de cuadrados de la recta elegida, con las 414 viviendas\nresiduos = casas$price_twd_msq -\n  (${Number(e.a.toFixed(1))} + ${e.b < 0 ? `(${Number(e.b.toFixed(1))})` : Number(e.b.toFixed(1))} * casas$distancia_km)\nsum(residuos^2)\n\n# Recta de mínimos cuadrados\nlm(price_twd_msq ~ distancia_km, data = casas)`,
     pie: "La simulación usa 40 de las 414 viviendas del capítulo 8. Con la base completa, las sumas de cuadrados son mayores.",
   };
 
   // Correlación y pendiente ------------------------------------------------------------------------------------------
   const DIST_U = { m: ["Metros", 1000, "metros", 0, "metro más"], km: ["Kilómetros", 1, "kilómetros", 0, "kilómetro más"] };
   const PRECIO_U = { diez: ["10\u00a0000 TWD", 1, "10\u00a0000 TWD/m²", "decenas de miles de TWD"], uno: ["TWD", 10000, "TWD/m²", "TWD"] };
+  const decimalesPendiente = (d) => (Math.abs(d.pendiente) < 0.1 ? 4 : Math.abs(d.pendiente) < 100 ? 1 : 0);
+  const OTRA = { m: "km", km: "m" };
+  // Las 414 viviendas, para obtener la misma pendiente y la misma correlación que en el capítulo 8
+  const KM_414 = window.DataforaDatos.casas.map((c) => c[0] / 1000), PRECIO_414 = window.DataforaDatos.casas.map((c) => c[1]);
+  const RECTA_414 = E.regresion(KM_414, PRECIO_414), MEDIA_KM = E.media(KM_414), MEDIA_PRECIO = E.media(PRECIO_414);
+  // Precios más cerca de la recta: cada residuo se reduce en la misma proporción, así que la pendiente no cambia
+  const acercar = (queda) => (queda === 100 ? PRECIO_414 : PRECIO_414.map((v, i) => { const y = RECTA_414.intercepto + RECTA_414.pendiente * KM_414[i]; return y + (v - y) * queda / 100; }));
+  // Viviendas con un valor por encima de su media y el otro por debajo
+  const OPUESTAS = KM_414.filter((x, i) => (x - MEDIA_KM) * (PRECIO_414[i] - MEDIA_PRECIO) < 0).length;
   SIMS["correlacion-pendiente"] = {
-    estado: { x: "m", y: "diez" },
+    estado: { x: "m", y: "diez", queda: 100 },
     controles: [
       { tipo: "opciones", k: "x", nombre: "Unidad de la distancia", ops: Object.entries(DIST_U).map(([k, v]) => [k, v[0]]) },
       { tipo: "opciones", k: "y", nombre: "Unidad del precio por m²", ops: Object.entries(PRECIO_U).map(([k, v]) => [k, v[0]]) },
+      { tipo: "rango", k: "queda", grupo: "Dispersión", nombre: "Tamaño de los residuos", min: 0, max: 100, paso: 5, fmt: (v) => (v === 100 ? "Datos reales" : pct(v / 100, 0)) },
     ],
     calcular(e) {
-      const fx = DIST_U[e.x][1], fy = PRECIO_U[e.y][1];
-      return { fx, fy, ...E.regresion(KM.map((v) => v * fx), PRECIO.map((v) => v * fy)) };
+      const fx = DIST_U[e.x][1], fy = PRECIO_U[e.y][1], precio = acercar(e.queda);
+      return { fx, fy, precio, ...E.regresion(KM_414.map((v) => v * fx), precio.map((v) => v * fy)) };
     },
-    dibujar(e, d, W) {
+    // En el tercer paso, la distancia pasa a la otra unidad
+    preparar: (e, av) => ({ ...e, queda: 100, x: av > 2.5 ? OTRA[e.x] : e.x }),
+    pasos: [
+      { titulo: "Recta de regresión", texto: "Cada punto es una vivienda. La recta resume cómo cambia el precio esperado con la distancia al metro: las viviendas más lejanas tienden a costar menos." },
+      { titulo: "Pendiente", texto(e, d) { return `Un kilómetro más de distancia equivale a una baja de ${num(-d.pendiente * d.fx, decimalesPendiente({ pendiente: d.pendiente * d.fx }))} ${PRECIO_U[e.y][3]} en el precio esperado. ${e.x === "m" ? `Como la distancia está en metros, la pendiente es esa baja dividida entre 1000: ${num(d.pendiente, decimalesPendiente(d))}.` : `Como la distancia está en kilómetros, esa es la pendiente: ${num(d.pendiente, decimalesPendiente(d))}.`}`; } },
+      { titulo: "Cambio de unidad", texto(e, d) {
+        const otro = { pendiente: e.x === "km" ? d.pendiente / 1000 : d.pendiente * 1000 }, f = decimalesPendiente;
+        return `Con la distancia en ${DIST_U[e.x][2]}, los números del eje se ${e.x === "km" ? "dividen entre" : "multiplican por"} 1000 y la pendiente pasa de ${num(otro.pendiente, f(otro))} a ${num(d.pendiente, f(d))}. Los puntos y la recta no se mueven. Una pendiente pequeña no indica una relación débil.`;
+      } },
+      { titulo: "Correlación", texto: (e, d) => `La correlación compara cada valor con su media y lo expresa en desviaciones estándar, así que no depende de la unidad. ${OPUESTAS} de las ${KM_414.length} viviendas están en los cuadrantes sombreados, con un valor mayor que su media y el otro menor. Por eso la correlación es negativa: ${num(d.r, 2)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
       const alto = this.compacto ? 260 : 330, x0 = 62, x1 = W - 14, y0 = 38, y1 = alto - 50;
-      const sx = escala(0, 4.4 * d.fx, x0, x1), sy = escala(0, 21 * d.fy, y1, y0);
-      let s = ejeY(sy, x0, x1, `Precio (${PRECIO_U[e.y][2]})`) + ejeX(sx, y1, `Distancia al metro (${DIST_U[e.x][2]})`);
-      KM.forEach((x, i) => { s += punto(sx(x * d.fx), sy(PRECIO[i] * d.fy), 4, C.azul, 'fill-opacity="0.85" stroke="#fff" stroke-width="0.8"'); });
-      const y = (x) => d.intercepto + d.pendiente * x;
-      s += camino([[sx(0), sy(y(0))], [sx(4.4 * d.fx), sy(y(4.4 * d.fx))]], C.magenta, 2.6);
+      const sx = escala(0, 6.8 * d.fx, x0, x1), sy = escala(0, 38 * d.fy, y1, y0);
+      // Los números del eje se desvanecen mientras cambia la unidad
+      const cambio = av === undefined ? 1 : 1 - tramo(av, 2.1, 2.48) + tramo(av, 2.52, 2.9);
+      let s = ejeY(sy, x0, x1, `Precio (${PRECIO_U[e.y][2]})`) + capa(cambio, ejeX(sx, y1, `Distancia al metro (${DIST_U[e.x][2]})`));
+      const medias = av === undefined ? 0 : p(3), mx = sx(MEDIA_KM * d.fx), my = sy(MEDIA_PRECIO * d.fy);
+      s += capa(medias, barra(x0, y0, mx - x0, my - y0, C.ocre, 'fill-opacity="0.2"') + barra(mx, my, x1 - mx, y1 - my, C.ocre, 'fill-opacity="0.2"') +
+        linea(mx, y0, mx, y1, C.tinta2, 1.4, 'stroke-dasharray="4 3"') + linea(x0, my, x1, my, C.tinta2, 1.4, 'stroke-dasharray="4 3"') +
+        texto(mx + 5, y0 + 12, "Distancia media") + texto(x1, my - 6, "Precio medio", "end"));
+      s += capa(1, nube(KM_414.map((x, i) => [sx(x * d.fx), sy(d.precio[i] * d.fy)]), 2.8));
+      // Más allá de 6.3 km el precio esperado es apenas menor que 0
+      const y = (x) => d.intercepto + d.pendiente * x, hasta = 6.6 * d.fx * (av === undefined ? 1 : tramo(av, 0.2, 1));
+      s += capa(1 - 0.65 * medias, camino([[sx(0), sy(y(0))], [sx(hasta), sy(y(hasta))]], C.magenta, 2.6));
+      // Avance de un kilómetro y baja del precio esperado
+      const a = 2.7 * d.fx, b = 3.7 * d.fx, baja = av === undefined ? 0 : tramo(av, 1.5, 1.95), lleva = av === undefined ? 0 : tramo(av, 1.05, 1.5);
+      s += capa(av === undefined ? 0 : tramo(av, 1, 1.1) * (1 - medias), linea(sx(a), sy(y(a)), mezcla(sx(a), sx(b), lleva), sy(y(a)), C.tinta, 2) + linea(sx(b), sy(y(a)), sx(b), mezcla(sy(y(a)), sy(y(b)), baja), C.tinta, 2) +
+        capa(lleva * cambio, texto((sx(a) + sx(b)) / 2, sy(y(a)) - 8, e.x === "km" ? "1 km" : "1000 m", "middle", 'font-weight="600"')) +
+        capa(baja, texto(sx(b) + 7, (sy(y(a)) + sy(y(b))) / 2 + 4, `\u2212${num(-d.pendiente * d.fx, decimalesPendiente({ pendiente: d.pendiente * d.fx }))}`, "start", 'font-weight="600"')));
       return { alto, svg: s };
     },
-    decimales: (d) => (Math.abs(d.pendiente) < 0.1 ? 4 : Math.abs(d.pendiente) < 100 ? 1 : 0),
-    cifras(e, d) { return [["Pendiente (\u03b2)", num(d.pendiente, this.decimales(d)), C.magenta], ["Correlación (<i>r</i>)", num(d.r, 2), C.azul]]; },
+    cifras(e, d) { return [["Pendiente (\u03b2)", num(d.pendiente, decimalesPendiente(d)), C.magenta], ["Correlación (<i>r</i>)", num(d.r, 2), C.azul]]; },
     lectura(e, d) {
-      return `Por cada ${DIST_U[e.x][4]}, el precio esperado baja ${num(-d.pendiente, this.decimales(d))} ${PRECIO_U[e.y][3]} por metro cuadrado. Al cambiar la unidad cambia la pendiente, pero no la nube de puntos ni la correlación.`;
+      if (e.queda === 0) return `Sin residuos, todos los puntos están sobre la recta y la correlación es \u22121. La pendiente es la misma que con los datos reales.`;
+      if (e.queda < 100) return `Los residuos se redujeron al ${pct(e.queda / 100, 0)} de su tamaño. La correlación pasa de ${num(RECTA_414.r, 2)} a ${num(d.r, 2)} porque los puntos están más cerca de la recta. La pendiente es la misma: el precio esperado baja lo mismo por cada ${DIST_U[e.x][4]}.`;
+      return `Por cada ${DIST_U[e.x][4]}, el precio esperado baja ${num(-d.pendiente, decimalesPendiente(d))} ${PRECIO_U[e.y][3]} por metro cuadrado. Al cambiar la unidad cambia la pendiente, pero no la nube de puntos ni la correlación.`;
     },
-    codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia = dist_to_mrt_m${e.x === "km" ? " / 1000" : ""},\n         precio = price_twd_msq${e.y === "uno" ? " * 10000" : ""})\n\ncoef(lm(precio ~ distancia, data = casas))\ncor(casas$precio, casas$distancia)`,
-    pie: "La simulación usa 40 de las 414 viviendas del capítulo 8. Con la base completa, los resultados cambian ligeramente.",
+    codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia = dist_to_mrt_m${e.x === "km" ? " / 1000" : ""},\n         precio = price_twd_msq${e.y === "uno" ? " * 10000" : ""})\n\ncoef(lm(precio ~ distancia, data = casas))${e.queda < 100 ? `\n\n# Residuos reducidos al ${e.queda}\u00a0%\nmodelo = lm(precio ~ distancia, data = casas)\ncasas$precio = fitted(modelo) + ${e.queda / 100} * resid(modelo)\ncoef(lm(precio ~ distancia, data = casas))` : ""}\ncor(casas$precio, casas$distancia)`,
+    pie: "Los datos son las 414 viviendas del capítulo 8.",
   };
 
   // Plano de regresión ------------------------------------------------------------------------------------------------
-  // 60 de las 414 viviendas: [distancia en metros, tiendas cercanas, precio]. Sus coeficientes, en el modelo
-  // simple y en el múltiple, casi coinciden con los de la base completa.
+  // El gráfico muestra 60 de las 414 viviendas: [distancia en metros, tiendas cercanas, precio].
+  // El plano se calcula con las 414, para obtener los coeficientes y el R² del capítulo 8.
   const CASAS_3D = [[2185, 3, 6.9], [330, 5, 15.67], [3171, 0, 14.1], [4082, 0, 4.66], [171, 7, 14.67],
     [258, 9, 10.98], [279, 7, 14.49], [4067, 0, 5.54], [640, 5, 12.34], [1009, 0, 6.29], [384, 5, 18.37],
     [279, 7, 17.37], [1806, 2, 9.41], [4067, 0, 3.9], [462, 0, 10.8], [1717, 2, 6.96], [384, 5, 17.79],
@@ -139,7 +174,7 @@
     [4082, 0, 6.05], [757, 3, 11.1], [1736, 2, 7.84], [519, 5, 10.5], [1415, 1, 8.02], [289, 5, 12.74],
     [373, 8, 11.95], [105, 5, 15.67], [339, 9, 13.59], [217, 7, 12.41], [170, 1, 11.29], [2288, 3, 7.02], [431, 10, 14.67]];
   const D3 = CASAS_3D.map((c) => c[0] / 1000), T3 = CASAS_3D.map((c) => c[1]), P3 = CASAS_3D.map((c) => c[2]);
-  const PLANO = E.plano(D3, T3, P3), SIMPLE = E.regresion(D3, P3);
+  const PLANO = E.plano(KM_414, window.DataforaDatos.casasTiendas, PRECIO_414), SIMPLE = RECTA_414;
   const KM_MAX = 4.4, TIENDAS_MAX = 10, PRECIO_MAX = 21, ALTO_3D = 1.7; // el piso mide 2 de lado
   const RAD = Math.PI / 180;
   const esperado = (km, t) => PLANO.a + PLANO.b1 * km + PLANO.b2 * t;
@@ -204,26 +239,34 @@
         q += une(ver(-1, vf, Z(p)), ver(1, vf, Z(p)), C.suave, 1) + une(ver(uf, -1, Z(p)), ver(uf, 1, Z(p)), C.suave, 1);
       }
       // Rótulos: cada eje aparece cuando se ve lo bastante largo
-      const eje = (largo) => tramo(largo, 0.35, 0.6), rotulos = [];
+      const eje = (largo) => tramo(largo, 0.35, 0.6), rotulos = [], puestos = [];
+      // Un número se atenúa cuando se acerca a otro rótulo ya puesto
+      const poner = (x, y, t, ancla, fuerza) => {
+        const w = t.length * 7, x0 = ancla === "end" ? x - w : x - w / 2;
+        const aire = Math.min(99, ...puestos.map((q) => Math.max(q.x0 - x0 - w, x0 - q.x0 - q.w, Math.abs(q.y - y) - 9)));
+        if (fuerza > 0.3) puestos.push({ x0, y, w });
+        return capa(tramo(aire, -1, 4), texto(x, y, t, ancla));
+      };
       const ancho = (t) => t.length * 3.4 + 4, cabe = (x, t) => Math.max(ancho(t), Math.min(W - ancho(t), x));
       const ejePiso = (lista, a, b, nombre) => {
         // Los rótulos se alejan del piso en perpendicular al borde
         const medio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], largo = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, lado = Math.sign(medio[0] - cx) || 1;
         const ny = Math.abs(b[0] - a[0]) / largo, nx = lado * Math.sqrt(1 - ny * ny), aparte = lado * 9 * ny * Math.min(1, Math.abs(medio[0] - cx) / 40);
-        let r = "";
-        for (const [t, p] of lista) r += texto(p[0] + nx * 16 + aparte, p[1] + ny * 14 + 4, t, "middle");
         const d = 36 + ancho(nombre) * Math.abs(nx);
         // Si el borde queda vertical, el nombre pasa a su extremo de arriba para no tapar los puntos
         const sube = tramo(Math.abs(nx), 0.75, 0.98), punta = a[1] < b[1] ? a : b;
-        r += texto(cabe(mezcla(medio[0] + nx * d + aparte, punta[0], sube), nombre), mezcla(medio[1] + ny * d + 4, punta[1] - 16, sube), nombre, "middle", 'class="df-eje"');
-        rotulos.push(capa(eje(largo / (2 * s)), r));
+        const xn = cabe(mezcla(medio[0] + nx * d + aparte, punta[0], sube), nombre), yn = mezcla(medio[1] + ny * d + 4, punta[1] - 16, sube), fuerza = eje(largo / (2 * s));
+        if (fuerza > 0.3) puestos.push({ x0: xn - ancho(nombre), y: yn, w: 2 * ancho(nombre) });
+        // Primero se ubican los nombres de los ejes y después los números
+        return () => rotulos.push(capa(fuerza, lista.map(([t, p]) => poner(p[0] + nx * 16 + aparte, p[1] + ny * 14 + 4, t, "middle", fuerza)).join("") + texto(xn, yn, nombre, "middle", 'class="df-eje"')));
       };
-      ejePiso([0, 1, 2, 3, 4].map((km) => [num(km), ver(U(km), -vf, 0)]), ver(-1, -vf, 0), ver(1, -vf, 0), "Distancia (km)");
-      ejePiso([0, 2, 4, 6, 8, 10].map((t) => [num(t), ver(-uf, V(t), 0)]), ver(-uf, -1, 0), ver(-uf, 1, 0), "Tiendas cercanas");
+      const numeros = [ejePiso([0, 1, 2, 3, 4].map((km) => [num(km), ver(U(km), -vf, 0)]), ver(-1, -vf, 0), ver(1, -vf, 0), "Distancia (km)"),
+        ejePiso([0, 2, 4, 6, 8, 10].map((t) => [num(t), ver(-uf, V(t), 0)]), ver(-uf, -1, 0), ver(-uf, 1, 0), "Tiendas cercanas")];
       const [ui, vi] = [cg > 0 ? -1 : 1, sg > 0 ? -1 : 1]; // esquina que queda a la izquierda
       let precio = une(ver(ui, vi, 0), ver(ui, vi, ALTO_3D), C.tinta, 1);
-      for (const p of [0, 5, 10, 15, 20]) { const a = ver(ui, vi, Z(p)); precio += texto(a[0] - 8, a[1] + 4, num(p), "end"); }
+      for (const p of [0, 5, 10, 15, 20]) { const a = ver(ui, vi, Z(p)); precio += poner(a[0] - 8, a[1] + 4, num(p), "end", eje(ch)); }
       rotulos.push(capa(eje(ch), precio + texto(2, 14, "Precio (10\u00a0000 TWD/m²)", "start", 'class="df-eje"')));
+      for (const f of numeros) f();
       q += une(ver(-1, -vf, 0), ver(1, -vf, 0), C.tinta, 1) + une(ver(-uf, -1, 0), ver(-uf, 1, 0), C.tinta, 1);
       // Cada vivienda queda entera a un lado del plano: las de atrás se dibujan antes y las de adelante, después
       const fija = e.fija !== "ninguna", atenua = av === undefined ? 1 : tramo(av, 4, 4.15);
@@ -275,8 +318,8 @@
     leyenda: [[C.azul, "Vivienda"], [C.magenta, "Plano de regresión"], [C.ocre, "Residuo"]],
     cifras: () => [["Distancia (\u03b2\u2081)", num(PLANO.b1, 1), C.magenta], ["Tiendas (\u03b2\u2082)", num(PLANO.b2, 1), C.magenta], ["<i>R</i>²", num(PLANO.r2, 2)]],
     lectura(e, d) {
-      if (e.fija === "tiendas") return `Entre las viviendas con ${plural(Math.round(e.tiendas), "tienda cercana", "tiendas cercanas")}, el precio esperado baja ${num(-PLANO.b1, 1)} por cada kilómetro más. La línea sube o baja según las tiendas, pero su pendiente no cambia.`;
-      if (e.fija === "km") return `Entre las viviendas a ${num(e.km, 1)} km del metro, el precio esperado sube ${num(PLANO.b2, 1)} por cada tienda más. La línea sube o baja según la distancia, pero su pendiente no cambia.`;
+      if (e.fija === "tiendas") return `Entre las viviendas con ${plural(Math.round(e.tiendas), "tienda cercana", "tiendas cercanas")}, el precio esperado baja ${num(-PLANO.b1, 1)} decenas de miles de TWD por cada kilómetro más. La línea sube o baja según las tiendas, pero su pendiente no cambia.`;
+      if (e.fija === "km") return `Entre las viviendas a ${num(e.km, 1)} km del metro, el precio esperado sube ${num(PLANO.b2, 1)} decenas de miles de TWD por cada tienda más. La línea sube o baja según la distancia, pero su pendiente no cambia.`;
       if (Math.abs(d.frente) < 0.035) return "Desde aquí el plano se ve como una recta, y los residuos son las distancias verticales a esa recta.";
       if (cerca(e, 0)) return `De frente solo se ven la distancia y el precio, como en la regresión simple. Sin las tiendas en el modelo, la pendiente de la distancia sería ${num(SIMPLE.pendiente, 1)}.`;
       if (cerca(e, 90)) return "De frente solo se ven las tiendas y el precio, como en la regresión simple.";
@@ -287,6 +330,6 @@
         : e.fija === "km" ? `\n\n# Precio esperado a la misma distancia\npredict(modelo, data.frame(distancia_km = ${Number(e.km.toFixed(1))}, n_convenience = 0:10))` : "";
       return `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n\nmodelo = lm(price_twd_msq ~ distancia_km + n_convenience, data = casas)\ncoef(modelo)${nuevas}\n\n# Gráfico que gira al arrastrarlo\nlibrary(plotly)\nplot_ly(casas, x = ~distancia_km, y = ~n_convenience, z = ~price_twd_msq,\n        type = "scatter3d", mode = "markers", marker = list(size = 3))`;
     },
-    pie: "La simulación usa 60 de las 414 viviendas del capítulo 8. Con la base completa, los coeficientes cambian ligeramente.",
+    pie: "El plano se calcula con las 414 viviendas del capítulo 8. El gráfico muestra 60 para que se distingan los residuos.",
   };
 })();

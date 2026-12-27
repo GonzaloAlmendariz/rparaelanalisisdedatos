@@ -103,19 +103,22 @@ div.csl-indent {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.4.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/datafora.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.4.0/datafora.css" rel="stylesheet">
+<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -659,7 +662,9 @@ Figura&nbsp;5.9: Proporción de veces que sale un 3 en cinco series de lanzamien
 </div>
 </div>
 <p>En otras palabras, <strong>la precisión de la estimación depende del tamaño de la muestra</strong> (el número de lanzamientos). A medida que el tamaño de la muestra aumenta, es decir, lanzamos el dado más veces, la probabilidad experimental se acerca más a la probabilidad teórica. Esto no solo mejora la precisión de nuestra estimación, sino que también aumenta nuestra confianza en que la probabilidad observada es cercana a la real. Un tamaño de muestra mayor reduce la variabilidad y nos permite hacer inferencias más seguras sobre la probabilidad verdadera, ya que la incertidumbre disminuye con más datos. Comprender esto es fundamental para aventurarnos al núcleo de los siguientes capítulos sobre la estadística inferencial, donde usamos una muestra para estimar parámetros desconocidos de una población más grande.</p>
-<section class="datafora" id="datafora-grandes-numeros" data-sim="grandes-numeros" data-titulo="Ley de los grandes números"><p>Datáfora interactiva: Ley de los grandes números. Esta simulación necesita JavaScript.</p></section>
+<p>En la siguiente simulación puedes lanzar el dado tantas veces como quieras. Lánzalo 10 veces, luego 100 y luego 1000, y compara la proporción de 3 con la probabilidad teórica. Después repite todo con el dado trucado. ¿Cuántos lanzamientos necesitas para darte cuenta de que está trucado?</p>
+<section class="datafora" id="datafora-grandes-numeros" data-sim="grandes-numeros" data-titulo="Ley de los grandes números" data-resultados="[[&quot;Dado trucado, 10 lanzamientos&quot;,&quot;?dado=trucado&quot;],[&quot;Dado trucado, 1000 lanzamientos&quot;,&quot;?dado=trucado&amp;total=1000&quot;]]"><p>Datáfora interactiva: Ley de los grandes números. Esta simulación necesita JavaScript.</p></section>
+<p>En el dado trucado, el 3 sale el 25% de las veces y no el 16.7%. Con diez lanzamientos es casi imposible notarlo, porque el azar produce diferencias de ese tamaño y mucho mayores. Con mil, la diferencia ya es visible. En una encuesta ocurre lo mismo: con pocas personas no podemos distinguir una diferencia real de la variación del azar.</p>
 </section>
 </section>
 <section id="distribuciones-de-probabilidad" class="level2" data-number="5.2">
@@ -711,7 +716,9 @@ Figura&nbsp;5.11: Seis distribuciones de probabilidad
 </ul>
 <p>En las distribuciones discretas, los resultados están representados por barras individuales que muestran la frecuencia de cada resultado específico, mientras que en las distribuciones continuas, los resultados se agrupan en rangos y se muestran como una curva. Esto se debe a que, en una distribución continua, los resultados pueden tomar infinitos valores dentro de un intervalo, y en lugar de asignar una probabilidad exacta a un solo valor, calculamos la probabilidad de que un valor caiga dentro de un rango determinado.</p>
 <p>En las distribuciones discretas, la probabilidad de cada evento se puede calcular como la <strong>altura de la barra</strong> en su correspondiente gráfico. En el caso de las distribuciones continuas, la probabilidad de un rango de valores se calcula como el <strong>área bajo la curva</strong> entre esos valores.</p>
-<section class="datafora" id="datafora-distribuciones" data-sim="distribuciones" data-titulo="Distribuciones de probabilidad"><p>Datáfora interactiva: Distribuciones de probabilidad. Esta simulación necesita JavaScript.</p></section>
+<p>Veamos ambos casos en la siguiente simulación. La distribución binomial cuenta, por ejemplo, cuántas veces sale cara en 10 lanzamientos de una moneda: pon sus dos límites en 5. Luego elige la distribución normal y pon los dos límites en 0. Las dos veces preguntamos por un solo valor, pero ¿por qué una de las probabilidades es 0?</p>
+<section class="datafora" id="datafora-distribuciones" data-sim="distribuciones" data-titulo="Distribuciones de probabilidad" data-resultados="[[&quot;Binomial, solo el valor 5&quot;,&quot;?a=5&amp;b=5&quot;],[&quot;Normal, solo el valor 0&quot;,&quot;?a=0&amp;b=0&amp;dist=normal&amp;m=0&amp;s=2&quot;]]"><p>Datáfora interactiva: Distribuciones de probabilidad. Esta simulación necesita JavaScript.</p></section>
+<p>En la binomial, el 5 tiene su propia barra y su probabilidad es de 24.6%. En la normal, un solo valor no tiene área. Por eso, con una variable continua siempre calculamos la probabilidad de un rango. A continuación veremos con más detalle tres de estas distribuciones: la binomial, la de Poisson y la normal.</p>
 <section id="distribución-binomial" class="level3" data-number="5.2.1">
 <h3 data-number="5.2.1" class="anchored" data-anchor-id="distribución-binomial"><span class="header-section-number">5.2.1</span> Distribución binomial</h3>
 <p>La <strong>distribución binomial</strong> es una distribución discreta que modela el número de éxitos en una serie de experimentos independientes donde cada uno tiene dos posibles resultados (éxito o fracaso). Por ejemplo, podríamos estar interesados en saber cuántas veces sale “cara” al lanzar una moneda 10 veces. Esta distribución es útil para situaciones en las que repetimos un experimento varias veces bajo las mismas condiciones.</p>
@@ -929,7 +936,9 @@ Figura&nbsp;5.20: Porcentaje de los datos a 1, 2 y 3 desviaciones estándar de l
 </div>
 </div>
 </div>
-<section class="datafora" id="datafora-normal" data-sim="normal" data-titulo="Distribución normal"><p>Datáfora interactiva: Distribución normal. Esta simulación necesita JavaScript.</p></section>
+<p>Compruébalo en la siguiente simulación. Deja los límites en una desviación estándar, cambia la media y la desviación estándar, y fíjate en qué cifra se mantiene.</p>
+<section class="datafora" id="datafora-normal" data-sim="normal" data-titulo="Distribución normal" data-resultados="[[&quot;Media 50, desviación estándar 10&quot;,&quot;&quot;],[&quot;Media 60, desviación estándar 5&quot;,&quot;?m=60&amp;s=5&quot;]]"><p>Datáfora interactiva: Distribución normal. Esta simulación necesita JavaScript.</p></section>
+<p>La curva se desplaza, se ensancha o se angosta, pero a menos de una desviación estándar de la media siempre está el 68.3% de los datos. Con dos desviaciones siempre es el 95.4%. Gracias a esto podremos comparar valores de distribuciones distintas con una misma medida, el valor <span class="math inline">\(z\)</span>, que veremos más adelante en este capítulo.</p>
 </section>
 <section id="funciones-para-distribuciones-de-probabilidad" class="level2" data-number="5.4">
 <h2 data-number="5.4" class="anchored" data-anchor-id="funciones-para-distribuciones-de-probabilidad"><span class="header-section-number">5.4</span> Funciones para distribuciones de probabilidad</h2>
@@ -1576,6 +1585,9 @@ Figura&nbsp;5.39: Medias de muestras de tres poblaciones con distinta forma. La 
 </div>
 </div>
 </div>
+<p>En la siguiente simulación puedes extraer las muestras tú mismo de una población asimétrica. Prueba con muestras de 1 caso, luego de 5 y luego de 30. Observa dos cosas: la forma que toma la distribución de las medias y qué tan ancha es.</p>
+<section class="datafora" id="datafora-limite-central" data-sim="limite-central" data-titulo="Teorema del límite central" data-resultados="[[&quot;Muestras de 1 caso&quot;,&quot;?n=1&quot;],[&quot;Muestras de 30 casos&quot;,&quot;?n=30&quot;]]"><p>Datáfora interactiva: Teorema del límite central. Esta simulación necesita JavaScript.</p></section>
+<p>Con muestras de un solo caso, las medias se reparten igual que la población. Con muestras de 30, su distribución se parece mucho a una normal, aunque la población sigue siendo asimétrica. Además es más angosta: las medias quedan cada vez más cerca de la media de la población. Más abajo mediremos ese ancho con el error estándar.</p>
 <p>Este conocimiento abre la puerta a una serie de herramientas estadísticas que se basan en la suposición de que la distribución de nuestras estimaciones (como la media muestral) tiende a una forma normal cuando el tamaño de la muestra es suficientemente grande.</p>
 <p>Gracias al <strong>Teorema del Límite Central</strong>, podemos aplicar métodos de inferencia estadística, como los <strong>intervalos de confianza</strong> y las <strong>pruebas de hipótesis</strong>, para hacer estimaciones sobre parámetros poblacionales. Estos métodos se basan en <strong>la aproximación de la distribución muestral a una distribución normal</strong> cuando el tamaño de la muestra es suficientemente grande. Esto nos permite determinar intervalos de confianza y regiones de rechazo en pruebas de hipótesis (más sobre esto en el próximo capítulo).</p>
 <p>Sabemos que la distribución normal está definida por dos parámetros fundamentales: la <strong>media</strong> y la <strong>desviación estándar</strong>, representadas como <span class="math inline">\(\mu\)</span> y <span class="math inline">\(\sigma\)</span>, respectivamente. La media <span class="math inline">\(\mu\)</span> indica el centro de la distribución, mientras que la desviación estándar <span class="math inline">\(\sigma\)</span> mide la dispersión de los datos alrededor de esa media. Cuando realizamos múltiples simulaciones de muestras y calculamos sus estadísticas (como la media muestral <span class="math inline">\(\bar{x}\)</span>), observamos que estas estadísticas siguen una <strong>distribución muestral</strong>.</p>
@@ -1851,6 +1863,7 @@ z = \frac{x - \mu}{\sigma}
 \]</span></p>
 <p>Este valor indica la variabilidad esperada en la media muestral si se tomaran múltiples muestras de la misma población. Un error estándar pequeño sugiere que la media muestral es un buen estimador de la media poblacional. En la práctica, cuando la desviación estándar de la población es desconocida, se usa la desviación estándar de la muestra (<span class="math inline">\(s\)</span>) como una aproximación.</p>
 <p>En estudios aplicados, la inferencia estadística se basa en la distribución muestral para estimar parámetros poblacionales y hacer afirmaciones sobre una población a partir de una muestra. Gracias al <strong>Teorema del Límite Central</strong>, se puede asumir que la distribución de las medias muestrales es aproximadamente normal, lo que permite calcular intervalos de confianza y realizar pruebas de hipótesis con fundamentos matemáticos sólidos.</p>
+<p><strong>Simulaciones del capítulo:</strong> <a href="prob.html#datafora-grandes-numeros"><em>Ley de los grandes números</em></a>, <a href="prob.html#datafora-distribuciones"><em>Distribuciones de probabilidad</em></a>, <a href="prob.html#datafora-normal"><em>Distribución normal</em></a> y <a href="prob.html#datafora-limite-central"><em>Teorema del límite central</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="5.11">
 <h2 data-number="5.11" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">5.11</span> Ejercicios</h2>
@@ -2030,6 +2043,25 @@ z = \frac{x - \mu}{\sigma}
 <li>Calcula ambos porcentajes directamente con los datos, por ejemplo con <code>mean(internet$tiempo &lt; 11) * 100</code>.</li>
 <li>¿Qué supuso el analista sobre la distribución? Compruébalo con un histograma.</li>
 <li>En el capítulo usamos una distribución normal con estos mismos datos para describir las medias de muchas muestras. ¿Por qué allí sí es adecuada?</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="nivel nivel-codigo">
+<span>Simulación</span><span class="nivel-rango">Ejercicio 12</span>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>En un centro comunitario conviven dos grupos: jóvenes de unos 30 años y adultos mayores de unos 70. La edad media es de 50 años y casi nadie tiene esa edad. Usa la simulación <a href="datafora.html#limite-central?n=1&amp;pob=bimodal"><em>Teorema del límite central</em></a> con la población <em>Bimodal</em>, que también tiene una media de 50 y dos grupos separados.</p>
+<div class="incisos">
+<ol type="i">
+<li>Con muestras de 1 caso, ¿dónde se concentran los valores? ¿Cuántos quedan cerca de 50?</li>
+<li>Cambia el tamaño de la muestra a 30. ¿Qué forma tiene ahora la distribución de las medias? Anota el error estándar en los dos casos.</li>
+<li>Un informe usa una muestra de 30 personas y concluye: “La edad media es de 50 años, con un error estándar de 3.9. La mayoría de las personas tiene entre 46 y 54 años”. ¿Qué parte es correcta y cuál no?</li>
+<li>Escribe una versión corregida del informe.</li>
 </ol>
 </div>
 

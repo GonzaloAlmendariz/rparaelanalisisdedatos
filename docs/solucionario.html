@@ -84,6 +84,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -513,7 +529,7 @@ Respuesta de ejemplo
 11
 </div>
 <div class="ejercicio-cuerpo">
-<p>El informe tiene un problema de selección, uno de interpretación del tamaño y uno de causalidad.</p>
+<p>El informe tiene un problema de selección, uno de interpretación del tamaño y uno de causalidad. Los dos primeros se ven en la simulación <a href="datafora.html#muestreo?metodo=conveniencia&amp;n=30"><em>Métodos de muestreo</em></a>: con el método por conveniencia, pasar de 30 a 120 personas deja un error de más de 20 puntos.</p>
 <div class="incisos">
 <ol type="i">
 <li>Respondieron personas que usan Facebook, siguen la página de la municipalidad y decidieron contestar. Quedaron fuera quienes no usan esa red, y es probable que las personas molestas con el servicio tuvieran más motivos para responder.</li>
@@ -527,6 +543,52 @@ Respuesta de ejemplo
 </div>
 <p>De las 4200 personas que respondieron voluntariamente la encuesta en Facebook, el 78% está insatisfecho con la limpieza de las calles. El resultado describe a quienes respondieron y no se puede extender a todo el distrito, porque la muestra no se seleccionó al azar. Entre quienes respondieron, la insatisfacción es mayor en las personas que viven lejos del parque central, y los datos no permiten saber por qué.</p>
 </div>
+</div>
+</div>
+<div class="nivel nivel-codigo nivel-solucion">
+<span>Simulación</span>
+</div>
+<div class="ejercicio nivel-codigo solucion">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>En la simulación, estas son las distancias medias al valor real:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Opción</th>
+<th style="text-align: center;">Personas</th>
+<th style="text-align: center;">Distancia media</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Aleatorio simple</td>
+<td style="text-align: center;">60</td>
+<td style="text-align: center;">5.0 puntos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Por conglomerados</td>
+<td style="text-align: center;">120</td>
+<td style="text-align: center;">6.3 puntos</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Estratificado</td>
+<td style="text-align: center;">60</td>
+<td style="text-align: center;">4.4 puntos</td>
+</tr>
+</tbody>
+</table>
+<div class="incisos">
+<ol type="i">
+<li>Es común esperar que la muestra más grande sea la más precisa.</li>
+<li>Aquí ocurre lo contrario: con el doble de personas, los conglomerados se alejan más del valor real, como puedes ver en la simulación <a href="datafora.html#muestreo?metodo=conglomerados&amp;n=120"><em>Métodos de muestreo</em></a>.</li>
+<li>Los vecinos de una manzana se parecen entre sí, y encuestar a uno más agrega poca información nueva. Lo que más importa es cuántas manzanas se visitan, y con 120 personas son solo 12.</li>
+<li>Sí. Al incluir la misma cantidad de personas de cada barrio, ningún barrio queda fuera por azar. La mejora depende de que los barrios opinen distinto, como ocurre en este distrito.</li>
+</ol>
+</div>
+<p>El muestreo por conglomerados sigue siendo una buena opción cuando no existe una lista de personas o cuando el ahorro permite visitar muchas más manzanas.</p>
 </div>
 </div>
 </section>
@@ -983,7 +1045,52 @@ Respuesta de ejemplo
 </div>
 </div>
 <p>La conclusión no se mantiene. Con los valores registrados, el Centro tiene uno de los dos promedios más altos (2537), casi igual al del Oeste (2538). El error lo afecta más porque tiene el mayor porcentaje de valores faltantes, 6.5%, y cada uno se contó como cero.</p>
-<p>Reemplazar por el promedio de toda la base acercaría entre sí los promedios de las regiones y haría que los ingresos parecieran variar menos de lo que varían. Con un 5% de valores faltantes el cambio sería pequeño. En cualquier caso, el informe debe indicar cuántos valores faltan y qué se hizo con ellos.</p>
+<p>Reemplazar por el promedio de toda la base acercaría entre sí los promedios de las regiones y haría que los ingresos parecieran variar menos de lo que varían. Es lo que ocurre en la simulación <a href="datafora.html#datos-faltantes?motivo=azar&amp;trato=media"><em>Datos faltantes</em></a>, donde la desviación estándar baja de 831 a 693 soles. Con un 5% de valores faltantes el cambio sería pequeño. En cualquier caso, el informe debe indicar cuántos valores faltan y qué se hizo con ellos.</p>
+</div>
+</div>
+<div class="nivel nivel-codigo nivel-solucion">
+<span>Simulación</span>
+</div>
+<div class="ejercicio nivel-codigo solucion">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>La media real es de 2471 soles. Las medias obtenidas son las siguientes:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Motivo de los datos faltantes</th>
+<th style="text-align: center;">Eliminar</th>
+<th style="text-align: center;">Regresión</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pérdida al azar</td>
+<td style="text-align: center;">2475</td>
+<td style="text-align: center;">2469</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Más educación, menos respuestas</td>
+<td style="text-align: center;">2190</td>
+<td style="text-align: center;">2460</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Más ingreso, menos respuestas</td>
+<td style="text-align: center;">2118</td>
+<td style="text-align: center;">2296</td>
+</tr>
+</tbody>
+</table>
+<div class="incisos">
+<ol type="i">
+<li>Al eliminar las filas, la diferencia es de 4, 281 y 353 soles. Con la regresión es de 2, 11 y 175.</li>
+<li>Basta con eliminar las filas cuando los datos se pierden al azar. La regresión ayuda más en la segunda encuesta, como puedes ver en la simulación <a href="datafora.html#datos-faltantes?motivo=educacion&amp;trato=estimar"><em>Datos faltantes</em></a>.</li>
+<li>En la segunda, la educación explica por qué faltan los datos y se conoce para todas las personas. En la tercera, entre personas con la misma educación también faltan los ingresos más altos, y la regresión no puede saberlo.</li>
+<li>Conviene comparar a quienes respondieron con quienes no lo hicieron en las variables que sí están completas, como la educación, la edad o el distrito. Si los grupos se parecen, la pérdida al azar es más creíble. Aun así, los datos no permiten descartar el tercer caso, porque depende justamente del ingreso que falta.</li>
+</ol>
+</div>
 </div>
 </div>
 </section>
@@ -997,7 +1104,7 @@ Respuesta de ejemplo
 1
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> Unos pocos ingresos altos elevan la media, pero casi no modifican la mediana. Por eso la mediana suele describir mejor el ingreso habitual.</p>
+<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> Unos pocos ingresos altos elevan la media, pero casi no modifican la mediana. Por eso la mediana suele describir mejor el ingreso habitual. Puedes comprobarlo en la simulación <a href="statdesc.html#datafora-centro-dispersion"><em>Media, mediana y desviación estándar</em></a>, subiendo el ingreso de una sola persona.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1021,7 +1128,7 @@ Respuesta de ejemplo
 4
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>c</strong></span> El signo negativo indica que, a mayor edad, el uso tiende a ser menor. Una correlación no es un porcentaje y tampoco demuestra una relación causal, por lo que la opción d tiene dos errores.</p>
+<p><span class="respuesta-letra">Respuesta <strong>c</strong></span> El signo negativo indica que, a mayor edad, el uso tiende a ser menor. Una correlación no es un porcentaje y tampoco demuestra una relación causal, por lo que la opción d tiene dos errores. Para ver qué tan dispersos están los puntos con una correlación parecida, pon <span class="math inline">\(r\)</span> en -0.70 en la simulación <a href="datafora.html#correlacion?r=-0.7"><em>Correlación</em></a>.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1279,6 +1386,25 @@ Respuesta de ejemplo
 </div>
 </div>
 </div>
+<div class="nivel nivel-codigo nivel-solucion">
+<span>Simulación</span>
+</div>
+<div class="ejercicio nivel-codigo solucion">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>Hay más de una solución. Estas son algunas:</p>
+<div class="incisos">
+<ol type="i">
+<li>Sube el ingreso de la persona 7 de 2200 a 3000 soles. La media pasa a 1714 y la mediana sigue en 1600, porque esa persona ya estaba por encima del centro.</li>
+<li>Sube el ingreso de la persona 1 de 1000 a 3000 soles. Al pasar de un lado del centro al otro, cambia quién ocupa el lugar del medio: la mediana sube a 1800 y la media, a 1886.</li>
+<li>Acerca los dos extremos al centro en la misma cantidad: la persona 1 pasa a 1400 soles y la persona 7, a 1800. La suma no cambia, así que la media sigue en 1600. La desviación estándar baja a 283. En la simulación <a href="statdesc.html#datafora-centro-dispersion"><em>Media, mediana y desviación estándar</em></a>, elige a cada una en <em>Persona</em> antes de cambiar su ingreso.</li>
+<li>Le falta una medida de dispersión. Dos barrios con la misma media y la misma mediana pueden ser muy distintos: en uno los ingresos se parecen y en el otro hay personas que ganan mucho más que otras.</li>
+</ol>
+</div>
+</div>
+</div>
 </section>
 <section id="capítulo-5-probabilidad" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="capítulo-5-probabilidad">Capítulo 5: Probabilidad</h2>
@@ -1298,7 +1424,7 @@ Respuesta de ejemplo
 2
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> La opción b es la falacia del jugador: si los intentos son independientes, los resultados anteriores no modifican el siguiente. La opción c confunde los datos de una muestra con la distribución de sus medias.</p>
+<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> La opción b es la falacia del jugador: si los intentos son independientes, los resultados anteriores no modifican el siguiente. La opción c confunde los datos de una muestra con la distribución de sus medias. La simulación <a href="prob.html#datafora-grandes-numeros"><em>Ley de los grandes números</em></a> muestra cómo se acerca la frecuencia relativa a la probabilidad.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1314,7 +1440,7 @@ Respuesta de ejemplo
 4
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>b</strong></span> La desviación estándar de las medias muestrales es el error estándar, <span class="math inline">\(\frac{\sigma}{\sqrt{n}}\)</span>. En la fórmula se usa el tamaño de cada muestra (30) y no el número de muestras (1000), que es la confusión de la opción c.</p>
+<p><span class="respuesta-letra">Respuesta <strong>b</strong></span> La desviación estándar de las medias muestrales es el error estándar, <span class="math inline">\(\frac{\sigma}{\sqrt{n}}\)</span>. En la fórmula se usa el tamaño de cada muestra (30) y no el número de muestras (1000), que es la confusión de la opción c.&nbsp;En la simulación <a href="prob.html#datafora-limite-central"><em>Teorema del límite central</em></a>, agrega muestras sin cambiar su tamaño: el error estándar se mantiene.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1322,7 +1448,7 @@ Respuesta de ejemplo
 5
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>d</strong></span> Hay un número fijo de intentos, cada uno tiene dos resultados posibles y la probabilidad de acertar es siempre 0.5. La opción b se modela con una distribución de Poisson, porque el número de clientes no tiene un máximo definido.</p>
+<p><span class="respuesta-letra">Respuesta <strong>d</strong></span> Hay un número fijo de intentos, cada uno tiene dos resultados posibles y la probabilidad de acertar es siempre 0.5. La opción b se modela con una distribución de Poisson, porque el número de clientes no tiene un máximo definido. Es la distribución con la que empieza la simulación <a href="prob.html#datafora-distribuciones"><em>Distribuciones de probabilidad</em></a>: 10 intentos y una probabilidad de 0.5.</p>
 </div>
 </div>
 <div class="nivel nivel-codigo nivel-solucion">
@@ -1505,6 +1631,31 @@ Respuesta de ejemplo
 </div>
 </div>
 </div>
+<div class="nivel nivel-codigo nivel-solucion">
+<span>Simulación</span>
+</div>
+<div class="ejercicio nivel-codigo solucion">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>El ejercicio distingue los valores de las personas de las medias de las muestras:</p>
+<div class="incisos">
+<ol type="i">
+<li>Los valores forman dos grupos, uno a cada lado de 50, y hay muy pocos en el centro. Con un solo caso por muestra, cada media es el valor de una persona, así que el error estándar es igual a la desviación estándar de la población: 21.2.</li>
+<li>Las medias forman una sola cima alrededor de 50 y se parecen a una distribución normal. El error estándar baja a 3.9, como muestra la simulación <a href="datafora.html#limite-central?n=30&amp;pob=bimodal"><em>Teorema del límite central</em></a>.</li>
+<li>La media y el error estándar son correctos. La segunda oración no lo es, porque usa el error estándar para describir a las personas. Entre 46 y 54 se encuentra cerca del 68% de las medias que se obtendrían con otras muestras de 30, y casi ninguna persona.</li>
+<li>Esta es una versión posible:</li>
+</ol>
+</div>
+<div class="respuesta-ejemplo">
+<div class="respuesta-titulo">
+Respuesta de ejemplo
+</div>
+<p>En el centro hay dos grupos de edad muy distintos, jóvenes y adultos mayores. La edad media es de 50 años, con un error estándar de 3.9, pero casi nadie tiene esa edad. Por eso conviene presentar por separado la edad media de cada grupo.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="capítulo-6-estadística-inferencial" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="capítulo-6-estadística-inferencial">Capítulo 6: Estadística inferencial</h2>
@@ -1516,7 +1667,7 @@ Respuesta de ejemplo
 1
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>b</strong></span> Un nivel de confianza mayor utiliza un valor crítico mayor, lo que aumenta el margen de error. Para ganar confianza sin perder precisión se necesita una muestra más grande.</p>
+<p><span class="respuesta-letra">Respuesta <strong>b</strong></span> Un nivel de confianza mayor utiliza un valor crítico mayor, lo que aumenta el margen de error. Para ganar confianza sin perder precisión se necesita una muestra más grande. Compáralos en la simulación <a href="inf.html#datafora-intervalos-confianza"><em>Intervalos de confianza</em></a>, cambiando solo el nivel de confianza.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1524,7 +1675,7 @@ Respuesta de ejemplo
 2
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>d</strong></span> El p-valor se calcula suponiendo que <span class="math inline">\(H_0\)</span> es cierta. Por eso no puede ser la probabilidad de que <span class="math inline">\(H_0\)</span> sea verdadera, que es la interpretación errónea más extendida (opción a).</p>
+<p><span class="respuesta-letra">Respuesta <strong>d</strong></span> El valor p se calcula suponiendo que <span class="math inline">\(H_0\)</span> es cierta. Por eso no puede ser la probabilidad de que <span class="math inline">\(H_0\)</span> sea verdadera, que es la interpretación errónea más extendida (opción a).</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1532,7 +1683,7 @@ Respuesta de ejemplo
 3
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> El programa no tuvo efecto, así que <span class="math inline">\(H_0\)</span> era verdadera y el estudio la rechazó. La opción d es incorrecta porque un p-valor menor que <span class="math inline">\(\alpha\)</span> no garantiza que la decisión sea acertada: con <span class="math inline">\(\alpha = 0.05\)</span>, el 5% de los contrastes en los que <span class="math inline">\(H_0\)</span> es cierta la rechaza.</p>
+<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> El programa no tuvo efecto, así que <span class="math inline">\(H_0\)</span> era verdadera y el estudio la rechazó. La opción d es incorrecta porque un valor p menor que <span class="math inline">\(\alpha\)</span> no garantiza que la decisión sea acertada: con <span class="math inline">\(\alpha = 0.05\)</span>, el 5% de los contrastes en los que <span class="math inline">\(H_0\)</span> es cierta la rechaza.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1540,7 +1691,7 @@ Respuesta de ejemplo
 4
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>b</strong></span> Con más datos disminuye el error estándar y es más fácil detectar un efecto real. La probabilidad que permanece en 0.05 es la del error tipo I, porque la fija el investigador.</p>
+<p><span class="respuesta-letra">Respuesta <strong>b</strong></span> Con más datos disminuye el error estándar y es más fácil detectar un efecto real. La probabilidad que permanece en 0.05 es la del error tipo I, porque la fija el investigador. En la simulación <a href="datafora.html#tipos-error?h1=0.65"><em>Tipos de error</em></a>, con un apoyo real de 65%, pasar de 100 a 400 personas reduce el error tipo II de 73.9% a 34.2%.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1559,7 +1710,7 @@ Respuesta de ejemplo
 6
 </div>
 <div class="ejercicio-cuerpo">
-<p>Ambas encuestas encuentran la misma proporción, pero la segunda tiene menos datos y su intervalo será más amplio.</p>
+<p>Ambas encuestas encuentran la misma proporción, pero la segunda tiene menos datos y su intervalo será más amplio. En la simulación <a href="datafora.html#valor-p?n=350&amp;obs=0.6"><em>Valor p</em></a> puedes comparar las dos encuestas: pon el apoyo en 60% y cambia el número de personas de 350 a 50.</p>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">210</span>, <span class="dv">350</span>, <span class="at">conf.level =</span> <span class="fl">0.95</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1590,7 +1741,7 @@ sample estimates:
 0.6 </code></pre>
 </div>
 </div>
-<p>En la primera, el intervalo va de 54.6% a 65.1% y no incluye el 50%, por lo que hay evidencia de que el apoyo es distinto de la mitad (p-valor de 0.0002). En la segunda va de 45.2% a 73.3%, incluye el 50% y el p-valor es de 0.203. Un mismo 60% puede bastar o no para rechazar <span class="math inline">\(H_0\)</span>, según el tamaño de la muestra.</p>
+<p>En la primera, el intervalo va de 54.6% a 65.1% y no incluye el 50%, por lo que hay evidencia de que el apoyo es distinto de la mitad (valor p de 0.0002). En la segunda va de 45.2% a 73.3%, incluye el 50% y el valor p es de 0.203. Un mismo 60% puede bastar o no para rechazar <span class="math inline">\(H_0\)</span>, según el tamaño de la muestra.</p>
 </div>
 </div>
 <div class="ejercicio nivel-codigo solucion">
@@ -1649,12 +1800,12 @@ attr(,"conf.level")
 9
 </div>
 <div class="ejercicio-cuerpo">
-<p>La conclusión es incorrecta. Un p-valor de 0.203 indica que no hay evidencia suficiente para rechazar que el apoyo sea del 50%, pero no demuestra que lo sea. El intervalo de confianza, de 45.2% a 73.3%, es compatible con valores muy distintos. Una versión adecuada:</p>
+<p>La conclusión es incorrecta. Un valor p de 0.203 indica que no hay evidencia suficiente para rechazar que el apoyo sea del 50%, pero no demuestra que lo sea. El intervalo de confianza, de 45.2% a 73.3%, es compatible con valores muy distintos. Una versión adecuada:</p>
 <div class="respuesta-ejemplo">
 <div class="respuesta-titulo">
 Respuesta de ejemplo
 </div>
-<p>En la muestra, 30 de 50 personas (60%) apoyan la ley. Con estos datos no se puede descartar que el apoyo en la población sea del 50% (p-valor de 0.203). El intervalo de confianza del 95% va de 45.2% a 73.3%, por lo que se necesita una muestra más grande para obtener una estimación precisa.</p>
+<p>En la muestra, 30 de 50 personas (60%) apoyan la ley. Con estos datos no se puede descartar que el apoyo en la población sea del 50% (valor p de 0.203). El intervalo de confianza del 95% va de 45.2% a 73.3%, por lo que se necesita una muestra más grande para obtener una estimación precisa.</p>
 </div>
 </div>
 </div>
@@ -1692,9 +1843,9 @@ mean of x
 <div class="respuesta-titulo">
 Respuesta de ejemplo
 </div>
-<p>En las 1020 localidades analizadas, el acceso promedio a servicios básicos es de 87.4%. Se rechaza la hipótesis de que el promedio poblacional sea igual a la meta de 85% (p-valor menor que 0.001). Con un 95% de confianza, el promedio se encuentra entre 86.7% y 88.2%, es decir, entre 1.7 y 3.2 puntos por encima de la meta. La diferencia es estadísticamente significativa, aunque moderada. Además, 368 localidades (36.1%) tienen un acceso menor a 85%, un dato que el promedio no muestra.</p>
+<p>En las 1020 localidades analizadas, el acceso promedio a servicios básicos es de 87.4%. Se rechaza la hipótesis de que el promedio poblacional sea igual a la meta de 85% (valor p menor que 0.001). Con un 95% de confianza, el promedio se encuentra entre 86.7% y 88.2%, es decir, entre 1.7 y 3.2 puntos por encima de la meta. La diferencia es estadísticamente significativa, aunque moderada. Además, 368 localidades (36.1%) tienen un acceso menor a 85%, un dato que el promedio no muestra.</p>
 </div>
-<p>Un p-valor muy pequeño indica que la diferencia difícilmente se debe al azar, pero no que sea grande. Con más de mil casos, incluso diferencias pequeñas pueden resultar significativas.</p>
+<p>Un valor p muy pequeño indica que la diferencia difícilmente se debe al azar, pero no que sea grande. Con más de mil casos, incluso diferencias pequeñas pueden resultar significativas.</p>
 </div>
 </div>
 <div class="nivel nivel-codigo nivel-solucion">
@@ -1707,7 +1858,7 @@ Respuesta de ejemplo
 <div class="ejercicio-cuerpo">
 <p>Los cálculos muestran que un resultado así es esperable aunque no ocurra nada especial en ese distrito:</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb104"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Contrastes con p-valor menor que 0.05 que se esperan por azar</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb104"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Contrastes con valor p menor que 0.05 que se esperan por azar</span></span>
 <span id="cb104-2"><a href="#cb104-2" aria-hidden="true" tabindex="-1"></a><span class="dv">20</span> <span class="sc">*</span> <span class="fl">0.05</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 1</code></pre>
@@ -1718,14 +1869,39 @@ Respuesta de ejemplo
 <pre><code>[1] 0.6415141</code></pre>
 </div>
 </div>
-<p>Si la aprobación fuera del 50% en los 20 distritos, esperaríamos un p-valor menor que 0.05 en uno de ellos, y la probabilidad de encontrar al menos uno sería del 64%. La segunda oración confunde el p-valor con la probabilidad de que el resultado se deba al azar. El valor de 0.03 indica con qué frecuencia se obtendría un resultado igual o más extremo si la aprobación real fuera del 50%.</p>
+<p>Si la aprobación fuera del 50% en los 20 distritos, esperaríamos un valor p menor que 0.05 en uno de ellos, y la probabilidad de encontrar al menos uno sería del 64%. La segunda oración confunde el valor p con la probabilidad de que el resultado se deba al azar. El valor de 0.03 indica con qué frecuencia se obtendría un resultado igual o más extremo si la aprobación real fuera del 50%.</p>
 <div class="respuesta-ejemplo">
 <div class="respuesta-titulo">
 Respuesta de ejemplo
 </div>
-<p>Se evaluó la aprobación de los alcaldes en 20 distritos. En 19 no se encontró evidencia de que fuera distinta del 50%. En el distrito restante el p-valor fue de 0.03. Al realizar 20 contrastes, un resultado como este puede aparecer por azar, así que debe tomarse como un indicio. Para comprobarlo se propone realizar una nueva encuesta en ese distrito, con una muestra más grande.</p>
+<p>Se evaluó la aprobación de los alcaldes en 20 distritos. En 19 no se encontró evidencia de que fuera distinta del 50%. En el distrito restante el valor p fue de 0.03. Al realizar 20 contrastes, un resultado como este puede aparecer por azar, así que debe tomarse como un indicio. Para comprobarlo se propone realizar una nueva encuesta en ese distrito, con una muestra más grande.</p>
 </div>
-<p>Informar solo el resultado significativo oculta los otros 19, que son necesarios para interpretarlo. Otra opción es usar un nivel de significancia más exigente. La corrección de Bonferroni, por ejemplo, divide 0.05 entre los 20 contrastes, y 0.03 queda muy por encima de 0.0025.</p>
+<p>Informar solo el resultado significativo oculta los otros 19, que son necesarios para interpretarlo. Otra opción es usar un nivel de significancia más exigente. La corrección de Bonferroni, por ejemplo, divide 0.05 entre los 20 contrastes, y 0.03 queda muy por encima de 0.0025. La simulación <a href="datafora.html#comparaciones-multiples?k=6"><em>Comparaciones múltiples</em></a> del capítulo 7 muestra el mismo problema: al comparar seis grupos de dos en dos, la probabilidad de cometer al menos un error tipo I es de 36.0%.</p>
+</div>
+</div>
+<div class="nivel nivel-codigo nivel-solucion">
+<span>Simulación</span>
+</div>
+<div class="ejercicio nivel-codigo solucion">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>El tamaño de la muestra se decide según la diferencia que interesa detectar:</p>
+<div class="incisos">
+<ol type="i">
+<li>El poder es de 26.1%. Si el apoyo real fuera de 65%, solo unas 26 de cada 100 encuestas como esta lo detectarían.</li>
+<li>Hacen falta 590 personas, con las que el poder es de 80.4%. Con 580 es de 79.8%. Puedes verlo en la simulación <a href="datafora.html#tipos-error?h1=0.65&amp;n=590"><em>Tipos de error</em></a>.</li>
+<li>Con 300 personas el poder es de 55.0%. Aunque el apoyo real fuera de 65%, casi la mitad de las encuestas no lo detectaría.</li>
+<li>No rechazar <span class="math inline">\(H_0\)</span> no demuestra que sea cierta, y menos con un poder tan bajo. Esta es una versión posible:</li>
+</ol>
+</div>
+<div class="respuesta-ejemplo">
+<div class="respuesta-titulo">
+Respuesta de ejemplo
+</div>
+<p>Con 300 encuestas no hallamos evidencia suficiente de que el apoyo supere el 60%. La encuesta tenía un poder de 55% para detectar un apoyo real de 65%, por lo que este resultado no permite descartarlo.</p>
+</div>
 </div>
 </div>
 </section>
@@ -1747,7 +1923,7 @@ Respuesta de ejemplo
 2
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> El intervalo incluye el cero, así que los datos son compatibles con que no haya diferencia. También son compatibles con una diferencia de hasta 10 puntos, por lo que no se puede afirmar que las proporciones sean iguales (opción b).</p>
+<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> El intervalo incluye el cero, así que los datos son compatibles con que no haya diferencia. También son compatibles con una diferencia de hasta 10 puntos, por lo que no se puede afirmar que las proporciones sean iguales (opción b). Un caso parecido aparece en la simulación <a href="datafora.html#comparar-proporciones?b=60.5"><em>Comparación de dos proporciones</em></a> con un apoyo rural de 60.5%: el intervalo va de -0.2 a 19.9 puntos.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1755,7 +1931,7 @@ Respuesta de ejemplo
 3
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>d</strong></span> El p-valor es menor que 0.05 y se rechaza la hipótesis nula. No informa el tamaño de la diferencia. Tampoco permite atribuirla a la modalidad, porque los estudiantes la eligieron y los grupos podían ser distintos desde el inicio.</p>
+<p><span class="respuesta-letra">Respuesta <strong>d</strong></span> El valor p es menor que 0.05 y se rechaza la hipótesis nula. No informa el tamaño de la diferencia. Tampoco permite atribuirla a la modalidad, porque los estudiantes la eligieron y los grupos podían ser distintos desde el inicio.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1763,7 +1939,7 @@ Respuesta de ejemplo
 4
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> El remuestreo construye la distribución del estadístico a partir de los propios datos. Por esa misma razón, si la muestra está sesgada, los resultados también lo estarán.</p>
+<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> El remuestreo construye la distribución del estadístico a partir de los propios datos. Por esa misma razón, si la muestra está sesgada, los resultados también lo estarán. Tampoco agrega información: en la simulación <a href="comp.html#datafora-bootstrap"><em>Bootstrap</em></a>, el intervalo casi no cambia al pasar de 200 a 5000 remuestras.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -1778,7 +1954,7 @@ Respuesta de ejemplo
 <li>ANOVA, porque se comparan las medias de tres grupos.</li>
 <li>Chi-cuadrado, porque las dos variables son categóricas.</li>
 <li>t para muestras independientes, porque se comparan las medias de dos grupos distintos.</li>
-<li>Mann-Whitney, porque los grupos son pequeños y la media es sensible a los valores atípicos.</li>
+<li>Mann-Whitney, porque los grupos son pequeños y la media es sensible a los valores atípicos. La simulación <a href="datafora.html#rangos?extra=60"><em>Valores y rangos</em></a> permite comparar esta prueba con la prueba t.</li>
 </ol>
 </div>
 <p>Dos preguntas orientan la elección: si la variable respuesta es numérica o categórica, y cuántos grupos hay y si sus casos están relacionados.</p>
@@ -1812,7 +1988,7 @@ attr(,"conf.level")
 [1] 0.95</code></pre>
 </div>
 </div>
-<p>La diferencia promedio es la misma en ambos casos (9.3 puntos), pero el intervalo pareado es más estrecho: de 7.1 a 11.5 puntos, frente a uno de 4.2 a 14.4. La prueba pareada analiza el cambio de cada estudiante y descarta las diferencias de nivel que ya existían entre ellos.</p>
+<p>La diferencia promedio es la misma en ambos casos (9.3 puntos), pero el intervalo pareado es más estrecho: de 7.1 a 11.5 puntos, frente a uno de 4.2 a 14.4. La prueba pareada analiza el cambio de cada estudiante y descarta las diferencias de nivel que ya existían entre ellos. En la simulación <a href="comp.html#datafora-muestras-relacionadas"><em>Muestras relacionadas</em></a> puedes ver los dos intervalos con estos mismos datos.</p>
 </div>
 </div>
 <div class="ejercicio nivel-codigo solucion">
@@ -1845,7 +2021,7 @@ X-squared = 10.284, df = 2, p-value = 0.005847</code></pre>
 <div class="respuesta-titulo">
 Respuesta de ejemplo
 </div>
-<p>El empleo formal es más frecuente a mayor nivel educativo: lo tiene el 41.2% de las personas con educación básica, el 52.3% de las que tienen educación media y el 59.4% de las que tienen educación superior. La asociación entre ambas variables es estadísticamente significativa (<span class="math inline">\(\chi^2 = 10.28\)</span>, 2 grados de libertad, p-valor de 0.006).</p>
+<p>El empleo formal es más frecuente a mayor nivel educativo: lo tiene el 41.2% de las personas con educación básica, el 52.3% de las que tienen educación media y el 59.4% de las que tienen educación superior. La asociación entre ambas variables es estadísticamente significativa (<span class="math inline">\(\chi^2 = 10.28\)</span>, 2 grados de libertad, valor p de 0.006).</p>
 </div>
 <p>La prueba indica que existe una asociación. Los porcentajes muestran su dirección y su tamaño, y por eso se reportan juntos.</p>
 </div>
@@ -1866,7 +2042,7 @@ Residuals   964 614515537  637464
 51 observations deleted due to missingness</code></pre>
 </div>
 </div>
-<p>El p-valor es de 0.595, por lo que no hay evidencia de que el ingreso promedio difiera entre las regiones. No corresponde aplicar la prueba de Tukey, que sirve para identificar qué grupos difieren cuando el ANOVA es significativo. Hacer diez pruebas t, una por cada par de regiones, aumentaría la probabilidad de cometer un error tipo I.</p>
+<p>El valor p es de 0.595, por lo que no hay evidencia de que el ingreso promedio difiera entre las regiones. No corresponde aplicar la prueba de Tukey, que sirve para identificar qué grupos difieren cuando el ANOVA es significativo. Hacer diez pruebas t, una por cada par de regiones, aumentaría la probabilidad de cometer un error tipo I.</p>
 </div>
 </div>
 <div class="ejercicio nivel-codigo solucion">
@@ -1950,7 +2126,7 @@ sample estimates:
 <div class="respuesta-titulo">
 Respuesta de ejemplo
 </div>
-<p>La satisfacción promedio con el gobierno local es de 5.5 puntos en las zonas rurales (97 personas) y de 3.7 en las urbanas (103 personas), en una escala de 1 a 10. La diferencia de 1.8 puntos es estadísticamente significativa (p-valor menor que 0.001), con un intervalo de confianza del 95% de 1.4 a 2.3 puntos. En el ejercicio 9 no se encontró evidencia de que los ingresos promedio difieran entre las zonas, por lo que el ingreso no parece explicar esta brecha por sí solo. Los datos no permiten atribuirla a la zona de residencia, porque no se consideraron otras características, como la edad o la calidad de los servicios.</p>
+<p>La satisfacción promedio con el gobierno local es de 5.5 puntos en las zonas rurales (97 personas) y de 3.7 en las urbanas (103 personas), en una escala de 1 a 10. La diferencia de 1.8 puntos es estadísticamente significativa (valor p menor que 0.001), con un intervalo de confianza del 95% de 1.4 a 2.3 puntos. En el ejercicio 9 no se encontró evidencia de que los ingresos promedio difieran entre las zonas, por lo que el ingreso no parece explicar esta brecha por sí solo. Los datos no permiten atribuirla a la zona de residencia, porque no se consideraron otras características, como la edad o la calidad de los servicios.</p>
 </div>
 <p>El capítulo 8 presenta la regresión múltiple, que permite analizar la zona y el ingreso en un mismo modelo.</p>
 </div>
@@ -2031,13 +2207,62 @@ sample estimates:
       10.49999 </code></pre>
 </div>
 </div>
-<p>La primera oración no se sostiene, porque 7 de los 50 estudiantes bajaron su puntaje. La segunda es correcta. La tercera confunde el p-valor con el tamaño de la diferencia: un p-valor pequeño indica que el cambio promedio difícilmente se debe al azar, y su tamaño se lee en los 9.3 puntos y en su intervalo. La recomendación tampoco se sostiene. No hubo un grupo de comparación, así que el aumento pudo deberse a la práctica con el examen o a las clases regulares. Además, los estudiantes se inscribieron por decisión propia y podían estar más motivados que los demás.</p>
+<p>La primera oración no se sostiene, porque 7 de los 50 estudiantes bajaron su puntaje. La segunda es correcta. La tercera confunde el valor p con el tamaño de la diferencia: un valor p pequeño indica que el cambio promedio difícilmente se debe al azar, y su tamaño se lee en los 9.3 puntos y en su intervalo. La recomendación tampoco se sostiene. No hubo un grupo de comparación, así que el aumento pudo deberse a la práctica con el examen o a las clases regulares. Además, los estudiantes se inscribieron por decisión propia y podían estar más motivados que los demás.</p>
 <p>La prueba de Shapiro-Wilk rechaza la normalidad de las diferencias, y el histograma muestra un grupo pequeño de estudiantes que bajó su puntaje. Con 50 casos, la prueba t sigue siendo razonable para la media. La prueba de Wilcoxon lleva a la misma conclusión, por lo que la decisión no depende de la prueba elegida.</p>
 <div class="respuesta-ejemplo">
 <div class="respuesta-titulo">
 Respuesta de ejemplo
 </div>
 <p>El puntaje promedio de los 50 participantes pasó de 48.4 a 57.7 puntos, un aumento de 9.3 puntos (intervalo de confianza del 95% de 7.1 a 11.5). Subieron su puntaje 43 estudiantes y lo bajaron 7. Como no hubo un grupo de comparación, estos datos no permiten atribuir el cambio al programa. Para evaluarlo se propone asignar al azar a los estudiantes interesados a un grupo que lo reciba y a otro que no, y comparar el cambio de ambos.</p>
+</div>
+</div>
+</div>
+<div class="nivel nivel-codigo nivel-solucion">
+<span>Simulación</span>
+</div>
+<div class="ejercicio nivel-codigo solucion">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>El valor p de un estudio no indica qué tan grande es la diferencia:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estudio</th>
+<th style="text-align: center;">Diferencia</th>
+<th style="text-align: center;">Valor p</th>
+<th style="text-align: center;">Intervalo de confianza del 95%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: center;">0.5 horas</td>
+<td style="text-align: center;">menor que 0.001</td>
+<td style="text-align: center;">0.2 a 0.8 horas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: center;">2 horas</td>
+<td style="text-align: center;">0.214</td>
+<td style="text-align: center;">-1.2 a 5.2 horas</td>
+</tr>
+</tbody>
+</table>
+<div class="incisos">
+<ol type="i">
+<li>Los resultados están en la tabla. Los del estudio B se ven en la simulación <a href="datafora.html#comparar-medias?de=5&amp;dif=2&amp;n=20"><em>Comparación de dos medias</em></a>.</li>
+<li>Confunde una diferencia estadísticamente significativa con una importante. El estudio A detectó una diferencia de media hora por semana porque tiene más personas y menos dispersión. Si media hora importa o no depende del tema, no del valor p.</li>
+<li>El valor p baja a 0.005 y el intervalo va de 0.6 a 3.4 horas. La diferencia observada es la misma, pero ahora se estima con más precisión.</li>
+<li>Esta es una versión posible:</li>
+</ol>
+</div>
+<div class="respuesta-ejemplo">
+<div class="respuesta-titulo">
+Respuesta de ejemplo
+</div>
+<p>El estudio A estima con precisión una diferencia pequeña, de 0.2 a 0.8 horas por semana. El estudio B es compatible con que no haya diferencia y también con una de más de 5 horas, así que se necesita una muestra más grande antes de sacar una conclusión.</p>
 </div>
 </div>
 </div>
@@ -2076,7 +2301,7 @@ Respuesta de ejemplo
 4
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>c</strong></span> Una curva en los residuos muestra un patrón que la recta no recogió. Para evaluar la normalidad se utiliza el gráfico Q-Q, y para la correlación entre variables explicativas, el VIF.</p>
+<p><span class="respuesta-letra">Respuesta <strong>c</strong></span> Una curva en los residuos muestra un patrón que la recta no recogió. Para evaluar la normalidad se utiliza el gráfico Q-Q, y para la correlación entre variables explicativas, el VIF. Ese patrón aparece en la simulación <a href="datafora.html#residuos?datos=curva"><em>Residuos y supuestos</em></a> con los datos de <em>Relación curva</em>.</p>
 </div>
 </div>
 <div class="ejercicio nivel-comprension solucion">
@@ -2084,7 +2309,7 @@ Respuesta de ejemplo
 5
 </div>
 <div class="ejercicio-cuerpo">
-<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> El control compara casos que tienen el mismo valor en las demás variables del modelo. Solo alcanza a las variables incluidas: las que no se midieron pueden seguir influyendo en el resultado. La opción d describe un experimento.</p>
+<p><span class="respuesta-letra">Respuesta <strong>a</strong></span> El control compara casos que tienen el mismo valor en las demás variables del modelo. Solo alcanza a las variables incluidas: las que no se midieron pueden seguir influyendo en el resultado. La opción d describe un experimento. En la simulación <a href="datafora.html#plano-regresion?fija=tiendas"><em>Plano de regresión</em></a>, mantener constantes las tiendas equivale a recorrer una sola línea del plano.</p>
 </div>
 </div>
 <div class="nivel nivel-codigo nivel-solucion">
@@ -2179,7 +2404,7 @@ Respuesta de ejemplo
 <pre><code>[1] 0.3964814</code></pre>
 </div>
 </div>
-<p>En la zona rural, que es el grupo de referencia, 1000 soles más de ingreso se asocian con 1.08 puntos más de satisfacción. En la urbana, con 0.40 puntos. El error frecuente es leer <code>ingreso:zonaurbana</code> como la pendiente urbana: es la diferencia entre ambas pendientes, y por eso se suma a la de referencia.</p>
+<p>En la zona rural, que es el grupo de referencia, 1000 soles más de ingreso se asocian con 1.08 puntos más de satisfacción. En la urbana, con 0.40 puntos. El error frecuente es leer <code>ingreso:zonaurbana</code> como la pendiente urbana: es la diferencia entre ambas pendientes, y por eso se suma a la de referencia. La simulación <a href="regr.html#datafora-interaccion"><em>Interacción entre variables</em></a> muestra las dos pendientes y su diferencia, -0.69.</p>
 </div>
 </div>
 <div class="nivel nivel-caso nivel-solucion">
@@ -2250,7 +2475,7 @@ F-statistic:   108 on 4 and 495 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div class="respuesta-titulo">
 Respuesta de ejemplo
 </div>
-<p>En una muestra de 500 personas, la edad es la única característica del modelo que se asocia de forma significativa con el ingreso. Por cada año adicional, el ingreso aumenta en promedio 50.1 unidades, con la educación y el género constantes (p-valor menor que 0.001). No hay evidencia de que el ingreso difiera entre los niveles educativos ni entre los géneros: sus p-valores son mayores que 0.7. El <span class="math inline">\(R^2\)</span> ajustado es de 0.462, es decir, el modelo explica cerca del 46% de la variabilidad del ingreso. Los datos son observacionales y pueden faltar variables relevantes, como la experiencia laboral o la ocupación, que suelen variar con la edad. Por esa razón, la asociación no demuestra que cumplir años cause un mayor ingreso.</p>
+<p>En una muestra de 500 personas, la edad es la única característica del modelo que se asocia de forma significativa con el ingreso. Por cada año adicional, el ingreso aumenta en promedio 50.1 unidades, con la educación y el género constantes (valor p menor que 0.001). No hay evidencia de que el ingreso difiera entre los niveles educativos ni entre los géneros: sus valores p son mayores que 0.7. El <span class="math inline">\(R^2\)</span> ajustado es de 0.462, es decir, el modelo explica cerca del 46% de la variabilidad del ingreso. Los datos son observacionales y pueden faltar variables relevantes, como la experiencia laboral o la ocupación, que suelen variar con la edad. Por esa razón, la asociación no demuestra que cumplir años cause un mayor ingreso.</p>
 </div>
 <p>Los residuos se reparten alrededor de cero sin formar una curva marcada, lo que es compatible con una relación lineal. Que la educación no resulte significativa en estos datos no implica que carezca de relación con el ingreso en otras poblaciones.</p>
 </div>
@@ -2263,7 +2488,7 @@ Respuesta de ejemplo
 11
 </div>
 <div class="ejercicio-cuerpo">
-<p>La clasificación depende de lo que se sabe sobre el tema. Esta es una respuesta razonable:</p>
+<p>La clasificación depende de lo que se sabe sobre el tema. Puedes repasar los tres casos en la simulación <a href="datafora.html#variables-control?controla=true"><em>Variables de control</em></a>. Esta es una respuesta razonable:</p>
 <div class="incisos">
 <ol type="i">
 <li>El ingreso del hogar y las calificaciones en secundaria son anteriores a la beca y pueden influir tanto en recibirla como en los ingresos posteriores, así que son confusoras. Haber terminado la universidad es una variable intermedia, porque la beca facilita terminarla y el título aumenta los ingresos. Tener ahorros a los 35 años es una consecuencia de ambas: depende del ingreso a los 30 y también de la beca, que evita deudas de estudio.</li>
@@ -2331,7 +2556,7 @@ Respuesta de ejemplo
 <pre><code>[1] 4.992602</code></pre>
 </div>
 </div>
-<p>Los residuos forman una curva, porque la esperanza de vida aumenta rápido entre los países de menor PIB per cápita y despacio entre los más ricos. El p-valor pequeño indica que hay una relación, y no que una recta sea la forma adecuada de describirla. La predicción para 60 000 dólares está fuera del rango de los datos, cuyo máximo es 49 357. El <span class="math inline">\(R^2\)</span> de 46.1% es la proporción de la variabilidad que explica el modelo, y no el porcentaje de países en los que acierta. Con el logaritmo, sube a 65.4%.</p>
+<p>Los residuos forman una curva, porque la esperanza de vida aumenta rápido entre los países de menor PIB per cápita y despacio entre los más ricos. El valor p pequeño indica que hay una relación, y no que una recta sea la forma adecuada de describirla. La predicción para 60 000 dólares está fuera del rango de los datos, cuyo máximo es 49 357. El <span class="math inline">\(R^2\)</span> de 46.1% es la proporción de la variabilidad que explica el modelo, y no el porcentaje de países en los que acierta. Con el logaritmo, sube a 65.4%.</p>
 <div class="respuesta-ejemplo">
 <div class="respuesta-titulo">
 Respuesta de ejemplo
@@ -2339,6 +2564,52 @@ Respuesta de ejemplo
 <p>En 2007, los países con mayor PIB per cápita tenían una esperanza de vida más alta. La relación no es lineal: la diferencia entre países es grande cuando el PIB per cápita es bajo y pequeña cuando es alto. Según un modelo con el logaritmo del PIB per cápita, que explica el 65.4% de la variabilidad, un país con el doble de PIB per cápita que otro tiene una esperanza de vida 5.0 años mayor, en promedio. Los datos llegan hasta 49 357 dólares y no permiten hacer predicciones más allá de ese valor. Tampoco demuestran que aumentar el PIB per cápita alargue la vida.</p>
 </div>
 <p>La conclusión que se mantiene con ambos modelos es la dirección de la relación. La cifra de 0.64 años por cada 1000 dólares solo aparece si se supone una recta.</p>
+</div>
+</div>
+<div class="nivel nivel-codigo nivel-solucion">
+<span>Simulación</span>
+</div>
+<div class="ejercicio nivel-codigo solucion">
+<div class="ejercicio-numero">
+13
+</div>
+<div class="ejercicio-cuerpo">
+<p>La pendiente y la correlación responden preguntas distintas:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ciudad</th>
+<th style="text-align: center;">Pendiente, por kilómetro</th>
+<th style="text-align: center;">Correlación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: center;">-2.2</td>
+<td style="text-align: center;">-0.67</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: center;">-2.2</td>
+<td style="text-align: center;">-0.98</td>
+</tr>
+</tbody>
+</table>
+<div class="incisos">
+<ol type="i">
+<li>Cambia solo la correlación. Los puntos se acercan a la recta, pero la recta es la misma.</li>
+<li>Los valores están en la tabla. Al elevar la correlación al cuadrado se obtiene el <span class="math inline">\(R^2\)</span>: cerca de 0.45 en la ciudad A y de 0.95 en la B. La ciudad B se ve en la simulación <a href="datafora.html#correlacion-pendiente?queda=20&amp;x=km"><em>Correlación y pendiente</em></a>.</li>
+<li>El precio esperado baja lo mismo en ambas: 2.2 unidades, es decir, 22 000 TWD por metro cuadrado, por cada kilómetro más. La predicción es mejor en la ciudad B, donde las viviendas se alejan menos de la recta.</li>
+<li>Esta es una versión posible:</li>
+</ol>
+</div>
+<div class="respuesta-ejemplo">
+<div class="respuesta-titulo">
+Respuesta de ejemplo
+</div>
+<p>En las dos ciudades, cada kilómetro adicional se asocia con una reducción de 22 000 TWD por metro cuadrado en el precio esperado. En la ciudad B la relación es más fuerte: la distancia explica casi toda la variación del precio. En la A explica menos de la mitad, y el resto depende de otras características.</p>
+</div>
 
 
 <div id="3ade8a4a-fb1d-4a6c-8409-ac45482d5fc9" class="hidden">

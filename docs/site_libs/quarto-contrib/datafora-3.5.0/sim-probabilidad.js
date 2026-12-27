@@ -10,6 +10,7 @@
   const PUNTOS = [[[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, 1], [-1, 1], [1, -1]],
     [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]]];
   SIMS["grandes-numeros"] = {
+    tope: TOPE_DADO,
     llega: 450,
     estado: { dado: "justo", total: 10, semilla: 3 },
     controles: [
@@ -25,7 +26,7 @@
     calcular(e) {
       const clave = `${e.dado}|${e.semilla}`;
       // Los lanzamientos ya hechos se conservan y solo se agregan los nuevos
-      if (!this.memoria || this.memoria.clave !== clave || this.memoria.caras.length > e.total) {
+      if (!this.memoria || this.memoria.clave !== clave) {
         this.memoria = { clave, u: E.azar(e.semilla * 104729 + 1), caras: [], conteo: [0, 0, 0, 0, 0, 0], treses: [] };
       }
       const m = this.memoria, p = DADO[e.dado];
@@ -36,11 +37,31 @@
         m.conteo[cara]++;
         m.treses.push(m.conteo[2]);
       }
-      // Mientras se agregan lanzamientos, los dados a la vista no cambian
-      if (!this.fluye || !m.vista) m.vista = m.caras.slice(-12);
-      return { caras: m.vista, conteo: m.conteo, treses: m.treses, prop: m.conteo[2] / e.total };
+      // Al volver atrás en la explicación se cuentan solo los primeros lanzamientos
+      let conteo = m.conteo;
+      if (m.caras.length > e.total) {
+        conteo = [0, 0, 0, 0, 0, 0];
+        for (let i = 0; i < e.total; i++) conteo[m.caras[i]]++;
+      }
+      // Mientras se agregan muchos lanzamientos, los dados a la vista no cambian
+      if (!this.fluye || !m.vista || e.total <= 12) m.vista = m.caras.slice(Math.max(0, e.total - 12), e.total);
+      return { caras: m.vista, conteo, treses: m.treses, prop: conteo[2] / e.total };
     },
-    dibujar(e, d, W) {
+    // La explicación agrega lanzamientos: 10, 100, 10 000 y 100 000
+    preparar: (e, av) => ({ ...e, total: Math.round(10 ** [[0, 0], [1, 1], [2, 1], [3, 2], [4, 4], [5, 5]].reduce((v, [k, n], i, l) =>
+      (i && av > k - 1 ? mezcla(l[i - 1][1], n, Math.min(1, av - k + 1)) : v), 0)) }),
+    pasos: [
+      { titulo: "Diez lanzamientos", texto: (e, d) => `En ${e.total} lanzamientos, el 3 salió ${plural(d.conteo[2], "vez", "veces")}: ${pct(d.prop)}. Con un dado justo, la probabilidad de cada cara es 16.7\u00a0%, la línea punteada.` },
+      { titulo: "Proporción acumulada", texto: "Después de cada lanzamiento se divide el número de veces que salió 3 entre los lanzamientos hechos hasta ese momento. Al inicio, un solo resultado la cambia mucho." },
+      { titulo: "Cien lanzamientos", texto: (e, d) => `Con más lanzamientos, cada resultado nuevo pesa menos en el total. Después de ${e.total}, la proporción de 3 es ${pct(d.prop)}.` },
+      { titulo: "Diez mil lanzamientos", texto: (e, d) => `La proporción se estabiliza en ${pct(d.prop)}, muy cerca de ${pct(DADO[e.dado][2])}, la probabilidad de 3 en este dado.` },
+      { titulo: "Conteos y proporciones", texto(e, d) {
+        const p = DADO[e.dado][2], dif = (n) => d.treses[n - 1] - Math.round(p * n), dice = (v) => (v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado` : "las veces esperadas");
+        return `Con 100 lanzamientos, el 3 salió ${dice(dif(100))}. Con ${num(e.total)}, ${dice(dif(e.total))}. Los resultados no se compensan: la proporción se acerca a la probabilidad porque esa diferencia se divide entre muchos más lanzamientos.`;
+      } },
+    ],
+    dibujar(e, d, W, av) {
+      const verLinea = av === undefined ? 1 : tramo(av, 1, 2);
       const chico = this.compacto, lado = W >= 620 || chico, wA = lado ? W * 0.38 : W, hA = chico ? 206 : lado ? 300 : 190, hB = chico ? 206 : lado ? 300 : 220;
       const teorica = 1 / 6, tira = 58, cae = this.cae ?? 1;
       // Caras de los últimos lanzamientos; el más reciente queda a la derecha
@@ -58,6 +79,7 @@
       // Barras por cara
       let x0 = chico ? 37 : 42, x1 = wA - (chico ? 6 : 10), y0 = 36, y1 = hA - 48;
       const tope = Math.max(0.4, ...d.conteo.map((c) => c / e.total)) * 1.05;
+      if (tope > 1) x0 += 11;
       let sy = escala(0, tope, y1, y0);
       let s = ejeY(sy, x0, x1, chico ? "Por cara" : "Proporción por cara", { fmt: (v) => pct(v, 0), cantidad: chico ? 3 : 4, aire: chico ? 4 : 8 });
       const paso = (x1 - x0) / 6;
@@ -70,11 +92,12 @@
       s += texto((x0 + x1) / 2, y1 + 40, "Cara del dado", "middle", 'class="df-eje"');
       // Proporción acumulada de 3, con eje logarítmico
       const dy = lado ? 0 : hA + 10;
-      x0 = (lado ? wA + (chico ? 6 : 16) : 0) + (chico ? 37 : 42); x1 = W - (chico ? 20 : 14); y0 = dy + 36; y1 = dy + hB - 48;
+      x0 = (lado ? wA + (chico ? 6 : 16) : 0) + (chico ? 37 : 42); x1 = W - (e.total > 1000 ? 27 : 20); y0 = dy + 36; y1 = dy + hB - 48;
       const fin = Math.max(100, e.total);
       const sx = escala(0, Math.log10(fin), x0, x1);
       sy = escala(0, 0.6, y1, y0);
-      s += ejeY(sy, x0, x1, "Proporción de 3 acumulada", { fmt: (v) => pct(v, 0), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
+      const barras = s;
+      s = ejeY(sy, x0, x1, "Proporción de 3 acumulada", { fmt: (v) => pct(v, 0), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
       const lista = [1, 10, 100, 1000, 10000, 100000].filter((v, i) => v <= fin && !(chico && fin > 1000 && i % 2)).map(Math.log10);
       s += ejeX(sx, y1, chico ? "Lanzamientos (esc. log.)" : "Lanzamientos (escala logarítmica)", { lista, fmt: (v) => num(10 ** v), arriba: y0 });
       s += linea(x0, sy(teorica), x1, sy(teorica), C.tinta, 1.5, 'stroke-dasharray="4 4"');
@@ -87,12 +110,13 @@
         i = Math.max(i + 1, Math.ceil(10 ** sx.inversa(pts[pts.length - 1][0] + 0.8) - 1));
       }
       agregar(e.total - 1);
-      s += camino(pts, C.magenta, 2) + punto(...pts[pts.length - 1], 5, C.magenta);
-      return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${s}</g>` };
+      const vistos = pts.slice(0, Math.max(1, Math.ceil(verLinea * pts.length)));
+      s += capa(verLinea > 0 ? 1 : 0, camino(vistos, C.magenta, 2) + punto(...vistos[vistos.length - 1], 5, C.magenta));
+      return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${capa(1, barras)}${capa(mezcla(0.35, 1, tramo(av ?? 9, 1, 1.3)), s)}</g>` };
     },
     leyenda: [[C.tinta, "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
-    cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió 3", num(d.conteo[2])],
-      ["Proporción de 3", pct(d.prop), C.magenta]],
+    cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió\u00a03", num(d.conteo[2])],
+      ["Proporción de\u00a03", pct(d.prop), C.magenta]],
     lectura(e, d) {
       const dif = Math.abs(d.prop - DADO[e.dado][2]) * 100;
       if (e.dado === "trucado") {
@@ -177,7 +201,33 @@
       else p = d.F(e)(e.b) - d.F(e)(e.a);
       return { p, media: d.media(e), de: d.de(e) };
     },
-    dibujar(e, d, W) {
+    pasos: [
+      { titulo: "Forma de la distribución", texto(e) {
+        const def = DIST[e.dist];
+        if (!def.discreta) return "En una distribución continua hay infinitos valores posibles. La curva es más alta donde los valores son más frecuentes.";
+        const f = def.f(e), [mn, mx] = def.dom(e);
+        let k = mn;
+        for (let i = mn; i <= mx; i++) if (f(i) > f(k) + 1e-12) k = i;
+        return `Cada barra corresponde a un valor posible y su altura es la probabilidad de obtenerlo. La probabilidad de ${k} es ${pct(f(k))}, y ninguna otra es mayor.`;
+      } },
+      { titulo: "Probabilidad total", texto(e) {
+        const def = DIST[e.dist], f = def.f(e), [mn, mx] = def.dom(e);
+        const visible = def.discreta ? Array.from({ length: mx - mn + 1 }, (_, i) => f(mn + i)).reduce((a, b) => a + b, 0) : def.F(e)(mx) - def.F(e)(mn);
+        return (def.discreta ? "Siempre se obtiene alguno de los valores posibles. Por eso las alturas de todas las barras suman 100\u00a0%."
+          : "Siempre se obtiene algún valor. Por eso el área bajo toda la curva es 100\u00a0%, aunque cambie su forma.") +
+          (visible < 0.995 ? ` El gráfico muestra el ${pct(visible)}: el resto corresponde a valores más alejados.` : "");
+      } },
+      { titulo: "Probabilidad de un rango", texto(e, d) {
+        const def = DIST[e.dist], v = fmtDist(e), n = e.b - e.a + 1;
+        if (!def.discreta) return e.a === e.b ? "Un solo valor no tiene área, por eso su probabilidad es 0." : `La probabilidad de un valor entre ${v(e.a)} y ${v(e.b)} es la parte del área que queda entre esos límites: ${d.p > 0.0005 ? pct(d.p) : "menos de 0.1\u00a0%"}.`;
+        if (n === 1) return `La probabilidad de obtener ${v(e.a)} es la altura de su barra: ${pct(d.p)}.`;
+        return `Para obtener la probabilidad de un valor de ${v(e.a)} a ${v(e.b)} se suman las alturas de ${n} barras${n <= 4 ? `: ${Array.from({ length: n }, (_, i) => pct(def.f(e)(e.a + i))).join(" + ")}` : ""}. El resultado es ${pct(d.p)}.`;
+      } },
+      { titulo: "Media y desviación estándar", texto: (e, d) => (!Number.isFinite(d.media) ? "Con estos grados de libertad, las colas son tan altas que la media y la desviación estándar no están definidas."
+        : `La media (${num(d.media, 2)}) es el valor al que se acerca el promedio de muchas observaciones. ${Number.isFinite(d.de) ? `La franja muestra una desviación estándar (${num(d.de, 2)}) a cada lado.` : "Con estos grados de libertad, la desviación estándar no está definida."}`) },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1)), guiado = av !== undefined;
       const def = DIST[e.dist], f = def.f(e), [mn, mx] = def.dom(e);
       const alto = this.compacto ? 260 : 330, x0 = 48, x1 = W - 12, y0 = 38, y1 = alto - 50;
       let tope = 0;
@@ -187,24 +237,32 @@
       const sy = escala(0, tope * 1.06, y1, y0);
       const sx = def.discreta ? escala(mn - 0.6, mx + 0.6, x0, x1) : escala(mn, mx, x0, x1);
       let s = ejeY(sy, x0, x1, def.discreta ? "Probabilidad" : "Densidad");
+      // En la explicación se sombrea primero toda la distribución y luego solo el rango elegido
+      const A = guiado ? mezcla(mn - 0.5, e.a, p(2)) : e.a, B = guiado ? mezcla(mezcla(mn - 0.5, mx + 0.5, p(1)), e.b, p(2)) : e.b;
+      const medida = guiado && Number.isFinite(d.media) ? tramo(av, 3, 3.5) : 0;
+      const dentro = (v) => sx(Math.max(mn, Math.min(mx, v)));
+      s += capa(medida, Number.isFinite(d.de) ? barra(dentro(d.media - d.de * p(3)), y0, dentro(d.media + d.de * p(3)) - dentro(d.media - d.de * p(3)), y1 - y0, C.ocre, 'fill-opacity="0.2"') : "");
       if (def.discreta) {
         const w = (sx(1) - sx(0)) * 0.78;
         for (let k = mn; k <= mx; k++) {
-          s += columna(sx(k) - w / 2, sy(f(k)), w, y1 - sy(f(k)), k >= e.a && k <= e.b ? C.magenta : C.gris);
+          const h = (y1 - sy(f(k))) * (guiado ? tramo(av, 0.6 * (k - mn) / (mx - mn), 0.6 * (k - mn) / (mx - mn) + 0.4) : 1);
+          s += columna(sx(k) - w / 2, y1 - h, w, h, k >= A && k <= B ? C.magenta : C.gris);
         }
         const lista = marcas(mn, mx, Math.max(3, (x1 - x0) / 50)).filter(Number.isInteger);
         s += ejeX(sx, y1, def.eje, { lista, fmt: (v) => num(v) });
       } else {
-        s += area(f, sx, sy, e.a, e.b, C.magenta, 0.45);
+        s += capa(1, area(f, sx, sy, A, B, C.magenta, 0.45));
         if (def.referencia) {
           s += camino(curva((x) => E.dnorm(x), sx, sy), C.tinta2, 1.5, 'stroke-dasharray="4 4"');
           s += texto(x1, y0 + 6, "Línea punteada: normal estándar", "end");
         }
-        s += camino(curva(f, sx, sy, mn, mx, 500), C.tinta, 2) + ejeX(sx, y1, def.eje);
-        for (const v of [e.a, e.b]) s += linea(sx(v), y1, sx(v), sy(Math.min(f(v), sy.dominio[1])), C.magenta, 1.5) + tirador(sx(v), y1, C.magenta);
+        s += camino(curva(f, sx, sy, mn, mezcla(mn, mx, guiado ? Math.max(0.002, tramo(av, 0, 0.95)) : 1), 500), C.tinta, 2) + ejeX(sx, y1, def.eje);
+        s += capa(p(2), [e.a, e.b].map((v) => linea(sx(v), y1, sx(v), sy(Math.min(f(v), sy.dominio[1])), C.magenta, 1.5) + (guiado ? "" : tirador(sx(v), y1, C.magenta))).join(""));
         this.g = { sx, y1 };
       }
       if (def.discreta) this.g = null;
+      const xm = medida ? dentro(d.media) : x0, der = xm > (x0 + x1) / 2;
+      s += capa(medida, linea(xm, y0 - 8, xm, y1, C.tinta, 1.8, 'stroke-dasharray="4 3"') + texto(xm + (der ? -6 : 6), y0 - 2, `Media: ${num(d.media, 2)}`, der ? "end" : "start", 'font-weight="600"'));
       return { alto, svg: s };
     },
     arrastre: {
@@ -222,7 +280,8 @@
       },
     },
     nota: (e) => (DIST[e.dist].discreta ? "" : "Los dos límites del área se pueden arrastrar."),
-    cifras: (e, d) => [["Probabilidad", d.p > 0.0005 || d.p === 0 ? pct(d.p) : "menos de 0.1\u00a0%", C.magenta],
+    preparar: (e, av) => ({ ...e, av }),
+    cifras: (e, d) => [[e.av === undefined ? "Probabilidad" : e.a === e.b ? `Probabilidad de ${fmtDist(e)(e.a)}` : `Probabilidad de ${fmtDist(e)(e.a)} a ${fmtDist(e)(e.b)}`, d.p > 0.0005 || d.p === 0 ? pct(d.p) : "menos de 0.1\u00a0%", C.magenta],
       ["Media", Number.isFinite(d.media) ? num(d.media, 2) : "No definida"],
       ["Desviación estándar", Number.isFinite(d.de) ? num(d.de, 2) : "No definida"]],
     lectura(e, d) {
@@ -256,36 +315,57 @@
     ],
     calcular(e) {
       const z = (e.x - e.m) / e.s;
+      if (e.desde !== undefined) return { z, a: e.desde, b: e.hasta, p: E.pnorm((e.hasta - e.m) / e.s) - (e.desde < e.m - 5 * e.s ? 0 : E.pnorm((e.desde - e.m) / e.s)) };
       const [a, b] = e.zona === "x" ? [-Infinity, e.x] : [e.m - e.zona * e.s, e.m + e.zona * e.s];
       return { z, a, b, p: e.zona === "x" ? E.pnorm(z) : 2 * E.pnorm(Number(e.zona)) - 1 };
     },
-    dibujar(e, d, W) {
+    // La explicación mueve los límites del área: mitad izquierda, ±1σ, ±3σ y hasta el puntaje
+    preparar(e, av) {
+      const { m, s } = e, lejos = m - 7 * s, [q, r, t] = [1, 2, 3].map((i) => tramo(av, i, i + 1)), k = r <= 0.5 ? mezcla(1, 2, tramo(av, 2, 2.4)) : mezcla(2, 3, tramo(av, 2.6, 3));
+      const base = { ...e, zona: av < 1.001 || av > 3.001 ? "x" : "1", x: av < 1.001 ? m : e.zona === "x" ? e.x : 65 };
+      if (av <= 1) return { ...base, desde: lejos, hasta: mezcla(-10, m, tramo(av, 0.35, 1)) };
+      if (av <= 2) return { ...base, desde: mezcla(-10, m - s, q), hasta: m + s * q };
+      if (av <= 3) return { ...base, desde: m - k * s, hasta: m + k * s };
+      return { ...base, desde: t === 1 ? lejos : mezcla(m - 3 * s, Math.min(-10, m - 5.1 * s), t), hasta: mezcla(m + 3 * s, base.x, t) };
+    },
+    pasos: [
+      { titulo: "Media", texto: (e) => `La curva es simétrica alrededor de la media, que aquí es ${e.m}. La mitad de los puntajes queda por debajo y la otra mitad, por encima.` },
+      { titulo: "Desviación estándar", texto: (e, d) => `La desviación estándar (${e.s}) mide cuánto se dispersan los puntajes. El ${pct(d.p)} está a una desviación o menos de la media: entre ${num(e.m - e.s)} y ${num(e.m + e.s)}.` },
+      { titulo: "Dos y tres desviaciones", texto: (e, d) => `A dos desviaciones o menos de la media está el ${pct(2 * E.pnorm(2) - 1)} de los puntajes, y a tres, el ${pct(d.p)}. Estos porcentajes son los mismos en toda distribución normal.` },
+      { titulo: "Valor z", texto: (e, d) => `El valor z dice a cuántas desviaciones estándar de la media está un puntaje: (${e.x} \u2212 ${e.m}) / ${e.s} = ${num(d.z, 2)}. El área a su izquierda indica que un puntaje de ${e.x} supera al ${pct(d.p)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined;
       const alto = this.compacto ? 280 : 350, x0 = 12, x1 = W - 12, y0 = 40, y1 = alto - 76;
       const sx = escala(-10, 110, x0, x1), sy = escala(0, E.dnorm(0, 0, 4) * 1.02, y1, y0);
       // La altura se comprime para que se vean bien las curvas anchas
       const f = (x) => E.dnorm(x, e.m, e.s), tope = Math.max(f(e.m), 0.0399);
       const sv = escala(0, tope * 1.05, y1, y0);
-      let s = area(f, sx, sv, Math.max(-10, d.a), Math.min(110, d.b), C.magenta, 0.5);
+      let s = capa(1, area(f, sx, sv, Math.max(-10, d.a), Math.min(110, d.b), C.magenta, 0.5));
       if (e.m !== 50 || e.s !== 10) {
         s += camino(curva((x) => E.dnorm(x, 50, 10), sx, sv), C.tinta2, 1.5, 'stroke-dasharray="4 4"');
-        s += texto(x0, 16, "Línea punteada: μ = 50, σ = 10");
+        // El rótulo va al lado contrario del valor z
+        const der = e.zona === "x" && e.x < 50;
+        s += texto(der ? x1 : x0, 16, "Línea punteada: μ = 50, σ = 10", der ? "end" : "start");
       }
-      s += camino(curva(f, sx, sv), C.tinta, 2);
-      s += linea(sx(e.m), y1, sx(e.m), sv(f(e.m)), C.tinta, 1, 'stroke-dasharray="3 3"');
+      s += camino(curva(f, sx, sv, -10, guiado ? mezcla(-10, 110, Math.max(0.002, tramo(av, 0, 0.5))) : 110), C.tinta, 2);
+      s += capa(guiado ? tramo(av, 0.4, 0.7) : 1, linea(sx(e.m), y1, sx(e.m), sv(f(e.m)), C.tinta, 1, 'stroke-dasharray="3 3"'));
       s += ejeX(sx, y1, "");
       // Segundo eje: la misma escala en desviaciones estándar
       const yz = y1 + 42;
-      const cada = sx(e.s) - sx(0) < 34 ? 2 : 1;
+      const cada = Math.ceil(34 / (sx(e.s) - sx(0)));
+      let escalaZ = "";
       for (let z = -6; z <= 6; z++) {
         const v = e.m + z * e.s;
         if (z % cada || v < -8 || v > 108) continue;
-        s += linea(sx(v), yz - 12, sx(v), yz - 6, C.magenta, 1.5);
-        s += texto(sx(v), yz + 8, z === 0 ? "\u03bc" : `${num(z)}\u03c3`, "middle", `fill="${C.magenta}"`);
+        escalaZ += linea(sx(v), yz - 12, sx(v), yz - 6, C.magenta, 1.5);
+        escalaZ += texto(sx(v), yz + 8, z === 0 ? "\u03bc" : `${num(z)}\u03c3`, "middle", `fill="${C.magenta}"`);
       }
+      s += capa(guiado ? mezcla(0.35, 1, tramo(av, 1, 1.6)) : 1, escalaZ);
       s += texto((x0 + x1) / 2, yz + 30, W < 440 ? "Puntaje y desviaciones estándar" : "Puntaje y distancia a la media en desviaciones estándar", "middle", 'class="df-eje"');
-      if (e.zona === "x") {
-        s += linea(sx(e.x), y1, sx(e.x), y0 - 6, C.magenta, 2) + tirador(sx(e.x), y1, C.magenta);
-        s += texto(Math.max(34, Math.min(W - 34, sx(e.x))), y0 - 12, `z = ${num(d.z, 2)}`, "middle", 'font-weight="600"');
+      if (guiado ? av > 3 : e.zona === "x") {
+        s += capa(guiado ? tramo(av, 3.5, 4) : 1, linea(sx(e.x), y1, sx(e.x), y0 - 6, C.magenta, 2) + (guiado ? "" : tirador(sx(e.x), y1, C.magenta)) +
+          texto(Math.max(34, Math.min(W - 34, sx(e.x))), y0 - 12, `z = ${num(d.z, 2)}`, "middle", 'font-weight="600"'));
       }
       this.g = { sx, y1 };
       return { alto, svg: s };
@@ -295,7 +375,7 @@
       mueve(e, g, x) { e.x = Math.round(Math.max(0, Math.min(100, g.sx.inversa(x)))); },
     },
     nota: (e) => (e.zona === "x" ? "La línea del puntaje se puede arrastrar." : ""),
-    cifras: (e, d) => [[e.zona === "x" ? "Área a la izquierda" : "Área sombreada", pct(d.p), C.magenta],
+    cifras: (e, d) => [[e.zona === "x" ? "Área a la izquierda" : "Área", pct(d.p), C.magenta],
       ...(e.zona === "x" ? [["Valor z", num(d.z, 2)]] : [["Desde", num(d.a)], ["Hasta", num(d.b)]])],
     lectura(e, d) {
       if (e.zona !== "x") return `El ${pct(d.p)} de los puntajes está entre ${num(d.a)} y ${num(d.b)}. El porcentaje no cambia con otra media o desviación estándar.`;

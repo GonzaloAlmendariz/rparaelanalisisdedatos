@@ -4,8 +4,8 @@
   const PASOS = [
     { en: "lista", titulo: "Lista de simulaciones", texto: "Las simulaciones están ordenadas por capítulo. Junto a cada una se ven los retos que ya resolviste." },
     { en: "resultado", titulo: "Resultado y gráfico", texto: "Las cifras y el gráfico cambian con cada control. Algunos gráficos también se pueden arrastrar." },
-    { en: "pestanas", titulo: "Formas de usar la simulación", texto: "Explorar tiene los controles. Paso a paso explica cómo se obtiene el resultado, en las simulaciones que lo incluyen. Retos tiene preguntas y metas." },
-    { en: "codigo", titulo: "Código en R", texto: "El código cambia con los controles y repite en R lo que se ve en el gráfico." },
+    { en: "pestanas", titulo: "Formas de usar la simulación", texto: "Explorar tiene los controles. Paso a paso explica cómo se obtiene el resultado. Retos tiene preguntas y metas." },
+    { en: "codigo", titulo: "Código en R", texto: "El código cambia con los controles y repite el cálculo en R. Se puede copiar." },
     { en: "controles", titulo: "Panel", texto: "Para empezar, cambia un valor en Explorar y observa el gráfico. Restablecer valores devuelve los iniciales." },
   ];
   const aLaVista = (en) => [...document.querySelectorAll(`[data-ayuda="${en}"]`)].find((e) => e.getClientRects().length);
@@ -30,14 +30,16 @@
       Object.assign(foco.style, { left: `${x1}px`, top: `${y1}px`, width: `${x2 - x1}px`, height: `${y2 - y1}px` });
       const x = Math.max(m, Math.min(x1, innerWidth - ancho - m)), y = Math.max(m, Math.min(y1, innerHeight - alto - m));
       const cabe = ([a, b]) => a >= m && b >= m && a + ancho <= innerWidth - m && b + alto <= innerHeight - m;
-      const [gx, gy] = [[x, y2 + m], [x, y1 - m - alto], [x2 + m, y], [x1 - m - ancho, y]].find(cabe) || [x, innerHeight - alto - m];
+      const [gx, gy] = [[x, y2 + m], [x, y1 - m - alto], [x2 + m, y], [x1 - m - ancho, y]].find(cabe) || [innerWidth - ancho - m, innerHeight - alto - m];
       Object.assign(globo.style, { left: `${gx}px`, top: `${gy}px` });
     };
     const mostrar = (n) => {
       if (n >= lista.length) { d.close(); return; }
       i = Math.max(0, n);
       const el = aLaVista(lista[i].en);
-      if (el) el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.5 ? "start" : "center", behavior: "instant" });
+      // En una ventana baja, lo señalado va arriba para que el texto quepa debajo
+      if (el) el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.5 || innerHeight < 480 ? "start" : "center", behavior: "instant" });
+      if (el && innerHeight < 480) window.scrollBy({ top: -m - 4, behavior: "instant" });
       $("h2").textContent = lista[i].titulo;
       $("p").textContent = lista[i].texto;
       $("footer span").textContent = `Paso ${i + 1} de ${lista.length}`;
