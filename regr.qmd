@@ -229,8 +229,6 @@ ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
   labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 ```
 
-{{< datafora recta-regresion >}}
-
 En R podemos ajustar el modelo de regresión lineal y extraer los parámetros de la ecuación usando `lm()`. Su estructura básica sigue la lógica de una fórmula: `lm(y ~ x, data = ...)`, donde `y` representa la variable dependiente o respuesta, y `x` la variable independiente. El símbolo `~` se lee como “explicado por” o “en función de”, por lo que la expresión `y ~ x` indica que estamos tratando de explicar los valores de `y` a partir de los valores de `x`. El argumento `data = ...` especifica el nombre del data frame donde se encuentran esas variables.
 
 ```{r}
@@ -365,6 +363,12 @@ Pero ¿por qué minimizamos el cuadrado de los errores y no simplemente los erro
 
 Este método asegura que la línea recta que obtenemos sea, en cierto sentido, la "mejor representación posible" de los datos según el criterio de los mínimos cuadrados. Al aplicar el OLS, establecemos la línea recta adecuada para nuestras observaciones y, en consecuencia, podemos determinar numéricamente los valores del intercepto ($\alpha$) y la pendiente ($\beta$) que la definen.
 
+Ahora inténtalo tú. En la siguiente simulación, la recta empieza horizontal. Mueve sus dos puntos hasta que la suma de los cuadrados sea la menor que puedas conseguir, y recién entonces usa el botón *Ajustar por mínimos cuadrados* para comparar tu recta con la del modelo.
+
+{{< datafora recta-regresion >}}
+
+Con estas 40 viviendas, la recta horizontal da una suma de 694 y la de mínimos cuadrados, 341. Ninguna otra recta da una suma menor, aunque habrás notado que varias rectas parecidas se quedan muy cerca. Con otra muestra de viviendas, la mejor podría ser una de ellas. Volveremos a esto cuando calculemos el intervalo de confianza de la pendiente.
+
 ### Desviación estándar condicional
 
 Cuando usamos una línea de regresión para describir la relación entre dos variables, debemos recordar que no estamos representando los datos de manera exacta. La línea de regresión es una aproximación que resume, de forma promedio, cómo se relacionan las variables ($x$) (predictora) e ($y$) (respuesta). En realidad, los puntos de los datos suelen estar dispersos alrededor de esta línea, lo que significa que existe variación en los valores reales de ($y$) para cada ($x$).
@@ -441,7 +445,11 @@ fig_unidades(casas$dist_to_mrt_m, casas$price_twd_msq, 1 / 1000,
              "Precio (10 000 TWD/m²)")
 ```
 
+En la siguiente simulación también puedes cambiar la unidad del precio. Pasa la distancia a kilómetros y el precio a dólares taiwaneses (*TWD*), y observa cuánto crece la pendiente. ¿La relación es ahora más fuerte?
+
 {{< datafora correlacion-pendiente >}}
+
+La pendiente pasa de -0.0022 a -21 972, diez millones de veces más, y la correlación sigue en -0.67. Los puntos no se mueven: la relación es la misma. Cuando leas un coeficiente en un informe, busca primero en qué unidades están las variables.
 
 ### Coeficiente de determinación
 
@@ -950,6 +958,12 @@ ggplot(casas_cook, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
   labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 ```
 
+¿Todo caso alejado cambia la recta? En la siguiente simulación hay 20 estudiantes y un caso más, con 19 horas de estudio y 30 puntos. Compara la pendiente con el caso y sin él. Después llévalo a 7 horas y 98 puntos.
+
+{{< datafora valores-influyentes >}}
+
+Con 19 horas y 30 puntos, un solo caso lleva la pendiente de 2.15 a 0.05 puntos por hora. Con 7 horas y 98 puntos también está lejos de la recta, pero la pendiente apenas pasa a 2.26, porque muchos estudiantes tienen horas parecidas. **Un caso cambia la pendiente cuando tiene un valor poco común en $x$ y, además, se aleja de la recta**. Si encuentras uno, revisa si es un error de registro y presenta el resultado con el caso y sin él.
+
 Normalmente vemos las cuatro en conjunto para poder hacernos una idea general del desempeño del ajuste:
 
 ```{r}
@@ -1057,6 +1071,12 @@ Volvamos ahora a nuestras conclusiones. Una se mantiene: las viviendas más alej
 
 Elegimos el logaritmo por la forma de la relación y de los residuos. Probar transformaciones hasta que un valor p baje de 0.05 sería otra cosa, porque alguna podría lograrlo por azar.
 
+¿El logaritmo corrige cualquier problema de los residuos? En la siguiente simulación puedes pasar de la distancia original a su logaritmo y ver cómo cambian al mismo tiempo el modelo y sus residuos. Después elige los datos de *Dispersión creciente*. ¿Qué supuesto no se cumple ahí?
+
+{{< datafora residuos >}}
+
+En las viviendas, los residuos formaban una curva y el logaritmo la reduce. Con la dispersión creciente no hay curva: los residuos se abren, así que lo que falla es la homocedasticidad. Si ahí usamos el logaritmo, aparece una curva que antes no estaba. **Cada patrón señala un problema distinto**, y transformar la variable explicativa ayuda cuando el problema es la forma de la relación, no cuando lo que cambia es la dispersión.
+
 En las secciones que siguen volveremos a la distancia en metros, porque sus coeficientes son más fáciles de leer mientras aprendemos a incluir más variables. Al final comprobaremos si los resultados se mantienen con el logaritmo.
 
 ## Regresión múltiple
@@ -1106,9 +1126,11 @@ Sabemos que en muchos fenómenos del mundo real, y con aún mayor énfasis en la
 
 Desde una perspectiva más general, al pasar de un modelo simple a uno múltiple, transitamos de una lógica unidimensional a una lógica multivariable, en la que la variable respuesta se modela como una función lineal de varios predictores. Esto amplía las posibilidades del análisis, pero también introduce nuevos desafíos en términos de la interpretación de sus coeficientes y la necesidad de verificar supuestos adicionales. Incluir más variables permite construir un modelo que refleje la dinámica del fenómeno de una forma más realista. Y si bien, generalmente mejora también su capacidad explicativa, tampoco es garantía de un mejor modelo por lo que tendremos que ser cuidadosos.
 
-En la siguiente simulación, el plano se ajusta a los precios de las viviendas, según su distancia al metro y las tiendas cercanas. El gráfico gira al arrastrarlo.
+En la siguiente simulación, el plano se ajusta a los precios de las viviendas, según su distancia al metro y las tiendas cercanas. El gráfico gira al arrastrarlo. En *Variable constante*, elige las tiendas y cambia su número. Observa qué cambia en la línea y qué se mantiene.
 
 {{< datafora plano-regresion >}}
+
+Con más tiendas la línea sube, pero su inclinación es siempre la misma: el precio esperado baja 1.7 por cada kilómetro más. Eso es lo que mide un coeficiente en la regresión múltiple, el cambio en la respuesta **cuando las demás variables se mantienen constantes**.
 
 ### Modelo de regresión múltiple
 
@@ -1308,6 +1330,12 @@ Ahora bien, esto no significa que debamos ignorar la relación entre ellos. La c
 
 Por eso es tan importante complementar la exploración visual y la matriz de correlación con un diagnóstico más robusto. Un valor de VIF bajo no niega la existencia de correlación, pero nos indica que **esa correlación no está impidiendo que el modelo funcione como debe**. Y en este caso, eso nos permite avanzar con mayor confianza en la interpretación de los coeficientes estimados.
 
+En la siguiente simulación puedes ver qué pasa cuando la correlación sí es alta. Dos variables, las horas de estudio y las clases asistidas, explican el puntaje de 60 estudiantes. Empieza con la correlación de 0.90 y bájala a 0.60, que es la de nuestras viviendas en valor absoluto.
+
+{{< datafora multicolinealidad >}}
+
+Con una correlación de 0.90, el VIF es 5.3 y ninguno de los dos coeficientes es significativo (valores p de 0.148 y 0.135), aunque el modelo explica el 43.8% de la variación del puntaje. Con 0.60, el VIF baja a 1.6 y los dos son significativos. **Que un coeficiente no sea significativo no indica que la variable no importe**: puede que el modelo no logre separarla de la otra. Con 300 estudiantes y la misma correlación de 0.90, los dos coeficientes vuelven a ser significativos.
+
 Evaluar la multicolinealidad no es una formalidad técnica, sino parte del proceso de asegurarnos que **las interpretaciones que extraemos del modelo son válidas y estables**. Si las variables explicativas están correlacionadas, el modelo puede seguir ajustándose bien, pero las inferencias sobre el efecto de cada predictor **deben leerse como efectos condicionales**, es decir, suponiendo que las demás variables se mantienen constantes.
 
 En nuestro caso, aunque no se observa una colinealidad excesiva, el análisis nos recuerda que **las variables urbanas suelen estar interrelacionadas**, y que esa interdependencia debe ser tenida en cuenta no solo en el ajuste del modelo, sino también en la lectura crítica de sus resultados.
@@ -1464,6 +1492,12 @@ Sin controles, el coeficiente es 0.13, menos de la mitad del valor real, porque 
 
 Fíjate en el $R^2$ ajustado. El valor más alto es el del último modelo, el más alejado de la respuesta. R tampoco muestra ninguna advertencia. Ni $R^2$ ni los valores p indican qué variables deben estar en el modelo cuando queremos interpretar un coeficiente.
 
+En la siguiente simulación puedes elegir una de las tres variables y comparar la pendiente con control y sin él. Antes de cambiar el modelo, decide si controlar acercará el resultado al valor real o lo alejará.
+
+{{< datafora variables-control >}}
+
+Con la edad, la pendiente pasa de 0.09 a 0.32, el valor real. Con el conocimiento de los resultados ocurre lo contrario: sin controlar es 0.33 y al controlar cae a 0.07. En ambos casos el $R^2$ ajustado sube. Las cifras no son las de la tabla porque la simulación usa otra muestra, de 180 personas, y considera una sola variable de control a la vez.
+
 En un estudio real no conocemos la respuesta de antemano. Por eso conviene dibujar un esquema como el de la figura antes de ajustar el modelo, a partir de la teoría y de estudios anteriores. El orden en el tiempo ayuda: lo que ocurre antes que la variable explicativa puede ser una confusora, y lo que ocurre después puede ser una variable intermedia o una consecuencia. Cuando hay dudas sobre una variable, se pueden presentar los resultados con ella y sin ella.
 
 ¿Qué ocurre con nuestras viviendas? Si las tiendas se instalan en una zona porque hay una estación cerca, el número de tiendas es una variable intermedia. En ese caso, -0.0022 resume toda la diferencia de precio asociada con la distancia, y -0.0017 es la parte que queda entre viviendas con las mismas tiendas. Las dos cifras son útiles, siempre que indiquemos cuál estamos usando.
@@ -1510,11 +1544,17 @@ Este coeficiente negativo sugiere que **el valor de una vivienda se deprecia con
 
 `house_age_years30 to 45 = –1.76`
 
-La lógica aquí es exactamente la misma: esta estimación representa la diferencia promedio de precio entre una vivienda de entre 30 y 45 años y una de entre 0 y 15. El efecto es aún más negativo que el anterior, lo que sugiere **una tendencia continua de pérdida de valor conforme avanza la antigüedad del inmueble**.
+La lógica aquí es exactamente la misma: esta estimación representa la diferencia promedio de precio entre una vivienda de entre 30 y 45 años y una de entre 0 y 15. El efecto es un poco más negativo que el anterior, pero la diferencia entre ambos es de solo 0.17. Como los dos coeficientes se comparan con las viviendas más nuevas, **esta tabla no nos dice si los dos grupos más antiguos difieren entre sí**.
 
-Lo que este modelo nos está mostrando, entonces, es **una curva de depreciación parcial del precio de la vivienda por edad**, dentro de un contexto urbano en el que el acceso al metro y a tiendas permanece constante. Es decir, el valor no depende solo de dónde estás o qué servicios tienes cerca, **sino también de cuán nuevo o viejo es el inmueble mismo**.
+Lo que este modelo nos está mostrando, entonces, es **un precio mayor en las viviendas de menos de 15 años**, dentro de un contexto urbano en el que el acceso al metro y a tiendas permanece constante. Es decir, el valor no depende solo de dónde estás o qué servicios tienes cerca, **sino también de cuán nuevo o viejo es el inmueble mismo**.
 
 Todos los valores $p$ están muy por debajo del umbral convencional de 0.05 (los asteriscos también te informan aquello), lo que significa que **todos estos efectos son estadísticamente significativos**. Pero, como ya hemos discutido antes, eso no quiere decir que sean “grandes” o “decisivos” por sí solos, sino que **tenemos evidencia suficiente en esta muestra como para afirmar que su efecto es distinto de cero en la población**.
+
+En la siguiente simulación puedes cambiar la categoría de referencia. Elige la de 15 a 30 años y observa el coeficiente de las viviendas de 30 a 45. Después quita los controles con la opción *Antigüedad*.
+
+{{< datafora variables-categoricas >}}
+
+Al cambiar la referencia cambian los coeficientes, pero el modelo es el mismo y su $R^2$ ajustado sigue en 53.2%. Entre las viviendas de 15 a 30 y las de 30 a 45 años la diferencia es de -0.17 y su intervalo incluye el 0, así que no hay evidencia de que el precio siga bajando después de los 30 años. **Cada coeficiente de una variable categórica es una comparación con la referencia**, y conviene elegir como referencia el grupo con el que queremos comparar. Sin controles, las viviendas de 30 a 45 años parecen más caras que las de 15 a 30 porque en esta base están más cerca del metro y tienen más tiendas alrededor.
 
 Nos queda una comprobación pendiente. Estos modelos usan la distancia en metros, y ya vimos que el logaritmo describe mejor su relación con el precio. Ajustamos el modelo completo con esa transformación:
 
@@ -1670,6 +1710,12 @@ ggplot(stf, aes(x = ingreso, y = satisfaccion, color = zona)) +
 
 Esta diferencia no es solo visual, tiene una implicancia estadística importante: en el modelo aditivo estamos **forzando una media** entre dos relaciones distintas, lo que puede resultar algo simplista. En cambio, el modelo con interacción **permite que cada grupo siga su propia relación**. No siempre es necesario usar interacciones, pero cuando las diferencias entre grupos son significativas, incluirlas **mejora la interpretación y la precisión del análisis**.
 
+La siguiente simulación usa las mismas 200 personas. Elige el modelo aditivo, mueve el *Ingreso de comparación* de 1000 a 5000 soles y observa la distancia entre las dos rectas. Repítelo con el modelo con interacción. ¿En cuál de los dos tiene sentido hablar de una sola diferencia entre zonas?
+
+{{< datafora interaccion >}}
+
+En el modelo aditivo la diferencia es de 1.73 puntos con cualquier ingreso. En el modelo con interacción es de 0.38 puntos entre quienes ganan 1000 soles y de 3.13 entre quienes ganan 5000. Por eso, **cuando hay una interacción, la diferencia entre los grupos se informa para valores concretos de la otra variable**. Elige valores que existan en los datos, porque con un ingreso de 0 soles el modelo también da un resultado y no describe a nadie.
+
 ## Flor y los factores asociados con la confianza
 
 Flor vuelve a su hipótesis: las personas que evalúan mejor la economía del país confían más en las instituciones. Para evaluarla necesita una **VARIABLE RESPUESTA** numérica, así que usa el **índice de confianza** del capítulo 6, el promedio de las respuestas sobre las nueve instituciones, entre ellas el Congreso. Va de 1 (ninguna confianza) a 4 (mucha). Su primera **VARIABLE EXPLICATIVA** es la evaluación de la economía.
@@ -1738,7 +1784,7 @@ confint(modelo_confianza)
 
 Cada coeficiente es una **PENDIENTE PARCIAL**, así que Flor los interpreta **manteniendo constantes las demás variables**:
 
--   **Economía** (0.145). La pendiente bajó de 0.21 a 0.145. Quienes evalúan mejor la economía suelen estar también más satisfechos con la democracia, y el modelo simple reunía ambas relaciones en una. Flor no sabe si la satisfacción es una **VARIABLE CONFUSORA** o una **VARIABLE INTERMEDIA**, porque quien ve bien la economía puede estar más satisfecho con la democracia por esa misma razón. Por eso anota las dos pendientes.
+-   **Economía** (0.145). La pendiente bajó de 0.21 a 0.145. Quienes evalúan mejor la economía suelen estar también más satisfechos con la democracia, y el modelo simple reunía ambas relaciones en una. Flor no sabe si la satisfacción es una **VARIABLE CONFUSORA** o una **VARIABLE INTERMEDIA**, porque quien ve bien la economía puede estar más satisfecho con la democracia por esa misma razón. Por eso anota las dos pendientes. En la simulación {{< datafora ref variables-control tercera=intermedia >}} la pendiente cambia al controlar por la edad, que es una confusora, y también por el interés político, que es una variable intermedia. **El cambio por sí solo no indica cuál de las dos es.**
 -   **Satisfacción con la democracia** (0.217). Cada nivel más de satisfacción se asocia con un índice 0.22 puntos mayor.
 -   **Edad** (-0.0036). El índice es menor a mayor edad. La diferencia es pequeña: 0.04 puntos por cada diez años.
 -   **Sexo** (-0.036). La diferencia entre mujeres y hombres no es estadísticamente significativa ($p = 0.221$). En el capítulo 7 sí lo fue para el Congreso, pero este índice reúne nueve instituciones.
@@ -1869,6 +1915,8 @@ La regresión múltiple extiende el modelo lineal para incluir varias variables 
 
 Existen otros modelos de regresión para otros tipos de datos: regresión logística para variables binarias, ordinal para escalas tipo Likert, multinomial para respuestas sin orden, Poisson para conteos, polinómica para relaciones curvas, y modelos multinivel para datos jerárquicos. Varios de ellos se agrupan dentro de la familia de los Modelos Lineales Generalizados (GLM), que permiten adaptar la regresión a diferentes tipos de distribución y estructura de datos. La elección del modelo debe hacerse en función del tipo de variable respuesta y de los supuestos que se puedan sostener en el análisis.
 
+{{< datafora lista regr >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios con datos usan `taiwan_casas.csv`, `satisfaccion.csv`, `glosario.csv` y `gapminder.csv`.
@@ -1993,3 +2041,12 @@ i)  Haz el gráfico de dispersión y el de residuos frente a valores ajustados. 
 ii) Compara la predicción de 60 000 dólares con el rango de los datos.
 iii) Ajusta otro modelo con `log(gdpPercap)`. Compara su $R^2$ y calcula cuánto cambia la esperanza de vida esperada cuando el PIB per cápita se duplica.
 iv) Escribe una versión corregida del informe. Señala qué conclusión se mantiene con los dos modelos.
+
+### Simulación {.unnumbered .unlisted}
+
+**13.** Dos ciudades estudian la relación entre la distancia al metro y el precio de las viviendas. Puedes representarlas en la simulación {{< datafora ref correlacion-pendiente x=km >}}, con la distancia en kilómetros. La ciudad A corresponde a un *Tamaño de los residuos* de 100% y la ciudad B, a uno de 20%.
+
+i)  Antes de mover el control, anticipa qué cambiará entre las dos ciudades: la pendiente, la correlación o ambas.
+ii) Anota la pendiente y la correlación de cada ciudad.
+iii) ¿En qué ciudad baja más el precio esperado por cada kilómetro? ¿En cuál se puede predecir mejor el precio de una vivienda si solo conoces su distancia al metro?
+iv) Un informe concluye: "En la ciudad B la distancia al metro reduce más el precio, porque la correlación es más fuerte". Corrígelo.

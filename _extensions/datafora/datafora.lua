@@ -1,10 +1,13 @@
 -- Inserta las simulaciones de la Datáfora interactiva en el libro.
 --
 --   {{< datafora correlacion >}}   una simulación dentro de un capítulo
+--   {{< datafora ref correlacion >}}  mención dentro de un párrafo, con enlace
+--   {{< datafora lista prob >}}    las simulaciones de un capítulo, para repasar
 --   {{< datafora panel >}}         la página que las reúne todas
 --
 -- En la web aparece la simulación. En el PDF y el EPUB, que no son
--- interactivos, aparecen su código QR y su dirección.
+-- interactivos, aparecen su código QR, su dirección y dos resultados de la
+-- simulación (images/datafora/, que se dibujan con pruebas/vistas.js).
 
 local DIRECCION = "https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/datafora.html"
 
@@ -15,20 +18,20 @@ local SIMULACIONES = {
   { id = "muestreo", titulo = "Métodos de muestreo",
     resumen = "Cinco formas de elegir a quién encuestar",
     capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "poder-de-r" },
-  { id = "verbos-dplyr", titulo = "Funciones de dplyr",
-    resumen = "Una tabla que cambia con cada función",
-    capitulo = "Integración", pagina = "integración", imagen = "manipula-datos" },
   { id = "datos-faltantes", titulo = "Datos faltantes",
     resumen = "Eliminar filas o imputar sus valores",
+    capitulo = "Integración", pagina = "integración", imagen = "manipula-datos" },
+  { id = "verbos-dplyr", titulo = "Funciones de dplyr",
+    resumen = "Una tabla que cambia con cada función",
     capitulo = "Integración", pagina = "integración", imagen = "manipula-datos" },
   { id = "centro-dispersion", titulo = "Media, mediana y desviación estándar",
     resumen = "El efecto de un ingreso muy alto",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
-  { id = "histograma", titulo = "Histograma y diagrama de caja",
-    resumen = "Los mismos datos en dos gráficos",
-    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "forma-distribucion", titulo = "Asimetría y curtosis",
     resumen = "Lo que aportan los casos alejados",
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
+  { id = "histograma", titulo = "Histograma y diagrama de caja",
+    resumen = "Los mismos datos en dos gráficos",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "graficos-escalas", titulo = "Gráficos y escalas",
     resumen = "Los mismos valores con otro eje, forma u orden",
@@ -50,7 +53,7 @@ local SIMULACIONES = {
     capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "limite-central", titulo = "Teorema del límite central",
     resumen = "La distribución de las medias",
-    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
+    capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "intervalos-confianza", titulo = "Intervalos de confianza",
     resumen = "Cien muestras y sus intervalos",
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
@@ -62,9 +65,6 @@ local SIMULACIONES = {
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
   { id = "comparar-medias", titulo = "Comparación de dos medias",
     resumen = "La prueba t con dos grupos",
-    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
-  { id = "varianzas", titulo = "Prueba t clásica y de Welch",
-    resumen = "Grupos con distinta dispersión y tamaño",
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
   { id = "comparar-proporciones", titulo = "Comparación de dos proporciones",
     resumen = "El intervalo de una diferencia de porcentajes",
@@ -78,11 +78,14 @@ local SIMULACIONES = {
   { id = "comparaciones-multiples", titulo = "Comparaciones múltiples",
     resumen = "El error tipo I al comparar muchos pares",
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
-  { id = "rangos", titulo = "Valores y rangos",
-    resumen = "La prueba de Mann-Whitney y los valores extremos",
-    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
   { id = "chi-cuadrado", titulo = "Chi-cuadrado",
     resumen = "Conteos observados y esperados",
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
+  { id = "varianzas", titulo = "Prueba t clásica y de Welch",
+    resumen = "Grupos con distinta dispersión y tamaño",
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
+  { id = "rangos", titulo = "Valores y rangos",
+    resumen = "La prueba de Mann-Whitney y los valores extremos",
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
   { id = "prueba-fisher", titulo = "Prueba exacta de Fisher",
     resumen = "Una alternativa cuando hay pocos casos",
@@ -99,20 +102,20 @@ local SIMULACIONES = {
   { id = "correlacion-pendiente", titulo = "Correlación y pendiente",
     resumen = "El efecto de cambiar las unidades",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
-  { id = "plano-regresion", titulo = "Plano de regresión",
-    resumen = "Dos variables explicativas en un gráfico que gira",
+  { id = "valores-influyentes", titulo = "Valores influyentes",
+    resumen = "El efecto de un solo caso sobre la recta",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "residuos", titulo = "Residuos y supuestos",
     resumen = "Los patrones que revelan un modelo inadecuado",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
-  { id = "valores-influyentes", titulo = "Valores influyentes",
-    resumen = "El efecto de un solo caso sobre la recta",
-    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
-  { id = "variables-control", titulo = "Variables de control",
-    resumen = "El efecto de agregar una tercera variable",
+  { id = "plano-regresion", titulo = "Plano de regresión",
+    resumen = "Dos variables explicativas en un gráfico que gira",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "multicolinealidad", titulo = "Multicolinealidad",
     resumen = "Dos variables que comparten información",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "variables-control", titulo = "Variables de control",
+    resumen = "El efecto de agregar una tercera variable",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "variables-categoricas", titulo = "Variables categóricas en la regresión",
     resumen = "Coeficientes y categoría de referencia",
@@ -141,45 +144,139 @@ local function agregar_archivos()
     version = "3.5.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "lienzo.js", "sim-descriptiva.js", "sim-probabilidad.js",
       "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "sim-modelo.js",
-      "retos.js", "recorrido.js", "datafora.js" },
-    stylesheets = { "datafora.css" },
+      "retos.js", "recorrido.js", "datafora.js", "resultados.js" },
+    stylesheets = { "datafora.css", "resultados.css" },
     resources = ilustraciones,
   })
 end
 
-local function direccion(s) return DIRECCION .. "#" .. s.id end
+-- Valores que lleva un enlace: ?n=50&prueba=rangos. Los lee leerValores() en datafora.js
+local function consulta(valores)
+  local partes = {}
+  for k, v in pairs(valores or {}) do
+    v = type(v) == "table" and pandoc.utils.stringify(v) or tostring(v)
+    if v ~= "" then partes[#partes + 1] = k .. "=" .. v end
+  end
+  table.sort(partes)
+  return #partes > 0 and "?" .. table.concat(partes, "&") or ""
+end
+
+local function direccion(s, valores) return DIRECCION .. "#" .. s.id .. consulta(valores) end
+local function vistas(s) return "images/datafora/" .. s.id .. ".png" end
+local INDICACION = "Dos resultados de la simulación. Para probar otros valores, ábrela en el navegador."
 local function qr(s) return "images/qr/" .. s.id .. ".png" end
 
-local function web(s)
-  return pandoc.RawBlock("html", string.format(
-    '<section class="datafora" id="datafora-%s" data-sim="%s" data-titulo="%s">' ..
-    '<p>Datáfora interactiva: %s. Esta simulación necesita JavaScript.</p></section>',
-    s.id, s.id, s.titulo, s.titulo))
+-- Los dos resultados de la imagen, cada uno con su rótulo y sus valores (vistas.json)
+local ESTADOS
+local function resultados(s)
+  if not ESTADOS then
+    local archivo = assert(io.open(quarto.utils.resolve_path("vistas.json"), "r"))
+    ESTADOS = quarto.json.decode(archivo:read("a"))
+    archivo:close()
+  end
+  return ESTADOS[s.id]
 end
 
--- QR a la izquierda y texto a la derecha
-local function impreso_latex(s, introduccion)
+local function descripcion(s)
+  local v = resultados(s)
+  return string.format("Dos resultados de la simulación %s. A la izquierda: %s. A la derecha: %s.",
+    s.titulo, v[1][1], v[2][1])
+end
+
+-- Los valores de los dos resultados van en el bloque: resultados.js los ofrece bajo la explicación
+local function web(s)
+  local v = {}
+  for i, r in ipairs(resultados(s)) do v[i] = { r[1], consulta(r[2]) } end
+  return pandoc.RawBlock("html", string.format(
+    '<section class="datafora" id="datafora-%s" data-sim="%s" data-titulo="%s" data-resultados="%s">' ..
+    '<p>Datáfora interactiva: %s. Esta simulación necesita JavaScript.</p></section>',
+    s.id, s.id, s.titulo, (quarto.json.encode(v):gsub("&", "&amp;"):gsub('"', "&quot;")), s.titulo))
+end
+
+-- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
+-- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
+-- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
+-- en su lugar. La caja vacía permite pasar de página cuando no cabe bajo esas figuras.
+local function impreso_latex(s, en_capitulo, fijo)
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
-  local function latex(t) return (t:gsub("#", "\\#")) end
-  return pandoc.RawBlock("latex", string.format([[
-\par\medskip\noindent
-\begin{minipage}[c]{2.4cm}\includegraphics[width=2.2cm]{%s}\end{minipage}\hfill
+  local function latex(t) return (t:gsub("[#&%%]", "\\%0")) end
+  local ficha = string.format([[
+\begin{minipage}[c]{2.4cm}\href{%s}{\includegraphics[width=2.2cm]{%s}}\end{minipage}\hfill
 \begin{minipage}[c]{\dimexpr\linewidth-2.7cm\relax}\raggedright
 %s\textbf{%s}\par\smallskip
-{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
-\end{minipage}
-\par\medskip
-]], qr(s), introduccion, s.titulo, latex(direccion(s)), base, latex(pagina)))
+%s{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
+\end{minipage}]], latex(direccion(s)), qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
+    "{\\footnotesize " .. (en_capitulo and INDICACION or string.format(
+      "%s, página~\\pageref{datafora-%s}", s.capitulo, s.id)) .. "\\par}\\smallskip\n",
+    latex(direccion(s)), base, latex(pagina))
+  if not en_capitulo then
+    return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
+  end
+  -- Cada mitad de la imagen enlaza a la simulación con los valores de ese resultado
+  local v = resultados(s)
+  return pandoc.RawBlock("latex", string.format([[
+%s
+\phantomsection\label{datafora-%s}\noindent
+%s
+\par\medskip\noindent\sbox0{\includegraphics[width=\linewidth]{%s}}\rlap{\usebox0}%%
+\href{%s}{\rule{0pt}{\ht0}\hspace*{.5\linewidth}}\href{%s}{\rule{0pt}{\ht0}\hspace*{.5\linewidth}}
+\end{figure}
+]], fijo and "\\FloatBarrier\n\\hbox{}\\vfil\\penalty0\\vfilneg\n\\begin{figure}[H]" or "\\begin{figure}[!htbp]", s.id, ficha, vistas(s),
+    latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2]))))
 end
 
-local function impreso_general(s, introduccion)
+local function impreso_general(s, en_capitulo)
   local enlace = pandoc.Link(direccion(s), direccion(s))
-  return pandoc.Div({
-    pandoc.Para({ pandoc.Str(introduccion), pandoc.Strong(s.titulo), pandoc.LineBreak(), enlace }),
+  local bloques = pandoc.List({
+    pandoc.Para({ pandoc.Str(en_capitulo and "Datáfora interactiva: " or ""), pandoc.Strong(s.titulo),
+      pandoc.LineBreak(), pandoc.Str(en_capitulo and "" or "Capítulo: " .. s.capitulo),
+      en_capitulo and pandoc.Str("") or pandoc.LineBreak(), enlace }),
     pandoc.Para({ pandoc.Image("Código QR de la simulación " .. s.titulo, qr(s), "",
       pandoc.Attr("", {}, { width = "110" })) }),
   })
+  if en_capitulo then
+    bloques:insert(2, pandoc.Para({ pandoc.Image(descripcion(s), vistas(s)) }))
+    bloques:insert(2, pandoc.Para({ pandoc.Str(INDICACION) }))
+    local v = resultados(s)
+    bloques:insert(4, pandoc.Para({ pandoc.Str("Abrir con estos valores: "),
+      pandoc.Link(v[1][1], direccion(s, v[1][2])), pandoc.Str(" o "),
+      pandoc.Link(v[2][1], direccion(s, v[2][2])), pandoc.Str(".") }))
+  end
+  return pandoc.Div(bloques)
+end
+
+-- Mención de una simulación que está en otra parte del libro. En la web enlaza a
+-- la simulación, y en el PDF, a la página donde está su código QR. Con valores, como en
+-- {{< datafora ref muestreo n=120 >}}, el enlace de la web y el EPUB la abre con ellos.
+local function mencion(s, valores)
+  if quarto.doc.is_format("html:js") then
+    local q = consulta(valores)
+    return pandoc.Link(pandoc.Emph(s.titulo),
+      q == "" and s.pagina .. ".html#datafora-" .. s.id or "datafora.html#" .. s.id .. q)
+  elseif quarto.doc.is_format("latex") then
+    return pandoc.RawInline("latex", string.format(
+      "\\hyperref[datafora-%s]{\\emph{%s}} (página~\\pageref{datafora-%s})", s.id, s.titulo, s.id))
+  end
+  return pandoc.Link(pandoc.Emph(s.titulo), direccion(s, valores))
+end
+
+-- Las simulaciones de un capítulo en una oración, para el final de su resumen
+local function lista(pagina)
+  local menciones = pandoc.List()
+  for _, s in ipairs(SIMULACIONES) do
+    if s.pagina == pagina then menciones:insert(mencion(s)) end
+  end
+  assert(#menciones > 0, "No hay simulaciones en " .. pagina)
+  local texto = pandoc.List({ pandoc.Strong(pandoc.Inlines(
+    #menciones > 1 and "Simulaciones del capítulo:" or "Simulación del capítulo:")), pandoc.Space() })
+  for i, m in ipairs(menciones) do
+    if i > 1 then texto:extend(i == #menciones and { pandoc.Space(), pandoc.Str("y"), pandoc.Space() }
+      or { pandoc.Str(","), pandoc.Space() }) end
+    texto:insert(m)
+  end
+  texto:insert(pandoc.Str("."))
+  return pandoc.Para(texto)
 end
 
 local function panel_web()
@@ -194,7 +291,7 @@ local function panel_web()
 end
 
 return {
-  ["datafora"] = function(args)
+  ["datafora"] = function(args, kwargs)
     local id = pandoc.utils.stringify(args[1] or "")
     local es_web = quarto.doc.is_format("html:js")
     if es_web then agregar_archivos() end
@@ -203,14 +300,17 @@ return {
       if es_web then return panel_web() end
       local bloques = pandoc.List()
       for _, s in ipairs(SIMULACIONES) do
-        bloques:insert(quarto.doc.is_format("latex") and impreso_latex(s, "") or impreso_general(s, ""))
+        bloques:insert(quarto.doc.is_format("latex") and impreso_latex(s) or impreso_general(s))
       end
       return bloques
     end
 
+    if id == "lista" then return lista(pandoc.utils.stringify(args[2] or "")) end
+    if id == "ref" then return mencion(buscar(pandoc.utils.stringify(args[2] or "")), kwargs) end
+
     local s = buscar(id)
     if es_web then return web(s) end
-    if quarto.doc.is_format("latex") then return impreso_latex(s, "Datáfora interactiva: ") end
-    return impreso_general(s, "Datáfora interactiva: ")
+    if quarto.doc.is_format("latex") then return impreso_latex(s, true, pandoc.utils.stringify(args[2] or "") == "fijo") end
+    return impreso_general(s, true)
   end,
 }

@@ -448,9 +448,11 @@ La prueba nos proporciona el **valor p**, que representa la probabilidad de obte
 
 Además, esta conclusión ya se podía intuir desde la construcción del **intervalo de confianza**, donde observamos que los hombres tienen entre **2.9 y 4.3 horas más de ocio semanal** que las mujeres y, crucialmente, el intervalo **no incluía el 0**, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia **no puede atribuirse únicamente al azar**, lo que sugiere que el **género está asociado a las horas de ocio**. Asociado no quiere decir que sea la causa: la prueba nos dice que hay una diferencia, no por qué existe.
 
-En la siguiente simulación puedes cambiar la diferencia entre los grupos, su dispersión y el número de personas, y ver cuándo se rechaza $H_0$.
+En la siguiente simulación puedes cambiar la diferencia entre los grupos, su dispersión y el número de personas, y ver cuándo se rechaza $H_0$. Empieza con una diferencia de 1.5 horas y 20 personas por grupo. Luego sube a 40 personas, sin mover la diferencia.
 
 {{< datafora comparar-medias >}}
+
+La diferencia es la misma, pero el valor p pasa de 0.122 a 0.028, porque el error estándar baja de 0.95 a 0.67 horas. Con 20 personas por grupo no se rechazaba $H_0$, y eso no demostraba que los dos grupos fueran iguales: la muestra era pequeña para detectar una diferencia de ese tamaño. Con el botón *Usar datos del capítulo* puedes ver qué tan lejos de 0 está la diferencia de nuestro ejemplo.
 
 ## Comparación entre proporciones
 
@@ -650,7 +652,7 @@ $$
 Por lo que:
 
 $$
-\text{IC}_{\Delta \hat{p}} = [0.136, 0.340]
+\text{IC}_{\Delta \hat{p}} = [0.137, 0.340]
 $$
 
 Como siempre, podemos calcular todo ello directamente en R, aunque primero debemos generar una tabla con los resultados por grupo:
@@ -670,7 +672,7 @@ prueba_prop$conf.int
 
 **Interpretación**
 
-El intervalo de confianza indica que, con un 95% de confianza, la diferencia en las proporciones poblacionales de apoyo entre las zonas urbanas y rurales está entre $13.6$ y $34.0\%$.
+El intervalo de confianza indica que, con un 95% de confianza, la diferencia en las proporciones poblacionales de apoyo entre las zonas urbanas y rurales está entre 13.7 y 34.0 puntos porcentuales. El resultado de `prop.test()` es un poco más amplio, de 13.1 a 34.6, porque aplica una corrección por continuidad.
 
 ```{r}
 #| label: fig-ic-apoyo
@@ -678,9 +680,15 @@ El intervalo de confianza indica que, con un 95% de confianza, la diferencia en 
 #| fig-asp: 0.45
 #| echo: false
 fig_intervalo(function(x) dnorm(x, 0.238, 0.05195), 
-              0.238, c(0.13065069, 0.3401597), 0.05195, "Delta*hat(p)=='0.238'", 3,
+              0.238, c(0.1365069, 0.3401597), 0.05195, "Delta*hat(p)=='0.238'", 3,
               "Diferencia de proporciones (urbana menos rural)")
 ```
+
+¿Y si hubiéramos entrevistado a menos personas? La siguiente simulación empieza con nuestros datos. Reduce las dos muestras a 50 personas y después a 20, y observa si el intervalo de la diferencia incluye el 0.
+
+{{< datafora comparar-proporciones >}}
+
+Con 50 personas por zona, los intervalos de las dos zonas se superponen, pero el de la diferencia no incluye el 0 y el valor p es 0.015. **Para comparar dos grupos se mira el intervalo de la diferencia, no si los intervalos de cada grupo se superponen**. Con 20 personas por zona, la diferencia es parecida (25 puntos), pero su intervalo va de -4.6 a 54.6 puntos. Ese resultado no demuestra que el apoyo sea igual: la muestra es demasiado pequeña para saberlo.
 
 ### Contraste de hipótesis para la diferencia de proporciones
 
@@ -1032,6 +1040,12 @@ Dado que el **valor p es menor que** $\alpha = 0.05$, tenemos evidencia suficien
 
 Esto no basta para decir que el programa causó la mejora. Como no tenemos un grupo que no lo haya recibido, no sabemos cuánto habrían subido las notas de todos modos, por ejemplo por la práctica o por el paso del tiempo.
 
+¿Qué pasaría si olvidamos que son los mismos estudiantes? En la siguiente simulación están sus puntajes. Cambia la prueba de *Relacionadas* a *Independientes* y compara el error estándar.
+
+{{< datafora muestras-relacionadas >}}
+
+La diferencia de medias es la misma, 9.3 puntos, pero el error estándar pasa de 1.11 a 2.56. La prueba para muestras independientes incluye cuánto difieren los estudiantes entre sí, y aquí solo interesa cuánto cambió cada uno. **La prueba se elige por la forma en que se recogieron los datos**: si cada persona tiene dos mediciones, las muestras están relacionadas.
+
 ## Comparación de múltiples grupos
 
 Perfecto, ya sabemos que para comparar las medias de **dos grupos** usamos la **prueba t**. Pero, ¿qué sucede cuando tenemos **más de dos grupos**?
@@ -1096,6 +1110,12 @@ fig_descomposicion(empleados$nivel_satisfaccion, empleados$sector)
 #| echo: false
 fig_variabilidad()
 ```
+
+En la siguiente simulación puedes cambiar la variación entre los sectores y dentro de ellos, y ver cómo responde el estadístico F. Baja la desviación dentro de cada sector de 1.4 a 0.8, sin mover la diferencia entre ellos.
+
+{{< datafora anova >}}
+
+Las cinco medias siguen en el mismo lugar, pero F pasa de 3.4 a 10.4. El numerador no cambió y el denominador es menor. Las mismas diferencias entre sectores se distinguen mejor cuando las personas de cada sector se parecen más entre sí.
 
 La distribución F tiene características particulares que la hacen adecuada para comparar varianzas y analizar relaciones entre grupos. Por un lado, la distribución F **siempre toma valores positivos**. Esto ocurre porque se construye a partir de la razón de dos varianzas, y una varianza nunca puede ser negativa. Por esta razón, su forma es asimétrica y se extiende hacia la derecha, lo que significa que valores grandes de F indican una mayor diferencia entre los grupos analizados.
 
@@ -1170,10 +1190,6 @@ Vemos que los niveles de satisfacción varían entre los sectores, pero ¿son es
 
 Por el contrario, si los niveles de satisfacción son muy distintos entre sectores pero relativamente homogéneos dentro de cada uno, significa que la satisfacción **depende** del sector económico. Es decir, el nivel de satisfacción laboral varía según el sector en el que una persona trabaja, y las diferencias observadas no pueden atribuirse únicamente al azar.
 
-En la siguiente simulación puedes cambiar la variación entre los sectores y dentro de ellos, y ver cómo responde el estadístico F.
-
-{{< datafora anova >}}
-
 **ANOVA** nos permite responder esta cuestión: **¿las diferencias en satisfacción laboral reflejan una diferencia real entre sectores o simplemente variaciones dentro de los grupos?** Si encontramos diferencias significativas, concluimos que la satisfacción **no es independiente** del sector y que existe una relación que merece un análisis más detallado.
 
 Utilizamos la función `aov()` que realiza un **ANOVA**. Esta función ajusta un modelo estadístico donde la variable respuesta (satisfacción laboral) se compara entre los niveles de la variable explicativa (sector económico). Al ejecutar `summary()`, obtenemos una tabla con los resultados del análisis, incluyendo el **estadístico F** y su **valor p**, que nos indican si existe una diferencia significativa entre los grupos. Fíjate en el Pr(\>F)
@@ -1198,6 +1214,14 @@ El **valor p de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir,
 Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
 Para profundizar en estos resultados, necesitamos una **prueba posterior** (*post hoc*), como la **prueba de Tukey**, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
+
+¿Por qué hace falta ajustar los valores p? En la siguiente simulación hay cinco sectores que tienen la misma satisfacción media en la población, así que cualquier diferencia significativa es un error tipo I. Mira cuántos de los 100 estudios encuentran al menos una y después cambia el ajuste a *Tukey*.
+
+{{< datafora comparaciones-multiples >}}
+
+Con cinco sectores hay 10 comparaciones. Cada una tiene un 5% de probabilidad de error tipo I, pero la probabilidad de cometer al menos uno en todo el conjunto es de 28.1%. Agregar personas no lo resuelve, porque depende sobre todo del número de comparaciones. Con el ajuste de Tukey, esa probabilidad vuelve a 5%. **Cuando un informe presenta solo la comparación que resultó significativa, pregunta cuántas se hicieron.**
+
+Ahora aplicamos la prueba a nuestros datos.
 
 ```{r}
 tukey = TukeyHSD(anova_resultado)
@@ -1380,9 +1404,11 @@ $$\
 
 El **valor p de 0.00585** es menor que **0.05**. Por lo tanto, **rechazamos la hipótesis nula** y concluimos que **el nivel educativo y el tipo de empleo no son independientes**. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo **difícilmente se explica solo por el azar**. En el análisis descriptivo observamos que en los niveles **medio y superior**, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que **a mayor nivel educativo, mayor es la proporción de personas con empleo formal**.
 
-En la siguiente simulación puedes cambiar los porcentajes de cada nivel educativo y comparar los conteos observados con los esperados.
+En la siguiente simulación puedes cambiar los porcentajes de cada nivel educativo y comparar los conteos observados con los esperados. Empieza con los datos del ejemplo, así que verás el mismo $\chi^2$ que acabamos de calcular. Reduce la muestra de 500 a 200 personas sin mover los porcentajes. ¿Seguirías rechazando la hipótesis nula?
 
 {{< datafora chi-cuadrado >}}
+
+Con los mismos porcentajes y 200 personas, $\chi^2$ baja de 10.28 a 3.72 y el valor p sube a 0.156, así que ya no la rechazamos. Si los porcentajes no cambian, el estadístico crece con el tamaño de la muestra. Por eso, un $\chi^2$ grande no indica que la relación sea fuerte: para saberlo hay que comparar los porcentajes de cada nivel educativo.
 
 ## Supuestos
 
@@ -1426,6 +1452,12 @@ oneway.test(nivel_satisfaccion ~ sector, data = satisfaccion)
 ```
 
 El valor p sigue siendo muy pequeño, así que nuestra conclusión no cambia: al menos un sector tiene una satisfacción media distinta. Revisar los supuestos no siempre cambia el resultado, pero nos permite confiar en él.
+
+¿Cuándo importa que las varianzas sean distintas? En la siguiente simulación hay 1000 estudios de dos grupos que tienen la misma media en la población. Con 25 personas en cada grupo, el error tipo I de la prueba t clásica está cerca del 5% esperado. Cambia los tamaños a 45 en el grupo A y 10 en el grupo B, que es el más disperso, y después elige la prueba de *Welch*.
+
+{{< datafora varianzas >}}
+
+Con 45 y 10 personas, la prueba clásica comete un error tipo I en 28.0% de los estudios, y la de Welch en 5.8%. **Las varianzas distintas importan sobre todo cuando los grupos también tienen tamaños distintos**. Por eso `t.test()` usa la corrección de Welch por defecto, y conviene informar cuántas personas hay en cada grupo y su desviación estándar.
 
 ## Pruebas no paramétricas
 
@@ -1471,6 +1503,12 @@ wilcoxon_2 = wilcox.test(horas_ocio ~ genero,
 
 tidy(wilcoxon_2)
 ```
+
+En la siguiente simulación hay seis personas por grupo. Suma horas al valor más alto y observa el valor p de la prueba t. Después cambia a *Mann-Whitney* y repite el recorrido.
+
+{{< datafora rangos >}}
+
+Al sumar 60 horas a una sola persona, la diferencia de medias aumenta de 7.2 a 17.2 horas, pero el valor p de la prueba t también aumenta, de 0.019 a 0.196, porque el error estándar crece más que la diferencia. En la prueba de Mann-Whitney el valor p sigue en 0.026, porque esa persona ya tenía el rango más alto. **Un resultado que cambia por una sola persona debe informarse con esa advertencia**, y antes de elegir la prueba conviene revisar si el valor extremo es un error de registro.
 
 **3. Comparación entre Más de Dos Grupos: Prueba de Kruskal-Wallis**\
 Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque son pequeños y no se cumple la normalidad, usamos la **prueba de Kruskal-Wallis**. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
@@ -1521,6 +1559,12 @@ tidy(
 )
 ```
 
+¿Cuándo conviene la prueba de Fisher? En la siguiente simulación hay 10 personas por zona: 8 apoyan la propuesta en la urbana y 3 en la rural. Compara los valores p de las dos pruebas y después sube a 20 personas por zona.
+
+{{< datafora prueba-fisher >}}
+
+Con 10 personas por zona, el valor p es 0.070 con la prueba de Fisher y 0.025 con chi-cuadrado sin corrección, así que llevan a decisiones distintas. El menor conteo esperado es 4.5, y la aproximación de chi-cuadrado es confiable cuando todos los conteos esperados son de al menos 5. Con 20 personas, los valores son 0.004 y 0.001, y la decisión es la misma. **Con pocos casos se usa la prueba de Fisher, y esa elección se hace a partir de los conteos esperados, no del valor p que se obtiene**.
+
 | **Situación** | **Prueba Paramétrica** | **Alternativa No Paramétrica** |
 |------------------------------|---------------------------------|-------------------------------------|
 | Media en una muestra | prueba t para una muestra | Wilcoxon de rangos con signo |
@@ -1554,9 +1598,11 @@ El bootstrap es particularmente útil para construir **intervalos de confianza**
 fig_esquema_bootstrap()
 ```
 
-En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo.
+En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo. Empieza con 12 personas y agrega remuestras hasta pasar de mil. Luego cambia la muestra a 50 personas. ¿Qué hace más angosto al intervalo, tener más remuestras o tener más personas?
 
 {{< datafora bootstrap >}}
+
+Con 12 personas, el intervalo mide alrededor de 10 cm y se mantiene casi igual aunque agregues miles de remuestras. Con 50 personas se reduce a unos 5 cm. Las remuestras ayudan a calcular el intervalo con más estabilidad, pero toda la información viene de las personas que medimos.
 
 **Permutación: Pruebas de hipótesis sin distribuciones teóricas**
 
@@ -1572,9 +1618,11 @@ Si la diferencia observada en nuestros datos es mucho mayor que las diferencias 
 fig_esquema_permutacion()
 ```
 
-En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula.
+En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula. La diferencia observada es de 2 horas, con 10 personas en cada grupo. Cuenta cuántas permutaciones dan una diferencia igual o mayor, en cualquier sentido.
 
 {{< datafora permutacion >}}
+
+De las primeras 200 permutaciones, 13 llegan a 2 horas o más. Esa proporción, 0.065, es el valor p. Es el mismo razonamiento del capítulo 6: suponemos que $H_0$ es cierta y vemos con qué frecuencia el azar produce un resultado como el nuestro. Aquí la distribución nula sale de los propios datos y no de una fórmula.
 
 **Draw: Simulación de pruebas para proporciones**
 
@@ -2249,7 +2297,7 @@ round(prueba_sexo$conf.int * 100, 1)
 
 El **VALOR P** (0.035) es menor que 0.05, por lo que Flor rechaza la **HIPÓTESIS NULA**. Si en la población no hubiera diferencia entre hombres y mujeres, sería poco probable obtener una diferencia como la de su muestra o mayor. La primera pregunta tiene respuesta: **hay evidencia de que la diferencia existe en la población**.
 
-¿Y es grande? El valor p no lo dice. **Un valor p pequeño no mide el tamaño de una diferencia**, y **ESTADÍSTICAMENTE SIGNIFICATIVA** no quiere decir "grande". Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **TAMAÑO DEL EFECTO**, y su **INTERVALO DE CONFIANZA**. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
+¿Y es grande? El valor p no lo dice. **Un valor p pequeño no mide el tamaño de una diferencia**, y **ESTADÍSTICAMENTE SIGNIFICATIVA** no quiere decir "grande". El valor p depende también de cuántas personas responden. En la simulación {{< datafora ref comparar-medias dif=0.9 >}}, una diferencia de 0.9 horas tiene un valor p de 0.349 con 20 personas por grupo y de 0.035 con 100, aunque la diferencia es la misma. Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **TAMAÑO DEL EFECTO**, y su **INTERVALO DE CONFIANZA**. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
 
 También importa la forma de presentar el resultado. Decir que el porcentaje de los hombres es 1.7 veces el de las mujeres es correcto, pero oculta que ambos porcentajes son muy bajos. Un gráfico con todas las personas lo muestra:
 
@@ -2291,6 +2339,8 @@ Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza
 
 Si los grupos son pequeños y sus datos se alejan de la normalidad, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
 
+{{< datafora lista comp >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro.
@@ -2311,9 +2361,9 @@ b)  La aprobación es igual en ambas regiones.
 c)  Se rechaza la hipótesis nula, porque casi todo el intervalo es positivo.
 d)  La diferencia es de 10 puntos porcentuales.
 
-**3.** Un estudio compara el rendimiento de estudiantes que eligieron clases presenciales con el de quienes eligieron clases virtuales. Con $\alpha = 0.05$, obtiene un p-valor de 0.03. ¿Qué se puede concluir?
+**3.** Un estudio compara el rendimiento de estudiantes que eligieron clases presenciales con el de quienes eligieron clases virtuales. Con $\alpha = 0.05$, obtiene un valor p de 0.03. ¿Qué se puede concluir?
 
-a)  No se rechaza la hipótesis nula, porque el p-valor es menor que 0.05.
+a)  No se rechaza la hipótesis nula, porque el valor p es menor que 0.05.
 b)  La diferencia entre los grupos es del 3%.
 c)  La modalidad es la causa de la diferencia de rendimiento.
 d)  Hay evidencia de una diferencia entre las medias de ambos grupos.
@@ -2322,7 +2372,7 @@ d)  Hay evidencia de una diferencia entre las medias de ambos grupos.
 
 a)  Permiten hacer inferencia sin suponer una distribución teórica para el estadístico.
 b)  Corrigen los sesgos de una muestra mal seleccionada.
-c)  Siempre producen p-valores más pequeños que las pruebas paramétricas.
+c)  Siempre producen valores p más pequeños que las pruebas paramétricas.
 d)  Aumentan la información disponible, porque generan datos nuevos.
 
 **5.** Elige la prueba adecuada para cada situación entre las siguientes: t para muestras independientes, t para muestras pareadas, ANOVA, chi-cuadrado y Mann-Whitney.
@@ -2355,7 +2405,7 @@ prop.table(tabla, margin = 1)
 chisq.test(tabla)
 ```
 
-Ejecuta el código y redacta dos oraciones con el resultado. Incluye los porcentajes y el p-valor.
+Ejecuta el código y redacta dos oraciones con el resultado. Incluye los porcentajes y el valor p.
 
 **8.** Este código intenta comparar el ingreso promedio de las cinco regiones de `datos_bienestar.csv`, pero produce un error:
 
@@ -2391,16 +2441,25 @@ quantile(bootstrap_ingreso$stat, c(0.025, 0.975))
 **10.** Con los datos del ejercicio anterior, responde: ¿la satisfacción con el gobierno local es distinta en las zonas rurales y urbanas?
 
 i)  Elige un gráfico para comparar las dos distribuciones.
-ii) Calcula la media de cada zona, el intervalo de confianza de la diferencia y el p-valor.
+ii) Calcula la media de cada zona, el intervalo de confianza de la diferencia y el valor p.
 iii) Escribe un párrafo de cuatro o cinco oraciones con la respuesta. Incluye el tamaño de la diferencia, tu resultado del ejercicio 9 y una limitación del análisis.
 
 ### Revisión {.unnumbered .unlisted}
 
 **11.** Los 50 estudiantes de `rendimiento.csv` se inscribieron en el programa educativo por decisión propia. El equipo que lo organizó presenta este informe:
 
-> El programa mejoró el rendimiento de todos los participantes. El puntaje promedio aumentó de 48.4 a 57.7 puntos ($p < 0.001$). Como el p-valor es tan pequeño, el efecto del programa es muy grande. Recomendamos aplicarlo en todos los colegios del país.
+> El programa mejoró el rendimiento de todos los participantes. El puntaje promedio aumentó de 48.4 a 57.7 puntos ($p < 0.001$). Como el valor p es tan pequeño, el efecto del programa es muy grande. Recomendamos aplicarlo en todos los colegios del país.
 
 i)  Comprueba las cifras con los datos. Cuenta cuántos estudiantes subieron su puntaje y cuántos lo bajaron.
 ii) Revisa el informe oración por oración e indica cuáles se sostienen con estos datos y cuáles no.
 iii) Una colega propone descartar la prueba t pareada porque `shapiro.test()` rechaza la normalidad de las diferencias. Revisa el histograma de las diferencias, aplica también la prueba de Wilcoxon y responde si cambia la conclusión.
 iv) Escribe una versión corregida del informe. Incluye el intervalo de confianza y qué haría falta para atribuir el cambio al programa.
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** Dos estudios comparan las horas de ocio semanales de dos grupos. En el estudio A, la diferencia es de 0.5 horas, la desviación estándar de cada grupo es de 1 hora y hay 100 personas por grupo. En el estudio B, la diferencia es de 2 horas, la desviación estándar es de 5 horas y hay 20 personas por grupo. Reproduce ambos en la simulación {{< datafora ref comparar-medias >}}.
+
+i)  Anota el valor p y el intervalo de confianza de cada estudio.
+ii) Un titular dice: "Solo el estudio A encontró una diferencia importante". ¿Qué confunde?
+iii) En el estudio B, sube la muestra a 100 personas por grupo sin cambiar lo demás. ¿Qué ocurre con el valor p y con el intervalo?
+iv) Escribe una o dos oraciones que comparen los estudios A y B a partir de sus intervalos.

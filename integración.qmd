@@ -433,6 +433,14 @@ sd(ingresos_imputados)
 
 El promedio sigue siendo 2000 soles, pero la desviación estándar, que mide cuánto se alejan los datos del promedio y que veremos en el siguiente capítulo, baja de 1360 a 1111. Las dos personas sin respuesta recibieron el mismo ingreso, así que los datos parecen variar menos de lo que varían. Cuantos más valores se reemplazan de esta manera, mayor es la distorsión.
 
+En la siguiente simulación conocemos los ingresos que faltan, así que podemos comparar cada opción con el valor real. Al inicio, las personas que más ganan son las que menos responden. En *Tratamiento*, pasa de *Eliminar* a *Media* y observa qué ocurre con la media y con la desviación estándar. Después cambia el motivo a *Pérdida al azar*.
+
+{{< datafora datos-faltantes >}}
+
+Cuando faltan sobre todo los ingresos altos, la media obtenida es de 2118 soles y la real, de 2471. Reemplazar por la media deja ese resultado igual y baja la desviación estándar de 645 a 538, todavía más lejos de la real, que es 831. Si los datos se pierden al azar, la media de quienes respondieron es de 2475 soles, casi la real.
+
+La tercera opción, *Regresión*, estima cada ingreso a partir de los años de educación, con una técnica que veremos en el capítulo 8. Con los datos iniciales la media sube a 2296, así que corrige solo una parte. **Lo que conviene hacer depende del motivo por el que faltan los datos**, y en una encuesta real ese motivo no se conoce con seguridad.
+
 Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la **imputación múltiple** del paquete `mice`, que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.
 
 Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.
@@ -872,9 +880,11 @@ Y listo! El nuevo `data.frame` ahora muestra los datos para cada año en que se 
 
 Ahora que hemos aprendido las funciones básicas de `dplyr`, vamos a ponerlas en práctica con ejemplos concretos.
 
-En la siguiente simulación puedes ver qué le hace cada función a una tabla pequeña, paso a paso.
+En la siguiente simulación puedes ver qué le hace cada función a una tabla pequeña, paso a paso. Antes de avanzar a cada función, anticipa cuántas filas y cuántas columnas quedarán.
 
 {{< datafora verbos-dplyr >}}
+
+La tabla empieza con nueve países y termina con una fila por cada continente que pasó el filtro. Ahora haremos lo mismo con la base completa.
 
 **Calcular la esperanza de vida media y el total de población de cada continente en el 2007, ordenado por mayor esperanza de vida**
 
@@ -1606,6 +1616,8 @@ La transformación y manipulación se organiza mediante `dplyr`. Con `filter()` 
 
 Para visualizar se emplea `ggplot2`, que construye gráficos en capas a partir de una gramática declarativa. Se definen las estéticas con `aes()`, se elige la geometría adecuada (`geom_point()`, `geom_col()`, `geom_histogram()`, `geom_boxplot()`...), se pueden usar facetas con `facet_wrap()`, transformar escalas como con `scale_x_log10()` y ajustar diseño con `theme_minimal()` u otros temas prediseñados. Las visualizaciones se optimizan añadiendo títulos y etiquetas con `labs()` y organizando el gráfico en objetos que pueden modificarse sucesivamente.
 
+{{< datafora lista integración >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios usan `gapminder.csv` y `datos_bienestar.csv`. Antes de empezar, carga los paquetes y los datos:
@@ -1739,3 +1751,12 @@ i)  ¿Qué hace la segunda línea del código y qué supone sobre las localidade
 ii) Calcula el ingreso promedio de cada región solo con los valores registrados. ¿Se mantiene la conclusión?
 iii) ¿Por qué el error afecta más al Centro que a otras regiones? Calcula el porcentaje de valores faltantes de cada una.
 iv) Reemplazar los valores faltantes por el promedio de toda la base evitaría el problema del cero. ¿Qué inconveniente tendría?
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** Tres encuestas tienen el mismo problema: al 30% de las personas les falta el ingreso. En la primera se perdieron formularios al azar. En la segunda respondieron menos quienes tienen más años de educación. En la tercera respondieron menos quienes ganan más. Usa la simulación {{< datafora ref datos-faltantes >}}, que incluye los tres motivos.
+
+i)  Para cada motivo, anota la media obtenida con *Eliminar* y con *Regresión*, y compárala con la media real.
+ii) ¿En cuál de las encuestas basta con eliminar las filas? ¿En cuál ayuda más la regresión?
+iii) ¿Por qué la regresión corrige casi todo el problema en la segunda encuesta y solo una parte en la tercera?
+iv) En una encuesta real no conoces la media real. ¿Qué compararías en tus datos para saber cuál de los tres casos es más probable?

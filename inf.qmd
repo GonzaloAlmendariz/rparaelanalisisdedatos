@@ -57,7 +57,7 @@ ggplot(estadisticos, aes(x = valor)) +
 
 Entender este concepto es clave para la estadística inferencial, la cual va a ser el tema central de este y los próximos capítulos. En base a lo que conocemos sobre la distribución muestral, podemos aplicar una serie de herramientas que nos ayuden a estimar características de la población.
 
-{{< datafora limite-central >}}
+Si quieres repasar cómo se forma, vuelve a la simulación {{< datafora ref limite-central >}} del capítulo 5.
 
 Entre los métodos inferenciales que utilizamos están:
 
@@ -180,6 +180,12 @@ En el caso de un intervalo de confianza del 95%, $\alpha = 0.05$, lo que signifi
 #| echo: false
 fig_cien_intervalos(170, 10, 50, semilla = 12, "Altura media (cm)")
 ```
+
+En la siguiente simulación cada línea es el intervalo de una encuesta distinta, hecha en la misma población. Baja el nivel de confianza de 95% a 80% y observa dos cosas: el ancho de los intervalos y cuántos dejan fuera la proporción de la población.
+
+{{< datafora intervalos-confianza >}}
+
+Con 80% los intervalos son más angostos, pero alrededor de 20 de cada 100 no contienen la proporción de la población. Con 95% son unos 5. En la simulación podemos saber cuáles fallaron porque conocemos el valor de la población. En una investigación real tendremos un solo intervalo y no sabremos si es uno de ellos.
 
 El intervalo describe la media de la población, no a las personas. Con una muestra de 350, la media se estima en un rango de unos 2 cm, pero muy pocas personas tienen una altura dentro de ese rango.
 
@@ -470,7 +476,7 @@ $$\text{IC} = 1.872 \pm 1.96 \times 0.016 = 1.872 \pm 0.031 = [1.84, 1.90]$$
 
 **Interpretación del resultado**
 
-Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población.
+Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población, como en la simulación {{< datafora ref intervalos-confianza >}}.
 
 Flor corrige su borrador: "Con un nivel de confianza del 95%, estimamos que el índice medio de confianza de la población está entre **1.84 y 1.90**". En la escala, ese rango queda por debajo de 2, el valor que corresponde a "poca" confianza.
 
@@ -622,8 +628,6 @@ prueba_prop$conf.int
 ```
 
 Los límites van de 3.9% a 6.5% y difieren un poco de los que calculamos a mano. La función `prop.test()` usa otra fórmula, con una corrección por continuidad, que funciona mejor cuando la proporción está cerca de 0 o de 1.
-
-{{< datafora intervalos-confianza >}}
 
 ## Contraste de hipótesis
 
@@ -816,10 +820,6 @@ fig_distancia_ee()
 
 El valor $t$ o $z$ observado puede estar tanto a la izquierda como a la derecha, por ello su valor absoluto.
 
-En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado.
-
-{{< datafora valor-p >}}
-
 ```{r}
 #| label: fig-valor-p
 #| fig-cap: 'Valor p de tres resultados en una prueba bilateral: área de la distribución nula igual de alejada que el resultado observado o más. Decisión con $\alpha = 0.05$'
@@ -850,6 +850,12 @@ Para tomar una decisión utilizando el valor p:
 -   Si $p > \alpha$ → No se rechaza $H_0$ ya que el resultado no es lo suficientemente extremo como para concluir que hay una diferencia significativa.
 
 Este enfoque es especialmente útil porque **las pruebas estadísticas en R reportan automáticamente el valor p**.
+
+En la siguiente simulación puedes generar encuestas en las que $H_0$ es cierta y comparar con ellas el resultado observado. Es la encuesta de la @fig-valor-p-conteo: 100 personas, un apoyo del 61% y una hipótesis nula de 50%. Genera las encuestas, cuenta cuántas se alejan del 50% tanto como ella y después reduce la muestra a 50 personas, sin mover el apoyo.
+
+{{< datafora valor-p >}}
+
+Con 100 personas, el valor p es 0.028 y se rechaza $H_0$. La simulación lo calcula con la curva normal, por eso no es idéntico al 0.035 que obtuvimos al contar. Con 50 personas, el mismo 61% da un valor p de 0.120 y no se rechaza. **El valor p depende de qué tan lejos está el resultado de la hipótesis nula y también de cuántas personas respondieron.** Por eso nunca se interpreta sin mirar el tamaño de la muestra.
 
 ### Contraste de hipótesis para una media
 
@@ -1176,7 +1182,11 @@ fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 pun
             lim = c(0.40, 0.92))
 ```
 
-{{< datafora tipos-error >}}
+La siguiente simulación reúne estos parámetros en el ejemplo del referéndum. Baja $\alpha$ de 5% a 1% y observa qué le ocurre al error tipo II. Después intenta recuperar el poder sin volver a subir $\alpha$.
+
+{{< datafora tipos-error fijo >}}
+
+Con 100 personas y un apoyo real del 70%, bajar $\alpha$ a 1% reduce el poder de 66.4% a 38.0%. Si se encuesta a 200 personas, el poder sube a 72.5% con el mismo $\alpha$. El apoyo real no lo elegimos nosotros, pero el tamaño de la muestra sí. Por eso conviene calcularlo **antes de recoger los datos**, cuando todavía podemos cambiarlo.
 
 ## Supuestos en la inferencia
 
@@ -1264,6 +1274,8 @@ El error tipo I se comete cuando se rechaza una hipótesis nula verdadera, mient
 
 La validez de estos métodos depende del cumplimiento de ciertos supuestos, como la aleatoriedad en el muestreo y la independencia de las observaciones. Además, la normalidad de los datos importa sobre todo en muestras pequeñas, ya que en las grandes el Teorema del Límite Central cubre a la media. Para evaluarla se puede usar la prueba de Shapiro-Wilk junto con el histograma y el tamaño de la muestra. Si la muestra es pequeña y los datos se alejan de la normal, se pueden emplear métodos no paramétricos, como la prueba de los rangos con signo de Wilcoxon, que no asumen una distribución específica.
 
+{{< datafora lista inf >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro.
@@ -1277,7 +1289,7 @@ b)  Más amplio
 c)  Igual
 d)  Más estrecho o más amplio, según la desviación estándar
 
-**2.** ¿Qué representa el p-valor en un contraste de hipótesis?
+**2.** ¿Qué representa el valor p en un contraste de hipótesis?
 
 a)  La probabilidad de que $H_0$ sea verdadera, dado el resultado observado
 b)  La probabilidad de cometer un error tipo II
@@ -1289,7 +1301,7 @@ d)  La probabilidad de obtener un resultado igual o más extremo que el observad
 a)  Un error tipo I, porque se rechazó una $H_0$ verdadera
 b)  Un error tipo II, porque no se rechazó una $H_0$ falsa
 c)  Un error tipo II, porque se rechazó una $H_0$ verdadera
-d)  Ningún error, porque el p-valor fue menor que $\alpha$
+d)  Ningún error, porque el valor p fue menor que $\alpha$
 
 **4.** Un equipo aumenta el tamaño de su muestra de 100 a 400 personas y mantiene $\alpha = 0.05$. ¿Qué ocurre con la probabilidad de cometer un error tipo II?
 
@@ -1341,7 +1353,7 @@ media - valor_critico * error_estandar
 media + valor_critico * error_estandar
 ```
 
-**9.** Una encuesta contrasta si el apoyo a una ley es distinto del 50% y obtiene un p-valor de 0.203, con 30 personas a favor de 50. El informe concluye: "Se demostró que la población está dividida por la mitad". ¿Es correcta la conclusión? Redacta una versión adecuada.
+**9.** Una encuesta contrasta si el apoyo a una ley es distinto del 50% y obtiene un valor p de 0.203, con 30 personas a favor de 50. El informe concluye: "Se demostró que la población está dividida por la mitad". ¿Es correcta la conclusión? Redacta una versión adecuada.
 
 ### Caso {.unnumbered .unlisted}
 
@@ -1354,11 +1366,20 @@ iv) Un promedio superior a la meta puede ocultar localidades que no la alcanzan.
 
 ### Revisión {.unnumbered .unlisted}
 
-**11.** Una consultora encuesta a los habitantes de 20 distritos y evalúa, en cada uno, si la aprobación de su alcalde es distinta del 50%. En 19 distritos el p-valor es mayor que 0.05. En el distrito restante es de 0.03, y el informe solo presenta ese resultado:
+**11.** Una consultora encuesta a los habitantes de 20 distritos y evalúa, en cada uno, si la aprobación de su alcalde es distinta del 50%. En 19 distritos el valor p es mayor que 0.05. En el distrito restante es de 0.03, y el informe solo presenta ese resultado:
 
 > Se demostró que la aprobación en este distrito es distinta del 50%. La probabilidad de que el resultado se deba al azar es de apenas 3%.
 
-i)  Supón que la aprobación real es del 50% en los 20 distritos. ¿En cuántos esperarías un p-valor menor que 0.05?
-ii) En esa misma situación, calcula la probabilidad de encontrar al menos un p-valor menor que 0.05 con `1 - 0.95^20`. Supón que los contrastes son independientes.
+i)  Supón que la aprobación real es del 50% en los 20 distritos. ¿En cuántos esperarías un valor p menor que 0.05?
+ii) En esa misma situación, calcula la probabilidad de encontrar al menos un valor p menor que 0.05 con `1 - 0.95^20`. Supón que los contrastes son independientes.
 iii) ¿Qué error de interpretación tiene la segunda oración del informe?
 iv) Redacta de nuevo el informe con la información que falta y propón cómo comprobar el resultado de ese distrito.
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** Una organización quiere saber si el apoyo a una propuesta supera el 60%. Solo iniciará una campaña si el apoyo es de 65% o más, así que necesita una encuesta capaz de detectarlo. Usa la simulación {{< datafora ref tipos-error h1=0.65 >}} con un nivel de significancia de 5%.
+
+i)  Si el apoyo real es de 65% y se encuesta a 100 personas, ¿cuál es el poder de la prueba? Explica ese número en una oración.
+ii) Encuentra el menor número de personas con el que el poder llega a 80%.
+iii) La organización solo puede pagar 300 encuestas. ¿Cuál es el poder con esa muestra?
+iv) Con las 300 encuestas no se rechaza $H_0$, y el informe concluye: "El apoyo no supera el 60%". Corrige esa oración.

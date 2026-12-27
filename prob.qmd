@@ -309,7 +309,11 @@ ggplot(subset(series, lanzamiento >= 5), aes(lanzamiento, proporcion, group = se
 
 En otras palabras, **la precisión de la estimación depende del tamaño de la muestra** (el número de lanzamientos). A medida que el tamaño de la muestra aumenta, es decir, lanzamos el dado más veces, la probabilidad experimental se acerca más a la probabilidad teórica. Esto no solo mejora la precisión de nuestra estimación, sino que también aumenta nuestra confianza en que la probabilidad observada es cercana a la real. Un tamaño de muestra mayor reduce la variabilidad y nos permite hacer inferencias más seguras sobre la probabilidad verdadera, ya que la incertidumbre disminuye con más datos. Comprender esto es fundamental para aventurarnos al núcleo de los siguientes capítulos sobre la estadística inferencial, donde usamos una muestra para estimar parámetros desconocidos de una población más grande.
 
+En la siguiente simulación puedes lanzar el dado tantas veces como quieras. Lánzalo 10 veces, luego 100 y luego 1000, y compara la proporción de 3 con la probabilidad teórica. Después repite todo con el dado trucado. ¿Cuántos lanzamientos necesitas para darte cuenta de que está trucado?
+
 {{< datafora grandes-numeros >}}
+
+En el dado trucado, el 3 sale el 25% de las veces y no el 16.7%. Con diez lanzamientos es casi imposible notarlo, porque el azar produce diferencias de ese tamaño y mucho mayores. Con mil, la diferencia ya es visible. En una encuesta ocurre lo mismo: con pocas personas no podemos distinguir una diferencia real de la variación del azar.
 
 ## Distribuciones de probabilidad
 
@@ -376,7 +380,11 @@ En las distribuciones discretas, los resultados están representados por barras 
 
 En las distribuciones discretas, la probabilidad de cada evento se puede calcular como la **altura de la barra** en su correspondiente gráfico. En el caso de las distribuciones continuas, la probabilidad de un rango de valores se calcula como el **área bajo la curva** entre esos valores.
 
+Veamos ambos casos en la siguiente simulación. La distribución binomial cuenta, por ejemplo, cuántas veces sale cara en 10 lanzamientos de una moneda: pon sus dos límites en 5. Luego elige la distribución normal y pon los dos límites en 0. Las dos veces preguntamos por un solo valor, pero ¿por qué una de las probabilidades es 0?
+
 {{< datafora distribuciones >}}
+
+En la binomial, el 5 tiene su propia barra y su probabilidad es de 24.6%. En la normal, un solo valor no tiene área. Por eso, con una variable continua siempre calculamos la probabilidad de un rango. A continuación veremos con más detalle tres de estas distribuciones: la binomial, la de Poisson y la normal.
 
 ### Distribución binomial
 
@@ -638,7 +646,11 @@ curva(dnorm, c(-4, 4),
   labs(x = "Desviaciones estándar respecto a la media")
 ```
 
+Compruébalo en la siguiente simulación. Deja los límites en una desviación estándar, cambia la media y la desviación estándar, y fíjate en qué cifra se mantiene.
+
 {{< datafora normal >}}
+
+La curva se desplaza, se ensancha o se angosta, pero a menos de una desviación estándar de la media siempre está el 68.3% de los datos. Con dos desviaciones siempre es el 95.4%. Gracias a esto podremos comparar valores de distribuciones distintas con una misma medida, el valor $z$, que veremos más adelante en este capítulo.
 
 ## Funciones para distribuciones de probabilidad
 
@@ -1214,6 +1226,12 @@ fig_tres_poblaciones() +
   labs(x = "Valores de la variable y medias de las muestras")
 ```
 
+En la siguiente simulación puedes extraer las muestras tú mismo de una población asimétrica. Prueba con muestras de 1 caso, luego de 5 y luego de 30. Observa dos cosas: la forma que toma la distribución de las medias y qué tan ancha es.
+
+{{< datafora limite-central >}}
+
+Con muestras de un solo caso, las medias se reparten igual que la población. Con muestras de 30, su distribución se parece mucho a una normal, aunque la población sigue siendo asimétrica. Además es más angosta: las medias quedan cada vez más cerca de la media de la población. Más abajo mediremos ese ancho con el error estándar.
+
 Este conocimiento abre la puerta a una serie de herramientas estadísticas que se basan en la suposición de que la distribución de nuestras estimaciones (como la media muestral) tiende a una forma normal cuando el tamaño de la muestra es suficientemente grande.
 
 Gracias al **Teorema del Límite Central**, podemos aplicar métodos de inferencia estadística, como los **intervalos de confianza** y las **pruebas de hipótesis**, para hacer estimaciones sobre parámetros poblacionales. Estos métodos se basan en **la aproximación de la distribución muestral a una distribución normal** cuando el tamaño de la muestra es suficientemente grande. Esto nos permite determinar intervalos de confianza y regiones de rechazo en pruebas de hipótesis (más sobre esto en el próximo capítulo).
@@ -1479,6 +1497,8 @@ Este valor indica la variabilidad esperada en la media muestral si se tomaran m�
 
 En estudios aplicados, la inferencia estadística se basa en la distribución muestral para estimar parámetros poblacionales y hacer afirmaciones sobre una población a partir de una muestra. Gracias al **Teorema del Límite Central**, se puede asumir que la distribución de las medias muestrales es aproximadamente normal, lo que permite calcular intervalos de confianza y realizar pruebas de hipótesis con fundamentos matemáticos sólidos.
 
+{{< datafora lista prob >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro.
@@ -1582,3 +1602,12 @@ Su informe dice: "El 3.3% de las personas dedica menos de 11 horas a las redes s
 i)  Calcula ambos porcentajes directamente con los datos, por ejemplo con `mean(internet$tiempo < 11) * 100`.
 ii) ¿Qué supuso el analista sobre la distribución? Compruébalo con un histograma.
 iii) En el capítulo usamos una distribución normal con estos mismos datos para describir las medias de muchas muestras. ¿Por qué allí sí es adecuada?
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** En un centro comunitario conviven dos grupos: jóvenes de unos 30 años y adultos mayores de unos 70. La edad media es de 50 años y casi nadie tiene esa edad. Usa la simulación {{< datafora ref limite-central pob=bimodal n=1 >}} con la población *Bimodal*, que también tiene una media de 50 y dos grupos separados.
+
+i)  Con muestras de 1 caso, ¿dónde se concentran los valores? ¿Cuántos quedan cerca de 50?
+ii) Cambia el tamaño de la muestra a 30. ¿Qué forma tiene ahora la distribución de las medias? Anota el error estándar en los dos casos.
+iii) Un informe usa una muestra de 30 personas y concluye: "La edad media es de 50 años, con un error estándar de 3.9. La mayoría de las personas tiene entre 46 y 54 años". ¿Qué parte es correcta y cuál no?
+iv) Escribe una versión corregida del informe.

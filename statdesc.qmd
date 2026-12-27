@@ -342,9 +342,11 @@ fig_desviacion(gapminder_2007)
 
 La desviación estándar junto con la media y la mediana son las medidas más útiles y utilizadas para variables numéricas en el análisis estadístico. Seguiremos viéndolas en contextos más complejos en el transcurso del libro.
 
-En la siguiente simulación puedes cambiar el ingreso de cada persona y ver cómo se mueven la media, la mediana y la desviación estándar.
+En la siguiente simulación puedes cambiar el ingreso de cada persona y ver cómo se mueven la media, la mediana y la desviación estándar. Son las siete personas de la @fig-atipico. Lleva el ingreso de la persona 7 de 2200 a 9000 soles y fíjate en cuál de las tres medidas se queda en su lugar.
 
 {{< datafora centro-dispersion >}}
+
+La mediana sigue en 1600 soles. La media sube a 2571 y la desviación estándar pasa de 432 a 2855 soles, más que la propia media. Una sola persona basta para cambiar las dos, porque ambas usan el valor de todas. Cuando hay valores atípicos necesitamos medidas de dispersión que, como la mediana, dependan del orden de los datos. Las veremos a continuación.
 
 ### Medidas de posición
 
@@ -571,6 +573,12 @@ El valor de **curtosis** de `lifeExp` es **2.16** lo que indica que es **platic�
 
 Ambas medidas de forma, asimetría y curtosis, nos ayudan a entender mejor la forma de la distribución y a identificar posibles anomalías o valores extremos que no serían evidentes solo con las medidas de tendencia central y dispersión.
 
+En la siguiente simulación está la esperanza de vida de los 142 países. Mueve el *Caso agregado* hasta 6, es decir, a 6 desviaciones estándar por encima de la media, como ocurriría con un error de registro. Observa la asimetría y la curtosis. Después regrésalo a 0 y elige los datos de *Dos grupos separados*.
+
+{{< datafora forma-distribucion >}}
+
+Un solo caso entre 143 cambia la asimetría de -0.68 a 0.49 y la curtosis de 2.16 a 7.17. **La curtosis depende sobre todo de los casos más alejados de la media**, y por eso un valor alto es un motivo para revisar los valores atípicos. En los dos grupos separados la asimetría es 0, igual que en una distribución normal, aunque la forma es muy distinta. Un número no reemplaza al gráfico: conviene mirar ambos.
+
 ## Resúmenes categóricos
 
 Las **variables categóricas** son aquellas que representan grupos o categorías en lugar de valores numéricos. A diferencia de las variables numéricas, que pueden ser descritas mediante medidas como la media o la desviación estándar, las variables categóricas no se prestan a una descripción numérica directa. En lugar de esto, necesitamos utilizar otras técnicas para resumir y entender estas variables.
@@ -748,9 +756,11 @@ gapminder_2007 %>%
        y = 'Continente')
 ```
 
-En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos.
+En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos. Empieza con los intervalos de 5 años de la @fig-histograma-5, prueba con 1 y con 20, y observa qué pasa con la caja.
 
 {{< datafora histograma >}}
+
+Con intervalos de un año aparecen subidas y bajadas que dependen de unos pocos países, y con intervalos de 20 se pierde la forma de la distribución. La caja no cambia, porque se construye con los cuartiles. Tampoco nos dice que hay un grupo de países con una esperanza de vida mucho menor, algo que el histograma sí muestra. Por eso conviene mirar los dos gráficos.
 
 **Gráficos de dispersión (Scatterplots):**
 
@@ -1151,6 +1161,12 @@ patchwork::wrap_plots(
 )
 ```
 
+Un eje que no empieza en 0 también puede confundir. En la siguiente simulación están los promedios de esperanza de vida de 2007. Lleva el *Inicio del eje vertical* hasta 50 y compara las barras de Oceanía y África. Después cambia el gráfico a *Puntos*.
+
+{{< datafora graficos-escalas fijo >}}
+
+La esperanza de vida en Oceanía es 1.5 veces la de África (80.7 y 54.8 años), pero con el eje desde 50 su barra mide 6.4 veces la otra. **En un gráfico de barras comparamos alturas, y por eso el eje debe empezar en 0**. Los puntos se comparan por su posición, así que su eje puede empezar en otro valor siempre que los números se lean con claridad.
+
 ## Análisis exploratorio de datos
 
 El **EDA** (*Exploratory Data Analysis*) es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: el univariado y el bivariado.
@@ -1315,8 +1331,6 @@ ggplot(nubes, aes(x, y)) +
         panel.border = element_rect(fill = NA, colour = gris, linewidth = 0.4))
 ```
 
-{{< datafora correlacion >}}
-
 Debes ser consciente de que la correlación solo captura relaciones lineales. Si la relación entre dos variables es no lineal, la correlación podría no reflejarla adecuadamente.
 
 ```{r}
@@ -1326,6 +1340,12 @@ Debes ser consciente de que la correlación solo captura relaciones lineales. Si
 #| echo: false
 fig_no_lineal()
 ```
+
+Algo parecido ocurre con los valores atípicos. En la siguiente simulación, activa el caso atípico y arrástralo por el gráfico. ¿Cuánto puede cambiar la correlación por un solo caso?
+
+{{< datafora correlacion >}}
+
+Hay 60 casos con una correlación de 0.70, y agregar uno solo la baja a 0.53. Con menos casos el cambio es todavía mayor: si hay 20, baja a 0.27. El coeficiente resume la relación en un número, pero **antes de reportarlo hay que mirar el gráfico de dispersión**.
 
 El paquete `dlookr` también puede ayudarnos a realizar este análisis bivariado de manera sencilla y visual.
 
@@ -1446,6 +1466,12 @@ fig_proporciones(tabla_contingencia)
 ```
 
 Ahora cada fila suma 1 y podemos leer, por ejemplo, qué parte de los países de África tiene una esperanza de vida baja.
+
+En la siguiente simulación está la misma tabla. Elige la celda de África con esperanza de vida baja y cambia el contenido de *% fila* a *% columna*. Antes de hacerlo, piensa qué pregunta responde cada porcentaje.
+
+{{< datafora tablas-contingencia >}}
+
+Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7% de los países con esperanza de vida baja. Los dos porcentajes son correctos y responden preguntas distintas. **Cuando leas un porcentaje, busca primero sobre qué total se calculó**. También importa dónde se corta la variable: si el nivel bajo llega hasta los 60 años en vez de los 50, los países de África en ese nivel pasan de 34.6% a 76.9%.
 
 ## Flor y la confianza en las instituciones
 
@@ -1632,6 +1658,8 @@ En este capítulo hemos introducido también el análisis exploratorio de datos 
 
 En el análisis **univariado**, se describe cada variable por separado. En el **bivariado**, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la **correlación de Pearson**, reportada con `correlate()` y visualizada mediante `plot_correlate()` o gráficos de dispersión con línea de tendencia (`geom_smooth(method = "lm")`). Es sumamente importante recordar que la correlación no implica causalidad. Para variables categóricas, se construyen **tablas de contingencia** que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.
 
+{{< datafora lista statdesc >}}
+
 ## Ejercicios
 
 Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios de código usan `gapminder.csv` y `educacion_emp.csv`.
@@ -1732,3 +1760,12 @@ i)  Comprueba cada oración con R. Calcula también la mediana del PIB per cápi
 ii) Indica qué oraciones tienen una cifra equivocada y cuáles tienen una cifra correcta mal interpretada.
 iii) Haz un gráfico de dispersión de las dos variables. ¿Qué muestra que la correlación no describe?
 iv) Escribe una versión corregida.
+
+### Simulación {.unnumbered .unlisted}
+
+**12.** Los ingresos de siete personas son 1000, 1200, 1400, 1600, 1800, 2000 y 2200 soles. La media y la mediana son de 1600 soles, y la desviación estándar es de 432. Resuelve cada inciso primero en papel y compruébalo en la simulación {{< datafora ref centro-dispersion >}}.
+
+i)  Cambia el ingreso de una persona de modo que aumente la media y no la mediana.
+ii) Cambia el ingreso de una persona de modo que aumenten las dos.
+iii) Cambia dos ingresos de modo que la media y la mediana sigan en 1600 soles y la desviación estándar sea menor.
+iv) Un informe dice que dos barrios tienen "los mismos ingresos" porque su media y su mediana son iguales. Con lo que hallaste en el inciso iii, ¿qué le falta al informe?

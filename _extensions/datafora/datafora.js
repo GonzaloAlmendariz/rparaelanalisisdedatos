@@ -817,7 +817,17 @@
 
   function iniciar() {
     document.querySelectorAll(".datafora-panel").forEach(montarPanel);
-    document.querySelectorAll(".datafora[data-sim]").forEach(montar);
+    // Un capítulo puede tener más de diez simulaciones: se arman de una en una para que la página
+    // responda desde el inicio. Si se llega por un enlace a una sección, todas a la vez, porque
+    // al armarse cambian de alto y moverían el lugar al que apunta el enlace.
+    const cajas = [...document.querySelectorAll(".datafora[data-sim]")];
+    if (location.hash) return cajas.forEach(montar);
+    (function siguiente() {
+      const caja = cajas.shift();
+      if (!caja) return;
+      montar(caja);
+      setTimeout(siguiente);
+    })();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();
