@@ -103,19 +103,22 @@ div.csl-indent {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.4.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/datafora.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.4.0/datafora.css" rel="stylesheet">
+<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -911,6 +914,10 @@ Figura&nbsp;3.7: Promedio del ingreso con un valor perdido y con un cero (datos 
 </div>
 </div>
 <p>El promedio sigue siendo 2000 soles, pero la desviación estándar, que mide cuánto se alejan los datos del promedio y que veremos en el siguiente capítulo, baja de 1360 a 1111. Las dos personas sin respuesta recibieron el mismo ingreso, así que los datos parecen variar menos de lo que varían. Cuantos más valores se reemplazan de esta manera, mayor es la distorsión.</p>
+<p>En la siguiente simulación conocemos los ingresos que faltan, así que podemos comparar cada opción con el valor real. Al inicio, las personas que más ganan son las que menos responden. En <em>Tratamiento</em>, pasa de <em>Eliminar</em> a <em>Media</em> y observa qué ocurre con la media y con la desviación estándar. Después cambia el motivo a <em>Pérdida al azar</em>.</p>
+<section class="datafora" id="datafora-datos-faltantes" data-sim="datos-faltantes" data-titulo="Datos faltantes" data-resultados="[[&quot;Eliminar las filas sin ingreso&quot;,&quot;&quot;],[&quot;Reemplazar por la media&quot;,&quot;?trato=media&quot;]]"><p>Datáfora interactiva: Datos faltantes. Esta simulación necesita JavaScript.</p></section>
+<p>Cuando faltan sobre todo los ingresos altos, la media obtenida es de 2118 soles y la real, de 2471. Reemplazar por la media deja ese resultado igual y baja la desviación estándar de 645 a 538, todavía más lejos de la real, que es 831. Si los datos se pierden al azar, la media de quienes respondieron es de 2475 soles, casi la real.</p>
+<p>La tercera opción, <em>Regresión</em>, estima cada ingreso a partir de los años de educación, con una técnica que veremos en el capítulo 8. Con los datos iniciales la media sube a 2296, así que corrige solo una parte. <strong>Lo que conviene hacer depende del motivo por el que faltan los datos</strong>, y en una encuesta real ese motivo no se conoce con seguridad.</p>
 <p>Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la <strong>imputación múltiple</strong> del paquete <code>mice</code>, que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.</p>
 <p>Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos <code>encuesta_problematica</code>. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.</p>
 <div class="cell" data-layout-align="center">
@@ -1533,8 +1540,9 @@ Figura&nbsp;3.14: Un resumen por cada año con group_by() y summarise()
 <section id="ejemplo-integrado-con-dplyr" class="level3" data-number="3.5.2">
 <h3 data-number="3.5.2" class="anchored" data-anchor-id="ejemplo-integrado-con-dplyr"><span class="header-section-number">3.5.2</span> Ejemplo integrado con dplyr</h3>
 <p>Ahora que hemos aprendido las funciones básicas de <code>dplyr</code>, vamos a ponerlas en práctica con ejemplos concretos.</p>
-<p>En la siguiente simulación puedes ver qué le hace cada función a una tabla pequeña, paso a paso.</p>
-<section class="datafora" id="datafora-verbos-dplyr" data-sim="verbos-dplyr" data-titulo="Funciones de dplyr"><p>Datáfora interactiva: Funciones de dplyr. Esta simulación necesita JavaScript.</p></section>
+<p>En la siguiente simulación puedes ver qué le hace cada función a una tabla pequeña, paso a paso. Antes de avanzar a cada función, anticipa cuántas filas y cuántas columnas quedarán.</p>
+<section class="datafora" id="datafora-verbos-dplyr" data-sim="verbos-dplyr" data-titulo="Funciones de dplyr" data-resultados="[[&quot;Tabla inicial&quot;,&quot;&quot;],[&quot;Tabla final&quot;,&quot;?av=6&quot;]]"><p>Datáfora interactiva: Funciones de dplyr. Esta simulación necesita JavaScript.</p></section>
+<p>La tabla empieza con nueve países y termina con una fila por cada continente que pasó el filtro. Ahora haremos lo mismo con la base completa.</p>
 <p><strong>Calcular la esperanza de vida media y el total de población de cada continente en el 2007, ordenado por mayor esperanza de vida</strong></p>
 <p>Podemos filtrar los datos para el año 2007, agruparlos por continente, calcular la esperanza de vida media y el total de población, y luego ordenar los resultados por esperanza de vida media en orden descendente.</p>
 <div class="cell" data-layout-align="center">
@@ -2629,6 +2637,7 @@ Figura&nbsp;3.36: Confianza en el Congreso, Perú, 2023. Base: 1194 personas
 <p>La limpieza de datos es crítica. Se identifican y eliminan valores faltantes con <code>is.na()</code> y <code>drop_na()</code>, se estandarizan nombres con <code>clean_names()</code> del paquete <code>janitor</code>, se eliminan duplicados con <code>distinct()</code> y se corrigen los tipos de datos con funciones como <code>as.numeric()</code>. La inspección estructural se apoya en funciones como <code>str()</code>, <code>glimpse()</code>, <code>summary()</code>, <code>head()</code> y <code>dim()</code>.</p>
 <p>La transformación y manipulación se organiza mediante <code>dplyr</code>. Con <code>filter()</code> se filtran filas, <code>select()</code> permite aislar columnas, <code>mutate()</code> crea o modifica variables, <code>arrange()</code> ordena observaciones, <code>group_by()</code> agrupa por categorías, y <code>summarise()</code> extrae estadísticas resumidas. El uso del operador <code>%&gt;%</code> permite encadenar acciones una tras otra.</p>
 <p>Para visualizar se emplea <code>ggplot2</code>, que construye gráficos en capas a partir de una gramática declarativa. Se definen las estéticas con <code>aes()</code>, se elige la geometría adecuada (<code>geom_point()</code>, <code>geom_col()</code>, <code>geom_histogram()</code>, <code>geom_boxplot()</code>…), se pueden usar facetas con <code>facet_wrap()</code>, transformar escalas como con <code>scale_x_log10()</code> y ajustar diseño con <code>theme_minimal()</code> u otros temas prediseñados. Las visualizaciones se optimizan añadiendo títulos y etiquetas con <code>labs()</code> y organizando el gráfico en objetos que pueden modificarse sucesivamente.</p>
+<p><strong>Simulaciones del capítulo:</strong> <a href="integración.html#datafora-datos-faltantes"><em>Datos faltantes</em></a> y <a href="integración.html#datafora-verbos-dplyr"><em>Funciones de dplyr</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="3.10">
 <h2 data-number="3.10" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">3.10</span> Ejercicios</h2>
@@ -2821,6 +2830,25 @@ Figura&nbsp;3.36: Confianza en el Congreso, Perú, 2023. Base: 1194 personas
 <li>Calcula el ingreso promedio de cada región solo con los valores registrados. ¿Se mantiene la conclusión?</li>
 <li>¿Por qué el error afecta más al Centro que a otras regiones? Calcula el porcentaje de valores faltantes de cada una.</li>
 <li>Reemplazar los valores faltantes por el promedio de toda la base evitaría el problema del cero. ¿Qué inconveniente tendría?</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="nivel nivel-codigo">
+<span>Simulación</span><span class="nivel-rango">Ejercicio 12</span>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>Tres encuestas tienen el mismo problema: al 30% de las personas les falta el ingreso. En la primera se perdieron formularios al azar. En la segunda respondieron menos quienes tienen más años de educación. En la tercera respondieron menos quienes ganan más. Usa la simulación <a href="integración.html#datafora-datos-faltantes"><em>Datos faltantes</em></a>, que incluye los tres motivos.</p>
+<div class="incisos">
+<ol type="i">
+<li>Para cada motivo, anota la media obtenida con <em>Eliminar</em> y con <em>Regresión</em>, y compárala con la media real.</li>
+<li>¿En cuál de las encuestas basta con eliminar las filas? ¿En cuál ayuda más la regresión?</li>
+<li>¿Por qué la regresión corrige casi todo el problema en la segunda encuesta y solo una parte en la tercera?</li>
+<li>En una encuesta real no conoces la media real. ¿Qué compararías en tus datos para saber cuál de los tres casos es más probable?</li>
 </ol>
 </div>
 

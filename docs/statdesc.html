@@ -103,19 +103,22 @@ div.csl-indent {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.4.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/datafora.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.4.0/datafora.css" rel="stylesheet">
+<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -671,8 +674,9 @@ Figura&nbsp;4.8: Países a menos de una desviación estándar de la media, 2007
 </div>
 </div>
 <p>La desviación estándar junto con la media y la mediana son las medidas más útiles y utilizadas para variables numéricas en el análisis estadístico. Seguiremos viéndolas en contextos más complejos en el transcurso del libro.</p>
-<p>En la siguiente simulación puedes cambiar el ingreso de cada persona y ver cómo se mueven la media, la mediana y la desviación estándar.</p>
-<section class="datafora" id="datafora-centro-dispersion" data-sim="centro-dispersion" data-titulo="Media, mediana y desviación estándar"><p>Datáfora interactiva: Media, mediana y desviación estándar. Esta simulación necesita JavaScript.</p></section>
+<p>En la siguiente simulación puedes cambiar el ingreso de cada persona y ver cómo se mueven la media, la mediana y la desviación estándar. Son las siete personas de la <a href="#fig-atipico" class="quarto-xref">Figura&nbsp;<span>4.4</span></a>. Lleva el ingreso de la persona 7 de 2200 a 9000 soles y fíjate en cuál de las tres medidas se queda en su lugar.</p>
+<section class="datafora" id="datafora-centro-dispersion" data-sim="centro-dispersion" data-titulo="Media, mediana y desviación estándar" data-resultados="[[&quot;Ingreso de la persona 7: 2200&quot;,&quot;&quot;],[&quot;Ingreso de la persona 7: 9000&quot;,&quot;?x7=9000&quot;]]"><p>Datáfora interactiva: Media, mediana y desviación estándar. Esta simulación necesita JavaScript.</p></section>
+<p>La mediana sigue en 1600 soles. La media sube a 2571 y la desviación estándar pasa de 432 a 2855 soles, más que la propia media. Una sola persona basta para cambiar las dos, porque ambas usan el valor de todas. Cuando hay valores atípicos necesitamos medidas de dispersión que, como la mediana, dependan del orden de los datos. Las veremos a continuación.</p>
 </section>
 <section id="medidas-de-posición" class="level3" data-number="4.1.3">
 <h3 data-number="4.1.3" class="anchored" data-anchor-id="medidas-de-posición"><span class="header-section-number">4.1.3</span> Medidas de posición</h3>
@@ -853,6 +857,9 @@ Figura&nbsp;4.15: Tres distribuciones con la misma media y desviación estándar
 </div>
 <p>El valor de <strong>curtosis</strong> de <code>lifeExp</code> es <strong>2.16</strong> lo que indica que es <strong>platicúrtica</strong>, es decir, más <strong>plana</strong> que una distribución normal, con colas más cortas y menos valores extremos.</p>
 <p>Ambas medidas de forma, asimetría y curtosis, nos ayudan a entender mejor la forma de la distribución y a identificar posibles anomalías o valores extremos que no serían evidentes solo con las medidas de tendencia central y dispersión.</p>
+<p>En la siguiente simulación está la esperanza de vida de los 142 países. Mueve el <em>Caso agregado</em> hasta 6, es decir, a 6 desviaciones estándar por encima de la media, como ocurriría con un error de registro. Observa la asimetría y la curtosis. Después regrésalo a 0 y elige los datos de <em>Dos grupos separados</em>.</p>
+<section class="datafora" id="datafora-forma-distribucion" data-sim="forma-distribucion" data-titulo="Asimetría y curtosis" data-resultados="[[&quot;Los 142 países&quot;,&quot;&quot;],[&quot;Con un caso a 6 desviaciones estándar&quot;,&quot;?extra=6&quot;]]"><p>Datáfora interactiva: Asimetría y curtosis. Esta simulación necesita JavaScript.</p></section>
+<p>Un solo caso entre 143 cambia la asimetría de -0.68 a 0.49 y la curtosis de 2.16 a 7.17. <strong>La curtosis depende sobre todo de los casos más alejados de la media</strong>, y por eso un valor alto es un motivo para revisar los valores atípicos. En los dos grupos separados la asimetría es 0, igual que en una distribución normal, aunque la forma es muy distinta. Un número no reemplaza al gráfico: conviene mirar ambos.</p>
 </section>
 </section>
 <section id="resúmenes-categóricos" class="level2" data-number="4.2">
@@ -1089,8 +1096,9 @@ Figura&nbsp;4.21: Distribución de la esperanza de vida por continente, 2007
 </div>
 </div>
 </div>
-<p>En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos.</p>
-<section class="datafora" id="datafora-histograma" data-sim="histograma" data-titulo="Histograma y diagrama de caja"><p>Datáfora interactiva: Histograma y diagrama de caja. Esta simulación necesita JavaScript.</p></section>
+<p>En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos. Empieza con los intervalos de 5 años de la <a href="#fig-histograma-5" class="quarto-xref">Figura&nbsp;<span>4.17</span></a>, prueba con 1 y con 20, y observa qué pasa con la caja.</p>
+<section class="datafora" id="datafora-histograma" data-sim="histograma" data-titulo="Histograma y diagrama de caja" data-resultados="[[&quot;Intervalos de 1 año&quot;,&quot;?ancho=1&quot;],[&quot;Intervalos de 20 años&quot;,&quot;?ancho=20&quot;]]"><p>Datáfora interactiva: Histograma y diagrama de caja. Esta simulación necesita JavaScript.</p></section>
+<p>Con intervalos de un año aparecen subidas y bajadas que dependen de unos pocos países, y con intervalos de 20 se pierde la forma de la distribución. La caja no cambia, porque se construye con los cuartiles. Tampoco nos dice que hay un grupo de países con una esperanza de vida mucho menor, algo que el histograma sí muestra. Por eso conviene mirar los dos gráficos.</p>
 <p><strong>Gráficos de dispersión (Scatterplots):</strong></p>
 <p>Los gráficos de dispersión son ideales para visualizar la relación entre dos variables numéricas. Los argumentos como <code>color</code>, <code>size</code> y <code>alpha</code> y <code>shape</code> pueden ajustarse directamente dentro de <code>geom_point()</code> para aplicar efectos visuales fijos a todos los puntos, o bien dentro de <code>aes()</code> para mapear nuevas variables:</p>
 <div class="cell" data-layout-align="center">
@@ -1595,6 +1603,9 @@ Figura&nbsp;4.40: Ejes con nombres de variables y con etiquetas
 </div>
 </div>
 </div>
+<p>Un eje que no empieza en 0 también puede confundir. En la siguiente simulación están los promedios de esperanza de vida de 2007. Lleva el <em>Inicio del eje vertical</em> hasta 50 y compara las barras de Oceanía y África. Después cambia el gráfico a <em>Puntos</em>.</p>
+<section class="datafora" id="datafora-graficos-escalas" data-sim="graficos-escalas" data-titulo="Gráficos y escalas" data-resultados="[[&quot;Eje desde 0&quot;,&quot;&quot;],[&quot;Eje desde 50&quot;,&quot;?inicio=50&quot;]]"><p>Datáfora interactiva: Gráficos y escalas. Esta simulación necesita JavaScript.</p></section>
+<p>La esperanza de vida en Oceanía es 1.5 veces la de África (80.7 y 54.8 años), pero con el eje desde 50 su barra mide 6.4 veces la otra. <strong>En un gráfico de barras comparamos alturas, y por eso el eje debe empezar en 0</strong>. Los puntos se comparan por su posición, así que su eje puede empezar en otro valor siempre que los números se lean con claridad.</p>
 </section>
 </section>
 <section id="análisis-exploratorio-de-datos" class="level2" data-number="4.4">
@@ -1853,7 +1864,6 @@ Figura&nbsp;4.42: Nubes de puntos según el coeficiente de correlación (datos s
 </div>
 </div>
 </div>
-<section class="datafora" id="datafora-correlacion" data-sim="correlacion" data-titulo="Correlación"><p>Datáfora interactiva: Correlación. Esta simulación necesita JavaScript.</p></section>
 <p>Debes ser consciente de que la correlación solo captura relaciones lineales. Si la relación entre dos variables es no lineal, la correlación podría no reflejarla adecuadamente.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
@@ -1869,6 +1879,9 @@ Figura&nbsp;4.43: Coeficiente de correlación en una relación lineal y en una c
 </div>
 </div>
 </div>
+<p>Algo parecido ocurre con los valores atípicos. En la siguiente simulación, activa el caso atípico y arrástralo por el gráfico. ¿Cuánto puede cambiar la correlación por un solo caso?</p>
+<section class="datafora" id="datafora-correlacion" data-sim="correlacion" data-titulo="Correlación" data-resultados="[[&quot;Sin el caso atípico&quot;,&quot;&quot;],[&quot;Con el caso atípico&quot;,&quot;?atipico=true&quot;]]"><p>Datáfora interactiva: Correlación. Esta simulación necesita JavaScript.</p></section>
+<p>Hay 60 casos con una correlación de 0.70, y agregar uno solo la baja a 0.53. Con menos casos el cambio es todavía mayor: si hay 20, baja a 0.27. El coeficiente resume la relación en un número, pero <strong>antes de reportarlo hay que mirar el gráfico de dispersión</strong>.</p>
 <p>El paquete <code>dlookr</code> también puede ayudarnos a realizar este análisis bivariado de manera sencilla y visual.</p>
 <p>Seleccionamos las variables de interés y eliminamos cualquier columna innecesaria (en este caso, el año).</p>
 <div class="cell" data-layout-align="center">
@@ -2056,6 +2069,9 @@ Figura&nbsp;4.48: Proporciones de una misma tabla sobre el total y por fila, 200
 </div>
 </div>
 <p>Ahora cada fila suma 1 y podemos leer, por ejemplo, qué parte de los países de África tiene una esperanza de vida baja.</p>
+<p>En la siguiente simulación está la misma tabla. Elige la celda de África con esperanza de vida baja y cambia el contenido de <em>% fila</em> a <em>% columna</em>. Antes de hacerlo, piensa qué pregunta responde cada porcentaje.</p>
+<section class="datafora" id="datafora-tablas-contingencia" data-sim="tablas-contingencia" data-titulo="Tablas de contingencia" data-resultados="[[&quot;Porcentajes por fila&quot;,&quot;&quot;],[&quot;Porcentajes por columna&quot;,&quot;?base=columna&quot;]]"><p>Datáfora interactiva: Tablas de contingencia. Esta simulación necesita JavaScript.</p></section>
+<p>Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7% de los países con esperanza de vida baja. Los dos porcentajes son correctos y responden preguntas distintas. <strong>Cuando leas un porcentaje, busca primero sobre qué total se calculó</strong>. También importa dónde se corta la variable: si el nivel bajo llega hasta los 60 años en vez de los 50, los países de África en ese nivel pasan de 34.6% a 76.9%.</p>
 </section>
 </section>
 <section id="flor-y-la-confianza-en-las-instituciones" class="level2" data-number="4.5">
@@ -2302,6 +2318,7 @@ Figura&nbsp;4.51: Personas que confían algo o mucho en el Congreso (%), según 
 <p>Las variables categóricas se resumen a través de <strong>frecuencias absolutas</strong> (<code>table()</code>) y <strong>proporciones relativas</strong> (<code>prop.table()</code>), identificando la <strong>moda</strong> como la categoría más frecuente. La visualización se apoya en gráficos de barras, torta y mosaico para reflejar la distribución y la asociación entre categorías.</p>
 <p>En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del conjunto de datos. La función <code>describe()</code> del paquete <code>dlookr</code> permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con <code>skim()</code> para descripciones simultáneas de variables numéricas y categóricas.</p>
 <p>En el análisis <strong>univariado</strong>, se describe cada variable por separado. En el <strong>bivariado</strong>, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la <strong>correlación de Pearson</strong>, reportada con <code>correlate()</code> y visualizada mediante <code>plot_correlate()</code> o gráficos de dispersión con línea de tendencia (<code>geom_smooth(method = "lm")</code>). Es sumamente importante recordar que la correlación no implica causalidad. Para variables categóricas, se construyen <strong>tablas de contingencia</strong> que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.</p>
+<p><strong>Simulaciones del capítulo:</strong> <a href="statdesc.html#datafora-centro-dispersion"><em>Media, mediana y desviación estándar</em></a>, <a href="statdesc.html#datafora-forma-distribucion"><em>Asimetría y curtosis</em></a>, <a href="statdesc.html#datafora-histograma"><em>Histograma y diagrama de caja</em></a>, <a href="statdesc.html#datafora-graficos-escalas"><em>Gráficos y escalas</em></a>, <a href="statdesc.html#datafora-correlacion"><em>Correlación</em></a> y <a href="statdesc.html#datafora-tablas-contingencia"><em>Tablas de contingencia</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="4.7">
 <h2 data-number="4.7" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">4.7</span> Ejercicios</h2>
@@ -2505,6 +2522,25 @@ Figura&nbsp;4.51: Personas que confían algo o mucho en el Congreso (%), según 
 <li>Indica qué oraciones tienen una cifra equivocada y cuáles tienen una cifra correcta mal interpretada.</li>
 <li>Haz un gráfico de dispersión de las dos variables. ¿Qué muestra que la correlación no describe?</li>
 <li>Escribe una versión corregida.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="nivel nivel-codigo">
+<span>Simulación</span><span class="nivel-rango">Ejercicio 12</span>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>Los ingresos de siete personas son 1000, 1200, 1400, 1600, 1800, 2000 y 2200 soles. La media y la mediana son de 1600 soles, y la desviación estándar es de 432. Resuelve cada inciso primero en papel y compruébalo en la simulación <a href="statdesc.html#datafora-centro-dispersion"><em>Media, mediana y desviación estándar</em></a>.</p>
+<div class="incisos">
+<ol type="i">
+<li>Cambia el ingreso de una persona de modo que aumente la media y no la mediana.</li>
+<li>Cambia el ingreso de una persona de modo que aumenten las dos.</li>
+<li>Cambia dos ingresos de modo que la media y la mediana sigan en 1600 soles y la desviación estándar sea menor.</li>
+<li>Un informe dice que dos barrios tienen “los mismos ingresos” porque su media y su mediana son iguales. Con lo que hallaste en el inciso iii, ¿qué le falta al informe?</li>
 </ol>
 </div>
 

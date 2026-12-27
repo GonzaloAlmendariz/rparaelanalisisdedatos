@@ -103,19 +103,22 @@ div.csl-indent {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.4.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.4.0/datafora.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.4.0/datafora.css" rel="stylesheet">
+<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -405,7 +408,7 @@ Figura&nbsp;6.1: Distribución muestral de tres estadísticos en 5000 muestras d
 </div>
 </div>
 <p>Entender este concepto es clave para la estadística inferencial, la cual va a ser el tema central de este y los próximos capítulos. En base a lo que conocemos sobre la distribución muestral, podemos aplicar una serie de herramientas que nos ayuden a estimar características de la población.</p>
-<section class="datafora" id="datafora-limite-central" data-sim="limite-central" data-titulo="Teorema del límite central"><p>Datáfora interactiva: Teorema del límite central. Esta simulación necesita JavaScript.</p></section>
+<p>Si quieres repasar cómo se forma, vuelve a la simulación <a href="prob.html#datafora-limite-central"><em>Teorema del límite central</em></a> del capítulo 5.</p>
 <p>Entre los métodos inferenciales que utilizamos están:</p>
 <ul>
 <li><p><strong>Estimación</strong>: Nos permite aproximar valores poblacionales desconocidos, como la media o la proporción, basándonos en una muestra (estadístico observado). La estimación esta conformada por un intervalo de confianza, que indica el rango dentro del cual esperamos que se encuentre el valor real de la población (parámetro).</p></li>
@@ -530,6 +533,9 @@ Figura&nbsp;6.6: Intervalos de confianza del 95 % de cien muestras de la misma p
 </div>
 </div>
 </div>
+<p>En la siguiente simulación cada línea es el intervalo de una encuesta distinta, hecha en la misma población. Baja el nivel de confianza de 95% a 80% y observa dos cosas: el ancho de los intervalos y cuántos dejan fuera la proporción de la población.</p>
+<section class="datafora" id="datafora-intervalos-confianza" data-sim="intervalos-confianza" data-titulo="Intervalos de confianza" data-resultados="[[&quot;Nivel de confianza de 95 %&quot;,&quot;&quot;],[&quot;Nivel de confianza de 80 %&quot;,&quot;?nivel=0.8&quot;]]"><p>Datáfora interactiva: Intervalos de confianza. Esta simulación necesita JavaScript.</p></section>
+<p>Con 80% los intervalos son más angostos, pero alrededor de 20 de cada 100 no contienen la proporción de la población. Con 95% son unos 5. En la simulación podemos saber cuáles fallaron porque conocemos el valor de la población. En una investigación real tendremos un solo intervalo y no sabremos si es uno de ellos.</p>
 <p>El intervalo describe la media de la población, no a las personas. Con una muestra de 350, la media se estima en un rango de unos 2 cm, pero muy pocas personas tienen una altura dentro de ese rango.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
@@ -792,7 +798,7 @@ Figura&nbsp;6.14: Índice de confianza en nueve instituciones. Base: 1163 person
 <p>Sustituimos los valores:</p>
 <p><span class="math display">\[\text{IC} = 1.872 \pm 1.96 \times 0.016 = 1.872 \pm 0.031 = [1.84, 1.90]\]</span></p>
 <p><strong>Interpretación del resultado</strong></p>
-<p>Flor escribe un primer borrador: “Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90”. La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población.</p>
+<p>Flor escribe un primer borrador: “Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90”. La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población, como en la simulación <a href="inf.html#datafora-intervalos-confianza"><em>Intervalos de confianza</em></a>.</p>
 <p>Flor corrige su borrador: “Con un nivel de confianza del 95%, estimamos que el índice medio de confianza de la población está entre <strong>1.84 y 1.90</strong>”. En la escala, ese rango queda por debajo de 2, el valor que corresponde a “poca” confianza.</p>
 <p>La función <code>t.test()</code> calcula el intervalo de confianza directamente. Internamente sigue los mismos pasos:</p>
 <p>1. <strong>Calcula la media</strong> y la <strong>desviación estándar</strong> de la muestra.</p>
@@ -937,7 +943,6 @@ attr(,"conf.level")
 </div>
 </div>
 <p>Los límites van de 3.9% a 6.5% y difieren un poco de los que calculamos a mano. La función <code>prop.test()</code> usa otra fórmula, con una corrección por continuidad, que funciona mejor cuando la proporción está cerca de 0 o de 1.</p>
-<section class="datafora" id="datafora-intervalos-confianza" data-sim="intervalos-confianza" data-titulo="Intervalos de confianza"><p>Datáfora interactiva: Intervalos de confianza. Esta simulación necesita JavaScript.</p></section>
 </section>
 </section>
 <section id="contraste-de-hipótesis" class="level2" data-number="6.2">
@@ -1104,8 +1109,6 @@ Figura&nbsp;6.24: Distancia entre la hipótesis nula y el resultado de una encue
 </div>
 </div>
 <p>El valor <span class="math inline">\(t\)</span> o <span class="math inline">\(z\)</span> observado puede estar tanto a la izquierda como a la derecha, por ello su valor absoluto.</p>
-<p>En la siguiente simulación puedes generar encuestas en las que <span class="math inline">\(H_0\)</span> es cierta y comparar con ellas el resultado observado.</p>
-<section class="datafora" id="datafora-valor-p" data-sim="valor-p" data-titulo="Valor p"><p>Datáfora interactiva: Valor p. Esta simulación necesita JavaScript.</p></section>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div id="fig-valor-p" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -1145,6 +1148,9 @@ Figura&nbsp;6.26: Valor p como proporción de encuestas simuladas igual de aleja
 <li>Si <span class="math inline">\(p &gt; \alpha\)</span> → No se rechaza <span class="math inline">\(H_0\)</span> ya que el resultado no es lo suficientemente extremo como para concluir que hay una diferencia significativa.</li>
 </ul>
 <p>Este enfoque es especialmente útil porque <strong>las pruebas estadísticas en R reportan automáticamente el valor p</strong>.</p>
+<p>En la siguiente simulación puedes generar encuestas en las que <span class="math inline">\(H_0\)</span> es cierta y comparar con ellas el resultado observado. Es la encuesta de la <a href="#fig-valor-p-conteo" class="quarto-xref">Figura&nbsp;<span>6.26</span></a>: 100 personas, un apoyo del 61% y una hipótesis nula de 50%. Genera las encuestas, cuenta cuántas se alejan del 50% tanto como ella y después reduce la muestra a 50 personas, sin mover el apoyo.</p>
+<section class="datafora" id="datafora-valor-p" data-sim="valor-p" data-titulo="Valor p" data-resultados="[[&quot;Encuesta de 100 personas&quot;,&quot;&quot;],[&quot;Encuesta de 50 personas&quot;,&quot;?n=50&quot;]]"><p>Datáfora interactiva: Valor p. Esta simulación necesita JavaScript.</p></section>
+<p>Con 100 personas, el valor p es 0.028 y se rechaza <span class="math inline">\(H_0\)</span>. La simulación lo calcula con la curva normal, por eso no es idéntico al 0.035 que obtuvimos al contar. Con 50 personas, el mismo 61% da un valor p de 0.120 y no se rechaza. <strong>El valor p depende de qué tan lejos está el resultado de la hipótesis nula y también de cuántas personas respondieron.</strong> Por eso nunca se interpreta sin mirar el tamaño de la muestra.</p>
 </section>
 <section id="contraste-de-hipótesis-para-una-media" class="level3" data-number="6.2.2">
 <h3 data-number="6.2.2" class="anchored" data-anchor-id="contraste-de-hipótesis-para-una-media"><span class="header-section-number">6.2.2</span> Contraste de hipótesis para una media</h3>
@@ -1504,7 +1510,9 @@ Figura&nbsp;6.37: Poder de la prueba según la distancia entre <span class="math
 </div>
 </div>
 </div>
-<section class="datafora" id="datafora-tipos-error" data-sim="tipos-error" data-titulo="Tipos de error"><p>Datáfora interactiva: Tipos de error. Esta simulación necesita JavaScript.</p></section>
+<p>La siguiente simulación reúne estos parámetros en el ejemplo del referéndum. Baja <span class="math inline">\(\alpha\)</span> de 5% a 1% y observa qué le ocurre al error tipo II. Después intenta recuperar el poder sin volver a subir <span class="math inline">\(\alpha\)</span>.</p>
+<section class="datafora" id="datafora-tipos-error" data-sim="tipos-error" data-titulo="Tipos de error" data-resultados="[[&quot;Nivel de significancia de 5 %&quot;,&quot;&quot;],[&quot;Nivel de significancia de 1 %&quot;,&quot;?alfa=0.01&quot;]]"><p>Datáfora interactiva: Tipos de error. Esta simulación necesita JavaScript.</p></section>
+<p>Con 100 personas y un apoyo real del 70%, bajar <span class="math inline">\(\alpha\)</span> a 1% reduce el poder de 66.4% a 38.0%. Si se encuesta a 200 personas, el poder sube a 72.5% con el mismo <span class="math inline">\(\alpha\)</span>. El apoyo real no lo elegimos nosotros, pero el tamaño de la muestra sí. Por eso conviene calcularlo <strong>antes de recoger los datos</strong>, cuando todavía podemos cambiarlo.</p>
 </section>
 </section>
 <section id="supuestos-en-la-inferencia" class="level2" data-number="6.3">
@@ -1595,6 +1603,7 @@ alternative hypothesis: true location is not equal to 2</code></pre>
 <p>El contraste de hipótesis permite evaluar afirmaciones sobre una población al comparar una hipótesis nula con una hipótesis alternativa. Para ello, se establece un umbral de significancia (<span class="math inline">\(\alpha\)</span>) que define las regiones de rechazo de <span class="math inline">\(H_0\)</span>. Dependiendo de la dirección del análisis, las pruebas pueden ser bilaterales, cuando buscan detectar diferencias en cualquier sentido, o unilaterales, cuando solo se considera un extremo de la distribución. El resultado de la prueba se evalúa mediante valores críticos y valores p, que indican la probabilidad de obtener un resultado igual o más extremo bajo la suposición de que <span class="math inline">\(H_0\)</span> es cierta.</p>
 <p>El error tipo I se comete cuando se rechaza una hipótesis nula verdadera, mientras que el error tipo II ocurre cuando no se rechaza una hipótesis nula falsa. Existe una relación inversa entre ambos: reducir la probabilidad de cometer un error tipo I aumenta la probabilidad de cometer un error tipo II y viceversa. La capacidad de detectar un efecto real cuando este existe se conoce como poder de la prueba y depende del tamaño de la muestra, la variabilidad de los datos y la distancia entre <span class="math inline">\(H_0\)</span> y <span class="math inline">\(H_1\)</span>. A medida que la muestra es mayor o la diferencia entre la media nula y la alternativa es más grande, el poder de la prueba aumenta y la probabilidad de error tipo II disminuye.</p>
 <p>La validez de estos métodos depende del cumplimiento de ciertos supuestos, como la aleatoriedad en el muestreo y la independencia de las observaciones. Además, la normalidad de los datos importa sobre todo en muestras pequeñas, ya que en las grandes el Teorema del Límite Central cubre a la media. Para evaluarla se puede usar la prueba de Shapiro-Wilk junto con el histograma y el tamaño de la muestra. Si la muestra es pequeña y los datos se alejan de la normal, se pueden emplear métodos no paramétricos, como la prueba de los rangos con signo de Wilcoxon, que no asumen una distribución específica.</p>
+<p><strong>Simulaciones del capítulo:</strong> <a href="inf.html#datafora-intervalos-confianza"><em>Intervalos de confianza</em></a>, <a href="inf.html#datafora-valor-p"><em>Valor p</em></a> y <a href="inf.html#datafora-tipos-error"><em>Tipos de error</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="6.6">
 <h2 data-number="6.6" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">6.6</span> Ejercicios</h2>
@@ -1623,7 +1632,7 @@ alternative hypothesis: true location is not equal to 2</code></pre>
 2
 </div>
 <div class="ejercicio-cuerpo">
-<p>¿Qué representa el p-valor en un contraste de hipótesis?</p>
+<p>¿Qué representa el valor p en un contraste de hipótesis?</p>
 <div class="opciones">
 <ol type="a">
 <li>La probabilidad de que <span class="math inline">\(H_0\)</span> sea verdadera, dado el resultado observado</li>
@@ -1645,7 +1654,7 @@ alternative hypothesis: true location is not equal to 2</code></pre>
 <li>Un error tipo I, porque se rechazó una <span class="math inline">\(H_0\)</span> verdadera</li>
 <li>Un error tipo II, porque no se rechazó una <span class="math inline">\(H_0\)</span> falsa</li>
 <li>Un error tipo II, porque se rechazó una <span class="math inline">\(H_0\)</span> verdadera</li>
-<li>Ningún error, porque el p-valor fue menor que <span class="math inline">\(\alpha\)</span></li>
+<li>Ningún error, porque el valor p fue menor que <span class="math inline">\(\alpha\)</span></li>
 </ol>
 </div>
 </div>
@@ -1731,7 +1740,7 @@ alternative hypothesis: true location is not equal to 2</code></pre>
 9
 </div>
 <div class="ejercicio-cuerpo">
-<p>Una encuesta contrasta si el apoyo a una ley es distinto del 50% y obtiene un p-valor de 0.203, con 30 personas a favor de 50. El informe concluye: “Se demostró que la población está dividida por la mitad”. ¿Es correcta la conclusión? Redacta una versión adecuada.</p>
+<p>Una encuesta contrasta si el apoyo a una ley es distinto del 50% y obtiene un valor p de 0.203, con 30 personas a favor de 50. El informe concluye: “Se demostró que la población está dividida por la mitad”. ¿Es correcta la conclusión? Redacta una versión adecuada.</p>
 </div>
 </div>
 <div class="nivel nivel-caso">
@@ -1761,16 +1770,35 @@ alternative hypothesis: true location is not equal to 2</code></pre>
 11
 </div>
 <div class="ejercicio-cuerpo">
-<p>Una consultora encuesta a los habitantes de 20 distritos y evalúa, en cada uno, si la aprobación de su alcalde es distinta del 50%. En 19 distritos el p-valor es mayor que 0.05. En el distrito restante es de 0.03, y el informe solo presenta ese resultado:</p>
+<p>Una consultora encuesta a los habitantes de 20 distritos y evalúa, en cada uno, si la aprobación de su alcalde es distinta del 50%. En 19 distritos el valor p es mayor que 0.05. En el distrito restante es de 0.03, y el informe solo presenta ese resultado:</p>
 <blockquote class="blockquote">
 <p>Se demostró que la aprobación en este distrito es distinta del 50%. La probabilidad de que el resultado se deba al azar es de apenas 3%.</p>
 </blockquote>
 <div class="incisos">
 <ol type="i">
-<li>Supón que la aprobación real es del 50% en los 20 distritos. ¿En cuántos esperarías un p-valor menor que 0.05?</li>
-<li>En esa misma situación, calcula la probabilidad de encontrar al menos un p-valor menor que 0.05 con <code>1 - 0.95^20</code>. Supón que los contrastes son independientes.</li>
+<li>Supón que la aprobación real es del 50% en los 20 distritos. ¿En cuántos esperarías un valor p menor que 0.05?</li>
+<li>En esa misma situación, calcula la probabilidad de encontrar al menos un valor p menor que 0.05 con <code>1 - 0.95^20</code>. Supón que los contrastes son independientes.</li>
 <li>¿Qué error de interpretación tiene la segunda oración del informe?</li>
 <li>Redacta de nuevo el informe con la información que falta y propón cómo comprobar el resultado de ese distrito.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="nivel nivel-codigo">
+<span>Simulación</span><span class="nivel-rango">Ejercicio 12</span>
+</div>
+<div class="ejercicio nivel-codigo">
+<div class="ejercicio-numero">
+12
+</div>
+<div class="ejercicio-cuerpo">
+<p>Una organización quiere saber si el apoyo a una propuesta supera el 60%. Solo iniciará una campaña si el apoyo es de 65% o más, así que necesita una encuesta capaz de detectarlo. Usa la simulación <a href="datafora.html#tipos-error?h1=0.65"><em>Tipos de error</em></a> con un nivel de significancia de 5%.</p>
+<div class="incisos">
+<ol type="i">
+<li>Si el apoyo real es de 65% y se encuesta a 100 personas, ¿cuál es el poder de la prueba? Explica ese número en una oración.</li>
+<li>Encuentra el menor número de personas con el que el poder llega a 80%.</li>
+<li>La organización solo puede pagar 300 encuestas. ¿Cuál es el poder con esa muestra?</li>
+<li>Con las 300 encuestas no se rechaza <span class="math inline">\(H_0\)</span>, y el informe concluye: “El apoyo no supera el 60%”. Corrige esa oración.</li>
 </ol>
 </div>
 
