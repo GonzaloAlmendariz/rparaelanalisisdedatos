@@ -152,6 +152,7 @@ const CASOS = [
   ["inf", "distribucion-t", { n: 30 }, "el valor $t$ baja a 2.05 y ese porcentaje sube a 94.0%", ["2.05", "94.0"]],
   ["statdesc", "division-n-1", {}, "el promedio de las varianzas es 74.7 al dividir entre $n$ y 99.6", ["74.7"]],
   ["inf", "revision-repetida", {}, "se detiene con 120 participantes y un valor p de 0.032", ["120", "0.032", "0.117", "19.5"]],
+  ["inf", "intervalo-proporcion", {}, "ese valor en el 78.2% de las muestras de 30 personas, y el de Wilson, en el 93.9%", ["78.2", "93.9"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],

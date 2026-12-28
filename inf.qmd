@@ -653,6 +653,12 @@ prueba_prop$conf.int
 
 Los límites van de 3.9% a 6.5% y difieren un poco de los que calculamos a mano. La función `prop.test()` usa otra fórmula, el intervalo de Wilson [@wilson1927probable], que funciona mejor cuando la muestra es pequeña o la proporción está cerca de 0 o de 1 [@agresti1998approximate]. Además, le añade una corrección por continuidad, que lo hace un poco más ancho.
 
+Con 1194 personas, elegir una fórmula u otra casi no cambia el resultado. La siguiente simulación muestra qué habría ocurrido con una encuesta de 30 personas en la que solo una confía en el Congreso:
+
+{{< datafora intervalo-proporcion >}}
+
+El intervalo con la normal va de −3.1% a 9.8%, aunque una proporción no puede ser negativa. El de Wilson va de 0.6% a 16.7%. La diferencia también aparece al repetir la encuesta. Si en la población confiara el 5%, el intervalo con la normal incluiría ese valor en el 78.2% de las muestras de 30 personas, y el de Wilson, en el 93.9%. **Con muestras pequeñas o proporciones cercanas a 0% o a 100%, el intervalo de Wilson es más confiable.**
+
 ## Contraste de hipótesis
 
 El contraste de hipótesis es una herramienta estadística que nos permite decidir si un resultado observado en una muestra nos da suficiente evidencia para apoyar una afirmación sobre una población.
