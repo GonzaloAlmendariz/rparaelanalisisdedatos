@@ -92,3 +92,44 @@ El intervalo supone una muestra aleatoria simple. También es válido dar el int
 i)  La encuesta se hizo en una página web y participó quien quiso, así que el resultado no representa a "los ciudadanos". Los decimales sobran con 120 respuestas. El rechazo aumentó 8.3 **puntos porcentuales**. En porcentaje, pasar de 50% a 58.33% es un aumento del 16.7%. El 75% de los jóvenes son 6 personas de 8, muy pocas para dar un porcentaje. Además, "contundente" es una valoración del medio, y no se sabe si las personas que respondieron este mes son comparables con las del mes anterior.
 ii) Faltan quién encargó la encuesta, las fechas, el texto de la pregunta, el número de respuestas y las limitaciones. Tampoco se dice cómo se evitó que alguien respondiera varias veces. Un margen de error no resolvería el problema, porque supone una muestra aleatoria.
 iii) Una versión posible: "En una consulta abierta en nuestra página web, 70 de las 120 personas que participaron (58%) dijeron estar en contra de la nueva ley. La participación fue voluntaria, por lo que el resultado describe a quienes respondieron y no a toda la ciudadanía".
+
+### Aplicación {.unnumbered .unlisted}
+
+**8.**
+
+i)  Agrupamos por región y calculamos un intervalo para cada una:
+
+```{r}
+por_region = respondieron %>% 
+  group_by(region) %>% 
+  summarise(casos = n(),
+            si = sum(vote == "Y"),
+            porcentaje = si / casos * 100) %>% 
+  # prop.test() se aplica fila por fila
+  rowwise() %>% 
+  mutate(bajo = prop.test(si, casos, correct = FALSE)$conf.int[1] * 100,
+         alto = prop.test(si, casos, correct = FALSE)$conf.int[2] * 100,
+         amplitud = alto - bajo) %>% 
+  ungroup()
+
+por_region
+```
+
+ii) No hay un límite único. Uno razonable es no publicar intervalos de más de 15 puntos, porque con ellos ya no se distingue una minoría clara de un empate. Con ese criterio queda fuera la región `M`, con 81 respuestas y un intervalo de 21 puntos (36.4% a 57.7%). El de la zona norte tiene 11 y se puede publicar si se presenta completo. Conviene fijar el criterio antes de ver los resultados y aplicarlo a todas las regiones.
+
+iii) El bloque va después de filtrar los datos de la región:
+
+``` r
+casos = nrow(datos_region)
+
+if (casos < 100) {
+  stop("La región ", params$region, " solo tiene ", casos, 
+       " respuestas. No se genera el informe.")
+}
+```
+
+Con `quarto render informe.qmd -P region:M`, el documento no se crea y aparece el mensaje.
+
+iv) Que los datos no permiten afirmarlo. El intervalo va de 36.4% a 57.7%, así que el porcentaje real podría estar por debajo o por encima de la mitad. El 47% incluye además en la base a las personas indecisas y a las que pensaban abstenerse, y la encuesta se hizo meses antes de la votación. "Gana" describe un resultado que todavía no existía.
+
+**9.** La respuesta depende de la noticia. Estas son las faltas más comunes: el texto exacto de la pregunta, cómo se eligió a las personas y cuántas de las contactadas respondieron. Si la noticia dice "los ciudadanos" y la encuesta se hizo en una sola ciudad o por internet, la población es más limitada de lo que sugiere el texto. En tu versión, el primer párrafo debería responder la pregunta, dar la cifra con su base y su margen de error, y decir qué no se puede concluir. Escribir "no se informa" es preferible a completar el dato por tu cuenta.

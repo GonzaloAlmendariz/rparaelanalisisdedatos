@@ -355,3 +355,18 @@ La encuesta tuvo 120 respuestas, 8 de ellas de jóvenes.
 i)  Encuentra cuatro problemas en la nota.
 ii) ¿Qué elementos de la ficha técnica faltan?
 iii) Escribe una versión que los datos respalden.
+
+### Aplicación {.unnumbered .unlisted}
+
+**8.** Un canal de televisión te pide un informe del voto por el Sí para cada una de las cinco regiones de `Chile`. Piensas usar un solo documento con el parámetro `region`.
+
+i)  Calcula para cada región cuántas personas respondieron, el porcentaje que votaría por el Sí y su intervalo de confianza del 95%.
+ii) Decide a partir de qué amplitud del intervalo no publicarías el informe de una región. Justifica tu criterio e indica qué regiones quedarían fuera.
+iii) Escribe el bloque que se detendría con un mensaje si la región elegida tiene menos de 100 respuestas. Usa `if (condición) { }`, que ejecuta lo que está entre llaves solo cuando la condición se cumple, y `stop()`, que interrumpe la ejecución y muestra el texto que le des.
+iv) Un editor propone publicar solo este titular: "El Sí gana en la región metropolitana con 47%". ¿Qué le responderías?
+
+**9.** Busca en un medio de tu país una noticia que presente los resultados de una encuesta.
+
+i)  Compara lo que informa con la lista de la ficha técnica. ¿Qué elementos están y cuáles faltan?
+ii) ¿La noticia permite saber a qué población se refiere el resultado?
+iii) Reescribe su primer párrafo en el orden que propone el capítulo, solo con los datos disponibles. Señala con la frase "no se informa" lo que falte.

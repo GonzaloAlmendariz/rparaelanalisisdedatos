@@ -1,0 +1,285 @@
+# Glosario de términos estadísticos {.unnumbered}
+
+Cada entrada tiene una definición breve, el término en inglés, que es el que aparece en la ayuda de R y en los resultados de las funciones, y el capítulo y la sección donde se explica con ejemplos.
+
+## A {.unnumbered .unlisted}
+
+**Aleatoriedad.** Condición de un resultado que depende del azar. En una muestra aleatoria, el azar decide quién participa, y no la persona que investiga. En inglés, *randomness*. [Capítulo 1, "Muestreo"](fundamentos.qmd#muestreo).
+
+**Alfa.** Probabilidad de error que se acepta antes de ver los datos. Es el complemento del nivel de confianza: con 95% de confianza, alfa es 0.05. En un contraste de hipótesis se llama nivel de significancia. En inglés, *alpha*. [Capítulo 6, "Nivel de confianza y alfa"](inf.qmd#nivel-de-confianza-y-alfa).
+
+**Análisis exploratorio de datos.** Revisión inicial de una base con tablas, gráficos y medidas de resumen, antes de ajustar un modelo o contrastar una hipótesis. En inglés, *exploratory data analysis, EDA*. [Capítulo 4, "Análisis exploratorio de datos"](statdesc.qmd#análisis-exploratorio-de-datos).
+
+**ANOVA.** Prueba que compara las medias de tres o más grupos. Relaciona la variabilidad entre los grupos con la variabilidad dentro de ellos. En inglés, *analysis of variance*. [Capítulo 7, "ANOVA"](comp.qmd#anova).
+
+**Apalancamiento.** Medida de qué tan alejados están los valores de las variables explicativas de una observación respecto de los demás. Una observación con apalancamiento alto puede mover la recta. En inglés, *leverage*. [Capítulo 8, "Supuestos y calidad de ajuste"](regr.qmd#supuestos-y-calidad-de-ajuste).
+
+**Asignación al azar.** Reparto de los participantes de un experimento entre los grupos mediante el azar. Permite atribuir la diferencia entre los grupos al tratamiento. En inglés, *random assignment*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
+
+**Asimetría.** Falta de equilibrio entre los dos lados de una distribución. Es positiva cuando la cola larga está a la derecha y negativa cuando está a la izquierda. En inglés, *skewness*. [Capítulo 4, "Medidas de forma de la distribución"](statdesc.qmd#medidas-de-forma-de-la-distribución).
+
+**Asociación.** Relación entre dos variables por la que los valores de una cambian según los valores de la otra. No indica por sí sola que una cause a la otra. En inglés, *association*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
+
+## B {.unnumbered .unlisted}
+
+**Bootstrap.** Método que extrae muchas muestras con reemplazo de la propia muestra para estimar cuánto varía un estadístico. [Capítulo 7, "Remuestreo e inferencia con el paquete infer"](comp.qmd#remuestreo-e-inferencia-con-el-paquete-infer).
+
+## C {.unnumbered .unlisted}
+
+**Causalidad.** Relación en la que el cambio de una variable produce un cambio en otra. En inglés, *causation*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
+
+**Chi-cuadrado.** Prueba que compara las frecuencias observadas en una tabla de contingencia con las que se esperarían si las dos variables fueran independientes. En inglés, *chi-squared test*. [Capítulo 7, "Chi-cuadrado"](comp.qmd#chi-cuadrado).
+
+**Coeficiente de determinación (R²).** Proporción de la variabilidad de la variable respuesta que explica el modelo. Va de 0 a 1. En inglés, *coefficient of determination*. [Capítulo 8, "Coeficiente de determinación"](regr.qmd#coeficiente-de-determinación).
+
+**Coeficiente de Gini.** Medida de la desigualdad de un reparto. Es 0 cuando todos tienen lo mismo y se acerca a 1 cuando casi todo está en manos de una sola persona. En inglés, *Gini coefficient*. [Capítulo 4, "Medidas de desigualdad"](statdesc.qmd#medidas-de-desigualdad).
+
+**Coeficiente de variación.** Desviación estándar dividida entre la media. Permite comparar la dispersión de variables con medias o unidades distintas. Requiere una variable con un cero real y media positiva, como el ingreso. En inglés, *coefficient of variation*. [Capítulo 4, "Medidas de dispersión"](statdesc.qmd#medidas-de-dispersión).
+
+**Conglomerado.** Grupo que ya existe en la población, como un colegio o una manzana, y que se puede elegir al azar en lugar de elegir personas una por una. En inglés, *cluster*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
+
+**Contraste de hipótesis.** Procedimiento que mide qué tan compatibles son los datos con una hipótesis nula y permite decidir si se rechaza. En inglés, *hypothesis test*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+
+**Correlación de Pearson.** Medida de la dirección y la fuerza de la relación lineal entre dos variables numéricas. Va de -1 a 1. En inglés, *Pearson correlation*. [Capítulo 4, "Análisis bivariado"](statdesc.qmd#análisis-bivariado).
+
+**Correlación espuria.** Correlación entre dos variables que no tienen una relación directa. Puede deberse al azar o a una tercera variable. En inglés, *spurious correlation*. [Capítulo 4, "Análisis bivariado"](statdesc.qmd#análisis-bivariado).
+
+**Correlación intraclase.** Parte de la variación total que corresponde a diferencias entre grupos, como los colegios. Mientras mayor es, más se parecen entre sí las observaciones de un mismo grupo. En inglés, *intraclass correlation*. [Capítulo 8, "Observaciones agrupadas"](regr.qmd#observaciones-agrupadas).
+
+**Cuartiles.** Tres valores que dividen los datos ordenados en cuatro partes con la misma cantidad de observaciones. El segundo es la mediana. En inglés, *quartiles*. [Capítulo 4, "Medidas de posición"](statdesc.qmd#medidas-de-posición).
+
+**Curtosis.** Medida del peso de las colas de una distribución, es decir, de la presencia de valores muy alejados de la media. En inglés, *kurtosis*. [Capítulo 4, "Medidas de forma de la distribución"](statdesc.qmd#medidas-de-forma-de-la-distribución).
+
+**Curva de Lorenz.** Gráfico que muestra qué parte del total acumula cada porcentaje de la población, ordenada de menos a más. En inglés, *Lorenz curve*. [Capítulo 4, "Medidas de desigualdad"](statdesc.qmd#medidas-de-desigualdad).
+
+## D {.unnumbered .unlisted}
+
+**d de Cohen.** Diferencia entre dos medias expresada en desviaciones estándar. En inglés, *Cohen's d*. [Capítulo 7, "Diferencia de medias: la d de Cohen"](comp.qmd#diferencia-de-medias-la-d-de-cohen).
+
+**Dato perdido o valor faltante.** Valor que no se registró. R lo representa con `NA`, que es distinto de un cero y de un texto vacío. En inglés, *missing value*. [Capítulo 3, "Limpieza"](integración.qmd#limpieza).
+
+**Desviación estándar.** Medida de cuánto se alejan los datos de la media, en las mismas unidades de la variable. Es la raíz cuadrada de la varianza. En inglés, *standard deviation*. [Capítulo 4, "Medidas de dispersión"](statdesc.qmd#medidas-de-dispersión).
+
+**Desviación estándar condicional.** Medida de cuánto se alejan los valores observados de los que predice el modelo. R la llama error estándar residual. En inglés, *residual standard error*. [Capítulo 8, "Desviación estándar condicional"](regr.qmd#desviación-estándar-condicional).
+
+**Distancia de Cook.** Medida de cuánto cambiarían los resultados del modelo si se quitara una observación. En inglés, *Cook's distance*. [Capítulo 8, "Supuestos y calidad de ajuste"](regr.qmd#supuestos-y-calidad-de-ajuste).
+
+**Distribución binomial.** Distribución del número de éxitos en una cantidad fija de intentos independientes con la misma probabilidad de éxito. En inglés, *binomial distribution*. [Capítulo 5, "Distribución binomial"](prob.qmd#distribución-binomial).
+
+**Distribución de Poisson.** Distribución del número de veces que ocurre un evento en un intervalo de tiempo o de espacio, cuando los eventos son independientes y su tasa es constante. En inglés, *Poisson distribution*. [Capítulo 5, "Distribución de Poisson"](prob.qmd#distribución-de-poisson).
+
+**Distribución muestral.** Distribución de los valores que tomaría un estadístico, como la media, en todas las muestras posibles del mismo tamaño. En inglés, *sampling distribution*. [Capítulo 5, "Distribución muestral"](prob.qmd#distribución-muestral).
+
+**Distribución normal.** Distribución continua y simétrica con forma de campana, definida por su media y su desviación estándar. En inglés, *normal distribution*. [Capítulo 5, "La distribución normal en detalle"](prob.qmd#la-distribución-normal-en-detalle).
+
+**Distribución nula.** Distribución que tendría el estadístico si la hipótesis nula fuera verdadera. Con ella se calcula el valor p. En inglés, *null distribution*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+
+**Distribución t de Student.** Distribución parecida a la normal, con colas más gruesas. Se usa cuando la desviación estándar de la población se estima con la muestra. En inglés, *Student's t distribution*. [Capítulo 6, "Estimación"](inf.qmd#estimación).
+
+## E {.unnumbered .unlisted}
+
+**Error de cobertura.** Error que aparece cuando la lista de la que se extrae la muestra deja fuera a una parte de la población. En inglés, *coverage error*. [Capítulo 1, "Errores de una encuesta"](fundamentos.qmd#errores-de-una-encuesta).
+
+**Error de medición.** Diferencia entre la respuesta registrada y el valor verdadero, por ejemplo por una pregunta confusa. En inglés, *measurement error*. [Capítulo 1, "Errores de una encuesta"](fundamentos.qmd#errores-de-una-encuesta).
+
+**Error de no respuesta.** Error que aparece cuando las personas que no responden son distintas de las que sí responden. En inglés, *nonresponse error*. [Capítulo 1, "Errores de una encuesta"](fundamentos.qmd#errores-de-una-encuesta).
+
+**Error estándar.** Desviación estándar de la distribución muestral de un estadístico. Indica cuánto suele variar la estimación de una muestra a otra. En inglés, *standard error*. [Capítulo 5, "Distribución muestral"](prob.qmd#distribución-muestral).
+
+**Error muestral.** Diferencia entre el resultado de una muestra y el de la población que se debe a que solo se observó una parte de ella. En inglés, *sampling error*. [Capítulo 1, "Errores de una encuesta"](fundamentos.qmd#errores-de-una-encuesta).
+
+**Error tipo I.** Rechazar una hipótesis nula verdadera. Su probabilidad es alfa. En inglés, *type I error*. [Capítulo 6, "Tipos de error"](inf.qmd#tipos-de-error).
+
+**Error tipo II.** No rechazar una hipótesis nula falsa. Su probabilidad se llama beta. En inglés, *type II error*. [Capítulo 6, "Tipos de error"](inf.qmd#tipos-de-error).
+
+**Estadística descriptiva.** Métodos que resumen y presentan los datos observados con tablas, gráficos y medidas. En inglés, *descriptive statistics*. [Capítulo 1, "Estadística descriptiva e inferencial"](fundamentos.qmd#estadística-descriptiva-e-inferencial).
+
+**Estadística inferencial.** Métodos que usan una muestra para llegar a conclusiones sobre la población, con una medida de su incertidumbre. En inglés, *inferential statistics*. [Capítulo 1, "Estadística descriptiva e inferencial"](fundamentos.qmd#estadística-descriptiva-e-inferencial).
+
+**Estadístico.** Medida calculada con los datos de una muestra, como la media muestral. Se usa para estimar un parámetro. En inglés, *statistic*. [Capítulo 5, "Distribución muestral"](prob.qmd#distribución-muestral).
+
+**Estimación.** Valor calculado con la muestra que aproxima un parámetro desconocido de la población. En inglés, *estimate*. [Capítulo 6, "Estimación"](inf.qmd#estimación).
+
+**Estratos.** Grupos en que se divide toda la población antes de elegir la muestra, como las regiones. De cada uno se eligen personas al azar. En inglés, *strata*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
+
+**Estudio observacional.** Estudio que registra lo que ocurre sin intervenir. Una encuesta suele ser un estudio observacional. En inglés, *observational study*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
+
+**Eta cuadrado.** Proporción de la variabilidad total que corresponde a las diferencias entre los grupos de un ANOVA. En inglés, *eta squared*. [Capítulo 7, "Varios grupos: eta cuadrado"](comp.qmd#varios-grupos-eta-cuadrado).
+
+**Experimento.** Estudio en el que se asigna un tratamiento a los participantes y se compara el resultado entre grupos. En inglés, *experiment*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
+
+**Extrapolación.** Uso de un modelo para predecir fuera del rango de los datos con que se ajustó. No hay evidencia de que la relación se mantenga allí. En inglés, *extrapolation*. [Capítulo 8, "Predicción de casos nuevos"](regr.qmd#predicción-de-casos-nuevos).
+
+## F {.unnumbered .unlisted}
+
+**Factor.** Tipo de objeto de R que guarda una variable categórica con sus categorías, llamadas niveles. [Capítulo 2, "Tipos de objetos"](fundamentosR.qmd#tipos-de-objetos).
+
+**Falacia ecológica.** Error de atribuir a las personas una relación que solo se observó entre grupos. En inglés, *ecological fallacy*. [Capítulo 4, "Relaciones entre grupos y entre personas"](statdesc.qmd#relaciones-entre-grupos-y-entre-personas).
+
+**Frecuencia absoluta.** Número de observaciones en cada categoría. En inglés, *frequency*. [Capítulo 4, "Resúmenes categóricos"](statdesc.qmd#resúmenes-categóricos).
+
+**Función de enlace.** Transformación que conecta la media de la variable respuesta con la parte lineal del modelo. En inglés, *link function*. [Capítulo 8, "Modelos lineales generalizados"](regr.qmd#modelos-lineales-generalizados).
+
+## G {.unnumbered .unlisted}
+
+**Grados de libertad.** Cantidad de valores que pueden variar libremente al estimar un parámetro. En la prueba t para una media son n - 1. En inglés, *degrees of freedom*. [Capítulo 6, "Estimación"](inf.qmd#estimación).
+
+## H {.unnumbered .unlisted}
+
+**Heterocedasticidad.** Situación en la que la dispersión de los residuos cambia a lo largo de los valores ajustados. Lo contrario es la homocedasticidad. En inglés, *heteroscedasticity*. [Capítulo 8, "Supuestos y calidad de ajuste"](regr.qmd#supuestos-y-calidad-de-ajuste).
+
+**Hipótesis alternativa.** Afirmación que se quiere evaluar, por ejemplo que hay una diferencia entre dos grupos. Los datos la respaldan cuando se rechaza la hipótesis nula. En inglés, *alternative hypothesis*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+
+**Hipótesis nula.** Afirmación que se pone a prueba. Suele indicar que no hay diferencia o que no hay relación. En inglés, *null hypothesis*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+
+## I {.unnumbered .unlisted}
+
+**Independencia.** Situación en la que conocer un evento no cambia la probabilidad del otro. En inglés, *independence*. [Capítulo 5, "Independencia"](prob.qmd#independencia).
+
+**Indicador.** Variable observable que representa a un concepto que no se puede medir de forma directa. En inglés, *indicator*. [Capítulo 1, "Medición de un concepto"](fundamentos.qmd#medición-de-un-concepto).
+
+**Interacción.** Situación en la que la relación entre una variable explicativa y la respuesta cambia según el valor de otra variable. En inglés, *interaction*. [Capítulo 8, "Modelos múltiples con interacción"](regr.qmd#modelos-múltiples-con-interacción).
+
+**Intercepto.** Valor que predice el modelo cuando todas las variables explicativas valen 0. En inglés, *intercept*. [Capítulo 8, "Ecuación de regresión lineal"](regr.qmd#ecuación-de-regresión-lineal).
+
+**Intervalo de confianza.** Rango de valores calculado con un método que contiene al parámetro en un porcentaje fijado de las muestras, por ejemplo el 95%. En inglés, *confidence interval*. [Capítulo 6, "Estimación"](inf.qmd#estimación).
+
+**Intervalo de predicción.** Rango en el que se espera encontrar el valor de un caso nuevo. Es más amplio que el intervalo de confianza de la media. En inglés, *prediction interval*. [Capítulo 8, "Predicción de casos nuevos"](regr.qmd#predicción-de-casos-nuevos).
+
+## L {.unnumbered .unlisted}
+
+**Ley de los grandes números.** Resultado según el cual la frecuencia relativa de un evento se acerca a su probabilidad cuando el experimento se repite muchas veces. En inglés, *law of large numbers*. [Capítulo 5, "La probabilidad como frecuencia relativa a largo plazo"](prob.qmd#la-probabilidad-como-frecuencia-relativa-a-largo-plazo).
+
+**Llave.** Columna que identifica cada fila y permite unir dos tablas. En inglés, *key*. [Capítulo 3, "Unión de tablas"](integración.qmd#unión-de-tablas).
+
+## M {.unnumbered .unlisted}
+
+**Margen de error.** Cantidad que se suma y se resta a la estimación para formar el intervalo de confianza. En inglés, *margin of error*. [Capítulo 6, "Tamaño de la muestra para una estimación"](inf.qmd#tamaño-de-la-muestra-para-una-estimación).
+
+**Media.** Suma de todos los valores dividida entre la cantidad de observaciones. Se le llama también promedio. En inglés, *mean*. [Capítulo 4, "Medidas de tendencia central"](statdesc.qmd#medidas-de-tendencia-central).
+
+**Mediana.** Valor que ocupa el centro de los datos ordenados. La mitad de las observaciones está por debajo y la otra mitad por encima. En inglés, *median*. [Capítulo 4, "Medidas de tendencia central"](statdesc.qmd#medidas-de-tendencia-central).
+
+**Mínimos cuadrados ordinarios.** Método que elige la recta con la menor suma de residuos al cuadrado. En inglés, *ordinary least squares, OLS*. [Capítulo 8, "Mínimos cuadrados ordinarios (OLS)"](regr.qmd#mínimos-cuadrados-ordinarios-ols).
+
+**Moda.** Valor o categoría que aparece con más frecuencia. En inglés, *mode*. [Capítulo 4, "Medidas de tendencia central"](statdesc.qmd#medidas-de-tendencia-central).
+
+**Modelo multinivel.** Modelo para observaciones agrupadas, como estudiantes dentro de colegios. Estima por separado la variación entre los grupos y la variación dentro de ellos. En inglés, *multilevel model*. [Capítulo 8, "Observaciones agrupadas"](regr.qmd#observaciones-agrupadas).
+
+**Muestra.** Parte de la población que se observa en un estudio. En inglés, *sample*. [Capítulo 1, "Muestreo"](fundamentos.qmd#muestreo).
+
+**Muestreo aleatorio simple.** Selección en la que cada persona de la población tiene la misma probabilidad de ser elegida, y también la tiene cualquier grupo posible de ese tamaño. En inglés, *simple random sampling*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
+
+**Muestreo no probabilístico.** Selección en la que no se conoce la probabilidad de elegir a cada persona, como el muestreo por conveniencia o por cuotas. En inglés, *nonprobability sampling*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
+
+**Muestreo probabilístico.** Selección al azar en la que se conoce la probabilidad, mayor que 0, de elegir a cada persona. En inglés, *probability sampling*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
+
+**Multicolinealidad.** Relación fuerte entre dos o más variables explicativas. Dificulta separar la contribución de cada una. En inglés, *multicollinearity*. [Capítulo 8, "Evaluando multicolinealidad"](regr.qmd#evaluando-multicolinealidad).
+
+## N {.unnumbered .unlisted}
+
+**Nivel de confianza.** Porcentaje de muestras en las que el método produce un intervalo que contiene al parámetro. En inglés, *confidence level*. [Capítulo 6, "Nivel de confianza y alfa"](inf.qmd#nivel-de-confianza-y-alfa).
+
+**Nivel de significancia.** Límite, fijado de antemano, por debajo del cual el valor p lleva a rechazar la hipótesis nula. El más usado es 0.05. En inglés, *significance level*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+
+## O {.unnumbered .unlisted}
+
+**Observación.** Conjunto de valores registrados para una unidad de observación. Corresponde a una fila de la tabla. En inglés, *observation*. [Capítulo 1, "Datos"](fundamentos.qmd#datos).
+
+**Operacionalización.** Paso de un concepto a las preguntas o indicadores con que se mide. En inglés, *operationalization*. [Capítulo 1, "Medición de un concepto"](fundamentos.qmd#medición-de-un-concepto).
+
+## P {.unnumbered .unlisted}
+
+**Parámetro.** Valor que describe a toda la población, como su media. Casi siempre es desconocido y se estima con una muestra. En inglés, *parameter*. [Capítulo 6, "Estimación"](inf.qmd#estimación).
+
+**Pendiente.** Cambio promedio en la variable respuesta cuando la variable explicativa aumenta en una unidad. En inglés, *slope*. [Capítulo 8, "Ecuación de regresión lineal"](regr.qmd#ecuación-de-regresión-lineal).
+
+**Pendiente parcial.** Pendiente de una variable en una regresión múltiple. Se interpreta con las demás variables constantes. En inglés, *partial slope*. [Capítulo 8, "Modelo de regresión múltiple"](regr.qmd#modelo-de-regresión-múltiple).
+
+**Percentil.** Valor por debajo del cual se encuentra un porcentaje de los datos. El percentil 90 deja por debajo al 90%. En inglés, *percentile*. [Capítulo 4, "Medidas de posición"](statdesc.qmd#medidas-de-posición).
+
+**Permutación.** Método que mezcla al azar los valores entre los grupos para obtener la distribución nula. En inglés, *permutation*. [Capítulo 7, "Remuestreo e inferencia con el paquete infer"](comp.qmd#remuestreo-e-inferencia-con-el-paquete-infer).
+
+**Población.** Conjunto completo de personas, hogares u otras unidades sobre el que se quiere llegar a una conclusión. En inglés, *population*. [Capítulo 1, "Muestreo"](fundamentos.qmd#muestreo).
+
+**Poder de la prueba.** Probabilidad de rechazar la hipótesis nula cuando es falsa. Es igual a 1 menos beta. En inglés, *power*. [Capítulo 6, "Tipos de error"](inf.qmd#tipos-de-error).
+
+**Probabilidad.** Medida, entre 0 y 1, de qué tan frecuente es un evento cuando el experimento se repite muchas veces. En inglés, *probability*. [Capítulo 5, "Fundamentos de probabilidad"](prob.qmd#fundamentos-de-probabilidad).
+
+**Probabilidad condicional.** Probabilidad de un evento cuando se sabe que otro ocurrió. En inglés, *conditional probability*. [Capítulo 5, "Probabilidad condicional"](prob.qmd#probabilidad-condicional).
+
+**Proporción.** Número de observaciones de una categoría dividido entre el total. Multiplicada por 100 es un porcentaje. En inglés, *proportion*. [Capítulo 4, "Resúmenes categóricos"](statdesc.qmd#resúmenes-categóricos).
+
+**Prueba bilateral.** Prueba que considera diferencias en las dos direcciones. Una prueba unilateral considera solo una. En inglés, *two-tailed test*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+
+**Prueba no paramétrica.** Prueba que no supone una distribución determinada, como la normal, en los datos. En inglés, *nonparametric test*. [Capítulo 7, "Pruebas no paramétricas"](comp.qmd#pruebas-no-paramétricas).
+
+**Prueba posterior.** Comparación de los grupos de dos en dos después de un ANOVA, con un ajuste por el número de comparaciones. Un ejemplo es la prueba de Tukey. En inglés, *post hoc test*. [Capítulo 7, "ANOVA"](comp.qmd#anova).
+
+**Prueba t.** Prueba sobre una media o sobre la diferencia entre dos medias. Usa el estadístico t, que es la diferencia observada dividida entre su error estándar. En inglés, *t test*. [Capítulo 7, "Contraste de hipótesis para la diferencia de medias"](comp.qmd#contraste-de-hipótesis-para-la-diferencia-de-medias).
+
+**Puntos porcentuales.** Unidad de la resta entre dos porcentajes. De 20% a 30% hay 10 puntos porcentuales y un aumento relativo de 50%. En inglés, *percentage points*. [Capítulo 4, "Comparación de porcentajes"](statdesc.qmd#comparación-de-porcentajes).
+
+## R {.unnumbered .unlisted}
+
+**Rango.** Diferencia entre el valor máximo y el mínimo. En inglés, *range*. [Capítulo 4, "Medidas de dispersión"](statdesc.qmd#medidas-de-dispersión).
+
+**Rango intercuartílico.** Diferencia entre el tercer y el primer cuartil. Contiene la mitad central de los datos. En inglés, *interquartile range, IQR*. [Capítulo 4, "Medidas de posición"](statdesc.qmd#medidas-de-posición).
+
+**Regla empírica.** En una distribución normal, cerca del 68% de los datos está a una desviación estándar o menos de la media, el 95% a dos o menos y el 99.7% a tres o menos. En inglés, *empirical rule*. [Capítulo 5, "La distribución normal en detalle"](prob.qmd#la-distribución-normal-en-detalle).
+
+**Regresión lineal.** Modelo que describe cómo cambia el promedio de una variable numérica según una o más variables explicativas. En inglés, *linear regression*. [Capítulo 8, "Regresión lineal simple"](regr.qmd#regresión-lineal-simple).
+
+**Regresión múltiple.** Regresión con dos o más variables explicativas. En inglés, *multiple regression*. [Capítulo 8, "Modelo de regresión múltiple"](regr.qmd#modelo-de-regresión-múltiple).
+
+**Representatividad.** Semejanza entre la muestra y la población en las características que importan para el estudio. En inglés, *representativeness*. [Capítulo 1, "Muestreo"](fundamentos.qmd#muestreo).
+
+**Residuo.** Diferencia entre el valor observado y el que predice el modelo. En inglés, *residual*. [Capítulo 8, "Inferencia de coeficientes para el modelo lineal"](regr.qmd#inferencia-de-coeficientes-para-el-modelo-lineal).
+
+## S {.unnumbered .unlisted}
+
+**Sesgo.** Error sistemático que aleja los resultados de la población siempre en la misma dirección. No desaparece al aumentar el tamaño de la muestra. En inglés, *bias*. [Capítulo 1, "Muestreo"](fundamentos.qmd#muestreo).
+
+## T {.unnumbered .unlisted}
+
+**Tabla de contingencia.** Tabla que cruza dos variables categóricas y cuenta las observaciones de cada combinación. En inglés, *contingency table*. [Capítulo 4, "Análisis bivariado"](statdesc.qmd#análisis-bivariado).
+
+**Tamaño del efecto.** Medida de la magnitud de una diferencia o de una relación. Complementa al valor p, que no informa sobre ella. En inglés, *effect size*. [Capítulo 7, "Tamaño del efecto"](comp.qmd#tamaño-del-efecto).
+
+**Teorema de Bayes.** Fórmula que permite obtener la probabilidad de A dado B a partir de la probabilidad de B dado A. En inglés, *Bayes' theorem*. [Capítulo 5, "Eventos poco frecuentes"](prob.qmd#eventos-poco-frecuentes).
+
+**Teorema del límite central.** Resultado según el cual la distribución muestral de la media se aproxima a una normal cuando la muestra es grande, aunque los datos no sean normales. En inglés, *central limit theorem*. [Capítulo 5, "Teorema del límite central"](prob.qmd#teorema-del-límite-central).
+
+## U {.unnumbered .unlisted}
+
+**Unidad de observación.** Aquello que se observa y sobre lo que se registran los datos: una persona, un hogar, un país. En inglés, *unit of observation*. [Capítulo 1, "Datos"](fundamentos.qmd#datos).
+
+## V {.unnumbered .unlisted}
+
+**V de Cramér.** Medida de la fuerza de la asociación entre dos variables categóricas. Va de 0 a 1. En inglés, *Cramér's V*. [Capítulo 7, "Variables categóricas: la V de Cramér"](comp.qmd#variables-categóricas-la-v-de-cramér).
+
+**Validez.** Grado en que una pregunta o un indicador mide el concepto que se quiere medir. La confiabilidad indica si da resultados parecidos al repetirse. En inglés, *validity*. [Capítulo 1, "Medición de un concepto"](fundamentos.qmd#medición-de-un-concepto).
+
+**Valor atípico.** Observación muy alejada de las demás. Puede ser un error o un caso real que merece revisión. En inglés, *outlier*. [Capítulo 4, "Gráficos para variables numéricas"](statdesc.qmd#gráficos-para-variables-numéricas).
+
+**Valor crítico.** Límite a partir del cual el estadístico cae en la zona de rechazo. Con la normal y alfa de 0.05 en dos colas es 1.96. En inglés, *critical value*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+
+**Valor p.** Probabilidad de obtener un resultado al menos tan extremo como el observado si la hipótesis nula fuera verdadera. En inglés, *p-value*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+
+**Valor z.** Número de desviaciones estándar que separa a un valor de la media. En inglés, *z-score*. [Capítulo 5, "Probabilidades y valor z"](prob.qmd#probabilidades-y-valor-z).
+
+**Variable.** Característica que puede tomar distintos valores entre las unidades de observación. [Capítulo 1, "Variables y variabilidad"](fundamentos.qmd#variables-y-variabilidad).
+
+**Variable categórica.** Variable cuyos valores son categorías. Es ordinal si las categorías tienen orden y nominal si no lo tienen. En inglés, *categorical variable*. [Capítulo 1, "Tipos de variables"](fundamentos.qmd#tipos-de-variables).
+
+**Variable confusora.** Variable relacionada con las dos que se estudian y que puede producir una asociación entre ellas. En inglés, *confounder*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
+
+**Variable explicativa.** Variable que se usa para explicar o predecir otra. Se le llama también variable independiente. En inglés, *explanatory variable*. [Capítulo 4, "Análisis bivariado"](statdesc.qmd#análisis-bivariado).
+
+**Variable intermedia.** Variable que forma parte del camino por el que una variable influye en otra. Controlarla quita una parte del efecto que se quiere estimar. En inglés, *mediator*. [Capítulo 8, "Elección de las variables de control"](regr.qmd#elección-de-las-variables-de-control).
+
+**Variable numérica.** Variable cuyos valores son cantidades. Es discreta si se cuenta y continua si se mide. En inglés, *numerical variable*. [Capítulo 1, "Tipos de variables"](fundamentos.qmd#tipos-de-variables).
+
+**Variable respuesta.** Variable que se quiere explicar o predecir. Se le llama también variable dependiente. En inglés, *response variable*. [Capítulo 4, "Análisis bivariado"](statdesc.qmd#análisis-bivariado).
+
+**Varianza.** Promedio de las distancias a la media elevadas al cuadrado. En una muestra se divide entre n - 1. En inglés, *variance*. [Capítulo 4, "Medidas de dispersión"](statdesc.qmd#medidas-de-dispersión).
