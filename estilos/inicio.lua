@@ -93,32 +93,11 @@ local function lista()
     .. table.concat(capitulos, "\n") .. '</ol><h2>Recursos</h2><ul>' .. table.concat(recursos, "\n") .. '</ul></section>')
 end
 
--- Los nombres de la lista de agradecimientos: párrafos cortos y sin punto final
-local function es_nombre(bloque)
-  local texto = bloque.t == "Para" and pandoc.utils.stringify(bloque) or ""
-  return texto ~= "" and #texto < 60 and not texto:match("[%.:]$")
-end
-
 return { {
   Pandoc = function(doc)
     local primero, indice = lista()
-    local texto, nombres = pandoc.List(), nil
-    for _, b in ipairs(doc.blocks) do
-      -- El título de los agradecimientos queda debajo del título del libro
-      if b.t == "Header" and b.level == 1 then b.level = 2 end
-      if es_nombre(b) then
-        if not nombres then
-          nombres = pandoc.Div({}, pandoc.Attr("", { "nombres" }))
-          texto:insert(nombres)
-        end
-        texto[#texto].content:insert(b)
-      else
-        nombres = nil
-        texto:insert(b)
-      end
-    end
-    doc.blocks = pandoc.List({ html('<main id="contenido">'), portada(primero), indice,
-      pandoc.Div(texto, pandoc.Attr("", { "agradecimientos" })), html("</main>") })
+    -- Los agradecimientos (index.qmd) van solo en el PDF y el EPUB
+    doc.blocks = pandoc.List({ html('<main id="contenido">'), portada(primero), indice, html("</main>") })
     return doc
   end
 } }

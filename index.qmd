@@ -9,14 +9,14 @@ filters:
   - estilos/inicio.lua
 ---
 
-<!-- En la web, esta es la página de inicio: estilos/inicio.lua agrega la portada
-     y la lista de capítulos antes de los agradecimientos. -->
+<!-- En la web, esta es la página de inicio: estilos/inicio.lua pone la portada y la
+     lista de capítulos en lugar de los agradecimientos, que van solo en el PDF y el EPUB. -->
 
 # Agradecimientos {.unnumbered}
 
 Deseo expresar, en primer lugar, mi más profundo agradecimiento a mi abuela Nonoy, quien ha sido un pilar fundamental de apoyo emocional durante los momentos más difíciles de mi vida personal, en paralelo al proceso de elaboración de este libro. Su compañía constante, su fortaleza y su amor incondicional han sostenido este proyecto desde sus cimientos. Sin ella, nada de esto habría sido posible.
 
-Extiendo también mi gratitud a mis hermanas, Ale y Francesca; a mi padre, José Luis; a mi mejor amigo, Diego; y a mi gata Antonia, por brindarme su respaldo emocional y compartir reflexiones sinceras justo cuando más las necesitaba. Asimismo, deseo honrar la memoria de mi madre Sandra, quien, aunque ya no me acompaña físicamente, permanece como la piedra angular de mis convicciones. De ella heredé el amor por la divulgación del conocimiento, la compasión hacia los demás y una profunda valoración por la educación. Ha sido, y sigue siendo, la mayor fuente de inspiración en mi vida.
+Extiendo también mi gratitud a mis hermanas, Ale y Francesca; a mi mejor amigo, Diego; y a mi gata Antonia, por brindarme su respaldo emocional y compartir reflexiones sinceras justo cuando más las necesitaba. Asimismo, deseo honrar la memoria de mi madre Sandra, quien, aunque ya no me acompaña físicamente, permanece como la piedra angular de mis convicciones. De ella heredé el amor por la divulgación del conocimiento, la compasión hacia los demás y una profunda valoración por la educación. Ha sido, y sigue siendo, la mayor fuente de inspiración en mi vida.
 
 Quiero dedicar un agradecimiento especial a un grupo de estudiantes sanmarquinos que, con generosidad y paciencia, leyeron el desarrollo de los capítulos y me ofrecieron valiosas observaciones. Gracias a sus comentarios, fue posible enriquecer los contenidos y acercar aún más esta obra a su público objetivo. Ellos son:
 
