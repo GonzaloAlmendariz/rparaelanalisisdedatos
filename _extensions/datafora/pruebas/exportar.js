@@ -62,7 +62,7 @@ probar(`${tabla}$expected[3, 2]`, c.esperados[2][1]);
 probar(`${xy}scale(y)[4, 1]`, E.estandarizar(y)[3]);
 // Residuos y supuestos, con la base completa de viviendas (la web guarda la distancia con un decimal y el precio con dos)
 global.window = global;
-for (const f of ["datos", "base", "sim-inferencia", "sim-regresion", "sim-modelo"]) require(`../${f}.js`);
+for (const f of ["datos", "base", "sim-descriptiva", "sim-inferencia", "sim-regresion", "sim-modelo"]) require(`../${f}.js`);
 const { SIMS } = global.Datafora, calcular = (id, cambios) => SIMS[id].calcular({ ...SIMS[id].estado, ...cambios });
 const base = 'v = read.csv("datos/taiwan_casas.csv"); v = data.frame(x = round(v$dist_to_mrt_m, 1), y = round(v$price_twd_msq, 2)); ';
 for (const [escala, x] of [["original", "x"], ["log", "log(x)"]]) {
@@ -179,6 +179,12 @@ for (const caso of [{}, { metros: 50, n: 20 }, { metros: 6450, n: 100, semilla: 
   [d.centro, ...d.media].forEach((q, i) => probar(`${t}predict(m, ${v}, interval = "confidence")[1, ${i + 1}]`, q));
   d.una.forEach((q, i) => probar(`${t}predict(m, ${v}, interval = "prediction")[1, ${i + 2}]`, q));
   probar(`${t}n = ${base(d.m.nuevas)}; l = predict(m, n, interval = "prediction"); sum(n$y >= l[, 2] & n$y <= l[, 3])`, d.m.enUna);
+}
+// No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
+for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
+  const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
+  const t = `n = c(350 * 0.4 * ${a.si}, 350 * 0.6 * ${a.no}, 650 * 0.7 * ${b.si}, 650 * 0.3 * ${b.no}); y = c(1, 0, 1, 0); g = c(1, 1, 2, 2); w = (c(0.35, 0.65) / (tapply(n, g, sum) / sum(n)))[g]; `;
+  probar(`${t}sum(n)`, d.total); probar(`${t}weighted.mean(y, n)`, d.simple); probar(`${t}weighted.mean(y, n * w)`, d.ponderada); probar(`${t}w[[1]]`, a.peso); probar(`${t}w[[3]]`, b.peso);
 }
 // Tamaño de la muestra: margen de error, población pequeña y poder de una comparación
 for (const caso of [{}, { margen: 0.02, nivel: 0.99 }, { margen: 0.05, p: 0.2, deff: 1.5 }, { N: 900, margen: 0.045, deff: 2, responde: 0.65 }, { N: 20000, nivel: 0.9 }]) {

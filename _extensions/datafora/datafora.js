@@ -697,7 +697,7 @@
   // Miniatura: el mismo gráfico de la simulación, sin sus textos
   // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
   const RECORTES = {
-    muestreo: [30, 14, 400, 286], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
+    muestreo: [30, 14, 400, 286], "no-respuesta": [0, 34, 325, 154], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
     "centro-dispersion": [5, 30, 440, 245], histograma: [30, 40, 420, 305], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
     "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
@@ -718,6 +718,7 @@
   // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
   const ALIAS = {
     muestreo: "muestra aleatoria simple estratificado conglomerados conveniencia sistemático sesgo encuesta población",
+    "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración",
     "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
     "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
     "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",

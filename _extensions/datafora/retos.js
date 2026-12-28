@@ -21,6 +21,14 @@
     { texto: "Llega a una tabla final con solo tres continentes.", cumple: (e, d) => e.av === 6 && d.grupos.length === 3,
       porque: "Un continente sin filas después de <code>filter()</code> ya no forma un grupo." },
   ];
+  R["no-respuesta"] = [
+    { texto: "Responde solo el 30\u00a0% de cada grupo. ¿Qué efecto tienen los ponderadores en la estimación?", ops: ["La acercan al valor de la población", "Ninguno", "La alejan del valor de la población"], correcta: 1,
+      porque: "Si los dos grupos responden en la misma proporción, las respuestas ya tienen la composición de la población y todos los ponderadores son iguales a 1." },
+    { texto: "Sin usar ponderadores, consigue una estimación a menos de 1 punto del valor de la población aunque responda menos de la mitad de las personas.", cumple: (e, d) => !e.ponderar && Math.abs(d.simple - 0.595) < 0.01 && d.total < 500,
+      porque: "Una tasa de respuesta baja no siempre produce un error grande. Importa si quienes responden son distintos de quienes no lo hacen." },
+    { texto: "Encuentra un caso en el que la estimación ponderada quede a más de 5 puntos del valor de la población.", cumple: (e, d) => e.ponderar && Math.abs(d.ponderada - 0.595) > 0.05,
+      porque: "Los ponderadores corrigen las diferencias entre los grupos. Si dentro de cada uno responden menos quienes aprueban la gestión, el error se mantiene." },
+  ];
   R["datos-faltantes"] = [
     { texto: "Quienes más ganan no declaran su ingreso. ¿Qué ocurre con la media si se completan los datos faltantes con la media de quienes respondieron?", ops: ["Se acerca más a la media real", "Queda igual que al eliminar las filas", "Se aleja más de la media real"], correcta: 1,
       porque: "Agregar valores iguales a la media no la cambia. El sesgo se mantiene y la desviación estándar se reduce." },
@@ -358,6 +366,10 @@
     "Con esta tabla se informa que la esperanza de vida media de los países africanos de la base es de 54.1 años.",
     ["El filtro quitó a un país africano antes de calcular la media", "La media solo se puede calcular después de ordenar los países", VALIDA], 0,
     "Nigeria tiene 46.9 años y no pasa el filtro <code>lifeExp &gt; 50</code>. La cifra describe solo a Kenia. Conviene revisar qué casos quedan fuera antes de resumir.");
+  revision("no-respuesta", { ponderar: true },
+    "Respondió el 34\u00a0% de las personas elegidas. El informe afirma que los ponderadores por nivel educativo eliminaron todo el error por no respuesta.",
+    ["Con menos de la mitad de respuestas, los resultados no se pueden analizar", VALIDA, "Eso solo ocurre si, en cada nivel educativo, quienes no respondieron opinan igual que quienes sí"], 2,
+    "En los datos de la encuesta no se puede comprobar ese supuesto, porque falta la opinión de quienes no respondieron. El informe debe declararlo.", (e, d, c) => c.includes("340") && Math.abs(d.ponderada - 0.595) < 1e-9);
   revision("datos-faltantes", { motivo: "ingreso", trato: "eliminar", falta: 0.3, n: 120, semilla: 3 },
     "En una encuesta, 36 de 120 personas no declararon su ingreso. El informe elimina esas filas e indica que el ingreso medio es de 2118 soles.",
     ["Debió completar los datos con la media", "Falta comparar a quienes respondieron con quienes no lo hicieron", VALIDA], 1,
@@ -516,6 +528,9 @@
   pistas("verbos-dplyr",
     ["Ocurriría sin <code>group_by()</code>: toda la tabla sería un solo grupo.", "<code>summarise()</code> no conserva las filas originales. Las reemplaza por el resumen de cada grupo.", null],
     [null, "<code>arrange()</code> solo cambia el orden de las filas. La media es la misma antes y después.", "Cuenta cuántos países africanos había en la tabla inicial y cuántos quedan después de <code>filter()</code>."]);
+  pistas("no-respuesta",
+    ["Pon las dos tasas de respuesta en 30\u00a0% y activa los ponderadores.", null, "Pon las dos tasas de respuesta en 30\u00a0% y compara la estimación con y sin ponderadores."],
+    ["Se pueden analizar. Una tasa de respuesta baja no indica por sí sola cuánto error hay.", "Cambia la opinión de quienes no responden y mira la estimación ponderada.", null]);
   pistas("datos-faltantes",
     ["La media de quienes respondieron ya es menor que la real. Repetir ese valor no agrega información.", null, "Para alejarla, los valores agregados tendrían que ser menores que la media de quienes respondieron."],
     ["El resultado sería la misma media, 2118 soles.", null, "Mira qué ingresos tienen las personas que no respondieron."]);

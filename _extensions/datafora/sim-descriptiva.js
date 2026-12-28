@@ -141,6 +141,92 @@
     pie: "Los datos del distrito son inventados.",
   };
 
+  // No respuesta y ponderadores ------------------------------------------------------------------
+  // Una muestra aleatoria de 1000 personas, con el 35 % de educación superior, como en el capítulo de muestreo
+  const CONTACTADAS = 1000, POR_PUNTO = 5, FRENO = 0.6, GRUPOS = [{ nombre: "Con educación superior", parte: 0.35, aprueba: 0.4 }, { nombre: "Sin educación superior", parte: 0.65, aprueba: 0.7 }];
+  const REAL_APRUEBA = GRUPOS.reduce((s, g) => s + g.parte * g.aprueba, 0);
+  // Orden al azar, siempre el mismo: al subir la tasa de respuesta se suman personas y no cambia ninguna de las anteriores
+  const TURNOS = GRUPOS.map((g, k) => {
+    const total = CONTACTADAS * g.parte / POR_PUNTO, si = Math.round(total * g.aprueba), u = E.azar(911 + k), mezclar = (l) => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(u() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+    return { total, si, turnoSi: mezclar(Array.from({ length: si }, (_, i) => i)), turnoNo: mezclar(Array.from({ length: total - si }, (_, i) => si + i)) };
+  });
+  SIMS["no-respuesta"] = {
+    estado: { superior: 0.6, resto: 0.2, motivo: "igual", ponderar: false },
+    controles: [
+      { tipo: "rango", k: "superior", grupo: "Tasa de respuesta", nombre: "Con educación superior", min: 0.1, max: 0.7, paso: 0.05, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "resto", nombre: "Sin educación superior", min: 0.1, max: 0.7, paso: 0.05, fmt: (v) => pct(v, 0) },
+      { tipo: "opciones", k: "motivo", grupo: "Opinión", nombre: "Quienes no responden", ops: [["igual", "Opinan igual"], ["distinto", "Aprueban más"]] },
+      { tipo: "interruptor", k: "ponderar", grupo: "Análisis", nombre: "Ponderar por nivel educativo" },
+    ],
+    calcular(e) {
+      const freno = e.motivo === "distinto" ? FRENO : 1;
+      const grupos = GRUPOS.map((g, i) => {
+        // Si quienes aprueban responden menos, la tasa del grupo se mantiene y cambia quiénes la forman
+        const tasa = i ? e.resto : e.superior, base = tasa / (freno * g.aprueba + 1 - g.aprueba);
+        return { ...g, tasa, responden: CONTACTADAS * g.parte * tasa, si: base * freno, no: base, aprueban: freno * g.aprueba / (freno * g.aprueba + 1 - g.aprueba) };
+      });
+      const total = grupos[0].responden + grupos[1].responden;
+      grupos.forEach((g) => { g.muestra = g.responden / total; g.peso = g.parte / g.muestra; });
+      const simple = grupos.reduce((s, g) => s + g.muestra * g.aprueban, 0), ponderada = grupos.reduce((s, g) => s + g.parte * g.aprueban, 0);
+      return { grupos, total, simple, ponderada, est: e.ponderar ? ponderada : simple };
+    },
+    preparar: (e, av) => ({ superior: 0.6, resto: 0.2, motivo: av > 4 ? "distinto" : "igual", ponderar: av > 3 }),
+    pasos: [
+      { titulo: "La muestra", texto: `Se eligió al azar a ${num(CONTACTADAS)} personas. El 35\u00a0% tiene educación superior y el ${pct(REAL_APRUEBA)} aprueba la gestión de su municipalidad, igual que en la población.` },
+      { titulo: "Las respuestas", texto: (e, d) => `Responde el 60\u00a0% de las personas con educación superior y el 20\u00a0% de las demás. Quedan ${num(d.total)} respuestas.` },
+      { titulo: "La estimación", texto: (e, d) => `Las personas con educación superior son el ${pct(d.grupos[0].muestra)} de las respuestas y aprueban menos la gestión. Por eso la estimación baja a ${pct(d.simple)}.` },
+      { titulo: "Los ponderadores", texto: (e, d) => `Cada respuesta recibe un ponderador para que los dos grupos recuperen su tamaño en la población: ${num(d.grupos[0].peso, 2)} con educación superior y ${num(d.grupos[1].peso, 2)} sin ella. La estimación vuelve a ${pct(d.ponderada)}.` },
+      { titulo: "El límite de los ponderadores", texto: (e, d) => `Si dentro de cada grupo quienes aprueban la gestión responden menos, los ponderadores no lo corrigen. La estimación es ${pct(d.ponderada)} y el valor de la población sigue en ${pct(REAL_APRUEBA)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto;
+      const filas = 10, c = Math.min(chico ? 15 : 21, (W - 26) / 20.8), hueco = 0.8 * c, ancho = 20 * c + hueco, ox = chico ? (W - ancho) / 2 : 6, oy = chico ? 36 : 40;
+      let s = "", x0 = ox;
+      const llega = t(1, 1.8), pesa = guiado ? tramo(av, 3, 3.8) : e.ponderar ? 1 : 0;
+      d.grupos.forEach((g, k) => {
+        const { total, si, turnoSi, turnoNo } = TURNOS[k], columnas = total / filas, responde = new Set([...turnoSi.slice(0, Math.round(si * g.si)), ...turnoNo.slice(0, Math.round((total - si) * g.no))]);
+        const px = (i) => x0 + c * (Math.floor(i / filas) + 0.5), py = (i) => oy + c * (i % filas + 0.5), r = Math.min(0.52 * c, 0.29 * c * Math.sqrt(mezcla(1, g.peso, pesa)));
+        s += texto(x0, chico ? 14 : 16, !chico ? g.nombre : k ? "Sin superior" : "Superior", "start", 'font-weight="600"') + texto(x0, oy - 5, `${pct(g.parte, 0)} ${chico ? "del total" : "de la muestra"}`, "start", 'class="df-eje"');
+        for (let i = 0; i < total; i++) {
+          const color = i < si ? C.magenta : C.petroleo, si2 = responde.has(i);
+          s += punto(px(i), py(i), P(si2 ? r : mezcla(0.29 * c, 0.17 * c, llega)), color, `fill-opacity="${P(si2 ? 0.95 : mezcla(0.95, 0.22, llega))}"`);
+        }
+        g.x = x0; g.fin = x0 + columnas * c; x0 = g.fin + hueco;
+      });
+      // Las dos estimaciones frente al valor de la población
+      const y0 = oy + filas * c + (chico ? 40 : 46), paso = chico ? 24 : 28, y1 = y0 + 2 * paso + 4, ini = chico ? 116 : 132, sx = escala(0.25, 0.75, ini, W - 16);
+      let g = ejeX(sx, y1, "Aprobación de la gestión", { fmt: (v) => pct(v, 0), arriba: y0 - 2, lista: [0.3, 0.4, 0.5, 0.6, 0.7] });
+      g += linea(sx(REAL_APRUEBA), y0 - 6, sx(REAL_APRUEBA), y1, C.tinta, 1.6, 'stroke-dasharray="4 3"') + texto(sx(REAL_APRUEBA), y0 - 12, `Población: ${pct(REAL_APRUEBA)}`, "middle", 'font-weight="600"');
+      const fila = (i, nombre, v, color, op) => {
+        const y = y0 + paso * (i + 0.5), der = v > REAL_APRUEBA;
+        return capa(op, texto(2, y + 4, nombre) + linea(sx(REAL_APRUEBA), y, sx(v), y, color, 3) + punto(sx(v), y, 6.5, color, 'stroke="#fff" stroke-width="2"') + texto(sx(v) + (der ? 12 : -12), y + 4, pct(v), der ? "start" : "end", 'font-weight="600"'));
+      };
+      g += fila(0, "Sin ponderar", d.simple, C.ocre, t(2, 2.6)) + fila(1, "Ponderada", d.ponderada, C.verde, guiado ? tramo(av, 3.4, 3.9) : e.ponderar ? 1 : 0);
+      s += capa(guiado ? tramo(av, 0.4, 0.9) : 1, g);
+      const libre = W - x0;
+      if (!guiado && !chico && libre > 150) {
+        const [, b] = d.grupos, mas = b.peso > 1.15 ? b : null;
+        if (e.ponderar && mas) s += apunte("cada respuesta\nrepresenta a\nmás personas", [b.fin + 34, oy + 50], [b.fin + 3, oy + 84], { curva: -0.2 });
+        else if (!e.ponderar && b.tasa < 0.45) s += apunte("los puntos tenues\nno respondieron", [b.fin + 34, oy + 60], [b.fin + 3, oy + 92], { curva: -0.2 });
+      }
+      return { alto: y1 + (chico ? 44 : 48), svg: s };
+    },
+    nota: () => `Cada punto son ${POR_PUNTO} personas elegidas. Los puntos tenues no respondieron.`,
+    leyenda: [[C.magenta, "Aprueba la gestión"], [C.petroleo, "No la aprueba"]],
+    cifras: (e, d) => [["Respuestas", `${num(d.total)} de ${num(CONTACTADAS)}`], ["Sin ponderar", pct(d.simple), C.ocre], ...(e.ponderar ? [["Ponderada", pct(d.ponderada), C.verde]] : [])],
+    lectura(e, d) {
+      const [a] = d.grupos, lejos = (v) => { const q = 100 * (v - REAL_APRUEBA); return Math.abs(q) < 0.05 ? "coincide con el valor de la población" : `queda ${num(Math.abs(q), 1)} puntos por ${q < 0 ? "debajo" : "encima"} del valor de la población`; };
+      const pareja = Math.abs(a.muestra - a.parte) < 0.005;
+      if (e.ponderar) return `${pareja ? "Los dos grupos responden en la misma proporción, así que los ponderadores son iguales a 1 y no cambian el resultado." : `El ponderador de las respuestas con educación superior es ${num(a.peso, 2)} y el de las demás, ${num(d.grupos[1].peso, 2)}.`} La estimación ponderada ${lejos(d.ponderada)}.${e.motivo === "distinto" ? " Los ponderadores corrigen el nivel educativo, pero no la diferencia de opinión dentro de cada grupo." : ""}`;
+      return `${pareja ? "Los dos grupos responden en la misma proporción, y las respuestas mantienen la composición de la población." : `En la población, el 35\u00a0% tiene educación superior. Entre las respuestas es el ${pct(a.muestra)}.`} La estimación sin ponderar ${lejos(d.simple)}.`;
+    },
+    codigo(e) {
+      const d = this.calcular(e), dos = (f) => d.grupos.map(f).join(", ");
+      return `encuesta = tibble(\n  educacion = c("Superior", "Sin superior"),\n  poblacion = c(0.35, 0.65),\n  respuestas = c(${dos((g) => Number(g.responden.toFixed(1)))}),\n  aprueba = c(${dos((g) => Number(g.aprueban.toFixed(4)))})\n) %>%\n  mutate(muestra = respuestas / sum(respuestas),\n         ponderador = poblacion / muestra)\n\nencuesta\n\nencuesta %>%\n  summarise(sin_ponderar = weighted.mean(aprueba, respuestas),\n            ponderada = weighted.mean(aprueba, respuestas * ponderador))`;
+    },
+    pie: "Los datos son inventados. En una encuesta real no se conoce la opinión de quienes no responden.",
+  };
+
   // Funciones de dplyr -----------------------------------------------------------------------
   const FILTROS = {
     vida50: ["lifeExp > 50", (p) => p[2] > 50], vida70: ["lifeExp > 70", (p) => p[2] > 70],
