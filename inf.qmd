@@ -88,7 +88,7 @@ La estimación es el proceso de construir un intervalo que, a partir de un estad
 
 Entonces, utilizando las características de la distribución normal podemos construir intervalos de confianza. En particular, la **regla empírica (68-95-99.7)** nos dice que aproximadamente el **68%**, **95%** y **99.7%** de los valores de una distribución normal se encuentran dentro de **uno, dos o tres desviaciones estándar** de la media, respectivamente (5.3). Utilizando esta información, podemos calcular intervalos que reflejen con un grado de confianza el rango en el que es probable que se encuentre el parámetro poblacional.
 
-El 95 % de las medias muestrales está a menos de 1.96 errores estándar de la media de la población. En nuestro ejemplo esa distancia es de 1 cm. Si medimos la misma distancia alrededor de la media de nuestra muestra, el intervalo alcanza la media de la población. Eso ocurre en el 95 % de las muestras.
+El 95% de las medias muestrales está a menos de 1.96 errores estándar de la media de la población. En nuestro ejemplo esa distancia es de 1 cm. Si medimos la misma distancia alrededor de la media de nuestra muestra, el intervalo alcanza la media de la población. Eso ocurre en el 95% de las muestras.
 
 ```{r}
 #| label: fig-misma-distancia
@@ -667,7 +667,7 @@ Incluso si $H_0$ es cierta, los resultados de una muestra pueden fluctuar debido
 
 Al igual que podemos construir una distribución de posibles valores para el estadístico observado, podemos construir una **distribución para la hipótesis nula**. Recordando el Teorema del Límite Central (TLC), sabemos que, si tomamos muchas muestras de una población y calculamos su estadístico (como la media), los resultados tienden a seguir una distribución aproximadamente normal alrededor del valor supuesto por la hipótesis nula. Esta distribución para la hipótesis nula nos indica **qué tan probable es obtener diferentes valores del estadístico bajo la suposición de que no hay efecto o diferencia real**.
 
-Partamos de una población donde el apoyo es exactamente del 50 %, como plantea $H_0$. En cada encuesta elegimos diez personas al azar y anotamos el porcentaje de apoyo. Al repetirla cien veces se forma la distribución nula.
+Partamos de una población donde el apoyo es exactamente del 50%, como plantea $H_0$. En cada encuesta elegimos diez personas al azar y anotamos el porcentaje de apoyo. Al repetirla cien veces se forma la distribución nula.
 
 ```{r}
 #| label: fig-mundo-nulo
@@ -809,7 +809,7 @@ $$
   \text{Región de rechazo: } |t| > t_{\text{crítico}} \quad \text{o} \quad |z| > z_{\text{crítico}}
 $$
 
-El valor $z$ indica cuántos errores estándar hay entre la hipótesis nula y el valor observado. En una encuesta de 350 personas, un error estándar equivale a 2.67 puntos porcentuales. Por eso los 10 puntos entre 50 % y 60 % son 3.74 errores estándar.
+El valor $z$ indica cuántos errores estándar hay entre la hipótesis nula y el valor observado. En una encuesta de 350 personas, un error estándar equivale a 2.67 puntos porcentuales. Por eso los 10 puntos entre 50% y 60% son 3.74 errores estándar.
 
 ```{r}
 #| label: fig-distancia-ee
@@ -829,7 +829,7 @@ El valor $t$ o $z$ observado puede estar tanto a la izquierda como a la derecha,
 fig_valor_p()
 ```
 
-El valor p también se puede contar. Simulamos 200 encuestas de 100 personas con $H_0$ cierta y las comparamos con una encuesta donde el apoyo es del 61 %. Solo siete se alejan del 50 % tanto como ella, o más. Esa proporción, 0.035, es una aproximación del valor p.
+El valor p también se puede contar. Simulamos 200 encuestas de 100 personas con $H_0$ cierta y las comparamos con una encuesta donde el apoyo es del 61%. Solo siete se alejan del 50% tanto como ella, o más. Esa proporción, 0.035, es una aproximación del valor p.
 
 ```{r}
 #| label: fig-valor-p-conteo
@@ -983,7 +983,7 @@ prop.test(60, 1194, p = 0.05)$p.value
 
 El valor p es 1, el máximo posible, porque la proporción observada casi coincide con la hipótesis nula. **No rechazamos** $H_0$, pero eso no demuestra que la proporción de la población sea exactamente 5%. Valores como 4% o 6% también están dentro del intervalo de confianza y son compatibles con los datos. No rechazar una hipótesis significa que la muestra no aporta evidencia suficiente en su contra.
 
-El intervalo de confianza del 95 % y el contraste bilateral con $\alpha = 0.05$ suelen llevar a la misma decisión. En las dos pruebas de Flor sobre el Congreso el intervalo es el mismo, de 3.8% a 6.3%. El 5% está dentro y no se rechaza. El 7% está fuera y se rechaza.
+El intervalo de confianza del 95% y el contraste bilateral con $\alpha = 0.05$ suelen llevar a la misma decisión. En las dos pruebas de Flor sobre el Congreso el intervalo es el mismo, de 3.8% a 6.3%. El 5% está dentro y no se rechaza. El 7% está fuera y se rechaza.
 
 ```{r}
 #| label: fig-ic-contraste
@@ -993,7 +993,7 @@ El intervalo de confianza del 95 % y el contraste bilateral con $\alpha = 0.05$ 
 fig_ic_contraste()
 ```
 
-Un resultado significativo no siempre es importante. Un apoyo del 52 % no permite rechazar que sea del 50 % con 100 ni con 1000 personas, pero sí con 10 000. La diferencia es de dos puntos en los tres casos, por lo que conviene interpretar su tamaño además del valor p.
+Un resultado significativo no siempre es importante. Un apoyo del 52% no permite rechazar que sea del 50% con 100 ni con 1000 personas, pero sí con 10 000. La diferencia es de dos puntos en los tres casos, por lo que conviene interpretar su tamaño además del valor p.
 
 ```{r}
 #| label: fig-significancia-tamano
