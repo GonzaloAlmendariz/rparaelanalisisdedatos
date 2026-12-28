@@ -438,6 +438,87 @@ El rango intercuartílico es especialmente útil cuando los datos contienen valo
 fig_rango_iqr()
 ```
 
+### Medidas de desigualdad
+
+La desviación estándar y el rango intercuartílico nos dicen cuánto varían los ingresos. En ciencias sociales solemos hacernos además otra pregunta: ¿cómo se reparte el total? En América Latina, por ejemplo, el 10% más rico recibe el 34.2% del ingreso y el 10% más pobre, el 1.7% [@cepal2025panorama].
+
+Veamos cómo se calculan cifras como estas. Usaremos los salarios por hora de 4147 trabajadores de Ontario, Canadá, en 1994, que vienen en la base `SLID` del paquete `carData`. Los ordenamos de menor a mayor y calculamos, para cada persona, qué porcentaje de trabajadores va hasta ella y qué porcentaje de la suma de salarios acumulan entre todos:
+
+```{r}
+salarios = carData::SLID %>% 
+  filter(!is.na(wages)) %>% 
+  arrange(wages) %>% 
+  mutate(trabajadores = row_number() / n() * 100,
+         acumulado = cumsum(wages) / sum(wages) * 100)
+```
+
+La función `cumsum()` calcula la suma acumulada: el primer salario, luego la suma de los dos primeros, y así hasta el último. Ahora podemos leer el porcentaje acumulado en distintos puntos:
+
+```{r}
+salarios %>% 
+  summarise(primer_20 = max(acumulado[trabajadores <= 20]),
+            primer_50 = max(acumulado[trabajadores <= 50]),
+            primer_80 = max(acumulado[trabajadores <= 80])) %>% 
+  round(1)
+```
+
+El 20% con los salarios más bajos reúne el 8.7% del total. El 80% de los trabajadores reúne el 63.9%, así que el 20% restante, el de los salarios más altos, recibe el 36.1%.
+
+**Curva de Lorenz**
+
+Si unimos todos los puntos obtenemos la **curva de Lorenz**, que lleva el nombre del economista que la propuso en 1905 [@lorenz1905concentration]:
+
+```{r}
+#| label: fig-lorenz
+#| fig-cap: "Curva de Lorenz de los salarios por hora en Ontario, 1994"
+#| fig-asp: 0.62
+#| echo: false
+fig_lorenz(salarios)
+```
+
+La línea diagonal representa el caso en que todos ganan lo mismo: el 20% de las personas recibe el 20% de los salarios, el 50% recibe el 50%, y así sucesivamente. **Mientras más se aleja la curva de la diagonal, más desigual es el reparto.**
+
+**Coeficiente de Gini**
+
+El coeficiente de Gini resume esa distancia en un número. Es la parte del triángulo que está debajo de la diagonal que ocupa el área sombreada. Vale 0 cuando todos reciben lo mismo y se acerca a 1 cuando una sola persona lo recibe todo.
+
+Existe otra forma de entenderlo que me parece más intuitiva. Elegimos dos personas al azar y vemos cuánto se diferencian sus salarios. Repetimos esto con todas las parejas posibles y calculamos el promedio de las diferencias. **El coeficiente de Gini es ese promedio dividido entre el doble de la media.** Con `function()`, que vimos en el capítulo 2, lo escribimos así:
+
+```{r}
+gini = function(x) {
+  diferencias = abs(outer(x, x, "-"))
+  mean(diferencias) / (2 * mean(x))
+}
+
+gini(salarios$wages)
+```
+
+La función `outer()` calcula la diferencia entre cada par de valores y `abs()` les quita el signo. El resultado es 0.28. Como el salario promedio es de 15.55 dólares, dos trabajadores elegidos al azar se diferencian en promedio en $2 \times 0.276 \times 15.55 = 8.6$ dólares por hora.
+
+**Límites del coeficiente**
+
+Es común que los informes comparen países solo con este número. Miremos dos grupos de cinco hogares, con sus ingresos mensuales en soles:
+
+```{r}
+grupo_a = c(600, 600, 600, 600, 3600)
+grupo_b = c(0, 0, 2000, 2000, 2000)
+
+gini(grupo_a)
+gini(grupo_b)
+```
+
+```{r}
+#| label: fig-mismo-gini
+#| fig-cap: "Dos grupos de cinco hogares con el mismo ingreso total y el mismo coeficiente de Gini (datos de ejemplo)"
+#| fig-asp: 0.5
+#| echo: false
+fig_mismo_gini(grupo_a, grupo_b)
+```
+
+El coeficiente es 0.4 en los dos, y también es igual el ingreso total. Sin embargo, son situaciones muy distintas. En el grupo A un hogar gana seis veces lo que gana cada uno de los demás. En el grupo B, tres hogares ganan lo mismo y dos no tienen ingresos. **Dos repartos diferentes pueden tener el mismo coeficiente de Gini**, algo que Atkinson [-@atkinson1970inequality] analizó con detalle: cuando las curvas de Lorenz se cruzan, decidir cuál reparto es más desigual depende de a qué parte de la población le damos más importancia. Por eso conviene acompañar el coeficiente con el porcentaje que reciben los más pobres y los más ricos.
+
+También hay que preguntar **qué se midió y en quiénes**. Nuestros datos son salarios por hora de personas que trabajan. Dejan fuera a quienes no tienen empleo y a otros ingresos, como los alquileres o las pensiones. Un coeficiente de salarios y uno de ingresos de los hogares no se pueden comparar, aunque ambos se llamen Gini.
+
 ### Medidas de forma de la distribución
 
 Las medidas de forma de la distribución nos permiten describir la simetría y el apuntamiento de la distribución de los datos, lo que nos da información adicional sobre la estructura de los datos más allá de la tendencia central y la dispersión.
@@ -1721,7 +1802,7 @@ Otra encuesta del mismo tamaño habría entrevistado a otras personas. En el sig
 
 La estadística descriptiva constituye el primer paso para entender los datos y determinar patrones relevantes antes de aplicar técnicas inferenciales o modelos predictivos. En R, este proceso se desarrolla sobre estructuras tabulares como `data.frame` o `tibble`, haciendo uso de herramientas del ecosistema `tidyverse` y funciones adicionales de paquetes como `dlookr` y `skimr`.
 
-El análisis comienza con la identificación de los **tipos de variables**, ya sean numéricas (continuas o discretas) o categóricas (nominales, ordinales o binarias). Esta clasificación permite seleccionar las medidas adecuadas para describirlas. Para variables numéricas se utilizan medidas de tendencia central como **media** y **mediana**, medidas de dispersión como **rango**, **desviación estándar** y **rango intercuartílico**, así como medidas de forma como la **asimetría** y la **curtosis**. Se incorporan funciones como `mean()`, `median()`, `sd()`, `IQR()`, `skewness()` y `kurtosis()` para obtener estos estadísticos y representarlos gráficamente.
+El análisis comienza con la identificación de los **tipos de variables**, ya sean numéricas (continuas o discretas) o categóricas (nominales, ordinales o binarias). Esta clasificación permite seleccionar las medidas adecuadas para describirlas. Para variables numéricas se utilizan medidas de tendencia central como **media** y **mediana**, medidas de dispersión como **rango**, **desviación estándar** y **rango intercuartílico**, así como medidas de forma como la **asimetría** y la **curtosis**. Se incorporan funciones como `mean()`, `median()`, `sd()`, `IQR()`, `skewness()` y `kurtosis()` para obtener estos estadísticos y representarlos gráficamente. Para saber cómo se reparte un total, como el ingreso, se usan la **curva de Lorenz** y el **coeficiente de Gini**.
 
 Las variables categóricas se resumen a través de **frecuencias absolutas** (`table()`) y **proporciones relativas** (`prop.table()`), identificando la **moda** como la categoría más frecuente. La visualización se apoya en gráficos de barras, torta y mosaico para reflejar la distribución y la asociación entre categorías.
 
@@ -1861,3 +1942,10 @@ i)  ¿Qué representa cada fila de los datos del informe?
 ii) Propón una explicación en la que los distritos con más adultos mayores voten más, aunque los adultos mayores no voten más que los jóvenes.
 iii) ¿Qué datos harían falta para comprobar la conclusión?
 iv) Reescribe la conclusión de modo que los datos del informe la respalden.
+
+**15.** Los ingresos mensuales de los cinco trabajadores de un taller son 1000, 1200, 1300, 1500 y 5000 soles.
+
+i)  ¿Qué porcentaje del total recibe la persona con el ingreso más alto?
+ii) Calcula el coeficiente de Gini con la función `gini()` del capítulo.
+iii) El dueño aumenta 500 soles a cada uno. ¿Qué ocurre con la desviación estándar y con el coeficiente de Gini?
+iv) Después, en lugar de ese aumento, propone uno del 20% para todos. ¿Qué ocurre ahora con cada medida? ¿Quién recibe más soles?

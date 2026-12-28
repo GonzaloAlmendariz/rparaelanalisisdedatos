@@ -322,3 +322,34 @@ fig_orden_ejecucion <- function() {
     annotate("text", x = 8.5, y = y, label = promedio, family = letra, size = 2.8, fontface = "bold",
              colour = c(tinta, tinta, magenta, tinta))
 }
+
+# Curva de Lorenz: porcentaje acumulado de trabajadores y de salarios
+fig_lorenz <- function(datos) {
+  d <- rbind(data.frame(x = 0, y = 0), data.frame(x = datos$trabajadores, y = datos$acumulado))
+  puntos <- do.call(rbind, lapply(c(20, 80), function(p) d[max(which(d$x <= p)), ]))
+  puntos$texto <- sprintf("El %.0f %% de los trabajadores\nrecibe el %.1f %% de los salarios", puntos$x, puntos$y)
+  ggplot(d, aes(x, y)) +
+    geom_ribbon(aes(ymin = y, ymax = x), fill = "#D5DAFA") +
+    annotate("segment", x = 0, y = 0, xend = 100, yend = 100, colour = gris, linewidth = 0.8) +
+    geom_line(colour = azul, linewidth = 1.1) +
+    geom_point(data = puntos, colour = magenta, size = 2.6) +
+    annotate("text", x = puntos$x + c(6, 3), y = puntos$y + c(-5, -14), label = puntos$texto, hjust = 0,
+             size = 2.8, family = letra, colour = magenta, fontface = "bold", lineheight = 1) +
+    annotate("text", x = 47, y = 56, label = "Todos ganan lo mismo", hjust = 1, size = 2.8, family = letra, colour = tinta) +
+    scale_x_continuous(breaks = seq(0, 100, 20), labels = function(v) paste(v, "%"), limits = c(0, 140)) +
+    scale_y_continuous(breaks = seq(0, 100, 20), labels = function(v) paste(v, "%")) +
+    labs(x = "Trabajadores, del salario más bajo al más alto", y = "Salarios acumulados")
+}
+
+# Ingresos de dos grupos con el mismo coeficiente de Gini
+fig_mismo_gini <- function(a, b) {
+  d <- data.frame(hogar = factor(rep(seq_along(a), 2)), ingreso = c(a, b),
+                  grupo = rep(c("Grupo A: Gini 0.4", "Grupo B: Gini 0.4"), each = length(a)))
+  ggplot(d, aes(hogar, ingreso)) +
+    geom_col(aes(fill = grupo), width = 0.65) +
+    geom_text(aes(label = ingreso), vjust = -0.5, size = 2.8, family = letra, colour = tinta) +
+    facet_wrap(~grupo) +
+    scale_fill_manual(values = c(azul, magenta), guide = "none") +
+    scale_y_continuous(limits = c(0, 4000)) +
+    labs(x = "Hogar", y = "Ingreso mensual (soles)")
+}

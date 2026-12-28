@@ -569,6 +569,19 @@ ii) Los adultos mayores pueden concentrarse en distritos antiguos y céntricos, 
 iii) Datos de personas: la edad de cada una y si votó o no, por ejemplo de una encuesta o del registro electoral.
 iv) Una versión posible: "En los distritos con mayor porcentaje de adultos mayores, la participación electoral es más alta. Los datos son de distritos y no permiten saber qué grupos de edad votan más".
 
+**15.**
+
+i)  El 50%: recibe 5000 de los 10000 soles que suman los cinco ingresos.
+ii) El coeficiente es 0.33.
+
+``` r
+ingresos = c(1000, 1200, 1300, 1500, 5000)
+gini(ingresos)
+```
+
+iii) La desviación estándar no cambia, sigue en 1687 soles, porque las distancias entre los ingresos son las mismas. El coeficiente de Gini baja de 0.33 a 0.27: las mismas diferencias pesan menos cuando el ingreso promedio es más alto.
+iv) La desviación estándar aumenta 20%, de 1687 a 2024 soles. El coeficiente de Gini no cambia, porque cada persona conserva la misma parte del total. La que menos gana recibe 200 soles más y la que más gana, 1000. El reparto en porcentaje es el mismo y la distancia en soles es mayor, así que un informe debería mencionar las dos cosas.
+
 ## Capítulo 5: Probabilidad {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
