@@ -141,7 +141,7 @@
           ? `Con ${plural(e.total, "lanzamiento", "lanzamientos")} es difícil saber si el dado está trucado. La diferencia con 16.7\u00a0% podría deberse al azar.`
           : `La proporción de 3 se estabiliza cerca de 25\u00a0% y no de 16.7\u00a0%. Esa es la probabilidad de 3 en este dado trucado.`;
       }
-      return `La proporción de 3 está a ${num(dif, 1)} puntos porcentuales de la probabilidad teórica. ${e.total < 1000
+      return `La proporción de veces que salió 3 está a ${num(dif, 1)} puntos porcentuales de la probabilidad teórica. ${e.total < 1000
         ? "Con pocos lanzamientos, la proporción varía mucho por azar." : "Con muchos lanzamientos, la diferencia suele ser muy pequeña."}`;
     },
     codigo: (e) => `lanzamientos = sample(1:6, size = ${e.total}, replace = TRUE${e.dado === "trucado"
