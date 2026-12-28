@@ -147,6 +147,7 @@ const CASOS = [
   ["prob", "valor-z", {}, "su nota está 1.50 desviaciones estándar por encima de la media, y en Lectura, 0.67", ["1.50", "0.67", "93.3"]],
   ["regr", "grafico-coeficientes", {}, "El coeficiente por metro es -0.0016", ["−0.0016", "−11.2"]],
   ["regr", "grafico-coeficientes", { dist: "km" }, "Por kilómetro, el coeficiente es -1.57", ["−1.57", "−11.2"]],
+  ["integración", "eleccion-grafico", { ver: "grupos" }, "La barra de África llega a 2850", ["2850", "52 países"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],

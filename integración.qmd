@@ -1524,6 +1524,12 @@ ggplot(gapminder, aes(x = continent, y = lifeExp)) +
 
 Estos son algunos de los tipos de gráficos que utilizaremos para analizar datos en los próximos capítulos. Cada uno tiene su utilidad específica y pueden añadirse más detalles en función del objetivo que se tenga para la investigación.
 
+En la siguiente simulación puedes combinar cinco casos con cinco gráficos. Algunas combinaciones devuelven un error. Otras se dibujan sin ningún aviso, aunque el gráfico no sirva para responder la pregunta.
+
+{{< datafora eleccion-grafico >}}
+
+Elige *Esperanza de vida y continente* y compara las barras con las cajas. La barra de África llega a 2850, porque `geom_col()` suma los valores de sus 52 países. En las cajas se ve que es el continente con la mediana más baja. **Que R dibuje un gráfico no significa que sea el adecuado para los datos.**
+
 ## Práctica con indicadores de bienestar social
 
 Reunamos los pasos del capítulo en un solo ejemplo. El archivo `datos_bienestar.csv` contiene **indicadores de bienestar social** de distintas localidades: ingresos, nivel educativo y acceso a servicios básicos.
