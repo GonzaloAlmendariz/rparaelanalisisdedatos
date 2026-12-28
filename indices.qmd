@@ -246,6 +246,48 @@ El índice mezcla dos cosas distintas. Una persona muy amable e irritable y otra
 
 Cuando hay muchas preguntas y los grupos no se distinguen a simple vista, se usa el **análisis factorial**, una técnica que busca cuántas dimensiones resumen mejor las correlaciones. En R puedes explorarla con la función `fa()` de `psych`.
 
+## Validez de un índice
+
+Hasta aquí comprobamos que las preguntas de un grupo van juntas. Falta lo más importante: ¿el índice mide la amabilidad o mide otra cosa? Las respuestas podrían ser muy consistentes porque todas recogen, por ejemplo, el deseo de quedar bien ante quien pregunta. **La consistencia no responde a la pregunta por la validez.**
+
+Los estándares internacionales para pruebas educativas y psicológicas definen la validez como el grado en que la evidencia y la teoría respaldan la interpretación de los puntajes para el uso que se les quiere dar [@aera2018estandares]. Fíjate en dos detalles de esa definición. Se valida una **interpretación**, así que un mismo índice puede servir para comparar grupos y no para decidir a quién contratar. Y se trata de un **grado**: la evidencia se acumula, no se aprueba con un solo número.
+
+¿De dónde sale esa evidencia? Estas son las fuentes más accesibles con una encuesta:
+
+-   **El contenido.** Se revisa si las preguntas cubren todas las dimensiones del concepto y si alguna trata de otro asunto. Suelen hacerlo personas que conocen el tema, y conviene probar el cuestionario con quienes van a responderlo.
+-   **La estructura interna.** Es lo que hicimos con el alfa y la matriz de correlaciones.
+-   **La relación con otras variables.** Si el índice mide lo que dice, debería relacionarse con lo que la teoría anticipa, y relacionarse poco con lo que es distinto. Donald Campbell y Donald Fiske llamaron a estas dos comprobaciones validez **convergente** y **discriminante** [@campbell1959convergent].
+
+Hagamos la tercera con la amabilidad. **Las expectativas se escriben antes de mirar los datos.** La amabilidad y la extraversión describen el trato con los demás, así que esperamos que se relacionen más entre sí que la amabilidad con la estabilidad emocional. También esperamos un promedio más alto en las mujeres, porque eso encontró un estudio anterior con otro cuestionario [@weisberg2011gender].
+
+```{r}
+puntajes = bfi %>% 
+  drop_na(A1:A5) %>% 
+  # Preguntas que van en la dirección contraria al concepto
+  mutate(across(c(A1, E1, E2, N1:N5), ~ 7 - .x)) %>% 
+  mutate(amabilidad = rowMeans(pick(A1:A5)),
+         extraversion = rowMeans(pick(E1:E5)),
+         estabilidad = rowMeans(pick(N1:N5)))
+
+puntajes %>% 
+  # Cada correlación usa a quienes tienen los dos puntajes
+  summarise(con_extraversion = cor(amabilidad, extraversion, 
+                                   use = "complete.obs"),
+            con_estabilidad = cor(amabilidad, estabilidad, 
+                                  use = "complete.obs"))
+
+puntajes %>% 
+  mutate(sexo = ifelse(gender == 1, "Hombre", "Mujer")) %>% 
+  group_by(sexo) %>% 
+  summarise(personas = n(), media = mean(amabilidad))
+```
+
+Las dos expectativas se cumplen. La correlación es de 0.46 con la extraversión y de 0.19 con la estabilidad emocional, y el promedio de las mujeres es 0.4 puntos más alto en una escala de 1 a 6. Son dos resultados a favor de nuestra interpretación.
+
+¿Podemos decir que el índice es válido? Podemos decir que **los datos son compatibles con que mida la amabilidad**. Todavía no sabemos si quienes obtienen un puntaje alto tratan mejor a los demás, porque cada persona se describió a sí misma. Para eso haría falta otra fuente, como la opinión de quienes conviven con ellas. Si las expectativas no se hubieran cumplido, habría que revisar tanto el índice como la teoría.
+
+La consistencia interna tampoco indica si el resultado se mantiene en el tiempo. Se comprueba al aplicar el cuestionario a las mismas personas unas semanas después y calcular la correlación entre los dos puntajes, un procedimiento conocido como **test-retest**.
+
 ## Índices con unidades distintas
 
 Hasta aquí todas las preguntas tenían la misma escala. Muchos índices, en cambio, reúnen datos que no se pueden sumar: años de vida, dólares, porcentajes. La base `UN` del paquete `carData` tiene indicadores de países de alrededor de 2010, tomados de las tablas de las Naciones Unidas [@fox2016applied]. Construyamos con ella un índice de condiciones de vida para América Latina:
@@ -474,7 +516,9 @@ Flor tiene ahora una tentación, y la reconoce. Podría quedarse con el índice 
 
 Un **índice** reúne varios indicadores de un concepto en una sola medida. Antes de calcularlo se definen el concepto y sus **dimensiones**, se revisa la **dirección** de cada pregunta y se decide qué hacer con las respuestas incompletas.
 
-La **consistencia interna** indica si las preguntas se relacionan entre sí. El **alfa de Cronbach** la resume, y aumenta con la correlación promedio y también con el número de preguntas. **Un alfa alto no demuestra que haya una sola dimensión.** Para saberlo hay que mirar las correlaciones y leer las preguntas. Estas herramientas corresponden a los indicadores **reflectivos**, que son consecuencias del concepto. Los **formativos** son sus partes, no tienen por qué estar relacionados y se eligen a partir de la teoría.
+La **consistencia interna** indica si las preguntas se relacionan entre sí. El **alfa de Cronbach** la resume, y aumenta con la correlación promedio y también con el número de preguntas. **Un alfa alto no demuestra que haya una sola dimensión.** Para saberlo hay que mirar las correlaciones y leer las preguntas. La **validez** es el grado en que la evidencia respalda la interpretación del índice. Se estudia con el contenido de las preguntas, su estructura y la relación del índice con otras variables, a partir de expectativas escritas antes de ver los datos.
+
+El alfa y las correlaciones entre preguntas corresponden a los indicadores **reflectivos**, que son consecuencias del concepto. Los **formativos** son sus partes, no tienen por qué estar relacionados y se eligen a partir de la teoría.
 
 Cuando los indicadores tienen unidades distintas, primero se llevan a una **escala común**, con valores z o con el mínimo y el máximo. Los **pesos** son siempre una decisión, incluso cuando son iguales. El **análisis de sensibilidad** muestra qué conclusiones se mantienen al cambiarlos.
 
@@ -556,4 +600,5 @@ v)  Una colega calcula el alfa de Cronbach de los tres indicadores y obtiene 0.8
 i)  ¿Qué afirma sobre el alfa que no se puede afirmar?
 ii) ¿Qué información pedirías para saber si conviene un solo índice o uno por tema?
 iii) ¿Qué falta para concluir que la satisfacción mejoró?
-iv) Escribe una versión corregida del párrafo.
+iv) Propón dos comprobaciones con otras variables que darían evidencia de validez al índice. Indica qué resultado esperas en cada una.
+v)  Escribe una versión corregida del párrafo.

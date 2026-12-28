@@ -171,3 +171,21 @@ fig_ausencias <- function(dias, ancho = 5) {
     scale_x_continuous(breaks = seq(0, 80, 20)) +
     labs(x = "Días de ausencia", y = "Estudiantes")
 }
+
+# Curva ROC con tres puntos de corte
+fig_roc <- function(y, p, cortes = c(0.4, 0.5, 0.6)) {
+  punto <- function(k) data.frame(corte = k, sens = mean(p[y == 1] > k), falsos = mean(p[y == 0] > k))
+  curva <- do.call(rbind, lapply(sort(unique(c(-Inf, p, Inf))), punto))
+  marcas <- do.call(rbind, lapply(cortes, punto))
+  marcas$texto <- sprintf("%.1f", marcas$corte)
+  ggplot(curva, aes(falsos, sens)) +
+    geom_abline(colour = tinta, linetype = "22", linewidth = 0.5) +
+    geom_step(colour = azul, linewidth = 0.9, direction = "hv") +
+    geom_point(data = marcas, colour = magenta, size = 2.8) +
+    geom_text(data = marcas, aes(label = texto), hjust = 1, nudge_x = -0.03, nudge_y = 0.035, size = 2.8,
+              colour = magenta, family = letra, fontface = "bold") +
+    annotate("text", x = 0.6, y = 0.44, label = "Clasificación al azar", hjust = 0, size = 2.8, colour = tinta, family = letra) +
+    scale_x_continuous(labels = porcentaje, limits = c(0, 1)) +
+    scale_y_continuous(labels = porcentaje, limits = c(0, 1)) +
+    labs(x = "Votarían No y se clasifican como Sí", y = "Votarían Sí y se clasifican como Sí")
+}
