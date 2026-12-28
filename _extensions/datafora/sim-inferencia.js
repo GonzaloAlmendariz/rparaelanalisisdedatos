@@ -45,7 +45,7 @@
     },
     preparar: (e, av) => ({ ...e, semilla: 5, total: Math.round(1 + 199 * tramo(av, 3, 4) ** 2) }),
     pasos: [
-      { titulo: "Una muestra", texto: (e) => `Se eligen al azar ${plural(e.n, "caso", "casos")} de la población. Salen con más frecuencia los valores donde la curva es más alta.` },
+      { titulo: "Una muestra", texto: (e) => `${e.n === 1 ? "Se elige" : "Se eligen"} al azar ${plural(e.n, "caso", "casos")} de la población. Salen con más frecuencia los valores donde la curva es más alta.` },
       { titulo: "Media de la muestra", texto: "Los casos de la muestra se resumen en un solo número: su media." },
       { titulo: "Distribución muestral", texto: "Esa media se anota en el gráfico de abajo. Los casos se descartan y solo queda la media." },
       { titulo: "Muchas muestras", texto: "El procedimiento se repite 200 veces. Las medias se acumulan alrededor de la media de la población y forman la distribución muestral." },
@@ -259,7 +259,7 @@
       { titulo: "Encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas con un apoyo de 50\u00a0%. Ninguna da exactamente lo mismo, y casi todas quedan cerca de 50\u00a0%.` },
       { titulo: "Resultado observado", texto: (e) => `La encuesta real dio ${pct(e.obs)}.` },
       { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción: ${pct(d.p)} según la curva.` },
-      { titulo: "Decisión", texto: (e, d) => `El valor p (${pct(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
+      { titulo: "Decisión", texto: (e, d) => `El valor p (${pctLimite(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
@@ -774,13 +774,14 @@
     leyenda: [[C.azul, "Muestra aleatoria simple"], [C.ocre, "Adicionales por el diseño"], [C.magenta, "Adicionales por la no respuesta"]],
     cifras: (e, d) => [[d.compara ? "En cada grupo" : "Muestra aleatoria simple", num(d.n), C.azul], ["Entrevistas", num(d.entrevistas), C.ocre], ["Por contactar", num(d.contactos), C.magenta]],
     lectura(e, d) {
-      const campo = `${e.deff > 1 ? ` Con un efecto de diseño de ${num(e.deff, e.deff % 1 ? 1 : 0)}, las entrevistas necesarias son ${num(d.entrevistas)}.` : ""}${e.responde < 1 ? ` Como responde el ${pct(e.responde, 0)}, hay que contactar a ${num(d.contactos)}.` : ""}`;
+      const ambos = d.compara ? " en total" : "";
+      const campo = `${e.deff > 1 ? ` Con un efecto de diseño de ${num(e.deff, e.deff % 1 ? 1 : 0)}, las entrevistas necesarias son ${num(d.entrevistas)}${ambos}.` : ""}${e.responde < 1 ? ` Como responde el ${pct(e.responde, 0)}, hay que contactar a ${num(d.contactos)} personas${e.deff > 1 ? "" : ambos}.` : ""}`;
       if (d.excede) return `Harían falta ${num(d.contactos)} contactos y la población tiene ${num(e.N)} personas. Se puede aceptar un margen de error mayor o invitar a toda la población.`;
       if (d.compara) return `Para detectar una diferencia de ${puntos(e.dif)} (${pct(e.p, 0)} y ${pct(e.p + e.dif, 0)}) con un poder de ${pct(e.poder, 0)} y un \u03b1 de 5\u00a0% se necesitan ${num(d.n)} personas en cada grupo.${campo}`;
       return `Para estimar un porcentaje cercano a ${pct(e.p, 0)} con un margen de ${puntos(e.margen)} y ${pct(e.nivel, 0)} de confianza se necesitan ${num(d.n)} personas elegidas al azar.${campo}`;
     },
     codigo(e) {
-      const campo = `\n\n# Personas por entrevistar y por contactar\nefecto_diseno = ${e.deff}\ntasa_respuesta = ${e.responde}\nentrevistas = ceiling(n * efecto_diseno)\ncontactos = ceiling(entrevistas / tasa_respuesta)\nc(entrevistas = entrevistas, contactos = contactos)`;
+      const campo = `\n\n# Personas por entrevistar y por contactar${e.objetivo === "comparar" ? " en cada grupo" : ""}\nefecto_diseno = ${e.deff}\ntasa_respuesta = ${e.responde}\nentrevistas = ceiling(n * efecto_diseno)\ncontactos = ceiling(entrevistas / tasa_respuesta)\n${e.objetivo === "comparar" ? "\n# En los dos grupos\n2 * " : ""}c(entrevistas = entrevistas, contactos = contactos)`;
       if (e.objetivo === "comparar") return `resultado = power.prop.test(p1 = ${Number(e.p.toFixed(2))}, p2 = ${Number((e.p + e.dif).toFixed(2))}, power = ${e.poder})\nresultado\n\n# Personas en cada grupo\nn = ceiling(resultado$n)\nn${campo}`;
       return `p = ${Number(e.p.toFixed(2))}\nmargen = ${e.margen}\nz = qnorm(1 - (1 - ${e.nivel}) / 2)\n\nn = z^2 * p * (1 - p) / margen^2${e.N === PAIS ? "" : `\n\n# Corrección por una población de ${num(e.N)} personas\nn = n / (1 + (n - 1) / ${e.N})`}\nn = ceiling(n)\nn${campo}`;
     },

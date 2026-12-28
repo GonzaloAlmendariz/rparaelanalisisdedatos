@@ -341,7 +341,7 @@
         const def = DIST[e.dist], v = fmtDist(e), n = e.b - e.a + 1;
         if (!def.discreta) return e.a === e.b ? "Un solo valor no tiene área, por eso su probabilidad es 0." : `La probabilidad de un valor entre ${v(e.a)} y ${v(e.b)} es la parte del área que queda entre esos límites: ${d.p > 0.0005 ? pct(d.p) : "menos de 0.1\u00a0%"}.`;
         if (n === 1) return `La probabilidad de obtener ${v(e.a)} es la altura de su barra: ${pct(d.p)}.`;
-        return `Para obtener la probabilidad de un valor de ${v(e.a)} a ${v(e.b)} se suman las alturas de ${n} barras${n <= 4 ? `: ${Array.from({ length: n }, (_, i) => pct(def.f(e)(e.a + i))).join(" + ")}` : ""}. El resultado es ${pct(d.p)}.`;
+        return `Para obtener la probabilidad de un valor de ${v(e.a)} a ${v(e.b)} se suman las alturas de ${n} barras${n <= 4 && d.p >= 0.0005 ? `: ${Array.from({ length: n }, (_, i) => pct(def.f(e)(e.a + i))).join(" + ")}` : ""}. El resultado es ${d.p > 0 && d.p < 0.0005 ? "menor que 0.1\u00a0%" : pct(d.p)}.`;
       } },
       { titulo: "Media y desviación estándar", texto: (e, d) => (!Number.isFinite(d.media) ? "Con estos grados de libertad, las colas son tan altas que la media y la desviación estándar no están definidas."
         : `La media (${num(d.media, 2)}) es el valor al que se acerca el promedio de muchas observaciones. ${Number.isFinite(d.de) ? `La franja muestra una desviación estándar (${num(d.de, 2)}) a cada lado.` : "Con estos grados de libertad, la desviación estándar no está definida."}`) },
