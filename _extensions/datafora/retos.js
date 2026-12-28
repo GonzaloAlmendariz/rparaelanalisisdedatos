@@ -291,7 +291,7 @@
     { texto: "Con 30 personas, encuentra una proporción de la población con la que el intervalo con la normal acierte en 94\u00a0% de las muestras o más.", cumple: (e, d) => e.n === 30 && d.cubre.normal >= 0.94,
       porque: "La normal describe mejor las proporciones que no están cerca de 0\u00a0% ni de 100\u00a0%. Con 30 personas, eso ocurre desde 20\u00a0%, aproximadamente." },
     { texto: "Si en la población confía 1\u00a0%, consigue que el intervalo con la normal acierte en 94\u00a0% de las muestras o más.", cumple: (e, d) => e.pob === 0.01 && d.cubre.normal >= 0.94,
-      porque: "Con una proporción tan baja hacen falta más de mil personas. Con 300, este intervalo acierta solo en 79.9\u00a0% de las muestras." },
+      porque: "Con una proporción tan baja, de los tamaños disponibles solo lo consigue el de 1194 personas. Con 300, este intervalo acierta solo en 79.9\u00a0% de las muestras." },
   ];
   R["revision-repetida"] = [
     { texto: "Un programa no tiene efecto. El equipo calcula el valor p cada 20 participantes y se detiene en cuanto es menor que 0.05. ¿Cuál es la probabilidad de concluir que el programa sí tiene efecto?", ops: ["Menos de 5\u00a0%", "Exactamente 5\u00a0%", "Más de 5\u00a0%"], correcta: 2,

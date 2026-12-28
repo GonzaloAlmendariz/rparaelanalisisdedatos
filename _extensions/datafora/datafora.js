@@ -157,7 +157,9 @@
 
     // Controles
     let cuadro = 0;
-    const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; sim.cae = 1; };
+    // Un movimiento que se interrumpe deja los valores en su destino y no a medio camino
+    let destinoPendiente = null;
+    const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; sim.cae = 1; if (destinoPendiente) Object.assign(estado, destinoPendiente); destinoPendiente = null; };
     // Duración del paso de un dibujo a otro: al mover un control, al arrastrar y al elegir una opción
     const AL_MOVER = { ms: 160, freno: true }, AL_ARRASTRAR = { ms: 90, freno: true }, AL_ELEGIR = { ms: 450 };
     // Al acumular casos, cada barra sigue a su valor sin temblar
@@ -186,9 +188,10 @@
       });
     }
     const cambiar = (k, v, como = AL_ELEGIR) => { cortar(); olvidar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); if ((sim.llegaAl || []).includes(k)) { acciones.llegar(); return; } pintar((sim.vista || []).includes(k) ? undefined : como); };
-    function animar(duracion, paso, como = { entra: 160 }) {
+    function animar(duracion, paso, como = { entra: 160 }, destino = null) {
       cortar();
       if (quieto.matches) { paso(1); pintar(); return; }
+      destinoPendiente = destino;
       let antes, pasado = 0;
       const mover = (ahora) => {
         // Si un cuadro tarda, el movimiento sigue desde donde quedó en lugar de saltar
@@ -196,6 +199,7 @@
         antes = ahora;
         const t = Math.min(1, pasado / duracion);
         paso(t);
+        if (t === 1) destinoPendiente = null;
         cuadro = t < 1 ? requestAnimationFrame(mover) : 0;
         pintar(t === 1 ? { ms: sim.vista ? 0 : 260, entra: 200 } : como);
       };
@@ -348,19 +352,21 @@
     const acciones = {
       // Agrega casos poco a poco para que se vea cómo se forma el resultado
       sumar(k, cantidad, tope) {
+        cortar();
         const desde = estado[k], hasta = Math.min(tope, desde + cantidad);
-        if (cantidad === 1) { cortar(); if (hasta === desde) return; estado[k] = hasta; if (sim.llega) acciones.llegar(); else pintar(AL_ELEGIR); return; }
-        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, ACUMULAR);
+        if (cantidad === 1) { if (hasta === desde) return; estado[k] = hasta; if (sim.llega) acciones.llegar(); else pintar(AL_ELEGIR); return; }
+        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, ACUMULAR, { [k]: hasta });
       },
       // Un caso nuevo recorre el gráfico hasta su lugar. sim.cae es el avance de esa llegada, de 0 a 1
       llegar() { animar(sim.llega, (t) => { sim.cae = t; }, ACUMULAR); },
       // Reemplaza todos los casos a la vista por otros, en un solo movimiento
       pasar(k, cantidad, tope) { cortar(); estado[k] = Math.min(tope, estado[k] + cantidad); pintar({ ms: 600 }); },
       llevar(destino) {
-        const desde = { ...estado };
+        cortar();
+        const desde = { ...estado }, fijos = Object.fromEntries(Object.entries(destino).filter(([k]) => !(sim.vista || []).includes(k)));
         // El giro toma el camino más corto
         if ("giro" in destino) desde.giro += 360 * Math.round((destino.giro - desde.giro) / 360);
-        animar(800, (t) => { for (const k in destino) estado[k] = t === 1 ? destino[k] : desde[k] + (destino[k] - desde[k]) * suave(t); });
+        animar(800, (t) => { for (const k in destino) estado[k] = t === 1 ? destino[k] : desde[k] + (destino[k] - desde[k]) * suave(t); }, undefined, fijos);
       },
     };
 
@@ -422,7 +428,8 @@
         b.addEventListener("click", () => {
           olvidar();
           tocado = true;
-          if (hacer.length < 2) { cortar(); hacer(estado); pintar(AL_ELEGIR); } else hacer(estado, acciones);
+          cortar();
+          if (hacer.length < 2) { hacer(estado); pintar(AL_ELEGIR); } else hacer(estado, acciones);
         });
         fila.append(b);
       }
