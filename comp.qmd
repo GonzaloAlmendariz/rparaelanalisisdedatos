@@ -8,6 +8,7 @@ execute:
 #| include: false
 source("estilos/configurar.R")
 source("estilos/conceptos.R")
+source("estilos/ampliacion.R")
 ```
 
 # Comparación de grupos
@@ -1410,6 +1411,128 @@ En la siguiente simulación puedes cambiar los porcentajes de cada nivel educati
 
 Con los mismos porcentajes y 200 personas, $\chi^2$ baja de 10.28 a 3.72 y el valor p sube a 0.156, así que ya no la rechazamos. Si los porcentajes no cambian, el estadístico crece con el tamaño de la muestra. Por eso, un $\chi^2$ grande no indica que la relación sea fuerte: para saberlo hay que comparar los porcentajes de cada nivel educativo.
 
+## Tamaño del efecto
+
+Hasta aquí hemos encontrado varias diferencias significativas: las horas de ocio de hombres y mujeres, el apoyo a la política ambiental según la zona, la satisfacción laboral por sector y el empleo según el nivel educativo. En los cuatro casos rechazamos la hipótesis nula. ¿Son igual de importantes? El valor p no puede responderlo, porque combina dos cosas: qué tan grande es la diferencia y cuántas personas se encuestaron. Para separarlas necesitamos una medida que no dependa del tamaño de la muestra. Esa medida es el **tamaño del efecto**.
+
+La palabra "efecto" puede confundir. Es el nombre que se usa en estadística para la magnitud de una diferencia o de una asociación, y no supone que una variable sea la causa de la otra.
+
+La forma más directa de expresarlo es la diferencia misma, en sus unidades. Decir que los hombres tienen 3.6 horas más de ocio a la semana, o que el apoyo urbano supera al rural en 23.8 puntos porcentuales, se entiende sin saber estadística. **Siempre que la variable tenga unidades conocidas, conviene informar primero la diferencia en esas unidades, con su intervalo de confianza.**
+
+### Diferencia de medias: la *d* de Cohen
+
+No todas las variables tienen unidades conocidas. Una diferencia de 3 puntos en una escala de autoestima dice poco si no sabemos cuánto suelen variar las personas en esa escala. En esos casos se compara la diferencia con la dispersión de los datos. La medida más usada es la ***d* de Cohen**, que divide la diferencia de medias entre la desviación estándar:
+
+$$
+d = \frac{\bar{x}_1 - \bar{x}_2}{s_p}
+$$
+
+donde $s_p$ es la **desviación estándar combinada** de los dos grupos. Cuando ambos tienen el mismo número de personas, su cuadrado es el promedio de las dos varianzas. Con las horas de ocio:
+
+```{r}
+ocio %>%
+  group_by(genero) %>%
+  summarise(promedio = mean(horas_ocio),
+            varianza = var(horas_ocio)) %>%
+  summarise(diferencia = promedio[1] - promedio[2],
+            sd_combinada = sqrt(mean(varianza)),
+            d = diferencia / sd_combinada)
+```
+
+La diferencia de 3.6 horas equivale a 1.5 desviaciones estándar. Se parece al valor $z$ del capítulo 5, porque también mide una distancia en desviaciones estándar, solo que ahora la distancia es entre dos medias.
+
+La @fig-d-cohen muestra cómo se verían las horas de ocio de ambos grupos con cuatro valores de $d$. Con 0.2 las dos distribuciones casi coinciden. Con 1.5, que es el valor de nuestro ejemplo, la separación se ve a simple vista, aunque todavía hay hombres con menos ocio que muchas mujeres.
+
+```{r}
+#| label: fig-d-cohen
+#| fig-cap: "Distribución de las horas de ocio según el valor de d. Las líneas marcan las medias"
+#| fig-asp: 0.72
+#| echo: false
+fig_d_cohen(eje_x = "Horas de ocio a la semana")
+```
+
+También podemos contar personas. En nuestra muestra, solo 8 de las 100 mujeres tienen más horas de ocio que el hombre promedio. Si los dos grupos fueran iguales, serían unas 50.
+
+```{r}
+#| label: fig-ocio-superan
+#| fig-cap: "Mujeres de la muestra con más horas de ocio que la media de los hombres (15.7 horas)"
+#| fig-asp: 0.42
+#| echo: false
+fig_cien_personas(100, 8, 20, "8 mujeres con más de 15.7 horas", "92 mujeres con 15.7 horas o menos",
+                  tipos = c(2, 4, 6, 8, 10, 12))
+```
+
+Cohen propuso como referencia los valores 0.2 (pequeño), 0.5 (mediano) y 0.8 (grande). Son útiles cuando no hay nada mejor con qué comparar, pero **son valores arbitrarios y no deben aplicarse de forma rígida** [@lakens2013effect]. Una diferencia "pequeña" en la asistencia a clases puede ser importante si se logra con un mensaje de texto, y una "grande" puede no servir de mucho si el programa cuesta demasiado. La mejor comparación es la que se hace con otros estudios sobre el mismo tema.
+
+### Varios grupos: eta cuadrado
+
+En el ANOVA hay más de dos medias, así que no existe una sola diferencia que informar. Se usa entonces **eta cuadrado** ($\eta^2$), la proporción de la variabilidad total que corresponde a las diferencias entre los grupos:
+
+$$
+\eta^2 = \frac{SS_{entre}}{SS_{total}}
+$$
+
+$SS$ es la suma de cuadrados, que R muestra en la columna `sumsq` de los resultados del ANOVA. Con los datos de satisfacción laboral:
+
+```{r}
+tidy(anova_resultado) %>%
+  mutate(proporcion = sumsq / sum(sumsq)) %>%
+  select(term, sumsq, proporcion)
+```
+
+El sector laboral explica cerca del 20% de la variabilidad de la satisfacción. El 80% restante son diferencias entre personas que trabajan en el mismo sector. En el siguiente capítulo volverás a encontrar esta idea con otro nombre, el coeficiente de determinación ($R^2$).
+
+### Variables categóricas: la *V* de Cramér
+
+Para dos variables categóricas, la primera medida es la diferencia de porcentajes. El empleo formal alcanza al 59.4% de las personas con educación superior y al 41.2% de quienes tienen educación básica, una diferencia de 18.2 puntos. Cuando la tabla tiene muchas categorías y ninguna comparación la resume bien, se usa la ***V* de Cramér**. Parte del estadístico $\chi^2$ y le quita la influencia del tamaño de la muestra:
+
+$$
+V = \sqrt{\frac{\chi^2}{n \times (m - 1)}}
+$$
+
+donde $m$ es el menor entre el número de filas y el de columnas. Va de 0, cuando no hay asociación, a 1, cuando una variable determina por completo a la otra.
+
+```{r}
+# Educación y empleo
+chi_empleo = chisq.test(tabla_educacion)
+sqrt(unname(chi_empleo$statistic) / (sum(tabla_educacion) * (2 - 1)))
+
+# Zona y apoyo a la política ambiental
+tabla_apoyo = table(votantes$zona, votantes$apoyo)
+chi_apoyo = chisq.test(tabla_apoyo, correct = FALSE)
+sqrt(unname(chi_apoyo$statistic) / (sum(tabla_apoyo) * (2 - 1)))
+```
+
+La asociación entre la zona y el apoyo a la política ambiental ($V = 0.24$) es más fuerte que la que hay entre la educación y el empleo ($V = 0.14$), aunque la segunda muestra tiene más personas. Ambas asociaciones son estadísticamente significativas y ninguna está cerca de 1.
+
+El paquete `effectsize` calcula estas medidas con su intervalo de confianza. No lo hemos usado antes, así que la primera vez hay que instalarlo:
+
+```{r}
+# install.packages("effectsize")
+library(effectsize)
+
+cohens_d(horas_ocio ~ genero, data = ocio)
+cramers_v(tabla_educacion, adjust = FALSE, 
+          alternative = "two.sided")
+```
+
+El intervalo también importa. El de la $V$ de Cramér va de 0.04 a 0.23: la muestra es compatible con una asociación casi nula y con otra moderada. Decir solo que "existe una relación entre educación y empleo" deja fuera esa incertidumbre.
+
+La @tbl-tamano-efecto reúne las medidas de esta sección.
+
+| **Comparación** | **Medida** | **En los ejemplos del capítulo** |
+|------------------------|----------------------------|-------------------------------------|
+| Dos medias | Diferencia en sus unidades y *d* de Cohen | 3.6 horas, $d = 1.5$ |
+| Dos proporciones | Diferencia en puntos porcentuales | 23.8 puntos |
+| Más de dos medias | Eta cuadrado ($\eta^2$) | 0.20 |
+| Dos variables categóricas | Porcentajes por grupo y *V* de Cramér | 41.2% y 59.4%, $V = 0.14$ |
+
+: Medidas del tamaño del efecto según la comparación {#tbl-tamano-efecto}
+
+Con esto, el resultado de una comparación queda completo si incluye **los valores de cada grupo, el tamaño de la diferencia con su intervalo de confianza, el valor p y el número de personas**. Por ejemplo:
+
+> Los hombres de la muestra tienen en promedio 15.7 horas de ocio a la semana y las mujeres, 12.1. La diferencia es de 3.6 horas (IC del 95%: 2.9 a 4.3, $p < 0.001$, $n = 200$) y equivale a 1.5 desviaciones estándar.
+
 ## Supuestos
 
 Los supuestos de estos tipos de pruebas guardan estrecha similitud con las pruebas para una muestra o proporción, con algunos ajustes necesarios:
@@ -2337,6 +2460,8 @@ Cuando se analizan **grupos relacionados** (como mediciones antes y después en 
 
 Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza si existen diferencias entre tres o más grupos en términos de medias. Si el resultado es significativo, se recurre a pruebas posteriores como la de **Tukey** para identificar cuáles grupos difieren. En el caso de variables cualitativas con múltiples categorías, la **prueba de Chi-cuadrado** evalúa la independencia entre dos variables, permitiendo determinar si la distribución de una variable depende de la otra.
 
+El **tamaño del efecto** indica qué tan grande es una diferencia o una asociación, algo que el valor p no informa. Se expresa en las unidades de la variable o con medidas como la ***d* de Cohen**, **eta cuadrado** y la ***V* de Cramér**.
+
 Si los grupos son pequeños y sus datos se alejan de la normalidad, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
 
 {{< datafora lista comp >}}
@@ -2463,3 +2588,12 @@ i)  Anota el valor p y el intervalo de confianza de cada estudio.
 ii) Un titular dice: "Solo el estudio A encontró una diferencia importante". ¿Qué confunde?
 iii) En el estudio B, sube la muestra a 100 personas por grupo sin cambiar lo demás. ¿Qué ocurre con el valor p y con el intervalo?
 iv) Escribe una o dos oraciones que comparen los estudios A y B a partir de sus intervalos.
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Con la base `satisfaccion.csv` ya comparaste el ingreso y la satisfacción de las zonas rural y urbana en los ejercicios 9 y 10.
+
+i)  Calcula la *d* de Cohen de cada comparación con `cohens_d()`, del paquete `effectsize`.
+ii) ¿Cuál de las dos diferencias es más grande en desviaciones estándar? ¿Y en sus propias unidades? Explica por qué esta segunda pregunta no tiene sentido.
+iii) El intervalo de la *d* del ingreso incluye el cero. ¿Qué valores siguen siendo compatibles con los datos?
+iv) Alguien resume los resultados así: "La satisfacción difiere significativamente entre las zonas y el ingreso no". Escribe una versión que incluya el tamaño de ambas diferencias.

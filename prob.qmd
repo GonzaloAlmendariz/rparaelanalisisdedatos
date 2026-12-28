@@ -8,6 +8,7 @@ execute:
 #| include: false
 source("estilos/configurar.R")
 source("estilos/conceptos.R")
+source("estilos/ampliacion.R")
 ```
 
 # Probabilidad
@@ -314,6 +315,120 @@ En la siguiente simulación puedes lanzar el dado tantas veces como quieras. Lá
 {{< datafora grandes-numeros >}}
 
 En el dado trucado, el 3 sale el 25% de las veces y no el 16.7%. Con diez lanzamientos es casi imposible notarlo, porque el azar produce diferencias de ese tamaño y mucho mayores. Con mil, la diferencia ya es visible. En una encuesta ocurre lo mismo: con pocas personas no podemos distinguir una diferencia real de la variación del azar.
+
+## Probabilidad condicional
+
+Los lanzamientos de una moneda o de un dado no dependen de nada más. En las ciencias sociales, en cambio, casi siempre nos interesa cómo cambia una probabilidad según otra característica: la probabilidad de votar según la edad, o la de tener un empleo formal según el nivel educativo. A esto se le llama **probabilidad condicional**. Se escribe $P(A \mid B)$ y se lee "probabilidad de $A$ dado $B$".
+
+Veámoslo con `educacion_emp.csv`, que contiene el nivel educativo y el tipo de empleo de 500 personas. Si elegimos a una al azar, ¿cuál es la probabilidad de que tenga un empleo formal?
+
+```{r}
+library(readr)
+
+educacion_emp = read_csv("datos/educacion_emp.csv")
+
+tabla_empleo = table(educacion_emp$nivel_educativo, 
+                     educacion_emp$tipo_empleo)
+
+addmargins(tabla_empleo)
+```
+
+`addmargins()` agrega los totales a la tabla. Son 254 personas con empleo formal entre 500, así que $P(\text{formal}) = 0.508$. Ahora supongamos que ya sabemos que la persona elegida tiene educación superior. Ese dato reduce el grupo: solo quedan las 143 personas de la tercera fila, y 85 de ellas tienen un empleo formal.
+
+$$
+P(\text{formal} \mid \text{superior}) = \frac{85}{143} \approx 0.594
+$$
+
+**Condicionar es quedarse con una parte de los casos y volver a calcular la proporción dentro de ella.** En general:
+
+$$
+P(A \mid B) = \frac{P(A \text{ y } B)}{P(B)}
+$$
+
+Es lo mismo que hicimos en el capítulo 4 con `prop.table()` y `margin = 1`: cada fila de esa tabla contiene probabilidades condicionales.
+
+### El orden de la condición
+
+¿Qué pasa si invertimos la pregunta? Entre las personas con empleo formal, ¿cuál es la probabilidad de tener educación superior? El grupo ya no son las 143 personas con educación superior, sino las 254 con empleo formal:
+
+$$
+P(\text{superior} \mid \text{formal}) = \frac{85}{254} \approx 0.335
+$$
+
+```{r}
+#| label: fig-condicional
+#| fig-cap: "Dos preguntas sobre las mismas 85 personas con educación superior y empleo formal. Cada figura representa a unas cinco personas"
+#| fig-asp: 0.56
+#| echo: false
+fig_condicional()
+```
+
+Las 85 personas son las mismas en ambos casos. Lo que cambia es el grupo con el que se comparan. **En general, $P(A \mid B)$ y $P(B \mid A)$ son distintas**, y confundirlas es un error muy frecuente. Un titular que diga "la mayoría de los trabajadores formales tiene estudios superiores" sería falso con estos datos (33.5%), aunque sea cierto que la mayoría de quienes tienen estudios superiores tiene un empleo formal (59.4%).
+
+Guarda bien esta idea, porque volverá en el siguiente capítulo. El valor p es una probabilidad condicional: la de obtener ciertos datos si una hipótesis es cierta. Muchas personas lo leen al revés, como la probabilidad de que la hipótesis sea cierta según los datos.
+
+### Independencia
+
+Dos eventos son **independientes** cuando conocer uno no cambia la probabilidad del otro:
+
+$$
+P(A \mid B) = P(A)
+$$
+
+En una moneda, que el primer lanzamiento sea cara no cambia la probabilidad del segundo. En nuestra tabla, en cambio, la probabilidad de tener un empleo formal es de 0.508 para el conjunto y de 0.594 para quienes tienen educación superior. En esta muestra, el nivel educativo y el tipo de empleo no son independientes.
+
+Si dos eventos son independientes, la probabilidad de que ocurran juntos es el producto de sus probabilidades: $P(A \text{ y } B) = P(A) \times P(B)$. Si la educación y el empleo lo fueran, esperaríamos encontrar esta cantidad de personas con educación superior y empleo formal:
+
+```{r}
+# P(superior) x P(formal) x número de personas
+(143 / 500) * (254 / 500) * 500
+```
+
+Serían 73 personas y en la muestra hay 85. ¿Es una diferencia que podría deberse al azar? En el capítulo 7 responderemos esa pregunta con la prueba de chi-cuadrado, que hace exactamente esta comparación en todas las celdas de la tabla.
+
+### Eventos poco frecuentes
+
+Invertir una condición lleva a errores más graves cuando el evento es poco frecuente. Imagina que una institución quiere identificar a los hogares en pobreza extrema con un cuestionario breve. El cuestionario acierta con el 90% de los hogares que están en esa situación, y se equivoca con el 10% de los que no lo están, a los que clasifica como si lo estuvieran. En la zona hay 1000 hogares y el 5% se encuentra en pobreza extrema. Si el cuestionario clasifica a un hogar en pobreza extrema, ¿qué tan probable es que lo esté?
+
+Muchas personas responden 90%. Contemos hogares:
+
+-   De los 1000 hogares, 50 están en pobreza extrema. El cuestionario identifica a 45 de ellos.
+-   Los otros 950 no lo están. El cuestionario clasifica mal a 95.
+-   En total, clasifica a 140 hogares en pobreza extrema, y solo 45 lo están.
+
+$$
+P(\text{pobreza extrema} \mid \text{clasificado}) = \frac{45}{45 + 95} \approx 0.32
+$$
+
+```{r}
+#| label: fig-clasificados
+#| fig-cap: "Hogares que el cuestionario clasifica en pobreza extrema (datos de ejemplo). Cada casa es un hogar"
+#| fig-asp: 0.5
+#| echo: false
+fig_clasificados()
+```
+
+Dos de cada tres hogares clasificados no están en pobreza extrema. El cuestionario funciona bien, pero los hogares que no están en esa situación son tantos que un error de 10% produce más casos que los aciertos. Para pasar de una condición a la otra hace falta conocer la frecuencia inicial, que en este ejemplo es de 5%. Esta relación se conoce como **teorema de Bayes**:
+
+$$
+P(A \mid B) = \frac{P(B \mid A) \times P(A)}{P(B)}
+$$
+
+En R podemos comprobarlo con los mismos números:
+
+```{r}
+p_pobreza = 0.05
+p_acierto = 0.90  # clasificado, si está en pobreza extrema
+p_error   = 0.10  # clasificado, si no lo está
+
+p_clasificado = p_acierto * p_pobreza + p_error * (1 - p_pobreza)
+
+p_acierto * p_pobreza / p_clasificado
+```
+
+<!-- datafora: probabilidad-condicional -->
+
+Cuando leas que una prueba o un modelo "acierta en el 90% de los casos", pregúntate de qué casos se trata y qué tan frecuente es lo que intenta detectar.
 
 ## Distribuciones de probabilidad
 
@@ -1475,6 +1590,8 @@ Las distribuciones de probabilidad describen cómo se comportan los resultados d
 
 Entre todas las distribuciones, la **normal** tiene una importancia fundamental. Su forma de campana es simétrica y se caracteriza por dos parámetros: la **media** ($\mu$), que indica el centro de la distribución, y la **desviación estándar** ($\sigma$), que mide la dispersión de los valores alrededor de la media. La **regla empírica** establece que aproximadamente el 68% de los valores se encuentran dentro de una desviación estándar de la media, el 95% dentro de dos desviaciones y el 99.7% dentro de tres.
 
+La **probabilidad condicional** es la probabilidad de un evento dentro de un grupo de casos, y se escribe $P(A \mid B)$. En general es distinta de $P(B \mid A)$, sobre todo cuando uno de los eventos es poco frecuente. Dos eventos son **independientes** cuando conocer uno no cambia la probabilidad del otro.
+
 Existen funciones específicas en R para trabajar con distribuciones de probabilidad. Las funciones `dxxx`, `pxxx`, `qxxx` y `rxxx` permiten, respectivamente, calcular densidades de probabilidad, probabilidades acumuladas, valores críticos y generar datos aleatorios de una distribución dada. Por ejemplo, en la distribución normal, `pnorm(x, mean, sd)` permite calcular la probabilidad de obtener un valor menor o igual a $x$, mientras que `qnorm(p, mean, sd)` encuentra el valor que corresponde a un percentil específico dentro de la distribución.
 
 El **valor z** es una medida estandarizada que permite comparar valores de distintas distribuciones. Se calcula como la diferencia entre un valor y la media, dividida por la desviación estándar:
@@ -1611,3 +1728,20 @@ i)  Con muestras de 1 caso, ¿dónde se concentran los valores? ¿Cuántos queda
 ii) Cambia el tamaño de la muestra a 30. ¿Qué forma tiene ahora la distribución de las medias? Anota el error estándar en los dos casos.
 iii) Un informe usa una muestra de 30 personas y concluye: "La edad media es de 50 años, con un error estándar de 3.9. La mayoría de las personas tiene entre 46 y 54 años". ¿Qué parte es correcta y cuál no?
 iv) Escribe una versión corregida del informe.
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Una encuesta a 400 estudiantes registra si trabajan y si han pensado en dejar los estudios:
+
+| | Pensó en dejarlos | No lo pensó | Total |
+|-------------|------------|------------|------------|
+| Trabaja | 48 | 72 | 120 |
+| No trabaja | 56 | 224 | 280 |
+| Total | 104 | 296 | 400 |
+
+i)  Calcula $P(\text{pensó} \mid \text{trabaja})$ y $P(\text{trabaja} \mid \text{pensó})$, y escribe en una oración qué significa cada una.
+ii) ¿Son independientes las dos variables en esta muestra?
+iii) Un titular dice: "La mayoría de los estudiantes que piensa en dejar la carrera trabaja". ¿Es correcto?
+iv) ¿Cuántos estudiantes que trabajan y pensaron en dejar los estudios habría si las variables fueran independientes?
+
+**14.** Un modelo estadístico busca identificar a los estudiantes que abandonarán la universidad. Detecta al 80% de quienes la abandonan y se equivoca con el 15% de quienes no. En una universidad de 2000 estudiantes, el 10% abandona. De los estudiantes que el modelo señala, ¿qué porcentaje abandonará? ¿Usarías esa lista para ofrecer tutorías? ¿Y para retirar becas?

@@ -11,6 +11,7 @@ execute:
 library(tidyverse)
 source("estilos/configurar.R")
 source("estilos/conceptos.R")
+source("estilos/ampliacion.R")
 ```
 
 En el capítulo anterior, Flor simuló mil encuestas en una población en la que confiaba en el Congreso exactamente el 5% de las personas. La población era siempre la misma, y aun así la mayoría de las encuestas dio un resultado entre 3.8% y 6.3%. Así comprobó cuánto puede variar una muestra cuando ya conocemos el porcentaje de la población.
@@ -1002,6 +1003,32 @@ Un resultado significativo no siempre es importante. Un apoyo del 52 % no permit
 fig_significancia_tamano()
 ```
 
+### Interpretaciones del valor p
+
+El valor p aparece en casi todos los estudios cuantitativos y con frecuencia se interpreta mal, incluso en publicaciones académicas. El problema llegó a tal punto que en 2016 la Asociación Estadounidense de Estadística publicó una declaración con seis principios sobre su uso [@wasserstein2016asa]. Repasemos los errores más comunes con la encuesta de la @fig-valor-p-conteo, en la que el apoyo fue de 61% entre 100 personas y el valor p, de 0.028.
+
+**"Hay una probabilidad de 2.8% de que la hipótesis nula sea cierta."** El valor p se calcula suponiendo que $H_0$ es cierta, así que no puede decirnos qué tan probable es que lo sea. Lo que dice es que, si el apoyo en la población fuera de 50%, solo 28 de cada 1000 encuestas como esta darían un resultado tan alejado de 50% o más. En el capítulo anterior vimos por qué el orden importa: la probabilidad de los datos si la hipótesis es cierta y la probabilidad de la hipótesis si obtuvimos esos datos son preguntas distintas.
+
+**"Hay una probabilidad de 2.8% de que el resultado se deba al azar."** Es el mismo error con otras palabras. El cálculo ya supone que solo actúa el azar, por lo que no puede medir la probabilidad de ese supuesto [@greenland2016statistical].
+
+**"El valor p es de 0.120, así que el apoyo es de 50%."** Fue lo que obtuvimos con 50 personas. Ese resultado es compatible con un apoyo de 50%, y también con uno de 60% o de 70%. **La ausencia de evidencia de una diferencia no es evidencia de que no exista.** Para saber qué valores siguen siendo posibles se mira el intervalo de confianza.
+
+**"0.049 es un hallazgo y 0.051 no lo es."** Los dos valores aportan casi la misma evidencia. El límite de 0.05 es una convención, y la decisión no debería depender solo de cruzarlo. También cuentan el diseño del estudio, la calidad de la medición y lo que ya se sabía sobre el tema.
+
+**"El valor p es muy pequeño, por lo tanto la diferencia es grande."** Ya vimos en la @fig-significancia-tamano que una diferencia de dos puntos es significativa si se encuesta a suficientes personas. En el siguiente capítulo aprenderemos a medir el tamaño de una diferencia.
+
+Queda un punto que no se ve en ningún resultado de R. El valor p solo tiene el significado que hemos descrito si la hipótesis y el análisis se decidieron antes de mirar los datos. Si alguien prueba veinte comparaciones e informa solo la que resultó significativa, ese valor p ya no mide lo que parece. **Por eso un informe debe decir cuántas pruebas se hicieron, y no solo cuáles dieron resultado.**
+
+```{r}
+#| label: fig-ic-dos-muestras
+#| fig-cap: "Intervalo de confianza del 95 % de un apoyo de 61 % con 100 y con 50 personas. La línea marca la hipótesis nula"
+#| fig-asp: 0.36
+#| echo: false
+fig_ic_muestras(0.61, c(100, 50), 0.5)
+```
+
+La @fig-ic-dos-muestras muestra los dos casos. Con 50 personas el intervalo incluye el 50%, pero también llega a 74.5%. Quien lea solo "no significativo" no se enterará de que el apoyo podría ser muy alto.
+
 ### Tipos de error
 
 Debemos ser conscientes de que al realizar una prueba estadística estamos **tomando una decisión**. Al generar una zona de rechazo, estamos marcando un límite que determina si los resultados son o no significativos. Esta decisión es dicotómica (si/no) y, por tanto, tiene sus **limitaciones**. Para empezar, muchas veces la realidad no es tan simple, y otras veces la intrínseca variabilidad aleatoria de nuestra muestra puede llevarnos a cometer errores al momento de tomar la decisión.
@@ -1188,6 +1215,70 @@ La siguiente simulación reúne estos parámetros en el ejemplo del referéndum.
 
 Con 100 personas y un apoyo real del 70%, bajar $\alpha$ a 1% reduce el poder de 66.4% a 38.0%. Si se encuesta a 200 personas, el poder sube a 72.5% con el mismo $\alpha$. El apoyo real no lo elegimos nosotros, pero el tamaño de la muestra sí. Por eso conviene calcularlo **antes de recoger los datos**, cuando todavía podemos cambiarlo.
 
+## Tamaño de la muestra
+
+¿A cuántas personas hay que encuestar? Es una de las primeras preguntas de cualquier estudio, y ya tenemos todo lo necesario para responderla. La respuesta depende de lo que se quiera hacer con los datos: estimar un porcentaje con cierta precisión o detectar una diferencia.
+
+### Tamaño de la muestra para una estimación
+
+El margen de error de una proporción con 95% de confianza es:
+
+$$
+\text{Margen de error} = 1.96 \times \sqrt{\frac{p(1-p)}{n}}
+$$
+
+Si decidimos el margen de error que aceptamos, podemos despejar $n$:
+
+$$
+n = \frac{1.96^2 \times p(1-p)}{\text{Margen de error}^2}
+$$
+
+Falta un dato: $p$ es justamente lo que queremos averiguar. La solución habitual es usar $p = 0.5$, porque es el valor con el que $p(1-p)$ alcanza su máximo. Así la muestra será suficiente para cualquier porcentaje.
+
+```{r}
+# Margen de error de 5, 3, 2 y 1 puntos porcentuales
+margen = c(0.05, 0.03, 0.02, 0.01)
+
+data.frame(margen = margen,
+           personas = ceiling(1.96^2 * 0.5 * 0.5 / margen^2))
+```
+
+La función `ceiling()` redondea hacia arriba, porque no se puede encuestar a una fracción de persona. Con 1068 personas el margen es de 3 puntos. Por eso muchas encuestas nacionales entrevistan a entre 1000 y 1200.
+
+```{r}
+#| label: fig-margen-muestra
+#| fig-cap: "Margen de error de un porcentaje cercano a 50 % según el número de personas, con 95 % de confianza"
+#| fig-asp: 0.5
+#| echo: false
+fig_margen_muestra()
+```
+
+La @fig-margen-muestra muestra dos cosas que conviene tener presentes al planificar un estudio. La primera es que **la precisión es cada vez más cara**: pasar de 5 a 3 puntos requiere unas 700 personas más, y pasar de 3 a 1 requiere más de 8500. La segunda es que en la fórmula no aparece el tamaño de la población. Una muestra aleatoria de 1068 personas tiene casi el mismo margen de error en una ciudad de 500 mil habitantes que en un país de 30 millones. El tamaño de la población solo importa cuando la muestra es una parte considerable de ella, por ejemplo, al encuestar a 300 de los 900 trabajadores de una municipalidad. En ese caso se necesitan menos personas.
+
+El margen se refiere al total de la muestra. **Si el informe va a comparar grupos, cada grupo tiene su propio margen de error.** En una encuesta de 1200 personas, un subgrupo de 100 tiene un margen de casi 10 puntos. Si interesa hablar de ese grupo, hay que decidirlo antes y entrevistar allí a más personas.
+
+### Tamaño de la muestra para una comparación
+
+Cuando el objetivo es detectar una diferencia, se parte del **poder**. Hay que fijar cuatro valores, y con tres de ellos se obtiene el cuarto: el nivel de significancia, el poder, la diferencia que interesa detectar y el número de personas. Lo habitual es usar $\alpha = 0.05$ y un poder de 80%.
+
+Supongamos que queremos saber si el apoyo a una política difiere entre dos zonas y que nos interesaría detectar una diferencia de 10 puntos, por ejemplo de 50% a 60%. La función `power.prop.test()` calcula cuántas personas se necesitan:
+
+```{r}
+power.prop.test(p1 = 0.50, p2 = 0.60, power = 0.80)
+```
+
+Hacen falta 388 personas en cada zona, 776 en total. ¿Y si la diferencia que interesa es de 5 puntos?
+
+```{r}
+power.prop.test(p1 = 0.50, p2 = 0.55, power = 0.80)$n
+```
+
+Ahora son 1565 por zona. **Detectar una diferencia de la mitad del tamaño requiere unas cuatro veces más personas.** Para comparar medias existe `power.t.test()`, que pide la diferencia (`delta`) y la desviación estándar (`sd`).
+
+¿De dónde sale la diferencia que interesa detectar? No la decide la estadística. Es la menor diferencia que cambiaría una decisión o que tendría importancia para el tema que se estudia, y se apoya en estudios anteriores. Este cálculo se hace **antes** de recoger los datos. Calcular el poder después, con la diferencia que se obtuvo en la muestra, no aporta información nueva, porque ese resultado depende directamente del valor p [@hoenig2001abuse].
+
+Por último, la fórmula supone un muestreo aleatorio simple en el que todas las personas responden. En la práctica se añaden casos para compensar a quienes no contestan, y más todavía cuando se entrevista por conglomerados, porque las personas de un mismo barrio se parecen entre sí. Y ninguna fórmula corrige una muestra mal seleccionada, como vimos en el capítulo 1.
+
 ## Supuestos en la inferencia
 
 Todo esto suena muy bien, pero cuidado: **Hacer inferencia estadística implica asumir ciertos supuestos sobre los datos y la forma en que fueron recolectados**. Estos supuestos no son simples formalidades, sino condiciones necesarias para que los métodos sean válidos y los resultados confiables. Si alguno de estos supuestos no se cumple, las conclusiones pueden ser erróneas o, peor aún, engañosas.
@@ -1271,6 +1362,8 @@ La estimación es un método inferencial que busca aproximar parámetros descono
 El contraste de hipótesis permite evaluar afirmaciones sobre una población al comparar una hipótesis nula con una hipótesis alternativa. Para ello, se establece un umbral de significancia ($\alpha$) que define las regiones de rechazo de $H_0$. Dependiendo de la dirección del análisis, las pruebas pueden ser bilaterales, cuando buscan detectar diferencias en cualquier sentido, o unilaterales, cuando solo se considera un extremo de la distribución. El resultado de la prueba se evalúa mediante valores críticos y valores p, que indican la probabilidad de obtener un resultado igual o más extremo bajo la suposición de que $H_0$ es cierta.
 
 El error tipo I se comete cuando se rechaza una hipótesis nula verdadera, mientras que el error tipo II ocurre cuando no se rechaza una hipótesis nula falsa. Existe una relación inversa entre ambos: reducir la probabilidad de cometer un error tipo I aumenta la probabilidad de cometer un error tipo II y viceversa. La capacidad de detectar un efecto real cuando este existe se conoce como poder de la prueba y depende del tamaño de la muestra, la variabilidad de los datos y la distancia entre $H_0$ y $H_1$. A medida que la muestra es mayor o la diferencia entre la media nula y la alternativa es más grande, el poder de la prueba aumenta y la probabilidad de error tipo II disminuye.
+
+El **tamaño de la muestra** se decide antes de recoger los datos, a partir del margen de error que se acepta o de la diferencia que interesa detectar. El **valor p** no es la probabilidad de que la hipótesis nula sea cierta ni indica el tamaño de una diferencia, por lo que se informa junto con la estimación y su intervalo de confianza.
 
 La validez de estos métodos depende del cumplimiento de ciertos supuestos, como la aleatoriedad en el muestreo y la independencia de las observaciones. Además, la normalidad de los datos importa sobre todo en muestras pequeñas, ya que en las grandes el Teorema del Límite Central cubre a la media. Para evaluarla se puede usar la prueba de Shapiro-Wilk junto con el histograma y el tamaño de la muestra. Si la muestra es pequeña y los datos se alejan de la normal, se pueden emplear métodos no paramétricos, como la prueba de los rangos con signo de Wilcoxon, que no asumen una distribución específica.
 
@@ -1383,3 +1476,19 @@ i)  Si el apoyo real es de 65% y se encuesta a 100 personas, ¿cuál es el poder
 ii) Encuentra el menor número de personas con el que el poder llega a 80%.
 iii) La organización solo puede pagar 300 encuestas. ¿Cuál es el poder con esa muestra?
 iv) Con las 300 encuestas no se rechaza $H_0$, y el informe concluye: "El apoyo no supera el 60%". Corrige esa oración.
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Una región quiere saber si el porcentaje de hogares con acceso a internet pasó de 40%, el valor del año anterior, a 48%. El año anterior también se midió con una encuesta.
+
+i)  Calcula con `power.prop.test()` cuántos hogares se necesitan en cada encuesta para tener un poder de 80%.
+ii) El presupuesto alcanza para 150 hogares por encuesta. Calcula el poder con el argumento `n = 150`, sin indicar `power`.
+iii) Con 150 hogares, ¿cuál es el margen de error de un porcentaje cercano a 50%?
+iv) La encuesta de 150 hogares se realizó, el valor p fue de 0.21 y el informe dice: "El acceso a internet no aumentó". ¿Qué escribirías en su lugar?
+
+**14.** Un estudio obtiene un valor p de 0.03. Indica cuáles de estas afirmaciones son correctas y corrige las demás.
+
+i)  La probabilidad de que la hipótesis nula sea cierta es de 3%.
+ii) Si la hipótesis nula fuera cierta, un resultado como este o más alejado de ella ocurriría en unas 3 de cada 100 muestras.
+iii) El efecto encontrado es importante.
+iv) Si se repite el estudio, hay un 97% de probabilidad de volver a obtener un resultado significativo.
