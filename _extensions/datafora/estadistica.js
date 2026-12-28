@@ -103,7 +103,16 @@
     }
     return (desde + hasta) / 2;
   }
-  const qnorm = (p, m = 0, s = 1) => m + s * inversa(p, (z) => pnorm(z), -9, 9);
+  // Una curva pide el mismo cuantil en cada punto y en cada cuadro: se guarda
+  const cuantiles = new Map();
+  function qnorm(p, m = 0, s = 1) {
+    let z = cuantiles.get(p);
+    if (z === undefined) {
+      if (cuantiles.size > 500) cuantiles.clear();
+      cuantiles.set(p, z = inversa(p, (v) => pnorm(v), -9, 9));
+    }
+    return m + s * z;
+  }
 
   // Valor normal a partir de dos números uniformes (Box-Muller)
   const rnorm = (u) => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
