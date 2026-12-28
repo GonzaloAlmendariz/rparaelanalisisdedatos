@@ -376,11 +376,23 @@ local function mencion(s, valores)
   return pandoc.Link(pandoc.Emph(s.titulo), direccion(s, valores))
 end
 
+-- Una simulación puede estar solo en la página de la Datáfora, sin colocarse en su capítulo
+local COLOCADAS = {}
+local function colocada(s)
+  if COLOCADAS[s.id] == nil then
+    local archivo = io.open((quarto.project.directory or ".") .. "/" .. s.pagina .. ".qmd", "r")
+    local texto = archivo and archivo:read("a") or ""
+    if archivo then archivo:close() end
+    COLOCADAS[s.id] = texto:find("{{< datafora " .. s.id .. " ", 1, true) ~= nil
+  end
+  return COLOCADAS[s.id]
+end
+
 -- Las simulaciones de un capítulo en una oración, para el final de su resumen
 local function lista(pagina)
   local menciones = pandoc.List()
   for _, s in ipairs(SIMULACIONES) do
-    if s.pagina == pagina then menciones:insert(mencion(s)) end
+    if s.pagina == pagina and colocada(s) then menciones:insert(mencion(s)) end
   end
   assert(#menciones > 0, "No hay simulaciones en " .. pagina)
   local texto = pandoc.List({ pandoc.Strong(pandoc.Inlines(
@@ -398,7 +410,7 @@ local function panel_web()
   local lista = {}
   for _, s in ipairs(SIMULACIONES) do
     lista[#lista + 1] = { id = s.id, titulo = s.titulo, capitulo = s.capitulo,
-      resumen = s.resumen, imagen = s.imagen, enlace = s.pagina .. ".html#datafora-" .. s.id, ejemplos = ejemplos(s) }
+      resumen = s.resumen, imagen = s.imagen, enlace = s.pagina .. ".html" .. (colocada(s) and "#datafora-" .. s.id or ""), ejemplos = ejemplos(s) }
   end
   return pandoc.RawBlock("html",
     '<div class="datafora-panel"><script type="application/json">' .. quarto.json.encode(lista) ..

@@ -1,9 +1,7 @@
 ```{r}
 #| include: false
 source("estilos/configurar.R")
-source("estilos/conceptos.R")
 source("estilos/figuras.R")
-source("estilos/ampliacion.R")
 ```
 
 # Fundamentos de la estadística
@@ -22,13 +20,13 @@ Como investigador social, te enfrentas al desafío de comprender la realidad soc
 
 En este proceso, la estadística nos permite organizar y describir los datos de manera clara y estructurada, así como poder aplicar las herramientas necesarias para inferir conclusiones válidas a partir de la información disponible. A través de métodos estadísticos, podemos identificar tendencias, asociaciones y relaciones entre variables que puede que no estén a simple vista o deseemos poder tener una forma objetiva de probarlo. La estadística intenta ser un puente entre la complejidad de los fenómenos sociales y la capacidad de generar conocimiento preciso y fundamentado. Nos ayuda a transformar datos dispersos en información útil y a construir modelos que nos permitan hacer predicciones y recomendaciones basadas en nuestros datos.
 
-En este libro nos acompaña ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor tiene una pregunta sobre el Perú: ¿quiénes confían en el Congreso y qué factores se asocian con esa confianza? Para responderla usará las respuestas peruanas del **Latinobarómetro 2023** [@latinobarometro2023datos], una encuesta de opinión pública que se aplica en varios países de América Latina.
+En este libro nos acompaña ***Flor***, una joven investigadora social que, como tú, está comenzando. Flor tiene una pregunta sobre el Perú: ¿quiénes confían en el Congreso y qué factores se asocian con esa confianza? Para responderla usará las respuestas peruanas del **Latinobarómetro 2023**, una encuesta de opinión pública que se aplica en varios países de América Latina.
 
 Ella y su investigación nos acompañarán a lo largo del libro. Flor irá incorporando los contenidos que vayamos abordando en cada capítulo. Como todos nosotros, puede que cometa errores, pero esos errores le servirán para entender mejor sus datos y llegar, al final del libro, a una respuesta para su pregunta. En sus casos verás algunos conceptos en **MAYÚSCULAS**: son los más importantes del capítulo, para que los recuerdes.
 
 ![Flor te da la bienvenida](images/flor/flor-bienvenida.png){fig-align="center" width="80%"}
 
-La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. Pero, ¿a qué herramientas nos referimos? @agresti2018 [cap. 1] divide sus métodos en tres categorías: diseño, descripción e inferencia. La explicación que sigue parte de esa división.
+La ciencia estadística brinda un conjunto de herramientas para comprender una realidad caracterizada por la incertidumbre. Pero, ¿a qué herramientas nos referimos? @agresti2018 divide sus métodos en tres categorías: diseño, descripción e inferencia.
 
 El **diseño** es generalmente el primer paso en la investigación. Se refiere a planificar un estudio para recopilar y analizar pruebas empíricas de manera que el investigador pueda responder a las preguntas planteadas [@ragin2007construccion]. Por ejemplo, en una encuesta, el diseño determina cómo seleccionar a las personas que se entrevistarán y cómo elaborar el cuestionario que se administrará.
 
@@ -36,14 +34,13 @@ La **descripción** implica resumir los datos para facilitar su comprensión y p
 
 Por ejemplo, si realizamos una encuesta sobre la opinión pública respecto a una política gubernamental, en lugar de listar cada respuesta individual, podríamos presentar los resultados mediante un gráfico de barras que muestre el porcentaje de personas a favor, en contra o neutrales. Estos resúmenes visuales y numéricos se denominan **estadísticas descriptivas**. Utilizamos las estadísticas descriptivas para simplificar los datos a una forma más manejable y comprensible para describir el comportamiento de nuestros datos y explorar posibles asociaciones importantes.
 
-La **inferencia** es el proceso de usar datos para sacar conclusiones sobre algo más amplio. Nos ayuda a entender y generalizar sobre aquello que está sucediendo en el presente y también nos permite predecir cómo podrían comportarse los datos en el futuro o bajo diferentes condiciones. Este enfoque es especialmente útil cuando no podemos observar todos los casos posibles, pero contamos con una muestra representativa.
+La **inferencia** es el proceso de usar datos para sacar conclusiones sobre algo más amplio. Nos ayuda a entender y generalizar sobre aquello que está sucediendo en el presente y también nos permite predecir cómo podrían comportarse los datos en el futuro o bajo diferentes condiciones. Este enfoque es especialmente útil cuando no podemos observar todas los casos posibles, pero contamos con una muestra representativa.
 
 Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y descubrimos que el 60% de los participantes apoyan una política, podemos usar esta información para estimar que algo similar podría ocurrir en toda la población. Además, la inferencia puede ayudarnos a predecir cómo cambiarán las ventas de un producto el próximo mes o a entender cómo una nueva medicina podría afectar a los pacientes en un ensayo clínico. Hablaremos más sobre la representatividad en el apartado del muestreo (1.4)
 
 ```{r}
 #| label: fig-etapas-estudio
 #| fig-cap: "Diseño, descripción e inferencia en una encuesta (datos de ejemplo)"
-#| fig-alt: 'Tres etapas de una encuesta. En el diseño se eligen 5 de 20 personas. En la descripción, el 60 % de ellas está a favor y el 40 % en contra. En la inferencia se estima que cerca del 60 % de la población está a favor.'
 #| fig-asp: 0.42
 #| echo: false
 fig_etapas_estudio()
@@ -71,7 +68,6 @@ Un **conjunto de datos** es una colección organizada de todas las observaciones
 ```{r}
 #| label: fig-observacion-lima
 #| fig-cap: "Observación y variable en un conjunto de datos de Lima"
-#| fig-alt: 'Tabla de seis personas con edad, distrito y horas en transporte público. Una fila está señalada como observación y la columna de horas, como variable.'
 #| fig-asp: 0.46
 #| echo: false
 fig_observacion("Distrito", c("Comas", "San Juan de Miraflores", "Surco",
@@ -122,7 +118,7 @@ Los datos categóricos se refieren a información que puede ser dividida en grup
 
     -   **Verdadero/Falso**: Estado de una condición.
 
-3.  **Variables Ordinales:** Tienen un orden o jerarquía implícita. Aunque las categorías son ordenadas, la diferencia entre ellas no necesariamente es igual [@stevens1946scales]. Por ejemplo:
+3.  **Variables Ordinales:** Tienen un orden o jerarquía implícita. Aunque las categorías son ordenadas, la diferencia entre ellas no necesariamente es igual. Por ejemplo:
 
     -   **Escala de satisfacción con el gobierno**: Muy insatisfecho, insatisfecho, neutral, satisfecho, muy satisfecho.
 
@@ -131,58 +127,12 @@ Los datos categóricos se refieren a información que puede ser dividida en grup
 ```{r}
 #| label: fig-tipos-variables
 #| fig-cap: "Tipos de variables, con un ejemplo de cada uno"
-#| fig-alt: 'Árbol de tipos de variables. Las numéricas se dividen en continuas, como el ingreso de un hogar, y discretas, como los delitos en una ciudad. Las categóricas, en nominales, como la nacionalidad, binarias, como una respuesta de sí o no, y ordinales, como el nivel educativo.'
 #| fig-asp: 0.6
 #| echo: false
 fig_tipos_variables()
 ```
 
 Es muy importante tener un conocimiento claro de las variables presentes en el estudio y su forma de medición. Finalmente, son el tipo de variables las que determinarán el tipo de análisis que se va a realizar y la herramienta estadística adecuada.
-
-Conviene revisarlo antes de calcular, porque en muchas bases de datos las categorías se guardan con números. La siguiente simulación reúne las respuestas de 40 personas en cinco variables. Empieza por el distrito, guardado con los códigos 1, 2, 3 y 4, y luego elige los otros códigos:
-
-{{< datafora tipos-variables >}}
-
-La media de los códigos pasa de 2.55 a 2.15 sin que nadie haya cambiado de distrito. R la calcula sin avisar, pero no describe a las personas. **Los números de una variable nominal solo identifican a cada categoría**. Una variable así se resume con el número de casos de cada una. Prueba también con el nivel educativo, que admite la mediana porque sus categorías tienen un orden. En el caso del voto, con los códigos 0 y 1, la media es la proporción de personas que votaron, 0.70.
-
-### Medición de un concepto
-
-Algunas variables se registran directamente, como la edad o el número de hijos. Muchas de las que interesan en las ciencias sociales, en cambio, no se pueden observar de esa forma: la pobreza, la informalidad laboral, la confianza o la participación política son **conceptos**. Para estudiarlos hay que decidir primero qué significan en la investigación y después qué se va a registrar. Ese proceso se llama **operacionalización**.
-
-Tomemos la informalidad laboral. Una definición posible es "trabajo sin la protección que establece la ley". De ella se desprenden características más concretas, como no tener contrato o no contar con un seguro de salud pagado por el empleador. Cada una se convierte en un **indicador**, es decir, en un dato que sí podemos recoger, por ejemplo con preguntas como estas:
-
-| Concepto | Característica | Indicador | Pregunta |
-|---------------|-------------------|-------------------|------------------------------|
-| Informalidad laboral | Relación laboral sin registro | Tiene contrato escrito | ¿Firmó un contrato para su trabajo actual? |
-| Informalidad laboral | Falta de protección en salud | Tiene seguro pagado por el empleador | ¿Su empleador paga su seguro de salud? |
-
-: De un concepto a las preguntas de un cuestionario {#tbl-operacionalizacion}
-
-Otra investigación podría definir la informalidad según el registro de la empresa y no según el contrato de la persona, y llegaría a un porcentaje distinto con la misma población. **Las cifras dependen de la definición**, por lo que un informe debe explicar cómo midió cada concepto. También conviene separar dos discusiones: qué significa un concepto y qué tan bien lo recoge un indicador [@adcock2001measurement].
-
-Una buena medición cumple dos condiciones:
-
--   Es **confiable** si da resultados parecidos cuando se repite en las mismas condiciones.
--   Es **válida** si recoge el concepto que se quiere estudiar y no otro.
-
-Imagina que una persona tiene un ingreso mensual de 1800 soles y que le preguntamos por él en ocho ocasiones, con tres preguntas diferentes. La primera pide el ingreso exacto de todos sus trabajos del mes pasado. La segunda pregunta solo por el trabajo principal, y la persona tiene otro los fines de semana. La tercera pide "un aproximado" de lo que suele ganar.
-
-```{r}
-#| label: fig-validez-confiabilidad
-#| fig-cap: "Ingreso mensual que declara una misma persona en ocho ocasiones, según la pregunta (datos de ejemplo). La línea marca su ingreso real"
-#| fig-alt: 'Ocho respuestas para cada una de tres preguntas y una línea en 1800 soles. Las de la primera quedan cerca de la línea. Las de la segunda están juntas y por debajo. Las de la tercera están muy dispersas.'
-#| fig-asp: 0.5
-#| echo: false
-fig_medicion()
-```
-
-La segunda pregunta es confiable, porque las respuestas casi no cambian, pero no es válida para medir el ingreso total: todas quedan por debajo. Con la tercera, las respuestas varían tanto que ninguna por separado sirve de mucho. El problema de la tercera se reduce al reunir muchas respuestas, porque unas se pasan y otras se quedan cortas. El de la segunda no. **Si la pregunta deja fuera una parte del concepto, preguntarla a más personas repite el mismo error más veces.**
-
-En la siguiente simulación puedes repetir cada pregunta hasta 200 veces. Empieza con la del trabajo principal y aumenta la cantidad de respuestas. Después haz lo mismo con el ingreso aproximado.
-
-{{< datafora medicion >}}
-
-Con la pregunta por el trabajo principal, el promedio de 200 respuestas es 1299 soles, casi el mismo que con las primeras. Con el ingreso aproximado, el promedio de las primeras ocho es 1516 y el de las 200 es 1774, mucho más cerca de los 1800 reales. Reunir más respuestas compensa la falta de confiabilidad, pero no la falta de validez.
 
 ## Muestreo
 
@@ -195,7 +145,6 @@ Al hablar de muestreo, es inevitable considerar la **representatividad**. La rep
 ```{r}
 #| label: fig-sesgo-seleccion
 #| fig-cap: "Muestra sesgada: solo personas que viven cerca de la estación"
-#| fig-alt: 'Nueve personas alrededor de una estación forman la muestra. Las personas de la periferia, que son más, quedan sin encuestar.'
 #| fig-asp: 0.43
 #| echo: false
 fig_sesgo_seleccion()
@@ -206,7 +155,6 @@ Para asegurar la representatividad, nuestra selección para la muestra debe ser 
 ```{r}
 #| label: fig-poblacion-muestra
 #| fig-cap: "Una muestra al azar que conserva la composición de la población"
-#| fig-alt: 'Población de 40 personas con 60 % de adultos jóvenes y 40 % de adultos mayores. Se eligen 10 al azar y la muestra tiene los mismos porcentajes. Una flecha de regreso indica la generalización.'
 #| fig-asp: 0.46
 #| echo: false
 fig_poblacion_muestra()
@@ -214,18 +162,17 @@ fig_poblacion_muestra()
 
 ### Tipos de muestreo
 
-Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo [@otzen2017muestreo]. Para acercarnos a eso, cada sujeto de la población debe tener una probabilidad conocida de ser seleccionado (puede ser distinta entre grupos, si después se corrige con ponderadores) y la muestra debe tener un tamaño suficiente para reflejar la distribución de las variables estudiadas. @otzen2017muestreo establecen una clara distinción:
+Como ya vimos, la representatividad de una muestra es crucial para extrapolar los resultados obtenidos en esta a una población más amplia. Una muestra representativa permite que los resultados sean generalizables a la población accesible y, a partir de esta, a la población objetivo. Para acercarnos a eso, cada sujeto de la población debe tener una probabilidad conocida de ser seleccionado (puede ser distinta entre grupos, si después se corrige con ponderadores) y la muestra debe tener un tamaño suficiente para reflejar la distribución de las variables estudiadas. @otzen2017muestreo establecen una clara distinción:
 
 **Técnicas de muestreo probabilístico**
 
 En el muestreo probabilístico, cada individuo de la población tiene una probabilidad conocida y no nula de ser seleccionado. Esto no garantiza que una muestra en particular sea un retrato exacto de la población, pero sí permite generalizar las conclusiones y medir cuánto suele equivocarse el método.
 
--   **Aleatorio simple:** Cada miembro de la población tiene la misma probabilidad de ser seleccionado, y también la tiene cualquier grupo posible de ese tamaño. Por ejemplo, en un estudio sobre la percepción de los servicios municipales en una ciudad, se obtiene una lista de los residentes inscritos en el padrón electoral. Luego, se asigna un número a cada residente y se selecciona al azar a 300 personas. Este enfoque asegura que cada persona del padrón tenga la misma probabilidad de ser seleccionada. Quienes viven en la ciudad y no figuran en él, como los menores de edad, quedan fuera del estudio.
+-   **Aleatorio simple:** Cada miembro de la población tiene la misma probabilidad de ser seleccionado. Por ejemplo, en un estudio sobre la percepción de los servicios municipales en una ciudad, se obtiene una lista de los residentes inscritos en el padrón electoral. Luego, asigna un número a cada residente y selecciona al azar a 300 personas. Este enfoque asegura que cada persona de la ciudad tenga la misma probabilidad de ser seleccionada.
 
     ```{r}
     #| label: fig-muestreo-simple
     #| fig-cap: "Muestreo aleatorio simple: 8 personas elegidas al azar entre 32"
-    #| fig-alt: 'Treinta y dos personas en cuatro filas. Las 8 seleccionadas están repartidas sin ningún orden.'
     #| fig-asp: 0.33
     #| echo: false
     cuadricula <- expand.grid(x = 0.7 + 1.22 * 0:7, y = 1 + 0.65 * 3:0)
@@ -233,12 +180,11 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
     lienzo(3.3) + personas(cuadricula, 1.1) + leyenda_personas(2.6, 0.3)
     ```
 
--   **Estratificado:** Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno [@neyman1934representative]. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego se selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.
+-   **Estratificado:** Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.
 
     ```{r}
     #| label: fig-muestreo-estratificado
     #| fig-cap: "Muestreo estratificado: selección al azar de un tercio de cada estrato"
-    #| fig-alt: 'Personas divididas en tres estratos según su nivel educativo. En cada uno se selecciona a la tercera parte: 3 de 9 en primaria, 5 de 15 en secundaria y 4 de 12 en superior.'
     #| fig-asp: 0.44
     #| echo: false
     estratos <- data.frame(nombre = c("Primaria", "Secundaria", "Superior"),
@@ -266,7 +212,6 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
     ```{r}
     #| label: fig-muestreo-sistematico
     #| fig-cap: "Muestreo sistemático: una de cada cuatro personas de la lista (k = 4), desde un inicio al azar"
-    #| fig-alt: 'Veinticuatro personas numeradas. Se empieza al azar en la 2 y se selecciona una de cada cuatro: 2, 6, 10, 14, 18 y 22.'
     #| fig-asp: 0.4
     #| echo: false
     lista <- expand.grid(x = 0.55 + 0.81 * 0:11, y = c(2.75, 1.4))
@@ -287,12 +232,11 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
       leyenda_personas(2.6, 0.3)
     ```
 
--   **Por conglomerados:** Se divide la población en grupos naturales, como barrios o comunidades, y se seleccionan algunos de estos conglomerados para estudiar a todos sus miembros. Por ejemplo, en un estudio sobre acceso a educación en comunidades rurales, se seleccionan tres provincias al azar dentro de una región. Luego, en cada provincia, se eligen dos distritos y se encuesta a todas las familias de estos distritos. Cuando la selección se hace en varios pasos, como en este ejemplo, se llama **muestreo por etapas** o polietápico. Este método reduce los costos y el tiempo necesario para cubrir grandes áreas geográficas.
+-   **Por conglomerados:** Se divide la población en grupos naturales, como barrios o comunidades, y se seleccionan algunos de estos conglomerados para estudiar a todos sus miembros. Por ejemplo, en un estudio sobre acceso a educación en comunidades rurales, se seleccionan tres provincias al azar dentro de una región. Luego, en cada provincia, se eligen dos distritos y se encuestan a todas las familias de estos distritos. Este método reduce los costos y el tiempo necesario para cubrir grandes áreas geográficas.
 
     ```{r}
     #| label: fig-muestreo-conglomerados
     #| fig-cap: "Muestreo por conglomerados: tres distritos elegidos al azar, con todos sus habitantes"
-    #| fig-alt: 'Seis distritos con ocho personas cada uno. Se eligen tres distritos, el 1, el 5 y el 6, y se selecciona a todas sus personas.'
     #| fig-asp: 0.45
     #| echo: false
     grupos <- expand.grid(col = 0:2, fila = 1:0)
@@ -321,7 +265,6 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
     ```{r}
     #| label: fig-muestreo-conveniencia
     #| fig-cap: "Muestreo por conveniencia: solo participan personas que están en el mercado"
-    #| fig-alt: 'Un distrito con un mercado en el centro. Todas las personas seleccionadas están en el mercado y ninguna en el resto del distrito.'
     #| fig-asp: 0.4
     #| echo: false
     fig_conveniencia()
@@ -332,15 +275,10 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
     ```{r}
     #| label: fig-muestreo-intencional
     #| fig-cap: "Muestreo intencional: seis líderes comunitarios"
-    #| fig-alt: 'Un grupo de personas en el que se selecciona solo a las seis que son líderes.'
     #| fig-asp: 0.39
     #| echo: false
     fig_intencional()
     ```
-
--   **Por cuotas:** Se fija cuántas personas de cada grupo deben participar y se completa ese número con quienes estén disponibles. Por ejemplo, se pide a cada encuestador que entreviste a diez hombres y diez mujeres en una avenida. La muestra tendrá la misma cantidad de hombres y mujeres, y en eso se parece a la muestra estratificada. La diferencia es que aquí no se elige a las personas al azar dentro de cada grupo, así que pueden diferir de la población en todo lo que no tenga una cuota.
-
--   **Bola de nieve:** Las primeras personas entrevistadas ayudan a contactar a otras. Se usa con grupos para los que no existe una lista y que son difíciles de ubicar, como las trabajadoras del hogar sin contrato o las personas migrantes en situación irregular. Quienes tienen más contactos aparecen con mayor frecuencia, y las personas aisladas casi nunca llegan a la muestra.
 
 En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real. Empieza con el muestreo aleatorio simple y 60 personas. Luego cambia al muestreo por conveniencia y sube la muestra a 120. ¿Crees que con el doble de personas se corrige el error?
 
@@ -360,81 +298,10 @@ La @tbl-muestreo resume las ventajas y limitaciones de los métodos descritos.
 | **Por conglomerados** | Probabilístico | Práctico y económico para poblaciones grandes y dispersas. | Menor precisión si las personas de un mismo conglomerado se parecen mucho entre sí. |
 | **Por conveniencia** | No probabilístico | Rápido y económico. | Alta probabilidad de sesgo y falta de representatividad. |
 | **Intencional** | No probabilístico | Útil para temas específicos o grupos únicos. | Depende del criterio del investigador, no es generalizable. |
-| **Por cuotas** | No probabilístico | Controla la composición de la muestra sin necesitar una lista. | Dentro de cada cuota, la selección no es al azar. |
-| **Bola de nieve** | No probabilístico | Llega a grupos sin lista y difíciles de ubicar. | Favorece a quienes tienen más contactos. |
 
 : Métodos de muestreo, ventajas y limitaciones {#tbl-muestreo}
 
 Elegir el método de muestreo adecuado depende de los objetivos del estudio, las características de la población y los recursos disponibles.
-
-### Errores de una encuesta
-
-Cuando un medio publica una encuesta suele añadir una frase como "margen de error de más o menos 3 puntos". Ese margen solo se refiere al **error muestral**, la variación que aparece porque se entrevistó a una parte de la población y no a toda. Aprenderemos a calcularlo en el capítulo 6. Una encuesta puede equivocarse además por otras razones, que ese número no incluye [@groves2010total]:
-
--   **Cobertura:** Una parte de la población no tiene ninguna posibilidad de ser elegida. Una encuesta por teléfono fijo deja fuera a los hogares que solo usan celular.
--   **No respuesta:** Algunas de las personas elegidas no contestan o rechazan la entrevista. El problema aparece cuando quienes no responden son distintos de quienes sí lo hacen en aquello que se quiere medir.
--   **Medición:** La respuesta registrada no corresponde a la situación real, porque la pregunta es confusa, porque la persona no recuerda o porque prefiere no decirlo. Es frecuente en preguntas sobre ingresos, consumo de alcohol o voto.
--   **Procesamiento:** Ocurre después de la entrevista, al digitar, codificar o limpiar los datos. En el capítulo 3 veremos cómo encontrar varios de estos errores.
-
-```{r}
-#| label: fig-errores-encuesta
-#| fig-cap: "Personas que quedan fuera en cada etapa de una encuesta telefónica en un distrito (datos de ejemplo)"
-#| fig-alt: 'Personas de un distrito en las etapas de una encuesta telefónica. En cada etapa quedan menos, y las personas mayores casi desaparecen entre quienes responden.'
-#| fig-asp: 0.66
-#| echo: false
-fig_errores_encuesta()
-```
-
-En la @fig-errores-encuesta, la muestra se eligió al azar y aun así las personas mayores casi desaparecen: pocas estaban en la lista y varias de las elegidas no contestaron. La selección al azar protege solo en la etapa en la que se aplica.
-
-¿Cuánto importan estos errores en la práctica? Un estudio comparó 4221 encuestas electorales de Estados Unidos con los resultados de 608 elecciones. El error promedio fue de unos 3.5 puntos porcentuales, **cerca del doble de lo que indicaban los márgenes de error publicados** [@shirani2018disentangling].
-
-Una tasa de respuesta alta ayuda, pero tampoco basta para confiar en una encuesta. En una revisión de 59 estudios, el porcentaje de personas que no respondió predijo mal el tamaño del sesgo [@groves2008impact]. Importa más saber quiénes no respondieron y si eso se relaciona con el tema. Por eso, al leer una encuesta conviene buscar en su ficha técnica cuatro datos: a qué población representa, cómo se eligió a las personas, cuántas de las elegidas respondieron y cómo se formularon las preguntas.
-
-La siguiente simulación muestra el error por no respuesta. En una muestra de 1000 personas elegidas al azar, el 59.5% aprueba la gestión de su municipalidad, pero quienes no tienen educación superior responden menos. Observa la estimación que se obtiene solo con las respuestas y después activa los **ponderadores**, que dan más peso a las respuestas del grupo que quedó con menos personas.
-
-{{< datafora no-respuesta >}}
-
-Sin ponderar, la estimación es de 51.5%, unos 8 puntos por debajo del valor de la población. Con los ponderadores vuelve a 59.5%, porque dentro de cada nivel educativo quienes no respondieron opinan igual que quienes sí. Si en cada grupo responden menos las personas que aprueban la gestión, la estimación ponderada queda en 47.9%. En una encuesta real no podríamos saber cuál de los dos casos ocurre, porque no conocemos la opinión de quienes no respondieron.
-
-## Asociación y causalidad
-
-Buena parte de las preguntas de las ciencias sociales son sobre causas. ¿Un programa de tutorías mejora las notas? ¿Una campaña aumenta la participación electoral? Lo que observamos en los datos, en cambio, son **asociaciones**: dos variables que cambian juntas. Pasar de una asociación a una causa depende sobre todo de cómo se recogieron los datos, así que conviene pensarlo desde el diseño.
-
-Supongamos que los estudiantes que asistieron a un programa de tutorías tienen mejores notas que los demás. El programa pudo haberlas mejorado, pero hay otras explicaciones. Si la inscripción fue voluntaria, quizá se inscribieron quienes ya tenían más hábito de lectura, y también habrían tenido mejores notas sin las tutorías. Una característica que se relaciona con las dos variables y que puede explicar su asociación se llama **variable confusora**.
-
-Existen dos formas básicas de obtener datos para comparar:
-
--   En un **estudio observacional**, el investigador registra lo que ocurre sin intervenir. Las personas deciden, o su situación decide por ellas, en qué grupo están. Las encuestas son estudios observacionales.
--   En un **experimento**, el investigador asigna a las personas a los grupos. Si lo hace al azar, los grupos tienden a ser parecidos en todo lo demás, incluso en características que nadie midió.
-
-```{r}
-#| label: fig-asignacion
-#| fig-cap: "Los mismos 24 estudiantes, según cómo se forman los grupos (datos de ejemplo). En ocre, quienes leen a diario"
-#| fig-alt: 'Dos formas de repartir a 24 estudiantes. Con inscripción voluntaria, 9 de los 12 del programa leen a diario y solo 3 de los otros 12. Con asignación al azar, los dos grupos tienen casi la misma cantidad de lectores.'
-#| fig-asp: 0.62
-#| echo: false
-fig_asignacion()
-```
-
-Con la inscripción voluntaria, 9 de los 12 estudiantes del programa leen a diario, y solo 3 de los 12 que quedaron fuera. Una diferencia en las notas podría venir de las tutorías o de la lectura, y no hay forma de distinguirlas. Con la asignación al azar, los dos grupos tienen casi la misma cantidad de lectores. Si después de las tutorías sus notas son distintas, el programa es una explicación mucho más creíble.
-
-La siguiente simulación usa ese ejemplo. Aquí conocemos lo que en un estudio real se ignora: las tutorías suben la nota 1 punto y leer a diario la sube 3. Compara la inscripción voluntaria con la asignación al azar, primero en un estudio y después en mil.
-
-{{< datafora asignacion-azar >}}
-
-Con la inscripción voluntaria, la diferencia entre los grupos es de 2.2 puntos, y 1.5 de ellos vienen de la lectura. Con la asignación al azar es de 0.9. Al repetir el estudio mil veces, las diferencias con asignación al azar se reparten alrededor de 1, que es el efecto real. Con la inscripción voluntaria se reparten alrededor de 2.5. **Ese error no se corrige con más estudiantes ni con más estudios.**
-
-El azar aparece entonces en dos momentos que no deben confundirse. **Elegir la muestra al azar permite generalizar a la población. Asignar los grupos al azar permite atribuir la diferencia al programa.** Un estudio puede tener uno, los dos o ninguno:
-
-| | **Asignación al azar** | **Sin asignación al azar** |
-|--------------------|-------------------------------|-------------------------------|
-| **Muestra al azar** | Permite atribuir causas y generalizar a la población | Permite generalizar asociaciones a la población |
-| **Muestra no aleatoria** | Permite atribuir causas en las personas que participaron | Describe una asociación en las personas que participaron |
-
-: Alcance de las conclusiones según el diseño del estudio {#tbl-alcance}
-
-Muchas preguntas importantes no se pueden responder con un experimento. No sería posible ni ético asignar al azar quién vive en pobreza o quién termina la secundaria. En esos casos se trabaja con datos observacionales, se comparan personas parecidas en otras características y se explican los límites de la conclusión. En el capítulo 8 veremos cómo la regresión ayuda a hacer esa comparación y por qué hay que elegir con cuidado qué variables se incluyen.
 
 ## Estadística descriptiva e inferencial
 
@@ -465,7 +332,6 @@ Mientras que la estadística descriptiva se centra en los datos que tenemos, la 
 ```{r}
 #| label: fig-descriptiva-inferencial
 #| fig-cap: "La misma encuesta, descrita y generalizada a la población"
-#| fig-alt: 'Dos paneles. La estadística descriptiva resume la muestra: el 60 % de las personas encuestadas apoya la política. La inferencial estima la población: la apoyaría entre el 57 % y el 63 %.'
 #| fig-asp: 0.47
 #| echo: false
 fig_descriptiva_inferencial()
@@ -479,7 +345,7 @@ Flor quiere saber quiénes confían en el Congreso y qué factores se asocian co
 
 Antes de enviarlo escribe a quiénes se refiere su pregunta: a las personas adultas que viven en el Perú. Esa es su **POBLACIÓN**. Sus compañeros se parecen entre sí en edad, en nivel educativo y en lugar de residencia, tres características que podrían estar relacionadas con la confianza en el Congreso. Encuestarlos sería un **MUESTREO POR CONVENIENCIA**, y **el resultado describiría a sus compañeros, pero no al país**. Reunir más respuestas del mismo grupo tampoco resolvería el problema, porque seguirían faltando las personas de otras edades, de otros niveles educativos y de otras regiones. Es lo que muestra la simulación {{< datafora ref muestreo metodo=conveniencia >}}: con el doble de personas elegidas cerca de la misma plaza, el resultado sigue lejos del valor de la población.
 
-Flor necesita una **MUESTRA** diseñada para ser **REPRESENTATIVA** de los adultos del país, y no tiene recursos para hacer una encuesta nacional. Decide trabajar con datos que ya existen: las respuestas peruanas del Latinobarómetro 2023, que entrevistó a 1200 personas de 18 años a más. La encuesta se hizo de manera presencial en 17 países, entre febrero y abril de ese año [@latinobarometro2023informe]. En la documentación del estudio puede revisar **cómo se seleccionó a esas personas**, algo que debemos hacer siempre que usamos datos recogidos por otros.
+Flor necesita una **MUESTRA** diseñada para ser **REPRESENTATIVA** de los adultos del país, y no tiene recursos para hacer una encuesta nacional. Decide trabajar con datos que ya existen: las respuestas peruanas del Latinobarómetro 2023, que entrevistó a 1200 personas de 18 años a más. En la documentación del estudio puede revisar **cómo se seleccionó a esas personas**, algo que debemos hacer siempre que usamos datos recogidos por otros.
 
 Con la muestra definida, Flor completa el **DISEÑO** de su estudio:
 
@@ -518,8 +384,6 @@ Luego tenemos **datos y variables**. Los datos se agrupan en unidades de observa
 La **Estadística Descriptiva** ayuda a describir las características básicas de los datos, resaltando el patrón y las tendencias en los datos mediante las tablas, gráficos y medidas que resumen los datos.
 
 La **Estadística Inferencial** generaliza los hallazgos de la muestra a la población utilizando principios de probabilidad y haciendo uso de intervalos de confianza, pruebas de hipótesis y modelos de relación entre las variables.
-
-El diseño también define qué se puede concluir. Antes de recoger los datos hay que decidir cómo se medirá cada concepto, para que la medición sea **confiable** y **válida**. Además del error muestral, una encuesta puede tener errores de **cobertura, no respuesta, medición y procesamiento**, que no se corrigen con más entrevistas. Elegir la muestra al azar permite generalizar a la población, y asignar los grupos al azar permite atribuir causas.
 
 {{< datafora lista fundamentos >}}
 
@@ -566,7 +430,7 @@ d)  Un modelo de regresión
 
 ### Aplicación {.unnumbered .unlisted}
 
-**6.** Una universidad quiere saber cuánto demoran sus 24 000 estudiantes en llegar al campus. Selecciona al azar a 600 personas de la lista de matrícula y registra, para cada una, su distrito de residencia, los minutos que tarda en llegar y cuántos días a la semana asiste. Identifica la población, la muestra, la unidad de observación y las variables.
+**6.** Una universidad quiere saber cuánto demoran sus 24000 estudiantes en llegar al campus. Selecciona al azar a 600 personas de la lista de matrícula y registra, para cada una, su distrito de residencia, los minutos que tarda en llegar y cuántos días a la semana asiste. Identifica la población, la muestra, la unidad de observación y las variables.
 
 **7.** Estas son tres filas de una base de datos sobre usuarios del transporte público. La columna `ubigeo` contiene el código oficial del distrito de residencia. En `satisfaccion`, 1 significa "muy insatisfecho" y 5, "muy satisfecho".
 
@@ -619,19 +483,3 @@ i)  Antes de abrirla, anticipa cuál de las dos opciones se acercará más al va
 ii) Anota la distancia media al valor real de cada opción. ¿Se cumplió lo que esperabas?
 iii) ¿Por qué 120 personas de pocas manzanas pueden dar menos información que 60 repartidas por todo el distrito?
 iv) El equipo puede pagar un muestreo estratificado de 60 personas por el mismo costo que el aleatorio simple. ¿Se lo recomendarías?
-
-### Aplicación {.unnumbered .unlisted}
-
-**13.** Indica qué tipo de error (cobertura, no respuesta, medición o procesamiento) afecta más a cada encuesta, y si se resolvería entrevistando al doble de personas.
-
-i)  Una encuesta sobre acceso a internet se responde en una página web.
-ii) Al preguntar en persona "¿usted paga coimas?", casi nadie dice que sí.
-iii) Se eligen 1000 hogares al azar y se los visita solo de lunes a viernes por la mañana. En 420 no hay nadie.
-iv) Al digitar los cuestionarios, el código 99 (no responde) quedó registrado como una edad de 99 años.
-
-**14.** Una municipalidad ofreció talleres gratuitos de empleo y las personas interesadas se inscribieron. Seis meses después, el 62% de quienes asistieron tenía trabajo, frente al 45% de una muestra al azar de vecinos que no asistieron. El informe concluye que los talleres aumentaron el empleo en 17 puntos.
-
-i)  ¿Es un experimento o un estudio observacional?
-ii) Propón una variable confusora y explica cómo se relaciona con la asistencia y con el empleo.
-iii) Hay 200 interesados y solo 100 vacantes. Diseña una forma de elegir a los participantes que permita evaluar los talleres.
-iv) ¿Cómo medirías si una persona "tiene trabajo"? Escribe una pregunta y señala un caso que tu pregunta clasificaría mal.

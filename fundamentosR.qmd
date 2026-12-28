@@ -8,7 +8,6 @@ execute:
 #| include: false
 source("estilos/configurar.R")
 source("estilos/figuras.R")
-source("estilos/ampliacion.R")
 ```
 
 # Fundamentos de R
@@ -17,7 +16,7 @@ Flor ya tiene la pregunta y la muestra de su estudio. En la documentación del L
 
 En el capítulo anterior establecimos la importancia de la ciencia estadística para la investigación. Hacer análisis estadístico implica necesariamente realizar numerosos cálculos matemáticos, organizar los resultados y crear gráficos que representen adecuadamente los hallazgos de nuestra investigación. Para ello, han surgido numerosos programas de análisis estadístico, cada uno con enfoques y características particulares. Una de esas herramientas es **R**, el lenguaje de programación que utilizaremos en esta guía para explorar los fundamentos de la estadística.
 
-R es un lenguaje de programación y un entorno de software **creado específicamente para el análisis estadístico y la representación gráfica**. Fue desarrollado en la década de 1990 por los estadísticos Ross Ihaka y Robert Gentleman, que lo presentaron en un artículo de 1996 [@ihaka1996r]. El lenguaje R fue desarrollado como un esfuerzo por diseñar una herramienta que facilite la aplicación de métodos estadísticos desde básicos hasta avanzados y que sea lo suficientemente flexible para adaptarse a diversas necesidades de investigación y análisis.
+R es un lenguaje de programación y un entorno de software **creado específicamente para el análisis estadístico y la representación gráfica**. Fue desarrollado en la década de 1990 por los estadísticos Ross Ihaka y Robert Gentleman [@datacampAllAboutR] . El lenguaje R fue desarrollado como un esfuerzo por diseñar una herramienta que facilite la aplicación de métodos estadísticos desde básicos hasta avanzados y que sea lo suficientemente flexible para adaptarse a diversas necesidades de investigación y análisis.
 
 La mayor ventaja de R radica en que es un software de código abierto y gratuito, lo que significa que no existen barreras económicas, cualquiera puede descargarlo y usarlo sin costo alguno. Esto ha asegurado que tenga una comunidad activa que continuamente expande sus capacidades incluso fuera del análisis estadístico.
 
@@ -27,9 +26,9 @@ Por lo tanto, R es una herramienta sumamente útil para realizar un gran conjunt
 
 -   **Análisis descriptivo:** Resumir y describir los datos utilizando diversas medidas, como promedios, medianas y desviaciones estándar, para comprender sus características principales.
 
--   **Creación de gráficos y visualización de datos:** Crear desde gráficos simples, como los de barras y líneas, hasta visualizaciones complejas que muestren relaciones y patrones en los datos.
+-   **Creación de gráficos y visualización de datos:** Crear gráficos simples, como gráficos de barras y líneas, hasta visualizaciones complejas que muestren relaciones y patrones en los datos.
 
--   **Modelado estadístico:** Aplicar técnicas como regresión lineal y no lineal, análisis de varianza y modelos multivariantes para comprender, interpretar y explorar las relaciones entre variables.
+-   **Modelado estadístico:** Aplicar técnicas como regresión lineal y no lineal, análisis de varianza y modelos multivariantes para comprender, interpretar y explorar las relaciones entre objetos.
 
 ## R como lenguaje de programación
 
@@ -68,7 +67,6 @@ Para trabajar con R necesitamos dos programas: R y un entorno de desarrollo desd
 ```{r}
 #| label: fig-r-entorno
 #| fig-cap: "Código que se escribe en el entorno de desarrollo y se ejecuta en R"
-#| fig-alt: 'Dentro de RStudio o Positron se escribe el código mean(c(2, 4, 6)), R lo ejecuta y muestra el resultado, 4.'
 #| fig-asp: 0.29
 #| echo: false
 fig_r_entorno()
@@ -88,7 +86,7 @@ Si en tu curso o trabajo ya se usa uno de ellos, elige ese, porque será más f�
 
 **Pasos para instalar RStudio:**
 
-1.  Visita la página de descarga de [RStudio Desktop](https://docs.posit.co/ide/user/download.html).
+1.  Visita la página de descarga de [RStudio Desktop](https://posit.co/download/rstudio-desktop/).
 2.  Elige el instalador adecuado para tu sistema operativo y sigue las instrucciones de instalación.
 
 **Pasos para instalar Positron:**
@@ -108,7 +106,6 @@ La @fig-rstudio-paneles muestra la distribución inicial de RStudio.
 ```{r}
 #| label: fig-rstudio-paneles
 #| fig-cap: "Paneles de RStudio"
-#| fig-alt: 'Cuatro paneles de RStudio. A la izquierda, el código arriba y la consola abajo. A la derecha, el entorno arriba y los archivos, gráficos y ayuda abajo.'
 #| fig-asp: 0.68
 #| fig-pos: "H"
 #| echo: false
@@ -164,7 +161,6 @@ La @fig-positron-paneles muestra la distribución inicial de Positron, llamada *
 ```{r}
 #| label: fig-positron-paneles
 #| fig-cap: "Paneles de Positron"
-#| fig-alt: 'Cinco paneles de Positron. A la izquierda, los archivos. En el centro, el código arriba y la consola abajo. A la derecha, las variables arriba y los gráficos y la ayuda abajo.'
 #| fig-asp: 0.68
 #| echo: false
 lienzo(6.8) +
@@ -211,7 +207,7 @@ La @tbl-equivalencias reúne las diferencias que encontrarás al seguir este lib
 
 ### Organización del trabajo
 
-La ventaja original del panel de código es la **capacidad de editar rápidamente tu código**, el cual puedes volver a ejecutar. Este aspecto incluye tanto la reproducibilidad como la eficiencia; por ejemplo, podemos ajustar nuestro código sin rehacerlo desde cero. Además, podemos guardar nuestro trabajo como un archivo, podemos almacenar nuestros archivos de código en la computadora, podemos distribuirlo, podemos editarlo o publicar este archivo nuevamente. Pero para trabajar de manera organizada, también es importante tener una buena estructura para almacenar todo lo relacionado con el proyecto.
+La ventaja original del panel de código es la **capacidad de editar rápidamente tu código**, el cual puedes volver a ejecutar. Este aspecto incluye tanto la reproductividad como la eficiencia; por ejemplo, podemos ajustar nuestro código sin rehacerlo desde cero. Además, podemos guardar nuestro trabajo como un archivo, podemos almacenar nuestros archivos de código en la computadora, podemos distribuirlo, podemos editarlo o publicar este archivo nuevamente. Pero para trabajar de manera organizada, también es importante tener una buena estructura para almacenar todo lo relacionado con el proyecto.
 
 Cuando trabajamos en proyectos de análisis de datos, es común manejar varios archivos relacionados: tus archivos de código, los datos que analizarás y los resultados generados. Tener una carpeta específica para cada proyecto te ayuda a mantener todo organizado en un solo lugar. Además, R necesita saber dónde buscar y guardar los archivos, y eso se define mediante el **directorio de trabajo**, que es simplemente la carpeta donde R guardará y buscará archivos automáticamente.
 
@@ -228,7 +224,6 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
     ```{r}
     #| label: fig-panel-files
     #| fig-cap: "Panel Archivos (Files) de RStudio, con la carpeta del proyecto y sus botones"
-    #| fig-alt: 'Panel Archivos con los botones New Folder, New Blank File, Delete, Rename y More. Debajo está la carpeta MiProyectoR con sus archivos.'
     #| fig-asp: 0.28
     #| fig-pos: "H"
     #| echo: false
@@ -242,7 +237,6 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
     ```{r}
     #| label: fig-directorio
     #| fig-cap: "Menú Más (More) de RStudio, con la opción que fija el directorio de trabajo"
-    #| fig-alt: 'En el panel Archivos está abierto el menú More, con la opción Set As Working Directory señalada: fijar como directorio de trabajo.'
     #| fig-asp: 0.4
     #| fig-pos: "H"
     #| echo: false
@@ -259,7 +253,6 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
     ```{r}
     #| label: fig-positron-carpeta
     #| fig-cap: "Menú Archivo (File) de Positron, con la opción para abrir una carpeta, y panel Archivos (Explorer)"
-    #| fig-alt: 'En el menú Archivo de Positron está señalada la opción Open Folder. Al abrir la carpeta MiProyectoR, su contenido aparece en el panel de archivos.'
     #| fig-asp: 0.24
     #| fig-pos: "H"
     #| echo: false
@@ -290,7 +283,7 @@ Cuando trabajamos en R, utilizamos diferentes tipos de archivos para organizar y
 
 Un **archivo de código (R Script)** es un archivo simple donde escribimos y guardamos nuestras instrucciones de código. Sirve como un registro de los comandos que ejecutamos, permitiendo reutilizarlos o ajustarlos más adelante. Sin embargo, este tipo de archivo no incluye espacio para explicaciones extensas ni muestra los resultados directamente junto al código.
 
-En cambio, un **documento Quarto** va más allá al permitir combinar texto explicativo, bloques de código y los resultados generados (como tablas y gráficos) en un solo archivo. Además, es posible exportar el archivo final en formatos como HTML, PDF o Word, haciéndolo ideal para documentar y compartir análisis de manera profesional (de hecho, este libro está hecho en Quarto). Esta capacidad de integrar explicación, análisis y presentación en un mismo lugar hace que Quarto sea particularmente útil para aprender y comunicar análisis de datos. En este libro, vamos a utilizar **documentos Quarto**.
+En cambio, un **documento Quarto** va más allá al permitir combinar texto explicativo, bloques de código y los resultados generados (como tablas y gráficos) en un solo archivo. Además, es posible exportar el archivo final en formatos como HTML, PDF o Word, haciéndolo ideal para documentar y compartir análisis de manera profesional (de hecho, este libro esta hecho en Quarto). Esta capacidad de integrar explicación, análisis y presentación en un mismo lugar hace que Quarto sea particularmente útil para aprender y comunicar análisis de datos. En este libro, vamos a utilizar **documentos Quarto**.
 
 **En RStudio**
 
@@ -299,7 +292,6 @@ En cambio, un **documento Quarto** va más allá al permitir combinar texto expl
     ```{r}
     #| label: fig-nuevo-quarto
     #| fig-cap: "Menú Archivo nuevo (New Blank File) de RStudio, con la opción para crear un documento Quarto"
-    #| fig-alt: 'En el panel Archivos está abierto el menú New Blank File, con la opción Quarto Doc señalada.'
     #| fig-asp: 0.36
     #| fig-pos: "H"
     #| echo: false
@@ -318,7 +310,6 @@ En cambio, un **documento Quarto** va más allá al permitir combinar texto expl
     ```{r}
     #| label: fig-positron-nuevo-quarto
     #| fig-cap: "Menú Archivo (File) de Positron, con la opción para crear un documento Quarto"
-    #| fig-alt: 'En el menú Archivo de Positron está señalada la opción New File y, en la lista que se abre, Quarto Document.'
     #| fig-asp: 0.2
     #| fig-pos: "H"
     #| echo: false
@@ -359,7 +350,6 @@ Aunque puedes escribir directamente en la consola, las instrucciones que ingresa
 ```{r}
 #| label: fig-consola
 #| fig-cap: "Una suma escrita directamente en la consola"
-#| fig-alt: 'Consola con la operación 5 + 5 y, en la línea siguiente, el resultado: 10.'
 #| fig-asp: 0.2
 #| fig-pos: "H"
 #| echo: false
@@ -373,7 +363,6 @@ lienzo(2) +
 ```{r}
 #| label: fig-documento-quarto
 #| fig-cap: "Partes de un documento Quarto"
-#| fig-alt: 'Documento Quarto con sus partes señaladas de arriba abajo: datos del documento, texto, bloque de código y resultado.'
 #| fig-asp: 0.43
 #| fig-pos: "H"
 #| echo: false
@@ -403,7 +392,6 @@ Al ejecutar el bloque, R procesará todas las líneas que contiene. RStudio mue
 ```{r}
 #| label: fig-boton-run
 #| fig-cap: "Bloque de código con su botón de ejecución"
-#| fig-alt: 'Bloque de código con la operación 5 + 5. El botón de ejecutar, un triángulo, está en la esquina superior derecha y el resultado aparece debajo del bloque.'
 #| fig-asp: 0.16
 #| fig-pos: "H"
 #| echo: false
@@ -421,7 +409,6 @@ Estos bloques permiten escribir instrucciones que la consola ejecutará, pero al
 ```{r}
 #| label: fig-recorrido-codigo
 #| fig-cap: "Recorrido del código entre los paneles. Cuando el nombre cambia, primero va el de RStudio y después el de Positron"
-#| fig-alt: 'El código pasa del panel donde se escribe a la consola, que lo ejecuta. Desde allí, los objetos se guardan en el entorno y los gráficos aparecen en su propio panel.'
 #| fig-asp: 0.6
 #| fig-pos: "H"
 #| echo: false
@@ -464,7 +451,6 @@ Esta lógica nos permite:
     ```{r}
     #| label: fig-documento-generado
     #| fig-cap: "Documento Quarto y el archivo HTML que se genera"
-    #| fig-alt: 'El archivo analisis.qmd, con texto y un bloque de código, junto al documento analisis.html que produce, donde también aparece el resultado de la suma.'
     #| fig-asp: 0.3
     #| fig-pos: "H"
     #| echo: false
@@ -493,7 +479,6 @@ Cuando completes tu análisis, genera el documento final con el botón que está
 ```{r}
 #| label: fig-boton-render
 #| fig-cap: "Botón que genera el documento en RStudio (arriba) y en Positron (abajo)"
-#| fig-alt: 'Barras de botones de los dos programas. En RStudio está señalado el botón Render y en Positron, el botón Preview.'
 #| fig-asp: 0.26
 #| fig-pos: "H"
 #| echo: false
@@ -508,7 +493,7 @@ lienzo(2.6) +
   guia(6.38, 0.36, 6.7, 0.36) + rotulo(6.8, 0.36, "Vista previa", h = 0, negrita = TRUE)
 ```
 
-Este botón ejecuta todo el código y produce el documento final con el formato seleccionado, que en nuestro caso es HTML (también puede exportar a Word y, si instalas TinyTeX con `quarto install tinytex` en la terminal, a PDF). En Positron, el resultado se abre en el panel **Visor (Viewer)**. Garantiza que tu trabajo esté organizado, documentado y listo para ser publicado.
+Este botón ejecuta todo el código y produce el documento final con el formato seleccionado, que en nuestro caso es HTML (con más extensiones incluso puede exportar a PDF o Word). En Positron, el resultado se abre en el panel **Visor (Viewer)**. Garantiza que tu trabajo esté organizado, documentado y listo para ser publicado.
 
 ## Objetos
 
@@ -531,14 +516,13 @@ a + b
 
 ### Nombrar un objeto
 
-Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe tener espacios ni empezar con un número. R también distingue las mayúsculas de las minúsculas: `Edad` y `edad` son dos objetos distintos. Como no se admiten espacios, a veces usamos guiones bajos (`_`) para conectar dos palabras, por ejemplo, `mi_objeto` o `resultado_final`.
+Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe tener espacios. Por eso, a veces usamos guiones bajos (`_`) para conectar dos palabras, por ejemplo, `mi_objeto` o `resultado_final`.
 
 Los objetos se almacenan en el entorno (Environment) de R y los puedes ver en el panel **Entorno (Environment)** de RStudio o en el panel **Variables** de Positron. En adelante, las figuras muestran el nombre que usa RStudio.
 
 ```{r}
 #| label: fig-objetos-entorno
 #| fig-cap: "Objetos creados en el código y guardados en el entorno"
-#| fig-alt: 'Tres líneas de código crean los objetos a, b y suma. En el entorno aparecen con sus valores: 10, 11 y 21.'
 #| fig-asp: 0.21
 #| fig-pos: "H"
 #| echo: false
@@ -557,7 +541,6 @@ Anteriormente mencionamos que R es un lenguaje de programación que nos permite 
 ```{r}
 #| label: fig-funcion
 #| fig-cap: "Partes del uso de una función"
-#| fig-alt: 'Los números 10, 20 y 30 entran en la función sum() y el resultado es 60.'
 #| fig-asp: 0.2
 #| fig-pos: "H"
 #| echo: false
@@ -661,7 +644,7 @@ library(dplyr)
 
 También puedes lograr esto con `::` si quieres usar una función completa de otro paquete, pero no quieres cargar el paquete completo. Esto es como sacar una herramienta específica de la caja, pero no poner toda la caja en tu mesa de trabajo.
 
-Por ejemplo, el paquete `psych` [@psych] tiene una función `describe` que produce un resumen estadístico detallado de un conjunto de datos dado. Si queremos aplicarlo en un conjunto de datos predeterminado en R como `iris`, podemos hacerlo sin cargar todo `psych`:
+Por ejemplo, el paquete `psych` tiene una función `describe` que produce un resumen estadístico detallado de un conjunto de datos dado. Si queremos aplicarlo en un conjunto de datos predeterminado en R como `iris`, podemos hacerlo sin cargar todo `psych`:
 
 ```{r}
 # Usar la función describe del paquete psych con el conjunto de datos iris
@@ -673,7 +656,6 @@ Proporciona un resumen estadístico de los datos: media, desviación estándar, 
 ```{r}
 #| label: fig-instalar-cargar
 #| fig-cap: "Instalar y cargar un paquete"
-#| fig-alt: 'El paquete psych pasa de internet a la computadora con install.packages(), una sola vez, y de la computadora a la sesión de R con library(), en cada sesión.'
 #| fig-asp: 0.31
 #| echo: false
 fig_instalar_cargar()
@@ -743,7 +725,7 @@ y <- "Colombia"
 |------------------------|--------------------------------------|--------------------------------------|
 | **Numéricas Continuas** | Valores dentro de un rango continuo, como altura, peso, temperatura. | **Numeric**: Representa decimales o reales. |
 | **Numéricas Discretas** | Valores enteros que representan conteos, como número de personas o hijos. | **Integer**: Representa números enteros, sin decimales. |
-| **Categóricas Nominales** | Categorías sin un orden inherente, como colores o géneros. | **Character**: Representa texto (por ejemplo, "rojo", "azul"). |
+| **Categóricas Nominales** | Categorías sin un orden inherente, como colores o géneros. | **Character**: Representa texto (e.g., "rojo", "azul"). |
 | **Categóricas Ordinales** | Categorías con un orden lógico, como niveles educativos (bajo, medio, alto). | **Character o Factor**: Puede usarse texto, aunque los **factores** facilitan el orden. |
 | **Variables Lógicas (Binarias)** | Solo dos valores posibles, como `sí` o `no`, `aprobado` o `reprobado`. | **Logical**: Representa valores `TRUE` o `FALSE`. |
 
@@ -765,7 +747,7 @@ logic
 chr
 ```
 
-Una forma muy práctica de asegurarnos de qué tipo de elemento es el objeto es llamar a la función `class()`, simplemente tomando como argumento el nombre del objeto:
+Una forma muy práctica de asegurarnos qué tipo de elemento es el objeto es llamar a la función `class()`, simplemente tomando como argumento el nombre del objeto:
 
 ```{r}
 class(num)
@@ -786,7 +768,7 @@ En R, los valores numéricos y lógicos son **elementos computables.** Es decir,
 -   **Sustracción**: `-`
 -   **Multiplicación**: `*`
 -   **División**: `/`
--   **Potencia**: `^`
+-   **Exponencial**: `^`
 
 A continuación, algunos ejemplos prácticos:
 
@@ -800,7 +782,7 @@ A continuación, algunos ejemplos prácticos:
 
 (4 + 2) / 2  # División: 3
 
-# Potencia: 2 elevado a la potencia 5
+# Exponencial: 2 elevado a la potencia 5
 2^5       # Resultado: 32
 ```
 
@@ -842,12 +824,11 @@ paste0(texto1, texto2)
 
 ## Tipos de objetos
 
-Una vez establecido que un **elemento** se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres), ahora nos centraremos en los objetos. Un **objeto** es una estructura de datos que **puede contener uno o más elementos**. Los tipos de objetos principales incluyen **vectores**, **matrices**, **listas**, **data frames** y **factores**.
+Una vez establecido que un **elemento** se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres). Ahora nos centraremos en los objetos. Un **objeto** es una estructura de datos que **puede contener uno o más elementos**. Los tipos de objetos principales incluyen **vectores**, **matrices**, **listas**, **data frames** y **factores**.
 
 ```{r}
 #| label: fig-tipos-objetos
 #| fig-cap: "Forma de los cinco tipos de objetos. El color indica el tipo de elemento"
-#| fig-alt: 'Cinco tipos de objetos. El vector es una fila de elementos del mismo tipo. El factor contiene categorías con niveles. La matriz tiene filas y columnas de un mismo tipo. El data frame tiene columnas de tipos distintos. La lista reúne objetos de cualquier tipo y tamaño.'
 #| fig-asp: 0.65
 #| fig-pos: "H"
 #| echo: false
@@ -874,7 +855,6 @@ letras
 ```{r}
 #| label: fig-entorno-vectores
 #| fig-cap: "Vectores en el entorno, con el tipo de sus elementos"
-#| fig-alt: 'Entorno con dos vectores de cinco elementos: letras, de tipo chr, y numeros, de tipo num.'
 #| fig-asp: 0.195
 #| fig-pos: "H"
 #| echo: false
@@ -900,7 +880,6 @@ matriz_caracteres
 ```{r}
 #| label: fig-entorno-matrices
 #| fig-cap: "Matrices en el entorno, con el tipo de sus elementos"
-#| fig-alt: 'Entorno con dos matrices de tres filas y tres columnas: matriz_caracteres, de tipo chr, y matriz_numerica, de tipo int.'
 #| fig-asp: 0.195
 #| fig-pos: "H"
 #| echo: false
@@ -922,7 +901,6 @@ mi_lista
 ```{r}
 #| label: fig-entorno-lista
 #| fig-cap: "Lista en el entorno, con un vector numérico, uno de texto y una matriz"
-#| fig-alt: 'Entorno con el objeto mi_lista, una lista de tres elementos: un vector numérico, uno de texto y una matriz de números enteros.'
 #| fig-asp: 0.275
 #| fig-pos: "H"
 #| echo: false
@@ -951,7 +929,6 @@ temperaturas = factor(temperaturas,
 ```{r}
 #| label: fig-entorno-factores
 #| fig-cap: "Factores en el entorno, con sus niveles"
-#| fig-alt: 'Entorno con dos factores de tres niveles. El de preferencias políticas no tiene orden. El de temperaturas sí: Baja es menor que Media.'
 #| fig-asp: 0.195
 #| fig-pos: "H"
 #| echo: false
@@ -976,7 +953,6 @@ Este libro muestra los data frames como tablas. Debajo del nombre de cada column
 ```{r}
 #| label: fig-entorno-dataframe
 #| fig-cap: "Data frame en el entorno, con el tipo de cada columna"
-#| fig-alt: 'Entorno con el data frame datos, de 5 observaciones y 3 variables: numeros, de tipo num, letras, de tipo chr, y temperaturas, un factor ordenado.'
 #| fig-asp: 0.275
 #| fig-pos: "H"
 #| echo: false
@@ -1055,17 +1031,10 @@ mi_vector * otro_vector
 ```{r}
 #| label: fig-suma-vectores
 #| fig-cap: "Suma de un vector con un número y con otro vector"
-#| fig-alt: 'Dos sumas con el vector 2, 4, 6, 3, 9, 12. Al sumar 1, el número se repite en cada posición. Al sumar otro vector, cada elemento se suma con el que ocupa su misma posición.'
 #| fig-asp: 0.49
 #| echo: false
 fig_suma_vectores(mi_vector, otro_vector)
 ```
-
-En la siguiente simulación puedes cambiar la operación y el segundo elemento. Prueba también con un vector de dos elementos y observa qué hace R con los que faltan.
-
-{{< datafora operaciones-vectores >}}
-
-Con un vector más corto, R repite sus elementos hasta completar los seis. Si suma 1 y 10 de forma alternada, el total es 69 y no aparece ninguna advertencia, porque 6 es múltiplo de 2. **Antes de operar con dos vectores, comprueba con `length()` que tengan el mismo tamaño.**
 
 Además, R tiene funciones integradas para calcular estadísticas básicas sobre un vector. Estas son algunas de las más comunes:
 
@@ -1116,7 +1085,6 @@ sum(mi_vector > 3)
 ```{r}
 #| label: fig-contar-condicion
 #| fig-cap: "Conteo de los elementos mayores que 3"
-#| fig-alt: 'Cada elemento del vector 2, 4, 6, 3, 9, 12 se compara con 3. Los mayores dan TRUE, que vale 1, y los demás FALSE, que vale 0. La suma es 4.'
 #| fig-asp: 0.27
 #| echo: false
 fig_contar(mi_vector, 3)
@@ -1167,7 +1135,6 @@ mi_vector[2:5]
 ```{r}
 #| label: fig-seleccion-posicion
 #| fig-cap: "Selección de elementos por su posición"
-#| fig-alt: 'Tres selecciones del vector 2, 4, 6, 3, 9, 12. La posición 3 da 6. Las posiciones 1 y 4 dan 2 y 3. Las posiciones de la 2 a la 5 dan 4, 6, 3 y 9.'
 #| fig-asp: 0.38
 #| echo: false
 fig_seleccion(mi_vector, list("mi_vector[3]" = 3, "mi_vector[c(1, 4)]" = c(1, 4),
@@ -1193,7 +1160,6 @@ mi_vector[mi_vector > 10]
 ```{r}
 #| label: fig-seleccion-condicion
 #| fig-cap: "Selección de elementos con una condición: quedan los que tienen TRUE"
-#| fig-alt: 'El vector 2, 4, 6, 3, 9, 12 se compara con 10. Solo el último elemento da TRUE, y la selección devuelve 12.'
 #| fig-asp: 0.33
 #| echo: false
 fig_condicion(mi_vector, 10)
@@ -1222,7 +1188,7 @@ mi_vector[mi_vector != 12]
 
 Cuando necesitas aplicar más de una condición al mismo tiempo, puedes combinar operadores de comparación con los operadores lógicos `&` y `|`. Estas combinaciones te permiten filtrar elementos basados en condiciones más complejas.
 
-Cuando utilizas **`&`**, estás pidiendo que **todas las condiciones sean verdaderas** al mismo tiempo para que un elemento sea seleccionado. Esto significa que cada elemento del vector debe cumplir **cada condición individualmente**.
+Cuando utilizas **`&`** , estás pidiendo que **todas las condiciones sean verdaderas** al mismo tiempo para que un elemento sea seleccionado. Esto significa que cada elemento del vector debe cumplir **cada condición individualmente**.
 
 Supongamos que quieres seleccionar elementos que sean mayores que 5 **y al mismo tiempo** menores que 10. La lógica es que un valor solo será seleccionado si cumple ambas condiciones. Así es como lo harías:
 
@@ -1243,22 +1209,14 @@ mi_vector[mi_vector < 5 | mi_vector > 10]
 ```{r}
 #| label: fig-condiciones-y-o
 #| fig-cap: "Elementos que cumplen las condiciones con `&` y con `|`"
-#| fig-alt: 'Los elementos del vector sobre dos rectas numéricas. Mayor que 5 y menor que 10 selecciona 6 y 9, que están entre los dos límites. Menor que 5 o mayor que 10 selecciona 2, 3, 4 y 12, que están fuera.'
 #| fig-asp: 0.46
 #| echo: false
 fig_y_o(mi_vector)
 ```
 
-Una forma sencilla de recordar esto:
-
-- **`&` (y lógico):** Solo selecciona valores cuando **todas** las condiciones son verdaderas.
+Una forma sencilla de recordar esto:\
+- **`&` (y lógico):** Solo selecciona valores cuando **todas** las condiciones son verdaderas.\
 - **`|` (o lógico):** Selecciona valores cuando **cualquiera** de las condiciones es verdadera.
-
-En la siguiente simulación puedes ver el valor lógico de cada elemento antes de la selección. Combina dos condiciones con `&` y con `|`, y después reemplaza el 6 por un dato faltante.
-
-{{< datafora seleccion-vectores >}}
-
-Sin datos faltantes, `mi_vector[mi_vector > 5]` devuelve 6, 9 y 12. Con el `NA` también devuelve tres elementos: `NA`, 9 y 12. R no sabe si el valor que falta es mayor que 5, así que no lo descarta. Para conservar solo los que cumplen la condición se usa `which()`.
 
 Cuando trabajas con vectores **nombrados**, puedes seleccionar elementos directamente usando sus nombres. Primero, debes asignar nombres a los elementos del vector. Esto se puede hacer al momento de crearlo o utilizando la función `names()`:
 
@@ -1306,106 +1264,6 @@ valores_altos
 ```{r}
 valores_bajos
 ```
-
-## Funciones propias
-
-Al hablar de las funciones mencionamos que también puedes crear las tuyas. ¿Cuándo conviene hacerlo? Cuando te descubres copiando el mismo cálculo una y otra vez y cambiando solo los datos.
-
-Supongamos que tres distritos registran cuántas personas usan sus bibliotecas y cuántas de ellas son menores de edad, y queremos el porcentaje de menores en cada uno:
-
-```{r}
-round(45 / 180 * 100, 1)
-round(62 / 310 * 100, 1)
-round(28 / 95 * 100, 1)
-```
-
-Las tres líneas hacen lo mismo. Con `function()` guardamos ese cálculo en una función y le ponemos un nombre:
-
-```{r}
-porcentaje = function(parte, total) {
-  round(parte / total * 100, 1)
-}
-```
-
-Entre paréntesis van los **argumentos**, es decir, los datos que la función va a necesitar (`parte` y `total`). Entre llaves va lo que hace con ellos. Al ejecutar este código no aparece ningún resultado, porque solo hemos definido la función. Ahora podemos usarla como cualquier otra:
-
-```{r}
-porcentaje(45, 180)
-```
-
-Y como R opera con vectores, sirve para los tres distritos a la vez:
-
-```{r}
-porcentaje(c(45, 62, 28), c(180, 310, 95))
-```
-
-La ventaja va más allá de escribir menos. **Si mañana decides mostrar dos decimales, haces el cambio en un solo lugar** y se aplica a todos los cálculos. Con líneas copiadas tendrías que corregir cada una, y basta con olvidar una para que el informe mezcle resultados calculados de distinta manera.
-
-Una función hace lo que le pedimos, aunque los datos no tengan sentido:
-
-```{r}
-porcentaje(180, 45)
-```
-
-¿Un 400% de usuarios menores de edad? Invertimos los argumentos y R no tiene cómo saberlo. Por eso, prueba tus funciones primero con un caso cuyo resultado puedas calcular a mano.
-
-## Reproducibilidad del análisis
-
-Un análisis es **reproducible** cuando otra persona, con los mismos datos y el mismo código, obtiene los mismos resultados. Roger Peng [-@peng2011reproducible] propone considerarlo un requisito mínimo para evaluar una investigación, sobre todo cuando repetir el estudio desde cero sería muy costoso o tomaría años.
-
-No hay que confundirlo con **replicar** un estudio, que significa repetirlo con datos nuevos. Si volvemos a ejecutar el código de una encuesta, reproducimos su análisis. Si entrevistamos a otra muestra con el mismo cuestionario, replicamos el estudio.
-
-Parece fácil de cumplir: basta con compartir los archivos. Sin embargo, un equipo de investigadores descargó más de 9000 archivos de R que otros habían compartido junto con los datos de sus estudios, y los ejecutó. El 74% se detuvo por un error [@trisovic2022code]. Entre las causas estaban las carpetas que solo existían en la computadora del autor, los paquetes sin instalar y los objetos que el código nunca creaba.
-
-### Orden de ejecución
-
-El último problema es difícil de notar en tu propia computadora, así que veámoslo con un ejemplo. Calculamos la edad promedio de cuatro personas:
-
-```{r}
-edades = c(23, 35, 41, 29)
-promedio = mean(edades)
-```
-
-Después nos damos cuenta de que faltaba una persona de 62 años y corregimos el vector:
-
-```{r}
-edades = c(23, 35, 41, 29, 62)
-```
-
-¿Cuánto vale ahora `promedio`?
-
-```{r}
-promedio
-```
-
-Sigue siendo 32, el promedio de las cuatro primeras edades. **R no actualiza un objeto cuando cambian los datos con los que se calculó.** Guardó un número y no recuerda de dónde salió. Para obtener el promedio de las cinco personas hay que ejecutar otra vez la línea que lo calcula:
-
-```{r}
-promedio = mean(edades)
-promedio
-```
-
-```{r}
-#| label: fig-orden-ejecucion
-#| fig-cap: "Objetos en el entorno después de cada línea. Tras corregir las edades, el promedio conserva el valor anterior hasta que se calcula de nuevo"
-#| fig-alt: 'Contenido del entorno después de cada línea de código. Al corregir el vector de edades, el objeto promedio sigue en 32 hasta que se vuelve a calcular.'
-#| fig-asp: 0.5
-#| fig-pos: "H"
-#| echo: false
-fig_orden_ejecucion()
-```
-
-En un documento con cincuenta bloques es normal ejecutar unos, corregir otros y volver atrás. El entorno termina guardando objetos de versiones anteriores del código, y el resultado que ves puede ser distinto del que obtendría otra persona al ejecutar el archivo desde la primera línea.
-
-### Comprobaciones antes de compartir
-
-1.  **Reinicia R y ejecuta todo desde el inicio.** En RStudio, el menú **Sesión (Session)** tiene la opción **Reiniciar R (Restart R)**. Generar el documento Quarto cumple la misma función, porque el código se ejecuta en una sesión nueva, sin los objetos que tenías en el entorno. Si el documento se genera, el código contiene todo lo que necesita.
-2.  **Usa rutas relativas.** Una ruta como `"C:/Usuarios/Ana/Documentos/encuesta.csv"` solo existe en la computadora de Ana. Si el archivo está dentro de la carpeta de trabajo, escribe la ruta desde ella: `"datos/encuesta.csv"`. Por la misma razón, evita dejar `setwd()` dentro del documento.
-3.  **Carga todos los paquetes al inicio.** Así, quien lo reciba sabrá desde la primera línea cuáles debe instalar.
-4.  **Conserva los datos originales sin modificar.** Haz las correcciones con código, de modo que quede registrado qué cambiaste.
-5.  **Anota las versiones.** Un paquete puede cambiar con el tiempo y dar otro resultado o un error. `R.version.string` muestra la versión de R, y `packageVersion("psych")`, la de un paquete.
-
-Que un análisis sea reproducible permite revisarlo, pero **no garantiza que esté bien hecho**. Si el código divide entre un total equivocado, todos los que lo ejecuten obtendrán el mismo resultado equivocado. La diferencia es que ahora alguien puede encontrar el error.
 
 ## Flor y sus primeros cálculos en R
 
@@ -1504,8 +1362,6 @@ Los elementos en R representan datos básicos y están asociados a tipos como **
 Los objetos en R son estructuras que almacenan datos y facilitan su organización. Los principales tipos son: **vectores** (secuencia de elementos del mismo tipo), **matrices** (estructuras tabulares del mismo tipo), **listas** (colecciones heterogéneas), **factores** (categorías), y **data frames** (estructuras tabulares donde cada columna puede almacenar diferentes tipos de elementos).
 
 Los vectores son el tipo de objeto más básico en R y contienen elementos del mismo tipo. Se pueden realizar operaciones matemáticas o estadísticas directamente sobre ellos. También es posible filtrar elementos con índices o condiciones lógicas.
-
-Un análisis es reproducible cuando otra persona obtiene los mismos resultados con los mismos datos y el mismo código. Para comprobarlo se reinicia R y se ejecuta el documento completo, desde la primera línea. También ayuda crear funciones propias con `function()` para los cálculos que se repiten.
 
 ## Ejercicios
 
@@ -1619,35 +1475,3 @@ Después escribe: "Aprobó el 40% del curso. Las personas aprobadas obtuvieron u
 i)  Encuentra los tres problemas del código. Puedes ayudarte contando las notas a mano.
 ii) Corrige el código. Usa `length(notas)` para obtener el número de estudiantes.
 iii) Escribe de nuevo las dos oraciones.
-
-### Código {.unnumbered .unlisted}
-
-**12.** Lee este código sin ejecutarlo.
-
-``` r
-precios = c(10, 20, 30)
-total = sum(precios)
-precios = precios * 2
-total
-```
-
-i)  ¿Qué valor muestra la última línea? ¿Por qué?
-ii) ¿Qué línea falta para que `total` corresponda a los precios nuevos, y dónde debe ir?
-
-**13.** Crea una función llamada `variacion` que reciba un valor inicial y un valor final y devuelva el cambio en porcentaje, con un decimal. Pruébala primero con un caso que puedas calcular mentalmente y después con una población que pasó de 8400 a 9150 habitantes. ¿Qué ocurre si inviertes los argumentos?
-
-### Revisión {.unnumbered .unlisted}
-
-**14.** Una compañera te envía este documento y te dice: "En mi computadora funciona perfectamente".
-
-``` r
-setwd("C:/Usuarios/Ana/Escritorio/tesis")
-
-encuesta = read.csv("encuesta.csv")
-describe(encuesta$edad)
-mean(edades_validas)
-```
-
-i)  Encuentra tres razones por las que el código puede fallar en tu computadora.
-ii) ¿Por qué no falla en la suya?
-iii) ¿Qué comprobación habría detectado las tres antes de enviarlo? ¿Hay alguna que esa comprobación no detecte?

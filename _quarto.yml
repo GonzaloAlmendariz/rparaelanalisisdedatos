@@ -13,7 +13,6 @@ project:
     - estilos/enlaces-solucionario.lua
 
 lang: es
-csl: estilos/referencias.csl
 
 book:
   title: "R para el análisis de datos"
@@ -63,7 +62,7 @@ book:
           - text: "EPUB"
             href: R-para-el-análisis-de-datos.epub
 
-bibliography: [references.bib, references-ampliacion.bib]
+bibliography: references.bib
 
 # Encabezado de los capítulos en la web, composición de las páginas del PDF, y
 # diseño de los ejercicios y del solucionario

@@ -45,7 +45,7 @@ satisfaccion = read_csv("datos/satisfaccion.csv")
 
 ### Aplicación {.unnumbered .unlisted}
 
-**6.** La población son los 24 000 estudiantes de la universidad y la muestra, las 600 personas seleccionadas. La unidad de observación es cada estudiante. Las variables son el distrito de residencia (nominal), los minutos que tarda en llegar (continua) y los días de asistencia por semana (discreta).
+**6.** La población son los 24000 estudiantes de la universidad y la muestra, las 600 personas seleccionadas. La unidad de observación es cada estudiante. Las variables son el distrito de residencia (nominal), los minutos que tarda en llegar (continua) y los días de asistencia por semana (discreta).
 
 **7.** La clasificación es la siguiente:
 
@@ -105,22 +105,6 @@ iii) Los vecinos de una manzana se parecen entre sí, y encuestar a uno más agr
 iv) Sí. Al incluir la misma cantidad de personas de cada barrio, ningún barrio queda fuera por azar. La mejora depende de que los barrios opinen distinto, como ocurre en este distrito.
 
 El muestreo por conglomerados sigue siendo una buena opción cuando no existe una lista de personas o cuando el ahorro permite visitar muchas más manzanas.
-
-### Aplicación {.unnumbered .unlisted}
-
-**13.** Ninguno de los cuatro errores se resuelve con más entrevistas, porque el motivo del error seguiría presente:
-
-i)  Cobertura. Quienes no tienen internet no pueden responder, y son precisamente las personas que interesa contar.
-ii) Medición. La pregunta pide admitir una falta, así que muchas personas prefieren negarlo.
-iii) No respuesta. Los hogares en los que nadie está por la mañana son sobre todo aquellos donde todos los adultos trabajan o estudian fuera. Una solución es volver a otra hora o en fin de semana.
-iv) Procesamiento. Los datos se recogieron bien y el error apareció al registrarlos. Se corrige reemplazando el 99 por un valor perdido, como veremos en el capítulo 3.
-
-**14.** El problema está en cómo se formaron los grupos:
-
-i)  Es un estudio observacional, porque cada persona decidió si asistía.
-ii) Una posible confusora es la motivación para buscar trabajo. Quien está más motivado se inscribe con mayor probabilidad y también busca empleo con más insistencia, asista o no al taller. El nivel educativo y el tiempo disponible son otras respuestas razonables.
-iii) Se pueden sortear las 100 vacantes entre los 200 interesados y comparar después a los dos grupos. Todos querían asistir, por lo que la motivación sería parecida en ambos. La conclusión valdría para personas interesadas en los talleres, y no para todos los vecinos.
-iv) Una opción es: "¿Trabajó al menos una hora la semana pasada a cambio de un pago?". Clasificaría como persona sin trabajo a quien estuvo de vacaciones o con licencia esa semana, y como persona con trabajo a quien solo tuvo un encargo de una hora. Lo importante es que la definición se escriba en el informe y sea la misma para los dos grupos.
 
 ## Capítulo 2: Fundamentos de R {.unnumbered}
 
@@ -223,35 +207,6 @@ mean(aprobados)
 
 Con pocos datos, contar a mano es una forma rápida de comprobar el código. Con muchos, se puede probar primero con un vector pequeño cuyo resultado ya se conoce.
 
-### Código {.unnumbered .unlisted}
-
-**12.**
-
-i)  Muestra 60, la suma de los precios originales. `total` guardó ese número antes de que los precios se duplicaran, y R no lo actualiza.
-ii) Falta repetir `total = sum(precios)` después de `precios = precios * 2`. Con esa línea, el resultado es 120.
-
-**13.** Una posible función es esta:
-
-``` r
-variacion = function(inicial, final) {
-  round((final - inicial) / inicial * 100, 1)
-}
-
-variacion(100, 150)
-variacion(8400, 9150)
-variacion(9150, 8400)
-```
-
-El primer caso se calcula mentalmente: de 100 a 150 hay un aumento del 50%. La población aumentó 8.9%. Con los argumentos invertidos, el resultado es -8.2%. No es -8.9% porque el cambio, de 750 habitantes en ambos casos, se divide entre un valor inicial distinto.
-
-### Revisión {.unnumbered .unlisted}
-
-**14.**
-
-i)  La carpeta de `setwd()` solo existe en la computadora de Ana. `describe()` pertenece a un paquete, `psych`, que el código no carga. El objeto `edades_validas` se usa sin haberlo creado.
-ii) Porque su computadora tiene esa carpeta y en su sesión de R siguen el paquete, que cargó antes, y el objeto, que creó con código que no está en el documento.
-iii) Reiniciar R y ejecutar todo desde el inicio habría mostrado que faltan el paquete y el objeto. La carpeta, en cambio, no daría error en la computadora de Ana, porque allí sí existe. Para detectarla hay que revisar las rutas o probar el documento en otra computadora.
-
 ## Capítulo 3: Integración {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -282,7 +237,6 @@ También se puede escribir `mean(ingreso_mensual, na.rm = TRUE)`, que ignora los
 **7.** Las capas de `ggplot2` se unen con `+`, y el código usa `%>%` antes de `geom_boxplot()`. El operador `%>%` sirve para llevar los datos hasta `ggplot()`. A partir de allí se utiliza `+`.
 
 ```{r}
-#| fig-alt: "Tres diagramas de caja del acceso a servicios básicos según el nivel educativo. Las medianas son muy parecidas, cerca de 90%, y en los tres niveles hay valores atípicos por debajo de 50%."
 bienestar %>% 
   ggplot(aes(x = nivel_educativo, y = acceso_a_servicios)) + 
   geom_boxplot() +
@@ -335,7 +289,6 @@ andinos %>%
 
 ```{r}
 #| fig-asp: 0.6
-#| fig-alt: "Cinco líneas ascendentes entre 1952 y 2007. Chile termina con la esperanza de vida más alta, cerca de 79 años, seguido de Ecuador, Colombia, Perú y Bolivia, con 66."
 andinos %>% 
   ggplot(aes(x = year, y = lifeExp, color = country)) +
   geom_line(linewidth = 0.8) +
@@ -381,52 +334,6 @@ i)  Al eliminar las filas, la diferencia es de 4, 281 y 353 soles. Con la regres
 ii) Basta con eliminar las filas cuando los datos se pierden al azar. La regresión ayuda más en la segunda encuesta, como puedes ver en la simulación {{< datafora ref datos-faltantes motivo=educacion trato=estimar >}}.
 iii) En la segunda, la educación explica por qué faltan los datos y se conoce para todas las personas. En la tercera, entre personas con la misma educación también faltan los ingresos más altos, y la regresión no puede saberlo.
 iv) Conviene comparar a quienes respondieron con quienes no lo hicieron en las variables que sí están completas, como la educación, la edad o el distrito. Si los grupos se parecen, la pérdida al azar es más creíble. Aun así, los datos no permiten descartar el tercer caso, porque depende justamente del ingreso que falta.
-
-### Aplicación {.unnumbered .unlisted}
-
-**13.** La unión solo encuentra pareja cuando el texto es idéntico:
-
-i)  Quedan con `NA` el hogar 5, porque "surco" está en minúscula, y el hogar 6, porque Lince no aparece en la segunda tabla.
-ii) `anti_join()` muestra esas dos filas. El primer caso se corrige. En el segundo hay que buscar la población de Lince: la fila es válida y el dato que falta está en la otra tabla.
-iii) Una solución es la siguiente:
-
-```{r}
-hogares = data.frame(
-  hogar = 1:6,
-  distrito = c("Breña", "Surco", "Breña", "Comas", "surco", "Lince"),
-  ingreso = c(2100, 5200, 1800, 1500, 4900, 3100)
-)
-
-poblacion = data.frame(
-  distrito = c("Breña", "Surco", "Comas"),
-  habitantes = c(93400, 409900, 575800)
-)
-
-hogares %>%
-  mutate(distrito = ifelse(distrito == "surco", "Surco", distrito)) %>%
-  left_join(poblacion, by = "distrito") %>%
-  group_by(distrito) %>%
-  summarise(hogares = n(),
-            ingreso_promedio = mean(ingreso),
-            habitantes = first(habitantes))
-```
-
-iv) Probablemente no. `inner_join()` elimina las filas sin pareja y no avisa. El resultado tendría cuatro hogares y ningún `NA`, así que parecería correcto.
-
-**14.**
-
-i)  El código de estudiante. Cualquier persona con acceso a las listas de clase o al sistema de la universidad podría unirlo con los nombres.
-ii) Sí. En una carrera con pocos alumnos puede haber una sola mujer de 34 años en el octavo ciclo. Sus compañeros la reconocerían y sabrían su puntaje.
-iii) Primero se cuentan las personas de cada combinación y después, las combinaciones con una sola:
-
-``` r
-ansiedad %>% 
-  count(carrera, ciclo, sexo, edad) %>% 
-  filter(n == 1) %>% 
-  nrow()
-```
-
-iv) Tres cambios posibles: agrupar las carreras por facultad, con lo que no se podrían comparar carreras. Reemplazar la edad por rangos, con lo que no se podría estudiar el cambio año por año. Quitar el distrito, con lo que no se podría analizar la relación con el lugar de residencia. En todos los casos hay que eliminar el código y volver a contar las combinaciones únicas después del cambio.
 
 ## Capítulo 4: Estadística descriptiva {.unnumbered}
 
@@ -518,7 +425,6 @@ dos_periodos %>%
 
 ```{r}
 #| fig-asp: 0.65
-#| fig-alt: "Dos diagramas de caja por continente, 1952 y 2007. La mediana sube en los cinco. En 2007, África tiene la más baja, cerca de 53 años, y Oceanía la más alta, cerca de 81."
 dos_periodos %>% 
   ggplot(aes(x = continent, y = lifeExp, fill = as.factor(year))) +
   geom_boxplot(outlier.size = 0.8) +
@@ -549,7 +455,6 @@ gapminder_2007 %>%
 
 ```{r}
 #| fig-asp: 0.6
-#| fig-alt: "Gráfico de dispersión de países. La esperanza de vida sube muy rápido con los primeros miles de dólares de PIB per cápita y después casi no aumenta, cerca de 80 años."
 gapminder_2007 %>% 
   ggplot(aes(x = gdpPercap, y = lifeExp)) +
   geom_point(alpha = 0.6, color = "#7486EE") +
@@ -571,35 +476,6 @@ i)  Sube el ingreso de la persona 7 de 2200 a 3000 soles. La media pasa a 1714 y
 ii) Sube el ingreso de la persona 1 de 1000 a 3000 soles. Al pasar de un lado del centro al otro, cambia quién ocupa el lugar del medio: la mediana sube a 1800 y la media, a 1886.
 iii) Acerca los dos extremos al centro en la misma cantidad: la persona 1 pasa a 1400 soles y la persona 7, a 1800. La suma no cambia, así que la media sigue en 1600. La desviación estándar baja a 283. En la simulación {{< datafora ref centro-dispersion >}}, elige a cada una en *Persona* antes de cambiar su ingreso.
 iv) Le falta una medida de dispersión. Dos barrios con la misma media y la misma mediana pueden ser muy distintos: en uno los ingresos se parecen y en el otro hay personas que ganan mucho más que otras.
-
-### Aplicación {.unnumbered .unlisted}
-
-**13.**
-
-i)  En 2023 obtuvo una beca el 5% de los postulantes rurales (10 de 200) y en 2024, el 4% (20 de 500). Disminuyó.
-ii) En 2023 se entregaron 190 becas y 10 fueron para zonas rurales, el 5.3%. En 2024 fueron 20 de 100, el 20%. Aumentó.
-iii) Usa el porcentaje del inciso ii, que pasó de 5.3% a 20%, casi cuatro veces el valor inicial. Omite que el total de becas se redujo de 190 a 100, que hubo más postulantes rurales y que a cada uno le resultó un poco más difícil obtener una beca.
-iv) Disminuyó 1 punto porcentual, de 5% a 4%. En porcentaje es una reducción del 20%, porque $1 / 5 = 0.20$.
-
-**14.**
-
-i)  Un distrito.
-ii) Los adultos mayores pueden concentrarse en distritos antiguos y céntricos, donde los locales de votación quedan cerca y personas de todas las edades votan más. También es posible que en los distritos con muchos adultos mayores los jóvenes voten más que en otros lugares.
-iii) Datos de personas: la edad de cada una y si votó o no, por ejemplo de una encuesta o del registro electoral.
-iv) Una versión posible: "En los distritos con mayor porcentaje de adultos mayores, la participación electoral es más alta. Los datos son de distritos y no permiten saber qué grupos de edad votan más".
-
-**15.**
-
-i)  El 50%: recibe 5000 de los 10 000 soles que suman los cinco ingresos.
-ii) El coeficiente es 0.33.
-
-``` r
-ingresos = c(1000, 1200, 1300, 1500, 5000)
-gini(ingresos)
-```
-
-iii) La desviación estándar no cambia, sigue en 1687 soles, porque las distancias entre los ingresos son las mismas. El coeficiente de Gini baja de 0.33 a 0.27: las mismas diferencias pesan menos cuando el ingreso promedio es más alto.
-iv) La desviación estándar aumenta 20%, de 1687 a 2024 soles. El coeficiente de Gini no cambia, porque cada persona conserva la misma parte del total. La que menos gana recibe 200 soles más y la que más gana, 1000. El reparto en porcentaje es el mismo y la distancia en soles es mayor, así que un informe debería mencionar las dos cosas.
 
 ## Capítulo 5: Probabilidad {.unnumbered}
 
@@ -674,7 +550,7 @@ La dispersión simulada (1.06) es muy cercana a la que indica la fórmula del er
 1 - pbinom(209, size = 350, prob = 0.5)
 ```
 
-> Si la mitad del electorado apoyara al partido A, en una muestra de 350 votantes se esperarían alrededor de 175 a favor. La encuesta encontró 210, es decir, 35 más. La probabilidad de obtener 210 o más en ese escenario es de 0.0001, aproximadamente 1 de cada 10 000 muestras. El azar del muestreo difícilmente explica el resultado, por lo que los datos no respaldan la opinión del analista.
+> Si la mitad del electorado apoyara al partido A, en una muestra de 350 votantes se esperarían alrededor de 175 a favor. La encuesta encontró 210, es decir, 35 más. La probabilidad de obtener 210 o más en ese escenario es de 0.0001, aproximadamente 1 de cada 10000 muestras. El azar del muestreo difícilmente explica el resultado, por lo que los datos no respaldan la opinión del analista.
 
 Se escribe 209 porque `pbinom()` incluye el valor indicado: al restar la probabilidad de 209 o menos queda la de 210 o más. El capítulo 6 convierte este razonamiento en un contraste de hipótesis.
 
@@ -698,7 +574,6 @@ min(internet$tiempo)
 
 ```{r}
 #| fig-asp: 0.55
-#| fig-alt: "Histograma de las horas semanales en redes sociales. La mayoría está entre 15 y 25 horas, con una cola hacia la derecha que pasa de 40."
 internet %>% 
   ggplot(aes(x = tiempo)) +
   geom_histogram(binwidth = 2, fill = "#7486EE", color = "white") +
@@ -722,23 +597,6 @@ iii) La media y el error estándar son correctos. La segunda oración no lo es, 
 iv) Esta es una versión posible:
 
 > En el centro hay dos grupos de edad muy distintos, jóvenes y adultos mayores. La edad media es de 50 años, con un error estándar de 3.9, pero casi nadie tiene esa edad. Por eso conviene presentar por separado la edad media de cada grupo.
-
-### Aplicación {.unnumbered .unlisted}
-
-**13.** Las dos probabilidades usan los mismos 48 estudiantes y cambian el total con el que se comparan:
-
-i)  $P(\text{pensó} \mid \text{trabaja}) = 48/120 = 0.40$: el 40% de los estudiantes que trabajan ha pensado en dejar los estudios. $P(\text{trabaja} \mid \text{pensó}) = 48/104 \approx 0.46$: el 46.2% de quienes lo han pensado trabaja.
-ii) No. La probabilidad de haberlo pensado es de $104/400 = 0.26$ en el conjunto y de 0.40 entre quienes trabajan. Si fueran independientes, serían iguales.
-iii) No. Es el 46.2%, menos de la mitad. Lo que sí muestran los datos es que pensar en dejar los estudios es más frecuente entre quienes trabajan (40%) que entre quienes no trabajan ($56/280$, 20%).
-iv) Serían $\frac{120}{400} \times \frac{104}{400} \times 400 = 31.2$. En la muestra hay 48.
-
-**14.** De los 2000 estudiantes, 200 abandonan y el modelo detecta a 160. De los 1800 restantes señala por error a 270. La lista tiene 430 estudiantes, y abandonará el 37.2%:
-
-```{r}
-160 / (160 + 270)
-```
-
-La respuesta sobre su uso depende de lo que cuesta equivocarse. Ofrecer tutorías a 270 estudiantes que no iban a abandonar cuesta dinero, pero no los perjudica. Retirarles la beca sí los perjudica, y ocurriría con casi dos de cada tres personas de la lista.
 
 ## Capítulo 6: Estadística inferencial {.unnumbered}
 
@@ -841,35 +699,6 @@ iv) No rechazar $H_0$ no demuestra que sea cierta, y menos con un poder tan bajo
 
 > Con 300 encuestas no hallamos evidencia suficiente de que el apoyo supere el 60%. La encuesta tenía un poder de 55% para detectar un apoyo real de 65%, por lo que este resultado no permite descartarlo.
 
-### Aplicación {.unnumbered .unlisted}
-
-**13.** El cálculo muestra que la encuesta era pequeña para la diferencia que interesaba:
-
-```{r}
-# Hogares necesarios en cada encuesta
-power.prop.test(p1 = 0.40, p2 = 0.48, power = 0.80)$n
-
-# Poder con 150 hogares por encuesta
-power.prop.test(n = 150, p1 = 0.40, p2 = 0.48)$power
-
-# Margen de error con 150 hogares
-1.96 * sqrt(0.5 * 0.5 / 150)
-```
-
-i)  Se necesitan 604 hogares en cada encuesta.
-ii) El poder es de 28.6%. Aunque el acceso hubiera aumentado 8 puntos, siete de cada diez encuestas como esta no lo detectarían.
-iii) Es de 8 puntos porcentuales, tan grande como el cambio que se quiere medir.
-iv) Esta es una versión posible:
-
-> Con 150 hogares por encuesta no encontramos evidencia suficiente de un cambio en el acceso a internet. La muestra tenía pocas posibilidades de detectar un aumento de 8 puntos, por lo que este resultado no permite descartarlo.
-
-**14.** Solo la segunda es correcta:
-
-i)  Incorrecta. El valor p se calcula suponiendo que la hipótesis nula es cierta, así que no puede medir la probabilidad de que lo sea.
-ii) Correcta. Es la definición del valor p.
-iii) Incorrecta. El valor p no informa el tamaño de la diferencia. Hay que mirar la diferencia y su intervalo de confianza.
-iv) Incorrecta. La probabilidad de obtener otro resultado significativo es el poder del nuevo estudio, que depende de la diferencia real y del tamaño de la muestra.
-
 ## Capítulo 7: Comparación de grupos {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -952,7 +781,6 @@ El intervalo del 95% va de -156 a 508 soles. Como incluye el cero, no hay eviden
 
 ```{r}
 #| fig-asp: 0.45
-#| fig-alt: "Dos diagramas de caja de la satisfacción con el gobierno local. En la zona rural la mediana es 5 y los valores van de 1 a 10. En la urbana es 4 y los valores están más concentrados."
 satisfaccion %>% 
   ggplot(aes(x = zona, y = satisfaccion)) +
   geom_boxplot(fill = "#D5DAFA", width = 0.5) +
@@ -992,7 +820,6 @@ sum(diferencias < 0)
 
 ```{r}
 #| fig-asp: 0.5
-#| fig-alt: "Histograma del cambio en el puntaje. La mayoría de los estudiantes subió entre 7 y 14 puntos, y unos pocos bajaron."
 ggplot(tibble(diferencias), aes(x = diferencias)) +
   geom_histogram(binwidth = 3, fill = "#7486EE", color = "white") +
   labs(x = "Cambio en el puntaje", y = "Estudiantes")
@@ -1025,44 +852,6 @@ iii) El valor p baja a 0.005 y el intervalo va de 0.6 a 3.4 horas. La diferencia
 iv) Esta es una versión posible:
 
 > El estudio A estima con precisión una diferencia pequeña, de 0.2 a 0.8 horas por semana. El estudio B es compatible con que no haya diferencia y también con una de más de 5 horas, así que se necesita una muestra más grande antes de sacar una conclusión.
-
-### Aplicación {.unnumbered .unlisted}
-
-**13.** Las dos variables se comparan en desviaciones estándar:
-
-```{r}
-library(effectsize)
-
-cohens_d(satisfaccion ~ zona, data = satisfaccion)
-cohens_d(ingreso ~ zona, data = satisfaccion)
-```
-
-i)  La *d* de la satisfacción es 1.23 y la del ingreso, 0.14.
-ii) La de la satisfacción es mucho más grande. No tiene sentido comparar 1.8 puntos de satisfacción con 160 soles, porque son unidades distintas. La *d* permite hacer esa comparación.
-iii) Van de -0.14 a 0.41. Los datos son compatibles con que no haya diferencia, con un ingreso algo menor en la zona rural y con uno moderadamente mayor.
-iv) Esta es una versión posible:
-
-> La satisfacción con el gobierno local es mayor en la zona rural (5.5 puntos) que en la urbana (3.7). La diferencia es de 1.8 puntos (IC del 95%: 1.4 a 2.3) y equivale a 1.2 desviaciones estándar. En el ingreso no encontramos evidencia de una diferencia. La que hay en la muestra es pequeña (0.14 desviaciones estándar) y su intervalo incluye el cero.
-
-**14.** Una diferencia significativa entre 12 no sorprende, aunque en la población no haya ninguna:
-
-```{r}
-# Probabilidad de al menos una diferencia falsa en 12 pruebas
-1 - 0.95^12
-
-# Límite de Bonferroni
-0.05 / 12
-
-# Método de Holm
-p.adjust(c(0.001, 0.012, 0.020, 0.040, 0.300), method = "holm")
-```
-
-i)  Es de 46%, casi una de cada dos veces.
-ii) No. El valor p tendría que ser menor que 0.0042 y es 0.03.
-iii) Antes del ajuste son cuatro. Después son dos, las que tenían valores p de 0.001 y 0.012, que pasan a 0.005 y 0.048.
-iv) Esta es una versión posible:
-
-> Comparamos 12 aspectos entre estudiantes que desayunan y que no desayunan. Solo la nota de matemática mostró una diferencia con un valor p menor que 0.05 ($p = 0.03$), y deja de ser significativa al tomar en cuenta el número de comparaciones. Es un resultado exploratorio que habría que comprobar con otros estudiantes. Como el estudio es observacional, tampoco permitiría afirmar que desayunar mejora las notas.
 
 ## Capítulo 8: Regresión {.unnumbered}
 
@@ -1134,7 +923,6 @@ En la zona rural, que es el grupo de referencia, 1000 soles más de ingreso se a
 
 ```{r}
 #| fig-asp: 0.6
-#| fig-alt: "Gráfico de dispersión con una recta ascendente. El ingreso esperado sube de unos 1900 a los 18 años a unos 4300 a los 65."
 personas = read_csv("datos/glosario.csv")
 
 personas %>% 
@@ -1154,7 +942,6 @@ summary(modelo_ingreso)
 ```{r}
 #| fig-asp: 0.7
 #| r_base: true
-#| fig-alt: "Residuos según los valores ajustados. Los puntos se reparten alrededor de cero sin un patrón claro y la línea de tendencia es casi horizontal."
 plot(modelo_ingreso, which = 1)
 ```
 
@@ -1180,7 +967,6 @@ modelo_log = lm(lifeExp ~ log(gdpPercap), data = gapminder_2007)
 
 ```{r}
 #| fig-asp: 0.6
-#| fig-alt: "La dispersión de países con dos líneas. La recta gris queda lejos de los puntos en los dos extremos. La curva magenta, del modelo con logaritmo, sube rápido al inicio, luego despacio, y sigue mejor los puntos."
 gapminder_2007 %>% 
   ggplot(aes(x = gdpPercap, y = lifeExp)) +
   geom_point(alpha = 0.5, color = "#7486EE") +
@@ -1195,7 +981,6 @@ gapminder_2007 %>%
 ```{r}
 #| fig-asp: 0.7
 #| r_base: true
-#| fig-alt: "Residuos según los valores ajustados. La línea de tendencia sube y luego baja, lo que indica que la relación no es lineal."
 plot(modelo_lineal, which = 1)
 ```
 
@@ -1230,42 +1015,3 @@ iii) El precio esperado baja lo mismo en ambas: 2.2 unidades, es decir, 22 000 T
 iv) Esta es una versión posible:
 
 > En las dos ciudades, cada kilómetro adicional se asocia con una reducción de 22 000 TWD por metro cuadrado en el precio esperado. En la ciudad B la relación es más fuerte: la distancia explica casi toda la variación del precio. En la A explica menos de la mitad, y el resto depende de otras características.
-
-### Aplicación {.unnumbered .unlisted}
-
-**14.** El mismo modelo da un intervalo para el promedio y otro para una vivienda:
-
-```{r}
-modelo = lm(price_twd_msq ~ log(dist_to_mrt_m) + n_convenience + 
-              house_age_years, data = casas)
-
-vivienda = data.frame(dist_to_mrt_m = 1500, n_convenience = 2,
-                      house_age_years = "30 to 45")
-
-predict(modelo, vivienda, interval = "confidence")
-predict(modelo, vivienda, interval = "prediction")
-
-# Con 40 tiendas
-vivienda$n_convenience = 40
-predict(modelo, vivienda)
-range(casas$n_convenience)
-```
-
-i)  El precio estimado es de 8.2. El promedio de las viviendas con esas características está entre 7.5 y 8.8, y el precio de una de ellas, entre 2.8 y 13.5.
-ii) Usó el intervalo de confianza, que se refiere al promedio. Para una vivienda corresponde el de predicción, y 12 está dentro. El precio es más alto que el promedio, pero el modelo no permite decir que sea inusual.
-iii) El modelo estima 16.8. Ninguna vivienda de la base tiene más de diez tiendas cerca, así que es una extrapolación: ningún dato respalda ese precio.
-iv) Esta es una versión posible:
-
-> Comparamos el precio de 414 viviendas. Entre viviendas a la misma distancia del metro y de antigüedad similar, las que tienen una tienda más cerca cuestan en promedio unos 2300 dólares taiwaneses más por metro cuadrado (IC del 95%: 1100 a 3500). El modelo explica poco más de la mitad de la variabilidad del precio. No incluye otras características, como el tamaño o el estado de la vivienda, y no demuestra que abrir una tienda aumente los precios.
-
-**15.** El número de estudiantes es alto, pero el programa se asignó a pocos colegios:
-
-i)  Los colegios. Todos los estudiantes de un mismo colegio están en la misma situación: 6 colegios tuvieron el programa y 6 no.
-ii) No se cumple la independencia de los errores, porque los estudiantes de un colegio comparten docentes, recursos y entorno. El error estándar calculado es demasiado pequeño, así que el intervalo de 3.1 a 4.9 es más estrecho de lo que corresponde. Los 4 puntos siguen siendo la diferencia observada.
-iii) Con una columna que identifique el colegio:
-
-``` r
-nlme::lme(puntaje ~ programa, random = ~ 1 | colegio, data = lectura)
-```
-
-iv) La segunda. Más estudiantes en los mismos colegios mejoran el promedio de cada uno, pero siguen siendo 12 colegios, y la diferencia puede deberse a cómo eran antes del programa. Con 12 colegios nuevos se duplica el número de unidades que se comparan, aunque el total de estudiantes sea menor.

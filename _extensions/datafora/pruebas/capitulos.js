@@ -86,88 +86,7 @@ const CASOS = [
   ["solucionario", "datos-faltantes", { motivo: "educacion", trato: "estimar" }, "| Más educación, menos respuestas | 2190 | 2460", ["2460"]],
   ["solucionario", "datos-faltantes", { motivo: "ingreso" }, "| Más ingreso, menos respuestas | 2118 | 2296", ["2118", "2471"]],
   ["solucionario", "datos-faltantes", { motivo: "ingreso", trato: "estimar" }, "| Más ingreso, menos respuestas | 2118 | 2296", ["2296"]],
-  ["prob", "probabilidad-condicional", {}, "pasa de 32.1% a 79.4%", ["32.1 %", "90.0 %"]],
-  ["prob", "probabilidad-condicional", { base: 0.3 }, "270 de los 340 hogares identificados", ["340", "79.4 %"]],
-  ["regr", "prediccion", {}, "entre 11.4 y 12.9, y el de una vivienda, entre 6.6 y 17.7", ["11.4 a 12.9", "6.6 a 17.7"]],
-  ["regr", "prediccion", { ver: "nuevas" }, "De las 364 viviendas nuevas, el 95.6%", ["364", "95.6 %"]],
-  ["regr", "prediccion", { n: 200 }, "(11.7 a 12.5) y el de una vivienda casi no cambia (6.8 a 17.3)", ["11.7 a 12.5", "6.8 a 17.3"]],
-  ["comp", "comparar-medias", { dif: 0.5, ver: "efecto" }, "un valor p de 0.601 con 20 personas por grupo", ["0.601", "0.17"]],
-  ["comp", "comparar-medias", { dif: 0.5, n: 500, ver: "efecto" }, "de 0.009 con 500", ["0.009", "0.17"]],
-  ["inf", "comparar-medias", { n: 65, ver: "repetir" }, "Con 65 personas por grupo la detectan 801 estudios", ["801 de 1000"]],
-  ["inf", "comparar-medias", { ver: "repetir" }, "con 20, solo 321", ["321 de 1000"]],
-  ["fundamentos", "no-respuesta", {}, "Sin ponderar, la estimación es de 51.5%", ["51.5 %"]],
-  ["fundamentos", "no-respuesta", { ponderar: true }, "Con los ponderadores vuelve a 59.5%", ["59.5 %"]],
-  ["fundamentos", "no-respuesta", { ponderar: true, motivo: "distinto" }, "la estimación ponderada queda en 47.9%", ["47.9 %"]],
-  ["statdesc", "desigualdad", {}, "reciben el 20% del total", ["0.40", "20.0 %", "60.0 %"]],
-  ["statdesc", "desigualdad", { h1: 800, h2: 800, h3: 800, h4: 800, h5: 2800 }, "el coeficiente baja de 0.40 a 0.27", ["0.27"]],
-  ["statdesc", "desigualdad", { h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }, "recibe el 33.3% y no el 60%", ["0.40", "33.3 %"]],
-  ["statdesc", "grupos-personas", { ver: "personas" }, "Si juntamos a todas las personas sin distinguir su distrito, la pendiente es de 0.8", ["1.1", "−1.4", "0.8"]],
-  ["regr", "observaciones-agrupadas", {}, "un intervalo de 2.5 a 6.2 puntos", ["2.5 a 6.2", "\u22121.4 a 10.2"]],
-  ["regr", "observaciones-agrupadas", { ver: "mil" }, "solo en el 52.8% de los casos y los del multinivel, en el 95.4%", ["52.8", "95.4"]],
-  ["statdesc", "percentiles", {}, "es 79.8 años y 127 de los 142 países", ["79.8", "127 de 142"]],
-  ["statdesc", "percentiles", { datos: "veinte" }, "El rango pasa de 12.4 a 21", ["12.4"]],
-  ["statdesc", "percentiles", { datos: "veinte", max: 22 }, "el rango intercuartílico sigue en 3.1", ["21.0", "3.1"]],
-  ["fundamentos", "asignacion-azar", {}, "es de 2.2 puntos, y 1.5 de ellos", ["2.2", "1.5"]],
-  ["fundamentos", "asignacion-azar", { forma: "azar" }, "Con la asignación al azar es de 0.9", ["0.9"]],
-  ["fundamentos", "asignacion-azar", { ver: "mil" }, "se reparten alrededor de 2.5", ["2.5", "1.0"]],
-  ["fundamentos", "medicion", { n: 200 }, "el promedio de 200 respuestas es 1299 soles", ["1299"]],
-  ["fundamentos", "medicion", { fuera: 0, varia: 450, n: 8 }, "el promedio de las primeras ocho es 1516", ["1516"]],
-  ["fundamentos", "medicion", { fuera: 0, varia: 450, n: 200 }, "el de las 200 es 1774", ["1774"]],
-  ["regr", "determinacion", {}, "baja de 606 a 341, una reducción del 44%", ["606", "341", "44"]],
-  ["regr", "determinacion", { max: 2.5 }, "o menos, la reducción es del 26%", ["26"]],
-  ["regr", "determinacion", { ver: "variables", k: 20 }, "$R^2$ pasa de 43.7% a 70.8%", ["70.8 %"]],
-  ["regr", "determinacion", { ver: "variables", k: 20 }, "ajustado baja de 42.2% a 36.6%", ["36.6 %"]],
-  ["regr", "pendiente-muestras", {}, "la desviación estándar de las pendientes es 0.34", ["0.34"]],
-  ["regr", "pendiente-muestras", { n: 200 }, "por muestra baja a 0.16", ["0.16"]],
-  ["regr", "pendiente-muestras", { rel: "no" }, "en 5 de las 100 muestras el valor p", ["5"]],
-  ["regr", "regresion-logistica", { ver: "recta" }, "un interés de 0 y de 107% a quien", ["107 %"]],
-  ["regr", "regresion-logistica", {}, "multiplica las odds por 1.98", ["1.98"]],
-  ["regr", "regresion-logistica", {}, "al pasar de 5 a 6 aumenta 16.5 puntos", ["16.5"]],
-  ["regr", "regresion-logistica", { x: 8.5 }, "al pasar de 8.5 a 9.5, solo 4.1", ["4.1"]],
-  ["comp", "chi-cuadrado", { n: 200 }, "La $V$ es de 0.14 en ambos casos", ["0.14"]],
-  ["comp", "chi-cuadrado", {}, "con 200 personas y 0.006 con 500", ["0.006", "0.14"]],
-  ["inf", "normalidad", {}, "rechaza la normalidad solo en el 61% de las muestras", ["61 %"]],
-  ["inf", "normalidad", {}, "incluye la media en el 83%, lejos", ["83 %"]],
-  ["inf", "normalidad", { i: 7 }, "el intervalo incluye la media en el 94%", ["94 %"]],
-  ["prob", "funciones-probabilidad", {}, "acumulada hasta 180 cm es de 69.15%", ["69.15 %"]],
-  ["prob", "funciones-probabilidad", { fn: "q" }, "le corresponde una altura de 187.82 cm", ["187.82"]],
   ["prob", "funciones-probabilidad", { fn: "d" }, "El valor es 0.035.", ["0.035"]],
-  ["integración", "union-tablas", {}, "el promedio de satisfacción es 3.40", ["3.40"]],
-  ["integración", "union-tablas", { fn: "inner" }, "el promedio sube a 3.50", ["3.50"]],
-  ["integración", "union-tablas", { tabla: "repetida" }, "con Ate repetido baja a 3.14", ["3.14"]],
-  ["fundamentosR", "operaciones-vectores", { con: "corto" }, "el total es 69 y no aparece", ["69"]],
-  ["fundamentosR", "seleccion-vectores", {}, "devuelve 6, 9 y 12.", ["6, 9 y 12"]],
-  ["fundamentosR", "seleccion-vectores", { falta: true }, "tres elementos: `NA`, 9 y 12", ["NA, 9 y 12"]],
-  ["regr", "regresion-polinomica", {}, "se equivoca en 0.98 puntos con la muestra y en 1.30", ["0.98", "1.30"]],
-  ["regr", "regresion-polinomica", { grado: 9 }, "baja a 0.70 y el de los casos nuevos sube a 1.99", ["0.70", "1.99"]],
-  ["inf", "intervalo-prueba", {}, "el intervalo va de 1.73 a 2.01 y contiene el valor 2", ["1.73", "2.01", "0.072"]],
-  ["inf", "intervalo-prueba", { n: 1200 }, "el intervalo va de 1.84 a 1.90", ["1.84", "1.90"]],
-  ["statdesc", "cambio-porcentual", { a: 97, b: 24.2 }, "Disminuyó **72.8 puntos porcentuales**", ["72.8", "75.1"]],
-  ["statdesc", "cambio-porcentual", {}, "el aumento es de 2 puntos porcentuales y también es del 50%", ["2 puntos", "50"]],
-  ["prob", "valor-z", {}, "su nota está 1.50 desviaciones estándar por encima de la media, y en Lectura, 0.67", ["1.50", "0.67", "93.3"]],
-  ["regr", "grafico-coeficientes", {}, "El coeficiente por metro es -0.0016", ["−0.0016", "−11.2"]],
-  ["regr", "grafico-coeficientes", { dist: "km" }, "Por kilómetro, el coeficiente es -1.57", ["−1.57", "−11.2"]],
-  ["integración", "eleccion-grafico", { ver: "grupos" }, "La barra de África llega a 2850", ["2850", "52 países"]],
-  ["inf", "distribucion-t", {}, "el intervalo del 95% suma y resta 2.78 errores estándar", ["2.78", "1.96", "87.8"]],
-  ["inf", "distribucion-t", { n: 30 }, "el valor $t$ baja a 2.05 y ese porcentaje sube a 94.0%", ["2.05", "94.0"]],
-  ["statdesc", "division-n-1", {}, "el promedio de las varianzas es 74.7 al dividir entre $n$ y 99.6", ["74.7"]],
-  ["inf", "revision-repetida", {}, "se detiene con 120 participantes y un valor p de 0.032", ["120", "0.032", "0.117", "19.5"]],
-  ["inf", "intervalo-proporcion", {}, "ese valor en el 78.2% de las muestras de 30 personas, y el de Wilson, en el 93.9%", ["78.2", "93.9"]],
-  ["regr", "regresion-poisson", {}, "multiplica el promedio de reuniones por 1.29", ["1.29"]],
-  ["regr", "regresion-poisson", { ver: "varianza", varia: 4 }, "de 1.28 a 1.37 para la razón de tasas", ["1.32"]],
-  ["comp", "efecto-estudios", {}, "Solo 161 obtienen un valor p menor que 0.05, y el promedio de esos es de 2.3 horas", ["161 de 1000", "2.3 horas", "1.0 hora"]],
-  ["comp", "efecto-estudios", { ver: "sig", n: 150 }, "el promedio de los significativos baja a 1.1 horas", ["1.1 horas"]],
-  ["comp", "regresion-media", {}, "Su promedio sube de 33.8 a 39.8 puntos", ["33.8", "39.8"]],
-  ["comp", "regresion-media", { efecto: 5, compara: true }, "el grupo que participa mejora 11.2 puntos y el otro, 5.8", ["11.2", "5.8", "5.4"]],
-  ["statdesc", "barras-dos-variables", {}, "En el nivel medio hay 27 países de África", ["Media: 27", "Baja: 94.7 %"]],
-  ["fundamentos", "tipos-variables", {}, "La media de los códigos pasa de 2.55 a 2.15", ["2.55"]],
-  ["fundamentos", "tipos-variables", { codigos: "b" }, "La media de los códigos pasa de 2.55 a 2.15", ["2.15"]],
-  ["fundamentos", "tipos-variables", { variable: "voto" }, "la media es la proporción de personas que votaron, 0.70", ["0.70"]],
-  ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
-  ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
-  ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],
-  ["inf", "intervalos-confianza", { n: 1000 }, "el margen es de 3 puntos en una población de 34 millones", ["±3.0 puntos"]],
-  ["inf", "intervalos-confianza", { n: 1000, N: 2000 }, "de 2.1 en una de 2000", ["±2.1 puntos"]],
   ["solucionario", "centro-dispersion", { x7: 3000 }, "La media pasa a 1714 y la mediana sigue en 1600", ["1714", "1600"]],
   ["solucionario", "centro-dispersion", { x1: 3000 }, "la mediana sube a 1800 y la media, a 1886", ["1800", "1886"]],
   ["solucionario", "centro-dispersion", { x1: 1400, x7: 1800 }, "La desviación estándar baja a 283", ["1600", "283"]],
@@ -199,11 +118,14 @@ for (const [archivo, id, cambios, frase, cifras] of CASOS) {
   const lectura = sim.lectura(e, d).replaceAll("\u00a0", " ");
   for (const c of cifras) if (!vistas.includes(c) && !lectura.includes(c)) fallas.push(`${archivo}, ${id} ${JSON.stringify(cambios)}: el texto cita ${c} y la simulación muestra ${vistas.join(", ")}`);
 }
-// Cada simulación se inserta una sola vez en los capítulos y tiene sus dos resultados para el PDF
+// Una simulación se inserta como máximo una vez en los capítulos y tiene sus dos resultados para el PDF.
+// Las que no están en un capítulo se abren desde la página de la Datáfora
+const sinColocar = [];
 const todo = fs.readdirSync(".").filter((f) => f.endsWith(".qmd")).map((f) => fs.readFileSync(f, "utf8")).join("\n");
 for (const id in SIMS) {
   const veces = [...todo.matchAll(new RegExp(`\\{\\{< datafora ${id}(?: fijo| breve)? >\\}\\}`, "g"))].length;
-  if (veces !== 1) fallas.push(`${id} aparece ${veces} veces en los capítulos`);
+  if (veces > 1) fallas.push(`${id} aparece ${veces} veces en los capítulos`);
+  if (!veces) sinColocar.push(id);
   if (!fs.existsSync(`images/datafora/${id}.png`)) fallas.push(`${id} no tiene images/datafora/${id}.png`);
 }
 // La portada y el índice siguen el orden en que las simulaciones aparecen en cada capítulo
@@ -215,3 +137,4 @@ for (const [pagina, lista] of Object.entries(paginas)) {
 }
 if (fallas.length) { console.error(fallas.join("\n")); process.exit(1); }
 console.log(`${CASOS.length} cifras comprobadas en los capítulos`);
+if (sinColocar.length) console.log(`${sinColocar.length} simulaciones solo en la página de la Datáfora`);

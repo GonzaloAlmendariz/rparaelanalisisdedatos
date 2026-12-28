@@ -7,9 +7,7 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
-source("estilos/conceptos.R")
 source("estilos/figuras.R")
-source("estilos/ampliacion.R")
 ```
 
 # Estadística descriptiva
@@ -57,11 +55,11 @@ Se generan resúmenes numéricos a partir de variables cuantitativas, ya sean co
 
 -   **Medidas de posición:** Ubican un valor dentro del conjunto de datos en función de su orden
 
--   **Medidas de forma:** Caracterizan la estructura de la distribución en términos de simetría (asimetría) y de valores extremos (curtosis).
+-   **Medidas de forma:** Caracterizan la estructura de la distribución en términos de simetría (asimetría) y concentración (curtosis).
 
 ### Medidas de tendencia central
 
-Las medidas de tendencia central son estadísticas que describen el valor alrededor del cual tienden a concentrarse los datos [@agresti2018, sec. 3.2]. Su propósito es identificar un punto representativo que sintetice el comportamiento general de la variable.
+Las medidas de tendencia central son estadísticas que describen el valor alrededor del cual tienden a concentrarse los datos. Su propósito es identificar un punto representativo que sintetice el comportamiento general de la variable.
 
 **Media**
 
@@ -96,7 +94,6 @@ Esto puede observarse en el siguiente gráfico, que muestra la distribución de 
 ```{r}
 #| label: fig-media
 #| fig-cap: "La media como punto de equilibrio de la esperanza de vida, 2007"
-#| fig-alt: 'Histograma de la esperanza de vida con una línea en la media, 67.0 años. Los 57 países que están por debajo suman 742 años de distancia y los 85 que están por encima suman otros 742.'
 #| fig-asp: 0.52
 #| echo: false
 media_vida <- mean(gapminder_2007$lifeExp)
@@ -127,7 +124,6 @@ El siguiente gráfico muestra la distribución de la esperanza de vida en 2007, 
 ```{r}
 #| label: fig-mediana
 #| fig-cap: "La mediana como división de los países en dos mitades, 2007"
-#| fig-alt: 'El mismo histograma con una línea en la mediana, 71.9 años. A cada lado quedan 71 países, la mitad de los datos.'
 #| fig-asp: 0.48
 #| echo: false
 fig_mitades(gapminder_2007)
@@ -144,7 +140,6 @@ La **mediana**, al dividir los datos en dos mitades iguales, es una medida **rob
 ```{r}
 #| label: fig-media-mediana
 #| fig-cap: "Posición de la media y de la mediana en una distribución asimétrica"
-#| fig-alt: 'Histograma con más países a la derecha. La media, 67.0, está a la izquierda de la mediana, 71.9, porque los países con menor esperanza de vida la llevan hacia ese lado.'
 #| fig-asp: 0.48
 #| echo: false
 histo_vida +
@@ -163,7 +158,6 @@ El siguiente ejemplo lo muestra con siete personas. Cuando el ingreso más alto 
 ```{r}
 #| label: fig-atipico
 #| fig-cap: "Efecto de un valor atípico en la media y la mediana del ingreso de siete personas (datos de ejemplo)"
-#| fig-alt: 'Ingresos de siete personas. Sin valor atípico, la media y la mediana son 1600 soles. Cuando una de ellas gana cerca de 9000, la media sube a 2571 y la mediana sigue en 1600.'
 #| fig-asp: 0.62
 #| echo: false
 sin <- c(1000, 1200, 1400, 1600, 1800, 2000, 2200)
@@ -198,7 +192,6 @@ Sin embargo, la **mediana** también tiene sus propias limitaciones. Su cálcul
 ```{r}
 #| label: fig-escala
 #| fig-cap: "Media y mediana de 1000 respuestas. Cada figura representa a 50 personas"
-#| fig-alt: 'Respuestas en una escala de 1, muy insatisfecho, a 4, muy satisfecho. Doce de las veinte figuras están en 1. La mediana es 1 y la media, 1.65.'
 #| fig-asp: 0.485
 #| echo: false
 fig_escala()
@@ -212,7 +205,7 @@ La moda se define como el valor que ocurre con mayor frecuencia en un conjunto d
 
 ### Medidas de dispersión
 
-Las medidas de dispersión son estadísticas que describen la variabilidad o dispersión de un conjunto de datos [@agresti2018, sec. 3.3]. Mientras que las medidas de tendencia central, como la media y la mediana, nos indicaban un valor central que representa el "centro" de los datos, las medidas de dispersión nos muestran qué tan alejados o agrupados están los datos en relación con ese valor central. Es decir, permiten evaluar el grado de concentración o dispersión de los datos alrededor de la referencia representativa.
+Las medidas de dispersión son estadísticas que describen la variabilidad o dispersión de un conjunto de datos. Mientras que las medidas de tendencia central, como la media y la mediana, nos indicaban un valor central que representa el "centro" de los datos, las medidas de dispersión nos muestran qué tan alejados o agrupados están los datos en relación con ese valor central. Es decir, permiten evaluar el grado de concentración o dispersión de los datos alrededor de la referencia representativa.
 
 **Rango**
 
@@ -251,7 +244,6 @@ Para cada país en nuestro conjunto de datos, calculamos qué tan lejos está su
 ```{r}
 #| label: fig-distancia-media
 #| fig-cap: "Distancia de cada país a la media mundial, 2007"
-#| fig-alt: 'Cada país es un punto unido por una línea a la media mundial, 67 años. Las distancias más largas corresponden a los países con menor esperanza de vida.'
 #| fig-asp: 0.75
 media_mundial = mean(gapminder_2007$lifeExp)
 
@@ -276,7 +268,6 @@ Sin embargo, si simplemente sumáramos estas diferencias, las positivas y las ne
 ```{r}
 #| label: fig-desviaciones-cuadrado
 #| fig-cap: "Desviación respecto a la media y su cuadrado en cuatro países, 2007"
-#| fig-alt: 'Distancia a la media de cuatro países, dibujada como el lado de un cuadrado. En Chile la distancia es 11.5 y su cuadrado, 133.3. En Bolivia son -1.5 y 2.1. Las distancias grandes aumentan mucho más al elevarse al cuadrado.'
 #| fig-asp: 0.86
 #| echo: false
 paises <- data.frame(en = c("Chile", "Haiti", "Peru", "Bolivia"),
@@ -327,7 +318,7 @@ var(gapminder_2007$lifeExp)
 
 Un detalle: `var()` y `sd()` dividen entre $n - 1$ y no entre $n$, porque están pensadas para muestras. Con 142 países la diferencia es mínima.
 
-Sin embargo, la varianza tiene un problema: no es tan fácil de interpretar directamente porque está en unidades "cuadradas". Sabemos que una menor varianza indica menos variación y una mayor varianza indica más, pero al elevar al cuadrado las diferencias, hemos "inflado" estos valores. Para corregir esto, le sacamos la raíz cuadrada a la varianza, lo que nos da la **desviación estándar**. La desviación estándar nos dice cuánto suele desviarse la esperanza de vida de un país del valor central de 67 años, pero en las mismas unidades que estamos utilizando para medir la esperanza de vida (años).
+Sin embargo, la varianza tiene un problema: no es tan fácil de interpretar directamente porque está en unidades "cuadradas". Sabemos que una menor varianza indica menos variación y una mayor varianza indica más, pero al elevar al cuadrado las diferencias, hemos "inflado" estos valores. Para corregir esto, le sacamos la raíz cuadrada a la varianza, lo que nos da la **desviación estándar**. La desviación estándar nos dice, en promedio, cuánto se desvía la esperanza de vida de un país del valor central de 67 años, pero en las mismas unidades que estamos utilizando para medir la esperanza de vida (años).
 
 $$ 
 \sigma = \sqrt{\frac{\sum_{i=1}^{n} (x_i - \mu)^2}{n}} 
@@ -341,16 +332,9 @@ En R, calculamos la desviación estándar usando `sd()`
 sd(gapminder_2007$lifeExp)
 ```
 
-`var()` y `sd()` dividen entre $n - 1$ porque los datos de una muestra están más cerca de su propia media que de la media de la población. Si dividimos entre $n$, la varianza resulta, en promedio, menor que la real. La siguiente simulación usa una población cuya varianza se conoce, 100:
-
-{{< datafora division-n-1 >}}
-
-Con muestras de 4 personas, el promedio de las varianzas es 74.7 al dividir entre $n$ y 99.6 al dividir entre $n - 1$. Con 30 personas, los dos promedios se acercan: 96.7 y 100.0.
-
 ```{r}
 #| label: fig-desviacion-estandar
 #| fig-cap: "Países a menos de una desviación estándar de la media, 2007"
-#| fig-alt: 'Histograma con una franja de 12.1 años a cada lado de la media, 67.0. Dentro de ella están 90 de los 142 países, el 63 %.'
 #| fig-asp: 0.55
 #| echo: false
 fig_desviacion(gapminder_2007)
@@ -366,7 +350,7 @@ La mediana sigue en 1600 soles. La media sube a 2571 y la desviación estándar 
 
 ### Medidas de posición
 
-Las medidas de posición son estadísticas que nos permiten describir dónde se sitúan los valores de un conjunto de datos en relación con los demás [@agresti2018, sec. 3.4]. Tenemos valores como los cuartiles, percentiles y deciles, dependiendo de en cuántas partes dividimos los datos.
+Las medidas de posición son estadísticas que nos permiten describir dónde se sitúan los valores de un conjunto de datos en relación con los demás. Tenemos valores como los cuartiles, percentiles y deciles, dependiendo de cuantas partes dividimos los datos.
 
 **Cuartiles**
 
@@ -375,7 +359,6 @@ Los cuartiles dividen el conjunto de datos en cuatro grupos iguales. Los tres cu
 ```{r}
 #| label: fig-cuartiles
 #| fig-cap: "División de 20 datos ordenados en cuatro grupos iguales"
-#| fig-alt: 'Veinte puntos ordenados y separados por tres líneas, Q1, Q2 y Q3, en cuatro grupos con el 25 % de los datos cada uno. Entre Q1 y Q3 está el 50 % central.'
 #| fig-asp: 0.36
 #| echo: false
 valores <- c(1, 2.2, 3, 3.6, 4.1, 4.6, 4.9, 5.2, 5.5, 5.7,
@@ -428,7 +411,6 @@ quantile(gapminder_2007$lifeExp, 0.90)
 ```{r}
 #| label: fig-percentil
 #| fig-cap: "Percentil 90 de la esperanza de vida, 2007. Cada punto es un país"
-#| fig-alt: 'Un punto por país según su esperanza de vida. Una línea cerca de los 80 años deja el 90 % de los países a la izquierda y el 10 % a la derecha.'
 #| fig-asp: 0.41
 #| echo: false
 fig_percentil(gapminder_2007$lifeExp, 0.90)
@@ -449,120 +431,22 @@ El rango intercuartílico es especialmente útil cuando los datos contienen valo
 ```{r}
 #| label: fig-rango-iqr
 #| fig-cap: "Rango y rango intercuartílico (IQR) sin y con un valor atípico (datos de ejemplo)"
-#| fig-alt: 'Los mismos datos sin y con un valor atípico. El rango pasa de 14 a 36 y el rango intercuartílico se mantiene en 7.'
 #| fig-asp: 0.415
 #| echo: false
 fig_rango_iqr()
 ```
 
-En la siguiente simulación, cada punto es uno de los 142 países. Arrastra la línea para cambiar el percentil y observa cuántos países quedan por debajo. La figura que aparece bajo los puntos es un diagrama de caja, que veremos más adelante en este capítulo.
-
-{{< datafora percentiles >}}
-
-El valor del percentil 90 es 79.8 años y 127 de los 142 países están por debajo. Para ver qué pasa con un valor atípico, elige los 20 datos de ejemplo y sube el más alto de 13.4 a 22. El rango pasa de 12.4 a 21, mientras que el rango intercuartílico sigue en 3.1.
-
-### Medidas de desigualdad
-
-La desviación estándar y el rango intercuartílico nos dicen cuánto varían los ingresos. En ciencias sociales solemos hacernos además otra pregunta: ¿cómo se reparte el total? En América Latina, por ejemplo, el 10% más rico recibe el 34.2% del ingreso y el 10% más pobre, el 1.7% [@cepal2025panorama].
-
-Veamos cómo se calculan cifras como estas. Usaremos los salarios por hora de 4147 trabajadores de Ontario, Canadá, en 1994, que vienen en la base `SLID` del paquete `carData`. Los ordenamos de menor a mayor y calculamos, para cada persona, qué porcentaje de trabajadores va hasta ella y qué porcentaje de la suma de salarios acumulan entre todos:
-
-```{r}
-# install.packages("carData")
-salarios = carData::SLID %>% 
-  filter(!is.na(wages)) %>% 
-  arrange(wages) %>% 
-  mutate(trabajadores = row_number() / n() * 100,
-         acumulado = cumsum(wages) / sum(wages) * 100)
-```
-
-La función `cumsum()` calcula la suma acumulada: el primer salario, luego la suma de los dos primeros, y así hasta el último. Ahora podemos leer el porcentaje acumulado en distintos puntos:
-
-```{r}
-salarios %>% 
-  summarise(primer_20 = max(acumulado[trabajadores <= 20]),
-            primer_50 = max(acumulado[trabajadores <= 50]),
-            primer_80 = max(acumulado[trabajadores <= 80])) %>% 
-  round(1)
-```
-
-El 20% con los salarios más bajos reúne el 8.7% del total. El 80% de los trabajadores reúne el 63.9%, así que el 20% restante, el de los salarios más altos, recibe el 36.1%.
-
-**Curva de Lorenz**
-
-Si unimos todos los puntos obtenemos la **curva de Lorenz**, que lleva el nombre del economista que la propuso en 1905 [@lorenz1905concentration]:
-
-```{r}
-#| label: fig-lorenz
-#| fig-cap: "Curva de Lorenz de los salarios por hora en Ontario, 1994"
-#| fig-alt: 'Curva de Lorenz por debajo de la diagonal. El 20 % con los salarios más bajos acumula el 8.7 % del total y el 80 % acumula el 63.9 %.'
-#| fig-asp: 0.62
-#| echo: false
-fig_lorenz(salarios)
-```
-
-La línea diagonal representa el caso en que todos ganan lo mismo: el 20% de las personas recibe el 20% de los salarios, el 50% recibe el 50%, y así sucesivamente. **Mientras más se aleja la curva de la diagonal, más desigual es el reparto.**
-
-**Coeficiente de Gini**
-
-El coeficiente de Gini resume esa distancia en un número. Es la proporción que ocupa el área sombreada dentro del triángulo que hay debajo de la diagonal. Vale 0 cuando todos reciben lo mismo y se acerca a 1 cuando una sola persona lo recibe todo.
-
-Existe otra forma de entenderlo, más intuitiva. Elegimos dos personas al azar y vemos cuánto se diferencian sus salarios. Repetimos esto con todas las parejas posibles y calculamos el promedio de las diferencias. **El coeficiente de Gini es ese promedio dividido entre el doble de la media.** Con `function()`, que vimos en el capítulo 2, lo escribimos así:
-
-```{r}
-gini = function(x) {
-  diferencias = abs(outer(x, x, "-"))
-  mean(diferencias) / (2 * mean(x))
-}
-
-gini(salarios$wages)
-```
-
-La función `outer()` calcula la diferencia entre cada par de valores y `abs()` les quita el signo. El resultado es 0.28. Como el salario promedio es de 15.55 dólares, dos trabajadores elegidos al azar se diferencian en promedio en $2 \times 0.276 \times 15.55 = 8.6$ dólares por hora.
-
-**Límites del coeficiente**
-
-Es común que los informes comparen países solo con este número. Miremos dos grupos de cinco hogares, con sus ingresos mensuales en soles:
-
-```{r}
-grupo_a = c(600, 600, 600, 600, 3600)
-grupo_b = c(0, 0, 2000, 2000, 2000)
-
-gini(grupo_a)
-gini(grupo_b)
-```
-
-```{r}
-#| label: fig-mismo-gini
-#| fig-cap: "Dos grupos de cinco hogares con el mismo ingreso total y el mismo coeficiente de Gini (datos de ejemplo)"
-#| fig-alt: 'Ingresos de cinco hogares en dos grupos. En el grupo A, cuatro reciben 600 soles y uno, 3600. En el grupo B, dos no reciben nada y tres reciben 2000. El coeficiente de Gini es 0.4 en ambos.'
-#| fig-asp: 0.5
-#| echo: false
-fig_mismo_gini(grupo_a, grupo_b)
-```
-
-El coeficiente es 0.4 en los dos, y también es igual el ingreso total. Sin embargo, son situaciones muy distintas. En el grupo A un hogar gana seis veces lo que gana cada uno de los demás. En el grupo B, tres hogares ganan lo mismo y dos no tienen ingresos. **Dos repartos diferentes pueden tener el mismo coeficiente de Gini**, algo que Atkinson [-@atkinson1970inequality] analizó con detalle: cuando las curvas de Lorenz se cruzan, decidir cuál reparto es más desigual depende de a qué parte de la población le damos más importancia. Por eso conviene acompañar el coeficiente con el porcentaje que reciben los más pobres y los más ricos.
-
-En la siguiente simulación puedes cambiar el ingreso de cada hogar y ver cómo se mueve la curva de Lorenz. Empieza con el grupo A y pasa cuatro veces 200 soles del hogar que más gana al que menos gana. Después elige el grupo B y muestra la curva del grupo A para compararlas.
-
-{{< datafora desigualdad >}}
-
-Con esas cuatro transferencias el coeficiente baja de 0.40 a 0.27, aunque el ingreso total sigue siendo el mismo. Al comparar los dos grupos, las curvas se cruzan. En el grupo A, los dos hogares con menos ingresos reciben el 20% del total. En el grupo B no reciben nada, pero el hogar con más ingresos recibe el 33.3% y no el 60%.
-
-También hay que preguntar **qué se midió y en quiénes**. Nuestros datos son salarios por hora de personas que trabajan. Dejan fuera a quienes no tienen empleo y a otros ingresos, como los alquileres o las pensiones. Un coeficiente de salarios y uno de ingresos de los hogares no se pueden comparar, aunque ambos se llamen Gini.
-
 ### Medidas de forma de la distribución
 
-Las medidas de forma de la distribución nos permiten describir la simetría de la distribución de los datos y el peso de sus colas, lo que nos da información adicional sobre la estructura de los datos más allá de la tendencia central y la dispersión.
+Las medidas de forma de la distribución nos permiten describir la simetría y el apuntamiento de la distribución de los datos, lo que nos da información adicional sobre la estructura de los datos más allá de la tendencia central y la dispersión.
 
 **Asimetría (Skewness)**
 
-Otra característica de una distribución es su asimetría. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de la misma forma a ambos lados de la media.
+La asimetría mide la simetría de la distribución de los datos. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de manera uniforme a ambos lados de la media.
 
 ```{r}
 #| label: fig-colas
 #| fig-cap: "Colas de una distribución simétrica"
-#| fig-alt: 'Curva simétrica con la media en el centro. Los dos extremos sombreados son la cola izquierda y la cola derecha.'
 #| fig-asp: 0.42
 #| echo: false
 curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, -1.8), "#A0134F" = c(1.8, Inf))) +
@@ -581,7 +465,6 @@ La asimetría describe si la cola de la distribución se inclina más hacia la d
 ```{r}
 #| label: fig-asimetria
 #| fig-cap: "Posición de la media, la mediana y la moda según la asimetría"
-#| fig-alt: 'Tres curvas. Con asimetría negativa la cola está a la izquierda y la media es menor que la mediana y la moda. Con asimetría nula las tres coinciden. Con asimetría positiva la cola está a la derecha y la media es la mayor.'
 #| fig-asp: 0.46
 #| echo: false
 # Una distribución gamma, su reflejo y una normal
@@ -617,11 +500,11 @@ ggplot(curvas, aes(x, y)) +
   labs(x = "Valores de la variable", colour = NULL)
 ```
 
--   **Asimetría positiva (o hacia la derecha)**: La cola de la distribución es más larga a la derecha. Esto significa que hay más valores pequeños concentrados cerca de la media y algunos pocos valores grandes que están mucho más alejados, extendiendo la cola derecha. En este escenario, la media suele ser mayor que la mediana, ya que los valores extremos tiran la media hacia la derecha. Es una regla con excepciones, sobre todo en variables discretas con pocos valores posibles [@vonhippel2005mean].
+-   **Asimetría positiva (o hacia la derecha)**: La cola de la distribución es más larga a la derecha. Esto significa que hay más valores pequeños concentrados cerca de la media y algunos pocos valores grandes que están mucho más alejados, extendiendo la cola derecha. En este escenario, la media suele ser mayor que la mediana, ya que los valores extremos tiran la media hacia la derecha.
 
 -   **Asimetría negativa (o hacia la izquierda)**: La cola de la distribución es más larga a la izquierda. Esto significa que hay más valores grandes cerca de la media y unos pocos valores muy pequeños que extienden la cola hacia la izquierda. En este tipo de distribución, la mediana suele ser mayor que la media.
 
--   **Asimetría nula (distribución simétrica)**: Si la asimetría es cercana a cero, los valores están distribuidos de manera uniforme a ambos lados de la media. Un ejemplo clásico de esto es la **distribución normal**, donde la media y la mediana coinciden. Más sobre la distribución normal en el siguiente capítulo.
+-   **Asimetría nula (distribución simétrica)**: Si la asimetría es cercana a cero, los valores están distribuidos de manera uniforme a ambos lados de la media. Un ejemplo clásico de esto es la **distribución normal**, donde la media y la mediana coinciden. Mas sobre la distribución normal en el siguiente capítulo.
 
 Podemos calcular la asimetría en R usando la función `skewness()` del paquete `dlookr`:
 
@@ -636,7 +519,6 @@ Lo podemos representar con un gráfico de densidad:
 ```{r}
 #| label: fig-densidad
 #| fig-cap: "Densidad de la esperanza de vida, 2007"
-#| fig-alt: 'Curva de densidad de la esperanza de vida, casi plana entre 45 y 65 años y con un máximo cerca de los 75.'
 #| fig-asp: 0.45
 gapminder_2007 %>% 
   ggplot(aes(x = lifeExp)) +
@@ -647,12 +529,11 @@ gapminder_2007 %>%
 
 **Curtosis**
 
-La **curtosis** describe las colas de la distribución, es decir, qué tan frecuentes y alejados son los valores extremos. En muchos textos se presenta como una medida del apuntamiento o de qué tan alto es el pico, pero su valor dice muy poco sobre el pico y depende casi por completo de las colas [@westfall2014kurtosis]. La curtosis estándar de una distribución normal es 3, lo que se considera "curtosis mesocúrtica". Las distribuciones pueden tener mayor o menor curtosis, lo que indica diferencias en la presencia de valores extremos.
+La **curtosis** mide el apuntamiento de la distribución, es decir, qué tan concentrados o dispersos están los datos en torno a la media. Se utiliza para describir la forma de la distribución, en particular, la presencia de valores extremos en las colas. La curtosis estándar de una distribución normal es 3, lo que se considera "curtosis mesocúrtica". Las distribuciones pueden tener mayor o menor curtosis, lo que sugiere diferencias en la concentración de los datos y en la presencia de valores extremos.
 
 ```{r}
 #| label: fig-curtosis
 #| fig-cap: "Tres distribuciones con la misma media y desviación estándar, y distinta curtosis"
-#| fig-alt: 'Tres curvas centradas en la media. La de curtosis alta tiene un pico agudo y colas largas. La de curtosis baja es más achatada y sin colas. La normal está entre las dos.'
 #| fig-asp: 0.55
 #| echo: false
 # Laplace (6), normal (3) y beta(2, 2) (2.14), todas con desviación estándar 1
@@ -676,11 +557,11 @@ ggplot(datos, aes(x, y, colour = curtosis)) +
         legend.justification = c(1, 1), legend.direction = "vertical")
 ```
 
--   **Curtosis alta (leptocúrtica)**: En una distribución con alta curtosis, las colas son más pesadas que las de una normal. Esto indica que hay una mayor probabilidad de que los datos contengan valores extremos, bajos, altos o ambos. En la figura, esa distribución tiene también un pico más alto, pero no siempre es así. Por ejemplo, en una distribución de ingresos, si observamos una alta curtosis, significa que existen algunos individuos con ingresos muy alejados de los del resto.
+-   **Curtosis alta (leptocúrtica)**: En una distribución con alta curtosis, los datos están muy concentrados alrededor de la media, lo que genera un pico más alto y colas más largas. Esto sugiere que hay una mayor probabilidad de que los datos contengan valores extremos, tanto bajos como altos. Por ejemplo, en una distribución de ingresos, si observamos una alta curtosis, significa que hay muchas personas con ingresos muy similares, pero también existen algunos individuos con ingresos extremadamente altos o bajos.
 
--   **Curtosis baja (platicúrtica)**: En una distribución con baja curtosis, las colas son cortas y hay menos valores extremos que en una normal. Un ejemplo es el resultado de lanzar un dado muchas veces: los valores se reparten entre 1 y 6, y ninguno puede quedar muy lejos de los demás.
+-   **Curtosis baja (platicúrtica)**: En una distribución con baja curtosis, los datos están más dispersos y distribuidos de manera uniforme, lo que produce una distribución más plana y con colas cortas. Esto sugiere que hay menos valores extremos y que los datos están más uniformemente repartidos alrededor de la media. Un ejemplo podría ser una distribución de alturas en una población donde la mayoría de los individuos tienen estaturas similares, sin grandes desviaciones.
 
--   **Curtosis normal (mesocúrtica)**: La distribución normal tiene una curtosis de 3, lo que indica una cantidad moderada de valores extremos. Este es el punto de referencia con el cual se comparan las demás distribuciones.
+-   **Curtosis normal (mesocúrtica)**: La distribución normal tiene una curtosis de 3, lo que indica una forma estándar con una cantidad moderada de valores concentrados alrededor de la media y colas de longitud moderada. Este es el punto de referencia con el cual se comparan las distribuciones más apuntadas o más planas.
 
 Podemos calcular la curtosis en R usando también la función `kurtosis()` del paquete `dlookr`:
 
@@ -688,7 +569,7 @@ Podemos calcular la curtosis en R usando también la función `kurtosis()` del p
 kurtosis(gapminder_2007$lifeExp)
 ```
 
-El valor de **curtosis** de `lifeExp` es **2.16** lo que indica que es **platicúrtica**, es decir, con colas más cortas y menos valores extremos que una distribución normal.
+El valor de **curtosis** de `lifeExp` es **2.16** lo que indica que es **platicúrtica**, es decir, más **plana** que una distribución normal, con colas más cortas y menos valores extremos.
 
 Ambas medidas de forma, asimetría y curtosis, nos ayudan a entender mejor la forma de la distribución y a identificar posibles anomalías o valores extremos que no serían evidentes solo con las medidas de tendencia central y dispersión.
 
@@ -734,7 +615,7 @@ Para variables categóricas, utilizamos dos medidas clave: la **frecuencia** y l
     table(gapminder_mod$nivel_esp)
     ```
 
-    De esta forma podemos observar que, bajo nuestros parámetros, 52 países tienen una baja esperanza de vida, 77 media y 13 alta.
+    De esta forma podemos observar que, bajo nuestros parámetros, 52 países tiene una baja esperanza de vida, 77 media y 13 alta.
 
 -   **Proporción**: La proporción representa la frecuencia de cada categoría en relación con el total de observaciones. Se calcula dividiendo la frecuencia de una categoría por el número total de observaciones. La proporción es útil para entender la distribución relativa de las categorías en el conjunto de datos.
 
@@ -744,7 +625,7 @@ Siguiendo el mismo ejemplo, la proporción nos indicará qué fracción del tota
 prop.table(table(gapminder_mod$nivel_esp))
 ```
 
-Lo que hace esto es calcular la proporción de cada categoría dividiendo la frecuencia de cada categoría por el total de observaciones. El resultado es una tabla que muestra la proporción de países en cada categoría de `nivel_esp`. Podemos observar que el 36.6% de los países tiene una baja esperanza de vida, 54.2% media y 9.1% alta.
+Lo que hace esto es calcular la proporción de cada categoría dividiendo la frecuencia de cada categoría por el total de observaciones. El resultado es una tabla que muestra la proporción de países en cada categoría de `nivel_esp`. Podemos observar que el 36.6% países tiene una baja esperanza de vida, 54.2% media y 9.1% alta.
 
 En el apartado de medidas de tendencia central, mencionamos brevemente la **moda**. Podemos retomarla en el contexto de las variables categóricas. A diferencia de otras medidas como la **media** o la **mediana**, que son más adecuadas para variables numéricas, la moda es especialmente útil en variables categóricas, ya que nos permite identificar cuál es la categoría que predomina en un grupo o conjunto de observaciones.
 
@@ -757,7 +638,6 @@ La **moda** de la variable `nivel_esp` es **medio**, ya que es la categorí
 ```{r}
 #| label: fig-frecuencias
 #| fig-cap: "Frecuencia, proporción y moda del nivel de esperanza de vida, 2007. Cada punto es un país"
-#| fig-alt: 'Países según su nivel de esperanza de vida: 52 en el bajo, el 37 %, 77 en el medio, el 54 %, y 13 en el alto, el 9 %. La moda es el nivel medio.'
 #| fig-asp: 0.455
 #| echo: false
 fig_frecuencias(table(gapminder_mod$nivel_esp))
@@ -778,7 +658,6 @@ El histograma es una representación gráfica de la distribución de los datos n
 ```{r}
 #| label: fig-histograma-5
 #| fig-cap: "Distribución de la esperanza de vida en intervalos de 5 años, 2007"
-#| fig-alt: 'Histograma con barras de 5 años. Las más altas están entre 72.5 y 82.5 años, con 32 países cada una.'
 #| fig-asp: 0.48
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp)) +  
@@ -800,9 +679,6 @@ Con `binwidth` de 10 y con `binwidth` de 2:
 ```{r}
 #| label: fig-histograma-binwidth
 #| fig-cap: "La misma distribución con dos anchos de intervalo"
-#| fig-alt:
-#|   - 'Histograma con cinco barras anchas. Las dos últimas, alrededor de los 70 y los 80 años, reúnen a la mayoría de los países.'
-#|   - 'Histograma de los mismos países con muchas barras estrechas y de altura irregular.'
 #| fig-subcap:
 #|   - "Intervalos de 10 años"
 #|   - "Intervalos de 2 años"
@@ -825,12 +701,11 @@ gapminder_2007 %>%
 
 **Diagramas de caja (Boxplots):**
 
-El diagrama de caja, que difundió John Tukey [@tukey1977eda], es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
+El diagrama de caja es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
 
 ```{r}
 #| label: fig-partes-caja
 #| fig-cap: "Diagrama de caja de 20 datos y sus partes"
-#| fig-alt: 'Veinte datos y, debajo, su diagrama de caja. La caja va de Q1 a Q3 y contiene el 50 % central, con una línea en la mediana. Los bigotes llegan al dato más lejano dentro de 1.5 veces el rango intercuartílico. Un punto aislado a la derecha es un valor atípico.'
 #| fig-asp: 0.5
 #| echo: false
 # Los mismos 20 datos de la figura de los cuartiles
@@ -845,7 +720,7 @@ fig_partes_caja(valores)
 
 -   Línea dentro de la Caja (Mediana): La línea dentro de la caja representa la mediana del conjunto de datos. La mediana es el valor que divide el conjunto de datos en dos partes iguales: el 50% de los datos está por debajo de la mediana y el otro 50% por encima. Si la mediana está más cerca de Q1 o de Q3, esto indica que la distribución de los datos es asimétrica (sesgada).
 
--   Bigotes (Whiskers): Los bigotes se extienden desde los bordes de la caja hasta los valores más lejanos que aún están dentro de 1.5 veces el rango intercuartílico (1.5 \* IQR) desde Q1 y Q3. Los datos más alejados de Q1 y Q3 que todavía están dentro de este rango son los extremos de los bigotes. Estos bigotes ayudan a visualizar la dispersión de los datos fuera de la caja.
+-   Bigotes (Whiskers): Los bigotes se extienden desde los bordes de la caja hasta los valores más lejanos que aún están dentro de 1.5 veces el rango intercuartílico (1.5 \* IQR) desde Q1 y Q3. Los puntos más cercanos a Q1 y Q3 que están dentro de este rango son los extremos de los bigotes. Estos bigotes ayudan a visualizar la dispersión de los datos fuera de la caja.
 
 -   Valores atípicos (*outliers*): Cualquier dato que se encuentra fuera del rango cubierto por los bigotes (más allá de 1.5 veces el IQR desde Q1 o Q3) se representa como un punto individual. Estos puntos se consideran valores atípicos. Estos valores pueden ser importantes para identificar observaciones inusuales que podrían requerir una atención especial o que podrían influir de manera significativa en los resultados del análisis.
 
@@ -854,7 +729,6 @@ Podemos realizarlo para la variable a nivel mundial:
 ```{r}
 #| label: fig-caja-mundo
 #| fig-cap: "Distribución de la esperanza de vida en el mundo, 2007"
-#| fig-alt: 'Diagrama de caja horizontal. La caja va de unos 57 a 76 años, con la mediana en 72, y los bigotes llegan de 40 a 83. No hay valores atípicos.'
 #| fig-asp: 0.3
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp, y = '')) +  
@@ -872,7 +746,6 @@ O por cada continente definiendo el otro eje del gráfico:
 ```{r}
 #| label: fig-caja-continentes
 #| fig-cap: "Distribución de la esperanza de vida por continente, 2007"
-#| fig-alt: 'Un diagrama de caja por continente. África tiene los valores más bajos, con una mediana cerca de 53 años, y Oceanía los más altos, cerca de 81. Asia y América tienen un valor atípico por debajo.'
 #| fig-asp: 0.5
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp, 
@@ -896,7 +769,6 @@ Los gráficos de dispersión son ideales para visualizar la relación entre dos 
 ```{r}
 #| label: fig-pib-vida
 #| fig-cap: "PIB per cápita y esperanza de vida, 2007"
-#| fig-alt: 'Un punto por país. La esperanza de vida aumenta con el PIB per cápita, que está en escala logarítmica, y hay más dispersión entre los países con menos ingresos.'
 # Guardamos la base del gráfico para no repetirla
 g_pib = gapminder_2007 %>%
   ggplot(aes(x = gdpPercap, 
@@ -915,11 +787,6 @@ Agregando `size` modificamos el tamaño, con `alpha` la transparencia y con `sha
 ```{r}
 #| label: fig-puntos-argumentos
 #| fig-cap: "Efecto de cada argumento de `geom_point()` sobre los puntos"
-#| fig-alt:
-#|   - 'Gráfico de dispersión con puntos grandes y opacos, que se tapan entre sí.'
-#|   - 'El mismo gráfico con puntos transparentes. Las zonas donde se superponen se ven más oscuras.'
-#|   - 'El mismo gráfico con triángulos.'
-#|   - 'El mismo gráfico con diamantes.'
 #| fig-subcap:
 #|   - "size = 3"
 #|   - "alpha = 0.4"
@@ -953,7 +820,6 @@ Puedes usar `color` para asignar colores a los puntos según una variable como c
 ```{r}
 #| label: fig-aes-color
 #| fig-cap: "Color según el continente"
-#| fig-alt: 'Gráfico de dispersión con un color para cada continente. África está sobre todo abajo a la izquierda y Europa, arriba a la derecha.'
 # Asigna un color diferente a cada continente
 g_pib + 
   geom_point(aes(color = continent)) +
@@ -965,7 +831,6 @@ El tamaño de los puntos (`size`) puede reflejar una variable numérica, como la
 ```{r}
 #| label: fig-aes-size
 #| fig-cap: "Tamaño según la población"
-#| fig-alt: 'Gráfico de dispersión con puntos más grandes cuanto mayor es la población. Dos destacan por su tamaño, con ingresos intermedios.'
 # El tamaño de los puntos se asigna según la población
 g_pib + 
   geom_point(aes(size = pop), color = '#A0134F', alpha = 0.5) +
@@ -979,7 +844,6 @@ g_pib +
 ```{r}
 #| label: fig-aes-alpha
 #| fig-cap: "Transparencia según la población"
-#| fig-alt: 'Gráfico de dispersión con puntos más oscuros cuanto mayor es la población del país.'
 # Se asigna la transparencia según el logaritmo de la población
 g_pib + 
   geom_point(aes(alpha = log(pop)), color = '#A0134F', size = 2) +
@@ -993,7 +857,6 @@ En este caso, los puntos con mayor transparencia representan países con menor p
 ```{r}
 #| label: fig-aes-shape
 #| fig-cap: "Forma según el continente"
-#| fig-alt: 'Gráfico de dispersión con una forma para cada continente: círculo, triángulo, cuadrado y dos tipos de cruces. En las zonas con muchos puntos cuesta distinguirlas.'
 g_pib + 
   geom_point(aes(shape = continent), color = '#A0134F', size = 1.8) +
   labs(shape = 'Continente')
@@ -1006,7 +869,6 @@ Ahora podemos integrar todo ello en una sola gráfica. Recuerda: los argumentos 
 ```{r}
 #| label: fig-aes-todo
 #| fig-cap: "Continente y población en un mismo gráfico"
-#| fig-alt: 'Gráfico de dispersión con el color según el continente y el tamaño según la población. Los dos puntos más grandes son de Asia.'
 #| fig-asp: 0.75
 g_pib +
   # Asigna el color según el continente y el tamaño según la población
@@ -1039,7 +901,6 @@ Como tercera variable podemos resaltar el continente
 ```{r}
 #| label: fig-resaltar-continente
 #| fig-cap: "PIB per cápita y esperanza de vida por continente, 2007"
-#| fig-alt: 'Gráfico de dispersión con un color para cada continente. Los países de África tienen en su mayoría menor PIB y menor esperanza de vida.'
 g_pib +
   # Mantener el tamaño fijo y más pequeño
   geom_point(aes(color = continent), alpha = 0.8, size = 2) +
@@ -1051,7 +912,6 @@ O podemos resaltar la población
 ```{r}
 #| label: fig-resaltar-poblacion
 #| fig-cap: "PIB per cápita, esperanza de vida y población, 2007"
-#| fig-alt: 'Gráfico de dispersión con un solo color y puntos de tamaño según la población, de 1 millón a más de 1000 millones.'
 g_pib +
   geom_point(aes(size = pop), alpha = 0.5, color = '#A0134F') +
   scale_size_continuous(range = c(1, 12),
@@ -1068,8 +928,6 @@ Las variables categóricas representan distintos grupos o categorías dentro de 
 
 Los gráficos más comunes para visualizar variables categóricas son los gráficos de barras, los diagramas de torta y los diagramas aluviales. Cada uno de estos gráficos cumple un propósito particular, pero todos nos ofrecen una representación visual clara de la frecuencia o proporción de cada categoría.
 
-Para los gráficos creamos la variable `nivel`, que divide la esperanza de vida en 50 y 70 años. Son cortes distintos de los de `nivel_esp` (65 y 80), así que el número de países de cada nivel también cambia.
-
 ```{r}
 gapminder_2007 = gapminder_2007 %>%
   mutate(nivel = cut(lifeExp, 
@@ -1084,7 +942,6 @@ Un gráfico de barras es ideal para visualizar la distribución de categorías d
 ```{r}
 #| label: fig-barras-nivel
 #| fig-cap: "Número de países según su nivel de esperanza de vida, 2007"
-#| fig-alt: 'Barras con el número de países según su esperanza de vida: 19 baja, 40 media y 83 alta.'
 #| fig-asp: 0.45
 gapminder_2007 %>%
   ggplot(aes(x = nivel)) +
@@ -1098,7 +955,6 @@ En este gráfico, el eje x representa las categorías de expectativa de vida, y 
 ```{r}
 #| label: fig-barras-nivel-color
 #| fig-cap: "Un color para cada nivel de esperanza de vida, 2007"
-#| fig-alt: 'Las mismas tres barras, con un tono más oscuro cuanto más alto es el nivel.'
 #| fig-asp: 0.45
 # De claro a oscuro, porque los niveles tienen un orden
 colores_nivel = c("Baja" = "#E3B9CA", "Media" = "#C4608A", "Alta" = "#A0134F")
@@ -1118,7 +974,6 @@ Incluso con `facet_wrap()` podemos crear un gráfico de barras para cada contine
 ```{r}
 #| label: fig-barras-facet
 #| fig-cap: "Nivel de esperanza de vida en cada continente, 2007"
-#| fig-alt: 'Un panel por continente. En África la barra más alta es la del nivel medio y hay 18 países en el bajo. En Europa y Oceanía todos los países están en el nivel alto.'
 #| fig-asp: 0.65
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = nivel)) +
@@ -1137,7 +992,6 @@ Una variación del gráfico de barras tradicional pero introducimos la relación
 ```{r}
 #| label: fig-barras-apiladas
 #| fig-cap: "Número de países por nivel de esperanza de vida y continente, 2007"
-#| fig-alt: 'Tres barras divididas por continente. La de esperanza de vida baja está formada casi solo por países de África. En la alta predominan Europa, América y Asia.'
 #| fig-asp: 0.52
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = continent)) +
@@ -1154,7 +1008,6 @@ Normalmente, si queremos facilitar la comparación entre subcategorías, podemos
 ```{r}
 #| label: fig-barras-proporcion
 #| fig-cap: "Proporción de cada continente por nivel de esperanza de vida, 2007"
-#| fig-alt: 'Las mismas barras con igual altura, para comparar proporciones. África representa casi toda la barra de esperanza de vida baja, dos tercios de la media y menos de una décima parte de la alta.'
 #| fig-asp: 0.52
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = continent)) +
@@ -1164,20 +1017,13 @@ gapminder_2007 %>%
        fill = 'Continente')
 ```
 
-La siguiente simulación usa los mismos países y agrega un tercer tipo, las barras agrupadas, que en R se obtienen con `position = 'dodge'`. El contorno marca los países de África. Cambia el tipo de barras y compara lo que permite ver cada una:
-
-{{< datafora barras-dos-variables >}}
-
-En el nivel medio hay 27 países de África, más que en cualquier otro. En cambio, su mayor proporción está en el nivel bajo, donde representan el 94.7% de los países. Las dos afirmaciones son correctas y responden preguntas distintas. **Las barras apiladas muestran el total, las agrupadas permiten comparar cantidades y las de proporción, la composición de cada grupo.** En las apiladas y en las de proporción solo el segmento de la base parte de 0 en todas las barras, así que conviene colocar ahí la categoría que interesa comparar.
-
 **Diagramas de torta (Pie charts):**
 
-El diagrama de torta es otra forma común de representar variables categóricas. Aunque se usa con frecuencia, es importante tener en cuenta que este gráfico puede no ser tan eficaz cuando hay muchas categorías o cuando las diferencias entre las proporciones son mínimas. En los experimentos de @cleveland1984graphical, las personas compararon con más precisión las posiciones sobre una misma escala, como en un gráfico de barras, que los ángulos de una torta. El propósito es mostrar las proporciones relativas de cada categoría dentro del total. En caso de usarlo, es importante saber que añadir etiquetas con los porcentajes en un diagrama de torta es necesario para mejorar la comprensión visual del gráfico.
+El diagrama de torta es otra forma común de representar variables categóricas. Aunque se usa con frecuencia, es importante tener en cuenta que este gráfico puede no ser tan eficaz cuando hay muchas categorías o cuando las diferencias entre las proporciones son mínimas. El propósito es mostrar las proporciones relativas de cada categoría dentro del total. En caso de usarlo, es importante saber que añadir etiquetas con los porcentajes en un diagrama de torta es necesario para mejorar la comprensión visual del gráfico.
 
 ```{r}
 #| label: fig-torta
 #| fig-cap: "Proporción de países por nivel de esperanza de vida, 2007"
-#| fig-alt: 'Gráfico circular con tres partes: esperanza de vida alta 58.5 %, media 28.2 % y baja 13.4 %.'
 #| fig-asp: 0.55
 gapminder_2007 %>%
   # Calculamos la proporción de cada nivel
@@ -1196,7 +1042,7 @@ gapminder_2007 %>%
 
 **Diagramas de flujo categórico:**
 
-Este tipo de gráfico permite visualizar la relación entre dos variables categóricas mostrando cómo se distribuyen las categorías de una variable en función de otra. Podemos hacer uso del paquete ggalluvial [@ggalluvial].
+Este tipo de gráfico permite visualizar la relación entre dos variables categóricas mostrando cómo se distribuyen las categorías de una variable en función de otra. Podemos hacer uso el paquete ggalluvial [@ggalluvial].
 
 ```{r, warning= FALSE}
 library(ggalluvial)
@@ -1205,7 +1051,6 @@ library(ggalluvial)
 ```{r}
 #| label: fig-aluvial
 #| fig-cap: "Continente y nivel de esperanza de vida, 2007. La franja sin nombre es Oceanía"
-#| fig-alt: 'Franjas que unen cada continente con el nivel de esperanza de vida de sus países. Las de África se reparten entre los tres niveles. Las de Europa y Oceanía llegan solo al nivel alto.'
 #| fig-asp: 0.8
 df = gapminder_2007 %>%
   count(continent, nivel) %>%
@@ -1234,12 +1079,11 @@ Existen formas más detalladas de reportar tanto variables categóricas como num
 
 Así como los gráficos de torta pueden no ser la mejor decisión al momento de comunicar nuestros datos o resultados, existen otros gráficos o estilos con los que se debería tener precaución. Por ejemplo:
 
-Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo dificultan la interpretación de los datos. Las distorsiones del espacio 3D y la perspectiva pueden hacer que las relaciones entre los puntos no sean claras, y la profundidad añadida puede confundir al espectador. Los volúmenes están entre los elementos que peor estimamos a simple vista [@cleveland1984graphical].
+Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo dificultan la interpretación de los datos. Las distorsiones del espacio 3D y la perspectiva pueden hacer que las relaciones entre los puntos no sean claras, y la profundidad añadida puede confundir al espectador.
 
 ```{r}
 #| label: fig-evitar-3d
 #| fig-cap: "Esperanza de vida promedio por continente en un gráfico 3D (evitar) y en uno plano"
-#| fig-alt: 'Los mismos datos de cuatro continentes en 1967, 1987 y 2007. En tres dimensiones, unas barras tapan a otras y es difícil leer su altura. En dos dimensiones se comparan directamente.'
 #| fig-asp: 1.12
 #| echo: false
 vida <- aggregate(lifeExp ~ continent + year, data = gapminder,
@@ -1289,7 +1133,6 @@ Los colores similares o brillantes pueden dificultar la lectura, donde se necesi
 ```{r}
 #| label: fig-evitar-colores
 #| fig-cap: "Efecto de los colores al distinguir tres categorías"
-#| fig-alt: 'El mismo gráfico de dispersión dos veces. Con tres tonos parecidos de rojo no se distinguen los grupos. Con azul, ocre y magenta se identifican sin dificultad.'
 #| fig-asp: 0.52
 #| echo: false
 g_autos <- ggplot(mtcars, aes(mpg, hp, colour = factor(cyl))) +
@@ -1308,7 +1151,6 @@ Los gráficos sin títulos, etiquetas o leyendas son difíciles de interpretar. 
 ```{r}
 #| label: fig-evitar-etiquetas
 #| fig-cap: "Ejes con nombres de variables y con etiquetas"
-#| fig-alt: 'El mismo gráfico dos veces. A la izquierda los ejes dicen mpg y hp. A la derecha dicen rendimiento en millas por galón y potencia en caballos.'
 #| fig-asp: 0.46
 #| echo: false
 g_autos <- ggplot(mtcars, aes(mpg, hp)) + geom_point(colour = tinta, size = 1.4)
@@ -1327,7 +1169,7 @@ La esperanza de vida en Oceanía es 1.5 veces la de África (80.7 y 54.8 años),
 
 ## Análisis exploratorio de datos
 
-El **EDA** (*Exploratory Data Analysis*), que toma su nombre del libro de @tukey1977eda, es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: el univariado y el bivariado.
+El **EDA** (*Exploratory Data Analysis*) es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: el univariado y el bivariado.
 
 Vamos a recordar la estructura del conjunto de datos `gapminder_2007`
 
@@ -1337,7 +1179,7 @@ str(gapminder_2007)
 
 ### Análisis univariado
 
-Seguiremos haciendo uso del paquete `dlookr`. Este paquete nos ofrece una función muy práctica, `describe()`, que nos permite generar un resumen detallado de nuestras variables.
+Seguiremos haciendo uso del paquete `dlookr`. Esta paquete nos ofrece una función muy práctica, `describe()`, que nos permite generar un resumen detallado de nuestras variables.
 
 ```{r}
 describe(gapminder_2007)
@@ -1359,7 +1201,7 @@ Esto genera una tabla con los siguientes valores:
 
 7.  **skewness**: La asimetría de la distribución de la variable (positiva o negativa).
 
-8.  **kurtosis**: La curtosis, que indica si hay más o menos valores extremos que en una distribución normal. En esta función la distribución normal vale 0 y no 3, por eso para `lifeExp` verás -0.83 y no el 2.16 de antes.
+8.  **kurtosis**: La curtosis, que indica qué tan pronunciada o plana es la distribución. En esta función la distribución normal vale 0 y no 3, por eso para `lifeExp` verás -0.83 y no el 2.16 de antes.
 
 9.  **percentiles** (p00, p01, ..., p100): Percentiles que indican el valor por debajo del cual cae un cierto porcentaje de las observaciones.
 
@@ -1385,7 +1227,7 @@ describe(gapminder_2007, lifeExp)[
 ]
 ```
 
-Puede ser que queramos que no tome en cuenta una variable, por ejemplo aquí el año no es muy útil para el análisis ya que está filtrado al 2007. La podemos excluir con un signo `-`
+Puede ser que queramos que no tome en cuenta una variable, por ejemplo aquí el año no es muy útil para el análisis ya que esta filtrado al 2007. La podemos excluir con un signo `-`
 
 ```{r}
 describe(gapminder_2007, -year)[
@@ -1421,7 +1263,7 @@ Hasta ahora, hemos estado enfocados en variables numéricas, pero ¿qué pasa co
 univar_category(gapminder_2007)
 ```
 
-Finalmente, podemos utilizar otra herramienta útil para un resumen general del conjunto de datos: `skimr` [@skimr]. Este paquete nos da una visión rápida de todas las variables, tanto numéricas como categóricas:
+Finalmente, podemos utilizar otra herramienta útil para un resumen general del conjunto de datos: `skimr`. Este paquete nos da una visión rápida de todas las variables, tanto numéricas como categóricas:
 
 ```{r}
 #install.packages('skimr')
@@ -1437,16 +1279,15 @@ gapminder_2007 %>%
 
 ```
 
-Ahora que hemos explorado cada variable por separado, llega el momento de analizar las relaciones entre ellas. Este es el análisis bivariado, que nos ayuda a entender cómo interactúan dos variables a la vez. ¿La expectativa de vida está relacionada con el PIB per cápita? ¿Cómo varía esta relación según el continente? Estas son preguntas que contestaremos a continuación.
+Ahora que hemos explorado cada variable por separado, llega el momento de analizar las relaciones entre ellas. Este es el análisis bivariado, que nos ayuda a entender cómo interactúan dos variables a la vez ¿La expectativa de vida está relacionada con el PIB per cápita? ¿Cómo varía esta relación según el continente? Estas son preguntas que contestaremos a continuación.
 
 ### Análisis bivariado
 
-En los análisis multivariados, el objetivo principal es estudiar las relaciones entre variables para comprender patrones y tendencias en los datos. Se dice que existe una **asociación** entre dos variables cuando los cambios en una están relacionados con los cambios en la otra. El análisis de la relación entre dos variables se conoce como **análisis bivariado**. En principio, la asociación es **simétrica**, ya que si X está asociada con Y, entonces Y también lo está con X. Sin embargo, en muchos enfoques analíticos, se asigna un rol específico a cada variable para facilitar la interpretación. En este caso, se distingue entre la **variable respuesta**, que representa el fenómeno que se desea estudiar, y la **variable explicativa**, que ayuda a entender cómo este resultado varía en función de sus valores, ya sea a través de categorías (si es categórica) o a lo largo de un rango (si es numérica). En este capítulo veremos que en métodos descriptivos como la **correlación** ambas variables se tratan de manera equivalente, mientras que en modelos inferenciales como la **regresión** se asume direccionalidad (8.1.4).
+En los análisis multivariados, el objetivo principal es estudiar las relaciones entre variables para comprender patrones y tendencias en los datos. Se dice que existe una **asociación** entre dos variables cuando los cambios en una están relacionados con los cambios en la otra. El análisis de la relación entre dos variables se conoce como **análisis bivariado**. En principio, la asociación es **simétrica**, ya que si X está asociada con Y, entonces Y también lo está con X. Sin embargo, en muchos enfoques analíticos, se asigna un rol específico a cada variable para facilitar la interpretación. En este caso, se distingue entre la **variable respuesta**, que representa el fenómeno que se desea estudiar, y la **variable explicativa**, que ayuda a entender cómo este resultado varía en función de sus valores, ya sea a través de categorías (si es categórica) o a lo largo de un rango (si es numérica). En este capítulo veremos como métodos descriptivos como la **correlación** ambas variables se tratan de manera equivalente mientras que en modelos inferenciales como la **regresión** se asume direccionalidad (8.1.4).
 
 ```{r}
 #| label: fig-explicativa-respuesta
 #| fig-cap: "Variable explicativa y variable de respuesta"
-#| fig-alt: 'Una flecha con el texto asociación va de la variable explicativa, el PIB per cápita, a la variable de respuesta, la esperanza de vida.'
 #| fig-asp: 0.2
 #| echo: false
 lienzo(2) +
@@ -1456,18 +1297,17 @@ lienzo(2) +
   rotulo(5, 1.25, "Asociación")
 ```
 
-El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018, sec. 3.5]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
+El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
 
 **Bivariado numérico**
 
 Para ilustrar métodos útiles cuando ambas variables son cuantitativas, uno de los enfoques más comunes es el cálculo de la **correlación**, que describe qué tan fuerte es la asociación entre dos variables en términos de qué tan cerca los datos siguen una **tendencia lineal**. La correlación nos proporciona una medida de la fuerza y la dirección de la relación entre las variables.
 
-El coeficiente de correlación de Pearson es el más comúnmente utilizado y su valor puede oscilar entre -1 y 1. Un valor de 1 indica una correlación perfectamente positiva, lo que significa que a medida que una variable aumenta, la otra también lo hace y todos los puntos caen sobre una recta. Un valor de -1 indica una correlación perfectamente negativa, donde un aumento en una variable está asociado con una disminución en la otra, también sobre una recta. Un valor de 0 sugiere que no hay una relación lineal discernible entre las dos variables.
+El coeficiente de correlación de Pearson es el más comúnmente utilizado y su valor puede oscilar entre -1 y 1. Un valor de 1 indica una correlación perfectamente positiva, lo que significa que a medida que una variable aumenta, la otra también lo hace de manera proporcional. Un valor de -1 indica una correlación perfectamente negativa, donde un aumento en una variable está asociado con una disminución proporcional en la otra. Un valor de 0 sugiere que no hay una relación lineal discernible entre las dos variables.
 
 ```{r}
 #| label: fig-niveles-correlacion
 #| fig-cap: "Nubes de puntos según el coeficiente de correlación (datos simulados)"
-#| fig-alt: 'Siete nubes de puntos. Con 1 y -1 los puntos forman una recta. Con 0.9 y -0.9 quedan cerca de ella. Con 0.5 y -0.5 están más dispersos. Con 0 no siguen ninguna dirección.'
 #| fig-asp: 0.62
 #| echo: false
 niveles <- c(1, 0.9, 0.5, 0, -1, -0.9, -0.5)
@@ -1496,7 +1336,6 @@ Debes ser consciente de que la correlación solo captura relaciones lineales. Si
 ```{r}
 #| label: fig-no-lineal
 #| fig-cap: "Coeficiente de correlación en una relación lineal y en una curva (datos simulados)"
-#| fig-alt: 'Dos nubes de puntos. La primera sigue una recta ascendente y su r es 0.93. La segunda forma una curva en U y su r es 0.00, aunque las variables están relacionadas.'
 #| fig-asp: 0.43
 #| echo: false
 fig_no_lineal()
@@ -1530,7 +1369,6 @@ Para interpretar mejor los resultados, puedes utilizar la función `plot_correla
 ```{r}
 #| label: fig-correlaciones
 #| fig-cap: "Correlaciones entre las variables numéricas de `gapminder`, 2007"
-#| fig-alt: 'Tabla de correlaciones con color. Entre la esperanza de vida y el PIB per cápita es 0.68. La población casi no se relaciona con ninguna de las dos: 0.05 y -0.06.'
 #| fig-asp: 0.65
 #| fig-width: 7
 plot_correlate(gapminder_2007)
@@ -1543,7 +1381,6 @@ La mejor forma de poder visualizar la correlación es con un gráfico de dispers
 ```{r}
 #| label: fig-correlacion-puntos
 #| fig-cap: "PIB per cápita y esperanza de vida, 2007"
-#| fig-alt: 'Nube de puntos ascendente: los países con mayor PIB per cápita tienen en general mayor esperanza de vida.'
 g_correlacion = gapminder_2007 %>%
   ggplot(aes(x = gdpPercap, y = lifeExp)) +
   geom_point(color = '#A0134F', size = 2, alpha = 0.6) +
@@ -1559,7 +1396,6 @@ Con la función `geom_smooth`, podemos agregar una línea de tendencia que resum
 ```{r}
 #| label: fig-correlacion-recta
 #| fig-cap: "Línea de tendencia entre el PIB per cápita y la esperanza de vida, 2007"
-#| fig-alt: 'La misma nube de puntos con una recta ascendente. Varios países de ingresos medios quedan muy por debajo de ella.'
 g_correlacion +
   geom_smooth(method = "lm", 
               color = "#331723", 
@@ -1572,7 +1408,6 @@ Es común encontrar estudios o titulares que afirman que "X causa Y", cuando en 
 ```{r}
 #| label: fig-variable-oculta
 #| fig-cap: "Una variable oculta detrás de una correlación"
-#| fig-alt: 'El verano, la variable oculta, causa el aumento de la venta de helado y el de los accidentes en la playa. Entre estas dos hay correlación sin causalidad.'
 #| fig-asp: 0.39
 #| echo: false
 fig_variable_oculta()
@@ -1582,7 +1417,7 @@ La correlación es una herramienta muy útil para identificar **asociaciones en
 
 **Bivariado categórico: Tablas de contingencia**
 
-Una herramienta útil para reportar la relación entre variables categóricas son las tablas de contingencia. Estas tablas muestran el número de observaciones en las combinaciones de resultados posibles entre dos variables, lo que permite visualizar cómo los resultados de una variable de respuesta dependen de las categorías de una variable explicativa [@agresti2018, sec. 8.1].
+Una herramienta útil para reportar la relación entre variables categóricas son las tablas de contingencia. Estas tablas muestran el número de observaciones en las combinaciones de resultados posibles entre dos variables, lo que permite visualizar cómo los resultados de una variable de respuesta dependen de las categorías de una variable explicativa.
 
 Por ejemplo, si estamos interesados en entender cómo se distribuyen los niveles de expectativa de vida entre diferentes continentes, una tabla de contingencia puede ser extremadamente útil. Esta tabla nos permite ver cuántos países en cada continente se agrupan en cada nivel de expectativa de vida (bajo, medio, alto).
 
@@ -1625,7 +1460,6 @@ prop.table(tabla_contingencia, margin = 1)
 ```{r}
 #| label: fig-proporciones
 #| fig-cap: "Proporciones de una misma tabla sobre el total y por fila, 2007"
-#| fig-alt: 'Dos tablas de continente por nivel de esperanza de vida. En la primera, todas las celdas suman 1. En la segunda, cada fila suma 1: por ejemplo, África tiene 0.35 en el nivel bajo, 0.52 en el medio y 0.13 en el alto.'
 #| fig-asp: 0.46
 #| echo: false
 fig_proporciones(tabla_contingencia)
@@ -1639,92 +1473,11 @@ En la siguiente simulación está la misma tabla. Elige la celda de África con 
 
 Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7% de los países con esperanza de vida baja. Los dos porcentajes son correctos y responden preguntas distintas. **Cuando leas un porcentaje, busca primero sobre qué total se calculó**. También importa dónde se corta la variable: si el nivel bajo llega hasta los 60 años en vez de los 50, los países de África en ese nivel pasan de 34.6% a 76.9%.
 
-### Comparación de porcentajes
-
-Los porcentajes parecen lo más fácil de leer en un informe, y por eso los errores pasan inadvertidos. Veamos dos, con los países cuya esperanza de vida es menor a 65 años. Primero calculamos cuántos había en cada continente en 1952 y en 2007:
-
-```{r}
-nivel_bajo = gapminder %>% 
-  filter(year %in% c(1952, 2007)) %>% 
-  group_by(year, continent) %>% 
-  summarise(paises = n(),
-            bajo = sum(lifeExp < 65),
-            porcentaje = round(bajo / paises * 100, 1))
-
-nivel_bajo
-```
-
-**Puntos porcentuales y porcentajes**
-
-En Asia, el porcentaje de países con esperanza de vida baja pasó de 97.0% a 24.2%. ¿Cuánto disminuyó? Hay dos respuestas correctas, y no son iguales:
-
--   Disminuyó **72.8 puntos porcentuales**, que es la resta entre los dos porcentajes.
--   Disminuyó **un 75%**, que es esa resta dividida entre el valor inicial: $72.8 / 97.0 = 0.75$.
-
-La diferencia puede ser enorme cuando se parte de un número pequeño. Si el desempleo de un distrito sube de 4% a 6%, el aumento es de 2 puntos porcentuales y también es del 50%. Un titular puede elegir la cifra que más impresiona sin decir nada falso. **Cuando leas que algo "aumentó un 50%", busca desde qué valor.** Cuando lo escribas tú, incluye los dos porcentajes y deja que el lector haga la comparación.
-
-La siguiente simulación muestra las dos formas de expresar el cambio y lo que significan en personas.
-
-{{< datafora cambio-porcentual >}}
-
-**Porcentajes con distinto total**
-
-Ahora mira África. En 1952 todos sus países tenían una esperanza de vida baja y en 2007, el 82.7%. Es una mejora. Pero si preguntamos qué parte de los países con esperanza de vida baja está en África, obtenemos lo contrario:
-
-```{r}
-nivel_bajo %>% 
-  group_by(year) %>% 
-  mutate(parte_del_total = round(bajo / sum(bajo) * 100, 1)) %>% 
-  filter(continent == "Africa")
-```
-
-Esa parte subió de 43.7% a 82.7%. (Que en 2007 ambos porcentajes sean 82.7% es una coincidencia: son 43 de 52 países en los dos casos.) ¿Mejoró o empeoró la situación de África?
-
-```{r}
-#| label: fig-dos-totales
-#| fig-cap: "Dos porcentajes sobre los países de África con esperanza de vida menor a 65 años, de 1952 a 2007"
-#| fig-alt: 'Dos líneas entre 1952 y 2007. El porcentaje de países de África con esperanza de vida baja desciende de 100 % a 82.7 %. La parte de África en el total de países con esperanza de vida baja sube de 43.7 % a 82.7 %.'
-#| fig-asp: 0.55
-#| echo: false
-fig_dos_totales(gapminder)
-```
-
-La esperanza de vida de sus países aumentó, y por eso baja la línea azul de la @fig-dos-totales. En los demás continentes aumentó más rápido. De los 67 países de fuera de África que tenían una esperanza de vida baja en 1952 quedaban 9 en 2007, y por eso sube la línea magenta. **Los dos porcentajes son correctos y cuentan historias distintas**, porque cada uno se calcula sobre un total diferente.
-
-### Relaciones entre grupos y entre personas
-
-En `gapminder` cada fila es un país. Ya vimos que los países con mayor PIB per cápita tienden a tener una esperanza de vida más alta. ¿Podemos concluir que, dentro de un país, las personas con más dinero viven más? Puede ser cierto, pero **estos datos no lo demuestran**, porque no contienen a ninguna persona.
-
-La diferencia no es un detalle. En 1950, el sociólogo William Robinson comparó la relación entre haber nacido en el extranjero y no saber leer ni escribir en Estados Unidos, con datos del censo de 1930. Al comparar los estados, la correlación era de -0.53: donde había más inmigrantes, había **menos** analfabetismo. Al comparar a las personas, era de 0.12: los inmigrantes eran analfabetos con algo **más** de frecuencia [@robinson1950ecological]. Los mismos censados y la misma pregunta daban respuestas opuestas según a quién se comparaba.
-
-¿Cómo es posible? La @fig-grupos-personas lo muestra con tres distritos.
-
-```{r}
-#| label: fig-grupos-personas
-#| fig-cap: "Ingreso y apoyo a un programa social, por distrito y por persona (datos simulados)"
-#| fig-alt: 'Dos gráficos con los mismos datos. En el de la izquierda, los distritos con más ingresos apoyan más el programa. En el de la derecha, dentro de cada distrito las personas con más ingresos lo apoyan menos.'
-#| fig-asp: 0.55
-#| echo: false
-fig_grupos_personas()
-```
-
-A la izquierda cada punto es el promedio de un distrito, y los distritos con más ingresos apoyan más el programa. A la derecha cada punto es una persona. Dentro de cada distrito ocurre lo contrario: quienes ganan más lo apoyan menos. Los dos gráficos usan los mismos datos.
-
-Algo así pasa en las elecciones de Estados Unidos. Los estados más ricos tienden a votar por el Partido Demócrata. Entre las personas, en cambio, las de mayores ingresos tienden a votar por el Republicano, sobre todo en los estados pobres [@gelman2007rich].
-
-Atribuir a las personas una relación que solo se observó entre grupos se llama **falacia ecológica**. Es frecuente porque los datos por distrito, región o país son los más fáciles de conseguir. Puedes usarlos sin problema para hablar de distritos, regiones o países. **La conclusión debe referirse a lo mismo que representa cada fila de tu base.**
-
-En la siguiente simulación, muestra primero los distritos y después a las personas. Luego cambia la pendiente dentro de cada distrito y vuelve a los distritos: sus promedios siguen en el mismo lugar.
-
-{{< datafora grupos-personas >}}
-
-Con los valores iniciales, los distritos con mil soles más de ingreso promedio tienen 1.1 puntos más de apoyo. Dentro de cada distrito, quienes ganan mil soles más tienen 1.4 puntos menos. Si juntamos a todas las personas sin distinguir su distrito, la pendiente es de 0.8. Las tres cifras salen de los mismos datos, pero cada una describe algo distinto.
-
 ## Flor y la confianza en las instituciones
 
 Flor quiere saber si la confianza en el Congreso es más baja que en otras instituciones y si se relaciona con la satisfacción con la democracia. El Latinobarómetro 2023 pregunta por la confianza en nueve instituciones, siempre con la misma escala: 1 es "mucha", 2 es "algo", 3 es "poca" y 4 es "ninguna".
 
-Repite los pasos del capítulo 3 para importar la base, filtrar al Perú y elegir las variables. Los nombres originales provienen del [libro de códigos](https://latinobarometro.org/documents/LAT-2023/latinobarometro-2023-libro-de-codigos.pdf).
+Repite los pasos del capítulo 3 para importar la base, filtrar al Perú y elegir las variables. Los nombres originales provienen del [libro de códigos](https://www.latinobarometro.org/latContents.jsp).
 
 ```{r}
 library(readr)
@@ -1773,7 +1526,6 @@ promedios
 ```{r}
 #| label: fig-flor-promedios
 #| fig-cap: "Promedio de la escala original de confianza (1 = mucha, 4 = ninguna)"
-#| fig-alt: 'Barras con el promedio de la escala original para nueve instituciones. La del Congreso es la más larga y la de la Iglesia, la más corta. En esta escala, un número alto indica menos confianza.'
 #| fig-asp: 0.55
 ggplot(promedios, 
        aes(x = mean, y = reorder(described_variables, mean))) +
@@ -1825,7 +1577,6 @@ porcentajes
 ```{r}
 #| label: fig-flor-instituciones
 #| fig-cap: "Personas que confían algo o mucho en cada institución (%). Bases: entre 1189 y 1196 personas"
-#| fig-alt: 'Barras con el porcentaje que confía en cada institución. La Iglesia tiene 59.9, el Ejército 45.0 y la Policía 32.3. En el último lugar está el Congreso, con 5.0.'
 #| fig-asp: 0.55
 # Nombres para mostrar en el gráfico
 nombres = c(confianza_iglesia = "Iglesia", 
@@ -1873,7 +1624,6 @@ congreso_democracia
 ```{r}
 #| label: fig-flor-democracia
 #| fig-cap: "Personas que confían algo o mucho en el Congreso (%), según su satisfacción con la democracia"
-#| fig-alt: 'Porcentaje que confía en el Congreso según la satisfacción con la democracia: 26.1 entre los muy satisfechos, 16.3, 4.2 y 2.9 entre los nada satisfechos.'
 #| fig-asp: 0.5
 ggplot(congreso_democracia, 
        aes(x = factor(satisfaccion_democracia), y = porcentaje)) +
@@ -1900,13 +1650,13 @@ Otra encuesta del mismo tamaño habría entrevistado a otras personas. En el sig
 
 La estadística descriptiva constituye el primer paso para entender los datos y determinar patrones relevantes antes de aplicar técnicas inferenciales o modelos predictivos. En R, este proceso se desarrolla sobre estructuras tabulares como `data.frame` o `tibble`, haciendo uso de herramientas del ecosistema `tidyverse` y funciones adicionales de paquetes como `dlookr` y `skimr`.
 
-El análisis comienza con la identificación de los **tipos de variables**, ya sean numéricas (continuas o discretas) o categóricas (nominales, ordinales o binarias). Esta clasificación permite seleccionar las medidas adecuadas para describirlas. Para variables numéricas se utilizan medidas de tendencia central como **media** y **mediana**, medidas de dispersión como **rango**, **desviación estándar** y **rango intercuartílico**, así como medidas de forma como la **asimetría** y la **curtosis**. Se incorporan funciones como `mean()`, `median()`, `sd()`, `IQR()`, `skewness()` y `kurtosis()` para obtener estos estadísticos y representarlos gráficamente. Para saber cómo se reparte un total, como el ingreso, se usan la **curva de Lorenz** y el **coeficiente de Gini**.
+El análisis comienza con la identificación de los **tipos de variables**, ya sean numéricas (continuas o discretas) o categóricas (nominales, ordinales o binarias). Esta clasificación permite seleccionar las medidas adecuadas para describirlas. Para variables numéricas se utilizan medidas de tendencia central como **media** y **mediana**, medidas de dispersión como **rango**, **desviación estándar** y **rango intercuartílico**, así como medidas de forma como la **asimetría** y la **curtosis**. Se incorporan funciones como `mean()`, `median()`, `sd()`, `IQR()`, `skewness()` y `kurtosis()` para obtener estos estadísticos y representarlos gráficamente.
 
-Las variables categóricas se resumen a través de **frecuencias absolutas** (`table()`) y **proporciones relativas** (`prop.table()`), identificando la **moda** como la categoría más frecuente. La visualización se apoya en gráficos de barras, de torta y diagramas aluviales para reflejar la distribución y la asociación entre categorías.
+Las variables categóricas se resumen a través de **frecuencias absolutas** (`table()`) y **proporciones relativas** (`prop.table()`), identificando la **moda** como la categoría más frecuente. La visualización se apoya en gráficos de barras, torta y mosaico para reflejar la distribución y la asociación entre categorías.
 
 En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del conjunto de datos. La función `describe()` del paquete `dlookr` permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con `skim()` para descripciones simultáneas de variables numéricas y categóricas.
 
-En el análisis **univariado**, se describe cada variable por separado. En el **bivariado**, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la **correlación de Pearson**, reportada con `correlate()` y visualizada mediante `plot_correlate()` o gráficos de dispersión con línea de tendencia (`geom_smooth(method = "lm")`). Es sumamente importante recordar que la correlación no implica causalidad. Tampoco una relación observada entre distritos o países describe por sí sola a las personas que viven en ellos (**falacia ecológica**). Para variables categóricas, se construyen **tablas de contingencia** que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.
+En el análisis **univariado**, se describe cada variable por separado. En el **bivariado**, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la **correlación de Pearson**, reportada con `correlate()` y visualizada mediante `plot_correlate()` o gráficos de dispersión con línea de tendencia (`geom_smooth(method = "lm")`). Es sumamente importante recordar que la correlación no implica causalidad. Para variables categóricas, se construyen **tablas de contingencia** que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.
 
 {{< datafora lista statdesc >}}
 
@@ -2019,31 +1769,3 @@ i)  Cambia el ingreso de una persona de modo que aumente la media y no la median
 ii) Cambia el ingreso de una persona de modo que aumenten las dos.
 iii) Cambia dos ingresos de modo que la media y la mediana sigan en 1600 soles y la desviación estándar sea menor.
 iv) Un informe dice que dos barrios tienen "los mismos ingresos" porque su media y su mediana son iguales. Con lo que hallaste en el inciso iii, ¿qué le falta al informe?
-
-### Aplicación {.unnumbered .unlisted}
-
-**13.** Un programa de becas publica esta tabla con el número de postulantes y de becas entregadas:
-
-| Año | Postulantes de zona rural | Becas a zona rural | Postulantes de zona urbana | Becas a zona urbana |
-|:-----|------:|------:|------:|------:|
-| 2023 | 200 | 10 | 1800 | 180 |
-| 2024 | 500 | 20 | 1500 | 80 |
-
-i)  Calcula, para cada año, qué porcentaje de los postulantes rurales obtuvo una beca. ¿Aumentó o disminuyó?
-ii) Calcula qué porcentaje de las becas se entregó a postulantes rurales. ¿Aumentó o disminuyó?
-iii) El programa anuncia que "la participación rural en las becas se cuadruplicó". ¿Qué porcentaje usa? ¿Qué omite?
-iv) Expresa el cambio del inciso i en puntos porcentuales y en porcentaje.
-
-**14.** Un informe encuentra que, en los distritos con más adultos mayores, la participación electoral es más alta. Concluye que "los adultos mayores votan más que los jóvenes".
-
-i)  ¿Qué representa cada fila de los datos del informe?
-ii) Propón una explicación en la que los distritos con más adultos mayores voten más, aunque los adultos mayores no voten más que los jóvenes.
-iii) ¿Qué datos harían falta para comprobar la conclusión?
-iv) Reescribe la conclusión de modo que los datos del informe la respalden.
-
-**15.** Los ingresos mensuales de los cinco trabajadores de un taller son 1000, 1200, 1300, 1500 y 5000 soles.
-
-i)  ¿Qué porcentaje del total recibe la persona con el ingreso más alto?
-ii) Calcula el coeficiente de Gini con la función `gini()` del capítulo.
-iii) El dueño aumenta 500 soles a cada uno. ¿Qué ocurre con la desviación estándar y con el coeficiente de Gini?
-iv) Después, en lugar de ese aumento, propone uno del 20% para todos. ¿Qué ocurre ahora con cada medida? ¿Quién recibe más soles?
