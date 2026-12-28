@@ -329,6 +329,7 @@ main.content .datafora .df-reto-tipo, .datafora .df-reto-tipo { margin-bottom: 4
 .datafora .df-codigo[open] summary:hover { background: var(--df-fondo); }
 .datafora.datafora .df-codigo code { background: var(--df-fondo); }
 .datafora .df-codigo pre { margin: 0; padding: 10px 22px 24px; border: 0; border-radius: 0 0 var(--df-r-3) var(--df-r-3); background: none; color: var(--df-tinta); font-family: var(--df-mono); font-size: 14.5px; line-height: 1.75; tab-size: 2; overflow-x: auto; }
+.df-linea { display: block; padding-left: var(--df-sangria); text-indent: calc(-1 * var(--df-sangria)); white-space: pre-wrap; overflow-wrap: anywhere; }
 .datafora .df-codigo > .df-boton { position: absolute; top: 10px; right: 10px; background: var(--df-fondo); }
 .datafora .df-codigo > .df-boton:hover { background: var(--df-hondo); }
 @container (max-width: 480px) { .datafora .df-codigo pre { padding: 8px 18px 20px; font-size: var(--df-t-apoyo); } }

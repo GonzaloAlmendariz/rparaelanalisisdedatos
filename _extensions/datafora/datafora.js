@@ -38,6 +38,12 @@
 
   // "valor p" y "5 %" no se cortan al final de una línea
   const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ").replace(/(\d) %/g, "$1\u00a0%");
+  // Una línea de código que no cabe continúa debajo, con más sangría que la suya. El texto que se copia no cambia
+  const enLineas = (html) => {
+    const lineas = html.split("\n"), cuenta = (t, x) => t.split(x).length;
+    if (lineas.some((l) => cuenta(l, "<span") !== cuenta(l, "</span"))) return html;
+    return lineas.map((l, i) => `<span class="df-linea" style="--df-sangria:${l.match(/^ */)[0].length + 4}ch">${l}${i < lineas.length - 1 ? "\n" : ""}</span>`).join("");
+  };
   // Lo que mide cada eje, para la descripción que leen los lectores de pantalla
   const ejesDe = (svg) => {
     const titulos = { horizontal: new Set(), vertical: new Set() };
@@ -680,7 +686,7 @@
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
       const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
-      if (pre.textContent !== codigoR) pre.innerHTML = window.Datafora.colorR(codigoR.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"));
+      if (pre.textContent !== codigoR) pre.innerHTML = enLineas(window.Datafora.colorR(codigoR.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")));
       // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
       const alAzar = /\b(rnorm|runif|rexp|rbinom|rhyper|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
       const clave = `${tabla || ""} ${alAzar}`;
