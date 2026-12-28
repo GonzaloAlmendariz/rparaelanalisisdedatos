@@ -34,7 +34,8 @@ $headings-color: $tinta;
 $code-color: $tinta;
 $code-bg: $fondo-2;
 $code-block-bg: $fondo-2;
-$sidebar-bg: #ffffff;
+$navbar-bg: $papel;
+$sidebar-bg: $papel;
 $sidebar-fg: $tinta-2;
 $sidebar-hl: $magenta;
 $sidebar-border: true;
@@ -187,7 +188,7 @@ code span:is(.er, .al) { color: #b42318; }
 mjx-container:not([display="true"]) { line-height: 0; }
 
 /* ---------- Barra superior ---------- */
-#quarto-header { border-bottom: 1px solid $linea; background: #fff; }
+#quarto-header { border-bottom: 1px solid $linea-papel; background: $papel; }
 .navbar { min-height: var(--barra); padding: 0; font-size: .83rem; }
 .navbar > .navbar-container { padding-inline: 20px; gap: 8px; }
 .navbar .navbar-brand-container { margin: 0; }
@@ -245,14 +246,14 @@ mjx-container:not([display="true"]) { line-height: 0; }
 .search-match, main.content mark { background: #fbe7b8 !important; color: inherit !important; }
 
 /* ---------- Menú lateral ---------- */
-#quarto-sidebar.sidebar { background: #fff; border-right: 1px solid $linea; font-size: .83rem; }
+#quarto-sidebar.sidebar { background: $papel; border-right: 1px solid $linea-papel; font-size: .83rem; }
 #quarto-sidebar .sidebar-menu-container { padding: 8px 14px 32px; }
 #quarto-sidebar .sidebar-item { margin: 1px 0; }
 #quarto-sidebar .grupo { margin: 20px 10px 6px; color: $tinta-2; font-size: 13px; font-weight: 600; }
 #quarto-sidebar .sidebar-item-container { display: block; }
 #quarto-sidebar .sidebar-link { display: block; padding: 6px 10px; border-radius: 8px; color: $tinta; line-height: 1.4; text-decoration: none; }
-#quarto-sidebar .sidebar-link:hover { background: $fondo-2; color: $tinta; }
-#quarto-sidebar .sidebar-link.active { background: $magenta-fondo; color: $magenta; font-weight: 600; }
+#quarto-sidebar .sidebar-link:hover { background: rgba(#fff, .6); color: $tinta; }
+#quarto-sidebar .sidebar-link.active { background: #fff; color: $magenta; font-weight: 600; }
 #quarto-sidebar .menu-text:has(.chapter-number) { display: grid; grid-template-columns: 1.15rem 1fr; }
 #quarto-sidebar .chapter-number { color: $tinta-2; font-variant-numeric: tabular-nums; }
 #quarto-sidebar .active .chapter-number { color: inherit; }
@@ -431,7 +432,7 @@ body:has(.datafora-panel) .datafora-panel { margin-top: 0; }
   #quarto-content.page-columns > :is(main.content, .page-navigation) { grid-column: body-content-start / screen-end-inset; width: auto; max-width: none; justify-self: stretch; }
   /* En los capítulos queda una sola barra: menú, título, buscador e índice */
   body.nav-sidebar #quarto-header > .navbar { display: none; }
-  .quarto-secondary-nav { padding: 0; border: 0; background: #fff; }
+  .quarto-secondary-nav { padding: 0; border: 0; background: $papel; }
   .quarto-secondary-nav .container-fluid { align-items: center; min-height: 56px; padding-inline: 6px; }
   .quarto-secondary-nav .btn { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 9px; color: $tinta; font-size: 1.15rem; }
   .quarto-secondary-nav .btn:active { background: $magenta-fondo; }
