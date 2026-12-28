@@ -947,6 +947,12 @@ Las regiones sombreadas en magenta representan las **áreas de rechazo**, es dec
 
 El valor p indica que la diferencia difícilmente se explica por el azar del muestreo, pero no indica si es grande [@wasserstein2016asa]. Para eso miramos la diferencia misma: 0.13 puntos en una escala que va de 1 a 4. Con 1163 personas, una diferencia pequeña también puede ser estadísticamente significativa, por lo que conviene reportar ambas cosas.
 
+El intervalo de confianza y la prueba $t$ usan el mismo error estándar y el mismo valor $t$. Por eso siempre coinciden: con un $\alpha$ de 5%, la prueba rechaza los valores que quedan fuera del intervalo de 95%. La siguiente simulación parte de una muestra más pequeña, de 60 personas, con la misma media.
+
+{{< datafora intervalo-prueba >}}
+
+Con 60 personas, el intervalo va de 1.73 a 2.01 y contiene el valor 2, así que no se rechaza $H_0$ ($p = 0.072$). Con 1200 personas y la misma media, el intervalo va de 1.84 a 1.90 y ya no lo contiene.
+
 ### Contraste de hipótesis para una proporción
 
 Flor encuentra un antecedente. Según el informe del Latinobarómetro presentado en 2021, el 7% de los peruanos confiaba en el Congreso.[^ref-congreso] Se pregunta si la proporción de 2023 es distinta de ese valor.
