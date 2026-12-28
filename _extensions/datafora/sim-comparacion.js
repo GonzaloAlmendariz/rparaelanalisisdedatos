@@ -376,7 +376,8 @@
     ],
     calcular(e) {
       const grupos = SECTORES.map(([, m], g) => E.estandarizar(RUIDO5[g].slice(0, e.n).map((r) => r[0])).map((z) => 5 + e.entre * m + e.dentro * z));
-      return { grupos, ...E.anova(grupos) };
+      const a = E.anova(grupos);
+      return { grupos, ...a, eta: a.entre / (a.entre + a.dentro) };
     },
     pasos: [
       { titulo: "Todas las personas", texto: (e, d) => `Cada punto es la satisfacción de una persona. La línea marca la media general, ${num(d.general, 1)}.` },
@@ -422,10 +423,10 @@
       ["Estadístico F", num(d.f, 1)], ["Valor p", valorP(d.p), C.magenta]],
     lectura(e, d) {
       if (e.entre === 0) return "Las cinco muestras tienen la misma media: toda la variación está dentro de los sectores y F es 0.";
-      return d.p <= 0.05 ? `La variación entre sectores es ${num(d.f, 1)} veces la que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, se rechaza que todas las medias sean iguales. El ANOVA no indica cuáles difieren.`
+      return d.p <= 0.05 ? `F compara dos cuadrados medios: el que hay entre sectores es ${num(d.f, 1)} veces el que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, se rechaza que todas las medias sean iguales, aunque no se sabe cuáles difieren. El sector explica el ${pct(d.eta, 0)} de la variación de la satisfacción (eta cuadrado).`
         : `La variación entre sectores es ${num(d.f, 1)} veces la que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, no se rechaza que las medias sean iguales: diferencias como estas pueden deberse al azar del muestreo.`;
     },
-    codigo: (e) => `medias = c(${SECTORES.map(([, m]) => Number((5 + e.entre * m).toFixed(3))).join(", ")})\n\ndatos = tibble(\n  sector = rep(c(${SECTORES.map((x) => `"${x[0]}"`).join(", ")}), each = ${e.n}),\n  media = rep(medias, each = ${e.n})\n) %>%\n  group_by(sector) %>%\n  mutate(satisfaccion = media + ${num(e.dentro, 1)} * scale(runif(${e.n}))[, 1]) %>%\n  ungroup()\n\nsummary(aov(satisfaccion ~ sector, data = datos))`,
+    codigo: (e) => `medias = c(${SECTORES.map(([, m]) => Number((5 + e.entre * m).toFixed(3))).join(", ")})\n\ndatos = tibble(\n  sector = rep(c(${SECTORES.map((x) => `"${x[0]}"`).join(", ")}), each = ${e.n}),\n  media = rep(medias, each = ${e.n})\n) %>%\n  group_by(sector) %>%\n  mutate(satisfaccion = media + ${num(e.dentro, 1)} * scale(runif(${e.n}))[, 1]) %>%\n  ungroup()\n\nmodelo = aov(satisfaccion ~ sector, data = datos)\nsummary(modelo)\n\n# Eta cuadrado\nsumas = summary(modelo)[[1]][["Sum Sq"]]\nsumas[1] / sum(sumas)`,
     pie: "Los datos son simulados. Con 100 % de diferencia, las distancias entre sectores son las de datos/base_satisfaccion.csv.",
   };
 
@@ -589,11 +590,12 @@
     controles: [
       ...["a", "b", "c"].map((k, i) => ({ tipo: "rango", k, nombre: NIVELES[i][0], ...(i ? {} : { grupo: "Empleo informal según educación" }), min: 10, max: 90, paso: 0.5, fmt: (v) => `${num(v, 1)}\u00a0%` })),
       { tipo: "acciones", ops: [["Igualar porcentajes", (e, a) => a.llevar({ a: 49, b: 49, c: 49 })]] },
-      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas encuestadas", min: 100, max: 1000, paso: 100, fmt: (v) => num(v) },
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas encuestadas", min: 100, max: 5000, paso: 100, fmt: (v) => num(v) },
     ],
     calcular(e) {
       const tabla = NIVELES.map(([, t], i) => { const f = Math.round(t * e.n / 500), o = Math.round(f * e["abc"[i]] / 100); return [o, f - o]; });
-      return { tabla, ...E.chiCuadrado(tabla) };
+      const c = E.chiCuadrado(tabla);
+      return { tabla, ...c, v: Math.sqrt(c.chi / c.total) };
     },
     pasos: [
       { titulo: "Los conteos observados", texto: (e, d) => `Cada fila es un nivel educativo. Entre las personas con educación básica, ${d.tabla[0][0]} tienen empleo informal y ${d.tabla[0][1]}, formal.` },
@@ -624,18 +626,19 @@
         ejeX(s2, y1, "\u03c7² (la zona de rechazo empieza en 5.99)", { lista: [0, 5, 10, 15, 20] }));
       const der = x < fin * 0.55;
       s += capa(p(3), linea(s2(x), y1, s2(x), y0 + 14, C.tinta, 2) + punto(s2(x), y1, 5, C.tinta) +
-        texto(s2(x) + (der ? 8 : -8), y0 + 24, `Observado: ${num(d.chi, 2)}`, der ? "start" : "end", 'font-weight="600"'));
+        texto(s2(x) + (der ? 8 : -8), y0 + 24, `Observado: ${num(d.chi, 2)}${d.chi > fin ? ", fuera del eje" : ""}`, der ? "start" : "end", 'font-weight="600"'));
       if (av === undefined && !chico && d.chi > crit && s2(x) < W - 232) s += apunte("poco frecuente si no\nhubiera relación", [s2(x) + 76, y1 - 34], [s2(x) + 8, y1 - 4], { curva: 0.15 });
       return { alto: y1 + 46, svg: s };
     },
     leyenda: [[C.azul, "Informal"], [C.gris, "Formal"], [C.tinta, "Porcentaje informal en el total", "solid"], [C.magenta, "Diferencia con lo esperado"]],
-    cifras: (e, d) => [["\u03c7²", num(d.chi, 2), C.magenta], ["Grados de libertad", num(d.gl)], ["Valor p", valorP(d.p)]],
+    cifras: (e, d) => [["\u03c7²", num(d.chi, 2), C.magenta], ["Grados de libertad", num(d.gl)], ["Valor p", valorP(d.p)], ["<i>V</i> de Cramér", num(d.v, 2)]],
     lectura(e, d) {
       if (d.chi < 0.05) return "Los tres niveles educativos tienen casi el mismo porcentaje de empleo informal: lo observado coincide con lo esperado.";
+      if (d.p <= 0.05 && d.v < 0.1) return `Con ${num(d.total)} personas se rechaza que las variables sean independientes, pero la asociación es muy débil: la <i>V</i> de Cramér es ${num(d.v, 2)}, en una escala de 0 a 1. Un valor p bajo no indica una relación fuerte.`;
       return d.p <= 0.05 ? "Los conteos se alejan de lo esperado más de lo que explicaría el azar. Con un \u03b1 de 5\u00a0%, se rechaza que el nivel educativo y el tipo de empleo sean independientes."
         : "Las diferencias con lo esperado son del tamaño que produce el azar. Con un \u03b1 de 5\u00a0%, no se rechaza que las variables sean independientes.";
     },
-    codigo: (e, d) => `tabla = matrix(c(${d.tabla.map((f) => f.join(", ")).join(",\n                 ")}),\n               ncol = 2, byrow = TRUE,\n               dimnames = list(c("Básica", "Media", "Superior"),\n                               c("Informal", "Formal")))\n\nprueba = chisq.test(tabla, correct = FALSE)\nprueba\nprueba$expected`,
+    codigo: (e, d) => `tabla = matrix(c(${d.tabla.map((f) => f.join(", ")).join(",\n                 ")}),\n               ncol = 2, byrow = TRUE,\n               dimnames = list(c("Básica", "Media", "Superior"),\n                               c("Informal", "Formal")))\n\nprueba = chisq.test(tabla, correct = FALSE)\nprueba\nprueba$expected\n\n# V de Cramér: no depende del número de personas\nsqrt(unname(prueba$statistic) / (sum(tabla) * (min(dim(tabla)) - 1)))`,
   };
 
   // Prueba exacta de Fisher ----------------------------------------------------------------------------------------

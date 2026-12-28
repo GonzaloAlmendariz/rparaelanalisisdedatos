@@ -753,7 +753,7 @@
     "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD",
     rangos: "no paramétrica Mann-Whitney Wilcoxon wilcox.test atípico extremo Kruskal",
     "prueba-fisher": "fisher.test exacta hipergeométrica tabla 2x2 conteos pequeños no paramétrica corrección por continuidad Yates",
-    "chi-cuadrado": "ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
+    "chi-cuadrado": "Cramér tamaño del efecto ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
     bootstrap: "remuestreo reemplazo intervalo",
     permutacion: "aleatorización remuestreo etiquetas valor p",
     "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm",

@@ -39,7 +39,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomia
   "comparaciones-multiples": [, { k: 6 }, { ajuste: "tukey", estudio: 19 }],
   rangos: [, { extra: 40 }, ],
   "prueba-fisher": [, { n: 20 }, { a: 90 }],
-  "chi-cuadrado": [,{a:49,b:49,c:49},{n:100,a:80,b:50,c:20}],
+  "chi-cuadrado": [,{a:49,b:49,c:49},{n:100,a:80,b:50,c:20},{n:5000,a:52,b:49,c:47}],
   bootstrap: [,{n:350}],
   permutacion: [,{n:20}],
   "pendiente-muestras": [, { n: 10, total: 60 }, { rel: "no", total: 18 }],

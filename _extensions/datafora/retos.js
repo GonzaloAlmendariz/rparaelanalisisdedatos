@@ -293,6 +293,8 @@
       porque: "Ocurre cuando los tres niveles tienen casi el mismo porcentaje de empleo informal." },
     { texto: "Con 100 personas, rechaza la independencia.", cumple: (e, d) => Math.round(e.n) === 100 && d.p <= 0.05,
       porque: "Con pocas personas, solo se detectan diferencias grandes." },
+    { texto: "Rechaza la independencia con una <i>V</i> de Cramér de 0.05 o menos.", cumple: (e, d) => d.p <= 0.05 && d.v <= 0.05,
+      porque: "Con miles de personas, unos pocos puntos de diferencia bastan para obtener un valor p bajo. La <i>V</i> muestra que la asociación es casi nula." },
   ];
   R.bootstrap = [
     { texto: "¿Por qué algunas personas salen más de una vez en una remuestra?", ops: ["Porque la selección es con reemplazo", "Porque hay personas con la misma estatura", "Porque la muestra es pequeña"], correcta: 0,
