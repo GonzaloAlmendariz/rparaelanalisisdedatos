@@ -698,7 +698,7 @@
   // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
   const RECORTES = {
     muestreo: [30, 14, 400, 286], "no-respuesta": [2, 34, 440, 218], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
-    "centro-dispersion": [5, 30, 440, 245], histograma: [30, 40, 420, 305], desigualdad: [0, 20, 460, 270], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
+    "centro-dispersion": [5, 30, 440, 245], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
     "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
     "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "tamano-muestra": [45, 22, 410, 200], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
