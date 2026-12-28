@@ -155,6 +155,98 @@
     return `Los residuos se reparten de forma pareja alrededor de 0. ${forma} es una descripción razonable de estos datos.`;
   }
 
+  // Predicción de casos nuevos -------------------------------------------------------------------------------------
+  // El modelo usa el logaritmo de la distancia, como el del capítulo, y se ajusta con una parte de las viviendas
+  const NIVEL = 0.95, LEJOS = 6500;
+  const predecir = (m, metros) => {
+    const v = Math.log(metros), centro = m.intercepto + m.pendiente * v, h = 1 / m.n + (v - m.mx) ** 2 / m.sxx;
+    const media = m.t * m.s * Math.sqrt(h), una = m.t * m.s * Math.sqrt(1 + h);
+    return { centro, media: [centro - media, centro + media], una: [centro - una, centro + una] };
+  };
+  const f1 = (v) => num(v, 1), entre = ([a, b]) => `${f1(a)} y ${f1(b)}`;
+  SIMS.prediccion = {
+    estado: { metros: 500, n: 50, ver: "muestra", semilla: 9 },
+    controles: [
+      { tipo: "rango", k: "metros", grupo: "Vivienda por estimar", nombre: "Distancia al metro", min: 50, max: 6450, paso: 50, fmt: (v) => `${num(v)}\u00a0m` },
+      { tipo: "opciones", k: "n", grupo: "Muestra", nombre: "Viviendas para ajustar el modelo", ops: [20, 50, 100, 200].map((n) => [n, String(n)]) },
+      { tipo: "acciones", ops: [["Tomar otra muestra", (e) => { e.semilla++; }]] },
+      { tipo: "opciones", k: "ver", nombre: "Viviendas en el gráfico", ops: [["muestra", "De la muestra"], ["nuevas", "Nuevas"]] },
+    ],
+    ajustar(e) {
+      const clave = `${e.n}|${e.semilla}`;
+      this.memoria = this.memoria || new Map();
+      if (!this.memoria.has(clave)) {
+        // Las muestras de distinto tamaño comparten el orden: la de 100 viviendas contiene a la de 50
+        const u = E.azar(e.semilla * 32452843 + 7), orden = CASAS.map((_, i) => i);
+        for (let i = orden.length - 1; i > 0; i--) { const j = Math.floor(u() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
+        const muestra = orden.slice(0, e.n).map((i) => CASAS[i]), nuevas = orden.slice(e.n).map((i) => CASAS[i]);
+        const x = muestra.map((c) => Math.log(c[0])), n = e.n, mx = E.media(x), r = E.regresion(x, muestra.map((c) => c[1]));
+        const m = { ...r, n, mx, sxx: x.reduce((s, v) => s + (v - mx) ** 2, 0), s: Math.sqrt(r.sce / (n - 2)), t: E.qt(1 - (1 - NIVEL) / 2, n - 2), muestra, nuevas,
+          rango: [Math.min(...muestra.map((c) => c[0])), Math.max(...muestra.map((c) => c[0]))] };
+        m.dentro = nuevas.map(([d, y]) => { const p = predecir(m, d); return [y >= p.una[0] && y <= p.una[1], y >= p.media[0] && y <= p.media[1]]; });
+        m.enUna = m.dentro.filter((v) => v[0]).length; m.enMedia = m.dentro.filter((v) => v[1]).length;
+        if (this.memoria.size > 40) this.memoria.clear();
+        this.memoria.set(clave, m);
+      }
+      return this.memoria.get(clave);
+    },
+    calcular(e) {
+      const m = this.ajustar(e), p = predecir(m, e.metros);
+      return { m, ...p, anchoMedia: p.media[1] - p.media[0], anchoUna: p.una[1] - p.una[0], fuera: e.metros < m.rango[0] || e.metros > m.rango[1] };
+    },
+    preparar: (e, av) => ({ ...e, n: av > 4.5 ? 200 : 50, ver: av > 3 && av <= 4 ? "nuevas" : "muestra" }),
+    pasos: [
+      { titulo: "El modelo", texto: (e, d) => `La curva estima el precio según la distancia, a partir de ${e.n} viviendas. A ${num(e.metros)} metros del metro, el precio estimado es ${f1(d.centro)}.` },
+      { titulo: "El precio promedio", texto: (e, d) => `Con otra muestra la curva cambiaría un poco. La franja oscura es el intervalo de confianza: el promedio de las viviendas que están a ${num(e.metros)} metros estaría entre ${entre(d.media)}.` },
+      { titulo: "El precio de una vivienda", texto: (e, d) => `Cada vivienda se aparta del promedio por razones que el modelo no incluye. La franja clara es el intervalo de predicción: una sola vivienda costaría entre ${entre(d.una)}.` },
+      { titulo: "Las viviendas nuevas", texto: (e, d) => `Estas son las ${d.m.nuevas.length} viviendas que no se usaron para ajustar el modelo. La franja clara contiene ${pct(d.m.enUna / d.m.nuevas.length)} de ellas. La oscura, solo ${pct(d.m.enMedia / d.m.nuevas.length)}.` },
+      { titulo: "Una muestra más grande", texto(e, d) {
+        const antes = predecir(SIMS.prediccion.ajustar({ ...e, n: 50 }), e.metros), ancho = ([a, b]) => f1(b - a);
+        return `Con 200 viviendas en lugar de 50, el ancho del intervalo del promedio pasa de ${ancho(antes.media)} a ${f1(d.anchoMedia)}. El de una vivienda pasa de ${ancho(antes.una)} a ${f1(d.anchoUna)}: las viviendas siguen siendo distintas entre sí.`;
+      } },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto;
+      const alto = chico ? 262 : 360, x0 = 40, x1 = W - 14, y0 = 38, y1 = alto - 50, sx = escala(0, LEJOS, x0, x1), sy = escala(-2, 37, y1, y0);
+      // En el último paso las franjas pasan de una muestra a la otra
+      const cambia = guiado ? tramo(av, 4.1, 4.9) : 1, otra = guiado && av > 4 ? [this.ajustar({ ...e, n: 50 }), this.ajustar({ ...e, n: 200 })] : [d.m, d.m];
+      const valor = (metros) => { const [a, b] = otra.map((m) => predecir(m, metros)), k = (x, y) => mezcla(x, y, cambia); return { centro: k(a.centro, b.centro), media: a.media.map((v, i) => k(v, b.media[i])), una: a.una.map((v, i) => k(v, b.una[i])) }; };
+      const eje = Array.from({ length: 101 }, (_, i) => 25 + (LEJOS - 25) * (i / 100) ** 2.2), vs = eje.map(valor), id = "df-recorte-prediccion";
+      const franja = (k, color, op) => `<path d="M${eje.map((v, i) => `${P(sx(v))} ${P(sy(vs[i][k][1]))}`).join("L")}L${eje.map((v, i) => `${P(sx(v))} ${P(sy(vs[i][k][0]))}`).reverse().join("L")}Z" fill="${color}" fill-opacity="${op}"/>`;
+      let s = ejeY(sy, x0, x1, "Precio (10\u00a0000 TWD/m²)", { cantidad: chico ? 3 : 4 }) + ejeX(sx, y1, "Distancia al metro (metros)");
+      s += `<clipPath id="${id}"><rect x="${x0}" y="${y0 - 8}" width="${x1 - x0}" height="${y1 - y0 + 8}"/></clipPath><g clip-path="url(#${id})">`;
+      s += capa(t(2, 2.8), franja("una", C.ocre, 0.2)) + capa(t(1, 1.8), franja("media", C.magenta, 0.42));
+      s += camino(eje.map((v, i) => [sx(v), sy(vs[i].centro)]), C.magenta, 2.4) + "</g>";
+      // Las nuevas se dibujan en dos piezas, según queden dentro o fuera del intervalo de predicción
+      const nuevas = e.ver === "nuevas", r = nuevas ? 2.6 : e.n > 100 ? 2.8 : 3.6;
+      const juntos = (lista) => lista.map(([a, b]) => `M${P(sx(a))} ${P(sy(b))}h0.01`).join("");
+      s += capa(nuevas ? 0 : 1, nube(d.m.muestra.map(([a, b]) => [sx(a), sy(b)]), r));
+      s += capa(nuevas ? 1 : 0, trazos(juntos(d.m.nuevas.filter((_, i) => d.m.dentro[i][0])), C.petroleo, 2 * r, 0.5) + trazos(juntos(d.m.nuevas.filter((_, i) => !d.m.dentro[i][0])), C.tinta, 2 * r + 1.6, 1));
+      // Vivienda por estimar, con sus dos intervalos
+      const v = valor(e.metros), px = sx(e.metros), barraV = ([a, b], ancho, color) => linea(px, sy(Math.max(-2, a)), px, sy(b), color, ancho, 'stroke-linecap="butt"');
+      const lado = px > W * 0.6 ? -1 : 1, ancla = lado < 0 ? "end" : "start";
+      s += linea(px, y1, px, y0, C.tinta, 1.2, 'stroke-dasharray="3 4"') + capa(t(2.4, 3), barraV(v.una, 3, C.ocre)) + capa(t(1.4, 2), barraV(v.media, 9, C.magenta)) + punto(px, sy(v.centro), 4.5, C.magenta, 'stroke="#fff" stroke-width="2"');
+      s += texto(px + lado * 9, y0 + 6, `Estimado: ${f1(v.centro)}`, ancla, 'font-weight="600"') + tirador(px, y1, C.magenta);
+      this.g = { sx, y1, metros: e.metros };
+      return { alto, svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x, y) => Math.abs(x - g.sx(g.metros)) < 24 && y > g.y1 - 60,
+      mueve(e, g, x) { e.metros = 50 * Math.round(Math.max(50, Math.min(6450, g.sx.inversa(x))) / 50); },
+    },
+    nota: () => "La distancia se puede arrastrar sobre el eje.",
+    leyenda: (e) => [[C.magenta, "Precio promedio (95\u00a0%)"], [C.ocre, "Precio de una vivienda (95\u00a0%)"], ...(e.ver === "nuevas" ? [[C.petroleo, "Vivienda nueva"], [C.tinta, "Vivienda nueva fuera del intervalo"]] : [[C.azul, "Vivienda de la muestra"]])],
+    cifras: (e, d) => [["Estimado", f1(d.centro)], ["Promedio (95\u00a0%)", `${f1(d.media[0])} a ${f1(d.media[1])}`, C.magenta], ["Una vivienda (95\u00a0%)", `${f1(d.una[0])} a ${f1(d.una[1])}`, C.ocre]],
+    lectura(e, d) {
+      const total = d.m.nuevas.length;
+      if (d.fuera) return `Ninguna vivienda de la muestra está a ${num(e.metros)} metros o ${e.metros > d.m.rango[1] ? "más" : "menos"}. El modelo da un resultado, pero no hay casos que lo respalden.`;
+      if (e.ver === "nuevas") return `De las ${total} viviendas que no se usaron para ajustar el modelo, ${d.m.enUna} (${pct(d.m.enUna / total)}) tienen un precio dentro del intervalo de predicción. Dentro del intervalo del promedio hay ${d.m.enMedia} (${pct(d.m.enMedia / total)}).`;
+      return `El promedio de las viviendas que están a ${num(e.metros)} metros se estima entre ${entre(d.media)}. El precio de una sola vivienda se estima entre ${entre(d.una)}, y ese intervalo mide ${f1(d.anchoUna / d.anchoMedia)} veces lo que mide el del promedio.`;
+    },
+    codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv")\n\n# Una parte de las viviendas para ajustar el modelo\nelegidas = sample(nrow(casas), ${e.n})\nmuestra = casas[elegidas, ]\nnuevas = casas[-elegidas, ]\n\nmodelo = lm(price_twd_msq ~ log(dist_to_mrt_m), data = muestra)\nvivienda = data.frame(dist_to_mrt_m = ${e.metros})\n\npredict(modelo, vivienda, interval = "confidence")\npredict(modelo, vivienda, interval = "prediction")\n\n# Viviendas nuevas dentro del intervalo de predicción\nlimites = predict(modelo, nuevas, interval = "prediction")\nmean(nuevas$price_twd_msq >= limites[, "lwr"] &\n     nuevas$price_twd_msq <= limites[, "upr"])`,
+    pie: "Los datos son las 414 viviendas del capítulo 8. El modelo usa solo el logaritmo de la distancia. Los precios están en decenas de miles de dólares taiwaneses (TWD) por metro cuadrado.",
+  };
+
   // Valores influyentes --------------------------------------------------------------------------------------------
   const puesto = (d) => (d.h > 4 / d.n ? (Math.abs(d.res) > 2 || d.cook > 0.5 ? "ambos" : "lejos") : Math.abs(d.res) > 2 ? "alto" : "comun");
   SIMS["valores-influyentes"] = {

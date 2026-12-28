@@ -172,6 +172,14 @@ for (const [baja, alta] of [[50, 70], [45, 80], [60, 65], [55, 75]]) {
   d.tabla.forEach((f, i) => f.forEach((n, j) => probar(`${t}t[${i + 1}, ${j + 1}]`, n)));
   probar(`${t}prop.table(t)[3, 2]`, d.n / d.entre.total); probar(`${t}prop.table(t, 1)[3, 2]`, d.n / d.entre.fila); probar(`${t}prop.table(t, 2)[3, 2]`, d.n / d.entre.columna);
 }
+// Predicción: intervalos del promedio y de un caso, y viviendas nuevas dentro del segundo
+for (const caso of [{}, { metros: 50, n: 20 }, { metros: 6450, n: 100, semilla: 4 }, { metros: 1500, n: 200, semilla: 2 }]) {
+  const d = calcular("prediccion", caso), base = (l) => `data.frame(x = c(${l.map((c) => c[0])}), y = c(${l.map((c) => c[1])}))`, x = caso.metros || 500;
+  const t = `m = lm(y ~ log(x), data = ${base(d.m.muestra)}); `, v = `data.frame(x = ${x})`;
+  [d.centro, ...d.media].forEach((q, i) => probar(`${t}predict(m, ${v}, interval = "confidence")[1, ${i + 1}]`, q));
+  d.una.forEach((q, i) => probar(`${t}predict(m, ${v}, interval = "prediction")[1, ${i + 2}]`, q));
+  probar(`${t}n = ${base(d.m.nuevas)}; l = predict(m, n, interval = "prediction"); sum(n$y >= l[, 2] & n$y <= l[, 3])`, d.m.enUna);
+}
 // Tamaño del efecto en la comparación de medias
 for (const caso of [{}, { dif: 0.5, n: 500 }, { dif: 5, de: 1.4, n: 5 }]) {
   const d = calcular("comparar-medias", { ...caso, ver: "efecto" }), t = `h = c(${d.hombres}); m = c(${d.mujeres}); `;
