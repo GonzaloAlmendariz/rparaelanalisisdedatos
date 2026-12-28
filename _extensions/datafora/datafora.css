@@ -334,8 +334,10 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
 .df-globo p { margin: 0; line-height: 1.5; }
 .df-globo footer { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
 .df-globo footer span { margin-right: auto; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
-.df-cerrar { position: absolute; top: 8px; right: 8px; width: var(--df-alto); height: var(--df-alto); border: 0; border-radius: var(--df-r-2); background: none; color: var(--df-tinta-2); font-size: var(--df-t-titulo); line-height: 1; cursor: pointer; }
-.df-cerrar:hover { background: var(--df-suave); }
+/* Sobre el blanco del globo, los botones llevan fondo para que se reconozcan */
+.df-globo .df-boton:not(.df-principal), .df-globo .df-cerrar { background: var(--df-suave); }
+.df-globo .df-boton:not(.df-principal):hover, .df-globo .df-cerrar:hover { background: var(--df-hondo); }
+.df-cerrar { position: absolute; top: 8px; right: 8px; width: var(--df-alto); height: var(--df-alto); border: 0; border-radius: 50%; color: var(--df-tinta-2); font-size: var(--df-t-titulo); line-height: 1; cursor: pointer; }
 @media (max-height: 480px) and (min-width: 560px) { .df-globo { width: 264px; padding: 14px; } .df-globo footer { gap: 6px; margin-top: 10px; } .df-globo footer span { white-space: nowrap; } .df-globo .df-boton { padding-inline: 7px; } }
 @media (prefers-reduced-motion: reduce) { .df-foco, .df-globo { transition: none; } .df-menu, .df-guia-detalle:not(:empty) { animation: none; } }
 
