@@ -27,6 +27,7 @@
   "distribucion-t": [["Muestra de 5 personas", {}], ["Muestra de 30 personas", {"n": 30}]],
   "intervalo-prueba": [["60 personas", {}], ["1200 personas y la misma media", {"n": 1200}]],
   "tipos-error": [["Nivel de significancia de 5 %", {}], ["Nivel de significancia de 1 %", {"alfa": 0.01}]],
+  "intervalo-proporcion": [["1 de 30 personas", {}], ["60 de 1194 personas", {"n": 1194, "casos": 60}]],
   "revision-repetida": [["Revisiones cada 20 participantes", {}], ["Una prueba al final", {"cada": 0}]],
   "tamano-muestra": [["Margen de error de 5 puntos", {"margen": 0.05}], ["Margen de error de 3 puntos", {}]],
   "funciones-probabilidad": [["Hombres de 180 cm o menos", {}], ["Percentil 90", {"fn": "q"}]],

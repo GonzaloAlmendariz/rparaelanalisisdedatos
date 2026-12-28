@@ -378,6 +378,73 @@
     pie: "Los porcentajes suponen una muestra aleatoria de una población con distribución normal.",
   };
 
+  // Intervalo de una proporción --------------------------------------------------------------------------------------
+  const Z95 = E.qnorm(0.975), ENCUESTAS = [30, 100, 300, 1194];
+  const limitesDe = (x, n) => {
+    const p = x / n, m = Z95 * Math.sqrt(p * (1 - p) / n), k = Z95 * Z95 / n, c = (p + k / 2) / (1 + k), w = Z95 * Math.sqrt(p * (1 - p) / n + k / (4 * n)) / (1 + k);
+    return { normal: [p - m, p + m], wilson: [Math.max(0, c - w), Math.min(1, c + w)] };
+  };
+  // Parte de las muestras cuyo intervalo incluye la proporción de la población: suma binomial, sin simular
+  const aciertosDe = (p, n) => {
+    const de = Math.sqrt(n * p * (1 - p)), r = { normal: 0, wilson: 0 };
+    for (let x = Math.max(0, Math.floor(n * p - 6 * de - 3)); x <= Math.min(n, Math.ceil(n * p + 6 * de + 3)); x++) { const l = limitesDe(x, n), b = E.dbinom(x, n, p); for (const k in r) if (l[k][0] <= p && p <= l[k][1]) r[k] += b; }
+    return r;
+  };
+  const lineasAciertos = new Map();
+  const aciertosPorProporcion = (n) => { if (!lineasAciertos.has(n)) lineasAciertos.set(n, Array.from({ length: 199 }, (_, i) => { const p = 0.005 + i * 0.0025; return [p, aciertosDe(p, n)]; })); return lineasAciertos.get(n); };
+  SIMS["intervalo-proporcion"] = {
+    estado: { n: 30, casos: 1, pob: 0.05 },
+    controles: [
+      { tipo: "opciones", k: "n", grupo: "Encuesta", nombre: "Personas encuestadas", ops: ENCUESTAS.map((v) => [v, num(v)]) },
+      { tipo: "rango", k: "casos", nombre: "Personas que confían", min: 0, max: (e) => e.n / 2, paso: 1, fmt: (v, e) => num(Math.min(v, e.n / 2)) },
+      { tipo: "rango", k: "pob", grupo: "Muestras repetidas", nombre: "Proporción en la población", min: 0.01, max: 0.5, paso: 0.01, fmt: (v) => pct(v, 0) },
+    ],
+    calcular(e) {
+      const x = Math.min(e.casos, e.n / 2), l = limitesDe(x, e.n);
+      return { x, p: x / e.n, ...l, cubre: aciertosDe(e.pob, e.n), linea: aciertosPorProporcion(e.n) };
+    },
+    preparar: () => ({ n: 30, casos: 1, pob: 0.05 }),
+    pasos: [
+      { titulo: "La proporción de la muestra", texto: (e, d) => `De ${num(e.n)} personas encuestadas, ${num(d.x)} confía en el Congreso: ${pct(d.p)}. Con ese dato se estima la proporción en la población.` },
+      { titulo: "El intervalo con la normal", texto: (e, d) => `Al sumar y restar 1.96 errores estándar, el intervalo va de \u2212${pct(-d.normal[0])} a ${pct(d.normal[1])}. Incluye valores menores que 0\u00a0%, que una proporción no puede tener.` },
+      { titulo: "El intervalo de Wilson", texto: (e, d) => `Este intervalo reúne las proporciones de la población que no se rechazarían con esta muestra. Va de ${pct(d.wilson[0])} a ${pct(d.wilson[1])} y nunca sale de 0\u00a0% a 100\u00a0%.` },
+      { titulo: "Muchas muestras", texto: (e, d) => `Si en la población confía ${pct(e.pob, 0)}, el intervalo con la normal incluye ese valor en ${pct(d.cubre.normal)} de las muestras de ${num(e.n)} personas, y el de Wilson, en ${pct(d.cubre.wilson)}. Los dos deberían acertar en 95\u00a0%.` },
+      { titulo: "Otras proporciones", texto: () => `Las líneas repiten el cálculo con cada proporción de la población. El intervalo con la normal falla sobre todo cuando la proporción está cerca de 0\u00a0%. Tienen saltos porque el número de personas que confían es un entero.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = 6, x1 = W - 16;
+      const tope = [0.1, 0.2, 0.4, 0.8].find((v) => v >= 1.02 * Math.max(d.normal[1], d.wilson[1])), sx = escala(-0.22 * tope, tope, x0, x1);
+      const ya = 40, yb = ya + (chico ? 46 : 52), yc = yb + 24, signo = (v) => (v < -0.0005 ? `\u2212${pct(-v)}` : pct(Math.abs(v)));
+      let s = barra(x0, 8, sx(0) - x0, yc - 8, C.azul, 'rx="0" fill-opacity="0.2"') + linea(sx(d.p), 8, sx(d.p), yc, C.tinta2, 1.4, 'stroke-dasharray="4 4"');
+      const fila = (y, nombre, [a, b], color, op) => {
+        const izq = Math.max(x0, sx(a)), tx = Math.min(x1 - (chico ? 176 : 200), Math.max(sx(0) + 6, izq));
+        return capa(op, linea(izq, y, sx(b), y, color, 6, 'stroke-linecap="round"') + punto(sx(d.p), y, 5.5, color, 'stroke="#fff" stroke-width="2"') + texto(tx, y - 13, `${nombre}: ${signo(a)} a ${pct(b)}`, "start", 'font-weight="600" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"'));
+      };
+      s += fila(ya, "Normal", d.normal, C.ocre, p(1, 1.7)) + fila(yb, "Wilson", d.wilson, C.azul, p(2, 2.7));
+      s += ejeX(sx, yc, "Personas que confían en la población", { lista: (tope === 0.1 ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 0.25, 0.5, 0.75, 1]).map((v) => v * tope), fmt: (v) => pct(v, 0) });
+      s += capa(av <= 1 ? 1 : 0, punto(sx(d.p), ya, 6, C.tinta2) + texto(sx(d.p) + 12, ya + 5, `${pct(d.p)} en la muestra`, "start", 'font-weight="600"'));
+      // Aciertos en muchas muestras, según la proporción de la población
+      const t0 = yc + (chico ? 74 : 78), g0 = t0 + 18, g1 = g0 + (chico ? 120 : 150), hx0 = chico ? 42 : 46, hx = escala(0, 0.5, hx0, x1), hy = escala(0.5, 1, g1, g0);
+      let q = texto(0, t0 - 4, chico ? "Muestras con acierto" : "Muestras cuyo intervalo incluye la proporción de la población", "start", 'class="df-eje"');
+      q += [0.5, 0.75, 0.95].map((v) => linea(hx0, hy(v), x1, hy(v), v === 0.95 ? C.tinta : C.suave, v === 0.95 ? 1.2 : 1, v === 0.95 ? 'stroke-dasharray="5 4"' : "") + texto(hx0 - 6, hy(v) + 4, pct(v, 0), "end")).join("");
+      q += ejeX(hx, g1, "Proporción en la población", { lista: [0, 0.1, 0.2, 0.3, 0.4, 0.5], fmt: (v) => pct(v, 0) });
+      const recta = (k, color) => camino(d.linea.filter(([, c]) => c[k] >= 0.5).map(([v, c]) => [hx(v), hy(c[k])]), color, 2.2);
+      q += capa(p(4, 4.7), recta("normal", C.ocre) + recta("wilson", C.azul));
+      q += linea(hx(e.pob), g0, hx(e.pob), g1, C.tinta2, 1.2, 'stroke-dasharray="3 4"') + ["normal", "wilson"].map((k) => punto(hx(e.pob), hy(Math.max(0.5, d.cubre[k])), 6, k === "normal" ? C.ocre : C.azul, 'stroke="#fff" stroke-width="2"')).join("");
+      s += capa(p(3, 3.6), q);
+      return { alto: g1 + 46, svg: s };
+    },
+    leyenda: () => [[C.ocre, "Intervalo con la normal", "solid"], [C.azul, "Intervalo de Wilson", "solid"], [tinte("#ffffff", C.azul, 0.3), "Valores imposibles"]],
+    cifras: (e, d) => [["Proporción en la muestra", pct(d.p)], ["Aciertos con la normal", pct(d.cubre.normal), C.ocre], ["Aciertos con Wilson", pct(d.cubre.wilson), C.azul]],
+    lectura(e, d) {
+      const fuera = d.normal[0] < 0 ? `El intervalo con la normal incluye valores menores que 0\u00a0%. ` : d.x === 0 ? `Con ningún caso, el intervalo con la normal mide cero, como si no hubiera incertidumbre. ` : "";
+      const cerca = Math.abs(d.cubre.normal - d.cubre.wilson) < 0.015;
+      return `${fuera}Si en la población confía ${pct(e.pob, 0)}, ${cerca ? `los dos intervalos aciertan casi en la misma parte de las muestras de ${num(e.n)} personas: ${pct(d.cubre.normal)} con la normal y ${pct(d.cubre.wilson)} con Wilson.` : `el intervalo con la normal acierta en ${pct(d.cubre.normal)} de las muestras de ${num(e.n)} personas y el de Wilson, en ${pct(d.cubre.wilson)}.`}`;
+    },
+    codigo: (e, d) => `casos = ${d.x}\nn = ${e.n}\np = casos / n\n\n# Intervalo con la distribución normal\np + c(-1, 1) * qnorm(0.975) * sqrt(p * (1 - p) / n)\n\n# Intervalo de Wilson, sin la corrección por continuidad\nprop.test(casos, n, correct = FALSE)$conf.int\n\n# Aciertos en 10 000 muestras de una población con ${pct(e.pob, 0).replace(/\u00a0/g, " ")}\nx = rbinom(10000, size = n, prob = ${e.pob})\npm = x / n\nee = sqrt(pm * (1 - pm) / n)\nmean(abs(pm - ${e.pob}) <= qnorm(0.975) * ee)`,
+    pie: "Los porcentajes de acierto se calculan con la distribución binomial y suponen una muestra aleatoria simple. La función <code>prop.test()</code> añade una corrección por continuidad, que aquí no se aplica.",
+  };
+
   // Intervalo de confianza y prueba t -----------------------------------------------------------------------
   const CONFIANZAS = [0.9, 0.95, 0.99], INDICE = [1.3, 2.7];
   SIMS["intervalo-prueba"] = {

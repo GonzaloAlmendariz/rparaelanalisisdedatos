@@ -342,6 +342,13 @@ for (const cada of [0, 50, 20, 10]) for (const max of [100, 300, 500]) {
   }
   if (Math.abs(total / 6000 - d.error) > 0.02) throw new Error(`revisión repetida: ${total / 6000} con revisiones cada ${cada} y ${max} participantes`);
 }
+// Intervalo de una proporción: límites y aciertos exactos
+for (const [n, casos, pob] of [[30, 1, 0.05], [30, 0, 0.2], [100, 1, 0.01], [300, 90, 0.33], [1194, 60, 0.05]]) {
+  const d = calcular("intervalo-proporcion", { n, casos, pob }), prop = `x = 0:${n}; p = x / ${n}; `;
+  if (casos) for (const i of [0, 1]) probar(`suppressWarnings(prop.test(${casos}, ${n}, correct = FALSE))$conf.int[${i + 1}]`, d.wilson[i]);
+  probar(`${prop}sum(dbinom(x, ${n}, ${pob})[abs(p - ${pob}) <= qnorm(0.975) * sqrt(p * (1 - p) / ${n})])`, d.cubre.normal);
+  probar(`${prop}k = qnorm(0.975)^2 / ${n}; sum(dbinom(x, ${n}, ${pob})[abs((p + k / 2) / (1 + k) - ${pob}) <= sqrt(k * (p * (1 - p) + k / 4)) / (1 + k)])`, d.cubre.wilson);
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);

@@ -269,6 +269,14 @@
     { texto: "Con un nivel de 99\u00a0%, consigue que el intervalo con el valor z incluya la media en 98\u00a0% de las muestras o más.", cumple: (e, d) => e.conf === 0.99 && d.cubre >= 0.98,
       porque: "Hacen falta unas 18 personas. Con muestras más grandes, usar z o t cambia muy poco el resultado." },
   ];
+  R["intervalo-proporcion"] = [
+    { texto: "De 30 personas encuestadas, ninguna confía en el Congreso. ¿Qué intervalo de confianza da la fórmula con la normal?", ops: ["De 0\u00a0% a 0\u00a0%", "De 0\u00a0% a 11.4\u00a0%", "De \u22123.1\u00a0% a 3.1\u00a0%"], correcta: 0,
+      porque: "Con una proporción de 0, el error estándar también es 0 y el intervalo no expresa ninguna incertidumbre. El de Wilson va de 0\u00a0% a 11.4\u00a0%." },
+    { texto: "Con 30 personas, encuentra una proporción de la población con la que el intervalo con la normal acierte en 94\u00a0% de las muestras o más.", cumple: (e, d) => e.n === 30 && d.cubre.normal >= 0.94,
+      porque: "La normal describe mejor las proporciones que no están cerca de 0\u00a0% ni de 100\u00a0%. Con 30 personas, eso ocurre desde 20\u00a0%, aproximadamente." },
+    { texto: "Si en la población confía 1\u00a0%, consigue que el intervalo con la normal acierte en 94\u00a0% de las muestras o más.", cumple: (e, d) => e.pob === 0.01 && d.cubre.normal >= 0.94,
+      porque: "Con una proporción tan baja hacen falta más de mil personas. Con 300, este intervalo acierta solo en 79.9\u00a0% de las muestras." },
+  ];
   R["revision-repetida"] = [
     { texto: "Un programa no tiene efecto. El equipo calcula el valor p cada 20 participantes y se detiene en cuanto es menor que 0.05. ¿Cuál es la probabilidad de concluir que el programa sí tiene efecto?", ops: ["Menos de 5\u00a0%", "Exactamente 5\u00a0%", "Más de 5\u00a0%"], correcta: 2,
       porque: "Cada revisión es otra oportunidad de obtener por azar un valor p menor que 0.05. Con diez revisiones, ocurre en 19.5\u00a0% de los estudios." },
@@ -681,6 +689,10 @@
     "En un estudio con 8 personas, el intervalo se calcula como la media \u00b1 1.96 errores estándar. En el informe se escribe que es un intervalo de 95\u00a0% de confianza.",
     [VALIDA, "Con 8 personas no se puede calcular un intervalo", "El nivel de confianza real es menor que 95\u00a0%"], 2,
     "Con 7 grados de libertad corresponde 2.36. Con 1.96, el intervalo incluye la media de la población en 90.9\u00a0% de las muestras.", (e, d) => (100 * d.cubre).toFixed(1) === "90.9");
+  revision("intervalo-proporcion", { n: 100, casos: 1, pob: 0.01 },
+    "En una encuesta a 100 personas, 1 confía en el Congreso. El informe calcula el intervalo con la normal y escribe que, con 95\u00a0% de confianza, la proporción en la población está entre \u22121.0\u00a0% y 3.0\u00a0%.",
+    [VALIDA, "El intervalo incluye valores imposibles y convenía usar el de Wilson", "El intervalo debió calcularse con el valor crítico de la distribución t"], 1,
+    "Una proporción no puede ser negativa. Con 100 personas y una proporción de 1\u00a0%, este intervalo acierta en 63.3\u00a0% de las muestras. El de Wilson va de 0.2\u00a0% a 5.4\u00a0%.", (e, d) => (100 * d.cubre.normal).toFixed(1) === "63.3" && (100 * d.normal[0]).toFixed(1) === "-1.0" && (100 * d.normal[1]).toFixed(1) === "3.0" && (100 * d.wilson[1]).toFixed(1) === "5.4");
   revision("revision-repetida", { cada: 50, max: 200 },
     "Un equipo previó 200 participantes. Calculó el valor p cada 50 y terminó el estudio en cuanto fue menor que 0.05. En el informe escribe que la probabilidad de un error tipo I era de 5\u00a0%.",
     [VALIDA, "La probabilidad de un error tipo I era mayor que 5\u00a0%", "El error tipo I sería de 5\u00a0% solo con más de 200 participantes"], 1,
@@ -909,6 +921,9 @@
   pistas("distribucion-t",
     ["Compara el largo de los dos intervalos: el que usa z es más corto.", null, "Mira la cifra del porcentaje de muestras con acierto."],
     ["Compara el valor t con 1.96 cuando hay 8 personas.", "Se puede calcular, con el valor t de 7 grados de libertad. Busca el error en el 1.96.", null]);
+  pistas("intervalo-proporcion",
+    [null, "Ese es el intervalo de Wilson. Lleva el número de personas que confían a 0 y compara los dos.", "El error estándar depende de la proporción. Lleva el número de personas que confían a 0."],
+    ["Mira dónde empieza el intervalo con la normal.", null, "El valor crítico no es el problema: para una proporción se usa la normal. Mira dónde empieza el intervalo."]);
   pistas("revision-repetida",
     ["Compara las dos barras de abajo: la de una prueba al final y la de las revisiones.", "Sería 5\u00a0% con una sola prueba. Mira la barra de las revisiones cada 20 participantes.", null],
     ["Mira la cifra del error tipo I cuando se revisa cada 50 participantes.", null, "El error tipo I tampoco sería de 5\u00a0% con más participantes: pruébalo con 500."]);

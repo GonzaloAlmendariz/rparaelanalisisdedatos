@@ -48,6 +48,7 @@
       "distribucion-t": "Con pocas personas, el intervalo de una media necesita un valor crítico mayor que el de la normal.",
       "intervalo-prueba": "El intervalo de confianza reúne los valores que la prueba t no rechaza.",
       "tipos-error": "Una prueba puede señalar una diferencia que no existe o pasar por alto una que sí existe.",
+      "intervalo-proporcion": "Con pocas personas o proporciones cercanas a 0 %, el intervalo calculado con la normal acierta menos de lo previsto.",
       "revision-repetida": "Un estudio que se detiene en cuanto obtiene un resultado significativo se equivoca más de lo previsto.",
       "tamano-muestra": "Cuántas personas encuestar depende de la precisión que se necesita, del diseño de la muestra y de la tasa de respuesta.",
       normalidad: "Shapiro-Wilk depende mucho del número de casos. Con muchos casos rechaza la normalidad aunque la prueba t sea adecuada.",

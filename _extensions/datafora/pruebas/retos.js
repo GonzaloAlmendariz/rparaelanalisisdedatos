@@ -39,6 +39,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomia
   "intervalos-confianza": [,{n:1050},{nivel:.8,total:1000}],
   "valor-p": [,{obs:.55,n:450},{total:1000}],
   "distribucion-t": [, { n: 20 }, { conf: 0.99, n: 20 }],
+  "intervalo-proporcion": [, { pob: 0.2 }, { pob: 0.01, n: 1194 }],
   "revision-repetida": [, { cada: 10, max: 400 }, { cada: 0, max: 500 }],
   "intervalo-prueba": [, { n: 200 }, { h0: 2.03 }],
   "tipos-error": [,{n:150},{n:300,alfa:.045},,{h1:.6,total:1000}],
