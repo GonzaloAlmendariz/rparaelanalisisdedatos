@@ -246,8 +246,8 @@ local function agregar_archivos()
     version = "4.0.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "lienzo.js", "sim-descriptiva.js", "sim-probabilidad.js",
       "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "sim-modelo.js",
-      "textos.js", "glosario.js", "retos.js", "recorrido.js", "datafora.js", "resultados.js" },
-    stylesheets = { "datafora.css", "resultados.css" },
+      "textos.js", "glosario.js", "retos.js", "recorrido.js", "datafora.js" },
+    stylesheets = { "datafora.css" },
     resources = ilustraciones,
   })
 end
@@ -292,13 +292,45 @@ local function ejemplos(s)
   return v
 end
 
--- Los valores de los dos resultados van en el bloque: resultados.js los ofrece bajo la explicación
+-- En un capítulo va la figura fija, con los dos resultados que describe el texto, y un botón
+-- que abre el gráfico interactivo en otra pestaña: allí tiene toda la pantalla y el libro queda
+-- abierto en el mismo lugar. Las cifras y la leyenda vienen de figuras.json (pruebas/vistas.js).
+-- El color de cada capítulo es el mismo que tiene en la Datáfora
+local TONOS = { ["fundamentos"] = "arena", ["fundamentosR"] = "cielo", ["integración"] = "rosa", ["statdesc"] = "arena",
+  ["prob"] = "salvia", ["inf"] = "cielo", ["comp"] = "arena", ["regr"] = "rosa" }
+local FIGURAS
+local function figura(s)
+  if not FIGURAS then
+    local archivo = assert(io.open(quarto.utils.resolve_path("figuras.json"), "r"))
+    FIGURAS = quarto.json.decode(archivo:read("a"))
+    archivo:close()
+  end
+  return assert(FIGURAS[s.id], "Falta dibujar la figura de " .. s.id .. " con pruebas/vistas.js")
+end
+
 local function web(s)
-  local v = ejemplos(s)
+  quarto.doc.add_html_dependency({ name = "datafora-figura", version = "1.0.0", stylesheets = { "figura.css" } })
+  local f, v, partes = figura(s), resultados(s), {}
+  for i, r in ipairs(v) do
+    local cifras = {}
+    for _, c in ipairs(f.cifras[i]) do cifras[#cifras + 1] = string.format("<span>%s: <b>%s</b></span>", c[1], c[2]) end
+    partes[i] = string.format('<div class="dff-resultado"><p class="dff-rotulo">%s</p><p class="dff-cifras">%s</p>' ..
+      '<img src="images/datafora/web/%s-%d.webp" width="%d" height="%d" loading="lazy" alt="%s: %s"></div>',
+      r[1], table.concat(cifras, " "), s.id, i, f.medidas[i][1], f.medidas[i][2], s.titulo, r[1])
+  end
+  local leyenda = {}
+  for i, l in ipairs(f.leyenda) do
+    leyenda[i] = string.format('<li><span class="dff-marca" style="%s"></span>%s</li>',
+      l[3] ~= "" and "height:0;width:16px;border-radius:0;border-top:2px " .. l[3] .. " " .. l[1] or "background:" .. l[1], l[2])
+  end
   return pandoc.RawBlock("html", string.format(
-    '<section class="datafora" id="datafora-%s" data-sim="%s" data-titulo="%s" data-resultados="%s">' ..
-    '<p>Datáfora interactiva: %s. Este gráfico interactivo necesita JavaScript.</p></section>',
-    s.id, s.id, s.titulo, (quarto.json.encode(v):gsub("&", "&amp;"):gsub('"', "&quot;")), s.titulo))
+    '<figure class="dff dff-%s" id="datafora-%s"><div class="dff-cabeza"><p class="dff-titulo">%s</p>' ..
+    '<a class="dff-abrir" role="button" href="datafora.html#%s" target="_blank" rel="noopener">Abrir gráfico interactivo' ..
+    '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5v-2M9 2.5h4.5V7M13.2 2.8 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' ..
+    '<span class="visually-hidden"> de %s, en otra pestaña</span></a></div>' ..
+    '<div class="dff-dos">%s</div>%s</figure>',
+    TONOS[s.pagina], s.id, s.titulo, s.id, s.titulo, table.concat(partes),
+    #leyenda > 0 and '<ul class="dff-leyenda">' .. table.concat(leyenda) .. "</ul>" or ""))
 end
 
 -- Una simulación puede estar solo en la página de la Datáfora, sin colocarse en su capítulo
@@ -383,14 +415,13 @@ local function impreso_general(s, en_capitulo, forma)
   return pandoc.Div(bloques)
 end
 
--- Mención de una simulación que está en otra parte del libro. En la web enlaza a
--- la simulación, y en el PDF, a la página donde está su código QR. Con valores, como en
+-- Mención de una simulación que está en otra parte del libro. En la web la abre en
+-- otra pestaña, y en el PDF, a la página donde está su código QR. Con valores, como en
 -- {{< datafora ref muestreo n=120 >}}, el enlace de la web y el EPUB la abre con ellos.
 local function mencion(s, valores)
   if quarto.doc.is_format("html:js") then
-    local q = consulta(valores)
-    return pandoc.Link(pandoc.Emph(s.titulo),
-      q == "" and s.pagina .. ".html#datafora-" .. s.id or "datafora.html#" .. s.id .. q)
+    return pandoc.Link(pandoc.Emph(s.titulo), "datafora.html#" .. s.id .. consulta(valores), "",
+      pandoc.Attr("", {}, { target = "_blank", rel = "noopener" }))
   elseif quarto.doc.is_format("latex") then
     return pandoc.RawInline("latex", string.format(
       "\\hyperref[datafora-%s]{\\emph{%s}} (página~\\pageref{datafora-%s})", s.id, s.titulo, s.id))
@@ -431,10 +462,12 @@ return {
   ["datafora"] = function(args, kwargs)
     local id = pandoc.utils.stringify(args[1] or "")
     local es_web = quarto.doc.is_format("html:js")
-    if es_web then agregar_archivos() end
 
     if id == "panel" then
-      if es_web then return panel_web() end
+      if es_web then
+        agregar_archivos()
+        return panel_web()
+      end
       local bloques = pandoc.List()
       for _, s in ipairs(publicadas()) do
         bloques:insert(quarto.doc.is_format("latex") and impreso_latex(s) or impreso_general(s))
