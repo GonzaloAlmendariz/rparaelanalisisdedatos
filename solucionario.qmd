@@ -282,7 +282,7 @@ También se puede escribir `mean(ingreso_mensual, na.rm = TRUE)`, que ignora los
 **7.** Las capas de `ggplot2` se unen con `+`, y el código usa `%>%` antes de `geom_boxplot()`. El operador `%>%` sirve para llevar los datos hasta `ggplot()`. A partir de allí se utiliza `+`.
 
 ```{r}
-#| fig-alt: "Tres diagramas de caja del acceso a servicios básicos según el nivel educativo. Las medianas son muy parecidas, cerca de 90 %, y en los tres niveles hay valores atípicos por debajo de 50 %."
+#| fig-alt: "Tres diagramas de caja del acceso a servicios básicos según el nivel educativo. Las medianas son muy parecidas, cerca de 90%, y en los tres niveles hay valores atípicos por debajo de 50%."
 bienestar %>% 
   ggplot(aes(x = nivel_educativo, y = acceso_a_servicios)) + 
   geom_boxplot() +
