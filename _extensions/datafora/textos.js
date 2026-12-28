@@ -13,6 +13,7 @@
     }],
     ["arena", {
       "centro-dispersion": "Una sola persona con un ingreso muy alto mueve la media y casi no cambia la mediana.",
+      percentiles: "El percentil 90 es el valor que deja por debajo a nueve de cada diez casos.",
       desigualdad: "La curva de Lorenz muestra qué parte del ingreso recibe cada parte de la población. El coeficiente de Gini la resume en un número.",
       "forma-distribucion": "La asimetría indica hacia qué lado se alargan los datos. La curtosis, cuánto pesan los valores alejados.",
       histograma: "Los mismos datos se pueden resumir por la cantidad de casos en cada intervalo o por sus cuartiles.",

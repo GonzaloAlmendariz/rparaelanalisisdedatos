@@ -698,7 +698,7 @@
   // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
   const RECORTES = {
     muestreo: [30, 14, 400, 286], "no-respuesta": [2, 34, 440, 218], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
-    "centro-dispersion": [5, 30, 440, 245], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
+    "centro-dispersion": [5, 30, 440, 245], percentiles: [6, 62, 448, 232], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
     "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grupos-personas": [30, 24, 425, 226], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
     "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "tamano-muestra": [45, 22, 410, 200], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
@@ -721,6 +721,7 @@
     "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración",
     "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
     "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
+    percentiles: "cuartiles deciles mediana boxplot diagrama de caja bigotes rango intercuartílico IQR quantile atípicos posición",
     "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
     desigualdad: "gini lorenz concentración ingresos pobreza riqueza reparto distribución del ingreso índice",
     "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma",

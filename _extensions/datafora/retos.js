@@ -45,6 +45,14 @@
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
       porque: "Un valor muy bajo reduce la media y apenas cambia la mediana." },
   ];
+  R.percentiles = [
+    { texto: "Una estudiante obtuvo un puntaje en el percentil 90 de su promoción. ¿Qué significa?", ops: ["Respondió bien el 90\u00a0% de las preguntas", "Superó a cerca del 90\u00a0% de la promoción", "Su puntaje fue 90"], correcta: 1,
+      porque: "Un percentil indica la posición frente a los demás casos. Con el mismo percentil, el puntaje podría ser alto o bajo." },
+    { texto: "La esperanza de vida del Perú en 2007 era de 71.4 años. Encuentra el percentil más bajo cuyo valor la supera.", cumple: (e, d) => e.datos === "paises" && d.valor > 71.421 && d.previo <= 71.421,
+      porque: "Cerca de la mitad de los países tenía una esperanza de vida menor que la del Perú." },
+    { texto: "Con los 20 datos, consigue que el rango sea mayor que 24 sin que cambie el rango intercuartílico.", cumple: (e, d) => e.datos === "veinte" && d.rango > 24,
+      porque: "El rango depende solo de los dos valores extremos. El intercuartílico depende de la mitad central, que no cambió." },
+  ];
   R.desigualdad = [
     { texto: "Si el ingreso de todos los hogares se duplica, ¿qué ocurre con el coeficiente de Gini?", ops: ["Se duplica", "Se reduce a la mitad", "No cambia"], correcta: 2,
       porque: "Cada hogar sigue recibiendo la misma parte del total. El coeficiente mide cómo se reparte el ingreso y no cuánto ingreso hay." },
@@ -402,6 +410,10 @@
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
     "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("percentiles", { datos: "veinte", max: 28, p: 50 },
+    "Los 20 datos van de 1 a 28. Un informe usa el rango, de 27, para afirmar que los datos están muy dispersos.",
+    ["El rango debería calcularse sin el dato más bajo", VALIDA, "El rango depende de un solo dato que está lejos de los demás"], 2,
+    "La mitad central de los datos ocupa 3.1 unidades. Conviene informar también el rango intercuartílico y revisar si el dato atípico es un error.", (e, d) => Math.abs(d.rango - 27) < 1e-9 && Math.abs(d.iqr - 3.1) < 0.05);
   revision("desigualdad", { ...{ h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }, compara: true },
     "Dos distritos tienen un coeficiente de Gini de 0.40. El informe concluye que el ingreso se reparte de la misma forma en los dos.",
     ["Repartos distintos pueden tener el mismo coeficiente", VALIDA, "Un coeficiente de 0.40 solo se puede comparar con el de un país"], 0,
@@ -573,6 +585,9 @@
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("percentiles",
+    ["El percentil no cuenta respuestas correctas. Mira qué cambia en el gráfico al mover la línea.", null, "El percentil y el valor son dos números distintos. Compara las dos primeras cifras."],
+    ["El dato más bajo está cerca de los demás. Mira el otro extremo.", "Mira dónde se concentran casi todos los puntos.", null]);
   pistas("desigualdad",
     ["Lleva los hogares a 300, 300, 300, 300 y 1800, la mitad del grupo A, y compara el coeficiente.", "Lleva los hogares a 300, 300, 300, 300 y 1800, la mitad del grupo A, y compara el coeficiente.", null],
     [null, "Compara la curva actual con la del grupo A, que tiene el mismo coeficiente.", "Se puede calcular para cualquier grupo de hogares. Mira la forma de las dos curvas."]);

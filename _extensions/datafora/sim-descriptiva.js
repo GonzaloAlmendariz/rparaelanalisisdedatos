@@ -544,6 +544,85 @@
     codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\nmean(ingresos)\nmedian(ingresos)\nsd(ingresos)`,
   };
 
+  // Percentiles y diagrama de caja ----------------------------------------------------------------------
+  const VEINTE = [1, 2.2, 3, 3.6, 4.1, 4.6, 4.9, 5.2, 5.5, 5.7, 6, 6.2, 6.5, 6.9, 7.4, 8, 8.9, 10, 11.6], VIDA_PERU = 71.421;
+  const POSICION = {
+    paises: { valores: () => window.DataforaDatos.vida, dominio: [35, 85], eje: "Esperanza de vida en 2007 (años)", unidad: "\u00a0años", casos: "países" },
+    veinte: { valores: (e) => [...VEINTE, e.max], dominio: [0, 30], eje: "Valor", unidad: "", casos: "datos" },
+  };
+  SIMS.percentiles = {
+    estado: { datos: "paises", p: 90, max: 13.4 },
+    controles: [
+      { tipo: "opciones", k: "datos", nombre: "Datos", ops: [["paises", "142 países"], ["veinte", "20 datos"]] },
+      { tipo: "rango", k: "max", nombre: "Dato más alto", min: 12, max: 29, paso: 0.1, fmt: (v) => num(v, 1), si: (e) => e.datos === "veinte" },
+      { tipo: "rango", k: "p", grupo: "Posición", nombre: "Percentil", min: 1, max: 99, paso: 1 },
+      { tipo: "acciones", ops: [["Q1", (e, a) => a.llevar({ p: 25 }), "Primer cuartil"], ["Mediana", (e, a) => a.llevar({ p: 50 })], ["Q3", (e, a) => a.llevar({ p: 75 }), "Tercer cuartil"]] },
+    ],
+    calcular(e) {
+      const v = [...POSICION[e.datos].valores(e)].sort((a, b) => a - b), q = [25, 50, 75].map((p) => E.cuantil(v, p / 100)), iqr = q[2] - q[0];
+      const dentro = v.filter((x) => x >= q[0] - 1.5 * iqr && x <= q[2] + 1.5 * iqr), valor = E.cuantil(v, e.p / 100);
+      return { v, q, iqr, rango: v[v.length - 1] - v[0], valor, previo: E.cuantil(v, (e.p - 1) / 100), debajo: v.filter((x) => x < valor).length, bigotes: [dentro[0], dentro[dentro.length - 1]], atipicos: v.filter((x) => x < dentro[0] || x > dentro[dentro.length - 1]) };
+    },
+    preparar: (e, av) => ({ ...e, datos: "paises", p: Math.round(mezcla(1, 50, tramo(av, 1, 1.9))) }),
+    pasos: [
+      { titulo: "Los datos ordenados", texto: "Cada punto es un país. Está ubicado según su esperanza de vida en 2007, del valor más bajo al más alto." },
+      { titulo: "El percentil 50", texto: (e, d) => `La línea avanza hasta dejar por debajo a la mitad de los países. Ese valor, ${num(d.valor, 1)} años, es el percentil 50 o mediana.` },
+      { titulo: "Los cuartiles", texto: (e, d) => `Los percentiles 25, 50 y 75 forman cuatro grupos con la misma cantidad de países. El primer grupo abarca de ${num(d.v[0], 1)} a ${num(d.q[0], 1)} años y el último, de ${num(d.q[2], 1)} a ${num(d.v[d.v.length - 1], 1)}. Donde los países se parecen más, el grupo ocupa menos espacio.` },
+      { titulo: "La caja", texto: (e, d) => `La caja va del primer al tercer cuartil y contiene a la mitad central de los países. Su largo es el rango intercuartílico, ${num(d.iqr, 1)} años. La línea interior es la mediana.` },
+      { titulo: "Los bigotes", texto: (e, d) => `Cada bigote llega hasta el último país que está a menos de 1.5 veces el largo de la caja. ${d.atipicos.length ? "Los que quedan más lejos se dibujan como puntos." : "Aquí llegan a los dos extremos, porque ningún país queda más lejos."}` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, S = POSICION[e.datos], x0 = 14, x1 = W - 14, sx = escala(...S.dominio, x0, x1);
+      const rp = e.datos === "veinte" ? (chico ? 5.5 : 7.5) : chico ? 3.3 : 5.6, sep = 2 * rp + 1, base = chico ? 176 : 226, yc = base + (chico ? 34 : 46), hc = chico ? 26 : 34, y1 = yc + hc / 2 + (chico ? 18 : 22);
+      // Cada punto conserva su valor exacto. Si se toca con otro, sube
+      const filas = [], lugares = d.v.map((v) => {
+        const x = sx(v); let n = 0;
+        while (filas[n] !== undefined && x - filas[n] < sep) n++;
+        filas[n] = x;
+        return [x, base - rp - 2 - n * sep, v];
+      });
+      const grupos = guiado ? tramo(av, 2, 2.5) : 0, linP = guiado ? tramo(av, 1, 1.1) * (1 - grupos) : 1, xv = sx(d.valor);
+      let s = capa(1, d.q.map((q, i) => linea(sx(q), 44, sx(q), yc - hc / 2, C.gris, 1.2, 'stroke-dasharray="4 4"' + ` opacity="${guiado ? grupos.toFixed(2) : e.datos === "veinte" || !chico ? 0.55 : 0.4}"`)).join(""));
+      s += capa(1, lugares.map(([x, y, v]) => {
+        const abajo = v < d.valor && linP > 0, g = d.q.filter((q) => v > q).length;
+        return punto(x, y, rp, grupos > 0.5 ? [C.azul, C.petroleo, C.azul, C.petroleo][g] : abajo ? C.azul : guiado && av <= 1 ? C.gris : "#BDB1B8");
+      }).join("") + linea(x0, base, x1, base, C.tinta, 1));
+      s += capa(grupos, [d.v[0], ...d.q, d.v[d.v.length - 1]].slice(0, 4).map((a, i, l) => texto((sx(a) + (i < 3 ? sx(l[i + 1]) : x1)) / 2, 40, "25\u00a0%", "middle", `font-weight="600"${chico ? ' class="df-chico"' : ""}`)).join(""));
+      // Diagrama de caja en la misma escala
+      const caja = t(3, 3.7), big = t(4, 4.8), medio = sx(d.q[1]);
+      s += capa(big, linea(mezcla(sx(d.q[0]), sx(d.bigotes[0]), big), yc, sx(d.q[0]), yc, C.tinta, 2) + linea(sx(d.q[2]), yc, mezcla(sx(d.q[2]), sx(d.bigotes[1]), big), yc, C.tinta, 2) + d.atipicos.map((v) => punto(sx(v), yc, chico ? 4 : 5, C.ocre)).join(""));
+      const c0 = mezcla(medio, sx(d.q[0]), caja), c1 = mezcla(medio, sx(d.q[2]), caja);
+      s += capa(caja, barra(c0, yc - hc / 2, c1 - c0, hc, "#D5DAFA", `rx="4" stroke="${C.tinta}" stroke-width="2"`) + linea(medio, yc - hc / 2, medio, yc + hc / 2, C.tinta, 3));
+      s += ejeX(sx, y1, S.eje, { lista: Object.assign(e.datos === "paises" ? [40, 50, 60, 70, 80] : [0, 5, 10, 15, 20, 25, 30], { decimales: 0 }) });
+      // El valor que corresponde al percentil elegido
+      const der = xv > W * 0.58, rot = `Percentil ${e.p}: ${num(d.valor, 1)}${S.unidad}`;
+      s += capa(linP, linea(xv, 24, xv, guiado ? base : y1, C.magenta, 2) + texto(xv + (der ? -8 : 8), 20, rot, der ? "end" : "start", 'font-weight="600"') + (guiado ? "" : tirador(xv, base, C.magenta)));
+      if (!guiado && !chico && e.datos === "paises" && e.p > 60 && e.p < 97) s += apunte(`${d.debajo} países quedan\npor debajo`, [sx(38), 66], [sx(56), 128], { curva: 0.2 });
+      if (!guiado && !chico && e.datos === "veinte" && d.atipicos.length === 1 && e.max > 17 && xv < sx(e.max) - 150) s += apunte("dato atípico", [sx(e.max) - 122, yc - 30], [sx(e.max) - 7, yc - 4], { curva: 0.1 });
+      this.g = { sx, d };
+      return { alto: y1 + 46, svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x) => Math.abs(x - g.sx(g.d.valor)) < 24,
+      mueve(e, g, x) {
+        const v = g.sx.inversa(x);
+        let mejor = 1;
+        for (let p = 1; p < 100; p++) if (Math.abs(E.cuantil(g.d.v, p / 100) - v) < Math.abs(E.cuantil(g.d.v, mejor / 100) - v)) mejor = p;
+        e.p = mejor;
+      },
+    },
+    nota: () => "La línea del percentil se puede arrastrar.",
+    leyenda: (e) => [[C.azul, "Por debajo del percentil"], ...(e.datos === "veinte" && SIMS.percentiles.calcular(e).atipicos.length ? [[C.ocre, "Dato atípico"]] : [])],
+    cifras: (e, d) => [[`Percentil ${e.p}`, `${num(d.valor, 1)}${POSICION[e.datos].unidad}`, C.magenta], ["Por debajo", `${d.debajo} de ${d.v.length}`, C.azul], ["Rango intercuartílico", num(d.iqr, 1)], ["Rango", num(d.rango, 1)]],
+    lectura(e, d) {
+      const S = POSICION[e.datos], nombre = { 25: " Es también el primer cuartil.", 50: " Es también la mediana.", 75: " Es también el tercer cuartil." }[e.p] || "";
+      const inicio = `El ${e.p}\u00a0% de los ${S.casos} tiene un valor menor que ${num(d.valor, 1)}${S.unidad}, aproximadamente.${nombre}`;
+      if (e.datos === "paises") return `${inicio} El Perú, con ${num(VIDA_PERU, 1)} años, está por ${VIDA_PERU < d.valor ? "debajo" : "encima"}.`;
+      return `${inicio} ${d.atipicos.length ? `El dato más alto, ${num(e.max, 1)}, está lejos de los demás: aumenta el rango a ${num(d.rango, 1)}, pero el rango intercuartílico sigue en ${num(d.iqr, 1)}.` : `La mitad central de los datos ocupa ${num(d.iqr, 1)} de las ${num(d.rango, 1)} unidades que hay entre el menor y el mayor.`}`;
+    },
+    codigo: (e) => `${e.datos === "paises" ? 'gapminder = read_csv("datos/gapminder.csv")\nvalores = gapminder %>%\n  filter(year == 2007) %>%\n  pull(lifeExp)' : `valores = c(${VEINTE.join(", ")}, ${Number(e.max.toFixed(1))})`}\n\n# Percentil ${e.p}\nquantile(valores, ${e.p / 100})\n\n# Cuartiles, rango intercuartílico y rango\nquantile(valores)\nIQR(valores)\ndiff(range(valores))\n\nggplot(tibble(valores), aes(x = valores)) +\n  geom_boxplot(fill = "#D5DAFA")`,
+  };
+
   // Curva de Lorenz y coeficiente de Gini --------------------------------------------------------------
   // Los repartos del capítulo 4: cinco hogares con el mismo ingreso total
   const HOGARES5 = ["A", "B", "C", "D", "E"], REPARTOS = { uno: [600, 600, 600, 600, 3600], dos: [0, 0, 2000, 2000, 2000], iguales: [1200, 1200, 1200, 1200, 1200], extremo: [0, 0, 0, 0, 6000] };

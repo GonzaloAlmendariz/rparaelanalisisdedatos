@@ -200,6 +200,12 @@ for (const caso of [{}, { k: 4, m: 5, icc: 0.5, semilla: 2 }, { k: 20, m: 60, di
   probar(`${t}m = nlme::lme(y ~ g, random = ~ 1 | cole); as.numeric(abs(nlme::intervals(m, which = "fixed")$fixed[2, 1] - ${d.multinivel.bajo}) < 1e-3)`, 1);
   probar(`${t}v = as.numeric(nlme::VarCorr(nlme::lme(y ~ g, random = ~ 1 | cole))[, 1]); as.numeric(abs(v[1] / sum(v) - ${d.icc}) < 1e-3)`, 1);
 }
+// Percentiles y diagrama de caja: cuartiles, bigotes y datos atípicos con el criterio de geom_boxplot()
+for (const caso of [{}, { p: 33 }, { datos: "veinte", max: 22, p: 75 }, { datos: "veinte", max: 12, p: 7 }]) {
+  const e = { ...global.Datafora.SIMS.percentiles.estado, ...caso }, d = calcular("percentiles", caso), t = `v = c(${d.v}); q = quantile(v, c(0.25, 0.75), names = FALSE); dentro = v[v >= q[1] - 1.5 * IQR(v) & v <= q[2] + 1.5 * IQR(v)]; `;
+  probar(`${t}quantile(v, ${e.p / 100}, names = FALSE)`, d.valor); probar(`${t}IQR(v)`, d.iqr); probar(`${t}diff(range(v))`, d.rango);
+  probar(`${t}min(dentro)`, d.bigotes[0]); probar(`${t}max(dentro)`, d.bigotes[1]); probar(`${t}length(v) - length(dentro)`, d.atipicos.length);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
