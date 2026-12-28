@@ -520,13 +520,15 @@
   const COMPARA = { ">": (a, b) => a > b, ">=": (a, b) => a >= b, "<": (a, b) => a < b, "<=": (a, b) => a <= b, "==": (a, b) => a === b, "!=": (a, b) => a !== b };
   const sinSignos = (q) => q.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   // Medidas de una fila de seis celdas
-  const medidas = (W, chico) => { const aire = chico ? 5 : 8, w = Math.min(100, (W - 2 - 5 * aire) / 6), h = chico ? 28 : 36; return { aire, w, h, x: (i) => 1 + i * (w + aire), paso: chico ? 56 : 74 }; };
-  const rotuloR = (x, y, q, chico) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 12 : 14}px" font-weight="600">${sinSignos(q)}</text>`;
-  function celdaR(x, y, m, v, { fondo = "#fff", fuerza = 1, borde = C.gris, op = 1, corte = false } = {}) {
-    const letra = v === null || typeof v === "boolean" ? (m.h < 30 ? 12 : 14) : m.h < 30 ? 14 : 17, color = v === null ? C.magenta : C.tinta;
-    return capa(op, barra(x, y, m.w, m.h, fondo, `fill-opacity="${fuerza}" stroke="${v === null ? C.magenta : borde}" stroke-width="1.3" ${v === null || corte ? 'stroke-dasharray="4 3"' : ""} rx="${m.h < 30 ? 8 : 10}"`) + texto(x + m.w / 2, y + m.h / 2 + letra * 0.35, enR(v), "middle", `style="fill:${color};stroke-width:0;font-size:${letra}px;font-weight:600"`));
+  const medidas = (W, chico) => { const aire = chico ? 5 : 6, w = Math.min(104, (W - 2 - 5 * aire) / 6), h = chico ? 31 : 42; return { aire, w, h, x: (i) => 1 + i * (w + aire), paso: chico ? 60 : 82 }; };
+  const rotuloR = (x, y, q, chico) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 12.5 : 15}px" font-weight="600">${sinSignos(q)}</text>`;
+  function celdaR(x, y, m, v, { fondo = "#fff", fuerza = 1, borde = C.suave, op = 1, corte = false } = {}) {
+    // Solo llevan línea las celdas blancas, las repetidas y los valores NA
+    const linea = v === null ? C.magenta : corte || fondo === "#fff" ? borde : "none";
+    const letra = v === null || typeof v === "boolean" ? (m.h < 35 ? 12 : 14) : m.h < 35 ? 15 : 19, color = v === null ? C.magenta : C.tinta;
+    return capa(op, barra(x, y, m.w, m.h, fondo, `fill-opacity="${fuerza}" stroke="${linea}" stroke-width="1.4" ${v === null || corte ? 'stroke-dasharray="4 3"' : ""} rx="${m.h < 35 ? 9 : 13}"`) + texto(x + m.w / 2, y + m.h / 2 + letra * 0.35, enR(v), "middle", `style="fill:${color};stroke-width:0;font-size:${letra}px;font-weight:600"`));
   }
-  const tonoLogico = (v) => (v === true ? { fondo: C.verde, fuerza: 0.32, borde: C.verde } : v === false ? { fondo: C.gris, fuerza: 0.12, borde: C.gris } : {});
+  const tonoLogico = (v) => (v === true ? { fondo: C.verde, fuerza: 0.32, borde: C.verde } : v === false ? { fondo: C.gris, fuerza: 0.18, borde: C.gris } : {});
 
   const OPERA = { "+": ["Suma", (a, b) => a + b], "*": ["Producto", (a, b) => a * b], ">": ["Mayor que", (a, b) => a > b] };
   const RESUME = { sum: (v) => v.reduce((s, q) => s + Number(q), 0), mean: (v) => E.media(v.map(Number)), max: (v) => Math.max(...v.map(Number)) };
@@ -629,7 +631,7 @@
       const chico = this.compacto, m = medidas(W, chico), guiado = av !== undefined, k = guiado ? Math.max(1, Math.ceil(av - 0.001)) : 0, t = (a, b) => (guiado ? tramo(av - k + 1, a, b) : 1), sub = chico ? 14 : 18, y = (i) => 22 + i * m.paso + (i ? sub : 0), n = d.filas.length;
       const eligeCelda = (i) => d.elige.includes(i), nueva = k === 3 ? 1 : t(0, 0.4), ver = k === 2 ? 0 : t(0.45, 0.9), medio = (i) => m.x(i) + m.w / 2;
       let s = rotuloR(0, 13, "mi_vector", chico);
-      d.v.forEach((v, i) => { s += celdaR(m.x(i), y(0), m, v, eligeCelda(i) && (k !== 2) ? { fondo: C.azul, fuerza: 0.32, borde: C.azul } : { fuerza: 0.55 }) + texto(medio(i), y(0) + m.h + (chico ? 13 : 16), `[${i + 1}]`, "middle", 'class="df-eje"'); });
+      d.v.forEach((v, i) => { s += celdaR(m.x(i), y(0), m, v, eligeCelda(i) && (k !== 2) ? { fondo: C.azul, fuerza: 0.32, borde: C.azul } : {}) + texto(medio(i), y(0) + m.h + (chico ? 13 : 16), `[${i + 1}]`, "middle", 'class="df-eje"'); });
       for (let f = 0; f < 3; f++) {
         const [nombre, valores] = d.filas[f] || ["", VECTOR.map(() => false)], yf = y(Math.min(f, Math.max(0, n - 1)) + 1);
         s += capa(f < n ? nueva : 0, rotuloR(0, yf - 9, nombre, chico) + valores.map((v, i) => celdaR(m.x(i), yf, m, v, tonoLogico(v))).join(""));
