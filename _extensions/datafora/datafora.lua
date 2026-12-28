@@ -141,6 +141,9 @@ local SIMULACIONES = {
   { id = "interaccion", titulo = "Interacción entre variables",
     resumen = "Una pendiente distinta en cada grupo",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "observaciones-agrupadas", titulo = "Observaciones agrupadas",
+    resumen = "Estudiantes de los mismos colegios",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
 }
 
 local function buscar(id)

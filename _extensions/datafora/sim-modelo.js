@@ -749,4 +749,129 @@
     },
     pie: "Los puntos se separan un poco en vertical para que no se tapen. Con los datos del capítulo, la satisfacción es un número entero del 1 al 10.",
   };
+
+  // Observaciones agrupadas ----------------------------------------------------------------------------------------
+  // Dos grupos de colegios con la misma cantidad de estudiantes. Con datos balanceados, el modelo multinivel (REML)
+  // tiene solución exacta: el error estándar depende de la varianza entre los promedios de los colegios.
+  const DE_PUNTAJE = 10, BASE_PUNTAJE = 50, ESTUDIOS = 1000, A_LA_VISTA = 50, MAX_COLEGIOS = 20, MAX_ALUMNOS = 60;
+  const COLOR_T = [C.azul, C.ocre], TUTORIA = ["Sin tutoría", "Con tutoría"];
+  // Resultado de los dos modelos a partir de los promedios de los colegios y de la suma de cuadrados dentro de ellos
+  function dosModelos(promedios, dentro, k, m) {
+    const [a, b] = promedios.map(E.media), dif = b - a, entre = m * promedios.reduce((s, v, g) => s + v.reduce((t, x) => t + (x - [a, b][g]) ** 2, 0), 0);
+    const msE = entre / (2 * k - 2), msD = dentro / (2 * k * (m - 1)), msT = (entre + dentro) / (2 * k * m - 2), parecidos = msE > msD;
+    const intervalo = (s2, gl) => { const ee = Math.sqrt(2 * s2 / (k * m)), h = E.qt(0.975, gl) * ee; return { ee, gl, bajo: dif - h, alto: dif + h }; };
+    const tau2 = parecidos ? (msE - msD) / m : 0;
+    return { a, b, dif, lineal: intervalo(msT, 2 * k * m - 2), multinivel: intervalo(parecidos ? msE : msT, 2 * k - 2), icc: parecidos ? tau2 / (tau2 + msD) : 0 };
+  }
+  const de0 = (q) => q.bajo > 0 || q.alto < 0, rango = (q) => `${num(q.bajo, 1)} a ${num(q.alto, 1)}`;
+  const enPuntos = (v) => `${num(Math.abs(v), 1)} ${num(Math.abs(v), 1) === "1.0" ? "punto" : "puntos"}`;
+  SIMS["observaciones-agrupadas"] = {
+    estado: { ver: "uno", k: 8, m: 30, icc: 0.2, dif: 0, semilla: 8 },
+    controles: [
+      { tipo: "opciones", k: "ver", grupo: "Gráfico", nombre: "Estudios", ops: [["uno", "Un estudio"], ["mil", "1000 estudios"]] },
+      { tipo: "rango", k: "k", grupo: "Muestra", nombre: "Colegios en cada grupo", min: 4, max: MAX_COLEGIOS, paso: 1 },
+      { tipo: "rango", k: "m", nombre: "Estudiantes por colegio", min: 5, max: MAX_ALUMNOS, paso: 5 },
+      { tipo: "rango", k: "icc", grupo: "Población", nombre: "Correlación intraclase", min: 0, max: 0.5, paso: 0.05, fmt: (v) => num(v, 2) },
+      { tipo: "rango", k: "dif", nombre: "Diferencia real entre los grupos", min: 0, max: 10, paso: 1, fmt: (v) => (v === 1 ? "1 punto" : `${num(v)} puntos`) },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const { k, m } = e, tau = DE_PUNTAJE * Math.sqrt(e.icc), sigma = DE_PUNTAJE * Math.sqrt(1 - e.icc);
+      if (!this.memoria || this.memoria.semilla !== e.semilla) {
+        // Los mismos colegios y estudiantes se conservan al mover un control
+        const u = E.azar(e.semilla * 32452843 + 7), z = (n) => Array.from({ length: n }, () => E.rnorm(u));
+        this.memoria = { semilla: e.semilla, colegios: [0, 1].map(() => Array.from({ length: MAX_COLEGIOS }, () => ({ z: E.rnorm(u), alumnos: z(MAX_ALUMNOS), lugar: Array.from({ length: MAX_ALUMNOS }, u) }))) };
+      }
+      const grupos = this.memoria.colegios.map((lista, g) => lista.slice(0, k).map((c) => {
+        const y = c.alumnos.slice(0, m).map((r) => BASE_PUNTAJE + g * e.dif + tau * c.z + sigma * r);
+        return { y, lugar: c.lugar, media: E.media(y) };
+      }));
+      const dentro = grupos.flat().reduce((s, c) => s + c.y.reduce((t, v) => t + (v - c.media) ** 2, 0), 0);
+      const d = { grupos, ...dosModelos(grupos.map((g) => g.map((c) => c.media)), dentro, k, m) };
+      if (e.ver === "mil") {
+        const clave = [k, m, e.icc, e.dif, e.semilla].join();
+        if (this.mil?.clave !== clave) {
+          // Para cada estudio bastan los promedios de los colegios y una suma de cuadrados con distribución chi-cuadrado
+          const u = E.azar(e.semilla * 49979687 + 3), gl = 2 * k * (m - 1), ee = Math.sqrt(tau ** 2 + sigma ** 2 / m), lista = [];
+          for (let i = 0; i < ESTUDIOS; i++) {
+            const prom = [0, 1].map((g) => Array.from({ length: k }, () => g * e.dif + ee * E.rnorm(u)));
+            lista.push(dosModelos(prom, sigma ** 2 * gl * Math.max(0.01, 1 - 2 / (9 * gl) + E.rnorm(u) * Math.sqrt(2 / (9 * gl))) ** 3, k, m));
+          }
+          const bien = (c) => lista.filter((q) => q[c].bajo <= e.dif && q[c].alto >= e.dif).length, ancho = (c) => E.media(lista.map((q) => q[c].alto - q[c].bajo));
+          this.mil = { clave, lista: lista.slice(0, A_LA_VISTA), bien: { lineal: bien("lineal"), multinivel: bien("multinivel") }, ancho: { lineal: ancho("lineal"), multinivel: ancho("multinivel") } };
+        }
+        d.mil = this.mil;
+      }
+      return d;
+    },
+    preparar: (e, av) => ({ ...e, k: 8, m: 30, icc: 0.2, dif: 0, semilla: 8, ver: av > 5 ? "mil" : "uno" }),
+    pasos: [
+      { titulo: "Los estudiantes", texto: (e) => `Cada punto es el puntaje en matemática de un estudiante. La mitad de los ${2 * e.k * e.m} asiste a colegios con un programa de tutoría.` },
+      { titulo: "Los colegios", texto: (e) => `Los estudiantes pertenecen a ${2 * e.k} colegios. La línea oscura es el promedio de cada uno. Algunos colegios tienen casi todos sus puntajes por encima de los demás, por razones que comparten sus estudiantes.` },
+      { titulo: "La diferencia entre los grupos", texto: (e, d) => `Los colegios con tutoría tienen en promedio ${enPuntos(d.dif)} más. Falta saber si se debe al programa o a qué colegios entraron en la muestra.` },
+      { titulo: "El modelo lineal", texto: (e, d) => `Cuenta ${2 * e.k * e.m} casos independientes. Su intervalo va de ${rango(d.lineal)} y no incluye el 0, así que la diferencia parece significativa.` },
+      { titulo: "El modelo multinivel", texto: (e, d) => `Tiene en cuenta que solo hay ${2 * e.k} colegios. La diferencia estimada es la misma, pero el intervalo es más amplio, de ${rango(d.multinivel)}, e incluye el 0.` },
+      { titulo: "Mil estudios", texto: (e, d) => `En la población, la diferencia es 0. Al repetir el estudio, el intervalo del modelo lineal la incluye en ${num(d.mil?.bien.lineal ?? 0)} de 1000 ocasiones y el del multinivel, en ${num(d.mil?.bien.multinivel ?? 0)}. Con un nivel de confianza de 95\u00a0% se esperan unas 950.` },
+    ],
+    dibujar(e, d, W, av) { return e.ver === "mil" ? this.dibujarMil(e, d, W, av) : this.dibujarUno(e, d, W, av); },
+    dibujarUno(e, d, W, av) {
+      const guiado = av !== undefined, chico = this.compacto, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 30, x1 = W - 6, y0 = 48, y1 = chico ? 196 : 262, sy = escala(14, 90, y1, y0);
+      const medio = (x0 + x1) / 2, hueco = chico ? 8 : 14, zona = [[x0 + 6, medio - hueco], [medio + hueco, x1]], junta = t(1, 1.8), paso = (zona[0][1] - zona[0][0]) / e.k;
+      let s = ejeY(sy, x0, x1, "", { lista: Object.assign([20, 40, 60, 80], { decimales: 0 }) }) + texto(2, 14, "Puntaje en matemática", "start", 'class="df-eje"');
+      let marcasC = "";
+      d.grupos.forEach((lista, g) => {
+        let puntos = "";
+        lista.forEach((c, i) => {
+          const xc = zona[g][0] + (i + 0.5) * paso, ancho = Math.min(paso * 0.62, 24);
+          c.y.forEach((v, j) => { puntos += `M${P(mezcla(zona[g][0] + 4 + c.lugar[(j * 7 + i) % MAX_ALUMNOS] * (zona[g][1] - zona[g][0] - 8), xc + (c.lugar[j] - 0.5) * ancho, junta))} ${P(sy(Math.max(16, Math.min(89, v))))}h0.01`; });
+          marcasC += linea(xc - Math.min(paso * 0.42, 16), sy(c.media), xc + Math.min(paso * 0.42, 16), sy(c.media), C.tinta, chico ? 2.4 : 3, 'stroke-linecap="round"');
+        });
+        s += capa(1, trazos(puntos, COLOR_T[g], chico ? 3.6 : 5, 0.42)) + texto((zona[g][0] + zona[g][1]) / 2, y0 - 12, TUTORIA[g], "middle", 'font-weight="600"');
+      });
+      s += capa(t(1.4, 2), marcasC);
+      s += capa(t(2, 2.7), [d.a, d.b].map((v, g) => linea(zona[g][0], sy(v), zona[g][1], sy(v), C.magenta, 2.2, 'stroke-dasharray="6 4"')).join(""));
+      s += texto(medio, y1 + 18, chico ? `${2 * e.k} colegios con ${e.m} estudiantes cada uno` : `${e.k} colegios en cada grupo y ${e.m} estudiantes en cada colegio`, "middle", 'class="df-eje"');
+      // Los dos intervalos de la diferencia
+      const izq = chico ? 78 : 150, f0 = y1 + (chico ? 52 : 62), cada = chico ? 26 : 32, lim = 10 * Math.max(1, Math.ceil(Math.max(...[d.lineal, d.multinivel].flatMap((q) => [Math.abs(q.bajo), Math.abs(q.alto)])) / 10 + 0.02)), sd = escala(-lim, lim, izq, W - 12), fin = f0 + cada + 16;
+      s += capa(t(3, 3.3), linea(sd(0), f0 - 14, sd(0), fin, C.tinta, 1.4, 'stroke-dasharray="4 4"') + ejeX(sd, fin, chico ? "Diferencia e intervalo de 95\u00a0%" : "Diferencia en puntos e intervalo de confianza de 95\u00a0%", { lista: Object.assign([-lim, -lim / 2, 0, lim / 2, lim], { decimales: 0 }) }));
+      [["lineal", chico ? "Lineal" : "Modelo lineal", 3], ["multinivel", chico ? "Multinivel" : "Modelo multinivel", 4]].forEach(([c, nombre, i]) => {
+        const y = f0 + (i - 3) * cada, q = d[c], crece = t(i + 0.1, i + 0.8), color = de0(q) ? C.magenta : C.petroleo;
+        s += capa(t(i, i + 0.3), texto(2, y + 4, nombre) + linea(sd(mezcla(d.dif, q.bajo, crece)), y, sd(mezcla(d.dif, q.alto, crece)), y, color, 4, 'stroke-linecap="round"') + punto(sd(d.dif), y, 6, color, 'stroke="#fff" stroke-width="1.5"'));
+      });
+      if (!guiado && !chico && de0(d.lineal) && !de0(d.multinivel)) s += apunte("solo este excluye el 0", [sd(lim) - 152, f0 - 8], [sd(d.lineal.alto) + 4, f0], { curva: 0.1 });
+      return { alto: fin + 46, svg: s };
+    },
+    dibujarMil(e, d, W, av) {
+      const chico = this.compacto, crece = av === undefined ? 1 : tramo(av, 5, 5.9), aire = chico ? 14 : 34, ancho = (W - aire) / 2, y0 = 52, cada = chico ? 4.1 : 5.6, y1 = y0 + A_LA_VISTA * cada + 4;
+      let s = "";
+      [["lineal", "Modelo lineal"], ["multinivel", "Modelo multinivel"]].forEach(([c, nombre], i) => {
+        const a = i * (ancho + aire), sx = escala(e.dif - 16, e.dif + 16, a + 4, a + ancho - 4), corta = (v) => Math.max(e.dif - 16, Math.min(e.dif + 16, v)), vista = Math.ceil(A_LA_VISTA * crece);
+        let si = "", no = "";
+        d.mil.lista.slice(0, vista).forEach((q, j) => {
+          const r = q[c], y = P(y0 + 4 + j * cada), t = `M${P(sx(corta(r.bajo)))} ${y}L${P(sx(corta(r.alto)))} ${y}`;
+          if (r.bajo <= e.dif && r.alto >= e.dif) si += t; else no += t;
+        });
+        s += texto(a, 16, nombre, "start", 'font-weight="600"') + texto(a, 36, `${num(d.mil.bien[c])} de 1000${chico ? "" : ` incluyen el ${e.dif}`}`, "start", 'class="df-eje"');
+        s += capa(1, trazos(si || "M0 0", C.gris, chico ? 2 : 2.6, si ? 0.8 : 0) + trazos(no || "M0 0", C.magenta, chico ? 2 : 2.6, no ? 1 : 0));
+        s += linea(sx(e.dif), y0 - 4, sx(e.dif), y1, C.tinta, 1.6) + ejeX(sx, y1, "", { lista: Object.assign([-10, 0, 10].map((v) => v + e.dif), { decimales: 0 }) });
+      });
+      s += texto(W / 2, y1 + 40, chico ? "Intervalos de los primeros 50 estudios (puntos)" : "Intervalos de confianza de la diferencia en los primeros 50 estudios (puntos)", "middle", 'class="df-eje"');
+      return { alto: y1 + 48, svg: s };
+    },
+    leyenda: (e) => (e.ver === "mil" ? [[C.gris, "Incluye la diferencia real"], [C.magenta, "No la incluye"], [C.tinta, "Diferencia real", "solid"]] : [[C.tinta, "Promedio del colegio", "solid"], [C.magenta, "Promedio del grupo", "dashed"]]),
+    cifras: (e, d) => (e.ver === "mil" ? [["Cobertura, lineal", pct(d.mil.bien.lineal / ESTUDIOS)], ["Cobertura, multinivel", pct(d.mil.bien.multinivel / ESTUDIOS)], ["Amplitud, multinivel", enPuntos(d.mil.ancho.multinivel)]]
+      : [["Diferencia estimada", `${d.dif <= -0.05 ? "\u2212" : ""}${enPuntos(d.dif)}`], ["Intervalo lineal", rango(d.lineal)], ["Intervalo multinivel", rango(d.multinivel)]]),
+    lectura(e, d) {
+      const total = 2 * e.k * e.m, veces = (d.multinivel.alto - d.multinivel.bajo) / (d.lineal.alto - d.lineal.bajo);
+      if (e.ver === "mil") {
+        const { lineal, multinivel } = d.mil.bien;
+        return `${e.dif ? `La diferencia real es de ${e.dif === 1 ? "1 punto" : `${e.dif} puntos`}` : "En la población no hay diferencia entre los grupos"}. ${lineal < 925 ? `Los intervalos de 95\u00a0% del modelo lineal incluyen el valor real solo en ${pct(lineal / ESTUDIOS)} de los estudios. Esa proporción se llama cobertura y es baja porque el modelo trata como independientes a estudiantes que se parecen. Los del multinivel lo incluyen en ${pct(multinivel / ESTUDIOS)}.` : "Los dos modelos incluyen el valor real en cerca de 95\u00a0% de los estudios, porque los estudiantes de un mismo colegio casi no se parecen más entre sí que a los demás."}`;
+      }
+      if (veces < 1.15) return `Los dos modelos dan casi el mismo intervalo. En esta muestra, los estudiantes de un mismo colegio no se parecen mucho más entre sí que a los de otros colegios.`;
+      const a = de0(d.lineal), b = de0(d.multinivel);
+      return `La diferencia estimada es la misma, pero el intervalo del modelo multinivel es ${num(veces, 1)} veces más amplio. ${a && !b ? `El modelo lineal la presenta como significativa porque cuenta ${num(total)} casos independientes, aunque solo hay ${2 * e.k} colegios.` : a && b ? "Aun así, los dos excluyen el 0: la conclusión se mantiene, con menos precisión." : "Ninguno de los dos permite descartar que la diferencia sea 0."}`;
+    },
+    codigo: (e) => `library(nlme)\n\n# ${2 * e.k} colegios con ${e.m} estudiantes en cada uno\ncolegios = tibble(\n  colegio = 1:${2 * e.k},\n  tutoria = rep(c("no", "sí"), each = ${e.k}),\n  efecto = rnorm(${2 * e.k}, sd = ${num(DE_PUNTAJE * Math.sqrt(e.icc), 2)})\n)\nestudiantes = colegios %>%\n  slice(rep(1:${2 * e.k}, each = ${e.m})) %>%\n  mutate(puntaje = 50 + ${e.dif} * (tutoria == "sí") + efecto +\n           rnorm(${2 * e.k * e.m}, sd = ${num(DE_PUNTAJE * Math.sqrt(1 - e.icc), 2)}))\n\n# Modelo lineal: supone que los estudiantes son independientes\nconfint(lm(puntaje ~ tutoria, data = estudiantes))\n\n# Modelo multinivel: agrega una diferencia propia de cada colegio\nmultinivel = lme(puntaje ~ tutoria, random = ~ 1 | colegio, data = estudiantes)\nintervals(multinivel, which = "fixed")`,
+    pie: "Los datos son simulados, con puntajes de 0 a 100.",
+  };
 })();
