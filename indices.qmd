@@ -167,7 +167,11 @@ Baja a 0.43. Un alfa mucho menor de lo que esperabas suele ser señal de una pre
 
 ### Valores de referencia
 
-En los artículos vas a leer que un alfa de 0.70 es "aceptable". Las recomendaciones que se han publicado van de 0.70 a 0.95, y también hay quienes sugieren un máximo de 0.90, porque un valor muy alto puede indicar que varias preguntas repiten lo mismo con otras palabras [@tavakol2011making]. **No existe un corte que separe los índices buenos de los malos.** Además, el alfa depende de algo que no tiene que ver con la calidad de las preguntas.
+En los artículos vas a leer que un alfa de 0.70 es "aceptable". Las recomendaciones que se han publicado van de 0.70 a 0.95, y también hay quienes sugieren un máximo de 0.90, porque un valor muy alto puede indicar que varias preguntas repiten lo mismo con otras palabras [@tavakol2011making]. **No existe un corte que separe los índices buenos de los malos.**
+
+El cálculo del alfa supone que todas las preguntas reflejan el concepto en la misma medida. Cuando unas lo reflejan mejor que otras, suele dar un valor algo menor que la consistencia real. Por eso hoy se recomienda informar también el coeficiente **omega**, que admite esas diferencias [@mcneish2018thanks]. Se obtiene con `psych::omega(amabilidad, nfactors = 1)`. En nuestro caso cambia poco: es 0.72.
+
+El alfa depende además de algo que no tiene que ver con la calidad de las preguntas.
 
 ### Número de preguntas
 
@@ -265,6 +269,18 @@ paises %>%
 ```
 
 La correlación con el PIB es 1. La esperanza de vida no participó en nada, aunque el código diga que es la mitad del índice.
+
+### Indicadores que forman el concepto
+
+Antes de resolver el problema de las unidades, fíjate en otra diferencia con el cuestionario. Las cinco preguntas sobre la amabilidad son **consecuencias** del concepto: porque una persona es amable, pregunta por los demás y sabe consolarlos. Por eso esperábamos que las respuestas se parecieran. Aquí ocurre lo contrario. El ingreso y la salud no son consecuencias de unas condiciones de vida que existan aparte. Son las **partes** que las forman.
+
+Estos dos tipos de indicadores se llaman **reflectivos** y **formativos**, y no se evalúan igual. Los formativos pueden tener una relación positiva, negativa o ninguna [@bollen2011three]. Un distrito puede tener buenas escuelas y un mal servicio de agua, y las dos cosas cuentan para saber cómo se vive allí. En consecuencia:
+
+-   **El alfa de Cronbach no sirve para evaluar un índice formativo.** Un valor bajo no indica que esté mal hecho.
+-   **Quitar un indicador cambia el concepto.** Si retiras una de las cinco preguntas de amabilidad, sigues midiendo amabilidad con menos precisión. Si retiras la salud de un índice de condiciones de vida, mides otra cosa.
+-   **La elección de los indicadores se defiende con la teoría**, porque las correlaciones no pueden decidirla.
+
+Para saber en qué caso estás, pregúntate qué cambiaría primero. Si al aumentar el concepto deberían aumentar todos los indicadores, son reflectivos. Si al mejorar un solo indicador mejora el concepto, aunque los demás sigan igual, son formativos.
 
 ### Escala común
 
@@ -448,9 +464,9 @@ Flor tiene ahora una tentación, y la reconoce. Podría quedarse con el índice 
 
 Un **índice** reúne varios indicadores de un concepto en una sola medida. Antes de calcularlo se definen el concepto y sus **dimensiones**, se revisa la **dirección** de cada pregunta y se decide qué hacer con las respuestas incompletas.
 
-La **consistencia interna** indica si las preguntas se relacionan entre sí. El **alfa de Cronbach** la resume, y aumenta con la correlación promedio y también con el número de preguntas. **Un alfa alto no demuestra que haya una sola dimensión.** Para saberlo hay que mirar las correlaciones y leer las preguntas.
+La **consistencia interna** indica si las preguntas se relacionan entre sí. El **alfa de Cronbach** la resume, y aumenta con la correlación promedio y también con el número de preguntas. **Un alfa alto no demuestra que haya una sola dimensión.** Para saberlo hay que mirar las correlaciones y leer las preguntas. Estas herramientas corresponden a los indicadores **reflectivos**, que son consecuencias del concepto. Los **formativos** son sus partes, no tienen por qué estar relacionados y se eligen a partir de la teoría.
 
-Cuando los indicadores tienen unidades distintas, primero se llevan a una **escala común**, con valores z o con el mínimo y el máximo. Los **pesos** son siempre una decisión, incluso cuando son iguales. El **análisis de sensibilidad** muestra qué conclusiones se mantienen al cambiarla.
+Cuando los indicadores tienen unidades distintas, primero se llevan a una **escala común**, con valores z o con el mínimo y el máximo. Los **pesos** son siempre una decisión, incluso cuando son iguales. El **análisis de sensibilidad** muestra qué conclusiones se mantienen al cambiarlos.
 
 ## Ejercicios
 

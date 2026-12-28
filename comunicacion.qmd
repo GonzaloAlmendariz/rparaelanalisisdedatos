@@ -270,9 +270,12 @@ Empieza por las cifras. En un bloque con `include: false` guarda los **CONTEOS**
 confian = c(Hombres = 38, Mujeres = 22)
 entrevistas = c(Hombres = 598, Mujeres = 596)
 
-total = sum(confian) / sum(entrevistas) * 100
-intervalo = prop.test(sum(confian), sum(entrevistas), 
-                      correct = FALSE)$conf.int * 100
+base_total = sum(entrevistas)
+total = sum(confian) / base_total * 100
+
+# El mismo intervalo del capítulo 6
+error = 1.96 * sqrt(total * (100 - total) / base_total)
+intervalo = c(total - error, total + error)
 ```
 
 Luego escribe la primera oración con **CÓDIGO DENTRO DEL TEXTO**. El documento muestra esto:
