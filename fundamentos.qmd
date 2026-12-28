@@ -266,7 +266,7 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
       leyenda_personas(2.6, 0.3)
     ```
 
--   **Por conglomerados:** Se divide la población en grupos naturales, como barrios o comunidades, y se seleccionan algunos de estos conglomerados para estudiar a todos sus miembros. Por ejemplo, en un estudio sobre acceso a educación en comunidades rurales, se seleccionan tres provincias al azar dentro de una región. Luego, en cada provincia, se eligen dos distritos y se encuestan a todas las familias de estos distritos. Este método reduce los costos y el tiempo necesario para cubrir grandes áreas geográficas.
+-   **Por conglomerados:** Se divide la población en grupos naturales, como barrios o comunidades, y se seleccionan algunos de estos conglomerados para estudiar a todos sus miembros. Por ejemplo, en un estudio sobre acceso a educación en comunidades rurales, se seleccionan tres provincias al azar dentro de una región. Luego, en cada provincia, se eligen dos distritos y se encuesta a todas las familias de estos distritos. Cuando la selección se hace en varios pasos, como en este ejemplo, se llama **muestreo por etapas** o polietápico. Este método reduce los costos y el tiempo necesario para cubrir grandes áreas geográficas.
 
     ```{r}
     #| label: fig-muestreo-conglomerados

@@ -281,7 +281,7 @@ mi_dataframe$Salario = c(1200, 2340, 1300, 2250,
 mi_dataframe
 ```
 
-11. **Eliminar una columna** Usa la función `NULL` para eliminar una columna.
+11. **Eliminar una columna** Asigna `NULL` a una columna para eliminarla.
 
 ```{r}
 # Elimina la columna "Salario"
@@ -423,7 +423,7 @@ Los errores tipográficos, los formatos inconsistentes y las codificaciones irre
 
 **Limpieza de** `nombre_completo`
 
-Primero, cargamos el paquete `stringr`, un paquete dedicado a trabajar con cadenas de texto.
+Primero, cargamos el paquete `stringr` [@stringr], un paquete dedicado a trabajar con cadenas de texto.
 
 ```{r}
 library(tidyverse)
@@ -1130,7 +1130,7 @@ ggplot(encuesta, aes(x = Educacion,
 
 11. Gráfico de Violin (`geom_violin()`)
 
-Un gráfico de violín combina un diagrama de caja y una curva de densidad, mostrando la distribución de una variable numérica a lo largo de una categórica. Permite visualizar la mediana, la dispersión y la forma de la distribución.
+Un gráfico de violín combina un diagrama de caja y una curva de densidad, mostrando la distribución de una variable numérica a lo largo de una categórica. Permite visualizar la mediana, la dispersión y la forma de la distribución. En `ggplot2` solo se dibuja la curva, así que añadimos las líneas de los cuartiles y la mediana con `quantile.linetype`, un argumento disponible desde la versión 4.0 del paquete.
 
 ```{r}
 #| label: fig-glos-violin
@@ -1140,7 +1140,7 @@ ggplot(encuesta, aes(x = Genero,
                      y = Ingreso)) +
   geom_violin(fill = "#D5DAFA", 
               trim = FALSE, 
-              draw_quantiles = c(0.25, 0.5, 0.75)) +
+              quantile.linetype = "solid") +
   labs(x = "Género", 
        y = "Ingreso")
 ```
@@ -1178,7 +1178,7 @@ gm_07 = gapminder %>% filter(year == 2007)
 
 Este paquete proporciona paletas de colores inspiradas en publicaciones científicas reconocidas como *Nature*, *JAMA*, *Lancet*, *NEJM*, entre otras. Es útil cuando se busca una estética profesional y reconocible, especialmente para presentaciones o publicaciones.
 
-La funciones principales son: `scale_fill_nejm()`, `scale_fill_lancet()`, `scale_fill_jama()` permiten aplicar directamente estas paletas en gráficos con `fill`.
+Las funciones principales son `scale_fill_nejm()`, `scale_fill_lancet()` y `scale_fill_jama()`, que permiten aplicar directamente estas paletas en gráficos con `fill`.
 
 ```{r}
 library(ggsci)
@@ -1238,7 +1238,7 @@ ggplot(gm_07, aes(x = continent,
 
 -   Las funciones principales son: `scale_fill_viridis_d()` para variables categóricas y `scale_fill_viridis_c()` para variables continuas.
 -   Los argumentos más importantes son:
-    -   `option` permite seleccionar entre variantes ("A", "B", "C", "D", "E").
+    -   `option` permite seleccionar entre variantes, de la "A" a la "H" ("D" es la predeterminada).
     -   `direction` para invertir el orden de los colores.
     -   `guide = 'none'` oculta la leyenda, útil en gráficos facetados.
 
@@ -1280,13 +1280,13 @@ ggplot(gm_07, aes(x = lifeExp,
        y = "Número de países")
 ```
 
-Puede consultar las paletas usando `?scale_fill_viridis`
+Puedes consultar las paletas usando `?scale_fill_viridis`
 
 3.  `patchwork` [@patchwork]
 
 Este paquete permite combinar múltiples gráficos generados con `ggplot2` de forma intuitiva mediante operadores aritméticos. Es especialmente útil para mostrar comparaciones o construir narrativas visuales.
 
--   Los gráficos se combinan con `/` (vertical), `|` (horizontal), y `+` para anotaciones conjuntas.
+-   Los gráficos se combinan con `/` (vertical), `|` (horizontal), y `+`, que los ordena en una cuadrícula. Las anotaciones conjuntas se añaden con `plot_annotation()`.
     ```{r}
     #| label: fig-glos-operadores
     #| fig-cap: "Combinación de gráficos con los operadores de `patchwork`"
@@ -1382,7 +1382,7 @@ Este paquete permite utilizar etiquetas enriquecidas con HTML y Markdown dentro 
 
 -   Funciones clave:
     -   `element_markdown()` reemplaza a `element_text()` en `theme()` para permitir etiquetas enriquecidas.
--   Requiere que las etiquetas sean pasadas a `ggtitle()` o `labs()` como texto procesable por `glue::glue()` o expresiones con HTML/Markdown.
+-   Las etiquetas se pasan a `ggtitle()` o `labs()` como texto con HTML o Markdown. La función `glue::glue()` no es obligatoria, pero ayuda a insertar valores, como un color, dentro de ese texto.
 
 ```{r}
 library(ggtext)
@@ -1491,7 +1491,7 @@ ggplot(gm_07, aes(y = continent,
 Facilita la tarea de destacar subconjuntos de datos directamente en los gráficos sin tener que filtrar manualmente. Ideal para llamar la atención sobre casos atípicos, valores extremos o categorías específicas.
 
 -   `gghighlight()` se añade como capa dentro del `ggplot` y permite condicionar el resaltado a una expresión lógica.
--   `label_key` permite mostrar etiquetas automáticas para los datos resaltados.
+-   `label_key` indica qué columna contiene las etiquetas de los datos resaltados.
 -   `use_direct_label = TRUE` mejora la legibilidad de gráficos con muchos elementos.
 
 ```{r}
@@ -1514,7 +1514,7 @@ ggplot(gm_07, aes(x = log(gdpPercap),
 
 ## Dlookr para análisis exploratorio
 
-El análisis exploratorio de datos (EDA) es una etapa crucial antes de aplicar cualquier modelo o técnica inferencial. Permite comprender la estructura de los datos, detectar valores atípicos, evaluar supuestos y descubrir patrones relevantes. El paquete `dlookr` fue diseñado específicamente para facilitar esta etapa.
+El análisis exploratorio de datos (EDA) es una etapa crucial antes de aplicar cualquier modelo o técnica inferencial. Permite comprender la estructura de los datos, detectar valores atípicos, evaluar supuestos y descubrir patrones relevantes. El paquete `dlookr` [@dlookr] fue diseñado específicamente para facilitar esta etapa.
 
 ```{r}
 library(dlookr)
@@ -1524,11 +1524,9 @@ library(dlookr)
 
 El paquete `dlookr` permite realizar diagnósticos detallados sobre la información en cada una de las variables en un `data.frame`.
 
--   Número de observaciones
+-   Cantidad y porcentaje de valores perdidos por variable
 
--   Cantidad de valores perdidos por variable
-
--   Número de valores únicos
+-   Número de valores únicos y su proporción respecto del total
 
 -   Tipo de dato de cada variable
 
@@ -1563,8 +1561,8 @@ diagnose_category(encuesta)
 
 Este diagnóstico proporciona:
 
--   Frecuencias absolutas y relativas de cada categoría
--   Cantidad de valores únicos en cada variable categórica
+-   Frecuencia y porcentaje de cada categoría
+-   Número de observaciones de la variable y lugar que ocupa cada categoría según su frecuencia
 
 Si queremos visualizar mejor la distribución de una variable categórica, podemos utilizar `count()`:
 
@@ -1578,9 +1576,9 @@ count(encuesta, Educacion)
 
 Esto mostrará:
 
--   Cuántos valores atípicos existen
+-   Cuántos valores atípicos existen y qué porcentaje representan
 
--   Cuáles son esos valores extremos
+-   El promedio de esos valores, y el promedio de la variable con ellos y sin ellos
 
 ```{r}
 diagnose_outlier(encuesta)
