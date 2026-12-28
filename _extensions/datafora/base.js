@@ -81,7 +81,7 @@
       s += texto(sx(v), y + 18, fmt ? fmt(v) : num(v, m.decimales), "middle");
     }
     s += linea(a, y, b, y, C.tinta, 1);
-    if (titulo) s += texto((a + b) / 2, y + 40, titulo, "middle", 'class="df-eje"');
+    if (titulo) s += texto((a + b) / 2, y + 40, titulo, "middle", 'class="df-eje" data-eje="horizontal"');
     return capa(1, s);
   }
   function ejeY(sy, x0, x1, titulo, { fmt, cantidad = 4, lista, aire = 8, izquierda = 2 } = {}) {
@@ -91,7 +91,7 @@
       s += linea(x0, sy(v), x1, sy(v), C.suave);
       s += texto(x0 - aire, sy(v) + 4, fmt ? fmt(v, m.decimales) : num(v, m.decimales), "end");
     }
-    if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje"');
+    if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje" data-eje="vertical"');
     return capa(1, s);
   }
   // El halo indica que el punto se puede arrastrar

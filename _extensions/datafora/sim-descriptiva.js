@@ -68,7 +68,7 @@
         let fin = -99, baja = false;
         s += linea(x0, y1, x1, y1, C.tinta2, 1.2) + capa(muestra, cerca.map(([c, n]) => { const x = sx(c), mitad = n.length * (chico ? 3.5 : 3.8); baja = x - mitad < fin + 6 && !baja; fin = x + mitad; return texto(x, y1 + 20, num(c), "middle", 'font-weight="600"') + texto(Math.max(mitad, Math.min(W - mitad, x)), y1 + (baja ? 54 : 38), n, "middle"); }).join(""));
       } else s += capa(muestra, ejeX(sx, y1, "", V.cuantos ? { lista: Object.assign([0, 1, 2, 3, 4, 5], { decimales: 0 }) } : { lista: Object.assign([1000, 2000, 3000, 4000, 5000], { decimales: 0 }) }));
-      s += texto((x0 + x1) / 2, y1 + 74, V.eje, "middle", 'class="df-eje"');
+      s += texto((x0 + x1) / 2, y1 + 74, V.eje, "middle", 'class="df-eje" data-eje="horizontal"');
       const hay = Number.isFinite(d.valor), xv = hay ? sx(d.valor) : 0, dec = e.variable === "ingreso" ? 0 : e.resumen === "media" ? (V.cat ? 2 : 1) : 0, malo = d.juicio === "No válida";
       const tx = hay ? `${NOMBRE_RESUMEN[e.resumen]}: ${V.cat && e.resumen !== "media" && d.cual(d.valor) ? d.cual(d.valor) : num(d.valor, dec)}` : "Ningún valor se repite lo suficiente", mitad = tx.length * 3.9;
       s += capa(ver, (hay ? linea(xv, 30, xv, y1, malo ? C.tinta2 : C.magenta, 2.2, malo ? 'stroke-dasharray="4 4"' : "") : "") + texto(hay ? Math.max(mitad + 2, Math.min(W - mitad - 2, xv)) : W / 2, 20, tx, "middle", 'font-weight="600"'));
@@ -1191,7 +1191,7 @@
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 560;
       // Ingresos de los hogares. En el teléfono van encima de la curva
       const anchoB = chico ? W - 8 : Math.min(250, W * 0.4), b0 = 4, altoB = chico ? 58 : 230, yb = 42 + altoB, sy = escala(0, 6000, yb, 42), paso = anchoB / 5, ancho = Math.min(38, paso * 0.68);
-      let s = texto(2, 14, "Ingreso de cada hogar (soles)", "start", 'class="df-eje"');
+      let s = texto(2, 14, "Ingreso de cada hogar (soles)", "start", 'class="df-eje" data-eje="vertical"');
       const cimas = d.v.map((v, i) => {
         const x = b0 + paso * (i + 0.5), y = sy(v), elegido = !guiado && String(i + 1) === e.hogar;
         s += barra(x - ancho / 2, y, ancho, yb - y, elegido ? C.magenta : C.azul, 'rx="3"') + texto(x, y - 7, num(Math.round(v)), "middle", elegido ? 'font-weight="600"' : "") + texto(x, yb + 18, HOGARES5[i], "middle");
@@ -1200,9 +1200,9 @@
       s += linea(b0, yb, b0 + anchoB, yb, C.tinta);
       // Curva de Lorenz
       const lado = chico ? Math.min(146, W - 150) : Math.min(262, W - anchoB - 96), x0 = chico ? 50 : anchoB + 74, y1 = chico ? yb + 58 + lado : 42 + lado, sx = escala(0, 1, x0, x0 + lado), sl = escala(0, 1, y1, y1 - lado), pc = { fmt: (v) => pct(v, 0) };
-      let g = texto(chico ? 2 : x0 - 44, y1 - lado - (chico ? 14 : 28), "Ingreso acumulado", "start", 'class="df-eje"') + ejeY(sl, x0, x0 + lado, "", { ...pc, lista: chico ? [0, 0.5, 1] : [0, 0.2, 0.4, 0.6, 0.8, 1] });
+      let g = texto(chico ? 2 : x0 - 44, y1 - lado - (chico ? 14 : 28), "Ingreso acumulado", "start", 'class="df-eje" data-eje="vertical"') + ejeY(sl, x0, x0 + lado, "", { ...pc, lista: chico ? [0, 0.5, 1] : [0, 0.2, 0.4, 0.6, 0.8, 1] });
       g += ejeX(sx, y1, chico ? "" : "Hogares, del menor al mayor ingreso", { ...pc, lista: chico ? [0, 0.4, 0.8] : [0, 0.2, 0.4, 0.6, 0.8, 1] });
-      if (chico) g += texto(x0 + lado / 2, y1 + 36, "Hogares, del menor al mayor ingreso", "middle", 'class="df-eje"');
+      if (chico) g += texto(x0 + lado / 2, y1 + 36, "Hogares, del menor al mayor ingreso", "middle", 'class="df-eje" data-eje="horizontal"');
       const pts = d.puntos.map(([a, b]) => [sx(a), sl(b)]);
       g += capa(t(3, 3.7), `<path d="${trazo([...pts, pts[0]])}Z" fill="${C.azul}" fill-opacity="0.24"/>`);
       g += capa(t(2, 2.6), linea(sx(0), sl(0), sx(1), sl(1), C.tinta, 1.4, 'stroke-dasharray="4 4"'));
@@ -1290,7 +1290,7 @@
       caja += linea(sx(d.q1), yc, mezcla(sx(d.q1), sx(d.bajo), b), yc, C.magenta, 1.8) + linea(sx(d.q3), yc, mezcla(sx(d.q3), sx(d.alto), b), yc, C.magenta, 1.8);
       caja += capa(b, linea(sx(d.bajo), yc - 7, sx(d.bajo), yc + 7, C.magenta, 1.8) + linea(sx(d.alto), yc - 7, sx(d.alto), yc + 7, C.magenta, 1.8) + d.fuera.map((v) => punto(sx(v), yc, 3.4, C.tinta, 'fill-opacity="0.6"')).join(""));
       s += capa(p(2), caja) + capa(p(2), punto(sx(d.media), yc, 5, C.ocre, 'stroke="#fff" stroke-width="1.5"'));
-      s += texto((x0 + x1) / 2, yc + h / 2 + 24, S.eje, "middle", 'class="df-eje"');
+      s += texto((x0 + x1) / 2, yc + h / 2 + 24, S.eje, "middle", 'class="df-eje" data-eje="horizontal"');
       if (av === undefined && !chico) {
         const t = "entre estas líneas está\nla mitad de los casos", y = y0 + 44;
         if (sx(d.q1) - x0 > 186) s += apunte(t, [x0 + 12, y0 + 24], [sx(d.q1) - 1, y + 10], { curva: 0.2 });
@@ -1456,7 +1456,7 @@
       // Torta
       const R = chico ? 74 : 112, ox = chico ? W / 2 : (x0 + x1) / 2, oy = (y0 + y1) / 2 + 8;
       const angulos = v.map((q, i) => { const antes = v.reduce((a, w, j) => a + (pos[j] < pos[i] ? w : 0), 0); return [antes / d.total, (antes + q) / d.total].map((f) => 2 * Math.PI * f - Math.PI / 2); });
-      p += texto(2, y0 - 12, V.eje, "start", 'class="df-eje"');
+      p += texto(2, y0 - 12, V.eje, "start", 'class="df-eje" data-eje="vertical"');
       p += angulos.map(([a, b], i) => `<path d="M${P(ox)} ${P(oy)}L${P(ox + R * Math.cos(a))} ${P(oy + R * Math.sin(a))}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(ox + R * Math.cos(b))} ${P(oy + R * Math.sin(b))}Z" fill="${i === d.mayor ? C.magenta : i === d.menor ? C.ocre : COLOR_T[i]}" fill-opacity="0.85" stroke="#fff" stroke-width="2"/>`).join("");
       p += angulos.map(([a, b], i) => {
         const m = (a + b) / 2, lx = ox + (R + 12) * Math.cos(m), ly = oy + (R + 14) * Math.sin(m), c = Math.cos(m); const ancla = c > 0.2 ? "start" : c < -0.2 ? "end" : "middle", sube = Math.sin(m) < -0.5 ? 12 : 0;
@@ -1629,7 +1629,7 @@
       });
       s += capa(1, encima) + capa(guiado ? (av <= 1 ? 0 : av <= 2 ? tramo(av, 1.5, 1.9) : tramo(av - Math.ceil(av) + 1, 0.85, 1)) : 1, cifras);
       if (guiado && av <= 2) s += capa(1 - tramo(av, 1, 1.4), d.total.map((v, b) => texto(x0 + ancho * (b + 0.5), sy(v) - 7, num(v), "middle", 'font-weight="600"')).join(""));
-      s += linea(x0, y1, x1, y1, C.tinta2, 1.2) + texto((x0 + x1) / 2, y1 + 42, d.porNivel ? "Nivel de esperanza de vida" : "Continente", "middle", 'class="df-eje"');
+      s += linea(x0, y1, x1, y1, C.tinta2, 1.2) + texto((x0 + x1) / 2, y1 + 42, d.porNivel ? "Nivel de esperanza de vida" : "Continente", "middle", 'class="df-eje" data-eje="horizontal"');
       return { alto: y1 + 50, svg: s };
     },
     leyenda: (e) => (POR_NIVEL(e) ? CONTINENTES.map((c, i) => [TONO_CONTINENTE[i], c]) : GRADOS.map((g, i) => [TONO_NIVEL[i], `Nivel ${NIVEL[i]}`])),
@@ -1685,7 +1685,7 @@
       const alto = this.compacto ? 280 : Math.min(400, Math.max(300, W * 0.62)), x0 = 34, x1 = W - 10, y0 = 14, y1 = alto - 50;
       const sx = escala(-4.2, 4.2, x0, x1), sy = escala(-4.2, 4.2, y1, y0);
       let s = ejeX(sx, y1, "Variable X", { arriba: y0, lista: [-4, -2, 0, 2, 4] }) + ejeY(sy, x0, x1, "", { lista: [-4, -2, 0, 2, 4] });
-      s += texto(x0 + 4, y0 + 10, "Variable Y", "start", 'class="df-eje"');
+      s += texto(x0 + 4, y0 + 10, "Variable Y", "start", 'class="df-eje" data-eje="vertical"');
       const recta = (g, color, extra) => {
         // Extremos de la recta dentro del gráfico
         const y = (x) => g.intercepto + g.pendiente * x, cruces = g.pendiente ? [-4.2, 4.2].map((v) => (v - g.intercepto) / g.pendiente).sort((a, b) => a - b) : [-4.2, 4.2];
@@ -1929,7 +1929,7 @@
       const recta = (r) => { const q = []; for (let i = 0; i <= 40; i++) { const x = e.log ? r.desde * (r.hasta / r.desde) ** (i / 40) : mezcla(r.desde, r.hasta, i / 40), v = r.en(x); if (v >= VIDA[0] && v <= VIDA[1]) q.push(lugar(Math.max(0, r.g), x, v)); } return camino(q, e.color === "continente" ? COLOR_GG[r.g] : e.color === "fijo" ? C.azul : C.azul, chico ? 2.2 : 3); };
       s += capa(e.ejes && e.tendencia ? 1 : 0, d.rectas.map(recta).join(""));
       for (const [op, tx, ty] of [[kEjes * (1 - kEti), "gdpPercap", "lifeExp"], [kEjes * kEti, EJES_GG.x, EJES_GG.y]]) {
-        s += capa(op, texto((x0 + x1) / 2, y1 + (chico ? 31 : 34), tx, "middle", 'class="df-eje"') + texto(0, y0 - (chico ? 5 : 8), ty, "start", 'class="df-eje"'));
+        s += capa(op, texto((x0 + x1) / 2, y1 + (chico ? 31 : 34), tx, "middle", 'class="df-eje" data-eje="horizontal"') + texto(0, y0 - (chico ? 5 : 8), ty, "start", 'class="df-eje" data-eje="vertical"'));
       }
       if (!guiado && !chico && e.ejes && e.puntos && !e.log && !e.facetas && !e.tendencia) {
         const [ax, ay] = enCaja(todo, 26000, 50), [bx, by] = enCaja(todo, d.mediana + 1200, 47);
@@ -2030,7 +2030,7 @@
       // Ejes
       s += capa(sin ? 0.35 : 1, (sin ? [] : my).map((v) => linea(x0, sy(v), x1, sy(v), C.suave) + texto(x0 - 6, sy(v) + 4, num(v), "end")).join("") + linea(x0, y1, x1, y1, C.tinta, 1));
       s += capa(1, cat ? NOMBRE_GG.map((n, i) => texto(sx(i), y1 + 17, n, "middle")).join("") : mx.map((v) => texto(sx(v), y1 + 17, e.ver === "tiempo" ? String(v) : num(v), "middle")).join(""));
-      s += texto((x0 + x1) / 2, y1 + (chico ? 35 : 38), q.ejes[0], "middle", 'class="df-eje"') + capa(sin || acostada ? 0 : 1, texto(0, y0 - 10, suma ? "Suma de la esperanza de vida (años)" : q.ejes[1], "start", 'class="df-eje"'));
+      s += texto((x0 + x1) / 2, y1 + (chico ? 35 : 38), q.ejes[0], "middle", 'class="df-eje" data-eje="horizontal"') + capa(sin || acostada ? 0 : 1, texto(0, y0 - 10, suma ? "Suma de la esperanza de vida (años)" : q.ejes[1], "start", 'class="df-eje" data-eje="vertical"'));
       // Un grupo por tipo de gráfico, siempre en el mismo orden
       const va = (k) => (!sin && g === k ? 1 : 0), azul = C.azul;
       const alto = (v) => mezcla(y1, sy(v), t), columna = (x, v, w, extra = 'rx="2"') => barra(x - w / 2, alto(v), w, y1 - alto(v), azul, extra);
@@ -2102,7 +2102,7 @@
       s += ejeX(sx, y1, "Altura (cm)", { lista: chico ? [150, 170, 190] : [150, 160, 170, 180, 190] });
       // Promedio de las varianzas de muchas muestras
       const by = y1 + (chico ? 78 : 88), cada = chico ? 42 : 46, sb = escala(0, 125, x0, x1), h = chico ? 14 : 17, yb = by + 2 * cada - 8;
-      s += capa(p(2, 2.4), texto(0, by - (chico ? 18 : 20), chico ? "Promedio de 20\u00a0000 varianzas" : "Promedio de las varianzas de 20\u00a0000 muestras", "start", 'class="df-eje"'));
+      s += capa(p(2, 2.4), texto(0, by - (chico ? 18 : 20), chico ? "Promedio de 20\u00a0000 varianzas" : "Promedio de las varianzas de 20\u00a0000 muestras", "start", 'class="df-eje" data-eje="vertical"'));
       [["Entre <tspan font-style=\"italic\">n</tspan>", d.promN, C.gris, p(2, 2.9)], ["Entre <tspan font-style=\"italic\">n</tspan> \u2212 1", d.promN1, C.magenta, p(3, 3.9)]].forEach(([n, v, c, t], i) => {
         const y = by + i * cada; s += capa(t, texto(0, y + 4, `${n}: ${num(v, 1)}`, "start", 'font-weight="600"') + barra(x0, y + 11, (sb(v) - x0) * t, h, c, 'rx="3"'));
       });

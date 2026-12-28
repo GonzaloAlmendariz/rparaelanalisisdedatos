@@ -425,7 +425,7 @@
       s += capa(av <= 1 ? 1 : 0, punto(sx(d.p), ya, 6, C.tinta2) + texto(sx(d.p) + 12, ya + 5, `${pct(d.p)} en la muestra`, "start", 'font-weight="600"'));
       // Aciertos en muchas muestras, según la proporción de la población
       const t0 = yc + (chico ? 74 : 78), g0 = t0 + 18, g1 = g0 + (chico ? 120 : 150), hx0 = chico ? 42 : 46, hx = escala(0, 0.5, hx0, x1), hy = escala(0.5, 1, g1, g0);
-      let q = texto(0, t0 - 4, chico ? "Muestras con acierto" : "Muestras cuyo intervalo incluye la proporción de la población", "start", 'class="df-eje"');
+      let q = texto(0, t0 - 4, chico ? "Muestras con acierto" : "Muestras cuyo intervalo incluye la proporción de la población", "start", 'class="df-eje" data-eje="vertical"');
       q += [0.5, 0.75, 0.95].map((v) => linea(hx0, hy(v), x1, hy(v), v === 0.95 ? C.tinta : C.suave, v === 0.95 ? 1.2 : 1, v === 0.95 ? 'stroke-dasharray="5 4"' : "") + texto(hx0 - 6, hy(v) + 4, pct(v, 0), "end")).join("");
       q += ejeX(hx, g1, "Proporción en la población", { lista: [0, 0.1, 0.2, 0.3, 0.4, 0.5], fmt: (v) => pct(v, 0) });
       const recta = (k, color) => camino(d.linea.filter(([, c]) => c[k] >= 0.5).map(([v, c]) => [hx(v), hy(c[k])]), color, 2.2);
@@ -548,7 +548,7 @@
       // La raíz cuadrada separa los valores p pequeños, que son los que importan
       const sy = (v) => y1 - Math.sqrt(v) * (y1 - y0), fin = d.corte && e.cada ? d.corte : e.max, visto = av === undefined ? 1 : p(1, 1.9);
       let s = barra(x0, sy(0.05), x1 - x0, y1 - sy(0.05), C.magenta, 'fill-opacity="0.13" rx="0"');
-      s += [0.05, 0.25, 0.5, 1].map((v) => linea(x0, sy(v), x1, sy(v), v === 0.05 ? C.magenta : C.suave, v === 0.05 ? 1.4 : 1, v === 0.05 ? 'stroke-dasharray="5 4"' : "") + texto(x0 - 6, sy(v) + 4, String(v), "end")).join("") + texto(0, y0 - 18, "Valor p", "start", 'class="df-eje"');
+      s += [0.05, 0.25, 0.5, 1].map((v) => linea(x0, sy(v), x1, sy(v), v === 0.05 ? C.magenta : C.suave, v === 0.05 ? 1.4 : 1, v === 0.05 ? 'stroke-dasharray="5 4"' : "") + texto(x0 - 6, sy(v) + 4, String(v), "end")).join("") + texto(0, y0 - 18, "Valor p", "start", 'class="df-eje" data-eje="vertical"');
       s += ejeX(sx, y1, "Participantes", { lista: Array.from({ length: 5 }, (_, i) => (i + 1) * e.max / 5) });
       const puntos = d.p.map(([n, v]) => [sx(n), sy(v)]), hasta = Math.max(2, Math.round(puntos.length * visto)), corte = fin - 4;
       s += capa(av === undefined ? 0.4 : 0.4 * p(1, 1.3), camino(puntos.slice(0, hasta), C.gris, 1.6));
@@ -841,7 +841,7 @@
       const serie = (k, color) => { const lleno = CASOS.map((_, i) => i).filter((i) => i <= hasta + 0.001);
         return camino(CASOS.map((_, i) => { const j = Math.min(i, Math.max(0, Math.floor(hasta))); return [px(j), py(d.tabla[j][k])]; }), color, 2.4) + CASOS.map((_, i) => punto(px(i), py(d.tabla[i][k]), i === d.i ? 6 : 3.6, color, `stroke="#fff" stroke-width="1.5" fill-opacity="${lleno.includes(i) ? 1 : 0}" stroke-opacity="${lleno.includes(i) ? 1 : 0}"`)).join(""); };
       s += capa(abre, serie(0, C.magenta) + serie(1, C.petroleo));
-      s += linea(x0, a1, x1, a1, C.gris, 1) + CASOS.map((n, i) => texto(px(i), a1 + 18, num(n), "middle", i === d.i ? 'font-weight="700"' : "")).join("") + texto((x0 + x1) / 2, a1 + 38, "Casos en cada muestra", "middle", 'class="df-eje"');
+      s += linea(x0, a1, x1, a1, C.gris, 1) + CASOS.map((n, i) => texto(px(i), a1 + 18, num(n), "middle", i === d.i ? 'font-weight="700"' : "")).join("") + texto((x0 + x1) / 2, a1 + 38, "Casos en cada muestra", "middle", 'class="df-eje" data-eje="horizontal"');
       if (!guiado && !chico && e.forma === "mucha" && d.i <= 1) s += apunte("con pocos casos el intervalo\nfalla más de lo previsto", [px(2.2), py(0.42)], [px(d.i) + 8, py(d.incluye) + 5], { curva: -0.2 });
       return { alto: a1 + 46, svg: s };
     },

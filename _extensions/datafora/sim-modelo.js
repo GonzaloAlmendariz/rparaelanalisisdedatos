@@ -526,7 +526,7 @@
       s += capa(t(3, 3.3), punto(bx(dentro(d.b1)), by(dentro(d.b2)), chico ? 5 : 6.5, C.magenta, 'stroke="#fff" stroke-width="1.8"'));
       // Intervalos de la muestra resaltada
       const py = y1 + (chico ? 84 : 98), cada = chico ? 22 : 28, p0 = chico ? 92 : 150, p1 = W - (chico ? 44 : 58), sp = escala(-5, 9, p0, p1);
-      let f = texto(2, py - (chico ? 20 : 26), chico ? "Puntos por hora, con intervalo de 95\u00a0%" : "Puntos por cada hora adicional, con su intervalo de confianza de 95\u00a0%", "start", 'class="df-eje"') + linea(sp(0), py - 12, sp(0), py + 2 * cada + 12, C.tinta, 1.4, 'stroke-dasharray="5 4"');
+      let f = texto(2, py - (chico ? 20 : 26), chico ? "Puntos por hora, con intervalo de 95\u00a0%" : "Puntos por cada hora adicional, con su intervalo de confianza de 95\u00a0%", "start", 'class="df-eje" data-eje="vertical"') + linea(sp(0), py - 12, sp(0), py + 2 * cada + 12, C.tinta, 1.4, 'stroke-dasharray="5 4"');
       [["Estudio", d.b1, d.ee], ["Clases", d.b2, d.ee], [chico ? "La suma" : "Suma de los dos", d.b1 + d.b2, d.eeSuma]].forEach(([nombre, v, ee], i) => {
         const y = py + i * cada, h = d.t * ee, c = i === 2 ? C.tinta : C.magenta;
         f += texto(2, y + 4, nombre) + linea(sp(dentro(v - h)), y, sp(dentro(v + h)), y, c, 3, 'stroke-linecap="round"') + punto(sp(dentro(v)), y, 5, c) + texto(W - 2, y + 4, num(v, 2), "end", 'font-weight="600"');
@@ -610,7 +610,7 @@
       s += ejeX(sx, y1, chico ? "Precio (10\u00a0000 TWD/m²)" : g > 0.5 ? "Precio con la distancia y las tiendas promedio (10\u00a0000 TWD/m²)" : "Precio (10\u00a0000 TWD/m²)", { lista: [0, 10, 20, 30] });
       // Los coeficientes de la tabla, con su intervalo
       const py = y1 + (chico ? 84 : 96), cada = chico ? 24 : 30, px0 = chico ? 100 : 150, px1 = W - (chico ? 50 : 66), sp = escala(-4, 4, px0, px1), lim = (v) => Math.max(-4, Math.min(4, v));
-      let q = texto(2, py - (chico ? 20 : 24), `${chico ? "Diferencia" : "Diferencia de precio"} con las viviendas de ${EDADES[d.r]}`, "start", 'class="df-eje"') + linea(sp(0), py - 11, sp(0), py + cada + 12, C.tinta, 1.4, 'stroke-dasharray="5 4"');
+      let q = texto(2, py - (chico ? 20 : 24), `${chico ? "Diferencia" : "Diferencia de precio"} con las viviendas de ${EDADES[d.r]}`, "start", 'class="df-eje" data-eje="vertical"') + linea(sp(0), py - 11, sp(0), py + cada + 12, C.tinta, 1.4, 'stroke-dasharray="5 4"');
       d.filas.forEach((f, i) => { const y = py + i * cada; q += texto(2, y + 4, EDADES[f.g]) + linea(sp(lim(f.desde)), y, sp(lim(f.hasta)), y, C.magenta, 3, 'stroke-linecap="round"') + punto(sp(lim(f.v)), y, 5.5, C.magenta) + texto(W - 2, y + 4, num(f.v, 2), "end", 'font-weight="600"'); });
       q += ejeX(sp, py + cada + 13, chico ? "" : "Coeficiente e intervalo de confianza de 95\u00a0%", { lista: [-4, -2, 0, 2, 4] });
       s += capa(t(2.6, 3), q);
@@ -785,7 +785,7 @@
 
       // Pendientes con su intervalo de confianza
       const px0 = chico ? 92 : x1 + 116, px1 = W - (chico ? 44 : 46), py = chico ? y1 + 78 : y0 + 44, cada = chico ? 21 : 52, sp = escala(-2, 2, px0, px1), lim = (q) => Math.max(-2, Math.min(2, q)), A = d.ajuste[e.modelo];
-      let q = chico ? texto(2, py - 20, "Puntos por cada 1000 soles más", "start", 'class="df-eje"') : texto(x1 + 28, y0 - 12, "Puntos por cada 1000 soles más", "start", 'class="df-eje"');
+      let q = chico ? texto(2, py - 20, "Puntos por cada 1000 soles más", "start", 'class="df-eje" data-eje="vertical"') : texto(x1 + 28, y0 - 12, "Puntos por cada 1000 soles más", "start", 'class="df-eje" data-eje="vertical"');
       q += linea(sp(0), py - 12, sp(0), py + 2 * cada + 12, C.tinta, 1.3, 'stroke-dasharray="4 4"');
       const fila = (i, nombre, m, h, c, si) => {
         const y = py + i * cada;
@@ -987,7 +987,7 @@
       // Debajo, el promedio en los dos años o los dos intervalos
       const by = y1 + (chico ? 74 : 78), fila = chico ? 27 : 30, bx = 66, sb = escala(0, Math.max(d.f.m(10), d.f.m(0)), bx, W - (chico ? 118 : 130));
       const media = (y, v, m, nota) => texto(2, y + 13, anios(v)) + barra(bx, y, Math.max(1, sb(m) - bx), 17, C.magenta, 'fill-opacity="0.75"') + texto(sb(m) + 8, y + 13, `${num(m, 2)}${nota}`, "start", 'font-weight="600"');
-      s += capa(ver, texto(2, by - 8, "Promedio de reuniones según el modelo", "start", 'class="df-eje"') + media(by + 4, e.x, d.m0, "") + media(by + 4 + fila, e.x + 1, d.m1, ` (se multiplica por ${num(d.razon, 2)})`.replace("se multiplica por ", "\u00d7\u00a0")));
+      s += capa(ver, texto(2, by - 8, "Promedio de reuniones según el modelo", "start", 'class="df-eje" data-eje="vertical"') + media(by + 4, e.x, d.m0, "") + media(by + 4 + fila, e.x + 1, d.m1, ` (se multiplica por ${num(d.razon, 2)})`.replace("se multiplica por ", "\u00d7\u00a0")));
       const li = Math.min(1, d.icAjustado[0], d.icPoisson[0]) - 0.03, ls = Math.max(1.4, d.icAjustado[1], d.icPoisson[1]) + 0.02, si = escala(li, ls, 8, W - 14), halo = 'font-weight="600" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
       const intervalo = (y, nombre, [a, b], color) => texto(Math.min(si(a), W - (chico ? 268 : 286)), y - 12, `${nombre}: ${num(a, 2)} a ${num(b, 2)}`, "start", halo) + linea(si(a), y, si(b), y, color, 6, 'stroke-linecap="round"') + punto(si(d.razon), y, 5.5, color, 'stroke="#fff" stroke-width="2"');
       s += capa(franja ? t(6, 6.6) : 0, linea(si(e.razon), by - 6, si(e.razon), by + 84, C.tinta, 1.4, raya) + intervalo(by + 20, "Poisson", d.icPoisson, C.magenta) + intervalo(by + 64, "Con la varianza observada", d.icAjustado, C.azul) + ejeX(si, by + 84, "Razón de tasas por cada año", { lista: Object.assign([1, 1.1, 1.2, 1.3, 1.4].filter((v) => v < ls), { decimales: 1 }) }));
@@ -1079,7 +1079,7 @@
     dibujarUno(e, d, W, av) {
       const guiado = av !== undefined, chico = this.compacto, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 30, x1 = W - 6, y0 = 48, y1 = chico ? 196 : 262, sy = escala(14, 90, y1, y0);
       const medio = (x0 + x1) / 2, hueco = chico ? 8 : 14, zona = [[x0 + 6, medio - hueco], [medio + hueco, x1]], junta = t(1, 1.8), paso = (zona[0][1] - zona[0][0]) / e.k;
-      let s = ejeY(sy, x0, x1, "", { lista: Object.assign([20, 40, 60, 80], { decimales: 0 }) }) + texto(2, 14, "Puntaje en matemática", "start", 'class="df-eje"');
+      let s = ejeY(sy, x0, x1, "", { lista: Object.assign([20, 40, 60, 80], { decimales: 0 }) }) + texto(2, 14, "Puntaje en matemática", "start", 'class="df-eje" data-eje="vertical"');
       let marcasC = "";
       d.grupos.forEach((lista, g) => {
         let puntos = "";
@@ -1204,7 +1204,7 @@
       const serie = (v, color, op, todos) => capa(op, camino(ks.map((k) => { const q = todos ? k : Math.min(k, hasta); return [px(q), alto(v[q])]; }), color, 2.4) + ks.map((k) => capa(todos || k <= hasta ? 1 : 0, punto(px(k), alto(v[k]), k === d.g ? 6 : 3.6, color, 'stroke="#fff" stroke-width="1.5"'))).join(""));
       const solo = guiado && av <= 4;
       s += serie(d.dentro, C.azul, 1, false) + capa(verFuera, solo ? punto(px(d.g), alto(d.fuera[d.g]), 6, C.magenta, 'stroke="#fff" stroke-width="1.5"') : serie(d.fuera, C.magenta, 1, true));
-      s += linea(x0, a1, x1, a1, C.gris, 1) + ks.map((k) => texto(px(k), a1 + 18, k, "middle", k === d.g ? 'font-weight="700"' : "")).join("") + texto((x0 + x1) / 2, a1 + 38, "Grado del polinomio", "middle", 'class="df-eje"');
+      s += linea(x0, a1, x1, a1, C.gris, 1) + ks.map((k) => texto(px(k), a1 + 18, k, "middle", k === d.g ? 'font-weight="700"' : "")).join("") + texto((x0 + x1) / 2, a1 + 38, "Grado del polinomio", "middle", 'class="df-eje" data-eje="horizontal"');
       if (!guiado && W > 600 && d.g !== 3 && d.g !== 4 && d.fuera[7] - d.fuera[2] > 0.4 && Math.max(...d.fuera.slice(3, 7)) < 1.75) s += apunte("con casos nuevos\nel error vuelve a subir", [px(2.62), py(2.5)], [px(7) - 9, alto(d.fuera[7]) - 2], { curva: -0.12 });
       return { alto: a1 + 46, svg: s };
     },

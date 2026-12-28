@@ -90,7 +90,7 @@
         s += texto(x0 + paso * (i + 0.5), y1 + 18, i + 1, "middle", i === 2 ? 'font-weight="600"' : "");
       });
       s += linea(x0, y1, x1, y1, C.tinta) + linea(x0, sy(teorica), x1, sy(teorica), C.tinta, 1.5, 'stroke-dasharray="4 4"');
-      s += texto((x0 + x1) / 2, y1 + 40, "Cara del dado", "middle", 'class="df-eje"');
+      s += texto((x0 + x1) / 2, y1 + 40, "Cara del dado", "middle", 'class="df-eje" data-eje="horizontal"');
       // Proporción acumulada de 3, con eje logarítmico
       const dy = lado ? 0 : hA + 10;
       x0 = (lado ? wA + (chico ? 6 : 16) : 0) + (chico ? 37 : 42); x1 = W - (e.total > 1000 ? 27 : 20); y0 = dy + 36; y1 = dy + hB - 48;
@@ -487,7 +487,7 @@
         escalaZ += texto(sx(v), yz + 8, z === 0 ? "\u03bc" : `${num(z)}\u03c3`, "middle", `fill="${C.magenta}"`);
       }
       s += capa(guiado ? mezcla(0.35, 1, tramo(av, 1, 1.6)) : 1, escalaZ);
-      s += texto((x0 + x1) / 2, yz + 30, W < 440 ? "Puntaje y desviaciones estándar" : "Puntaje y distancia a la media en desviaciones estándar", "middle", 'class="df-eje"');
+      s += texto((x0 + x1) / 2, yz + 30, W < 440 ? "Puntaje y desviaciones estándar" : "Puntaje y distancia a la media en desviaciones estándar", "middle", 'class="df-eje" data-eje="horizontal"');
       if (guiado ? av > 3 : e.zona === "x") {
         s += capa(guiado ? tramo(av, 3.5, 4) : 1, linea(sx(e.x), y1, sx(e.x), y0 - 6, C.magenta, 2) + (guiado ? "" : tirador(sx(e.x), y1, C.magenta)) +
           texto(Math.max(34, Math.min(W - 34, sx(e.x))), y0 - 12, `z = ${num(d.z, 2)}`, "middle", 'font-weight="600"'));

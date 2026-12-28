@@ -38,6 +38,13 @@
 
   // "valor p" y "5 %" no se cortan al final de una línea
   const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ").replace(/(\d) %/g, "$1\u00a0%");
+  // Lo que mide cada eje, para la descripción que leen los lectores de pantalla
+  const ejesDe = (svg) => {
+    const titulos = { horizontal: new Set(), vertical: new Set() };
+    for (const [, lado, titulo] of svg.matchAll(/<text[^>]*data-eje="(\w+)"[^>]*>([^<]*)/g)) titulos[lado].add(sinEtiquetas(titulo));
+    return Object.entries(titulos).filter(([, t]) => t.size)
+      .map(([lado, t]) => `${t.size > 1 ? "Ejes" : "Eje"} ${lado}${t.size > 1 ? "es" : ""}: ${[...t].join(" y ")}. `).join("");
+  };
   const sinEtiquetas = (t) => crear("p", "", t).textContent;
 
   // Un enlace puede llevar los valores de la simulación: #correlacion?r=0.5&n=100
@@ -612,7 +619,7 @@
       }
       comprobarRetos(d);
       ponerComparacion(sim.cifras(e, d));
-      svg.setAttribute("aria-label", lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : `Gráfico. ${lectura.textContent}`);
+      svg.setAttribute("aria-label", `${lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : "Gráfico"}. ${ejesDe(piezasSvg)}${lectura.hidden && modo === "retos" ? "" : lectura.textContent}`.trim());
       if (enPagina && !guiado) {
         clearTimeout(guardar);
         guardar = setTimeout(() => { try { sessionStorage.setItem(guardado, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }, 250);

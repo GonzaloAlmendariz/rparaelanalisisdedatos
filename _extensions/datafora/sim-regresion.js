@@ -158,7 +158,7 @@
       const x0 = 30, x1 = W - 8, hueco = chico ? 14 : 26, ancho = (x1 - x0 - hueco) / 2, y0 = chico ? 58 : 62, y1 = chico ? 186 : 256, sy = escala(0, 21, y1, y0), rad = chico ? 2.6 : 3.6;
       const panel = (j, titulo, ver) => {
         const a = x0 + j * (ancho + hueco), b = a + ancho, sx = escala(0, 4.4, a, b), f = (x) => (j ? d.recta.intercepto + d.recta.pendiente * x : d.media), crece = j ? en(2.3, 2.9) : en(0.4, 0.95);
-        let s = texto(a, 40, titulo, "start", 'font-weight="600"') + (j ? "" : texto(2, 16, "Precio (10\u00a0000 TWD/m²)", "start", 'class="df-eje"'));
+        let s = texto(a, 40, titulo, "start", 'font-weight="600"') + (j ? "" : texto(2, 16, "Precio (10\u00a0000 TWD/m²)", "start", 'class="df-eje" data-eje="vertical"'));
         s += ejeY(sy, a, b, "", { lista: Object.assign([0, 5, 10, 15, 20], { decimales: 0 }), ...(j ? { fmt: () => "" } : {}) });
         s += ejeX(sx, y1, chico ? "Distancia (km)" : "Distancia al metro (kilómetros)", { lista: Object.assign([0, 1, 2, 3, 4], { decimales: 0 }) });
         s += capa(ver, d.x.map((x, i) => linea(sx(x), sy(f(x)), sx(x), mezcla(sy(f(x)), sy(d.y[i]), crece), C.ocre, 1.5)).join(""));
@@ -446,7 +446,7 @@
       const [ui, vi] = [cg > 0 ? -1 : 1, sg > 0 ? -1 : 1]; // esquina que queda a la izquierda
       let precio = une(ver(ui, vi, 0), ver(ui, vi, ALTO_3D), C.tinta, 1);
       for (const p of [0, 5, 10, 15, 20]) { const a = ver(ui, vi, Z(p)); precio += poner(a[0] - 8, a[1] + 4, num(p), "end", eje(ch)); }
-      rotulos.push(capa(eje(ch), precio + texto(2, 14, "Precio (10\u00a0000 TWD/m²)", "start", 'class="df-eje"')));
+      rotulos.push(capa(eje(ch), precio + texto(2, 14, "Precio (10\u00a0000 TWD/m²)", "start", 'class="df-eje" data-eje="vertical"')));
       for (const f of numeros) f();
       q += une(ver(-1, -vf, 0), ver(1, -vf, 0), C.tinta, 1) + une(ver(-uf, -1, 0), ver(-uf, 1, 0), C.tinta, 1);
       // Cada vivienda queda entera a un lado del plano: las de atrás se dibujan antes y las de adelante, después
