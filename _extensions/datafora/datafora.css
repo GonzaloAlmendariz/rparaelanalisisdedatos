@@ -581,6 +581,10 @@ body:has(#quarto-header.fixed-top) :is(.df-fija .df-vista, .df-lado, .df-con-cod
   .df-campo:has(> input[type="range"]) { gap: 0 10px; }
 }
 
+/* Cuatro cifras con nombres largos pasan a dos filas en los teléfonos más angostos */
+@container (max-width: 365px) {
+  .datafora .df-cifras.df-cifras-largas { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); row-gap: 6px; }
+}
 @container (max-width: 350px) {
   .datafora .df-cifras, .datafora .df-cifras:not(:has(> :nth-child(4))) { column-gap: 9px; }
   .df-cifras dd { font-size: var(--df-t-cuerpo); }

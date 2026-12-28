@@ -127,7 +127,7 @@
     svg.setAttribute("role", "img");
     const listar = (e = estado) => (typeof sim.leyenda === "function" ? sim.leyenda(e) : sim.leyenda || []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join("");
     const leyenda = crear("ul", "df-leyenda", listar());
-    const nota = crear("p", "df-nota"), cifras = crear("dl", "df-cifras"), lectura = crear("p", "df-lectura");
+    const nota = crear("p", "df-nota"), cifras = crear("dl", `df-cifras${sim.cifrasLargas ? " df-cifras-largas" : ""}`), lectura = crear("p", "df-lectura");
     const aviso = crear("p", "df-oculto");
     aviso.setAttribute("aria-live", "polite");
     vista.append(cifras, svg);

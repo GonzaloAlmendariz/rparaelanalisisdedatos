@@ -259,6 +259,7 @@
   // Valores influyentes --------------------------------------------------------------------------------------------
   const puesto = (d) => (d.h > 4 / d.n ? (Math.abs(d.res) > 2 || d.cook > 0.5 ? "ambos" : "lejos") : Math.abs(d.res) > 2 ? "alto" : "comun");
   SIMS["valores-influyentes"] = {
+    cifrasLargas: true,
     estado: { x: 19, y: 30, casos: 20, semilla: 4 },
     controles: [
       { tipo: "rango", k: "x", grupo: "Caso agregado", nombre: "Horas de estudio", min: 0, max: 20, paso: 0.5, fmt: (v) => num(v, 1) },
@@ -640,6 +641,7 @@
   };
   const coef = (v) => num(v, Math.abs(v) < 0.1 ? 4 : 2);
   SIMS["grafico-coeficientes"] = {
+    cifrasLargas: true,
     estado: { dist: "m", tiendas: "una" },
     controles: [
       { tipo: "opciones", k: "dist", grupo: "Aumento que describe cada coeficiente", nombre: "Distancia al metro", ops: [["m", "1\u00a0m"], ["hm", "100\u00a0m"], ["km", "1\u00a0km"], ["de", "1 desv. est."]] },
