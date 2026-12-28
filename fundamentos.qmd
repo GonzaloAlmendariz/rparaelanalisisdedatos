@@ -166,7 +166,7 @@ Imagina que una persona tiene un ingreso mensual de 1800 soles y que le pregunta
 fig_medicion()
 ```
 
-La segunda pregunta es confiable, porque las respuestas casi no cambian, pero no es válida para medir el ingreso total: todas quedan por debajo. Con la tercera, las respuestas varían tanto que ninguna por separado sirve de mucho. Este problema no desaparece con más encuestas. **Si la pregunta deja fuera una parte del concepto, preguntarla a más personas repite el mismo error más veces.**
+La segunda pregunta es confiable, porque las respuestas casi no cambian, pero no es válida para medir el ingreso total: todas quedan por debajo. Con la tercera, las respuestas varían tanto que ninguna por separado sirve de mucho. El problema de la tercera se reduce al reunir muchas respuestas, porque unas se pasan y otras se quedan cortas. El de la segunda no. **Si la pregunta deja fuera una parte del concepto, preguntarla a más personas repite el mismo error más veces.**
 
 ## Muestreo
 
