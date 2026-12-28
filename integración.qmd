@@ -50,9 +50,10 @@ fig_observacion("Ciudad", c("Lima", "Bogotá", "Lima", "Santiago", "Bogotá", "L
 
 Recuerda que, en el capítulo anterior, cuando exploramos los tipos de objetos en R, vimos que, a diferencia de una matriz (que también tiene una forma tabular pero almacena datos de un solo tipo), un `data.frame` permite que cada columna contenga datos de diferentes tipos. Esto significa que podemos trabajar simultáneamente con variables numéricas, categóricas o lógicas dentro de una misma estructura.
 
-Imaginemos que queremos crear un conjunto de datos con tres variables:\
-- **Edad**: numérica, que representa la edad de los encuestados.\
-- **Género**: categórica, con valores como "Masculino" y "Femenino".\
+Imaginemos que queremos crear un conjunto de datos con tres variables:
+
+- **Edad**: numérica, que representa la edad de los encuestados.
+- **Género**: categórica, con valores como "Masculino" y "Femenino".
 - **Medio de comunicación preferido**: categórica, con valores como "Televisión", "Radio", "Internet" y "Prensa Escrita".
 
 Podemos construir este `data.frame` en R utilizando vectores para cada variable y luego combinándolos:
@@ -585,7 +586,7 @@ Para empezar a trabajar con `dplyr` recuerda primero cargarlo:
 library(dplyr)
 ```
 
-A continuación, verás que muchas de las funciones terminan con un comando `head()` , esto es únicamente para evitar mostrar todos los datos del data.frame por motivos puramente estéticos del libro.
+A continuación, verás que muchas de las funciones terminan con un comando `head()`, esto es únicamente para evitar mostrar todos los datos del data.frame por motivos puramente estéticos del libro.
 
 ### Funciones principales
 

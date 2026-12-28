@@ -1222,7 +1222,7 @@ mi_vector[mi_vector != 12]
 
 Cuando necesitas aplicar más de una condición al mismo tiempo, puedes combinar operadores de comparación con los operadores lógicos `&` y `|`. Estas combinaciones te permiten filtrar elementos basados en condiciones más complejas.
 
-Cuando utilizas **`&`** , estás pidiendo que **todas las condiciones sean verdaderas** al mismo tiempo para que un elemento sea seleccionado. Esto significa que cada elemento del vector debe cumplir **cada condición individualmente**.
+Cuando utilizas **`&`**, estás pidiendo que **todas las condiciones sean verdaderas** al mismo tiempo para que un elemento sea seleccionado. Esto significa que cada elemento del vector debe cumplir **cada condición individualmente**.
 
 Supongamos que quieres seleccionar elementos que sean mayores que 5 **y al mismo tiempo** menores que 10. La lógica es que un valor solo será seleccionado si cumple ambas condiciones. Así es como lo harías:
 
@@ -1249,8 +1249,9 @@ mi_vector[mi_vector < 5 | mi_vector > 10]
 fig_y_o(mi_vector)
 ```
 
-Una forma sencilla de recordar esto:\
-- **`&` (y lógico):** Solo selecciona valores cuando **todas** las condiciones son verdaderas.\
+Una forma sencilla de recordar esto:
+
+- **`&` (y lógico):** Solo selecciona valores cuando **todas** las condiciones son verdaderas.
 - **`|` (o lógico):** Selecciona valores cuando **cualquiera** de las condiciones es verdadera.
 
 En la siguiente simulación puedes ver el valor lógico de cada elemento antes de la selección. Combina dos condiciones con `&` y con `|`, y después reemplaza el 6 por un dato faltante.
