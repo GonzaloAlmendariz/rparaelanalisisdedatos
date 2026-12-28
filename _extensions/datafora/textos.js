@@ -5,6 +5,7 @@
   const CAPITULOS = [
     ["arena", {
       muestreo: "La forma de elegir a las personas determina cuánto se parece la muestra a la población.",
+      "no-respuesta": "Si un grupo responde menos que otro, la estimación se aleja de la población. Los ponderadores corrigen una parte de ese error.",
     }],
     ["rosa", {
       "datos-faltantes": "Cuando faltan respuestas, eliminar filas o imputar valores puede cambiar el resultado.",
@@ -29,6 +30,7 @@
       "intervalos-confianza": "Cada muestra da una estimación distinta. El intervalo indica entre qué valores podría estar la proporción de la población.",
       "valor-p": "El valor p indica con qué frecuencia el azar daría un resultado como el observado si la hipótesis nula fuera cierta.",
       "tipos-error": "Una prueba puede señalar una diferencia que no existe o pasar por alto una que sí existe.",
+      "tamano-muestra": "Cuántas personas encuestar depende de la precisión que se necesita, del diseño de la muestra y de la tasa de respuesta.",
     }],
     ["arena", {
       "comparar-medias": "La prueba t evalúa si la diferencia entre dos grupos es mayor que la que produciría el azar del muestreo.",

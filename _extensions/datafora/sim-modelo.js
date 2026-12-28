@@ -686,7 +686,7 @@
     preparar: (e, av) => ({ ...e, modelo: av <= 2 ? "una" : av <= 3 ? "aditivo" : "interaccion" }),
     pasos: [
       { titulo: "Una sola recta", texto: (e, d) => `Cada punto es una persona. Por cada 1000 soles más de ingreso, la satisfacción esperada con el gobierno local ${cambio(d.rectas.una[0].b)} ${puntosDe(d.rectas.una[0].b)}.` },
-      { titulo: "Las dos zonas", texto: "El color indica la zona donde vive cada persona. La recta es la misma para todas, porque el modelo todavía no incluye la zona." },
+      { titulo: "Las dos zonas", texto: "El color indica la zona de cada persona. La recta es la misma para todas, porque el modelo todavía no incluye la zona." },
       { titulo: "El modelo aditivo", texto: (e, d) => `Al agregar la zona, cada una tiene su recta. Las dos son paralelas: la diferencia es de ${puntosDe(d.en("aditivo", 3))} con cualquier ingreso.` },
       { titulo: "El modelo con interacción", texto: (e, d) => `Ahora cada zona tiene también su pendiente: ${num(d.rectas.interaccion[0].b, 2)} en la rural y ${num(d.rectas.interaccion[1].b, 2)} en la urbana. El coeficiente de la interacción es la diferencia entre ambas, ${num(d.inter, 2)}.` },
       { titulo: "La diferencia según el ingreso", texto: (e, d) => { const [a, b] = [1.5, 4.5].map((v) => d.en("interaccion", v)); return `La diferencia entre las zonas ya no es una sola. Con 1500 soles es de ${puntosDe(a)}${aFavor(a) === aFavor(b) ? "" : aFavor(a)} y con 4500, de ${puntosDe(b)}${aFavor(a) === aFavor(b) ? `, siempre${aFavor(b)}` : aFavor(b)}.`; } },

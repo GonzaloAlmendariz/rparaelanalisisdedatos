@@ -697,11 +697,11 @@
   // Miniatura: el mismo gráfico de la simulación, sin sus textos
   // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
   const RECORTES = {
-    muestreo: [30, 14, 400, 286], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
+    muestreo: [30, 14, 400, 286], "no-respuesta": [2, 34, 440, 218], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
     "centro-dispersion": [5, 30, 440, 245], histograma: [30, 40, 420, 305], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
     "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
-    "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
+    "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "tamano-muestra": [45, 22, 410, 200], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
     "comparar-proporciones": [5, 26, 445, 200], "muestras-relacionadas": [10, 30, 440, 305], anova: [85, 12, 300, 268], "comparaciones-multiples": [130, 10, 325, 208],
     rangos: [15, 32, 440, 145], "chi-cuadrado": [0, 16, 460, 190], "prueba-fisher": [40, 164, 370, 180], bootstrap: [15, 125, 430, 250], permutacion: [90, 238, 300, 132],
     "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
@@ -718,6 +718,7 @@
   // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
   const ALIAS = {
     muestreo: "muestra aleatoria simple estratificado conglomerados conveniencia sistemático sesgo encuesta población",
+    "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración",
     "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
     "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
     "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
@@ -734,6 +735,7 @@
     "intervalos-confianza": "IC margen de error nivel de confianza cobertura",
     "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba",
     "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
+    "tamano-muestra": "cuántas personas encuestar cálculo muestral margen de error muestreo no respuesta efecto de diseño deff poder power.prop.test tasa de respuesta población finita encuesta",
     "comparar-medias": "prueba t Student Welch t.test dos grupos independientes tamaño del efecto d de Cohen poder replicación repetir estudio power.t.test",
     varianzas: "homogeneidad homocedasticidad Levene leveneTest var.equal t.test supuestos error tipo I Student",
     "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia",

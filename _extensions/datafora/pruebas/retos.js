@@ -7,7 +7,8 @@ const {SIMS,RETOS}=Datafora;
 // Media de los precios, con la precisión del control
 const MEDIA = 10 + Math.round(SIMS["recta-regresion"].calcular({ a: 10, b: 0 }).res.reduce((s, r, i, v) => s + r / v.length, 0) * 10) / 10;
 // Un estado que logra cada meta, en el orden de retos.js (el primer reto es una pregunta y el último, una revisión)
-const S = {muestreo:[,{metodo:"conveniencia",n:120},{metodo:"estratificado",n:90}],
+const S = {"no-respuesta": [, { superior: 0.3, resto: 0.3 }, { ponderar: true, motivo: "distinto" }],
+  muestreo:[,{metodo:"conveniencia",n:120},{metodo:"estratificado",n:90}],
   "verbos-dplyr": [,{av:6,orden:"asc"},{av:6,filtro:"africa"}],
   "datos-faltantes": [, { motivo: "educacion", trato: "estimar", falta: 0.4 }, { trato: "media", falta: 0.6 }],
   "centro-dispersion": [,{x7:9000},{x1:0}],
@@ -24,6 +25,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomia
   "intervalos-confianza": [,{n:1050},{nivel:.8,total:1000}],
   "valor-p": [,{obs:.55,n:450},{total:1000}],
   "tipos-error": [,{n:150},{n:300,alfa:.045},,{h1:.6,total:1000}],
+"tamano-muestra": [, { margen: 0.035 }, { objetivo: "comparar", dif: 0.05 }],
 "comparar-medias":[,{dif:1,n:75},{dif:3,n:5,de:5},,,{ver:"repetir",n:75},{dif:0.5,n:500}],
   "comparar-proporciones": [, { a: 60, b: 50, na: 200, nb: 200 }, { a: 55, b: 50, na: 1000, nb: 1000 }],
   varianzas: [, { na: 45, nb: 10 }, { na: 10, nb: 45 }],

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos, apunte } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, quieta, tinte, intervalos, apunte } = window.Datafora;
 
   // Teorema del límite central -------------------------------------------------------------------
   const POBLACION = {
@@ -442,5 +442,99 @@
       return `La hipótesis nula dice que el apoyo es de 60\u00a0% o menos. Si en realidad es de ${pct(e.h1, 0)}, ${cien === 0 ? "menos de 1" : cien === 100 && d.poder < 1 ? "casi 100" : cien} de cada 100 encuestas de ${num(e.n)} personas lo detectarían.`;
     },
     codigo: (e, d) => `h0 = 0.60\nh1 = ${Number(e.h1.toFixed(2))}\nn = ${e.n}\nalfa = ${Number(e.alfa.toFixed(3))}\n\n# Valor crítico, si H0 es cierta\ncritico = qnorm(1 - alfa, mean = h0, sd = sqrt(h0 * (1 - h0) / n))\n${d.nula ? "critico" : "\n# Error tipo II y poder, si el apoyo real es h1\nbeta = pnorm(critico, mean = h1, sd = sqrt(h1 * (1 - h1) / n))\nc(critico = critico, beta = beta, poder = 1 - beta)"}${e.total ? `\n\n# Encuestas simuladas con el apoyo real y proporción que rechaza H0\nencuestas = rbinom(${e.total}, size = n, prob = h1) / n\nmean(encuestas > critico)` : ""}`,
+  };
+
+  // Tamaño de la muestra --------------------------------------------------------------------------------------------
+  // Como en el capítulo: despeja n del margen de error, o usa la fórmula de power.prop.test() para dos grupos
+  const MARGEN = [0.02, 0.1], DIFERENCIA = [0.04, 0.2], ALFA = 0.05, PUNTOS = 245;
+  const paraEstimar = (p, margen, nivel, N = Infinity) => { const n = E.qnorm(1 - (1 - nivel) / 2) ** 2 * p * (1 - p) / margen ** 2; return n / (1 + (n - 1) / N); };
+  const paraComparar = (p1, dif, poder) => {
+    const p2 = p1 + dif, m = (p1 + p2) / 2;
+    return ((E.qnorm(1 - ALFA / 2) * Math.sqrt(2 * m * (1 - m)) + E.qnorm(poder) * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) / dif) ** 2;
+  };
+  const arribaDe = (v) => Math.ceil(v - 1e-9), puntos = (v) => `${num(100 * v, Math.abs(100 * v - Math.round(100 * v)) > 0.01 ? 1 : 0)}\u00a0${Math.abs(v - 0.01) < 1e-9 ? "punto" : "puntos"}`;
+  SIMS["tamano-muestra"] = {
+    estado: { objetivo: "estimar", margen: 0.03, nivel: 0.95, p: 0.5, N: PAIS, dif: 0.1, poder: 0.8, deff: 1, responde: 0.8 },
+    controles: [
+      { tipo: "opciones", k: "objetivo", grupo: "Objetivo", nombre: "Uso de los datos", ops: [["estimar", "Estimar"], ["comparar", "Comparar grupos"]] },
+      { tipo: "rango", k: "margen", si: (e) => e.objetivo === "estimar", nombre: "Margen de error", min: MARGEN[0], max: MARGEN[1], paso: 0.005, fmt: (v) => `±${puntos(v)}` },
+      { tipo: "opciones", k: "nivel", si: (e) => e.objetivo === "estimar", nombre: "Nivel de confianza", ops: [[0.9, "90\u00a0%"], [0.95, "95\u00a0%"], [0.99, "99\u00a0%"]] },
+      { tipo: "rango", k: "dif", si: (e) => e.objetivo === "comparar", nombre: "Diferencia por detectar", min: DIFERENCIA[0], max: DIFERENCIA[1], paso: 0.01, fmt: puntos },
+      { tipo: "opciones", k: "poder", si: (e) => e.objetivo === "comparar", nombre: "Poder", ops: [[0.8, "80\u00a0%"], [0.9, "90\u00a0%"], [0.95, "95\u00a0%"]] },
+      { tipo: "rango", k: "p", si: (e) => e.objetivo === "estimar", nombre: "Porcentaje esperado", min: 0.1, max: 0.9, paso: 0.05, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "p", si: (e) => e.objetivo === "comparar", nombre: "Porcentaje del primer grupo", min: 0.1, max: 0.7, paso: 0.05, fmt: (v) => pct(v, 0) },
+      { tipo: "opciones", k: "N", si: (e) => e.objetivo === "estimar", nombre: "Personas en la población", ops: [[900, "900"], [20000, "20\u00a0000"], [PAIS, "34 millones"]] },
+      { tipo: "opciones", k: "deff", grupo: "Trabajo de campo", nombre: "Efecto de diseño", ops: [[1, "1"], [1.5, "1.5"], [2, "2"]] },
+      { tipo: "rango", k: "responde", nombre: "Tasa de respuesta", min: 0.4, max: 1, paso: 0.05, fmt: (v) => pct(v, 0) },
+    ],
+    alCambiar(e) { if (e.objetivo === "comparar" && e.p > 0.7) e.p = 0.7; },
+    calcular(e) {
+      const compara = e.objetivo === "comparar", grupos = compara ? 2 : 1;
+      const n = arribaDe(compara ? paraComparar(e.p, e.dif, e.poder) : paraEstimar(e.p, e.margen, e.nivel, e.N === PAIS ? Infinity : e.N));
+      const entrevistas = grupos * arribaDe(n * e.deff), contactos = grupos * arribaDe(arribaDe(n * e.deff) / e.responde);
+      return { compara, n, simple: grupos * n, entrevistas, contactos, excede: !compara && contactos > e.N };
+    },
+    preparar: (e, av) => ({ ...e, objetivo: "estimar", nivel: 0.95, p: 0.5, N: PAIS, margen: av > 2 && av <= 3 ? mezcla(0.03, 0.02, tramo(av, 2.1, 2.9)) : av > 3 ? mezcla(0.02, 0.03, tramo(av, 3, 3.3)) : 0.03,
+      deff: av > 3.4 ? 1.5 : 1, responde: av > 4 ? 0.8 : 1 }),
+    pasos: [
+      { titulo: "El margen de error", texto: "Primero se decide la precisión que se necesita. Con un margen de 3 puntos, a un resultado de 50\u00a0% le corresponde un intervalo de 47\u00a0% a 53\u00a0%." },
+      { titulo: "Las personas necesarias", texto: "La curva indica cuántas personas requiere cada margen de error, con 95\u00a0% de confianza. Para 3 puntos hacen falta 1068." },
+      { titulo: "Un margen más pequeño", texto: "Para bajar de 3 a 2 puntos se necesitan 2401 personas, más del doble. Con 1 punto serían 9604, y el gráfico no alcanza a mostrarlas." },
+      { titulo: "El diseño de la muestra", texto: "Muchas encuestas eligen primero manzanas y luego hogares. Como los vecinos suelen parecerse, cada entrevista aporta menos información. Con un efecto de diseño de 1.5 se necesitan 1602." },
+      { titulo: "La no respuesta", texto: "No todas las personas elegidas responden. Si responde el 80\u00a0%, hay que contactar a 2003 para completar 1602 entrevistas." },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, compara = d.compara;
+      const x0 = 50, x1 = W - 14, y0 = 34, y1 = chico ? 150 : 218, [desde, hasta] = compara ? DIFERENCIA : MARGEN, v = compara ? e.dif : e.margen;
+      const de = (x) => (compara ? paraComparar(e.p, x, e.poder) : paraEstimar(e.p, x, e.nivel, e.N === PAIS ? Infinity : e.N));
+      // El eje llega hasta el caso que más personas necesita, para que los demás controles muevan la curva
+      const tope = 1.06 * (compara ? paraComparar(0.5, desde, e.poder) : paraEstimar(0.5, desde, e.nivel)), sx = escala(100 * (desde - 0.005), 100 * hasta, x0, x1), sy = escala(0, tope, y1, y0);
+      // En el primer paso, el margen se ve como un intervalo alrededor de un resultado de 50 %
+      const si = escala(40, 60, 24, W - 24), ym = (y0 + y1) / 2, extremo = (q) => linea(si(q), ym - 9, si(q), ym + 9, C.azul, 3, 'stroke-linecap="round"') + texto(si(q), ym - 20, `${q}\u00a0%`, "middle", 'font-weight="600"');
+      const ancho = 3 * t(0.4, 0.95), intervalo = !guiado ? "" : linea(si(50 - ancho), ym, si(50 + ancho), ym, C.azul, 3) + capa(t(0.8, 1), extremo(47) + extremo(53)) + punto(si(50), ym, 7, C.azul, 'stroke="#fff" stroke-width="2"') +
+        texto(si(50), ym - 20, "50\u00a0%", "middle") + ejeX(si, ym + 34, "Porcentaje en la población", { lista: Object.assign([40, 45, 50, 55, 60], { decimales: 0 }), fmt: (q) => `${q}\u00a0%` });
+      let s = capa(guiado ? 1 - tramo(av, 1, 1.2) : 0, intervalo), g = ejeY(sy, x0, x1, compara ? "Personas en cada grupo" : "Personas en la muestra", { cantidad: chico ? 3 : 4 });
+      g += ejeX(sx, y1, compara ? "Diferencia por detectar (puntos porcentuales)" : "Margen de error (puntos porcentuales)", { lista: Object.assign((compara ? [4, 8, 12, 16, 20] : [2, 4, 6, 8, 10]), { decimales: 0 }) });
+      const eje = Array.from({ length: 121 }, (_, i) => desde + (hasta - desde) * i / 120), px = sx(100 * v), n = de(v), py = sy(n);
+      g += capa(t(1.1, 1.6), camino(eje.map((x) => [sx(100 * x), sy(de(x))]), C.azul, 2.6) + linea(x0, py, px, py, C.azul, 1.4, 'stroke-dasharray="3 4"'));
+      g += linea(px, y1, px, guiado ? mezcla(y1, py, t(1.1, 1.7)) : py, C.azul, 1.4, 'stroke-dasharray="3 4"') + tirador(px, mezcla(y1, py, t(1.1, 1.7)), C.azul);
+      s += capa(t(1.1, 1.3), g);
+      s += capa(t(1.6, 1.9), texto(px + (py < y0 + 22 ? 24 : 15), py < y0 + 22 ? py + 5 : py - 9, `${num(guiado ? arribaDe(n) : d.n)}${compara ? " por grupo" : ""}`, px > W - 120 ? "end" : "start", `font-weight="600" ${px > W - 120 ? `dx="-30"` : ""}`));
+      // Cada punto representa la misma cantidad de personas
+      const celda = chico ? 11 : 13, columnas = Math.floor((W - 6) / celda), unidad = [10, 50, 200].find((u) => d.contactos / u <= PUNTOS), y = y1 + (chico ? 66 : 70);
+      const hastaPunto = (personas) => Math.max(1, Math.round(personas / unidad)), a = hastaPunto(d.simple), b = Math.max(a, hastaPunto(d.entrevistas)), c = Math.max(b, hastaPunto(d.contactos));
+      const lote = (i, f, color) => { let r = ""; for (; i < f; i++) r += `M${P(8 + celda * (i % columnas))} ${P(y + 20 + celda * Math.floor(i / columnas))}h0.01`; return trazos(r || "M0 0", color, chico ? 7.5 : 9, r ? 1 : 0); };
+      s += capa(t(1.6, 2), texto(2, y, `Por contactar: ${num(d.contactos)}${chico ? "" : " personas"}`, "start", 'font-weight="600"') + texto(W - 2, y, `Cada punto: ${unidad} personas`, "end", 'class="df-eje"') +
+        lote(0, a, C.azul) + lote(a, b, C.ocre) + lote(b, c, C.magenta));
+      if (!guiado && !chico && de(desde) > tope * 0.5) {
+        // La nota señala la parte empinada. Si el punto está ahí, señala el tramo que sigue
+        const cerca = v < desde + (hasta - desde) * 0.24, x = cerca ? v + (hasta - desde) * 0.07 : eje.find((q) => de(q) < tope * 0.62), xs = sx(100 * x), ys = sy(de(x));
+        s += apunte("cada punto menos\nexige más personas", cerca ? [xs + 84, Math.min(y1 - 40, ys - 4)] : [xs + 62, ys - 12], [xs + 5, ys], { curva: -0.15 });
+      }
+      this.g = { sx, px, py, compara };
+      return { alto: y + 20 + celda * Math.ceil(PUNTOS / columnas), svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x, y) => Math.hypot(x - g.px, y - g.py) < 28,
+      mueve(e, g, x) {
+        const v = g.sx.inversa(x) / 100, [a, b] = g.compara ? DIFERENCIA : MARGEN, paso = g.compara ? 100 : 200;
+        e[g.compara ? "dif" : "margen"] = Math.round(paso * Math.max(a, Math.min(b, v))) / paso;
+      },
+    },
+    nota: () => "El punto se puede arrastrar sobre la curva.",
+    leyenda: [[C.azul, "Muestra aleatoria simple"], [C.ocre, "Adicionales por el diseño"], [C.magenta, "Adicionales por la no respuesta"]],
+    cifras: (e, d) => [[d.compara ? "En cada grupo" : "Muestra aleatoria simple", num(d.n), C.azul], ["Entrevistas", num(d.entrevistas), C.ocre], ["Por contactar", num(d.contactos), C.magenta]],
+    lectura(e, d) {
+      const campo = `${e.deff > 1 ? ` Con un efecto de diseño de ${num(e.deff, e.deff % 1 ? 1 : 0)}, las entrevistas necesarias son ${num(d.entrevistas)}.` : ""}${e.responde < 1 ? ` Como responde el ${pct(e.responde, 0)}, hay que contactar a ${num(d.contactos)}.` : ""}`;
+      if (d.excede) return `Harían falta ${num(d.contactos)} contactos y la población tiene ${num(e.N)} personas. Se puede aceptar un margen de error mayor o invitar a toda la población.`;
+      if (d.compara) return `Para detectar una diferencia de ${puntos(e.dif)} (${pct(e.p, 0)} y ${pct(e.p + e.dif, 0)}) con un poder de ${pct(e.poder, 0)} y un \u03b1 de 5\u00a0% se necesitan ${num(d.n)} personas en cada grupo.${campo}`;
+      return `Para estimar un porcentaje cercano a ${pct(e.p, 0)} con un margen de ${puntos(e.margen)} y ${pct(e.nivel, 0)} de confianza se necesitan ${num(d.n)} personas elegidas al azar.${campo}`;
+    },
+    codigo(e) {
+      const campo = `\n\n# Efecto de diseño y tasa de respuesta\nentrevistas = ceiling(n * ${e.deff})\nceiling(entrevistas / ${e.responde})`;
+      if (e.objetivo === "comparar") return `resultado = power.prop.test(p1 = ${Number(e.p.toFixed(2))}, p2 = ${Number((e.p + e.dif).toFixed(2))}, power = ${e.poder})\nresultado\n\n# Personas en cada grupo\nn = ceiling(resultado$n)\nn${campo}`;
+      return `p = ${Number(e.p.toFixed(2))}\nmargen = ${e.margen}\nz = qnorm(1 - (1 - ${e.nivel}) / 2)\n\nn = z^2 * p * (1 - p) / margen^2${e.N === PAIS ? "" : `\n\n# Corrección por una población de ${num(e.N)} personas\nn = n / (1 + (n - 1) / ${e.N})`}\nn = ceiling(n)\nn${campo}`;
+    },
+    pie: "El cálculo supone que las personas se eligen al azar. Una muestra más grande no corrige una selección sesgada.",
   };
 })();
