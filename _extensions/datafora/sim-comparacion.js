@@ -129,6 +129,74 @@
     pie: "Los datos son simulados. El botón Usar datos del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
   };
 
+  // Tamaño del efecto en muchos estudios -----------------------------------------------------------
+  // Cada estudio compara las horas de ocio de dos grupos del mismo tamaño. La desviación estándar es de 3 horas.
+  const MIL = 1000, DE_OCIO = 3, ANCHO_CLASE = 0.25, LIM_DIF = [-5, 7], horas = (v) => `${num(v, 1)} ${num(v, 1) === "1.0" ? "hora" : "horas"}`;
+  SIMS["efecto-estudios"] = {
+    estado: { ver: "todos", n: 20, dif: 1, semilla: 4 },
+    controles: [
+      { tipo: "opciones", k: "ver", grupo: "Resultados", nombre: "Estudios que se informan", ops: [["todos", "Todos"], ["sig", "Significativos"]] },
+      { tipo: "rango", k: "n", grupo: "Diseño", nombre: "Personas por grupo", min: 10, max: 200, paso: 10, fmt: (v) => num(v) },
+      { tipo: "rango", k: "dif", grupo: "Población", nombre: "Diferencia real", min: 0, max: 2, paso: 0.25, fmt: (v) => `${num(v, 2)} h` },
+      { tipo: "acciones", ops: [["Simular otros mil estudios", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const clave = `${e.n}|${e.semilla}`, gl = 2 * e.n - 2;
+      if (!this.memoria || this.memoria.clave !== clave) {
+        const u = E.azar(e.semilla * 32452843 + e.n), error = [], s = [];
+        for (let i = 0; i < MIL; i++) {
+          error.push(DE_OCIO * Math.sqrt(2 / e.n) * E.rnorm(u));
+          let q = 0; for (let k = 0; k < gl; k++) q += E.rnorm(u) ** 2;
+          s.push(DE_OCIO * Math.sqrt(q / gl));
+        }
+        this.memoria = { clave, error, s };
+      }
+      const { error, s } = this.memoria, t = E.qt(0.975, gl), dif = error.map((v) => v + e.dif), sig = dif.map((v, i) => Math.abs(v) > t * s[i] * Math.sqrt(2 / e.n));
+      const elegidas = dif.filter((_, i) => sig[i]), cuantos = elegidas.length, promedio = E.media(dif), promedioSig = cuantos ? E.media(elegidas) : NaN;
+      const clases = Array.from({ length: Math.round((LIM_DIF[1] - LIM_DIF[0]) / ANCHO_CLASE) }, () => [0, 0]);
+      dif.forEach((v, i) => { clases[Math.max(0, Math.min(clases.length - 1, Math.floor((v - LIM_DIF[0]) / ANCHO_CLASE)))][sig[i] ? 1 : 0]++; });
+      const primero = sig.findIndex((v, i) => v && dif[i] > 0);
+      return { t, s, dif, sig, cuantos, promedio, promedioSig, veces: promedioSig / e.dif, contrarios: elegidas.filter((v) => v < 0).length, clases, primero: primero < 0 ? 0 : primero };
+    },
+    preparar: (e, av) => ({ dif: 1, semilla: 4, n: av <= 4 ? 20 : 150, ver: av <= 2 ? "todos" : "sig" }),
+    pasos: [
+      { titulo: "Un estudio pequeño", texto: (e, d) => `Los hombres tienen en promedio 1 hora más de ocio que las mujeres en la población. Un estudio con ${e.n} personas por grupo obtiene ${horas(d.dif[d.primero])} de diferencia, con un valor p menor que 0.05.` },
+      { titulo: "Mil estudios iguales", texto: (e, d) => `Se repite el estudio mil veces, con otras personas. Las diferencias varían mucho, pero su promedio, ${horas(d.promedio)}, coincide con la diferencia real.` },
+      { titulo: "Los resultados significativos", texto: (e, d) => `Solo ${num(d.cuantos)} de los mil estudios obtienen un valor p menor que 0.05. Con tan pocas personas, para lograrlo la diferencia de la muestra debe ser de casi 2 horas o más.` },
+      { titulo: "El promedio de los significativos", texto: (e, d) => `Si solo se informaran esos estudios, la diferencia promedio sería de ${horas(d.promedioSig)}, ${num(d.veces, 1)} veces la real. Quien los lea pensará que la diferencia es mayor de lo que es.` },
+      { titulo: "Estudios más grandes", texto: (e, d) => `Con ${e.n} personas por grupo, ${num(d.cuantos)} estudios son significativos y su promedio es ${horas(d.promedioSig)}. Está mucho más cerca de la diferencia real.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 8, x1 = W - 8, y0 = chico ? 64 : 70, y1 = y0 + (chico ? 170 : 220), solo = e.ver === "sig";
+      const sx = escala(...LIM_DIF, x0, x1), maximo = Math.max(...d.clases.map(([a, b]) => a + b)), sy = escala(0, maximo, y1, y0), cx = (i) => sx(LIM_DIF[0] + i * ANCHO_CLASE), w = cx(1) - cx(0) - 1.2;
+      const crece = t(1, 1.7), clara = guiado ? 1 - 0.75 * t(2, 2.6) : solo ? 0.25 : 1, tono = guiado ? t(2, 2.6) : 1;
+      let s = d.clases.map(([a, b], i) => {
+        const hb = (y1 - sy(b)) * crece, ha = (y1 - sy(a)) * crece;
+        return columna(cx(i) + 0.6, y1 - hb, w, hb, tinte(C.gris, C.magenta, tono)) + `<g opacity="${clara.toFixed(3)}">${barra(cx(i) + 0.6, y1 - hb - ha, w, ha, C.gris)}</g>`;
+      }).join("");
+      s += ejeX(sx, y1, chico ? "Diferencia en horas de ocio" : "Diferencia entre los dos grupos, en horas de ocio a la semana", { lista: Object.assign([-4, -2, 0, 2, 4, 6], { decimales: 0 }) });
+      if (guiado && av < 1.7) s += capa(1 - t(1, 1.6), punto(sx(d.dif[d.primero]), y1 - 9, 7, C.magenta) + texto(sx(d.dif[d.primero]) + 14, y1 - 5, horas(d.dif[d.primero]), "start", 'font-weight="600"'));
+      else s += capa(0, "");
+      // La diferencia real y el promedio de los estudios que se informan
+      const quien = guiado ? mezcla(d.promedio, d.promedioSig, t(3, 3.7)) : solo ? d.promedioSig : d.promedio, hay = Number.isFinite(quien), ver = guiado ? (av <= 1 ? 0 : t(1.6, 1.9)) : 1;
+      // La real se rotula a la izquierda de su línea y el promedio, a la derecha de la suya
+      const rotulo = (v, y, tx, color, lado, extra) => linea(sx(v), y - 11, sx(v), y1, color, 2, extra) + texto(lado === "end" ? sx(v) - 7 : Math.min(sx(v) + 7, W - (chico ? 104 : 176)), y, tx, lado, 'font-weight="600"');
+      s += capa(1, rotulo(e.dif, 16, `${chico ? "Real" : "Diferencia real"}: ${num(e.dif, 2)}`, C.tinta, "end", 'stroke-dasharray="5 4"'));
+      s += capa(hay ? ver : 0, hay ? rotulo(quien, 40, `${chico ? "Promedio" : "Promedio informado"}: ${quien < 0 ? "\u2212" : ""}${num(Math.abs(quien), 2)}`, solo ? C.magenta : C.tinta2, "start", "") : "");
+      return { alto: y1 + 46, svg: s };
+    },
+    leyenda: () => [[C.magenta, "Estudio con <i>p</i> &lt; 0.05"], [C.gris, "Otros estudios"]],
+    cifras: (e, d) => [["Estudios significativos", `${num(d.cuantos)} de 1000`, C.magenta], ["Promedio de los significativos", d.cuantos ? horas(d.promedioSig) : "Ninguno"], ["Promedio de todos", horas(d.promedio)]],
+    lectura(e, d) {
+      if (!e.dif) return `No hay diferencia en la población. Aun así, ${num(d.cuantos)} de los mil estudios son significativos por azar, unos a favor de un grupo y otros a favor del otro.`;
+      const contra = d.contrarios ? ` ${plural(d.contrarios, "estudio significativo tiene", "estudios significativos tienen")} incluso el signo contrario.` : "";
+      return d.veces < 1.1 ? `Con ${num(e.n)} personas por grupo, casi todos los estudios detectan la diferencia y el promedio de los significativos es parecido al real.`
+        : `Con ${num(e.n)} personas por grupo, la diferencia promedio de los estudios significativos es de ${horas(d.promedioSig)}: ${num(d.veces, 1)} veces la real.${contra}`;
+    },
+    codigo: (e) => `# Mil estudios con ${e.n} personas por grupo\nestudios = replicate(1000, {\n  hombres = rnorm(${e.n}, mean = ${12 + e.dif}, sd = 3)\n  mujeres = rnorm(${e.n}, mean = 12, sd = 3)\n  prueba = t.test(hombres, mujeres, var.equal = TRUE)\n  c(diferencia = mean(hombres) - mean(mujeres), p = prueba$p.value)\n})\ndiferencia = estudios["diferencia", ]\nsignificativo = estudios["p", ] < 0.05\n\n# Estudios significativos\nsum(significativo)\n\n# Promedio de todos y de los significativos\nmean(diferencia)\nmean(diferencia[significativo])`,
+    pie: "Los datos son simulados. En los dos grupos la desviación estándar es de 3 horas.",
+  };
+
   // Prueba t clásica y de Welch ---------------------------------------------------------------------------------
   // Mil estudios en los que los dos grupos tienen la misma media en la población: cada rechazo es un error tipo I
   const ESTUDIOS = 1000, MEDIA_COMUN = 50, MAXIMO = 60;

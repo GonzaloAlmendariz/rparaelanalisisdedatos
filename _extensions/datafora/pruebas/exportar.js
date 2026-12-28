@@ -357,6 +357,12 @@ for (const caso of [{}, { varia: 4 }, { razon: 1.35, varia: 4, n: 300, semilla: 
   for (const i of [0, 1]) { probar(`${t}exp(coef(m)[[2]] + c(-1, 1)[${i + 1}] * qnorm(0.975) * ee)`, d.icPoisson[i]); probar(`${t}exp(coef(m)[[2]] + c(-1, 1)[${i + 1}] * qnorm(0.975) * sqrt(phi) * ee)`, d.icAjustado[i]); }
   probar(`${t}qpois(0.975, exp(coef(m)[[1]] + 5 * coef(m)[[2]]))`, d.franja[50][2]);
 }
+// Tamaño del efecto en muchos estudios: el valor crítico y la parte de estudios significativos, con margen por el azar
+for (const [n, dif] of [[20, 1], [100, 1], [50, 1.5], [150, 0]]) {
+  const d = calcular("efecto-estudios", { n, dif });
+  probar(`qt(0.975, ${2 * n - 2})`, d.t);
+  probar(`abs(${d.cuantos / 1000} - ${dif ? `power.t.test(n = ${n}, delta = ${dif}, sd = 3)$power` : 0.05}) < 0.04`, true);
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);

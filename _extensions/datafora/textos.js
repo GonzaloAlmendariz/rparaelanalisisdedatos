@@ -60,6 +60,7 @@
       anova: "El ANOVA compara cuánto difieren los grupos entre sí con cuánto varían las personas dentro de cada grupo.",
       "comparaciones-multiples": "Cuantos más pares de grupos se comparan, más probable es hallar una diferencia solo por azar.",
       "chi-cuadrado": "La prueba compara los conteos observados con los que se esperarían si las dos variables no tuvieran relación.",
+      "efecto-estudios": "Cuando hay pocas personas, los estudios que resultan significativos exageran la diferencia real.",
       varianzas: "Cuando los grupos difieren en dispersión y en tamaño, la prueba t clásica puede equivocarse más de lo previsto.",
       rangos: "Al reemplazar cada valor por su posición en el orden, un caso extremo deja de pesar tanto.",
       "prueba-fisher": "Con pocos casos, la prueba de Fisher calcula la probabilidad exacta de cada tabla posible.",

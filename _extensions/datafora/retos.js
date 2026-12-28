@@ -350,6 +350,14 @@
     { texto: "Deja el apoyo en 55 % y 50 %. Consigue que esa diferencia sea estadísticamente significativa.", cumple: (e, d) => e.a === 55 && e.b === 50 && d.p <= 0.05,
       porque: "Hacen falta cerca de 770 personas por zona. Una muestra grande detecta diferencias pequeñas, y queda por decidir si 5 puntos importan en la práctica." },
   ];
+  R["efecto-estudios"] = [
+    { texto: "La diferencia real es de 1 hora y se hacen mil estudios con 20 personas por grupo. ¿Cómo es la diferencia promedio de los estudios significativos?", ops: ["Mayor que 1 hora", "Cercana a 1 hora", "Menor que 1 hora"], correcta: 0,
+      porque: "Con 20 personas por grupo, solo las muestras con una diferencia de casi 2 horas o más llegan a ser significativas. Su promedio es de unas 2.3 horas." },
+    { texto: "Con una diferencia real de 1 hora, consigue que el promedio de los estudios significativos sea menor que 1.2 horas.", cumple: (e, d) => e.dif === 1 && d.promedioSig < 1.2,
+      porque: "Con más personas, casi todos los estudios detectan la diferencia y dejan de seleccionarse solo los resultados más altos." },
+    { texto: "Encuentra un caso en que el promedio de los estudios significativos sea más de 4 veces la diferencia real.", cumple: (e, d) => e.dif > 0 && d.cuantos > 0 && d.veces > 4,
+      porque: "Ocurre cuando la diferencia real es pequeña y el estudio también. En ese caso, algunos resultados significativos tienen incluso el signo contrario." },
+  ];
   R.varianzas = [
     { texto: "La prueba t clásica supone varianzas iguales. Si no lo son, ¿cuándo comete más errores tipo I que el 5\u00a0% elegido?", ops: ["Cuando los dos grupos tienen el mismo tamaño", "Cuando el grupo más disperso es el más grande", "Cuando el grupo más disperso es el más pequeño"], correcta: 2,
       porque: "La varianza combinada se parece a la del grupo grande, que aquí es la menor. El error estándar queda subestimado y se rechaza de más." },
@@ -541,7 +549,7 @@
       porque: "Con más personas, cada término se estima con más precisión y el sobreajuste se reduce." },
   ];
   R["regresion-poisson"] = [
-    { texto: "La razón de tasas es 1.29 por cada año en la organización. ¿Cuánto aumenta el promedio de reuniones con un año más?", ops: ["Siempre 1.29 reuniones", "Depende del promedio inicial: es 29\u00a0% de ese valor", "Siempre 0.29 reuniones"], correcta: 1,
+    { texto: "La razón de tasas es 1.29 por cada año en la organización. ¿Cuánto aumenta el promedio de reuniones con un año más?", ops: ["Siempre 1.29 reuniones", "El 29\u00a0% del promedio inicial", "Siempre 0.29 reuniones"], correcta: 1,
       porque: "El modelo de Poisson multiplica. De 4 a 5 años el promedio aumenta 0.5 reuniones y de 8 a 9, 1.5, con la misma razón de tasas." },
     { texto: "Encuentra un año desde el que el promedio aumente más de una reunión, con una razón de tasas de 1.25 en la población.", cumple: (e, d) => e.ver !== "varianza" && e.razon === 1.25 && d.m1 - d.m0 > 1,
       porque: "El aumento es mayor cuando el promedio inicial también lo es, aunque la razón de tasas no cambie." },
@@ -729,6 +737,10 @@
     "Un informe observa que los intervalos de confianza de las dos zonas se superponen y concluye que no hay una diferencia significativa.",
     ["La diferencia se evalúa con su propio intervalo, y ese no incluye el 0", VALIDA, "Las muestras tienen el mismo tamaño y sus intervalos no se pueden comparar"], 0,
     "El intervalo de la diferencia va de 0.3 a 19.7 puntos porcentuales. Está muy cerca del 0, así que el resultado también debe leerse con cuidado.", (e, d) => d.juntos && Math.abs(d.desde - 0.003) < 0.0005 && Math.abs(d.hasta - 0.197) < 0.0005);
+  revision("efecto-estudios", { ver: "sig", n: 20, dif: 1 },
+    "Un estudio con 20 personas por grupo obtuvo una diferencia significativa de 2.3 horas. Otro equipo quiere repetirlo y calcula cuántas personas necesita suponiendo que la diferencia real es de 2.3 horas.",
+    [VALIDA, "La diferencia real puede ser menor, y le faltarían personas", "Un estudio con 20 personas por grupo no permite hacer una prueba t"], 1,
+    "Con 20 personas por grupo, los resultados significativos suelen exagerar la diferencia. Aquí la real es de 1 hora, y para detectarla hacen falta unas 142 personas por grupo.", (e, d) => d.promedioSig.toFixed(1) === "2.3");
   revision("varianzas", { da: 6, db: 18, na: 45, nb: 10, prueba: "clasica", semilla: 3 },
     "Con la prueba t clásica, el valor p es 0.022. Un informe concluye que los dos grupos tienen medias distintas en la población.",
     ["La prueba supone varianzas iguales, y el grupo pequeño es mucho más disperso", "Los grupos tienen tamaños distintos y no se pueden comparar con una prueba t", VALIDA], 0,
@@ -957,6 +969,9 @@
   pistas("comparar-proporciones",
     [null, "Un aumento de 10 % sobre 40 daría 44, no 50.", "25 % es cuánto crece 40 para llegar a 50. No es la resta entre los dos porcentajes."],
     [null, "Revisa el intervalo de la diferencia, en la parte inferior del gráfico.", "La fórmula admite muestras de igual o distinto tamaño."]);
+  pistas("efecto-estudios",
+    [null, "Eso ocurre con el promedio de todos los estudios. Elige que se informen solo los significativos.", "Elige que se informen solo los significativos y compara las dos líneas verticales."],
+    ["Compara el promedio de los estudios significativos con la diferencia real.", null, "Con 20 personas también se puede hacer la prueba t. Mira qué diferencias llegan a ser significativas."]);
   pistas("varianzas",
     ["Con 25 personas en cada grupo y desviaciones de 6 y 18, el error tipo I sigue cerca de 5\u00a0%.", "En ese caso la varianza combinada resulta demasiado grande, y la prueba rechaza menos de lo debido.", null],
     [null, "Las dos pruebas t admiten grupos de distinto tamaño. Compara también las desviaciones estándar.", "Compara las desviaciones estándar y los tamaños de los dos grupos, y luego elige la prueba de Welch."]);
