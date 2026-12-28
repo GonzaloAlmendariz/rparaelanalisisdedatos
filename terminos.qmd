@@ -34,7 +34,7 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 **Coeficiente de Gini.** Medida de la desigualdad de un reparto. Es 0 cuando todos tienen lo mismo y se acerca a 1 cuando casi todo está en manos de una sola persona. En inglés, *Gini coefficient*. [Capítulo 4, "Medidas de desigualdad"](statdesc.qmd#medidas-de-desigualdad).
 
-**Coeficiente de variación.** Desviación estándar dividida entre la media. Permite comparar la dispersión de variables con medias o unidades distintas. En inglés, *coefficient of variation*. [Capítulo 4, "Medidas de dispersión"](statdesc.qmd#medidas-de-dispersión).
+**Coeficiente de variación.** Desviación estándar dividida entre la media. Permite comparar la dispersión de variables con medias o unidades distintas. Requiere una variable con un cero real y media positiva, como el ingreso. En inglés, *coefficient of variation*. [Capítulo 4, "Medidas de dispersión"](statdesc.qmd#medidas-de-dispersión).
 
 **Conglomerado.** Grupo que ya existe en la población, como un colegio o una manzana, y que se puede elegir al azar en lugar de elegir personas una por una. En inglés, *cluster*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
 
@@ -66,7 +66,7 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 **Distribución binomial.** Distribución del número de éxitos en una cantidad fija de intentos independientes con la misma probabilidad de éxito. En inglés, *binomial distribution*. [Capítulo 5, "Distribución binomial"](prob.qmd#distribución-binomial).
 
-**Distribución de Poisson.** Distribución del número de veces que ocurre un evento en un intervalo de tiempo o de espacio. En inglés, *Poisson distribution*. [Capítulo 5, "Distribución de Poisson"](prob.qmd#distribución-de-poisson).
+**Distribución de Poisson.** Distribución del número de veces que ocurre un evento en un intervalo de tiempo o de espacio, cuando los eventos son independientes y su tasa es constante. En inglés, *Poisson distribution*. [Capítulo 5, "Distribución de Poisson"](prob.qmd#distribución-de-poisson).
 
 **Distribución muestral.** Distribución de los valores que tomaría un estadístico, como la media, en todas las muestras posibles del mismo tamaño. En inglés, *sampling distribution*. [Capítulo 5, "Distribución muestral"](prob.qmd#distribución-muestral).
 
@@ -102,7 +102,7 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 **Estratos.** Grupos en que se divide toda la población antes de elegir la muestra, como las regiones. De cada uno se eligen personas al azar. En inglés, *strata*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
 
-**Estudio observacional.** Estudio que registra lo que ocurre sin intervenir. Una encuesta es un estudio observacional. En inglés, *observational study*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
+**Estudio observacional.** Estudio que registra lo que ocurre sin intervenir. Una encuesta suele ser un estudio observacional. En inglés, *observational study*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
 
 **Eta cuadrado.** Proporción de la variabilidad total que corresponde a las diferencias entre los grupos de un ANOVA. En inglés, *eta squared*. [Capítulo 7, "Varios grupos: eta cuadrado"](comp.qmd#varios-grupos-eta-cuadrado).
 
@@ -168,11 +168,11 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 **Muestra.** Parte de la población que se observa en un estudio. En inglés, *sample*. [Capítulo 1, "Muestreo"](fundamentos.qmd#muestreo).
 
-**Muestreo aleatorio simple.** Selección en la que cada persona de la población tiene la misma probabilidad de ser elegida. En inglés, *simple random sampling*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
+**Muestreo aleatorio simple.** Selección en la que cada persona de la población tiene la misma probabilidad de ser elegida, y también la tiene cualquier grupo posible de ese tamaño. En inglés, *simple random sampling*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
 
 **Muestreo no probabilístico.** Selección en la que no se conoce la probabilidad de elegir a cada persona, como el muestreo por conveniencia o por cuotas. En inglés, *nonprobability sampling*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
 
-**Muestreo probabilístico.** Selección al azar en la que se conoce la probabilidad de elegir a cada persona. En inglés, *probability sampling*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
+**Muestreo probabilístico.** Selección al azar en la que se conoce la probabilidad, mayor que 0, de elegir a cada persona. En inglés, *probability sampling*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
 
 **Multicolinealidad.** Relación fuerte entre dos o más variables explicativas. Dificulta separar la contribución de cada una. En inglés, *multicollinearity*. [Capítulo 8, "Evaluando multicolinealidad"](regr.qmd#evaluando-multicolinealidad).
 
@@ -226,7 +226,7 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 **Rango intercuartílico.** Diferencia entre el tercer y el primer cuartil. Contiene la mitad central de los datos. En inglés, *interquartile range, IQR*. [Capítulo 4, "Medidas de posición"](statdesc.qmd#medidas-de-posición).
 
-**Regla empírica.** En una distribución normal, cerca del 68% de los datos está a una desviación estándar de la media, el 95% a dos y el 99.7% a tres. En inglés, *empirical rule*. [Capítulo 5, "La distribución normal en detalle"](prob.qmd#la-distribución-normal-en-detalle).
+**Regla empírica.** En una distribución normal, cerca del 68% de los datos está a una desviación estándar o menos de la media, el 95% a dos o menos y el 99.7% a tres o menos. En inglés, *empirical rule*. [Capítulo 5, "La distribución normal en detalle"](prob.qmd#la-distribución-normal-en-detalle).
 
 **Regresión lineal.** Modelo que describe cómo cambia el promedio de una variable numérica según una o más variables explicativas. En inglés, *linear regression*. [Capítulo 8, "Regresión lineal simple"](regr.qmd#regresión-lineal-simple).
 
