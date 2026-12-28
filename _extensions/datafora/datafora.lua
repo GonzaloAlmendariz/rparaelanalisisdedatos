@@ -246,7 +246,7 @@ local function agregar_archivos()
     version = "4.0.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "lienzo.js", "sim-descriptiva.js", "sim-probabilidad.js",
       "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "sim-modelo.js",
-      "textos.js", "retos.js", "recorrido.js", "datafora.js", "resultados.js" },
+      "textos.js", "glosario.js", "retos.js", "recorrido.js", "datafora.js", "resultados.js" },
     stylesheets = { "datafora.css", "resultados.css" },
     resources = ilustraciones,
   })

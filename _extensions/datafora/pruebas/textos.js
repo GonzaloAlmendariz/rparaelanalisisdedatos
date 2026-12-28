@@ -2,8 +2,8 @@
 // Uso, desde la carpeta del libro: node _extensions/datafora/pruebas/textos.js [semilla]
 global.window = global;
 const d = require("path").join(__dirname, "..") + "/";
-for (const f of ["estadistica", "datos", "base", "sim-descriptiva", "sim-probabilidad", "sim-inferencia", "sim-comparacion", "sim-regresion", "sim-modelo", "textos", "retos"]) require(d + f + ".js");
-const { SIMS, RETOS, E } = window.Datafora, u = E.azar(Number(process.argv[2]) || 9), VECES = 120, fallas = new Map();
+for (const f of ["estadistica", "datos", "base", "sim-descriptiva", "sim-probabilidad", "sim-inferencia", "sim-comparacion", "sim-regresion", "sim-modelo", "textos", "glosario", "retos"]) require(d + f + ".js");
+const { SIMS, RETOS, E, TERMINOS, terminosEn } = window.Datafora, u = E.azar(Number(process.argv[2]) || 9), VECES = 120, fallas = new Map();
 const REGLAS = {
   "valor sin calcular": /undefined|NaN|\[object|Infinity/,
   "signo que no se usa": /[;\u2014\u00b7\u00ab\u00bb\u201c\u201d]/,
@@ -23,6 +23,7 @@ function ver(donde, t, estado) {
   }
 }
 let textos = 0;
+const usados = new Set();
 for (const [id, S] of Object.entries(SIMS)) {
   for (let k = 0; k < VECES; k++) {
     const e = { ...S.estado };
@@ -41,6 +42,7 @@ for (const [id, S] of Object.entries(SIMS)) {
       const q = S.calcular(e), leyenda = typeof S.leyenda === "function" ? S.leyenda(e, q) : S.leyenda || [];
       ver(`${id}: lectura`, S.lectura(e, q), estado); textos++;
       S.cifras(e, q).forEach((c) => ver(`${id}: cifra`, `${c[0]}: ${c[1]}`, estado));
+      for (const t of [S.idea, S.lectura(e, q), ...S.cifras(e, q).map((c) => c[0])]) terminosEn(t, id, usados);
       leyenda.forEach((l) => ver(`${id}: leyenda`, l[1], estado));
     } catch (x) { fallas.set(`${id}: error`, `${x.message} ${estado}`); }
   }
@@ -51,7 +53,15 @@ for (const [id, S] of Object.entries(SIMS)) {
   ver(`${id}: pie`, S.pie, "");
   const cerca = S.relacionadas || [];
   if (!cerca.length || cerca.length > 3 || cerca.some((x) => !SIMS[x])) fallas.set(`${id}: relacionadas`, `Debe tener de una a tres y tiene ${cerca.length}`);
+  (RETOS[id] || []).forEach((r, i) => terminosEn([r.texto, ...(r.ops || [])].join(". "), id, usados));
+  S.controles.forEach((c) => [c.nombre, c.completo].forEach((t) => terminosEn(typeof t === "string" ? t : "", id, usados)));
   (RETOS[id] || []).forEach((r, i) => [r.texto, r.porque, ...(r.ops || []), ...(r.pistas || [])].forEach((t) => { ver(`${id}: reto ${i + 1}`, t, ""); textos++; }));
+}
+// Cada término del glosario aparece en algún gráfico
+for (const t of TERMINOS) {
+  const [nombre, , texto] = t;
+  ver(`glosario: ${nombre}`, texto, ""); textos++;
+  if (!usados.has(t)) fallas.set(`glosario: ${nombre}`, "No aparece en ningún gráfico");
 }
 for (const [donde, t] of fallas) console.log(donde, t);
 console.log(fallas.size ? `${fallas.size} textos por corregir` : `${textos} textos revisados, sin fallas`);
