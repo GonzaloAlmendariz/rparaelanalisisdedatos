@@ -423,6 +423,147 @@
     pie: "Los datos son simulados. En un estudio real no se conoce el efecto del programa.",
   };
 
+  // Vectores: operaciones y selección de elementos -----------------------------------------------------------------
+  const VECTOR = [2, 4, 6, 3, 9, 12], OTRO = [1, 2, 3, 4, 14, 7], enR = (v) => (v === null ? "NA" : v === true ? "TRUE" : v === false ? "FALSE" : String(Number(Number(v).toFixed(2))));
+  const COMPARA = { ">": (a, b) => a > b, ">=": (a, b) => a >= b, "<": (a, b) => a < b, "<=": (a, b) => a <= b, "==": (a, b) => a === b, "!=": (a, b) => a !== b };
+  const sinSignos = (q) => q.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  // Medidas de una fila de seis celdas
+  const medidas = (W, chico) => { const aire = chico ? 5 : 8, w = Math.min(100, (W - 2 - 5 * aire) / 6), h = chico ? 28 : 36; return { aire, w, h, x: (i) => 1 + i * (w + aire), paso: chico ? 56 : 74 }; };
+  const rotuloR = (x, y, q, chico) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 12 : 14}px" font-weight="600">${sinSignos(q)}</text>`;
+  function celdaR(x, y, m, v, { fondo = "#fff", fuerza = 1, borde = C.gris, op = 1, corte = false } = {}) {
+    const letra = v === null || typeof v === "boolean" ? (m.h < 30 ? 12 : 14) : m.h < 30 ? 14 : 17, color = v === null ? C.magenta : C.tinta;
+    return capa(op, barra(x, y, m.w, m.h, fondo, `fill-opacity="${fuerza}" stroke="${v === null ? C.magenta : borde}" stroke-width="1.3" ${v === null || corte ? 'stroke-dasharray="4 3"' : ""} rx="${m.h < 30 ? 8 : 10}"`) + texto(x + m.w / 2, y + m.h / 2 + letra * 0.35, enR(v), "middle", `style="fill:${color};stroke-width:0;font-size:${letra}px;font-weight:600"`));
+  }
+  const tonoLogico = (v) => (v === true ? { fondo: C.verde, fuerza: 0.32, borde: C.verde } : v === false ? { fondo: C.gris, fuerza: 0.12, borde: C.gris } : {});
+
+  const OPERA = { "+": ["Suma", (a, b) => a + b], "*": ["Producto", (a, b) => a * b], ">": ["Mayor que", (a, b) => a > b] };
+  const RESUME = { sum: (v) => v.reduce((s, q) => s + Number(q), 0), mean: (v) => E.media(v.map(Number)), max: (v) => Math.max(...v.map(Number)) };
+  const segundoR = (e) => (e.con === "numero" ? String(e.k) : e.con === "vector" ? "otro_vector" : "c(1, 10)");
+
+  SIMS["operaciones-vectores"] = {
+    estado: { op: "+", con: "numero", k: 1, resumen: "sum" },
+    controles: [
+      { tipo: "opciones", k: "op", grupo: "Operación", nombre: "Operador", ops: Object.entries(OPERA).map(([k, v]) => [k, v[0]]) },
+      { tipo: "opciones", k: "con", nombre: "Segundo elemento", ops: [["numero", "Un número"], ["vector", "Vector de 6"], ["corto", "Vector de 2"]] },
+      { tipo: "rango", k: "k", si: (e) => e.con === "numero", nombre: "Número", min: 1, max: 10, paso: 1, fmt: num },
+      { tipo: "opciones", k: "resumen", grupo: "Función", nombre: "Resumen del resultado", ops: Object.keys(RESUME).map((k) => [k, `${k}()`]) },
+    ],
+    calcular(e) {
+      const b = VECTOR.map((_, i) => (e.con === "numero" ? e.k : e.con === "vector" ? OTRO[i] : [1, 10][i % 2])), r = VECTOR.map((v, i) => OPERA[e.op][1](v, b[i]));
+      return { b, r, resumen: RESUME[e.resumen](r) };
+    },
+    preparar(e, av) {
+      const k = Math.max(1, Math.ceil(av - 0.001));
+      return { ...e, k: k >= 4 ? 3 : 1, op: k >= 4 ? ">" : "+", con: k === 2 ? "vector" : k === 3 ? "corto" : "numero", resumen: "sum" };
+    },
+    pasos: [
+      { titulo: "Un número", texto: "R suma 1 a cada elemento del vector. No hace falta repetir la operación seis veces." },
+      { titulo: "Otro vector", texto: "Con dos vectores del mismo tamaño, R suma los elementos que están en la misma posición: el primero con el primero, el segundo con el segundo." },
+      { titulo: "Un vector más corto", texto: "Si el segundo vector tiene solo dos elementos, R los repite hasta completar seis. Aquí no muestra ninguna advertencia, así que conviene revisar el tamaño de los vectores." },
+      { titulo: "Una comparación", texto: "La comparación también se hace elemento por elemento. El resultado es un vector lógico, con <code>TRUE</code> donde la condición se cumple." },
+      { titulo: "Conteo de casos", texto: (e, d) => `Para R, <code>TRUE</code> vale 1 y <code>FALSE</code> vale 0. Por eso <code>sum()</code> cuenta cuántos elementos son mayores que ${e.k}: son ${d.resumen}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, m = medidas(W, chico), guiado = av !== undefined, k = guiado ? Math.max(1, Math.ceil(av - 0.001)) : 0, y = (i) => 22 + i * (m.paso + (chico ? 6 : 8)), medio = (i) => m.x(i) + m.w / 2;
+      // Cada resultado aparece después de su par de elementos
+      const sale = (i) => (guiado && k <= 4 ? tramo(av - k + 1, 0.2 + i * 0.1, 0.35 + i * 0.1) : 1), propio = (i) => (e.con === "vector" ? true : e.con === "corto" ? i < 2 : i === 0);
+      let s = rotuloR(0, 13, "mi_vector", chico) + rotuloR(0, y(1) - 9, `${e.op} ${segundoR(e)}`, chico) + rotuloR(0, y(2) - 9, `mi_vector ${e.op} ${segundoR(e)}`, chico);
+      VECTOR.forEach((v, i) => {
+        s += celdaR(m.x(i), y(0), m, v, { fondo: C.azul, fuerza: 0.28, borde: C.azul });
+        // Los elementos que R repite van con borde punteado
+        s += celdaR(m.x(i), y(1), m, d.b[i], { fondo: C.ocre, fuerza: propio(i) ? 0.3 : 0.1, borde: C.ocre, corte: !propio(i) });
+        const q = d.r[i];
+        s += capa(sale(i), celdaR(m.x(i), y(2), m, q, typeof q === "boolean" ? tonoLogico(q) : { fondo: C.magenta, fuerza: 0.16, borde: C.magenta }));
+      });
+      const ys = y(2) + m.h + 12, yt = ys + (chico ? 34 : 42), ver = guiado ? (k === 5 ? tramo(av, 4.1, 4.6) : 0) : 1, x1 = m.x(5) + m.w, centro = x1 / 2;
+      s += capa(ver, `<path d="M4 ${P(ys)}v6H${P(x1 - 4)}v-6M${P(centro)} ${P(ys + 6)}v8" fill="none" stroke="${C.tinta2}" stroke-width="1.4"/>` + (typeof d.r[0] === "boolean" ? d.r.map((q, i) => texto(medio(i), ys + 1, q ? "1" : "0", "middle", 'style="font-size:12px"')).join("") : "") +
+        `<text x="${P(centro)}" y="${P(yt)}" text-anchor="middle" class="df-mono" style="font-size:${chico ? 12.5 : 15}px" font-weight="600">${sinSignos(`${e.resumen}(mi_vector ${e.op} ${segundoR(e)})`)} = ${enR(d.resumen)}</text>`);
+      return { alto: yt + 14, svg: s };
+    },
+    cifras: (e, d) => [["Elementos del resultado", num(d.r.length)], [e.op === ">" ? "Elementos con TRUE" : "Tipo de resultado", e.op === ">" ? num(d.r.filter(Boolean).length) : "Numérico"], [`${e.resumen}()`, num(d.resumen, Number.isInteger(d.resumen) ? 0 : 2)]],
+    lectura(e, d) {
+      const n = d.r.filter(Boolean).length;
+      if (e.op === ">") {
+        const que = e.resumen === "sum" ? `<code>sum()</code> cuenta los <code>TRUE</code>: son ${n}.` : e.resumen === "mean" ? `<code>mean()</code> da la proporción de <code>TRUE</code>: ${num(d.resumen, 2)}, el ${pct(d.resumen)} de los elementos.` : `<code>max()</code> da ${num(d.resumen)}, así que ${n ? "al menos un elemento cumple" : "ningún elemento cumple"} la condición.`;
+        return `La comparación devuelve un <code>TRUE</code> o un <code>FALSE</code> por elemento. ${que}`;
+      }
+      if (e.con === "corto") return "R repite los valores 1 y 10 hasta completar seis elementos y no lo advierte. Solo muestra una advertencia si el vector más corto no entra un número exacto de veces en el otro.";
+      return e.con === "numero" ? `El número ${e.k} se usa con cada uno de los seis elementos.` : "Cada elemento se combina con el que está en la misma posición del otro vector.";
+    },
+    codigo: (e) => `mi_vector = c(2, 4, 6, 3, 9, 12)\n${e.con === "vector" ? "otro_vector = c(1, 2, 3, 4, 14, 7)\n" : ""}\nresultado = mi_vector ${e.op} ${segundoR(e)}\nresultado\n\n${e.resumen}(resultado)`,
+    pie: "Los dos vectores de seis elementos son los del capítulo 2.",
+  };
+
+  const LUGARES = { tres: ["3", [2]], salto: ["c(1, 4)", [0, 3]], rango: ["2:5", [1, 2, 3, 4]], menos: ["-1", [1, 2, 3, 4, 5]] };
+  const LOGICO = { y: "&", o: "|" };
+  SIMS["seleccion-vectores"] = {
+    estado: { modo: "condicion", pos: "rango", op1: ">", v1: 5, union: "no", op2: "<", v2: 10, falta: false },
+    controles: [
+      { tipo: "opciones", k: "modo", grupo: "Selección", nombre: "Forma de elegir", ops: [["posicion", "Por posición"], ["condicion", "Por condición"]] },
+      { tipo: "opciones", k: "pos", si: (e) => e.modo === "posicion", nombre: "Posiciones", ops: Object.entries(LUGARES).map(([k, v]) => [k, v[0]]) },
+      { tipo: "lista", k: "op1", si: (e) => e.modo === "condicion", nombre: "Operador", grupos: [[null, Object.keys(COMPARA).map((k) => [k, sinSignos(k)])]] },
+      { tipo: "rango", k: "v1", si: (e) => e.modo === "condicion", nombre: "Valor", min: 1, max: 13, paso: 1, fmt: num },
+      { tipo: "opciones", k: "union", grupo: "Segunda condición", si: (e) => e.modo === "condicion", nombre: "Operador lógico", ops: [["no", "Ninguno"], ["y", "&amp; (y)"], ["o", "| (o)"]] },
+      { tipo: "lista", k: "op2", si: (e) => e.modo === "condicion" && e.union !== "no", nombre: "Segundo operador", grupos: [[null, Object.keys(COMPARA).map((k) => [k, sinSignos(k)])]] },
+      { tipo: "rango", k: "v2", si: (e) => e.modo === "condicion" && e.union !== "no", nombre: "Segundo valor", min: 1, max: 13, paso: 1, fmt: num },
+      { tipo: "interruptor", k: "falta", grupo: "Datos", nombre: "Reemplazar el 6 por NA" },
+    ],
+    calcular(e) {
+      const v = VECTOR.map((q, i) => (e.falta && i === 2 ? null : q));
+      if (e.modo === "posicion") { const elige = LUGARES[e.pos][1]; return { v, filas: [], elige, valores: elige.map((i) => v[i]), dentro: LUGARES[e.pos][0] }; }
+      const prueba = (op, w) => v.map((q) => (q === null ? null : COMPARA[op](q, w))), uno = prueba(e.op1, e.v1), a = `mi_vector ${e.op1} ${e.v1}`, filas = [[a, uno]];
+      let dentro = a;
+      if (e.union !== "no") {
+        const dos = prueba(e.op2, e.v2), b = `mi_vector ${e.op2} ${e.v2}`;
+        dentro = `${a} ${LOGICO[e.union]} ${b}`;
+        filas.push([b, dos], [`${e.op1} ${e.v1} ${LOGICO[e.union]} ${e.op2} ${e.v2}`, uno.map((q, i) => (q === null ? null : e.union === "y" ? q && dos[i] : q || dos[i]))]);
+      }
+      const fin = filas[filas.length - 1][1], elige = fin.flatMap((q, i) => (q === false ? [] : [i]));
+      return { v, filas, elige, valores: elige.map((i) => v[i]), dentro };
+    },
+    preparar(e, av) {
+      const base = { modo: "condicion", pos: "rango", op1: ">", v1: 5, union: "no", op2: "<", v2: 10, falta: false }, k = Math.max(1, Math.ceil(av - 0.001));
+      return { ...base, ...[{}, { modo: "posicion" }, {}, {}, { union: "y" }, { union: "o", op1: "<", op2: ">" }, { falta: true }][k] };
+    },
+    pasos: [
+      { titulo: "Por posición", texto: "Entre corchetes se escriben las posiciones. <code>2:5</code> elige desde el segundo hasta el quinto elemento. En R, la primera posición es 1." },
+      { titulo: "Una condición", texto: "<code>mi_vector > 5</code> devuelve un <code>TRUE</code> o un <code>FALSE</code> por cada elemento. Todavía no selecciona ningún valor." },
+      { titulo: "La selección", texto: "Al escribir la condición entre corchetes, R conserva los elementos que tienen <code>TRUE</code>: 6, 9 y 12." },
+      { titulo: "Dos condiciones con &", texto: "Con <code>&</code>, un elemento queda solo si cumple las dos condiciones. El 12 es mayor que 5, pero no es menor que 10." },
+      { titulo: "Dos condiciones con |", texto: "Con <code>|</code> basta con cumplir una de las dos. Quedan los menores que 5 y los mayores que 10." },
+      { titulo: "Un dato faltante", texto: "Si falta un valor, R no puede saber si cumple la condición y el resultado es <code>NA</code>. Ese <code>NA</code> también aparece entre los elementos seleccionados." },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, m = medidas(W, chico), guiado = av !== undefined, k = guiado ? Math.max(1, Math.ceil(av - 0.001)) : 0, t = (a, b) => (guiado ? tramo(av - k + 1, a, b) : 1), sub = chico ? 14 : 18, y = (i) => 22 + i * m.paso + (i ? sub : 0), n = d.filas.length;
+      const eligeCelda = (i) => d.elige.includes(i), nueva = k === 3 ? 1 : t(0, 0.4), ver = k === 2 ? 0 : t(0.45, 0.9), medio = (i) => m.x(i) + m.w / 2;
+      let s = rotuloR(0, 13, "mi_vector", chico);
+      d.v.forEach((v, i) => { s += celdaR(m.x(i), y(0), m, v, eligeCelda(i) && (k !== 2) ? { fondo: C.azul, fuerza: 0.32, borde: C.azul } : { fuerza: 0.55 }) + texto(medio(i), y(0) + m.h + (chico ? 13 : 16), `[${i + 1}]`, "middle", 'class="df-eje"'); });
+      for (let f = 0; f < 3; f++) {
+        const [nombre, valores] = d.filas[f] || ["", VECTOR.map(() => false)], yf = y(Math.min(f, Math.max(0, n - 1)) + 1);
+        s += capa(f < n ? nueva : 0, rotuloR(0, yf - 9, nombre, chico) + valores.map((v, i) => celdaR(m.x(i), yf, m, v, tonoLogico(v))).join(""));
+      }
+      // Los elementos elegidos bajan y se juntan en el resultado
+      const de = y(n) + m.h + (n ? 0 : sub + 2), hasta = y(n + 1) + (chico ? 14 : 18), yr = mezcla(de + 6, hasta, ver);
+      VECTOR.forEach((_, i) => {
+        const j = d.elige.indexOf(i), x = m.x(j < 0 ? i : mezcla(i, j, ver)), si = j >= 0 ? 1 : 0, x0 = medio(i), x2 = x + m.w / 2, my = (de + hasta) / 2;
+        s += capa(si * (ver > 0 ? 1 : 0), `<path d="M${P(x0)} ${P(de + 2)}C${P(x0)} ${P(my)} ${P(x2)} ${P(my - 8)} ${P(x2)} ${P(yr - 2)}" fill="none" stroke="${d.v[i] === null ? C.magenta : C.azul}" stroke-width="1.8" stroke-opacity="0.65"/>` + celdaR(x, yr, m, d.v[i], { fondo: C.azul, fuerza: 0.32, borde: C.azul }));
+      });
+      const orden = `mi_vector[${d.dentro}]`;
+      s += capa(ver, rotuloR(0, hasta + m.h + (chico ? 18 : 22), orden, chico) + (d.elige.length ? "" : texto(0, hasta + m.h / 2 + 5, "Ningún elemento cumple la condición")));
+      return { alto: hasta + m.h + (chico ? 28 : 34), svg: s };
+    },
+    cifras: (e, d) => [["Elementos elegidos", `${d.elige.length} de 6`], ["Valores NA elegidos", num(d.valores.filter((v) => v === null).length)]],
+    lectura(e, d) {
+      const v = d.valores.map(enR), lista = v.length > 1 ? `${v.slice(0, -1).join(", ")} y ${v[v.length - 1]}` : v[0];
+      if (!v.length) return "Ningún elemento cumple la condición. R devuelve un vector vacío: <code>numeric(0)</code>.";
+      if (e.modo === "posicion") return e.pos === "menos" ? `El signo menos retira la primera posición y conserva las demás: ${lista}.` : `${v.length === 1 ? "Se elige el elemento" : "Se eligen los elementos"} por su lugar en el vector: ${lista}.`;
+      if (e.falta) return `El resultado es ${lista}. El <code>NA</code> no cumple la condición ni la incumple, así que R lo conserva como dato desconocido. Con <code>which()</code> quedan solo los elementos que la cumplen.`;
+      return `${v.length === 1 ? "Un elemento tiene" : `${v.length} elementos tienen`} <code>TRUE</code>${e.union === "no" ? "" : e.union === "y" ? " en las dos condiciones" : " en al menos una condición"}: ${lista}.`;
+    },
+    codigo: (e, d) => `mi_vector = c(${d.v.map(enR).join(", ")})\n\n${e.modo === "posicion" ? "" : `# Un valor lógico por cada elemento\n${d.dentro}\n\n`}# Elementos seleccionados\nmi_vector[${d.dentro}]${e.falta && e.modo !== "posicion" ? `\n\n# Sin los valores NA\nmi_vector[which(${d.dentro})]` : ""}`,
+    pie: "El vector es el del capítulo 2.",
+  };
+
   // Funciones de dplyr -----------------------------------------------------------------------
   const FILTROS = {
     vida50: ["lifeExp > 50", (p) => p[2] > 50], vida70: ["lifeExp > 70", (p) => p[2] > 70],
@@ -537,6 +678,103 @@
       const l = lineasDplyr(e).slice(0, Math.round(e.av) + 1);
       return `paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007,\n         country %in% c("Peru", "India", "Germany", "Nigeria", "Chile",\n                        "Japan", "France", "Kenya", "Brazil")) %>%\n  select(country, continent, lifeExp, gdpPercap)\n\n${l.join(" %>%\n  ")}`;
     },
+  };
+
+  // Unión de tablas ------------------------------------------------------------------------------------------------
+  const ENCUESTA = [[1, "Ate", 3], [2, "Comas", 4], [3, "Ate", 2], [4, "Lince", 5], [5, "Rímac", 3]];
+  const ZONAS = [["Ate", "Este"], ["Ate", "Lima Este"], ["Comas", "Norte"], ["Lince", "Centro"], ["Rimac", "Centro"], ["Surco", "Sur"]];
+  const SEGUNDA = { sin: ["Sin repetir", [0, 2, 3, 5]], repetida: ["Ate dos veces", [0, 1, 2, 3, 5]], tilde: ["Sin tilde", [0, 2, 3, 4, 5]] };
+  const TONO_DISTRITO = { Ate: C.azul, Comas: C.verde, Lince: C.ocre };
+  // Filas del resultado, en el orden de dplyr: [persona, fila de la segunda tabla], con -1 si no hay pareja
+  function unir({ fn, tabla }) {
+    const zonas = SEGUNDA[tabla][1], filas = [];
+    ENCUESTA.forEach(([, distrito], i) => {
+      const parejas = zonas.filter((j) => ZONAS[j][0] === distrito);
+      if (fn !== "anti") parejas.forEach((j) => filas.push([i, j]));
+      if (!parejas.length && fn !== "inner") filas.push([i, -1]);
+    });
+    if (fn === "full") zonas.filter((j) => !ENCUESTA.some((p) => p[1] === ZONAS[j][0])).forEach((j) => filas.push([-1, j]));
+    return filas;
+  }
+  const PAREJAS = ENCUESTA.flatMap((p, i) => ZONAS.flatMap((z, j) => (z[0] === p[1] ? [[i, j]] : [])));
+  const POSIBLES = [...PAREJAS, [4, -1], [-1, 4], [-1, 5]];
+
+  SIMS["union-tablas"] = {
+    estado: { fn: "left", tabla: "sin" },
+    controles: [
+      { tipo: "opciones", k: "fn", grupo: "Unión", nombre: "Función, terminada en _join()", ops: [["left", "left"], ["inner", "inner"], ["full", "full"], ["anti", "anti"]] },
+      { tipo: "opciones", k: "tabla", grupo: "Segunda tabla", nombre: "Distritos", ops: Object.entries(SEGUNDA).map(([k, v]) => [k, v[0]]) },
+    ],
+    calcular(e) {
+      const filas = unir(e), notas = filas.filter(([i]) => i >= 0).map(([i]) => ENCUESTA[i][2]);
+      return { filas, media: E.media(notas), sinZona: e.fn === "anti" ? 0 : filas.filter(([, j]) => j < 0).length, personas: new Set(filas.filter(([i]) => i >= 0).map(([i]) => i)).size };
+    },
+    preparar(e, av) {
+      const orden = [null, null, { fn: "left", tabla: "sin" }, { fn: "inner", tabla: "sin" }, { fn: "full", tabla: "sin" }, { fn: "anti", tabla: "sin" }, { fn: "left", tabla: "repetida" }], k = Math.max(1, Math.min(6, Math.ceil(av - 0.001)));
+      return { ...(orden[k] || orden[2]), antes: orden[k - 1], vacio: k === 1 };
+    },
+    pasos: [
+      { titulo: "La llave", texto: "La primera tabla tiene cinco personas y la segunda, la zona de cada distrito. Las dos comparten la columna <code>distrito</code>, que es la llave. Cada línea une una persona con su distrito." },
+      { titulo: "left_join()", texto: "Conserva las cinco personas y agrega la zona. Rímac no está en la segunda tabla, así que su zona queda como <code>NA</code>. Surco no aparece, porque ninguna persona vive ahí." },
+      { titulo: "inner_join()", texto: "Conserva solo las filas que tienen pareja en las dos tablas. La persona de Rímac desaparece del resultado y el promedio de satisfacción cambia." },
+      { titulo: "full_join()", texto: "Conserva todas las filas de las dos tablas. Vuelve la persona de Rímac y se agrega Surco, sin datos de ninguna persona." },
+      { titulo: "anti_join()", texto: "Muestra las personas que no tienen pareja y no agrega columnas. Sirve para revisar qué filas se quedarán sin datos antes de unir las tablas." },
+      { titulo: "Una llave repetida", texto: (e, d) => `Si Ate está dos veces en la segunda tabla, <code>left_join()</code> repite a quienes viven ahí. Hay ${d.filas.length} filas para cinco personas y el promedio de satisfacción pasa de 3.40 a ${num(d.media, 2)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = guiado ? tramo(av - Math.ceil(av - 0.001) + 1, 0.1, 0.8) : 1, h = chico ? 19 : 25, y0 = 24, ht = h / 2 + 4.5, w1 = W * (chico ? 0.585 : 0.5), w2 = W * (chico ? 0.355 : 0.3), x2 = W - w2, borde = 5;
+      const c1 = (chico ? [0, 0.275, 0.575] : [0, 0.25, 0.6]).map((q) => q * w1), xz = w1, wz = W * (chico ? 0.24 : 0.2), k2 = w2 * 0.45;
+      const dato = (x, y, q, ancla = "start", extra = "") => texto(x, y, q, ancla, `${extra} style="stroke-width:0"`), letra = chico ? 'style="font-size:12px"' : "";
+      const mono = (x, y, q) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 11.5 : 13}px" font-weight="600">${q}</text>`;
+      const cabeza = (x, y, w, cols) => barra(x, y, w, h, C.tinta, `rx="${borde}"`) + cols.map(([cx, n]) => `<text x="${P(cx)}" y="${P(y + ht)}" class="df-claro" ${letra}>${n}</text>`).join("");
+      // La celda de la llave lleva el color de su distrito. Si no tiene pareja, solo un borde
+      const llave = (x, y, w, nombre) => (TONO_DISTRITO[nombre] ? barra(x, y + 2, w, h - 4, TONO_DISTRITO[nombre], 'fill-opacity="0.3" rx="5"') : barra(x, y + 2, w, h - 4, "none", `stroke="${C.magenta}" stroke-width="1.3" stroke-dasharray="4 3" rx="5"`)) + dato(x + 6, y + ht, nombre);
+      const raya = (x, y, w) => linea(x, y + h, x + w, y + h, C.suave);
+      // Lugar y opacidad entre el estado anterior y el actual
+      const estados = [e.antes || e, e], entre = (a, b) => ({ y: mezcla(a < 0 ? b : a, b < 0 ? a : b, t), op: a < 0 && b < 0 ? 0 : mezcla(a < 0 ? 0 : 1, b < 0 ? 0 : 1, t) });
+      let s = mono(0, 14, "personas") + mono(x2, 14, "distritos") + cabeza(0, y0, w1, [[c1[0] + 6, "persona"], [c1[1] + 6, "distrito"], [c1[2] + 6, "satisfaccion"]]) + cabeza(x2, y0, w2, [[x2 + 6, "distrito"], [x2 + k2 + (chico ? 2 : 6), "zona"]]);
+      const y1 = (i) => y0 + h * (i + 1) + 2, segunda = ZONAS.map((_, j) => entre(...estados.map((q) => SEGUNDA[q.tabla][1].indexOf(j))));
+      PAREJAS.forEach(([i, j], n) => {
+        const q = segunda[j], sale = guiado && av <= 1 ? tramo(av, 0.25 + n * 0.09, 0.45 + n * 0.09) : 1, a = [w1, y1(i) + h / 2], b = [x2, y1(q.y) + h / 2], m = (a[0] + b[0]) / 2;
+        s += capa(q.op * (sale > 0 ? 1 : 0), `<path d="M${P(a[0])} ${P(a[1])}C${P(m)} ${P(a[1])} ${P(m)} ${P(b[1])} ${P(b[0])} ${P(b[1])}" fill="none" stroke="${TONO_DISTRITO[ENCUESTA[i][1]]}" stroke-width="2.2" pathLength="1" stroke-dasharray="${P(sale)} 1"/>`);
+      });
+      ENCUESTA.forEach(([n, distrito, nota], i) => { const y = y1(i); s += dato(c1[0] + 6, y + ht, n) + llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + dato(c1[2] + 6, y + ht, nota) + raya(0, y, w1); });
+      ZONAS.forEach(([distrito, zona], j) => { const y = y1(segunda[j].y); s += capa(segunda[j].op, llave(x2, y, k2 - 4, distrito) + dato(x2 + k2 + (chico ? 2 : 6), y + ht, zona) + raya(x2, y, w2)); });
+      // Resultado, con las columnas de la primera tabla en el mismo lugar
+      const r0 = y0 + h * 7 + (chico ? 8 : 12), ver = guiado && e.vacio ? 0 : e.antes ? 1 : t, columna = entre(...estados.map((q) => (q.fn === "anti" ? -1 : 0))).op;
+      const lista = estados.map((q) => unir(q)), ancho = w1 + wz * columna;
+      s += capa(ver, mono(0, r0, `${e.fn}_join()`) + cabeza(0, r0 + 9, ancho, [[c1[0] + 6, "persona"], [c1[1] + 6, "distrito"], [c1[2] + 6, "satisfaccion"]]) + capa(columna, `<text x="${P(xz + 6)}" y="${P(r0 + 9 + ht)}" class="df-claro" ${letra}>zona</text>`));
+      const na = (x, y) => dato(x, y, "NA", "start", `font-weight="600" fill="${C.magenta}"`), lugares = {};
+      for (const [i, j] of POSIBLES) {
+        const q = entre(...lista.map((l) => l.findIndex(([a, b]) => a === i && b === j))), y = r0 + 11 + h * (q.y + 1), distrito = i >= 0 ? ENCUESTA[i][1] : ZONAS[j][0];
+        // Una persona que se repite en el resultado
+        const copia = i >= 0 && lista[1].filter(([a]) => a === i).length > 1;
+        lugares[`${i},${j}`] = y;
+        s += capa(q.op * ver, (copia ? barra(0, y + 1, ancho, h - 2, C.magenta, 'fill-opacity="0.1" rx="5"') : "") + (i >= 0 ? dato(c1[0] + 6, y + ht, ENCUESTA[i][0]) + dato(c1[2] + 6, y + ht, ENCUESTA[i][2]) : na(c1[0] + 6, y + ht) + na(c1[2] + 6, y + ht)) +
+          llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + capa(columna, j >= 0 ? dato(xz + 6, y + ht, ZONAS[j][1]) : na(xz + 6, y + ht)) + raya(0, y, ancho));
+      }
+      if (!guiado && !chico && e.fn !== "anti") {
+        const xn = xz + wz + 24;
+        if (e.tabla === "repetida") s += apunte("quienes viven en Ate\naparecen dos veces", [xn, r0 + 36], [xz + wz + 2, lugares["0,1"] + 6], { curva: 0.2 });
+        else if (e.fn !== "inner") s += apunte(e.tabla === "tilde" ? "para R, Rimac y Rímac\nson textos distintos" : "Rímac no está en\nla segunda tabla", [xn, r0 + 60], [xz + 34, lugares["4,-1"] + h / 2], { curva: -0.2 });
+      }
+      // El alto no cambia con la función, para que los controles no se muevan
+      return { alto: r0 + 18 + h * 9, svg: s };
+    },
+    cifras: (e, d) => [["Filas del resultado", num(d.filas.length)], ["Personas en el resultado", num(d.personas)], ["Promedio de satisfacción", num(d.media, 2)]],
+    lectura(e, d) {
+      const n = d.filas.length;
+      if (e.fn === "anti") return `Una persona no tiene pareja en la segunda tabla: la que vive en Rímac.${e.tabla === "tilde" ? " La segunda tabla dice Rimac, sin tilde. Hay que corregir el nombre antes de unir las tablas." : " Conviene revisarla antes de unir las tablas."}`;
+      if (e.tabla === "repetida") return `El resultado tiene ${n} filas, pero solo ${d.personas} personas. Quienes viven en Ate se cuentan dos veces y el promedio de satisfacción es ${num(d.media, 2)} en lugar de ${e.fn === "inner" ? "3.50" : "3.40"}.`;
+      if (e.fn === "inner") return `Quedan las ${n} personas con pareja en la segunda tabla. Sin la persona de Rímac, el promedio de satisfacción es ${num(d.media, 2)} en lugar de 3.40.`;
+      if (e.fn === "full") return `Quedan todas las filas de las dos tablas: las cinco personas y ${n - 5 === 1 ? "un distrito" : `${n - 5} distritos`} sin personas encuestadas${e.tabla === "tilde" ? ". Rimac, sin tilde, queda separado de Rímac" : ""}.`;
+      return `Quedan las cinco personas. La de Rímac no tiene zona, porque ${e.tabla === "tilde" ? "en la segunda tabla su distrito está escrito sin tilde" : "su distrito no está en la segunda tabla"}.`;
+    },
+    codigo(e) {
+      const z = SEGUNDA[e.tabla][1].map((j) => ZONAS[j]), lista = (i) => z.map((q) => `"${q[i]}"`).join(", ");
+      return `personas = data.frame(\n  persona = 1:5,\n  distrito = c("Ate", "Comas", "Ate", "Lince", "Rímac"),\n  satisfaccion = c(3, 4, 2, 5, 3)\n)\ndistritos = data.frame(\n  distrito = c(${lista(0)}),\n  zona = c(${lista(1)})\n)\n\nunidas = personas %>%\n  ${e.fn}_join(distritos, by = "distrito"${e.tabla === "repetida" && e.fn !== "anti" ? `,\n${" ".repeat(e.fn.length + 8)}relationship = "many-to-many"` : ""})\nunidas\n\n# Comprobación del número de filas\nnrow(unidas)\nmean(unidas$satisfaccion, na.rm = TRUE)`;
+    },
+    pie: "Datos de ejemplo del capítulo 3, con Surco como un distrito más en la segunda tabla.",
   };
 
   // Datos faltantes ------------------------------------------------------------------------------------------------

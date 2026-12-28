@@ -43,6 +43,7 @@ Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y 
 ```{r}
 #| label: fig-etapas-estudio
 #| fig-cap: "Diseño, descripción e inferencia en una encuesta (datos de ejemplo)"
+#| fig-alt: 'Tres etapas de una encuesta. En el diseño se eligen 5 de 20 personas. En la descripción, el 60 % de ellas está a favor y el 40 % en contra. En la inferencia se estima que cerca del 60 % de la población está a favor.'
 #| fig-asp: 0.42
 #| echo: false
 fig_etapas_estudio()
@@ -70,6 +71,7 @@ Un **conjunto de datos** es una colección organizada de todas las observaciones
 ```{r}
 #| label: fig-observacion-lima
 #| fig-cap: "Observación y variable en un conjunto de datos de Lima"
+#| fig-alt: 'Tabla de seis personas con edad, distrito y horas en transporte público. Una fila está señalada como observación y la columna de horas, como variable.'
 #| fig-asp: 0.46
 #| echo: false
 fig_observacion("Distrito", c("Comas", "San Juan de Miraflores", "Surco",
@@ -129,6 +131,7 @@ Los datos categóricos se refieren a información que puede ser dividida en grup
 ```{r}
 #| label: fig-tipos-variables
 #| fig-cap: "Tipos de variables, con un ejemplo de cada uno"
+#| fig-alt: 'Árbol de tipos de variables. Las numéricas se dividen en continuas, como el ingreso de un hogar, y discretas, como los delitos en una ciudad. Las categóricas, en nominales, como la nacionalidad, binarias, como una respuesta de sí o no, y ordinales, como el nivel educativo.'
 #| fig-asp: 0.6
 #| echo: false
 fig_tipos_variables()
@@ -186,6 +189,7 @@ Al hablar de muestreo, es inevitable considerar la **representatividad**. La rep
 ```{r}
 #| label: fig-sesgo-seleccion
 #| fig-cap: "Muestra sesgada: solo personas que viven cerca de la estación"
+#| fig-alt: 'Nueve personas alrededor de una estación forman la muestra. Las personas de la periferia, que son más, quedan sin encuestar.'
 #| fig-asp: 0.43
 #| echo: false
 fig_sesgo_seleccion()
@@ -196,6 +200,7 @@ Para asegurar la representatividad, nuestra selección para la muestra debe ser 
 ```{r}
 #| label: fig-poblacion-muestra
 #| fig-cap: "Una muestra al azar que conserva la composición de la población"
+#| fig-alt: 'Población de 40 personas con 60 % de adultos jóvenes y 40 % de adultos mayores. Se eligen 10 al azar y la muestra tiene los mismos porcentajes. Una flecha de regreso indica la generalización.'
 #| fig-asp: 0.46
 #| echo: false
 fig_poblacion_muestra()
@@ -214,6 +219,7 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
     ```{r}
     #| label: fig-muestreo-simple
     #| fig-cap: "Muestreo aleatorio simple: 8 personas elegidas al azar entre 32"
+    #| fig-alt: 'Treinta y dos personas en cuatro filas. Las 8 seleccionadas están repartidas sin ningún orden.'
     #| fig-asp: 0.33
     #| echo: false
     cuadricula <- expand.grid(x = 0.7 + 1.22 * 0:7, y = 1 + 0.65 * 3:0)
@@ -226,6 +232,7 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
     ```{r}
     #| label: fig-muestreo-estratificado
     #| fig-cap: "Muestreo estratificado: selección al azar de un tercio de cada estrato"
+    #| fig-alt: 'Personas divididas en tres estratos según su nivel educativo. En cada uno se selecciona a la tercera parte: 3 de 9 en primaria, 5 de 15 en secundaria y 4 de 12 en superior.'
     #| fig-asp: 0.44
     #| echo: false
     estratos <- data.frame(nombre = c("Primaria", "Secundaria", "Superior"),
@@ -253,6 +260,7 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
     ```{r}
     #| label: fig-muestreo-sistematico
     #| fig-cap: "Muestreo sistemático: una de cada cuatro personas de la lista (k = 4), desde un inicio al azar"
+    #| fig-alt: 'Veinticuatro personas numeradas. Se empieza al azar en la 2 y se selecciona una de cada cuatro: 2, 6, 10, 14, 18 y 22.'
     #| fig-asp: 0.4
     #| echo: false
     lista <- expand.grid(x = 0.55 + 0.81 * 0:11, y = c(2.75, 1.4))
@@ -278,6 +286,7 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
     ```{r}
     #| label: fig-muestreo-conglomerados
     #| fig-cap: "Muestreo por conglomerados: tres distritos elegidos al azar, con todos sus habitantes"
+    #| fig-alt: 'Seis distritos con ocho personas cada uno. Se eligen tres distritos, el 1, el 5 y el 6, y se selecciona a todas sus personas.'
     #| fig-asp: 0.45
     #| echo: false
     grupos <- expand.grid(col = 0:2, fila = 1:0)
@@ -306,6 +315,7 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
     ```{r}
     #| label: fig-muestreo-conveniencia
     #| fig-cap: "Muestreo por conveniencia: solo participan personas que están en el mercado"
+    #| fig-alt: 'Un distrito con un mercado en el centro. Todas las personas seleccionadas están en el mercado y ninguna en el resto del distrito.'
     #| fig-asp: 0.4
     #| echo: false
     fig_conveniencia()
@@ -316,6 +326,7 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
     ```{r}
     #| label: fig-muestreo-intencional
     #| fig-cap: "Muestreo intencional: seis líderes comunitarios"
+    #| fig-alt: 'Un grupo de personas en el que se selecciona solo a las seis que son líderes.'
     #| fig-asp: 0.39
     #| echo: false
     fig_intencional()
@@ -448,6 +459,7 @@ Mientras que la estadística descriptiva se centra en los datos que tenemos, la 
 ```{r}
 #| label: fig-descriptiva-inferencial
 #| fig-cap: "La misma encuesta, descrita y generalizada a la población"
+#| fig-alt: 'Dos paneles. La estadística descriptiva resume la muestra: el 60 % de las personas encuestadas apoya la política. La inferencial estima la población: la apoyaría entre el 57 % y el 63 %.'
 #| fig-asp: 0.47
 #| echo: false
 fig_descriptiva_inferencial()

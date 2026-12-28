@@ -9,6 +9,9 @@ const MEDIA = 10 + Math.round(SIMS["recta-regresion"].calcular({ a: 10, b: 0 }).
 // Un estado que logra cada meta, en el orden de retos.js (el primer reto es una pregunta y el último, una revisión)
 const S = {"no-respuesta": [, { superior: 0.3, resto: 0.3 }, { ponderar: true, motivo: "distinto" }],
   muestreo:[,{metodo:"conveniencia",n:120},{metodo:"estratificado",n:90}],
+  "operaciones-vectores": [, { op: ">", k: 7 }, { con: "corto" }],
+  "seleccion-vectores": [, { union: "y", v1: 2, v2: 5 }, { union: "o", op1: "<", v1: 3, op2: ">", v2: 9 }],
+  "union-tablas": [, { tabla: "repetida" }, { tabla: "tilde", fn: "full" }],
   "verbos-dplyr": [,{av:6,orden:"asc"},{av:6,filtro:"africa"}],
   "datos-faltantes": [, { motivo: "educacion", trato: "estimar", falta: 0.4 }, { trato: "media", falta: 0.6 }],
   "centro-dispersion": [,{x7:9000},{x1:0}],

@@ -10,7 +10,7 @@ Simulaciones de los conceptos que se explican en el libro. Cada una incluye el c
 :::
 
 ::: {.content-visible unless-format="html"}
-Estas simulaciones acompañan a los capítulos 1 y 3 a 8. Funcionan en el navegador de la computadora o del celular, y cada una incluye el código para repetirla en R. Para abrir una, escanea su código QR o escribe su dirección.
+Estas simulaciones acompañan a los capítulos 1 a 8. Funcionan en el navegador de la computadora o del celular, y cada una incluye el código para repetirla en R. Para abrir una, escanea su código QR o escribe su dirección.
 :::
 
 {{< datafora panel >}}
