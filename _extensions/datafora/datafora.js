@@ -696,7 +696,12 @@
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
       const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
-      if (pre.textContent !== codigoR) pre.innerHTML = enLineas(window.Datafora.colorR(codigoR.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")));
+      if (pre.textContent !== codigoR) {
+        // Con más o menos líneas, el código puede cambiar de lugar
+        const cambia = pre.textContent.split("\n").length !== codigoR.split("\n").length;
+        pre.innerHTML = enLineas(window.Datafora.colorR(codigoR.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")));
+        if (cambia) requestAnimationFrame(acomodar);
+      }
       // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
       const alAzar = /\b(rnorm|runif|rexp|rbinom|rhyper|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
       const clave = `${tabla || ""} ${alAzar}`;

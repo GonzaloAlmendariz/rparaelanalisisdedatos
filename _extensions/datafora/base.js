@@ -173,9 +173,21 @@
     return Math.abs(corre) < 0.5 || largo > W ? todo : `<text x="${P(+x + corre)}"${resto}>${dice}</text>`;
   }));
 
+  // Los argumentos que continúan en otra línea llevan dos espacios por paréntesis abierto, para que el código quepa en una columna
+  const sangrar = (codigo) => {
+    let abiertos = 0, base = 0;
+    return codigo.split("\n").map((l) => {
+      const actual = l.match(/^ */)[0].length, texto = l.slice(actual), cierra = texto.match(/^[)}\]]*/)[0].length;
+      if (!abiertos) base = actual;
+      const nueva = abiertos && texto ? Math.min(actual, base + 2 * Math.max(0, abiertos - cierra)) : actual;
+      for (const c of texto.replace(/"[^"]*"/g, "").replace(/#.*/, "")) abiertos += "({[".includes(c) ? 1 : ")}]".includes(c) ? -1 : 0;
+      return " ".repeat(nueva) + texto;
+    }).join("\n");
+  };
+
   // Cada archivo de simulaciones agrega las suyas a SIMS
   // El código se puede copiar y ejecutar solo: incluye los paquetes que necesita
-  const conPaquetes = (codigo) => (/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
+  const conPaquetes = (codigo) => sangrar(/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
 
   window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, pctLimite, numCero, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
     camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos, apunte, dentro, colorR };
