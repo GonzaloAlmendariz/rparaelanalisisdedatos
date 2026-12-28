@@ -1,8 +1,13 @@
 project:
   type: book
   output-dir: docs
-  # Figuras de la web: carga al acercarse, medidas y descripción
-  post-render: estilos/figuras-web.lua
+  resources:
+    - images/web/compartir.jpg
+  # Figuras de la web (carga al acercarse, medidas y descripción) y vista previa
+  # al compartir un enlace
+  post-render:
+    - estilos/figuras-web.lua
+    - estilos/compartir.lua
 
 lang: es
 csl: estilos/referencias.csl
