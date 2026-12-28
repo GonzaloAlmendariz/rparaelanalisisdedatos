@@ -361,6 +361,31 @@ En la @fig-ppt, una manzana más ancha tiene más posibilidades de contener uno 
 
 Este método depende de los tamaños del marco. Si el censo registró 100 viviendas y hoy hay 160, la manzana se eligió con una probabilidad que ya no corresponde a su tamaño. Por eso el equipo de campo vuelve a contar las viviendas antes de elegirlas, y **el ponderador se calcula con las dos probabilidades que se usaron realmente** [@yansaneh2005overview]. La ENAHO también selecciona sus conglomerados con probabilidad proporcional al tamaño [@inei2024ficha].
 
+### Selección de una persona del hogar
+
+Falta una etapa. En una encuesta de opinión se suele entrevistar a una sola persona adulta por hogar, y quien abre la puerta no es una elección al azar. Suele responder quien pasa más tiempo en casa. Leslie Kish propuso en 1949 un procedimiento que todavía se usa: anotar a todas las personas adultas del hogar y elegir a una con una tabla de números asignada de antemano [@kish1949procedure]. Otro método frecuente consiste en pedir la entrevista con quien cumplió años más recientemente. Es más rápido, pero en los hogares grandes es más probable que quien informa no conozca las fechas [@gaziano2005comparative].
+
+Con cualquiera de los dos, la probabilidad depende del número de personas adultas. Quien vive solo será elegido con seguridad si se visita su hogar. En un hogar con cuatro, cada persona tiene una probabilidad de 1/4. Por eso **el ponderador del hogar se multiplica por el número de personas adultas que viven en él**.
+
+Veamos cuánto importa con 100 hogares ficticios que tienen el mismo ponderador. A la persona elegida en cada uno se le preguntó si cobra una pensión:
+
+```{r}
+entrevistas = tibble(
+  adultos = c(1, 2, 3, 4),        # personas adultas del hogar
+  hogares = c(20, 50, 20, 10),
+  con_pension = c(10, 15, 2, 1)   # personas que cobran una pensión
+)
+
+entrevistas %>% 
+  summarise(
+    sin_ponderar = sum(con_pension) / sum(hogares),
+    con_ponderador = sum(con_pension * adultos) / 
+      sum(hogares * adultos)
+  )
+```
+
+El 28.0% baja a 22.7%. En este ejemplo, las personas que viven solas suelen ser mayores y cobran una pensión con más frecuencia. Son la quinta parte de las entrevistas, pero menos de la décima parte de la población adulta. Si el resultado fuera sobre hogares y no sobre personas, este ajuste no correspondería. **Antes de elegir un ponderador hay que saber de quiénes habla el resultado.**
+
 ### Ajustes de los ponderadores
 
 En una encuesta real, el inverso de la probabilidad es solo el primer paso. Después suelen aplicarse dos ajustes:
