@@ -250,6 +250,11 @@ for (const caso of [{}, { dentro: 0.8 }]) {
   const d = calcular("anova", caso);
   probar(`y = c(${d.grupos.flat()}); g = factor(rep(1:5, each = ${d.grupos[0].length})); summary(lm(y ~ g))$r.squared`, d.eta);
 }
+// Supuesto de normalidad: Shapiro-Wilk e intervalo de la prueba t
+for (const caso of [{}, { i: 1 }, { i: 7 }, { forma: "leve", i: 3 }, { forma: "leve", i: 6 }, { forma: "normal", i: 4 }]) {
+  const d = calcular("normalidad", caso), t = `v = c(${d.v}); `;
+  probar(`${t}shapiro.test(v)$statistic[[1]]`, d.w); probar(`${t}shapiro.test(v)$p.value`, d.p); probar(`${t}t.test(v)$conf.int[1]`, d.bajo); probar(`${t}t.test(v)$conf.int[2]`, d.alto);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
