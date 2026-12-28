@@ -8,6 +8,18 @@
 
 
 <title>8&nbsp; Regresión – R para el análisis de datos</title>
+<meta name="description" content="Regresión lineal simple y múltiple, interacción y modelos lineales generalizados.">
+<link rel="canonical" href="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/regr.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="R para el análisis de datos">
+<meta property="og:title" content="Regresión, R para el análisis de datos">
+<meta property="og:description" content="Regresión lineal simple y múltiple, interacción y modelos lineales generalizados.">
+<meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/regr.html">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -102,23 +114,24 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-4.0.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-4.0.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -434,7 +447,7 @@ window.Quarto = {
 <div id="fig-regr-pib" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regr-pib-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-regr-pib-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión de países. A mayor PIB per cápita, mayor esperanza de vida. Los países con menos ingresos están más dispersos, entre 40 y 67 años, y los de más ingresos se concentran cerca de 80." src="regr_files/figure-html/fig-regr-pib-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regr-pib-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.1: PIB per cápita y esperanza de vida, 2007
@@ -476,7 +489,7 @@ $ price_twd_msq   &lt;dbl&gt; 11.467474, 12.768533, 14.311649, 16.580938, 13.0�
 <div id="fig-regr-casas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regr-casas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-regr-casas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión de viviendas. Los precios más altos están a menos de 1000 metros del metro y bajan con la distancia, primero rápido y luego más despacio. Una vivienda cercana tiene un precio muy superior al resto." src="regr_files/figure-html/fig-regr-casas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regr-casas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.2: Distancia al metro y precio de la vivienda
@@ -500,7 +513,7 @@ Figura&nbsp;8.2: Distancia al metro y precio de la vivienda
 <div id="fig-regr-pib-lm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regr-pib-lm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-regr-pib-lm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="La misma dispersión de países con una recta ascendente, desde unos 45 años hasta unos 83. Los puntos están a ambos lados de la recta." src="regr_files/figure-html/fig-regr-pib-lm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regr-pib-lm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.3: Recta de regresión entre el PIB per cápita y la esperanza de vida
@@ -518,7 +531,7 @@ Figura&nbsp;8.3: Recta de regresión entre el PIB per cápita y la esperanza de 
 <div id="fig-regr-casas-lm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regr-casas-lm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-regr-casas-lm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="La misma dispersión de viviendas con una recta descendente, desde un precio cercano a 14 junto al metro hasta casi cero a 6500 metros." src="regr_files/figure-html/fig-regr-casas-lm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regr-casas-lm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.4: Recta de regresión entre la distancia al metro y el precio de la vivienda
@@ -542,7 +555,7 @@ Figura&nbsp;8.4: Recta de regresión entre la distancia al metro y el precio de 
 <div id="fig-relacion-lineal" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-relacion-lineal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-relacion-lineal-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Puntos que siguen de cerca una recta ascendente, con la ecuación y = 4.53 + 1.53x." src="regr_files/figure-html/fig-relacion-lineal-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-relacion-lineal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.5: Relación lineal con su ecuación de regresión (datos simulados)
@@ -568,7 +581,7 @@ Figura&nbsp;8.5: Relación lineal con su ecuación de regresión (datos simulado
 <div id="fig-interceptos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-interceptos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-interceptos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Cuatro rectas que cruzan el eje vertical en 1756, 800, 210 y 26. Ese punto de cruce es el intercepto de cada una." src="regr_files/figure-html/fig-interceptos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-interceptos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.6: Cuatro rectas con distinto intercepto
@@ -583,7 +596,7 @@ Figura&nbsp;8.6: Cuatro rectas con distinto intercepto
 <div id="fig-pendientes" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pendientes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-pendientes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Las cuatro rectas con su ecuación. Dos suben, con pendientes de 25 y 8. Una baja, con pendiente de -16. La otra es horizontal, con pendiente cero." src="regr_files/figure-html/fig-pendientes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pendientes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.7: Las mismas rectas según el signo de su pendiente
@@ -599,7 +612,7 @@ Figura&nbsp;8.7: Las mismas rectas según el signo de su pendiente
 <div id="fig-regr-casas-ecuacion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regr-casas-ecuacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-regr-casas-ecuacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="La recta de las viviendas con dos marcas. El intercepto es el precio esperado cuando la distancia es cero. La pendiente se muestra con un escalón: por 2000 metros más, el precio esperado baja 4.4." src="regr_files/figure-html/fig-regr-casas-ecuacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regr-casas-ecuacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.8: Intercepto y pendiente en el caso de las viviendas
@@ -635,7 +648,7 @@ Figura&nbsp;8.8: Intercepto y pendiente en el caso de las viviendas
 <div id="fig-no-lineales" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-no-lineales-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-no-lineales-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1166" alt="Dos paneles. En la relación cuadrática, los puntos forman una U y la recta es casi horizontal. En la exponencial, los puntos suben cada vez más rápido y la recta queda por encima en el centro y por debajo en los extremos." src="regr_files/figure-html/fig-no-lineales-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-no-lineales-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.9: Recta de regresión en dos relaciones no lineales (datos simulados)
@@ -647,7 +660,7 @@ Figura&nbsp;8.9: Recta de regresión en dos relaciones no lineales (datos simula
 <p>Por ejemplo, en ambos casos, aunque es posible ajustar una línea recta para describir la relación, se observa claramente que esta <strong>no captura correctamente el patrón de los datos</strong>. Con la relación cuadrática, la recta sugiere que las variables no están relacionadas, y con la exponencial predice mal en casi todo el gráfico. En consecuencia, una regresión lineal no sería el modelo más adecuado, y sería necesario explorar alternativas que reflejen mejor la estructura de la relación entre las variables.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/flor/flor-regresion.png" class="img-fluid figure-img" style="width:80.0%"></p>
+<p><img loading="lazy" width="1200" height="1200" alt="Flor, confundida, sostiene dos bloques de lados rectos, cada uno con una ecuación lineal escrita. A su lado hay un tablero con un agujero redondo en el que no encajan." src="images/web/flor/flor-regresion.webp" class="img-fluid figure-img" style="width:80.0%"></p>
 <figcaption>No todo se ajusta a un modelo lineal</figcaption>
 </figure>
 </div>
@@ -662,7 +675,7 @@ Figura&nbsp;8.9: Recta de regresión en dos relaciones no lineales (datos simula
 <div id="fig-loess-pib" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-loess-pib-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-loess-pib-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="La dispersión de países con una curva que sube de forma casi continua y se aplana un poco cerca de los 70 años." src="regr_files/figure-html/fig-loess-pib-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-loess-pib-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.10: Curva LOESS entre el PIB per cápita y la esperanza de vida
@@ -680,7 +693,7 @@ Figura&nbsp;8.10: Curva LOESS entre el PIB per cápita y la esperanza de vida
 <div id="fig-loess-casas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-loess-casas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-loess-casas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="La dispersión de viviendas con una curva que baja rápido hasta los 1500 metros, casi no cambia hasta los 3000 y luego desciende despacio." src="regr_files/figure-html/fig-loess-casas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-loess-casas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.11: Curva LOESS entre la distancia al metro y el precio de la vivienda
@@ -701,7 +714,7 @@ Figura&nbsp;8.11: Curva LOESS entre la distancia al metro y el precio de la vivi
 <div id="fig-minimos-cuadrados" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-minimos-cuadrados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-minimos-cuadrados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Diez puntos alrededor de una recta ascendente. Una línea vertical une cada valor observado con el valor predicho por la recta. Esa distancia es el error." src="regr_files/figure-html/fig-minimos-cuadrados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-minimos-cuadrados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.12: Errores entre los valores observados y la recta (datos de ejemplo)
@@ -715,7 +728,7 @@ Figura&nbsp;8.12: Errores entre los valores observados y la recta (datos de ejem
 <div id="fig-cuadrados" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cuadrados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-cuadrados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Dos paneles con los mismos puntos y un cuadrado por cada error. Con otra recta, los cuadrados son más grandes y suman 4.9. Con la de mínimos cuadrados suman 2.0." src="regr_files/figure-html/fig-cuadrados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cuadrados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.13: El cuadrado de cada error en dos rectas. La de mínimos cuadrados tiene la menor suma posible (datos de ejemplo)
@@ -744,7 +757,7 @@ Figura&nbsp;8.13: El cuadrado de cada error en dos rectas. La de mínimos cuadra
 </ol>
 <p>Este método asegura que la línea recta que obtenemos sea, en cierto sentido, la “mejor representación posible” de los datos según el criterio de los mínimos cuadrados. Al aplicar el OLS, establecemos la línea recta adecuada para nuestras observaciones y, en consecuencia, podemos determinar numéricamente los valores del intercepto (<span class="math inline">\(\alpha\)</span>) y la pendiente (<span class="math inline">\(\beta\)</span>) que la definen.</p>
 <p>Ahora inténtalo tú. En la siguiente simulación, la recta empieza horizontal. Mueve sus dos puntos hasta que la suma de los cuadrados sea la menor que puedas conseguir, y recién entonces usa el botón <em>Ajustar por mínimos cuadrados</em> para comparar tu recta con la del modelo.</p>
-<section class="datafora" id="datafora-recta-regresion" data-sim="recta-regresion" data-titulo="Recta de regresión" data-resultados="[[&quot;Recta horizontal&quot;,&quot;?ver=cuadrados&quot;],[&quot;Recta de mínimos cuadrados&quot;,&quot;?a=13.902&amp;b=-2.1994&amp;ver=cuadrados&quot;]]"><p>Datáfora interactiva: Recta de regresión. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-recta-regresion" data-sim="recta-regresion" data-titulo="Recta de regresión" data-resultados="[[&quot;Recta horizontal&quot;,&quot;?ver=cuadrados&quot;],[&quot;Recta de mínimos cuadrados&quot;,&quot;?a=13.902&amp;b=-2.1994&amp;ver=cuadrados&quot;]]"><p>Datáfora interactiva: Recta de regresión. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con estas 40 viviendas, la recta horizontal da una suma de 694 y la de mínimos cuadrados, 341. Ninguna otra recta da una suma menor, aunque habrás notado que varias rectas parecidas se quedan muy cerca. Con otra muestra de viviendas, la mejor podría ser una de ellas. Volveremos a esto cuando calculemos el intervalo de confianza de la pendiente.</p>
 </section>
 <section id="desviación-estándar-condicional" class="level3" data-number="8.1.3">
@@ -756,7 +769,7 @@ Figura&nbsp;8.13: El cuadrado de cada error en dos rectas. La de mínimos cuadra
 <div id="fig-sigma-condicional" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-sigma-condicional-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-sigma-condicional-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Recta ascendente con tres curvas en forma de campana, una por cada valor de x. Las tres están centradas en la recta y tienen el mismo ancho, sigma." src="regr_files/figure-html/fig-sigma-condicional-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sigma-condicional-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.14: Distribución de y alrededor de la recta para tres valores de x
@@ -796,7 +809,7 @@ Figura&nbsp;8.14: Distribución de y alrededor de la recta para tres valores de 
 <div id="fig-unidades" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-unidades-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-unidades-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Dos gráficos iguales, salvo la escala del eje horizontal. En metros, la pendiente es -0.0022, y en kilómetros, -2.20. La correlación es -0.67 en ambos." src="regr_files/figure-html/fig-unidades-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-unidades-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.15: Las mismas viviendas con la distancia en metros y en kilómetros
@@ -806,7 +819,7 @@ Figura&nbsp;8.15: Las mismas viviendas con la distancia en metros y en kilómetr
 </div>
 </div>
 <p>En la siguiente simulación también puedes cambiar la unidad del precio. Pasa la distancia a kilómetros y el precio a dólares taiwaneses (<em>TWD</em>), y observa cuánto crece la pendiente. ¿La relación es ahora más fuerte?</p>
-<section class="datafora" id="datafora-correlacion-pendiente" data-sim="correlacion-pendiente" data-titulo="Correlación y pendiente" data-resultados="[[&quot;Metros y 10 000 TWD&quot;,&quot;&quot;],[&quot;Kilómetros y TWD&quot;,&quot;?x=km&amp;y=uno&quot;]]"><p>Datáfora interactiva: Correlación y pendiente. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-correlacion-pendiente" data-sim="correlacion-pendiente" data-titulo="Correlación y pendiente" data-resultados="[[&quot;Metros y 10 000 TWD&quot;,&quot;&quot;],[&quot;Kilómetros y TWD&quot;,&quot;?x=km&amp;y=uno&quot;]]"><p>Datáfora interactiva: Correlación y pendiente. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>La pendiente pasa de -0.0022 a -21 972, diez millones de veces más, y la correlación sigue en -0.67. Los puntos no se mueven: la relación es la misma. Cuando leas un coeficiente en un informe, busca primero en qué unidades están las variables.</p>
 </section>
 <section id="coeficiente-de-determinación" class="level3" data-number="8.1.5">
@@ -830,7 +843,7 @@ SSE = \sum (y - \hat{y})^2
 <div id="fig-tss-sse" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-tss-sse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-tss-sse-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1234" alt="Los mismos puntos en dos paneles. Las distancias a la media, una línea horizontal, son más largas, y su suma de cuadrados es 3488. Las distancias a la recta son más cortas, y la suma es 1558." src="regr_files/figure-html/fig-tss-sse-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tss-sse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.16: Errores al predecir con la media y con la recta de regresión
@@ -884,7 +897,7 @@ F-statistic: 342.2 on 1 and 412 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div id="fig-resumen-modelo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-resumen-modelo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-resumen-modelo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="2513" alt="Arriba, el resumen de R con cinco partes señaladas. Abajo, su lugar en el gráfico: intercepto de 13.87, pendiente de -0.0022 por metro, desviación condicional de 3.05 y r cuadrado de 45.4%." src="regr_files/figure-html/fig-resumen-modelo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-resumen-modelo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.17: Partes del resumen de un modelo de regresión y su lugar en el gráfico
@@ -932,7 +945,7 @@ IC_{95\%}(\beta) = b \pm t_{(1 - \alpha/2, \, n - 2)} \cdot \text{EE}(b)
 <div id="fig-pendientes-muestras" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pendientes-muestras-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-pendientes-muestras-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Cuatro muestras con su recta y una pendiente distinta: -3.0, -2.4, -2.1 y -1.7. Debajo, las rectas de las 100 muestras forman una banda descendente que se abre con la distancia." src="regr_files/figure-html/fig-pendientes-muestras-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pendientes-muestras-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.18: Rectas de 100 muestras de 50 viviendas (simulación). La pendiente <span class="math inline">\(b\)</span> es el cambio del precio por cada 1000 metros. En magenta, abajo, la recta con todas las viviendas
@@ -946,7 +959,7 @@ Figura&nbsp;8.18: Rectas de 100 muestras de 50 viviendas (simulación). La pendi
 <div id="fig-resumen-ee" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-resumen-ee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-resumen-ee-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="En el resumen está señalado el error estándar, 0.0001188. Debajo, la curva de las pendientes de otras muestras, centrada en -0.0021973, con un error estándar marcado hacia la derecha." src="regr_files/figure-html/fig-resumen-ee-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-resumen-ee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.19: Error estándar de la pendiente en el resumen y en la distribución muestral de la pendiente
@@ -1020,7 +1033,7 @@ t = \frac{b - 0}{\text{EE}(b)}
 <div id="fig-resumen-t" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-resumen-t-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-resumen-t-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="En el resumen está señalado el valor t, -18.50. Debajo, la curva de la hipótesis nula, centrada en cero. El valor observado está 18.5 errores estándar a la izquierda, muy lejos de la zona de rechazo, que empieza en -1.97." src="regr_files/figure-html/fig-resumen-t-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-resumen-t-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.20: Valor t de la pendiente en el resumen y su distancia respecto a la hipótesis nula
@@ -1045,7 +1058,7 @@ Figura&nbsp;8.20: Valor t de la pendiente en el resumen y su distancia respecto 
 <div id="fig-resumen-p" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-resumen-p-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-resumen-p-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="En el resumen está señalado el valor p, menor que 2e-16. Debajo, dos curvas. En el ejemplo, las colas más allá de -1.2 y 1.2 son amplias y el valor p es 0.23. En el modelo, más allá de -18.5 y 18.5 no se distingue ningún área y el valor p es casi cero." src="regr_files/figure-html/fig-resumen-p-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-resumen-p-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.21: Valor p de la pendiente en el resumen y como área bajo la distribución nula, comparado con un ejemplo de <span class="math inline">\(t = -1.2\)</span>
@@ -1077,7 +1090,7 @@ Este gráfico nos permite evaluar la <strong>validez del supuesto de linealidad<
 <div id="fig-patrones-residuos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-patrones-residuos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-patrones-residuos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Tres gráficos de residuos. Sin patrón: puntos repartidos alrededor de cero, se cumplen los supuestos. Curva: puntos en forma de U, la relación no es lineal. Embudo: la dispersión aumenta hacia la derecha, la varianza no es constante." src="regr_files/figure-html/fig-patrones-residuos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-patrones-residuos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.22: Tres patrones de residuos: uno adecuado y dos que indican un problema (datos simulados)
@@ -1092,7 +1105,7 @@ Figura&nbsp;8.22: Tres patrones de residuos: uno adecuado y dos que indican un p
 <div id="fig-diagnostico-1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-diagnostico-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-diagnostico-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1458" alt="Residuos del modelo de las viviendas. La línea de tendencia baja y vuelve a subir al final, y la mayoría de los puntos se concentra a la derecha. Están rotulados los casos 271, 313 y 114, los más alejados." src="regr_files/figure-html/fig-diagnostico-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diagnostico-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.23: Residuos frente a valores ajustados
@@ -1111,7 +1124,7 @@ Aquí examinamos si los residuos siguen una distribución aproximadamente normal
 <div id="fig-patrones-qq" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-patrones-qq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-patrones-qq-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1682" alt="Tres histogramas con su gráfico Q-Q. Con residuos normales, los puntos siguen la recta. Con asimetría, los puntos forman una curva. Con colas pesadas, se separan de la recta en los dos extremos." src="regr_files/figure-html/fig-patrones-qq-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-patrones-qq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.24: Distribución de los residuos y su gráfico Q-Q en tres casos (datos simulados)
@@ -1126,7 +1139,7 @@ Figura&nbsp;8.24: Distribución de los residuos y su gráfico Q-Q en tres casos 
 <div id="fig-diagnostico-2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-diagnostico-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-diagnostico-2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1458" alt="Los puntos siguen la recta en el centro y se separan hacia arriba en el extremo derecho. El caso 271 es el más alejado." src="regr_files/figure-html/fig-diagnostico-2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diagnostico-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.25: Gráfico Q-Q de los residuos
@@ -1146,7 +1159,7 @@ Este gráfico nos ayuda a verificar el supuesto de <strong>homocedasticidad</str
 <div id="fig-diagnostico-3" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-diagnostico-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-diagnostico-3-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1458" alt="Raíz de los residuos estandarizados según los valores ajustados. La línea de tendencia es casi horizontal y sube un poco hacia la derecha. El caso 271 es el más alto." src="regr_files/figure-html/fig-diagnostico-3-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diagnostico-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.26: Dispersión de los residuos según los valores ajustados
@@ -1165,7 +1178,7 @@ Este gráfico nos permite identificar <strong>observaciones que podrían estar i
 <div id="fig-influencia" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-influencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-influencia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Tres paneles con la recta calculada con un punto y sin él. Lejos solo en y: residuo grande, la recta casi no cambia. Lejos solo en x: apalancamiento alto, tampoco cambia. Lejos en x y en y: la recta cambia mucho su pendiente." src="regr_files/figure-html/fig-influencia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-influencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.27: Efecto de un punto sobre la recta según su posición (datos simulados)
@@ -1180,7 +1193,7 @@ Figura&nbsp;8.27: Efecto de un punto sobre la recta según su posición (datos s
 <div id="fig-diagnostico-5" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-diagnostico-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-diagnostico-5-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1458" alt="Residuos estandarizados según el apalancamiento. Casi todos los puntos tienen un apalancamiento bajo. Ninguno pasa las líneas de la distancia de Cook. Están rotulados los casos 271, 149 y 250." src="regr_files/figure-html/fig-diagnostico-5-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diagnostico-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.28: Residuos frente a apalancamiento
@@ -1219,7 +1232,7 @@ Figura&nbsp;8.28: Residuos frente a apalancamiento
 <div id="fig-cook" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cook-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-cook-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="La dispersión de viviendas con cinco casos resaltados: el 271, cercano al metro y con el precio más alto, el 149, y los casos 250, 117 y 348, los más lejanos." src="regr_files/figure-html/fig-cook-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cook-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.29: Las cinco viviendas con mayor distancia de Cook
@@ -1229,7 +1242,7 @@ Figura&nbsp;8.29: Las cinco viviendas con mayor distancia de Cook
 </div>
 </div>
 <p>¿Todo caso alejado cambia la recta? En la siguiente simulación hay 20 estudiantes y un caso más, con 19 horas de estudio y 30 puntos. Compara la pendiente con el caso y sin él. Después llévalo a 7 horas y 98 puntos.</p>
-<section class="datafora" id="datafora-valores-influyentes" data-sim="valores-influyentes" data-titulo="Valores influyentes" data-resultados="[[&quot;Caso con 19 horas y 30 puntos&quot;,&quot;&quot;],[&quot;Caso con 7 horas y 98 puntos&quot;,&quot;?x=7&amp;y=98&quot;]]"><p>Datáfora interactiva: Valores influyentes. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-valores-influyentes" data-sim="valores-influyentes" data-titulo="Valores influyentes" data-resultados="[[&quot;Caso con 19 horas y 30 puntos&quot;,&quot;&quot;],[&quot;Caso con 7 horas y 98 puntos&quot;,&quot;?x=7&amp;y=98&quot;]]"><p>Datáfora interactiva: Valores influyentes. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con 19 horas y 30 puntos, un solo caso lleva la pendiente de 2.15 a 0.05 puntos por hora. Con 7 horas y 98 puntos también está lejos de la recta, pero la pendiente apenas pasa a 2.26, porque muchos estudiantes tienen horas parecidas. <strong>Un caso cambia la pendiente cuando tiene un valor poco común en <span class="math inline">\(x\)</span> y, además, se aleja de la recta</strong>. Si encuentras uno, revisa si es un error de registro y presenta el resultado con el caso y sin él.</p>
 <p>Normalmente vemos las cuatro en conjunto para poder hacernos una idea general del desempeño del ajuste:</p>
 <div class="cell" data-layout-align="center" data-r_base="true">
@@ -1241,7 +1254,7 @@ Figura&nbsp;8.29: Las cinco viviendas con mayor distancia de Cook
 <div id="fig-diagnostico-todos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-diagnostico-todos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-diagnostico-todos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3080" height="2772" alt="Los cuatro gráficos anteriores juntos: residuos frente a valores ajustados, Q-Q, dispersión de los residuos y residuos frente a apalancamiento." src="regr_files/figure-html/fig-diagnostico-todos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diagnostico-todos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.30: Los cuatro gráficos de diagnóstico del modelo
@@ -1318,7 +1331,7 @@ Figura&nbsp;8.30: Los cuatro gráficos de diagnóstico del modelo
 <div id="fig-casas-log" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-casas-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-casas-log-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="La dispersión de viviendas con dos líneas. La recta gris llega a cero a los 6500 metros. La curva magenta baja rápido cerca del metro, luego despacio, y sigue mejor los puntos." src="regr_files/figure-html/fig-casas-log-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-casas-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.31: Precio estimado con la distancia en metros (gris) y con su logaritmo (magenta)
@@ -1351,7 +1364,7 @@ Figura&nbsp;8.31: Precio estimado con la distancia en metros (gris) y con su log
 <div id="fig-diagnostico-log" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-diagnostico-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-diagnostico-log-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1458" alt="Los residuos se reparten de forma más pareja alrededor de cero y la línea de tendencia es casi horizontal, con un descenso leve al final." src="regr_files/figure-html/fig-diagnostico-log-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diagnostico-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.32: Residuos frente a valores ajustados del modelo con logaritmo
@@ -1373,7 +1386,7 @@ Figura&nbsp;8.32: Residuos frente a valores ajustados del modelo con logaritmo
 <p>Volvamos ahora a nuestras conclusiones. Una se mantiene: las viviendas más alejadas del metro son más baratas, y los dos modelos coinciden en ello. Otra cambia: ya no podemos decir que el precio baja 2200 dólares por cada cien metros, porque la diferencia depende de qué tan cerca esté la vivienda. Si solo hubiéramos mirado el valor p, que es casi cero en ambos modelos, no lo habríamos notado.</p>
 <p>Elegimos el logaritmo por la forma de la relación y de los residuos. Probar transformaciones hasta que un valor p baje de 0.05 sería otra cosa, porque alguna podría lograrlo por azar.</p>
 <p>¿El logaritmo corrige cualquier problema de los residuos? En la siguiente simulación puedes pasar de la distancia original a su logaritmo y ver cómo cambian al mismo tiempo el modelo y sus residuos. Después elige los datos de <em>Dispersión creciente</em>. ¿Qué supuesto no se cumple ahí?</p>
-<section class="datafora" id="datafora-residuos" data-sim="residuos" data-titulo="Residuos y supuestos" data-resultados="[[&quot;Distancia original&quot;,&quot;&quot;],[&quot;Logaritmo de la distancia&quot;,&quot;?escala=log&quot;]]"><p>Datáfora interactiva: Residuos y supuestos. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-residuos" data-sim="residuos" data-titulo="Residuos y supuestos" data-resultados="[[&quot;Distancia original&quot;,&quot;&quot;],[&quot;Logaritmo de la distancia&quot;,&quot;?escala=log&quot;]]"><p>Datáfora interactiva: Residuos y supuestos. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>En las viviendas, los residuos formaban una curva y el logaritmo la reduce. Con la dispersión creciente no hay curva: los residuos se abren, así que lo que falla es la homocedasticidad. Si ahí usamos el logaritmo, aparece una curva que antes no estaba. <strong>Cada patrón señala un problema distinto</strong>, y transformar la variable explicativa ayuda cuando el problema es la forma de la relación, no cuando lo que cambia es la dispersión.</p>
 <p>En las secciones que siguen volveremos a la distancia en metros, porque sus coeficientes son más fáciles de leer mientras aprendemos a incluir más variables. Al final comprobaremos si los resultados se mantienen con el logaritmo.</p>
 </section>
@@ -1388,7 +1401,7 @@ Figura&nbsp;8.32: Residuos frente a valores ajustados del modelo con logaritmo
 <div id="fig-plano" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-plano-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-plano-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1682" alt="Gráfico en tres dimensiones con un plano inclinado. Los puntos están por encima y por debajo del plano, unidos a él por líneas verticales que son los errores." src="regr_files/figure-html/fig-plano-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-plano-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.33: Plano de regresión con dos variables explicativas
@@ -1400,7 +1413,7 @@ Figura&nbsp;8.33: Plano de regresión con dos variables explicativas
 <p>Sabemos que en muchos fenómenos del mundo real, y con aún mayor énfasis en las ciencias sociales, una sola variable rara vez es suficiente para capturar la complejidad de un fenómeno. Por ejemplo, el precio de una vivienda puede depender de su cercanía al metro, pero también del tamaño, el número de habitaciones, el estado de conservación, la ubicación, entre otros factores. Un caso similar se da en estudios sobre rendimiento educativo, donde no basta con analizar solo el nivel socioeconómico del estudiante. También influyen variables como el tipo de colegio, el capital cultural del hogar, la calidad de los docentes, la carga horaria y el acceso a recursos extracurriculares.</p>
 <p>Desde una perspectiva más general, al pasar de un modelo simple a uno múltiple, transitamos de una lógica unidimensional a una lógica multivariable, en la que la variable respuesta se modela como una función lineal de varios predictores. Esto amplía las posibilidades del análisis, pero también introduce nuevos desafíos en términos de la interpretación de sus coeficientes y la necesidad de verificar supuestos adicionales. Incluir más variables permite construir un modelo que refleje la dinámica del fenómeno de una forma más realista. Y si bien, generalmente mejora también su capacidad explicativa, tampoco es garantía de un mejor modelo por lo que tendremos que ser cuidadosos.</p>
 <p>En la siguiente simulación, el plano se ajusta a los precios de las viviendas, según su distancia al metro y las tiendas cercanas. El gráfico gira al arrastrarlo. En <em>Variable constante</em>, elige las tiendas y cambia su número. Observa qué cambia en la línea y qué se mantiene.</p>
-<section class="datafora" id="datafora-plano-regresion" data-sim="plano-regresion" data-titulo="Plano de regresión" data-resultados="[[&quot;Con 1 tienda cercana&quot;,&quot;?fija=tiendas&amp;residuos=false&amp;tiendas=1&quot;],[&quot;Con 9 tiendas cercanas&quot;,&quot;?fija=tiendas&amp;residuos=false&amp;tiendas=9&quot;]]"><p>Datáfora interactiva: Plano de regresión. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-plano-regresion" data-sim="plano-regresion" data-titulo="Plano de regresión" data-resultados="[[&quot;Con 1 tienda cercana&quot;,&quot;?fija=tiendas&amp;residuos=false&amp;tiendas=1&quot;],[&quot;Con 9 tiendas cercanas&quot;,&quot;?fija=tiendas&amp;residuos=false&amp;tiendas=9&quot;]]"><p>Datáfora interactiva: Plano de regresión. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con más tiendas la línea sube, pero su inclinación es siempre la misma: el precio esperado baja 1.7 por cada kilómetro más. Eso es lo que mide un coeficiente en la regresión múltiple, el cambio en la respuesta <strong>cuando las demás variables se mantienen constantes</strong>.</p>
 <section id="modelo-de-regresión-múltiple" class="level3" data-number="8.3.1">
 <h3 data-number="8.3.1" class="anchored" data-anchor-id="modelo-de-regresión-múltiple"><span class="header-section-number">8.3.1</span> Modelo de regresión múltiple</h3>
@@ -1501,7 +1514,7 @@ F-statistic: 202.7 on 2 and 411 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div id="fig-casas-simple" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-casas-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-casas-simple-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Dispersión de viviendas con una recta descendente. El precio esperado baja con la distancia al metro." src="regr_files/figure-html/fig-casas-simple-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-casas-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.34: Modelo simple: precio según la distancia al metro
@@ -1528,7 +1541,7 @@ Figura&nbsp;8.34: Modelo simple: precio según la distancia al metro
 <div id="fig-casas-tiendas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-casas-tiendas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-casas-tiendas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1458" alt="La misma dispersión con un color más intenso para las viviendas con más tiendas cercanas. Esas viviendas se concentran junto al metro y suelen tener precios más altos." src="regr_files/figure-html/fig-casas-tiendas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-casas-tiendas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.35: Precio según la distancia al metro y el número de tiendas cercanas
@@ -1542,7 +1555,7 @@ Figura&nbsp;8.35: Precio según la distancia al metro y el número de tiendas ce
 <div id="fig-rectas-control" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rectas-control-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-rectas-control-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1615" alt="Tres rectas descendentes y paralelas. A la misma distancia, el precio esperado es mayor con 10 tiendas que con 5, y con 5 que con ninguna. La recta del modelo simple baja con más inclinación que las tres." src="regr_files/figure-html/fig-rectas-control-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rectas-control-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.36: Precio esperado con 0, 5 y 10 tiendas cercanas según el modelo múltiple, junto a la recta del modelo simple
@@ -1556,7 +1569,7 @@ Figura&nbsp;8.36: Precio esperado con 0, 5 y 10 tiendas cercanas según el model
 <div id="fig-simpson" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-simpson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-simpson-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1166" alt="Los mismos puntos en dos paneles. Con una sola recta, el precio sube con el número de baños. Con una recta para las viviendas pequeñas, otra para las medianas y otra para las grandes, el precio baja en las tres." src="regr_files/figure-html/fig-simpson-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-simpson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.37: Paradoja de Simpson: la relación entre baños y precio cambia de signo al controlar por el tamaño (datos simulados)
@@ -1602,7 +1615,7 @@ Figura&nbsp;8.37: Paradoja de Simpson: la relación entre baños y precio cambia
 <div id="fig-casas-correlacion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-casas-correlacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-casas-correlacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3080" height="1909" alt="Matriz de correlación de dos variables. La correlación entre la distancia al metro y las tiendas cercanas es -0.6." src="regr_files/figure-html/fig-casas-correlacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-casas-correlacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.38: Correlación entre la distancia al metro y las tiendas cercanas
@@ -1616,7 +1629,7 @@ Figura&nbsp;8.38: Correlación entre la distancia al metro y las tiendas cercana
 <div id="fig-colinealidad" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-colinealidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-colinealidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Dos pares de círculos. Con correlación baja, los círculos comparten una parte pequeña y los efectos son fáciles de separar. Con correlación alta, la parte compartida es grande y los efectos son difíciles de separar." src="regr_files/figure-html/fig-colinealidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-colinealidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.39: Información propia y compartida de dos variables explicativas
@@ -1642,7 +1655,7 @@ Figura&nbsp;8.39: Información propia y compartida de dos variables explicativas
 <p>Ahora bien, esto no significa que debamos ignorar la relación entre ellos. La correlación sigue existiendo, y sigue siendo importante para entender <strong>cómo se distribuye la varianza explicada en el modelo</strong>. Lo que el VIF nos asegura es que <strong>esa relación no está comprometiendo la precisión de nuestras estimaciones</strong>.</p>
 <p>Por eso es tan importante complementar la exploración visual y la matriz de correlación con un diagnóstico más robusto. Un valor de VIF bajo no niega la existencia de correlación, pero nos indica que <strong>esa correlación no está impidiendo que el modelo funcione como debe</strong>. Y en este caso, eso nos permite avanzar con mayor confianza en la interpretación de los coeficientes estimados.</p>
 <p>En la siguiente simulación puedes ver qué pasa cuando la correlación sí es alta. Dos variables, las horas de estudio y las clases asistidas, explican el puntaje de 60 estudiantes. Empieza con la correlación de 0.90 y bájala a 0.60, que es la de nuestras viviendas en valor absoluto.</p>
-<section class="datafora" id="datafora-multicolinealidad" data-sim="multicolinealidad" data-titulo="Multicolinealidad" data-resultados="[[&quot;Correlación de 0.90&quot;,&quot;&quot;],[&quot;Correlación de 0.60&quot;,&quot;?r=0.6&quot;]]"><p>Datáfora interactiva: Multicolinealidad. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-multicolinealidad" data-sim="multicolinealidad" data-titulo="Multicolinealidad" data-resultados="[[&quot;Correlación de 0.90&quot;,&quot;&quot;],[&quot;Correlación de 0.60&quot;,&quot;?r=0.6&quot;]]"><p>Datáfora interactiva: Multicolinealidad. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con una correlación de 0.90, el VIF es 5.3 y ninguno de los dos coeficientes es significativo (valores p de 0.148 y 0.135), aunque el modelo explica el 43.8% de la variación del puntaje. Con 0.60, el VIF baja a 1.6 y los dos son significativos. <strong>Que un coeficiente no sea significativo no indica que la variable no importe</strong>: puede que el modelo no logre separarla de la otra. Con 300 estudiantes y la misma correlación de 0.90, los dos coeficientes vuelven a ser significativos.</p>
 <p>Evaluar la multicolinealidad no es una formalidad técnica, sino parte del proceso de asegurarnos que <strong>las interpretaciones que extraemos del modelo son válidas y estables</strong>. Si las variables explicativas están correlacionadas, el modelo puede seguir ajustándose bien, pero las inferencias sobre el efecto de cada predictor <strong>deben leerse como efectos condicionales</strong>, es decir, suponiendo que las demás variables se mantienen constantes.</p>
 <p>En nuestro caso, aunque no se observa una colinealidad excesiva, el análisis nos recuerda que <strong>las variables urbanas suelen estar interrelacionadas</strong>, y que esa interdependencia debe ser tenida en cuenta no solo en el ajuste del modelo, sino también en la lectura crítica de sus resultados.</p>
@@ -1709,7 +1722,7 @@ Figura&nbsp;8.39: Información propia y compartida de dos variables explicativas
 <div id="fig-r2-modelos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-r2-modelos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-r2-modelos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="852" alt="Tres barras. El modelo con la distancia explica el 45.4%. Con distancia y tiendas, el 49.7%. Con distancia, tiendas y antigüedad, el 53.7%." src="regr_files/figure-html/fig-r2-modelos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-r2-modelos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.40: Porcentaje de la variación del precio que explica cada modelo (<span class="math inline">\(R^2\)</span>)
@@ -1733,7 +1746,7 @@ Figura&nbsp;8.40: Porcentaje de la variación del precio que explica cada modelo
 <div id="fig-variables-control" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-variables-control-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-variables-control-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3080" height="1108" alt="Tres esquemas con flechas. Confusora: la edad influye en la educación y en la participación. Intermedia: la educación influye en el interés político, y este, en la participación. Consecuencia de ambas: la educación y la participación influyen en el conocimiento de resultados." src="regr_files/figure-html/fig-variables-control-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-variables-control-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.41: Lugar de una tercera variable en la relación entre la educación y la participación electoral. Cada flecha va de una variable a otra en la que influye
@@ -1794,7 +1807,7 @@ Figura&nbsp;8.41: Lugar de una tercera variable en la relación entre la educaci
 <p>Sin controles, el coeficiente es 0.13, menos de la mitad del valor real, porque las personas con más educación son también más jóvenes y votan menos. Al incluir la edad sube a 0.31, muy cerca de 0.32. Con el interés político baja a 0.19. Ese número es correcto si preguntamos cuánto se relaciona la educación con el voto entre personas igual de interesadas, y sería un error presentarlo como toda la relación. Con el conocimiento de los resultados cae a 0.06, un valor que no responde ninguna de las dos preguntas.</p>
 <p>Fíjate en el <span class="math inline">\(R^2\)</span> ajustado. El valor más alto es el del último modelo, el más alejado de la respuesta. R tampoco muestra ninguna advertencia. Ni <span class="math inline">\(R^2\)</span> ni los valores p indican qué variables deben estar en el modelo cuando queremos interpretar un coeficiente.</p>
 <p>En la siguiente simulación puedes elegir una de las tres variables y comparar la pendiente con control y sin él. Antes de cambiar el modelo, decide si controlar acercará el resultado al valor real o lo alejará.</p>
-<section class="datafora" id="datafora-variables-control" data-sim="variables-control" data-titulo="Variables de control" data-resultados="[[&quot;Sin controlar por la edad&quot;,&quot;&quot;],[&quot;Controlando por la edad&quot;,&quot;?controla=true&quot;]]"><p>Datáfora interactiva: Variables de control. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-variables-control" data-sim="variables-control" data-titulo="Variables de control" data-resultados="[[&quot;Sin control por la edad&quot;,&quot;&quot;],[&quot;Con control por la edad&quot;,&quot;?controla=true&quot;]]"><p>Datáfora interactiva: Variables de control. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con la edad, la pendiente pasa de 0.09 a 0.32, el valor real. Con el conocimiento de los resultados ocurre lo contrario: sin controlar es 0.33 y al controlar cae a 0.07. En ambos casos el <span class="math inline">\(R^2\)</span> ajustado sube. Las cifras no son las de la tabla porque la simulación usa otra muestra, de 180 personas, y considera una sola variable de control a la vez.</p>
 <p>En un estudio real no conocemos la respuesta de antemano. Por eso conviene dibujar un esquema como el de la figura antes de ajustar el modelo, a partir de la teoría y de estudios anteriores. El orden en el tiempo ayuda: lo que ocurre antes que la variable explicativa puede ser una confusora, y lo que ocurre después puede ser una variable intermedia o una consecuencia. Cuando hay dudas sobre una variable, se pueden presentar los resultados con ella y sin ella.</p>
 <p>¿Qué ocurre con nuestras viviendas? Si las tiendas se instalan en una zona porque hay una estación cerca, el número de tiendas es una variable intermedia. En ese caso, -0.0022 resume toda la diferencia de precio asociada con la distancia, y -0.0017 es la parte que queda entre viviendas con las mismas tiendas. Las dos cifras son útiles, siempre que indiquemos cuál estamos usando.</p>
@@ -1850,7 +1863,7 @@ F-statistic: 118.4 on 4 and 409 DF,  p-value: &lt; 2.2e-16</code></pre>
 <p>Lo que este modelo nos está mostrando, entonces, es <strong>un precio mayor en las viviendas de menos de 15 años</strong>, dentro de un contexto urbano en el que el acceso al metro y a tiendas permanece constante. Es decir, el valor no depende solo de dónde estás o qué servicios tienes cerca, <strong>sino también de cuán nuevo o viejo es el inmueble mismo</strong>.</p>
 <p>Todos los valores <span class="math inline">\(p\)</span> están muy por debajo del umbral convencional de 0.05 (los asteriscos también te informan aquello), lo que significa que <strong>todos estos efectos son estadísticamente significativos</strong>. Pero, como ya hemos discutido antes, eso no quiere decir que sean “grandes” o “decisivos” por sí solos, sino que <strong>tenemos evidencia suficiente en esta muestra como para afirmar que su efecto es distinto de cero en la población</strong>.</p>
 <p>En la siguiente simulación puedes cambiar la categoría de referencia. Elige la de 15 a 30 años y observa el coeficiente de las viviendas de 30 a 45. Después quita los controles con la opción <em>Antigüedad</em>.</p>
-<section class="datafora" id="datafora-variables-categoricas" data-sim="variables-categoricas" data-titulo="Variables categóricas en la regresión" data-resultados="[[&quot;Referencia: 0 a 15 años&quot;,&quot;&quot;],[&quot;Referencia: 15 a 30 años&quot;,&quot;?ref=1&quot;]]"><p>Datáfora interactiva: Variables categóricas en la regresión. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-variables-categoricas" data-sim="variables-categoricas" data-titulo="Variables categóricas en la regresión" data-resultados="[[&quot;Referencia: 0 a 15 años&quot;,&quot;&quot;],[&quot;Referencia: 15 a 30 años&quot;,&quot;?ref=1&quot;]]"><p>Datáfora interactiva: Variables categóricas en la regresión. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Al cambiar la referencia cambian los coeficientes, pero el modelo es el mismo y su <span class="math inline">\(R^2\)</span> ajustado sigue en 53.2%. Entre las viviendas de 15 a 30 y las de 30 a 45 años la diferencia es de -0.17 y su intervalo incluye el 0, así que no hay evidencia de que el precio siga bajando después de los 30 años. <strong>Cada coeficiente de una variable categórica es una comparación con la referencia</strong>, y conviene elegir como referencia el grupo con el que queremos comparar. Sin controles, las viviendas de 30 a 45 años parecen más caras que las de 15 a 30 porque en esta base están más cerca del metro y tienen más tiendas alrededor.</p>
 <p>Nos queda una comprobación pendiente. Estos modelos usan la distancia en metros, y ya vimos que el logaritmo describe mejor su relación con el precio. Ajustamos el modelo completo con esa transformación:</p>
 <div class="cell" data-layout-align="center">
@@ -1907,7 +1920,7 @@ $ satisfaccion &lt;dbl&gt; 6, 6, 4, 5, 3, 5, 4, 5, 5, 3, 6, 4, 5, 3, 3, 6, 4, �
 <div id="fig-ingreso-satisfaccion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ingreso-satisfaccion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-ingreso-satisfaccion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión. La satisfacción tiende a ser mayor cuando el ingreso es mayor, con mucha variación en todos los niveles de ingreso." src="regr_files/figure-html/fig-ingreso-satisfaccion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ingreso-satisfaccion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.42: Ingreso y satisfacción con el gobierno local
@@ -1931,7 +1944,7 @@ Figura&nbsp;8.42: Ingreso y satisfacción con el gobierno local
 <div id="fig-ingreso-satisfaccion-zona" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ingreso-satisfaccion-zona-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-ingreso-satisfaccion-zona-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="La misma dispersión con un color por zona. Los puntos de la zona rural están, en general, más arriba que los de la zona urbana, sobre todo con ingresos altos." src="regr_files/figure-html/fig-ingreso-satisfaccion-zona-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ingreso-satisfaccion-zona-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.43: Ingreso y satisfacción con el gobierno local por zona
@@ -1991,7 +2004,7 @@ F-statistic:   107 on 2 and 197 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div id="fig-modelo-aditivo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-modelo-aditivo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-modelo-aditivo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Dos rectas ascendentes y paralelas. La de la zona rural está por encima de la urbana en todos los niveles de ingreso, a la misma distancia." src="regr_files/figure-html/fig-modelo-aditivo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modelo-aditivo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.44: Modelo aditivo: misma pendiente, distinto intercepto
@@ -2058,7 +2071,7 @@ F-statistic: 87.84 on 3 and 196 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div id="fig-modelo-interaccion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-modelo-interaccion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-modelo-interaccion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Dos rectas ascendentes que empiezan cerca y se separan. La de la zona rural sube con más inclinación que la urbana." src="regr_files/figure-html/fig-modelo-interaccion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modelo-interaccion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.45: Modelo con interacción: pendiente distinta en cada zona
@@ -2069,7 +2082,7 @@ Figura&nbsp;8.45: Modelo con interacción: pendiente distinta en cada zona
 </div>
 <p>Esta diferencia no es solo visual, tiene una implicancia estadística importante: en el modelo aditivo estamos <strong>forzando una media</strong> entre dos relaciones distintas, lo que puede resultar algo simplista. En cambio, el modelo con interacción <strong>permite que cada grupo siga su propia relación</strong>. No siempre es necesario usar interacciones, pero cuando las diferencias entre grupos son significativas, incluirlas <strong>mejora la interpretación y la precisión del análisis</strong>.</p>
 <p>La siguiente simulación usa las mismas 200 personas. Elige el modelo aditivo, mueve el <em>Ingreso de comparación</em> de 1000 a 5000 soles y observa la distancia entre las dos rectas. Repítelo con el modelo con interacción. ¿En cuál de los dos tiene sentido hablar de una sola diferencia entre zonas?</p>
-<section class="datafora" id="datafora-interaccion" data-sim="interaccion" data-titulo="Interacción entre variables" data-resultados="[[&quot;Modelo aditivo&quot;,&quot;?modelo=aditivo&quot;],[&quot;Modelo con interacción&quot;,&quot;&quot;]]"><p>Datáfora interactiva: Interacción entre variables. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-interaccion" data-sim="interaccion" data-titulo="Interacción entre variables" data-resultados="[[&quot;Modelo aditivo&quot;,&quot;?modelo=aditivo&quot;],[&quot;Modelo con interacción&quot;,&quot;&quot;]]"><p>Datáfora interactiva: Interacción entre variables. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>En el modelo aditivo la diferencia es de 1.73 puntos con cualquier ingreso. En el modelo con interacción es de 0.38 puntos entre quienes ganan 1000 soles y de 3.13 entre quienes ganan 5000. Por eso, <strong>cuando hay una interacción, la diferencia entre los grupos se informa para valores concretos de la otra variable</strong>. Elige valores que existan en los datos, porque con un ingreso de 0 soles el modelo también da un resultado y no describe a nadie.</p>
 </section>
 </section>
@@ -2115,7 +2128,7 @@ Figura&nbsp;8.45: Modelo con interacción: pendiente distinta en cada zona
 <div id="fig-flor-economia" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flor-economia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-flor-economia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1301" alt="Puntos en cinco columnas, de muy mala a muy buena. La recta sube de 1.6 a 2.4: el índice de confianza es mayor cuando mejora la evaluación de la economía. Muy pocas personas la consideran muy buena." src="regr_files/figure-html/fig-flor-economia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-economia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.46: Índice de confianza según la evaluación de la economía. Base: 1150 personas
@@ -2197,7 +2210,7 @@ edad         -0.005390297 -0.001784225</code></pre>
 <div id="fig-flor-diagnostico" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flor-diagnostico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-flor-diagnostico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3080" height="2772" alt="Cuatro gráficos. Los residuos no forman una curva, el Q-Q se separa de la recta en el extremo derecho, la dispersión aumenta un poco con los valores ajustados y ningún caso tiene una influencia excesiva." src="regr_files/figure-html/fig-flor-diagnostico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-diagnostico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.47: Gráficos de diagnóstico del modelo de Flor
@@ -2326,7 +2339,7 @@ nnet::multinom(partido ~ edad + educacion, data = encuesta)</code></pre>
 <div id="fig-otros-modelos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-otros-modelos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="regr_files/figure-html/fig-otros-modelos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1234" alt="Dos paneles. En la respuesta binaria, la recta pasa por debajo de 0 y por encima de 1, y la curva logística, en forma de S, se mantiene entre ambos. En el conteo, la recta empieza en valores negativos y la curva de Poisson sube cada vez más rápido sin bajar de cero." src="regr_files/figure-html/fig-otros-modelos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-otros-modelos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8.48: Una recta y el modelo adecuado para una respuesta binaria y para un conteo (datos simulados)
@@ -2345,11 +2358,11 @@ Figura&nbsp;8.48: Una recta y el modelo adecuado para una respuesta binaria y pa
 <p>La inferencia sobre los coeficientes se realiza mediante pruebas <span class="math inline">\(t\)</span>, intervalos de confianza y valores p.&nbsp;Se parte de la hipótesis nula de que <span class="math inline">\(\beta = 0\)</span>, es decir, que no hay relación lineal en la población. Para interpretar correctamente estos resultados, el modelo debe cumplir con ciertos supuestos: linealidad, independencia, homocedasticidad y normalidad de los errores. Estas condiciones se verifican mediante el análisis gráfico de residuos. Si la relación es curva, se puede transformar una variable, por ejemplo con el logaritmo, y comprobar qué conclusiones se mantienen con el nuevo modelo.</p>
 <p>La regresión múltiple extiende el modelo lineal para incluir varias variables explicativas. Cada coeficiente estimado representa el efecto de una variable, manteniendo constante el resto. Para interpretar un coeficiente conviene controlar por las variables confusoras. Incluir una variable intermedia o una consecuencia de las otras dos cambia lo que mide el coeficiente, y <span class="math inline">\(R^2\)</span> no lo advierte. El VIF permite evaluar la multicolinealidad, y el <span class="math inline">\(R^2\)</span> ajustado compara modelos con distinto número de variables. Las variables categóricas se interpretan en comparación con una categoría de referencia. En los modelos con interacción, la relación de una variable con la respuesta puede depender del valor de otra. Estos modelos incluyen un término multiplicativo que modifica la pendiente, permitiendo estimar relaciones diferenciadas según grupos.</p>
 <p>Existen otros modelos de regresión para otros tipos de datos: regresión logística para variables binarias, ordinal para escalas tipo Likert, multinomial para respuestas sin orden, Poisson para conteos, polinómica para relaciones curvas, y modelos multinivel para datos jerárquicos. Varios de ellos se agrupan dentro de la familia de los Modelos Lineales Generalizados (GLM), que permiten adaptar la regresión a diferentes tipos de distribución y estructura de datos. La elección del modelo debe hacerse en función del tipo de variable respuesta y de los supuestos que se puedan sostener en el análisis.</p>
-<p><strong>Simulaciones del capítulo:</strong> <a href="regr.html#datafora-recta-regresion"><em>Recta de regresión</em></a>, <a href="regr.html#datafora-correlacion-pendiente"><em>Correlación y pendiente</em></a>, <a href="regr.html#datafora-valores-influyentes"><em>Valores influyentes</em></a>, <a href="regr.html#datafora-residuos"><em>Residuos y supuestos</em></a>, <a href="regr.html#datafora-plano-regresion"><em>Plano de regresión</em></a>, <a href="regr.html#datafora-multicolinealidad"><em>Multicolinealidad</em></a>, <a href="regr.html#datafora-variables-control"><em>Variables de control</em></a>, <a href="regr.html#datafora-variables-categoricas"><em>Variables categóricas en la regresión</em></a> y <a href="regr.html#datafora-interaccion"><em>Interacción entre variables</em></a>.</p>
+<p><strong>Gráficos interactivos del capítulo:</strong> <a href="regr.html#datafora-recta-regresion"><em>Recta de regresión</em></a>, <a href="regr.html#datafora-correlacion-pendiente"><em>Correlación y pendiente</em></a>, <a href="regr.html#datafora-valores-influyentes"><em>Valores influyentes</em></a>, <a href="regr.html#datafora-residuos"><em>Residuos y supuestos</em></a>, <a href="regr.html#datafora-plano-regresion"><em>Plano de regresión</em></a>, <a href="regr.html#datafora-multicolinealidad"><em>Multicolinealidad</em></a>, <a href="regr.html#datafora-variables-control"><em>Variables de control</em></a>, <a href="regr.html#datafora-variables-categoricas"><em>Variables categóricas en la regresión</em></a> y <a href="regr.html#datafora-interaccion"><em>Interacción entre variables</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="8.7">
 <h2 data-number="8.7" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">8.7</span> Ejercicios</h2>
-<p>Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios con datos usan <code>taiwan_casas.csv</code>, <code>satisfaccion.csv</code>, <code>glosario.csv</code> y <code>gapminder.csv</code>.</p>
+<p>Las respuestas explicadas están en el <a href="solucionario.html#capítulo-8-regresión">solucionario</a>, al final del libro. Los ejercicios con datos usan <code>taiwan_casas.csv</code>, <code>satisfaccion.csv</code>, <code>glosario.csv</code> y <code>gapminder.csv</code>.</p>
 <div class="nivel nivel-comprension">
 <span>Comprensión</span><span class="nivel-rango">Ejercicios 1 a 5</span>
 </div>
@@ -2605,11 +2618,44 @@ Agresti, Alan. 2018. <em>Statistical methods for the social sciences</em>. Fifth
       add(doc) {
         if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
         // El texto de una sección empieza con su título, que el resultado ya muestra
-        const { section, text } = doc;
+        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+        // está al inicio del texto anterior
+        let { section, text } = doc;
+        if (!doc.href.includes("#")) {
+          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+          section = this.primero;
+          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+        } else if (!section && this.primero) {
+          section = this.primero;
+          doc = { ...doc, section };
+        }
+        text = doc.text;
         super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
-        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+        if (typeof consulta !== "string") return super.search(consulta, opciones);
+        // Primero, el apartado que explica el término: lo lleva en el título o lo
+        // menciona varias veces, en el orden del libro. Al final, resúmenes,
+        // ejercicios y respuestas
+        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+        const termino = simple(consulta).trim();
+        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+        const puntaje = ({ item }) => {
+          const { title = "", section = "", text = "" } = item;
+          const menciones = simple(text).match(palabra)?.length ?? 0;
+          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+        };
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+          .map((resultado) => [puntaje(resultado), resultado])
+          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+          .slice(0, opciones?.limit)
+          .map(([, resultado]) => resultado);
       }
     };
   }
@@ -2816,6 +2862,158 @@ Agresti, Alan. 2018. <em>Statistical methods for the social sciences</em>. Fifth
     window.MathJax?.startup?.promise?.then(ajustar);
   });
   celular.addEventListener("change", ajustar);
+})();
+</script>
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">

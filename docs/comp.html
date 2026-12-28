@@ -8,6 +8,18 @@
 
 
 <title>7&nbsp; Comparación de grupos – R para el análisis de datos</title>
+<meta name="description" content="Pruebas t, ANOVA, chi-cuadrado y métodos no paramétricos.">
+<link rel="canonical" href="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/comp.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="R para el análisis de datos">
+<meta property="og:title" content="Comparación de grupos, R para el análisis de datos">
+<meta property="og:description" content="Pruebas t, ANOVA, chi-cuadrado y métodos no paramétricos.">
+<meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/comp.html">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -102,23 +114,24 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-4.0.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-4.0.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -414,7 +427,7 @@ window.Quarto = {
 <div id="fig-elegir-prueba" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-elegir-prueba-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-elegir-prueba-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1380" alt="Esquema de decisión. Si la variable respuesta es numérica se comparan medias: prueba t con dos grupos, prueba t pareada con las mismas personas en dos momentos y ANOVA con tres grupos o más. Si es categórica se comparan proporciones: prueba z con dos grupos y chi-cuadrado con varias categorías." src="comp_files/figure-html/fig-elegir-prueba-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-elegir-prueba-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.1: Pruebas del capítulo según la variable respuesta y los grupos que se comparan
@@ -441,7 +454,7 @@ Figura&nbsp;7.1: Pruebas del capítulo según la variable respuesta y los grupos
 <div id="fig-diferencia-muestral" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-diferencia-muestral-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-diferencia-muestral-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1245" alt="En las cinco muestras, la media de los hombres es mayor que la de las mujeres, pero la diferencia cambia: 2.9, 3.7, 2.8, 2.9 y 1.6 horas." src="comp_files/figure-html/fig-diferencia-muestral-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diferencia-muestral-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.2: Media de horas de ocio de mujeres y hombres en cinco muestras de 20 personas por grupo, y diferencia entre ambas (simulación)
@@ -498,7 +511,7 @@ X1 0.23</code></pre>
 <div id="fig-ocio-caja" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ocio-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-ocio-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="807" alt="Dos diagramas de caja. La mediana de las mujeres está en 12 horas y la de los hombres, en 15. Cada grupo tiene un valor atípico." src="comp_files/figure-html/fig-ocio-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ocio-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.3: Horas de ocio semanales por género
@@ -546,7 +559,7 @@ Figura&nbsp;7.3: Horas de ocio semanales por género
 <div id="fig-ocio-diferencia" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ocio-diferencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-ocio-diferencia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Dos curvas que se superponen en parte. La media de las mujeres es 12.1 horas y la de los hombres, 15.7. La diferencia es 3.6 horas." src="comp_files/figure-html/fig-ocio-diferencia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ocio-diferencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.4: Distribución de las horas de ocio y diferencia entre las medias
@@ -643,7 +656,7 @@ EE = \sqrt{(se_1)^2 + (se_2)^2} = \sqrt{\left(\frac{s_1}{\sqrt{n_1}}\right)^2 + 
 <div id="fig-ic-ocio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ic-ocio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-ic-ocio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Curva normal centrada en la diferencia observada, 3.6 horas. El intervalo va de 2.93 a 4.27 y no incluye el cero." src="comp_files/figure-html/fig-ic-ocio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ic-ocio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.5: Intervalo de confianza del 95 % para la diferencia de medias
@@ -784,7 +797,7 @@ t = \frac{3.6}{0.338} \approx 10.66
 <div id="fig-nula-ocio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nula-ocio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-nula-ocio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Curva centrada en cero, con zonas de rechazo debajo de -0.67 y encima de 0.67. La diferencia observada, 3.6, está muy lejos a la derecha." src="comp_files/figure-html/fig-nula-ocio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-ocio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.6: Distribución nula de la diferencia de medias (<span class="math inline">\(H_0\)</span>: no hay diferencia)
@@ -819,7 +832,7 @@ Figura&nbsp;7.6: Distribución nula de la diferencia de medias (<span class="mat
 <p>La prueba nos proporciona el <strong>valor p</strong>, que representa la probabilidad de obtener una diferencia tan extrema como la observada si la hipótesis nula <span class="math inline">\(H_0\)</span> fuera cierta. Del capítulo anterior, sabemos que el valor está directamente relacionado con el <strong>estadístico t</strong>, ya que <strong>a mayor valor absoluto de t, menor será el valor p, lo que indica que la diferencia observada es menos probable bajo</strong> <span class="math inline">\(H_0\)</span>. En este caso, el <strong>valor p es menor que</strong> <span class="math inline">\(\alpha = 0.05\)</span> (<span class="math inline">\(3.04 \times 10^{-21}\)</span>), por lo que rechazamos <span class="math inline">\(H_0\)</span> y concluimos que la diferencia en las horas de ocio entre hombres y mujeres es <strong>estadísticamente significativa</strong>.</p>
 <p>Además, esta conclusión ya se podía intuir desde la construcción del <strong>intervalo de confianza</strong>, donde observamos que los hombres tienen entre <strong>2.9 y 4.3 horas más de ocio semanal</strong> que las mujeres y, crucialmente, el intervalo <strong>no incluía el 0</strong>, lo que indicaba una diferencia significativa. El contraste de hipótesis nos ayuda a formalizar esta interpretación, permitiéndonos afirmar que esta diferencia <strong>no puede atribuirse únicamente al azar</strong>, lo que sugiere que el <strong>género está asociado a las horas de ocio</strong>. Asociado no quiere decir que sea la causa: la prueba nos dice que hay una diferencia, no por qué existe.</p>
 <p>En la siguiente simulación puedes cambiar la diferencia entre los grupos, su dispersión y el número de personas, y ver cuándo se rechaza <span class="math inline">\(H_0\)</span>. Empieza con una diferencia de 1.5 horas y 20 personas por grupo. Luego sube a 40 personas, sin mover la diferencia.</p>
-<section class="datafora" id="datafora-comparar-medias" data-sim="comparar-medias" data-titulo="Comparación de dos medias" data-resultados="[[&quot;20 personas por grupo&quot;,&quot;&quot;],[&quot;40 personas por grupo&quot;,&quot;?n=40&quot;]]"><p>Datáfora interactiva: Comparación de dos medias. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-comparar-medias" data-sim="comparar-medias" data-titulo="Comparación de dos medias" data-resultados="[[&quot;20 personas por grupo&quot;,&quot;&quot;],[&quot;40 personas por grupo&quot;,&quot;?n=40&quot;]]"><p>Datáfora interactiva: Comparación de dos medias. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>La diferencia es la misma, pero el valor p pasa de 0.122 a 0.028, porque el error estándar baja de 0.95 a 0.67 horas. Con 20 personas por grupo no se rechazaba <span class="math inline">\(H_0\)</span>, y eso no demostraba que los dos grupos fueran iguales: la muestra era pequeña para detectar una diferencia de ese tamaño. Con el botón <em>Usar datos del capítulo</em> puedes ver qué tan lejos de 0 está la diferencia de nuestro ejemplo.</p>
 </section>
 </section>
@@ -878,7 +891,7 @@ $ apoyo &lt;chr&gt; "sí", "no", "sí", "no", "no", "sí", "sí", "no", "sí", "
 <div id="fig-apoyo-zona" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-apoyo-zona-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-apoyo-zona-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Dos barras apiladas. En la zona rural, el 46.7% apoya. En la zona urbana, el 70.5%." src="comp_files/figure-html/fig-apoyo-zona-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-apoyo-zona-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.7: Proporción de apoyo por zona
@@ -1050,7 +1063,7 @@ attr(,"conf.level")
 <div id="fig-ic-apoyo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ic-apoyo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-ic-apoyo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Curva normal centrada en la diferencia observada, 0.238. El intervalo va de 0.137 a 0.340 y no incluye el cero." src="comp_files/figure-html/fig-ic-apoyo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ic-apoyo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.8: Intervalo de confianza del 95 % para la diferencia de proporciones
@@ -1060,7 +1073,7 @@ Figura&nbsp;7.8: Intervalo de confianza del 95 % para la diferencia de proporcio
 </div>
 </div>
 <p>¿Y si hubiéramos entrevistado a menos personas? La siguiente simulación empieza con nuestros datos. Reduce las dos muestras a 50 personas y después a 20, y observa si el intervalo de la diferencia incluye el 0.</p>
-<section class="datafora" id="datafora-comparar-proporciones" data-sim="comparar-proporciones" data-titulo="Comparación de dos proporciones" data-resultados="[[&quot;50 personas por zona&quot;,&quot;?na=50&amp;nb=50&quot;],[&quot;20 personas por zona&quot;,&quot;?na=20&amp;nb=20&quot;]]"><p>Datáfora interactiva: Comparación de dos proporciones. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-comparar-proporciones" data-sim="comparar-proporciones" data-titulo="Comparación de dos proporciones" data-resultados="[[&quot;50 personas por zona&quot;,&quot;?na=50&amp;nb=50&quot;],[&quot;20 personas por zona&quot;,&quot;?na=20&amp;nb=20&quot;]]"><p>Datáfora interactiva: Comparación de dos proporciones. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con 50 personas por zona, los intervalos de las dos zonas se superponen, pero el de la diferencia no incluye el 0 y el valor p es 0.015. <strong>Para comparar dos grupos se mira el intervalo de la diferencia, no si los intervalos de cada grupo se superponen</strong>. Con 20 personas por zona, la diferencia es parecida (25 puntos), pero su intervalo va de -4.6 a 54.6 puntos. Ese resultado no demuestra que el apoyo sea igual: la muestra es demasiado pequeña para saberlo.</p>
 </section>
 <section id="contraste-de-hipótesis-para-la-diferencia-de-proporciones" class="level3" data-number="7.2.2">
@@ -1260,7 +1273,7 @@ p_0 \pm z \cdot se_0.
 <div id="fig-nula-apoyo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nula-apoyo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-nula-apoyo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Curva centrada en cero, con zonas de rechazo debajo de -0.103 y encima de 0.103. La diferencia observada, 0.238, está en la zona de rechazo de la derecha." src="comp_files/figure-html/fig-nula-apoyo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-apoyo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.9: Distribución nula de la diferencia de proporciones (<span class="math inline">\(H_0\)</span>: no hay diferencia)
@@ -1322,7 +1335,7 @@ $ después    &lt;dbl&gt; 53, 56, 78, 67, 60, 88, 57, 47, 35, 32, 76, 60, 62, 5�
 <div id="fig-puntajes" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-puntajes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-puntajes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Dos diagramas de caja. La mediana es cercana a 47 antes del programa y a 60 después." src="comp_files/figure-html/fig-puntajes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puntajes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.10: Puntajes antes y después del programa
@@ -1336,7 +1349,7 @@ Figura&nbsp;7.10: Puntajes antes y después del programa
 <div id="fig-puntajes-pares" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-puntajes-pares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-puntajes-pares-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="A la izquierda, una línea por estudiante entre su puntaje de antes y el de después. La mayoría sube, y el promedio pasa de 48.4 a 57.7. A la derecha, el histograma de las diferencias, con una media de 9.3 puntos y unos pocos valores negativos." src="comp_files/figure-html/fig-puntajes-pares-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puntajes-pares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.11: Cambio de cada estudiante y distribución de las diferencias. La línea magenta une los promedios
@@ -1445,7 +1458,7 @@ IC = (7.07, 11.53)
 <p>Dado que el <strong>valor p es menor que</strong> <span class="math inline">\(\alpha = 0.05\)</span>, tenemos evidencia suficiente para concluir que <strong>los puntajes subieron, en promedio, después de la intervención educativa</strong>. La consistencia entre la prueba de hipótesis y el intervalo de confianza refuerza la conclusión de que el cambio no se explica solo por el azar.</p>
 <p>Esto no basta para decir que el programa causó la mejora. Como no tenemos un grupo que no lo haya recibido, no sabemos cuánto habrían subido las notas de todos modos, por ejemplo por la práctica o por el paso del tiempo.</p>
 <p>¿Qué pasaría si olvidamos que son los mismos estudiantes? En la siguiente simulación están sus puntajes. Cambia la prueba de <em>Relacionadas</em> a <em>Independientes</em> y compara el error estándar.</p>
-<section class="datafora" id="datafora-muestras-relacionadas" data-sim="muestras-relacionadas" data-titulo="Muestras relacionadas" data-resultados="[[&quot;Muestras relacionadas&quot;,&quot;&quot;],[&quot;Muestras independientes&quot;,&quot;?analisis=grupos&quot;]]"><p>Datáfora interactiva: Muestras relacionadas. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-muestras-relacionadas" data-sim="muestras-relacionadas" data-titulo="Muestras relacionadas" data-resultados="[[&quot;Muestras relacionadas&quot;,&quot;&quot;],[&quot;Muestras independientes&quot;,&quot;?analisis=grupos&quot;]]"><p>Datáfora interactiva: Muestras relacionadas. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>La diferencia de medias es la misma, 9.3 puntos, pero el error estándar pasa de 1.11 a 2.56. La prueba para muestras independientes incluye cuánto difieren los estudiantes entre sí, y aquí solo interesa cuánto cambió cada uno. <strong>La prueba se elige por la forma en que se recogieron los datos</strong>: si cada persona tiene dos mediciones, las muestras están relacionadas.</p>
 </section>
 <section id="comparación-de-múltiples-grupos" class="level2" data-number="7.4">
@@ -1453,7 +1466,7 @@ IC = (7.07, 11.53)
 <p>Perfecto, ya sabemos que para comparar las medias de <strong>dos grupos</strong> usamos la <strong>prueba t</strong>. Pero, ¿qué sucede cuando tenemos <strong>más de dos grupos</strong>?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/flor/flor-compara-grupos.png" class="img-fluid figure-img" style="width:80.0%"></p>
+<p><img loading="lazy" width="1200" height="1200" alt="Flor, pensativa y con una taza en la mano, mira una pizarra con los grupos A, B y C unidos por líneas, y con gráficos y notas alrededor." src="images/web/flor/flor-compara-grupos.webp" class="img-fluid figure-img" style="width:80.0%"></p>
 <figcaption>Comparar varios grupos requiere mirar cada par</figcaption>
 </figure>
 </div>
@@ -1512,7 +1525,7 @@ Tabla&nbsp;7.2: Escala de satisfacción laboral
 <div id="fig-pruebas-multiples" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pruebas-multiples-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-pruebas-multiples-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1133" alt="Con dos sectores hay 1 prueba y la probabilidad es 5%. Con tres hay 3 pruebas y es 14%. Con cinco hay 10 pruebas y es 40%." src="comp_files/figure-html/fig-pruebas-multiples-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pruebas-multiples-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.12: Comparaciones de dos en dos entre dos, tres y cinco sectores, y probabilidad de cometer al menos un error tipo I si las pruebas fueran independientes, con <span class="math inline">\(\alpha = 0.05\)</span>
@@ -1534,7 +1547,7 @@ F = \frac{\text{Variabilidad entre grupos}}{\text{Variabilidad dentro de los gru
 <div id="fig-descomposicion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-descomposicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-descomposicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1222" alt="Puntos con la satisfacción de cada persona, de 0 a 10, en cinco sectores. La media más baja es la de Manufactura y la más alta, la de Salud. Dos flechas separan la distancia de una persona: de la media general a la media de su sector, y de esa media a su valor." src="comp_files/figure-html/fig-descomposicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-descomposicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.13: Satisfacción de los empleados de cinco sectores. Las líneas magenta marcan la media de cada sector
@@ -1548,7 +1561,7 @@ Figura&nbsp;7.13: Satisfacción de los empleados de cinco sectores. Las líneas 
 <div id="fig-anova-variabilidad" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-anova-variabilidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-anova-variabilidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Dos paneles con tres grupos y las mismas medias. Si los puntos están cerca de su media, los grupos se distinguen y F es 48.0. Si están muy dispersos, los grupos se superponen y F es 1.6." src="comp_files/figure-html/fig-anova-variabilidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-anova-variabilidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.14: Tres grupos con las mismas medias y distinta variabilidad dentro de ellos (datos simulados). La línea discontinua marca la media general
@@ -1558,7 +1571,7 @@ Figura&nbsp;7.14: Tres grupos con las mismas medias y distinta variabilidad dent
 </div>
 </div>
 <p>En la siguiente simulación puedes cambiar la variación entre los sectores y dentro de ellos, y ver cómo responde el estadístico F. Baja la desviación dentro de cada sector de 1.4 a 0.8, sin mover la diferencia entre ellos.</p>
-<section class="datafora" id="datafora-anova" data-sim="anova" data-titulo="ANOVA" data-resultados="[[&quot;Desviación dentro del sector: 1.4&quot;,&quot;&quot;],[&quot;Desviación dentro del sector: 0.8&quot;,&quot;?dentro=0.8&quot;]]"><p>Datáfora interactiva: ANOVA. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-anova" data-sim="anova" data-titulo="ANOVA" data-resultados="[[&quot;Desviación dentro del sector: 1.4&quot;,&quot;&quot;],[&quot;Desviación dentro del sector: 0.8&quot;,&quot;?dentro=0.8&quot;]]"><p>Datáfora interactiva: ANOVA. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Las cinco medias siguen en el mismo lugar, pero F pasa de 3.4 a 10.4. El numerador no cambió y el denominador es menor. Las mismas diferencias entre sectores se distinguen mejor cuando las personas de cada sector se parecen más entre sí.</p>
 <p>La distribución F tiene características particulares que la hacen adecuada para comparar varianzas y analizar relaciones entre grupos. Por un lado, la distribución F <strong>siempre toma valores positivos</strong>. Esto ocurre porque se construye a partir de la razón de dos varianzas, y una varianza nunca puede ser negativa. Por esta razón, su forma es asimétrica y se extiende hacia la derecha, lo que significa que valores grandes de F indican una mayor diferencia entre los grupos analizados.</p>
 <p>Otra propiedad importante es que la forma de la distribución F <strong>cambia según los grados de libertad</strong>. En cada prueba ANOVA, hay dos conjuntos de grados de libertad: uno asociado a la variabilidad entre los grupos y otro a la variabilidad dentro de los grupos. A medida que aumentan los grados de libertad, la distribución F se va pareciendo más a una distribución normal, pero sigue siendo asimétrica.</p>
@@ -1567,7 +1580,7 @@ Figura&nbsp;7.14: Tres grupos con las mismas medias y distinta variabilidad dent
 <div id="fig-distribucion-f" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-distribucion-f-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-distribucion-f-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1301" alt="Cuatro curvas asimétricas que empiezan en cero. Con 2 y 20 grados de libertad, la curva desciende desde el inicio. Con 50 y 200 es alta, angosta y está centrada cerca de 1." src="comp_files/figure-html/fig-distribucion-f-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-distribucion-f-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.15: Distribución F según los grados de libertad entre grupos y dentro de los grupos
@@ -1639,7 +1652,7 @@ $ nivel_satisfaccion &lt;dbl&gt; 7, 9, 0, 9, 5, 4, 5, 9, 0, 10, 6, 7, 6, 2, 9,�
 <div id="fig-satisfaccion-sector" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-satisfaccion-sector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-satisfaccion-sector-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Cinco diagramas de caja. Manufactura tiene la mediana más baja, 2, y los valores menos dispersos. Finanzas tiene 4, Educación y Tecnología, 5, y Salud, la más alta, 6.5." src="comp_files/figure-html/fig-satisfaccion-sector-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-satisfaccion-sector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.16: Satisfacción laboral por sector económico
@@ -1684,7 +1697,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <p>Ojo, el resultado del ANOVA nos indica que <strong>existen diferencias significativas en la satisfacción laboral entre los sectores</strong>, pero no nos dice <strong>qué sectores son distintos entre sí</strong> ni <strong>cómo esas diferencias afectan al resto de los grupos</strong>. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.</p>
 <p>Para profundizar en estos resultados, necesitamos una <strong>prueba posterior</strong> (<em>post hoc</em>), como la <strong>prueba de Tukey</strong>, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.</p>
 <p>¿Por qué hace falta ajustar los valores p? En la siguiente simulación hay cinco sectores que tienen la misma satisfacción media en la población, así que cualquier diferencia significativa es un error tipo I. Mira cuántos de los 100 estudios encuentran al menos una y después cambia el ajuste a <em>Tukey</em>.</p>
-<section class="datafora" id="datafora-comparaciones-multiples" data-sim="comparaciones-multiples" data-titulo="Comparaciones múltiples" data-resultados="[[&quot;Sin ajuste&quot;,&quot;&quot;],[&quot;Con el ajuste de Tukey&quot;,&quot;?ajuste=tukey&quot;]]"><p>Datáfora interactiva: Comparaciones múltiples. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-comparaciones-multiples" data-sim="comparaciones-multiples" data-titulo="Comparaciones múltiples" data-resultados="[[&quot;Sin ajuste&quot;,&quot;&quot;],[&quot;Con el ajuste de Tukey&quot;,&quot;?ajuste=tukey&quot;]]"><p>Datáfora interactiva: Comparaciones múltiples. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con cinco sectores hay 10 comparaciones. Cada una tiene un 5% de probabilidad de error tipo I, pero la probabilidad de cometer al menos uno en todo el conjunto es de 28.1%. Agregar personas no lo resuelve, porque depende sobre todo del número de comparaciones. Con el ajuste de Tukey, esa probabilidad vuelve a 5%. <strong>Cuando un informe presenta solo la comparación que resultó significativa, pregunta cuántas se hicieron.</strong></p>
 <p>Ahora aplicamos la prueba a nuestros datos.</p>
 <div class="cell" data-layout-align="center">
@@ -1714,7 +1727,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <div id="fig-tukey" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-tukey-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-tukey-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Diez intervalos, uno por cada par de sectores. Cuatro no incluyen el cero: Salud, Tecnología y Educación frente a Manufactura, y Salud frente a Finanzas. Los otros seis sí lo incluyen." src="comp_files/figure-html/fig-tukey-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tukey-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.17: Diferencia entre las medias de cada par de sectores, con el intervalo de confianza del 95 % de la prueba de Tukey
@@ -1810,7 +1823,7 @@ $ tipo_empleo     &lt;chr&gt; "Formal", "Formal", "Informal", "Formal", "Forma�
 <div id="fig-empleo-educacion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-empleo-educacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-empleo-educacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Tres barras apiladas. El empleo informal es cerca de 59% con educación básica, 48% con media y 41% con superior." src="comp_files/figure-html/fig-empleo-educacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-empleo-educacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.18: Tipo de empleo según el nivel educativo
@@ -1836,7 +1849,7 @@ Donde:</p>
 <div id="fig-observados-esperados" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-observados-esperados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-observados-esperados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1301" alt="Pares de barras con las personas observadas y las esperadas. En el empleo formal hay 15 personas menos de las esperadas con educación básica, 3 más con media y 12 más con superior. En el informal, las diferencias son las contrarias." src="comp_files/figure-html/fig-observados-esperados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-observados-esperados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.19: Personas observadas y esperadas en cada combinación. En magenta, la diferencia entre ambas
@@ -1851,7 +1864,7 @@ Figura&nbsp;7.19: Personas observadas y esperadas en cada combinación. En magen
 <div id="fig-aporte-chi" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aporte-chi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-aporte-chi-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1514" alt="Tabla de seis casillas con figuras de personas. Las que más aportan son las de educación básica, con 2.87 y 2.97, y las de superior, con 2.10 y 2.17. Las de media aportan 0.09 cada una. La suma es 10.28." src="comp_files/figure-html/fig-aporte-chi-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aporte-chi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.20: Diferencia entre las personas observadas y las esperadas en cada combinación, y su aporte a <span class="math inline">\(\chi^2\)</span>. Cada figura equivale a unas cinco personas
@@ -1865,7 +1878,7 @@ Figura&nbsp;7.20: Diferencia entre las personas observadas y las esperadas en ca
 <div id="fig-chi-cuadrado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-chi-cuadrado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-chi-cuadrado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1301" alt="Cuatro curvas asimétricas. Con 1 grado de libertad, la curva desciende desde cero. Con 3, 6 y 10, el máximo se desplaza a la derecha y la curva se vuelve más baja y ancha." src="comp_files/figure-html/fig-chi-cuadrado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-chi-cuadrado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.21: Distribución chi-cuadrado según los grados de libertad
@@ -1911,7 +1924,7 @@ Figura&nbsp;7.21: Distribución chi-cuadrado según los grados de libertad
 </p>
 <p>El <strong>valor p de 0.00585</strong> es menor que <strong>0.05</strong>. Por lo tanto, <strong>rechazamos la hipótesis nula</strong> y concluimos que <strong>el nivel educativo y el tipo de empleo no son independientes</strong>. Es decir, una asociación como la que vemos entre el nivel educativo y el tipo de empleo <strong>difícilmente se explica solo por el azar</strong>. En el análisis descriptivo observamos que en los niveles <strong>medio y superior</strong>, hay una mayor proporción de empleo formal en comparación con el nivel básico, lo que nos indica que <strong>a mayor nivel educativo, mayor es la proporción de personas con empleo formal</strong>.</p>
 <p>En la siguiente simulación puedes cambiar los porcentajes de cada nivel educativo y comparar los conteos observados con los esperados. Empieza con los datos del ejemplo, así que verás el mismo <span class="math inline">\(\chi^2\)</span> que acabamos de calcular. Reduce la muestra de 500 a 200 personas sin mover los porcentajes. ¿Seguirías rechazando la hipótesis nula?</p>
-<section class="datafora" id="datafora-chi-cuadrado" data-sim="chi-cuadrado" data-titulo="Chi-cuadrado" data-resultados="[[&quot;500 personas&quot;,&quot;&quot;],[&quot;200 personas&quot;,&quot;?n=200&quot;]]"><p>Datáfora interactiva: Chi-cuadrado. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-chi-cuadrado" data-sim="chi-cuadrado" data-titulo="Chi-cuadrado" data-resultados="[[&quot;500 personas&quot;,&quot;&quot;],[&quot;200 personas&quot;,&quot;?n=200&quot;]]"><p>Datáfora interactiva: Chi-cuadrado. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con los mismos porcentajes y 200 personas, <span class="math inline">\(\chi^2\)</span> baja de 10.28 a 3.72 y el valor p sube a 0.156, así que ya no la rechazamos. Si los porcentajes no cambian, el estadístico crece con el tamaño de la muestra. Por eso, un <span class="math inline">\(\chi^2\)</span> grande no indica que la relación sea fuerte: para saberlo hay que comparar los porcentajes de cada nivel educativo.</p>
 </section>
 </section>
@@ -1931,7 +1944,7 @@ Figura&nbsp;7.21: Distribución chi-cuadrado según los grados de libertad
 <div id="fig-varianzas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-varianzas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-varianzas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Dos paneles con tres grupos de la misma media. En el primero, las desviaciones son parecidas: 1.0, 1.1 y 0.9. En el segundo aumentan de un grupo a otro: 0.4, 1.1 y 2.4." src="comp_files/figure-html/fig-varianzas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-varianzas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.22: Grupos con varianzas similares y distintas (datos simulados). Cada banda abarca una desviación estándar (DE) a cada lado de la media
@@ -1968,7 +1981,7 @@ F = 15.523, num df = 4.000, denom df = 70.508, p-value =
 </div>
 <p>El valor p sigue siendo muy pequeño, así que nuestra conclusión no cambia: al menos un sector tiene una satisfacción media distinta. Revisar los supuestos no siempre cambia el resultado, pero nos permite confiar en él.</p>
 <p>¿Cuándo importa que las varianzas sean distintas? En la siguiente simulación hay 1000 estudios de dos grupos que tienen la misma media en la población. Con 25 personas en cada grupo, el error tipo I de la prueba t clásica está cerca del 5% esperado. Cambia los tamaños a 45 en el grupo A y 10 en el grupo B, que es el más disperso, y después elige la prueba de <em>Welch</em>.</p>
-<section class="datafora" id="datafora-varianzas" data-sim="varianzas" data-titulo="Prueba t clásica y de Welch" data-resultados="[[&quot;Prueba clásica con 45 y 10 personas&quot;,&quot;?na=45&amp;nb=10&quot;],[&quot;Prueba de Welch con 45 y 10 personas&quot;,&quot;?na=45&amp;nb=10&amp;prueba=welch&quot;]]"><p>Datáfora interactiva: Prueba t clásica y de Welch. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-varianzas" data-sim="varianzas" data-titulo="Prueba t clásica y de Welch" data-resultados="[[&quot;Prueba clásica con 45 y 10 personas&quot;,&quot;?na=45&amp;nb=10&quot;],[&quot;Prueba de Welch con 45 y 10 personas&quot;,&quot;?na=45&amp;nb=10&amp;prueba=welch&quot;]]"><p>Datáfora interactiva: Prueba t clásica y de Welch. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con 45 y 10 personas, la prueba clásica comete un error tipo I en 28.0% de los estudios, y la de Welch en 5.8%. <strong>Las varianzas distintas importan sobre todo cuando los grupos también tienen tamaños distintos</strong>. Por eso <code>t.test()</code> usa la corrección de Welch por defecto, y conviene informar cuántas personas hay en cada grupo y su desviación estándar.</p>
 </section>
 <section id="pruebas-no-paramétricas" class="level2" data-number="7.6">
@@ -1982,7 +1995,7 @@ F = 15.523, num df = 4.000, denom df = 70.508, p-value =
 <div id="fig-rangos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rangos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-rangos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1144" alt="Seis valores ordenados, con su rango del 1 al 6. Al cambiar el 24 por un 90, la media del grupo B pasa de 20.3 a 42.3, y la suma de sus rangos sigue en 14." src="comp_files/figure-html/fig-rangos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rangos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.23: Valores y rangos de dos grupos. El valor extremo cambia la media, pero no los rangos
@@ -2023,13 +2036,13 @@ La prueba U de Mann-Whitney se usa como alternativa a la prueba t para muestras 
 <div class="resultado"><table data-quarto-disable-processing="true"><thead>
 <tr><th class="num">statistic<span>&lt;dbl&gt;</span></th><th class="num">p.value<span>&lt;dbl&gt;</span></th><th>method<span>&lt;chr&gt;</span></th><th>alternative<span>&lt;chr&gt;</span></th></tr>
 </thead><tbody>
-<tr><td class="num">8563</td><td class="num">2.08e-18</td><td>Wilcoxon rank sum test with continu...</td><td>two.sided</td></tr>
+<tr><td class="num">8563</td><td class="num">0</td><td>Wilcoxon rank sum test with continu...</td><td>two.sided</td></tr>
 </tbody></table>
 <p>1 fila y 4 columnas</p></div>
 </div>
 </div>
 <p>En la siguiente simulación hay seis personas por grupo. Suma horas al valor más alto y observa el valor p de la prueba t. Después cambia a <em>Mann-Whitney</em> y repite el recorrido.</p>
-<section class="datafora" id="datafora-rangos" data-sim="rangos" data-titulo="Valores y rangos" data-resultados="[[&quot;Prueba t con un valor extremo&quot;,&quot;?extra=60&quot;],[&quot;Mann-Whitney con un valor extremo&quot;,&quot;?extra=60&amp;prueba=rangos&quot;]]"><p>Datáfora interactiva: Valores y rangos. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-rangos" data-sim="rangos" data-titulo="Valores y rangos" data-resultados="[[&quot;Prueba t con un valor extremo&quot;,&quot;?extra=60&quot;],[&quot;Mann-Whitney con un valor extremo&quot;,&quot;?extra=60&amp;prueba=rangos&quot;]]"><p>Datáfora interactiva: Valores y rangos. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Al sumar 60 horas a una sola persona, la diferencia de medias aumenta de 7.2 a 17.2 horas, pero el valor p de la prueba t también aumenta, de 0.019 a 0.196, porque el error estándar crece más que la diferencia. En la prueba de Mann-Whitney el valor p sigue en 0.026, porque esa persona ya tenía el rango más alto. <strong>Un resultado que cambia por una sola persona debe informarse con esa advertencia</strong>, y antes de elegir la prueba conviene revisar si el valor extremo es un error de registro.</p>
 <p><strong>3. Comparación entre Más de Dos Grupos: Prueba de Kruskal-Wallis</strong><br>
 Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque son pequeños y no se cumple la normalidad, usamos la <strong>prueba de Kruskal-Wallis</strong>. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.</p>
@@ -2116,7 +2129,7 @@ Cuando se comparan proporciones en dos grupos, las pruebas de Fisher o Chi-cuadr
 </div>
 </div>
 <p>¿Cuándo conviene la prueba de Fisher? En la siguiente simulación hay 10 personas por zona: 8 apoyan la propuesta en la urbana y 3 en la rural. Compara los valores p de las dos pruebas y después sube a 20 personas por zona.</p>
-<section class="datafora" id="datafora-prueba-fisher" data-sim="prueba-fisher" data-titulo="Prueba exacta de Fisher" data-resultados="[[&quot;10 personas por zona&quot;,&quot;&quot;],[&quot;20 personas por zona&quot;,&quot;?n=20&quot;]]"><p>Datáfora interactiva: Prueba exacta de Fisher. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-prueba-fisher" data-sim="prueba-fisher" data-titulo="Prueba exacta de Fisher" data-resultados="[[&quot;10 personas por zona&quot;,&quot;&quot;],[&quot;20 personas por zona&quot;,&quot;?n=20&quot;]]"><p>Datáfora interactiva: Prueba exacta de Fisher. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con 10 personas por zona, el valor p es 0.070 con la prueba de Fisher y 0.025 con chi-cuadrado sin corrección, así que llevan a decisiones distintas. El menor conteo esperado es 4.5, y la aproximación de chi-cuadrado es confiable cuando todos los conteos esperados son de al menos 5. Con 20 personas, los valores son 0.004 y 0.001, y la decisión es la misma. <strong>Con pocos casos se usa la prueba de Fisher, y esa elección se hace a partir de los conteos esperados, no del valor p que se obtiene</strong>.</p>
 <div id="tbl-alternativas" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2187,7 +2200,7 @@ Tabla&nbsp;7.3: Pruebas paramétricas y sus alternativas no paramétricas
 <div id="fig-esquema-bootstrap" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-esquema-bootstrap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-esquema-bootstrap-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="976" alt="Una muestra de cinco estaturas con media de 168.0. De ella se extraen tres remuestras con reemplazo, con medias de 166.4, 170.6 y 169.0. Al repetir el proceso se obtienen miles de medias." src="comp_files/figure-html/fig-esquema-bootstrap-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-esquema-bootstrap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.24: Remuestreo con reemplazo de una muestra de cinco estaturas. Algunas se repiten y otras no aparecen
@@ -2197,7 +2210,7 @@ Figura&nbsp;7.24: Remuestreo con reemplazo de una muestra de cinco estaturas. Al
 </div>
 </div>
 <p>En la siguiente simulación puedes extraer remuestras de una muestra de estaturas y ver cómo se forma el intervalo. Empieza con 12 personas y agrega remuestras hasta pasar de mil. Luego cambia la muestra a 50 personas. ¿Qué hace más angosto al intervalo, tener más remuestras o tener más personas?</p>
-<section class="datafora" id="datafora-bootstrap" data-sim="bootstrap" data-titulo="Bootstrap" data-resultados="[[&quot;12 personas, 1000 remuestras&quot;,&quot;?total=1000&quot;],[&quot;50 personas, 1000 remuestras&quot;,&quot;?n=50&amp;total=1000&quot;]]"><p>Datáfora interactiva: Bootstrap. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-bootstrap" data-sim="bootstrap" data-titulo="Bootstrap" data-resultados="[[&quot;12 personas, 1000 remuestras&quot;,&quot;?total=1000&quot;],[&quot;50 personas, 1000 remuestras&quot;,&quot;?n=50&amp;total=1000&quot;]]"><p>Datáfora interactiva: Bootstrap. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con 12 personas, el intervalo mide alrededor de 10 cm y se mantiene casi igual aunque agregues miles de remuestras. Con 50 personas se reduce a unos 5 cm. Las remuestras ayudan a calcular el intervalo con más estabilidad, pero toda la información viene de las personas que medimos.</p>
 <p><strong>Permutación: Pruebas de hipótesis sin distribuciones teóricas</strong></p>
 <p>El <strong>método de permutación</strong> se usa en pruebas de hipótesis cuando queremos evaluar si dos grupos son realmente diferentes o si la diferencia observada es producto del azar. Para ello, redistribuimos aleatoriamente los valores observados entre los grupos y calculamos la diferencia esperada en cada reordenamiento. Esto nos permite generar una <strong>distribución nula</strong>, es decir, una distribución de diferencias bajo la suposición de que <strong>no hay efecto real</strong>.</p>
@@ -2207,7 +2220,7 @@ Figura&nbsp;7.24: Remuestreo con reemplazo de una muestra de cinco estaturas. Al
 <div id="fig-esquema-permutacion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-esquema-permutacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-esquema-permutacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="976" alt="Seis valores con sus grupos A y B, y una diferencia observada de 5.7. Al repartir las etiquetas al azar, las diferencias son -3.0, 1.0 y -1.0. Al repetirlo se obtiene la distribución nula." src="comp_files/figure-html/fig-esquema-permutacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-esquema-permutacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.25: Permutación de las etiquetas de dos grupos. Los valores no cambian de lugar
@@ -2217,7 +2230,7 @@ Figura&nbsp;7.25: Permutación de las etiquetas de dos grupos. Los valores no ca
 </div>
 </div>
 <p>En la siguiente simulación puedes repartir al azar las etiquetas de dos grupos y ver cómo se forma la distribución nula. La diferencia observada es de 2 horas, con 10 personas en cada grupo. Cuenta cuántas permutaciones dan una diferencia igual o mayor, en cualquier sentido.</p>
-<section class="datafora" id="datafora-permutacion" data-sim="permutacion" data-titulo="Prueba de permutación" data-resultados="[[&quot;10 personas por grupo&quot;,&quot;&quot;],[&quot;20 personas por grupo&quot;,&quot;?n=20&quot;]]"><p>Datáfora interactiva: Prueba de permutación. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-permutacion" data-sim="permutacion" data-titulo="Prueba de permutación" data-resultados="[[&quot;10 personas por grupo&quot;,&quot;&quot;],[&quot;20 personas por grupo&quot;,&quot;?n=20&quot;]]"><p>Datáfora interactiva: Prueba de permutación. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>De las primeras 200 permutaciones, 13 llegan a 2 horas o más. Esa proporción, 0.065, es el valor p.&nbsp;Es el mismo razonamiento del capítulo 6: suponemos que <span class="math inline">\(H_0\)</span> es cierta y vemos con qué frecuencia el azar produce un resultado como el nuestro. Aquí la distribución nula sale de los propios datos y no de una fórmula.</p>
 <p><strong>Draw: Simulación de pruebas para proporciones</strong></p>
 <p>Cuando queremos evaluar hipótesis sobre una proporción, el método <strong>draw</strong> nos permite generar una distribución empírica basada en simulaciones de datos bajo la hipótesis nula. En este caso, en lugar de reorganizar los datos existentes (como en la permutación), generamos nuevos valores aleatorios siguiendo un modelo binomial que representa el escenario nulo.</p>
@@ -2226,7 +2239,7 @@ Figura&nbsp;7.25: Permutación de las etiquetas de dos grupos. Los valores no ca
 <div id="fig-esquema-draw" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-esquema-draw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-esquema-draw-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="976" alt="Cada persona apoya con probabilidad 0.5. De esa hipótesis salen tres muestras simuladas de diez personas, con proporciones de 0.4, 0.6 y 0.6." src="comp_files/figure-html/fig-esquema-draw-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-esquema-draw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.26: Simulación de muestras de diez personas con la proporción de la hipótesis nula
@@ -2247,7 +2260,7 @@ Figura&nbsp;7.26: Simulación de muestras de diez personas con la proporción de
 <div id="fig-flujo-infer" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flujo-infer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-flujo-infer-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Cuatro pasos en orden: specify() elige la variable, hypothesize() fija la hipótesis nula, solo en el contraste, generate() crea las muestras simuladas y calculate() obtiene el estadístico de cada una." src="comp_files/figure-html/fig-flujo-infer-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flujo-infer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.27: Funciones de infer y resultado de cada paso
@@ -2323,7 +2336,7 @@ IC_{95\%} \approx [169.3, 171.3]
 <div id="fig-boot-media" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boot-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-boot-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana centrado en 170.3 cm. Los límites del intervalo están en 169.3 y 171.3." src="comp_files/figure-html/fig-boot-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boot-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.28: Distribución bootstrap de la media de alturas. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: media observada
@@ -2354,7 +2367,7 @@ Figura&nbsp;7.28: Distribución bootstrap de la media de alturas. Líneas discon
 <div id="fig-nula-media-sim" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nula-media-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-nula-media-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana centrado en 170 cm. Casi todas las medias están entre 169 y 171." src="comp_files/figure-html/fig-nula-media-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-media-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.29: Distribución nula de la media de alturas en 10 000 simulaciones
@@ -2408,7 +2421,7 @@ Figura&nbsp;7.29: Distribución nula de la media de alturas en 10 000 simulacion
 <div id="fig-nula-media-observada" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nula-media-observada-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-nula-media-observada-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="El mismo histograma. La media observada, 170.3 cm, está muy cerca del centro." src="comp_files/figure-html/fig-nula-media-observada-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-media-observada-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.30: Distribución nula y media observada. Línea discontinua: media bajo la hipótesis nula (170 cm). Línea azul: media observada
@@ -2456,7 +2469,7 @@ Figura&nbsp;7.30: Distribución nula y media observada. Línea discontinua: medi
 <div id="fig-rechazo-media" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rechazo-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-rechazo-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="El mismo histograma con los límites en 169 y 171 cm. La media observada, 170.3, queda entre ellos, fuera de la zona de rechazo." src="comp_files/figure-html/fig-rechazo-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rechazo-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.31: Distribución nula de la media de alturas. Líneas discontinuas: límites de la zona de rechazo. Línea azul: media observada
@@ -2525,7 +2538,7 @@ IC_{95\%} \approx [0.549, 0.651]
 <div id="fig-boot-proporcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boot-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-boot-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana centrado en 0.60. Los límites del intervalo están cerca de 0.55 y 0.65." src="comp_files/figure-html/fig-boot-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boot-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.32: Distribución bootstrap de la proporción de votantes del partido A. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: proporción observada
@@ -2560,7 +2573,7 @@ Figura&nbsp;7.32: Distribución bootstrap de la proporción de votantes del part
 <div id="fig-nula-prop-sim" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nula-prop-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-nula-prop-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana centrado en 0.50. Casi todas las proporciones están entre 0.44 y 0.56." src="comp_files/figure-html/fig-nula-prop-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-prop-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.33: Distribución nula de la proporción de votantes del partido A en 10 000 simulaciones
@@ -2634,7 +2647,7 @@ Figura&nbsp;7.33: Distribución nula de la proporción de votantes del partido A
 <div id="fig-rechazo-proporcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rechazo-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-rechazo-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="El mismo histograma con los límites cerca de 0.45 y 0.55. La proporción observada, 0.60, queda a la derecha, en la zona de rechazo." src="comp_files/figure-html/fig-rechazo-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rechazo-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.34: Distribución nula de la proporción de votantes del partido A. Líneas discontinuas: límites de la zona de rechazo. Línea azul: proporción observada
@@ -2703,7 +2716,7 @@ IC_{95\%} \approx [2.9, 4.3]
 <div id="fig-boot-dif-media" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boot-dif-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-boot-dif-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana centrado en 3.6 horas. Los límites del intervalo están cerca de 2.9 y 4.3." src="comp_files/figure-html/fig-boot-dif-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boot-dif-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.35: Distribución bootstrap de la diferencia de medias. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada
@@ -2735,7 +2748,7 @@ Figura&nbsp;7.35: Distribución bootstrap de la diferencia de medias. Líneas di
 <div id="fig-nula-dif-media-sim" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nula-dif-media-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-nula-dif-media-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana centrado en cero. Casi todas las diferencias están entre -1 y 1 hora." src="comp_files/figure-html/fig-nula-dif-media-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-dif-media-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.36: Distribución nula de la diferencia de medias en 10 000 simulaciones
@@ -2811,7 +2824,7 @@ Figura&nbsp;7.36: Distribución nula de la diferencia de medias en 10 000 simula
 <div id="fig-rechazo-dif-media" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rechazo-dif-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-rechazo-dif-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="El mismo histograma con los límites cerca de -0.8 y 0.8. La diferencia observada, 3.6 horas, está muy lejos a la derecha, en la zona de rechazo." src="comp_files/figure-html/fig-rechazo-dif-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rechazo-dif-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.37: Distribución nula de la diferencia de medias. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada
@@ -2880,7 +2893,7 @@ IC_{95\%} \approx [0.14, 0.34]
 <div id="fig-boot-dif-prop" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boot-dif-prop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-boot-dif-prop-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana centrado cerca de 0.24. Los límites del intervalo están cerca de 0.14 y 0.34." src="comp_files/figure-html/fig-boot-dif-prop-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boot-dif-prop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.38: Distribución bootstrap de la diferencia de proporciones. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada
@@ -2913,7 +2926,7 @@ Figura&nbsp;7.38: Distribución bootstrap de la diferencia de proporciones. Lín
 <div id="fig-nula-dif-prop-sim" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nula-dif-prop-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-nula-dif-prop-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana centrado en cero. Casi todas las diferencias están entre -0.1 y 0.1." src="comp_files/figure-html/fig-nula-dif-prop-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nula-dif-prop-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.39: Distribución nula de la diferencia de proporciones en 10 000 simulaciones
@@ -2989,7 +3002,7 @@ Figura&nbsp;7.39: Distribución nula de la diferencia de proporciones en 10 000 
 <div id="fig-rechazo-dif-prop" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rechazo-dif-prop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-rechazo-dif-prop-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="El mismo histograma con los límites cerca de -0.1 y 0.1. La diferencia observada, 0.238, está a la derecha, en la zona de rechazo." src="comp_files/figure-html/fig-rechazo-dif-prop-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rechazo-dif-prop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.40: Distribución nula de la diferencia de proporciones. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada
@@ -3070,7 +3083,7 @@ attr(,"conf.level")
 <div id="fig-flor-sexo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flor-sexo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="comp_files/figure-html/fig-flor-sexo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="807" alt="Dos barras de 100%. Los hombres que confían algo o mucho en el Congreso son cerca del 6% y las mujeres, cerca del 4%. En los dos grupos, la gran mayoría confía poco o nada." src="comp_files/figure-html/fig-flor-sexo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-sexo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7.41: Confianza en el Congreso según el sexo, Perú, 2023
@@ -3091,11 +3104,11 @@ Figura&nbsp;7.41: Confianza en el Congreso según el sexo, Perú, 2023
 <p>Cuando se analizan <strong>grupos relacionados</strong> (como mediciones antes y después en los mismos individuos), se utilizan pruebas pareadas como la <strong>prueba t para muestras dependientes</strong>, que permite evaluar si un cambio dentro del mismo grupo es estadísticamente significativo.</p>
 <p>Para <strong>comparaciones entre múltiples grupos</strong>, se aplica <strong>ANOVA</strong>, que analiza si existen diferencias entre tres o más grupos en términos de medias. Si el resultado es significativo, se recurre a pruebas posteriores como la de <strong>Tukey</strong> para identificar cuáles grupos difieren. En el caso de variables cualitativas con múltiples categorías, la <strong>prueba de Chi-cuadrado</strong> evalúa la independencia entre dos variables, permitiendo determinar si la distribución de una variable depende de la otra.</p>
 <p>Si los grupos son pequeños y sus datos se alejan de la normalidad, se aplican <strong>pruebas no paramétricas</strong> como <strong>Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn</strong>, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de <strong>remuestreo</strong>, como <strong>bootstrap</strong> y <strong>permutación</strong>, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete <code>infer</code>, permiten obtener resultados estadísticamente robustos en distintos contextos.</p>
-<p><strong>Simulaciones del capítulo:</strong> <a href="comp.html#datafora-comparar-medias"><em>Comparación de dos medias</em></a>, <a href="comp.html#datafora-comparar-proporciones"><em>Comparación de dos proporciones</em></a>, <a href="comp.html#datafora-muestras-relacionadas"><em>Muestras relacionadas</em></a>, <a href="comp.html#datafora-anova"><em>ANOVA</em></a>, <a href="comp.html#datafora-comparaciones-multiples"><em>Comparaciones múltiples</em></a>, <a href="comp.html#datafora-chi-cuadrado"><em>Chi-cuadrado</em></a>, <a href="comp.html#datafora-varianzas"><em>Prueba t clásica y de Welch</em></a>, <a href="comp.html#datafora-rangos"><em>Valores y rangos</em></a>, <a href="comp.html#datafora-prueba-fisher"><em>Prueba exacta de Fisher</em></a>, <a href="comp.html#datafora-bootstrap"><em>Bootstrap</em></a> y <a href="comp.html#datafora-permutacion"><em>Prueba de permutación</em></a>.</p>
+<p><strong>Gráficos interactivos del capítulo:</strong> <a href="comp.html#datafora-comparar-medias"><em>Comparación de dos medias</em></a>, <a href="comp.html#datafora-comparar-proporciones"><em>Comparación de dos proporciones</em></a>, <a href="comp.html#datafora-muestras-relacionadas"><em>Muestras relacionadas</em></a>, <a href="comp.html#datafora-anova"><em>ANOVA</em></a>, <a href="comp.html#datafora-comparaciones-multiples"><em>Comparaciones múltiples</em></a>, <a href="comp.html#datafora-chi-cuadrado"><em>Chi-cuadrado</em></a>, <a href="comp.html#datafora-varianzas"><em>Prueba t clásica y de Welch</em></a>, <a href="comp.html#datafora-rangos"><em>Valores y rangos</em></a>, <a href="comp.html#datafora-prueba-fisher"><em>Prueba exacta de Fisher</em></a>, <a href="comp.html#datafora-bootstrap"><em>Bootstrap</em></a> y <a href="comp.html#datafora-permutacion"><em>Prueba de permutación</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="7.10">
 <h2 data-number="7.10" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">7.10</span> Ejercicios</h2>
-<p>Las respuestas explicadas están en el solucionario, al final del libro.</p>
+<p>Las respuestas explicadas están en el <a href="solucionario.html#capítulo-7-comparación-de-grupos">solucionario</a>, al final del libro.</p>
 <div class="nivel nivel-comprension">
 <span>Comprensión</span><span class="nivel-rango">Ejercicios 1 a 5</span>
 </div>
@@ -3335,11 +3348,44 @@ Couch, Simon P., Andrew P. Bray, Chester Ismay, Evgeni Chasnovski, Benjamin S. B
       add(doc) {
         if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
         // El texto de una sección empieza con su título, que el resultado ya muestra
-        const { section, text } = doc;
+        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+        // está al inicio del texto anterior
+        let { section, text } = doc;
+        if (!doc.href.includes("#")) {
+          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+          section = this.primero;
+          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+        } else if (!section && this.primero) {
+          section = this.primero;
+          doc = { ...doc, section };
+        }
+        text = doc.text;
         super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
-        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+        if (typeof consulta !== "string") return super.search(consulta, opciones);
+        // Primero, el apartado que explica el término: lo lleva en el título o lo
+        // menciona varias veces, en el orden del libro. Al final, resúmenes,
+        // ejercicios y respuestas
+        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+        const termino = simple(consulta).trim();
+        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+        const puntaje = ({ item }) => {
+          const { title = "", section = "", text = "" } = item;
+          const menciones = simple(text).match(palabra)?.length ?? 0;
+          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+        };
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+          .map((resultado) => [puntaje(resultado), resultado])
+          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+          .slice(0, opciones?.limit)
+          .map(([, resultado]) => resultado);
       }
     };
   }
@@ -3546,6 +3592,158 @@ Couch, Simon P., Andrew P. Bray, Chester Ismay, Evgeni Chasnovski, Benjamin S. B
     window.MathJax?.startup?.promise?.then(ajustar);
   });
   celular.addEventListener("change", ajustar);
+})();
+</script>
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">

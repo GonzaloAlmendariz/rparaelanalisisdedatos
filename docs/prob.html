@@ -8,6 +8,18 @@
 
 
 <title>5&nbsp; Probabilidad – R para el análisis de datos</title>
+<meta name="description" content="Distribuciones discretas y continuas, valores z y teorema del límite central.">
+<link rel="canonical" href="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/prob.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="R para el análisis de datos">
+<meta property="og:title" content="Probabilidad, R para el análisis de datos">
+<meta property="og:description" content="Distribuciones discretas y continuas, valores z y teorema del límite central.">
+<meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/prob.html">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -102,23 +114,24 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-4.0.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-4.0.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -413,7 +426,7 @@ En este capítulo, sin embargo, no aplicaremos directamente técnicas inferencia
 <p>Sin embargo, en un texto introductorio como este, lo más valioso es adoptar una forma intuitiva y operativa de pensar la probabilidad que sirva como base. En ese sentido, sugiero partamos de una noción algo más accesible: la <strong>probabilidad como proporción</strong>. Esta idea sugiere que hablar de la probabilidad de un evento es cuantificar cuán probable es su ocurrencia, comparada con todos los resultados posibles. Al lanzar una moneda, la probabilidad de obtener sello es de <span class="math inline">\(\frac{1}{2}\)</span>, lo que equivale a 0.5 o al 50%. Esta proporción puede visualizarse como una fracción de veces que se espera que ocurra el evento a lo largo de múltiples repeticiones del experimento.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/flor/flor-probabilidad.png" class="img-fluid figure-img" style="width:65.0%"></p>
+<p><img loading="lazy" width="1200" height="1200" alt="Flor lanza una moneda al aire delante de dos puertas. Sobre cada puerta dice P = 0.5." src="images/web/flor/flor-probabilidad.webp" class="img-fluid figure-img" style="width:65.0%"></p>
 <figcaption>Cada resultado de la moneda tiene probabilidad 0.5</figcaption>
 </figure>
 </div>
@@ -423,7 +436,7 @@ En este capítulo, sin embargo, no aplicaremos directamente técnicas inferencia
 <div id="fig-moneda" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-moneda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-moneda-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Dos rectángulos iguales, cara y sello, con probabilidad 1/2 cada uno." src="prob_files/figure-html/fig-moneda-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-moneda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.1: Probabilidad de cada resultado al lanzar una moneda. El sello ocupa la mitad del área total
@@ -442,7 +455,7 @@ Figura&nbsp;5.1: Probabilidad de cada resultado al lanzar una moneda. El sello o
 <div id="fig-area-alturas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-area-alturas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-area-alturas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Tres gráficos de la misma distribución de alturas: con barras de 2.5 cm, con barras de 1 cm y con una curva. En los tres está resaltada la zona entre 160 y 170 cm. Cuanto más delgadas son las barras, más se parecen a la curva." src="prob_files/figure-html/fig-area-alturas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-area-alturas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.2: De las barras a la curva. El área magenta es la probabilidad de medir entre 160 y 170 cm
@@ -511,7 +524,7 @@ P(\text{Sacar un 3}) = \frac{\text{Número de resultados favorables}}{\text{Núm
 <div id="fig-dado-10" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dado-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-dado-10-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Seis barras muy desiguales. El 3 y el 6 salieron tres veces, y el 1 no salió ninguna." src="prob_files/figure-html/fig-dado-10-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dado-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.3: Resultados de 10 lanzamientos de un dado. La línea marca la frecuencia esperada
@@ -547,7 +560,7 @@ Figura&nbsp;5.3: Resultados de 10 lanzamientos de un dado. La línea marca la fr
 <div id="fig-dado-100" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dado-100-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-dado-100-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Seis barras más parecidas entre sí. Van de 13 a 21 resultados, alrededor de la línea de la frecuencia esperada." src="prob_files/figure-html/fig-dado-100-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dado-100-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.4: Resultados de 100 lanzamientos de un dado
@@ -583,7 +596,7 @@ Figura&nbsp;5.4: Resultados de 100 lanzamientos de un dado
 <div id="fig-dado-10000" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dado-10000-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-dado-10000-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Seis barras casi iguales, todas muy cerca de la línea de la frecuencia esperada." src="prob_files/figure-html/fig-dado-10000-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dado-10000-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.5: Resultados de 10 000 lanzamientos de un dado
@@ -602,7 +615,7 @@ Figura&nbsp;5.5: Resultados de 10 000 lanzamientos de un dado
 <div id="fig-dado-repetido-10" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dado-repetido-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-dado-repetido-10-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Diez gráficos de barras muy distintos entre sí. En varios, algún número no salió, y en otro, el 6 salió la mitad de las veces." src="prob_files/figure-html/fig-dado-repetido-10-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dado-repetido-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.6: Diez simulaciones de 10 lanzamientos. La línea marca la probabilidad teórica, 1/6
@@ -619,7 +632,7 @@ Figura&nbsp;5.6: Diez simulaciones de 10 lanzamientos. La línea marca la probab
 <div id="fig-dado-repetido-100" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dado-repetido-100-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-dado-repetido-100-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Diez gráficos de barras con alturas cercanas a la línea de 1/6, todavía con diferencias entre ellos." src="prob_files/figure-html/fig-dado-repetido-100-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dado-repetido-100-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.7: Diez simulaciones de 100 lanzamientos
@@ -636,7 +649,7 @@ Figura&nbsp;5.7: Diez simulaciones de 100 lanzamientos
 <div id="fig-dado-repetido-10000" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dado-repetido-10000-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-dado-repetido-10000-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Diez gráficos de barras casi idénticos. Todas las barras llegan a la línea de 1/6." src="prob_files/figure-html/fig-dado-repetido-10000-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dado-repetido-10000-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.8: Diez simulaciones de 10 000 lanzamientos
@@ -652,7 +665,7 @@ Figura&nbsp;5.8: Diez simulaciones de 10 000 lanzamientos
 <div id="fig-grandes-numeros" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-grandes-numeros-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-grandes-numeros-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1166" alt="Cinco líneas que empiezan muy separadas, entre 0% y 40%, y se acercan a la probabilidad teórica, 16.7%, a medida que aumentan los lanzamientos. Una franja muestra el rango esperado, que se angosta hacia la derecha." src="prob_files/figure-html/fig-grandes-numeros-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grandes-numeros-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.9: Proporción de veces que sale un 3 en cinco series de lanzamientos de un dado justo (simulación)
@@ -663,7 +676,7 @@ Figura&nbsp;5.9: Proporción de veces que sale un 3 en cinco series de lanzamien
 </div>
 <p>En otras palabras, <strong>la precisión de la estimación depende del tamaño de la muestra</strong> (el número de lanzamientos). A medida que el tamaño de la muestra aumenta, es decir, lanzamos el dado más veces, la probabilidad experimental se acerca más a la probabilidad teórica. Esto no solo mejora la precisión de nuestra estimación, sino que también aumenta nuestra confianza en que la probabilidad observada es cercana a la real. Un tamaño de muestra mayor reduce la variabilidad y nos permite hacer inferencias más seguras sobre la probabilidad verdadera, ya que la incertidumbre disminuye con más datos. Comprender esto es fundamental para aventurarnos al núcleo de los siguientes capítulos sobre la estadística inferencial, donde usamos una muestra para estimar parámetros desconocidos de una población más grande.</p>
 <p>En la siguiente simulación puedes lanzar el dado tantas veces como quieras. Lánzalo 10 veces, luego 100 y luego 1000, y compara la proporción de 3 con la probabilidad teórica. Después repite todo con el dado trucado. ¿Cuántos lanzamientos necesitas para darte cuenta de que está trucado?</p>
-<section class="datafora" id="datafora-grandes-numeros" data-sim="grandes-numeros" data-titulo="Ley de los grandes números" data-resultados="[[&quot;Dado trucado, 10 lanzamientos&quot;,&quot;?dado=trucado&quot;],[&quot;Dado trucado, 1000 lanzamientos&quot;,&quot;?dado=trucado&amp;total=1000&quot;]]"><p>Datáfora interactiva: Ley de los grandes números. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-grandes-numeros" data-sim="grandes-numeros" data-titulo="Ley de los grandes números" data-resultados="[[&quot;Dado trucado, 10 lanzamientos&quot;,&quot;?dado=trucado&quot;],[&quot;Dado trucado, 1000 lanzamientos&quot;,&quot;?dado=trucado&amp;total=1000&quot;]]"><p>Datáfora interactiva: Ley de los grandes números. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>En el dado trucado, el 3 sale el 25% de las veces y no el 16.7%. Con diez lanzamientos es casi imposible notarlo, porque el azar produce diferencias de ese tamaño y mucho mayores. Con mil, la diferencia ya es visible. En una encuesta ocurre lo mismo: con pocas personas no podemos distinguir una diferencia real de la variación del azar.</p>
 </section>
 </section>
@@ -683,7 +696,7 @@ Figura&nbsp;5.9: Proporción de veces que sale un 3 en cinco series de lanzamien
 <div id="fig-uniforme" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-uniforme-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-uniforme-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Seis barras de la misma altura, 1/6, una por cada número del dado." src="prob_files/figure-html/fig-uniforme-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-uniforme-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.10: Distribución uniforme: lanzamiento de un dado
@@ -700,7 +713,7 @@ Figura&nbsp;5.10: Distribución uniforme: lanzamiento de un dado
 <div id="fig-distribuciones" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-distribuciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-distribuciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1525" alt="Las tres discretas se dibujan con barras: la binomial es simétrica, la de Poisson tiene la cola a la derecha y la geométrica desciende desde el primer valor. Las tres continuas se dibujan con curvas: la uniforme es plana, la exponencial desciende y la normal tiene forma de campana." src="prob_files/figure-html/fig-distribuciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-distribuciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.11: Seis distribuciones de probabilidad
@@ -717,7 +730,7 @@ Figura&nbsp;5.11: Seis distribuciones de probabilidad
 <p>En las distribuciones discretas, los resultados están representados por barras individuales que muestran la frecuencia de cada resultado específico, mientras que en las distribuciones continuas, los resultados se agrupan en rangos y se muestran como una curva. Esto se debe a que, en una distribución continua, los resultados pueden tomar infinitos valores dentro de un intervalo, y en lugar de asignar una probabilidad exacta a un solo valor, calculamos la probabilidad de que un valor caiga dentro de un rango determinado.</p>
 <p>En las distribuciones discretas, la probabilidad de cada evento se puede calcular como la <strong>altura de la barra</strong> en su correspondiente gráfico. En el caso de las distribuciones continuas, la probabilidad de un rango de valores se calcula como el <strong>área bajo la curva</strong> entre esos valores.</p>
 <p>Veamos ambos casos en la siguiente simulación. La distribución binomial cuenta, por ejemplo, cuántas veces sale cara en 10 lanzamientos de una moneda: pon sus dos límites en 5. Luego elige la distribución normal y pon los dos límites en 0. Las dos veces preguntamos por un solo valor, pero ¿por qué una de las probabilidades es 0?</p>
-<section class="datafora" id="datafora-distribuciones" data-sim="distribuciones" data-titulo="Distribuciones de probabilidad" data-resultados="[[&quot;Binomial, solo el valor 5&quot;,&quot;?a=5&amp;b=5&quot;],[&quot;Normal, solo el valor 0&quot;,&quot;?a=0&amp;b=0&amp;dist=normal&amp;m=0&amp;s=2&quot;]]"><p>Datáfora interactiva: Distribuciones de probabilidad. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-distribuciones" data-sim="distribuciones" data-titulo="Distribuciones de probabilidad" data-resultados="[[&quot;Binomial, solo el valor 5&quot;,&quot;?a=5&amp;b=5&quot;],[&quot;Normal, solo el valor 0&quot;,&quot;?a=0&amp;b=0&amp;dist=normal&amp;m=0&amp;s=2&quot;]]"><p>Datáfora interactiva: Distribuciones de probabilidad. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>En la binomial, el 5 tiene su propia barra y su probabilidad es de 24.6%. En la normal, un solo valor no tiene área. Por eso, con una variable continua siempre calculamos la probabilidad de un rango. A continuación veremos con más detalle tres de estas distribuciones: la binomial, la de Poisson y la normal.</p>
 <section id="distribución-binomial" class="level3" data-number="5.2.1">
 <h3 data-number="5.2.1" class="anchored" data-anchor-id="distribución-binomial"><span class="header-section-number">5.2.1</span> Distribución binomial</h3>
@@ -737,7 +750,7 @@ Figura&nbsp;5.11: Seis distribuciones de probabilidad
 <div id="fig-binomial-series" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-binomial-series-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-binomial-series-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Seis filas de diez monedas marcadas con C, cara, o S, sello. El número de caras es 4, 6, 5, 3, 3 y 7." src="prob_files/figure-html/fig-binomial-series-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-binomial-series-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.12: Seis series de 10 lanzamientos de una moneda y su número de caras (simulación)
@@ -759,7 +772,7 @@ Figura&nbsp;5.12: Seis series de 10 lanzamientos de una moneda y su número de c
 <div id="fig-binomial" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-binomial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-binomial-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Gráfico de barras en forma de campana. El número de éxitos más frecuente es 5, y los valores de los extremos casi no aparecen." src="prob_files/figure-html/fig-binomial-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-binomial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.13: Distribución binomial con 10 intentos y probabilidad de éxito 0.5
@@ -775,7 +788,7 @@ Figura&nbsp;5.13: Distribución binomial con 10 intentos y probabilidad de éxit
 <div id="fig-binomial-p" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-binomial-p-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-binomial-p-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1166" alt="Diez gráficos de barras, con probabilidad de éxito de 0.1 a 0.95. Las barras se desplazan de la izquierda a la derecha a medida que aumenta la probabilidad. Con 0.5, el gráfico es simétrico." src="prob_files/figure-html/fig-binomial-p-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-binomial-p-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.14: Distribución binomial con 10 intentos según la probabilidad de éxito
@@ -805,7 +818,7 @@ P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}
 <div id="fig-poisson-horas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-poisson-horas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-poisson-horas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Seis líneas de una hora con un punto por cada llamada, a intervalos irregulares. El número de llamadas es 2, 4, 6, 2, 1 y 4." src="prob_files/figure-html/fig-poisson-horas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-poisson-horas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.15: Llamadas que recibe una central en seis horas, con un promedio de 3 por hora (simulación)
@@ -828,7 +841,7 @@ Figura&nbsp;5.15: Llamadas que recibe una central en seis horas, con un promedio
 <div id="fig-poisson" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-poisson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-poisson-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Gráfico de barras con los valores más frecuentes en 2 y 3 eventos, y una cola hacia la derecha que llega hasta 11." src="prob_files/figure-html/fig-poisson-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-poisson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.16: Distribución de Poisson con <span class="math inline">\(\lambda = 3\)</span>
@@ -844,7 +857,7 @@ Figura&nbsp;5.16: Distribución de Poisson con <span class="math inline">\(\lamb
 <div id="fig-poisson-lambda" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-poisson-lambda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-poisson-lambda-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Seis gráficos de barras, con lambda de 1 a 10. Cuando lambda aumenta, la distribución se desplaza a la derecha, se ensancha y se vuelve más simétrica." src="prob_files/figure-html/fig-poisson-lambda-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-poisson-lambda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.17: Distribución de Poisson según el valor de <span class="math inline">\(\lambda\)</span>
@@ -881,7 +894,7 @@ f(x) = \frac{1}{\sigma \sqrt{2\pi}} e^{-\frac{(x - \mu)^2}{2\sigma^2}}
 <div id="fig-normal-simulada" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-normal-simulada-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-normal-simulada-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Tres histogramas en forma de campana con su curva encima: media 0 y desviación estándar 1, media 3 y desviación estándar 5, y media 5 y desviación estándar 20. Las barras siguen de cerca la curva." src="prob_files/figure-html/fig-normal-simulada-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-normal-simulada-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.18: Mil valores simulados de tres distribuciones normales, con su curva teórica
@@ -896,7 +909,7 @@ Figura&nbsp;5.18: Mil valores simulados de tres distribuciones normales, con su 
 <div id="fig-normal-parametros" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-normal-parametros-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-normal-parametros-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Dos paneles. Al cambiar la media, la curva se desplaza y conserva su forma. Al cambiar la desviación estándar, el centro no se mueve: con 1 la curva es alta y angosta, y con 5, baja y ancha." src="prob_files/figure-html/fig-normal-parametros-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-normal-parametros-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.19: Efecto de la media y de la desviación estándar (DE) sobre la curva normal
@@ -927,7 +940,7 @@ Figura&nbsp;5.19: Efecto de la media y de la desviación estándar (DE) sobre la
 <div id="fig-regla-empirica" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regla-empirica-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-regla-empirica-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Curva normal con tres franjas alrededor de la media. A una desviación estándar está el 68% de los datos, a dos, el 95%, y a tres, el 99.7%." src="prob_files/figure-html/fig-regla-empirica-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regla-empirica-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.20: Porcentaje de los datos a 1, 2 y 3 desviaciones estándar de la media
@@ -937,7 +950,7 @@ Figura&nbsp;5.20: Porcentaje de los datos a 1, 2 y 3 desviaciones estándar de l
 </div>
 </div>
 <p>Compruébalo en la siguiente simulación. Deja los límites en una desviación estándar, cambia la media y la desviación estándar, y fíjate en qué cifra se mantiene.</p>
-<section class="datafora" id="datafora-normal" data-sim="normal" data-titulo="Distribución normal" data-resultados="[[&quot;Media 50, desviación estándar 10&quot;,&quot;&quot;],[&quot;Media 60, desviación estándar 5&quot;,&quot;?m=60&amp;s=5&quot;]]"><p>Datáfora interactiva: Distribución normal. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-normal" data-sim="normal" data-titulo="Distribución normal" data-resultados="[[&quot;Media 50, desviación estándar 10&quot;,&quot;&quot;],[&quot;Media 60, desviación estándar 5&quot;,&quot;?m=60&amp;s=5&quot;]]"><p>Datáfora interactiva: Distribución normal. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>La curva se desplaza, se ensancha o se angosta, pero a menos de una desviación estándar de la media siempre está el 68.3% de los datos. Con dos desviaciones siempre es el 95.4%. Gracias a esto podremos comparar valores de distribuciones distintas con una misma medida, el valor <span class="math inline">\(z\)</span>, que veremos más adelante en este capítulo.</p>
 </section>
 <section id="funciones-para-distribuciones-de-probabilidad" class="level2" data-number="5.4">
@@ -954,7 +967,7 @@ Figura&nbsp;5.20: Porcentaje de los datos a 1, 2 y 3 desviaciones estándar de l
 <div id="fig-cuatro-funciones" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cuatro-funciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-cuatro-funciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1795" alt="Cuatro curvas normales. dnorm(0) señala la altura de la curva, 0.40. pnorm(0) señala el área a la izquierda, 0.50. qnorm(0.25) señala el valor que deja un área de 0.25 a la izquierda, -0.67. rnorm(5) señala cinco valores al azar." src="prob_files/figure-html/fig-cuatro-funciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cuatro-funciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.21: Las cuatro funciones en una distribución normal estándar
@@ -989,7 +1002,7 @@ Figura&nbsp;5.21: Las cuatro funciones en una distribución normal estándar
 <div id="fig-dnorm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dnorm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-dnorm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Curva normal de alturas. En la media, 175 cm, la densidad es 0.040. En 180 cm es 0.035." src="prob_files/figure-html/fig-dnorm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dnorm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.22: Densidad en 180 cm y en la media
@@ -1014,7 +1027,7 @@ Figura&nbsp;5.22: Densidad en 180 cm y en la media
 <div id="fig-pnorm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pnorm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-pnorm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1907" alt="Dos gráficos alineados. En el primero está sombreada el área bajo la curva hasta 180 cm, 69.15%. En el segundo, la curva acumulada llega a ese mismo porcentaje en 180 cm." src="prob_files/figure-html/fig-pnorm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pnorm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.23: Probabilidad acumulada hasta 180 cm: área bajo la curva y su valor acumulado
@@ -1041,7 +1054,7 @@ Figura&nbsp;5.23: Probabilidad acumulada hasta 180 cm: área bajo la curva y su 
 <div id="fig-qnorm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-qnorm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-qnorm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Curva normal de alturas con una línea en 187.8 cm. A la izquierda queda el 90% de los hombres y a la derecha, el 10%." src="prob_files/figure-html/fig-qnorm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-qnorm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.24: Altura que corresponde al percentil 90
@@ -1125,7 +1138,7 @@ Tabla&nbsp;5.1: Funciones de la distribución normal en R
 <div id="fig-normal-mitad" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-normal-mitad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-normal-mitad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Curva normal con la mitad izquierda sombreada, hasta la media. Esa mitad es el 50%." src="prob_files/figure-html/fig-normal-mitad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-normal-mitad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.25: La mitad de los datos está por debajo de la media
@@ -1161,7 +1174,7 @@ Figura&nbsp;5.25: La mitad de los datos está por debajo de la media
 <div id="fig-z-95" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-z-95-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-z-95-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Curva normal sombreada hasta z = 1.645. El área es el 95%." src="prob_files/figure-html/fig-z-95-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-z-95-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.26: Valor z que deja el 95 % de los datos a la izquierda
@@ -1183,7 +1196,7 @@ Figura&nbsp;5.26: Valor z que deja el 95 % de los datos a la izquierda
 <div id="fig-z-5" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-z-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-z-5-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Curva normal con el extremo izquierdo sombreado, hasta z = -1.645. El área es el 5%." src="prob_files/figure-html/fig-z-5-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-z-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.27: Valor z que deja el 5 % de los datos a la izquierda
@@ -1209,7 +1222,7 @@ Figura&nbsp;5.27: Valor z que deja el 5 % de los datos a la izquierda
 <div id="fig-z-dos-colas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-z-dos-colas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-z-dos-colas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Curva normal con los dos extremos sombreados, desde z = -1.96 y z = 1.96, con el 2.5% cada uno. En el centro queda el 95%." src="prob_files/figure-html/fig-z-dos-colas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-z-dos-colas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.28: Valores z que dejan el 95 % de los datos en el centro
@@ -1225,7 +1238,7 @@ Figura&nbsp;5.28: Valores z que dejan el 95 % de los datos en el centro
 <div id="fig-alturas-170" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-alturas-170-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-alturas-170-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Curva normal con una línea punteada en la media, 170 cm. Un segmento de 10 cm hacia la derecha marca una desviación estándar." src="prob_files/figure-html/fig-alturas-170-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alturas-170-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.29: Distribución de alturas con media de 170 cm y desviación estándar de 10 cm
@@ -1249,7 +1262,7 @@ Figura&nbsp;5.29: Distribución de alturas con media de 170 cm y desviación est
 <div id="fig-z-1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-z-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-z-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1077" alt="Curva normal con dos ejes: la altura en centímetros, arriba, y el valor z, abajo. Está sombreada el área hasta z = 1, que equivale a 180 cm. El área es 84.13%." src="prob_files/figure-html/fig-z-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-z-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.30: Probabilidad acumulada hasta z = 1, con la altura en centímetros y en valores z
@@ -1278,7 +1291,7 @@ Figura&nbsp;5.30: Probabilidad acumulada hasta z = 1, con la altura en centímet
 <div id="fig-menos-180" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-menos-180-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-menos-180-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Curva normal de alturas sombreada hasta 180 cm. El área es 84.13%." src="prob_files/figure-html/fig-menos-180-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-menos-180-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.31: Probabilidad de medir menos de 180 cm
@@ -1300,7 +1313,7 @@ Figura&nbsp;5.31: Probabilidad de medir menos de 180 cm
 <div id="fig-mas-190" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mas-190-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-mas-190-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Curva normal de alturas con el extremo derecho sombreado, desde 190 cm. El área es 2.28%." src="prob_files/figure-html/fig-mas-190-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mas-190-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.32: Probabilidad de medir más de 190 cm
@@ -1322,7 +1335,7 @@ Figura&nbsp;5.32: Probabilidad de medir más de 190 cm
 <div id="fig-entre-160-180" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entre-160-180-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-entre-160-180-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Curva normal de alturas con la zona central sombreada, entre 160 y 180 cm. El área es 68.27%." src="prob_files/figure-html/fig-entre-160-180-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-entre-160-180-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.33: Probabilidad de medir entre 160 y 180 cm
@@ -1418,7 +1431,7 @@ Tabla&nbsp;5.2: Símbolos de los parámetros y los estadísticos
 <div id="fig-muestra-1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestra-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-muestra-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Histograma de alturas entre 146 y 194 cm, con forma irregular y la barra más alta cerca de 172 cm." src="prob_files/figure-html/fig-muestra-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestra-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.34: Alturas de la muestra 1
@@ -1467,7 +1480,7 @@ Figura&nbsp;5.34: Alturas de la muestra 1
 <div id="fig-muestra-2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestra-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-muestra-2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Histograma de alturas entre 142 y 194 cm, con las barras más altas cerca de 170 cm. La forma se parece a la de la muestra 1, sin ser igual." src="prob_files/figure-html/fig-muestra-2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestra-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.35: Alturas de la muestra 2
@@ -1489,7 +1502,7 @@ Figura&nbsp;5.35: Alturas de la muestra 2
 <div id="fig-muestreo-repetido" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestreo-repetido-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-muestreo-repetido-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1795" alt="Arriba, la curva de la población, con media de 170 cm. Debajo, tres muestras con medias de 164.4, 172.5 y 169.5. Al final, las medias de 60 muestras, agrupadas cerca de 170 y mucho menos dispersas que la población." src="prob_files/figure-html/fig-muestreo-repetido-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-repetido-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.36: De la población a la distribución muestral. Cada punto azul es una persona y cada punto verde, la media de una muestra (simulación con muestras de 12 personas)
@@ -1535,7 +1548,7 @@ Figura&nbsp;5.36: De la población a la distribución muestral. Cada punto azul 
 <div id="fig-medias-50" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-medias-50-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-medias-50-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="50 puntos apilados entre 168 y 172 cm. La mayoría está cerca de la media poblacional, 170 cm." src="prob_files/figure-html/fig-medias-50-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-medias-50-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.37: Distribución muestral de la media con 50 muestras. Cada punto es la media de una muestra
@@ -1552,7 +1565,7 @@ Figura&nbsp;5.37: Distribución muestral de la media con 50 muestras. Cada punto
 <div id="fig-medias-1000" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-medias-1000-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-medias-1000-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana, centrado en la media poblacional, 170 cm, con una curva normal que sigue la altura de las barras." src="prob_files/figure-html/fig-medias-1000-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-medias-1000-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.38: Distribución muestral de la media con 1000 muestras y curva normal
@@ -1576,7 +1589,7 @@ Figura&nbsp;5.38: Distribución muestral de la media con 1000 muestras y curva n
 <div id="fig-limite-central" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-limite-central-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-limite-central-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1615" alt="Tres poblaciones: una asimétrica, una con dos picos y una uniforme. En cada fila se ven las medias de muestras de 2, 5 y 30 datos. Con 30, las tres distribuciones de medias tienen forma de campana angosta alrededor de la media." src="prob_files/figure-html/fig-limite-central-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-limite-central-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.39: Medias de muestras de tres poblaciones con distinta forma. La línea marca la media de la población
@@ -1586,7 +1599,7 @@ Figura&nbsp;5.39: Medias de muestras de tres poblaciones con distinta forma. La 
 </div>
 </div>
 <p>En la siguiente simulación puedes extraer las muestras tú mismo de una población asimétrica. Prueba con muestras de 1 caso, luego de 5 y luego de 30. Observa dos cosas: la forma que toma la distribución de las medias y qué tan ancha es.</p>
-<section class="datafora" id="datafora-limite-central" data-sim="limite-central" data-titulo="Teorema del límite central" data-resultados="[[&quot;Muestras de 1 caso&quot;,&quot;?n=1&quot;],[&quot;Muestras de 30 casos&quot;,&quot;?n=30&quot;]]"><p>Datáfora interactiva: Teorema del límite central. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-limite-central" data-sim="limite-central" data-titulo="Teorema del límite central" data-resultados="[[&quot;Muestras de 1 caso&quot;,&quot;?n=1&quot;],[&quot;Muestras de 30 casos&quot;,&quot;?n=30&quot;]]"><p>Datáfora interactiva: Teorema del límite central. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con muestras de un solo caso, las medias se reparten igual que la población. Con muestras de 30, su distribución se parece mucho a una normal, aunque la población sigue siendo asimétrica. Además es más angosta: las medias quedan cada vez más cerca de la media de la población. Más abajo mediremos ese ancho con el error estándar.</p>
 <p>Este conocimiento abre la puerta a una serie de herramientas estadísticas que se basan en la suposición de que la distribución de nuestras estimaciones (como la media muestral) tiende a una forma normal cuando el tamaño de la muestra es suficientemente grande.</p>
 <p>Gracias al <strong>Teorema del Límite Central</strong>, podemos aplicar métodos de inferencia estadística, como los <strong>intervalos de confianza</strong> y las <strong>pruebas de hipótesis</strong>, para hacer estimaciones sobre parámetros poblacionales. Estos métodos se basan en <strong>la aproximación de la distribución muestral a una distribución normal</strong> cuando el tamaño de la muestra es suficientemente grande. Esto nos permite determinar intervalos de confianza y regiones de rechazo en pruebas de hipótesis (más sobre esto en el próximo capítulo).</p>
@@ -1607,7 +1620,7 @@ Figura&nbsp;5.39: Medias de muestras de tres poblaciones con distinta forma. La 
 <div id="fig-error-estandar" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-error-estandar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-error-estandar-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Curva normal de las medias de las muestras, centrada en la media poblacional. Una flecha desde el centro hacia la derecha marca el error estándar, que es la desviación estándar dividida entre la raíz de n." src="prob_files/figure-html/fig-error-estandar-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-error-estandar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.40: El error estándar es la desviación estándar de la distribución muestral
@@ -1678,7 +1691,7 @@ Figura&nbsp;5.40: El error estándar es la desviación estándar de la distribuc
 <div id="fig-internet" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-internet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-internet-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma con el máximo cerca de las 20 horas y una cola larga hacia la derecha, que pasa de las 40." src="prob_files/figure-html/fig-internet-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-internet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.41: Horas por semana en redes sociales
@@ -1709,7 +1722,7 @@ Figura&nbsp;5.41: Horas por semana en redes sociales
 <div id="fig-internet-media" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-internet-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-internet-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="El mismo histograma con dos líneas. La mediana está en 21 horas y el promedio, un poco a la derecha, cerca de 22." src="prob_files/figure-html/fig-internet-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-internet-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.42: Media y mediana de las horas por semana en redes sociales
@@ -1759,7 +1772,7 @@ Figura&nbsp;5.42: Media y mediana de las horas por semana en redes sociales
 <div id="fig-internet-muestral" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-internet-muestral-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-internet-muestral-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma en forma de campana, centrado cerca de 21.75 horas. Casi todas las medias están entre 21.4 y 22.1." src="prob_files/figure-html/fig-internet-muestral-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-internet-muestral-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.43: Distribución muestral aproximada de la media de horas por semana
@@ -1813,7 +1826,7 @@ Figura&nbsp;5.43: Distribución muestral aproximada de la media de horas por sem
 <div id="fig-flor-encuestas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flor-encuestas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="prob_files/figure-html/fig-flor-encuestas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Histograma en forma de campana, centrado en 5%. La mayoría de las encuestas simuladas da un porcentaje entre 4 y 6, y unas pocas llegan a 3 o a 7." src="prob_files/figure-html/fig-flor-encuestas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-encuestas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5.44: Porcentaje que confía en el Congreso en mil encuestas simuladas de 1194 personas. La línea marca el valor de la población, 5 %
@@ -1863,11 +1876,11 @@ z = \frac{x - \mu}{\sigma}
 \]</span></p>
 <p>Este valor indica la variabilidad esperada en la media muestral si se tomaran múltiples muestras de la misma población. Un error estándar pequeño sugiere que la media muestral es un buen estimador de la media poblacional. En la práctica, cuando la desviación estándar de la población es desconocida, se usa la desviación estándar de la muestra (<span class="math inline">\(s\)</span>) como una aproximación.</p>
 <p>En estudios aplicados, la inferencia estadística se basa en la distribución muestral para estimar parámetros poblacionales y hacer afirmaciones sobre una población a partir de una muestra. Gracias al <strong>Teorema del Límite Central</strong>, se puede asumir que la distribución de las medias muestrales es aproximadamente normal, lo que permite calcular intervalos de confianza y realizar pruebas de hipótesis con fundamentos matemáticos sólidos.</p>
-<p><strong>Simulaciones del capítulo:</strong> <a href="prob.html#datafora-grandes-numeros"><em>Ley de los grandes números</em></a>, <a href="prob.html#datafora-distribuciones"><em>Distribuciones de probabilidad</em></a>, <a href="prob.html#datafora-normal"><em>Distribución normal</em></a> y <a href="prob.html#datafora-limite-central"><em>Teorema del límite central</em></a>.</p>
+<p><strong>Gráficos interactivos del capítulo:</strong> <a href="prob.html#datafora-grandes-numeros"><em>Ley de los grandes números</em></a>, <a href="prob.html#datafora-distribuciones"><em>Distribuciones de probabilidad</em></a>, <a href="prob.html#datafora-normal"><em>Distribución normal</em></a> y <a href="prob.html#datafora-limite-central"><em>Teorema del límite central</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="5.11">
 <h2 data-number="5.11" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">5.11</span> Ejercicios</h2>
-<p>Las respuestas explicadas están en el solucionario, al final del libro.</p>
+<p>Las respuestas explicadas están en el <a href="solucionario.html#capítulo-5-probabilidad">solucionario</a>, al final del libro.</p>
 <div class="nivel nivel-comprension">
 <span>Comprensión</span><span class="nivel-rango">Ejercicios 1 a 5</span>
 </div>
@@ -2097,11 +2110,44 @@ Speegle, Deborah, y Benjamin Clair. 2021. <em>Probability, Statistics, and Data:
       add(doc) {
         if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
         // El texto de una sección empieza con su título, que el resultado ya muestra
-        const { section, text } = doc;
+        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+        // está al inicio del texto anterior
+        let { section, text } = doc;
+        if (!doc.href.includes("#")) {
+          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+          section = this.primero;
+          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+        } else if (!section && this.primero) {
+          section = this.primero;
+          doc = { ...doc, section };
+        }
+        text = doc.text;
         super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
-        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+        if (typeof consulta !== "string") return super.search(consulta, opciones);
+        // Primero, el apartado que explica el término: lo lleva en el título o lo
+        // menciona varias veces, en el orden del libro. Al final, resúmenes,
+        // ejercicios y respuestas
+        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+        const termino = simple(consulta).trim();
+        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+        const puntaje = ({ item }) => {
+          const { title = "", section = "", text = "" } = item;
+          const menciones = simple(text).match(palabra)?.length ?? 0;
+          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+        };
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+          .map((resultado) => [puntaje(resultado), resultado])
+          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+          .slice(0, opciones?.limit)
+          .map(([, resultado]) => resultado);
       }
     };
   }
@@ -2308,6 +2354,158 @@ Speegle, Deborah, y Benjamin Clair. 2021. <em>Probability, Statistics, and Data:
     window.MathJax?.startup?.promise?.then(ajustar);
   });
   celular.addEventListener("change", ajustar);
+})();
+</script>
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">

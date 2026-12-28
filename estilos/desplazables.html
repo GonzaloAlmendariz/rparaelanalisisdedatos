@@ -1,0 +1,55 @@
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>

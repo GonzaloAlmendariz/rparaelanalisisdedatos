@@ -1,0 +1,27 @@
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>

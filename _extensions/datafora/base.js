@@ -18,6 +18,13 @@
     return signo + entero + (decimal ? `.${decimal}` : "");
   }
   const pct = (v, d = 1) => num(100 * v, d) + "\u00a0%";
+  // Una probabilidad que se redondearía a 0 o a 100 % se escribe con su límite
+  const pctLimite = (v, d = 1) => {
+    const t = 10 ** -(d + 2);
+    return v > 0 && v < t / 2 ? `&lt; ${pct(t, d)}` : v < 1 && v > 1 - t / 2 ? `&gt; ${pct(1 - t, d)}` : pct(v, d);
+  };
+  // Un límite que se redondearía a 0 lleva otro decimal, para que se vea si el intervalo incluye el 0
+  const numCero = (v, d = 1) => num(v, v !== 0 && Math.abs(v) < 0.5 * 10 ** -d ? d + 1 : d);
   const plural = (n, uno, varios) => `${num(n)}\u00a0${n === 1 ? uno : varios}`;
 
   // Piezas de los gráficos -----------------------------------------------------
@@ -78,10 +85,10 @@
     let s = "";
     for (const v of m) {
       if (arriba !== undefined) s += linea(sx(v), arriba, sx(v), y, C.suave);
-      s += texto(sx(v), y + 18, fmt ? fmt(v) : num(v, m.decimales), "middle");
+      s += texto(sx(v), y + 20, fmt ? fmt(v) : num(v, m.decimales), "middle");
     }
     s += linea(a, y, b, y, C.tinta, 1);
-    if (titulo) s += texto((a + b) / 2, y + 40, titulo, "middle", 'class="df-eje"');
+    if (titulo) s += texto((a + b) / 2, y + 40, titulo, "middle", 'class="df-eje" data-eje="horizontal"');
     return capa(1, s);
   }
   function ejeY(sy, x0, x1, titulo, { fmt, cantidad = 4, lista, aire = 8, izquierda = 2 } = {}) {
@@ -91,7 +98,7 @@
       s += linea(x0, sy(v), x1, sy(v), C.suave);
       s += texto(x0 - aire, sy(v) + 4, fmt ? fmt(v, m.decimales) : num(v, m.decimales), "end");
     }
-    if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje"');
+    if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje" data-eje="vertical"');
     return capa(1, s);
   }
   // El halo indica que el punto se puede arrastrar
@@ -131,10 +138,45 @@
     return partes.map((d) => trazos(d, C.azul, 2 * r, 0.62)).join("");
   }
 
+  // Nota escrita a mano con una flecha hacia lo que señala. "en" es el lugar de la primera línea y "hacia", el punto señalado.
+  // No sale en el PDF, donde la explicación está en el texto (.df-apunte en pruebas/vistas.js)
+  const LETRA_NOTA = 6.7, LINEA_NOTA = 20;
+  function apunte(t, en, hacia, { ancla = "start", curva = 0.22 } = {}) {
+    const lineas = t.split("\n"), ancho = LETRA_NOTA * Math.max(...lineas.map((l) => l.length)), [x, y] = en;
+    const izq = ancla === "end" ? x - ancho : ancla === "middle" ? x - ancho / 2 : x, der = izq + ancho, arriba = y - 15, abajo = y + LINEA_NOTA * (lineas.length - 1) + 5;
+    // La flecha sale del borde del texto más cercano a lo que señala
+    const [qx, qy] = hacia, dentro = qx > izq && qx < der, px = dentro ? mezcla(qx, (izq + der) / 2, 0.55) : qx < izq ? izq - 5 : der + 5, py = !dentro ? (arriba + abajo) / 2 : qy > y ? abajo + 3 : arriba - 3;
+    const dx = qx - px, dy = qy - py, largo = Math.hypot(dx, dy) || 1, cx = px + dx / 2 - dy * curva, cy = py + dy / 2 + dx * curva;
+    const giro = Math.atan2(qy - cy, qx - cx), fx = qx - 6 * Math.cos(giro), fy = qy - 6 * Math.sin(giro);
+    const punta = (a) => `M${P(fx - 8 * Math.cos(giro + a))} ${P(fy - 8 * Math.sin(giro + a))}L${P(fx)} ${P(fy)}`;
+    return `<g class="df-apunte">${largo < 16 ? "" : `<path d="M${P(px)} ${P(py)}Q${P(cx)} ${P(cy)} ${P(fx)} ${P(fy)}${punta(0.5)}${punta(-0.5)}" fill="none" stroke="${C.tinta}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`}<text x="${P(x)}" y="${P(y)}" text-anchor="${ancla}">${lineas.map((l, i) => (i ? `<tspan x="${P(x)}" dy="${LINEA_NOTA}">${l}</tspan>` : l)).join("")}</text></g>`;
+  }
+
+  // Colores del código en R, los mismos del libro. Recibe el texto ya escapado para HTML y no cambia lo que dice
+  const PIEZA_R = /(#[^\n]*)|("[^"\n]*"|'[^'\n]*')|((?<![\p{L}\d_.])(?:TRUE|FALSE|NA|NULL|Inf)(?![\p{L}\d_.]))|((?<![\p{L}\d_.])(?:function|if|else|for|in|while|repeat|return)(?![\p{L}\d_.]))|([\p{L}_.][\p{L}\d_.]*(?=\())|(\p{L}[\p{L}\d_.]*)|(\d+\.?\d*(?:e-?\d+)?L?)|(%&gt;%|%\w*%|&(?:lt|gt|amp);|[=~!+\-*/^|$:<>\\]+)/gu;
+  const CLASE_R = ["nota", "texto", "valor", "clave", "funcion", "", "valor", "signo"];
+  const colorR = (codigo, pieza = "span") => codigo.replace(PIEZA_R, (todo, ...grupos) => {
+    const clase = CLASE_R[grupos.slice(0, 8).findIndex((q) => q !== undefined)];
+    return clase ? `<${pieza} class="df-r-${clase}">${todo}</${pieza}>` : todo;
+  });
+  const colorearR = (svg) => svg.replace(/(<text [^>]*df-mono[^>]*>)([^<]*)(<\/text>)/g, (_, a, dice, z) => a + colorR(dice, "tspan") + z);
+
+  // En un teléfono pequeño, una etiqueta que pasaría del borde se corre hacia adentro. Las notas de varias líneas no cambian
+  let pincel;
+  const dentro = (svg, W) => colorearR(W >= 340 ? svg : svg.replace(/<text x="([-\d.]+)"([^>]*)>([\s\S]*?)<\/text>/g, (todo, x, resto, dice) => {
+    if (dice.includes("<tspan x=")) return todo;
+    const mono = resto.includes("df-mono"), letra = (resto.match(/font-size:([\d.]+)px/) || [0, mono ? 12 : 13])[1], ancla = (resto.match(/text-anchor="(\w+)"/) || [])[1];
+    pincel = pincel || document.createElement("canvas").getContext("2d");
+    pincel.font = `${/font-weight[:=]"?[67]00/.test(resto) ? "600 " : ""}${letra}px ${mono ? '"Source Code Pro", ui-monospace, Menlo, Consolas, monospace' : '"Inter", system-ui, sans-serif'}`;
+    const largo = pincel.measureText(dice.replace(/<[^>]+>/g, "").replace(/&\w+;/g, "<").replace(/\d/g, "0")).width + 1, izq = x - largo * (ancla === "end" ? 1 : ancla === "middle" ? 0.5 : 0);
+    const corre = Math.max(-izq, Math.min(0, W - izq - largo));
+    return Math.abs(corre) < 0.5 || largo > W ? todo : `<text x="${P(+x + corre)}"${resto}>${dice}</text>`;
+  }));
+
   // Cada archivo de simulaciones agrega las suyas a SIMS
   // El código se puede copiar y ejecutar solo: incluye los paquetes que necesita
   const conPaquetes = (codigo) => (/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
 
-  window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
-    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos };
+  window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, pctLimite, numCero, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
+    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos, apunte, dentro, colorR };
 })();

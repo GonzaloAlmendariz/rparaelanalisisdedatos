@@ -164,6 +164,22 @@
     };
   }
 
+  // Lo mismo sin reemplazo: n casos de una población de N en la que K cumplen la condición
+  function hipergeometricaInversa(N, K, n) {
+    const lc = (a, b) => lnGamma(a + 1) - lnGamma(b + 1) - lnGamma(a - b + 1), total = lc(N, n);
+    const desde = Math.max(0, n - (N - K)), hasta = Math.min(n, K), acumulada = [];
+    let suma = 0;
+    for (let k = desde; k <= hasta; k++) { suma += Math.exp(lc(K, k) + lc(N - K, n - k) - total); acumulada.push(suma); }
+    return function (u) {
+      let a = 0, b = acumulada.length - 1;
+      while (a < b) {
+        const m = (a + b) >> 1;
+        if (acumulada[m] < u) a = m + 1; else b = m;
+      }
+      return desde + a;
+    };
+  }
+
   // Resúmenes ------------------------------------------------------------------
   const media = (v) => v.reduce((s, x) => s + x, 0) / v.length;
   function desviacion(v) {
@@ -257,6 +273,27 @@
     return { filas, columnas, total, esperados, aportes, chi, gl, p: 1 - pchisq(chi, gl) };
   }
 
+  // Prueba de Shapiro-Wilk con la aproximación de Royston (1995), la misma de shapiro.test(). Desde 6 casos
+  function shapiro(v) {
+    const n = v.length, x = [...v].sort((a, b) => a - b), mitad = Math.floor(n / 2), poli = (c, t) => c.reduceRight((s, k) => s * t + k, 0);
+    const m = Array.from({ length: mitad }, (_, i) => qnorm((i + 1 - 0.375) / (n + 0.25))), suma = 2 * m.reduce((s, q) => s + q * q, 0), raiz = 1 / Math.sqrt(n);
+    const a1 = poli([0, 0.221157, -0.147981, -2.07119, 4.434685, -2.706056], raiz) - m[0] / Math.sqrt(suma);
+    const a2 = poli([0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633], raiz) - m[1] / Math.sqrt(suma);
+    const factor = Math.sqrt((suma - 2 * m[0] ** 2 - 2 * m[1] ** 2) / (1 - 2 * a1 ** 2 - 2 * a2 ** 2)), promedio = media(x);
+    const b = m.reduce((s, q, i) => s + (i === 0 ? a1 : i === 1 ? a2 : -q / factor) * (x[n - 1 - i] - x[i]), 0);
+    const w = b * b / x.reduce((s, q) => s + (q - promedio) ** 2, 0);
+    let y = Math.log(1 - w), centro, de;
+    if (n <= 11) {
+      const tope = -2.273 + 0.459 * n;
+      if (y >= tope) return { w, p: 1e-99 };
+      y = -Math.log(tope - y); centro = poli([0.544, -0.39978, 0.025054, -6.714e-4], n); de = Math.exp(poli([1.3822, -0.77857, 0.062767, -0.0020322], n));
+    } else {
+      const l = Math.log(n);
+      centro = poli([-1.5861, -0.31082, -0.083751, 0.0038915], l); de = Math.exp(poli([-0.4803, -0.082676, 0.0030302], l));
+    }
+    return { w, p: pnorm(-(y - centro) / de) };
+  }
+
   // Valores con media 0 y desviación estándar 1 exactas, como scale() de R
   function estandarizar(v) {
     const m = media(v), s = desviacion(v);
@@ -283,8 +320,8 @@
   }
 
   const api = { ptukey, qtukey, azar, lnGamma, dnorm, pnorm, qnorm, rnorm, dunif, punif, dexp, pexp, dt, pt,
-    dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, media, desviacion,
-    regresion, plano, erroresTipo, cuantil, qt, pruebaT, combinaciones, mannWhitney, anova, chiCuadrado, estandarizar };
+    dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, hipergeometricaInversa, media, desviacion,
+    regresion, plano, erroresTipo, cuantil, qt, pruebaT, combinaciones, mannWhitney, anova, chiCuadrado, estandarizar, shapiro };
   global.DataforaEstadistica = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   // Montaje --------------------------------------------------------------------------------------------------------------
-  const { SIMS, RETOS, num, recorrido, lienzo, suave, escribir } = window.Datafora;
+  const { SIMS, RETOS, num, recorrido, lienzo, suave, escribir, dentro } = window.Datafora;
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ORIGEN = (document.currentScript && document.currentScript.src) || document.baseURI; // las ilustraciones están junto a este archivo
   let contador = 0;
@@ -38,6 +38,13 @@
 
   // "valor p" y "5 %" no se cortan al final de una línea
   const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ").replace(/(\d) %/g, "$1\u00a0%");
+  // Lo que mide cada eje, para la descripción que leen los lectores de pantalla
+  const ejesDe = (svg) => {
+    const titulos = { horizontal: new Set(), vertical: new Set() };
+    for (const [, lado, titulo] of svg.matchAll(/<text[^>]*data-eje="(\w+)"[^>]*>([^<]*)/g)) titulos[lado].add(sinEtiquetas(titulo));
+    return Object.entries(titulos).filter(([, t]) => t.size)
+      .map(([lado, t]) => `${t.size > 1 ? "Ejes" : "Eje"} ${lado}${t.size > 1 ? "es" : ""}: ${[...t].reduce((x, y, i, todos) => `${x}${i < todos.length - 1 ? "," : /^h?i(?!e)/i.test(y) ? " e" : " y"} ${y}`)}. `).join("");
+  };
   const sinEtiquetas = (t) => crear("p", "", t).textContent;
 
   // Un enlace puede llevar los valores de la simulación: #correlacion?r=0.5&n=100
@@ -45,7 +52,11 @@
   const topes = (base) => ({ semilla: 1e6, total: base.tope || 5000 });
   function escribirValores(base, estado) {
     const q = new URLSearchParams();
-    for (const k in estado) if (estado[k] !== base.estado[k]) q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
+    const anotar = (k) => q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
+    for (const k in estado) if (estado[k] !== base.estado[k]) anotar(k);
+    // Elegir una opción puede cambiar otros valores: se anotan también los que al abrir el enlace serían distintos
+    const leidos = leerValores(base, q.toString());
+    for (const k in estado) if (!q.has(k) && leidos[k] !== estado[k]) anotar(k);
     return q.size ? `?${q}` : "";
   }
   function leerValores(base, consulta) {
@@ -57,9 +68,11 @@
       else if (ops) { const op = ops.find(([v]) => String(v) === t); if (op) estado[c.k] = op[0]; } else continue;
       if (base.alCambiar) base.alCambiar(estado, c.k);
     }
+    // Un control oculto también conserva su valor, salvo que otro control visible use el mismo
+    const rige = (c) => !c.si || c.si(estado) || !controles.some((x) => x !== c && x.k === c.k);
     for (const c of controles) {
       const v = Number(q.get(c.k));
-      if (c.tipo === "rango" && Number.isFinite(v) && (!c.si || c.si(estado))) estado[c.k] = Math.max(valor(c.min), Math.min(valor(c.max), v));
+      if (c.tipo === "rango" && Number.isFinite(v) && rige(c)) estado[c.k] = Math.max(valor(c.min), Math.min(valor(c.max), v));
     }
     for (const [k, tope] of Object.entries(topes(base))) if (k in estado && q.has(k)) { const v = Math.round(Number(q.get(k))); if (v >= 0) estado[k] = Math.min(tope, v); }
     return estado;
@@ -77,7 +90,15 @@
     const valor = (v) => (typeof v === "function" ? v(estado) : v);
 
     caja.textContent = "";
-    const cabeza = crear("div", "df-cabeza", `<p class="df-marca">Datáfora interactiva</p><div class="df-titulo" role="heading" aria-level="${caja.dataset.nivel || 3}" id="${id}-t">${caja.dataset.titulo}</div>`);
+    caja.classList.add(`df-${base.tono}`);
+    const cabeza = crear("div", "df-cabeza", `<div class="df-titulo" role="heading" aria-level="${caja.dataset.nivel || 3}" id="${id}-t">${caja.dataset.titulo}</div><p class="df-marca">Datáfora interactiva</p><p class="df-idea">${juntar(base.idea)}</p>`);
+    // En la página de la Datáfora, la ilustración del capítulo. Dentro del libro ya está en el encabezado
+    if (caja.dataset.imagen) {
+      const flor = crear("img", "df-flor");
+      flor.src = caja.dataset.imagen;
+      flor.alt = "";
+      cabeza.append(flor);
+    }
     if (caja.dataset.enlace) {
       const a = crear("a", "df-enlace", caja.dataset.enlaceTexto.replace(" en el libro", "<span>&nbsp;en el libro</span>"));
       a.setAttribute("aria-label", caja.dataset.enlaceTexto);
@@ -102,7 +123,7 @@
     const lista = RETOS[caja.dataset.sim] || [], SIM = caja.dataset.sim;
     const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Retos <span></span>"]] : [])];
     pestanas.setAttribute("role", "tablist");
-    pestanas.setAttribute("aria-label", "Formas de usar la simulación");
+    pestanas.setAttribute("aria-label", "Formas de usar el gráfico");
     pestanas.innerHTML = modos.map(([k, t]) => `<button type="button" role="tab" id="${id}-${k}" data-modo="${k}" aria-controls="${id}-hoja">${t}</button>`).join("");
     hoja.id = `${id}-hoja`;
     hoja.setAttribute("role", "tabpanel");
@@ -120,8 +141,40 @@
     codigo.append(pre, copiar, archivo);
     codigo.dataset.ayuda = "codigo";
     caja.append(cabeza, cuerpo, aviso);
-    if (sim.pie) lectura.after(crear("p", "df-pie", sim.pie));
-    caja.append(codigo);
+    const filaFinal = crear("div", "df-base");
+    filaFinal.append(...(sim.pie ? [crear("p", "df-pie", sim.pie)] : []), codigo);
+    caja.append(filaFinal);
+    // Si los controles ocupan más alto que el gráfico, el código va debajo del gráfico y las dos columnas terminan a la misma altura
+    let abierto = null;
+    const acomodar = () => {
+      const alto = (el) => (el.checkVisibility && !el.checkVisibility() ? 0 : el.offsetHeight), ultimo = [mandos, retos, guia].find((el) => alto(el));
+      let sobra = 0;
+      if (getComputedStyle(lado).display !== "contents" && ultimo) {
+        const fin = ultimo === mandos && mandos.lastElementChild, previo = fin && [...mandos.children].slice(0, -1).reverse().find((el) => alto(el));
+        const suelto = previo ? fin.getBoundingClientRect().top - previo.getBoundingClientRect().bottom - 26 : 0;
+        sobra = ultimo.getBoundingClientRect().bottom - suelto - panel.getBoundingClientRect().top - alto(vista) - alto(apoyo) - alto(lectura);
+      }
+      // Con mucho espacio va el código abierto. Con menos, solo la fila final. Los límites cambian según el lugar actual para no ir y volver
+      const antes = codigo.parentNode === lado ? 2 : filaFinal.parentNode === lado ? 1 : 0, lineas = pre.textContent.split("\n").length;
+      const lugar = sobra > (antes === 2 ? 150 : 190) || (sobra > 110 && 90 + lineas * 25.4 < sobra + (antes === 2 ? 90 : 60)) ? 2 : sobra > (antes === 1 ? 50 : 70) ? 1 : 0, cabe = lugar === 2;
+      if (lugar !== antes) {
+        const activo = filaFinal.contains(document.activeElement) || codigo.contains(document.activeElement) ? document.activeElement : null;
+        (cabe ? lado : filaFinal).append(codigo);
+        if (lugar === 1) lado.append(filaFinal); else cuerpo.after(filaFinal);
+        cuerpo.classList.toggle("df-con-codigo", lugar > 0);
+        if (activo) activo.focus({ preventScroll: true });
+      }
+      codigo.open = cabe ? abierto !== false : abierto === true;
+      // Un código algo más largo que el espacio se muestra entero. Uno mucho más largo se desplaza dentro de su hoja
+      pre.style.maxHeight = "";
+      pre.classList.remove("df-corrido");
+      if (cabe && codigo.open && codigo.offsetHeight > sobra + 110) {
+        pre.classList.add("df-corrido");
+        pre.style.maxHeight = `${Math.max(120, Math.round(sobra - (codigo.offsetHeight - pre.offsetHeight)))}px`;
+      }
+    };
+    codigo.firstElementChild.addEventListener("click", () => { abierto = !codigo.open; });
+    new ResizeObserver(() => requestAnimationFrame(acomodar)).observe(hoja);
     copiar.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pre.textContent);
@@ -136,7 +189,9 @@
 
     // Controles
     let cuadro = 0;
-    const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; sim.cae = 1; };
+    // Un movimiento que se interrumpe deja los valores en su destino y no a medio camino
+    let destinoPendiente = null;
+    const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; sim.cae = 1; if (destinoPendiente) Object.assign(estado, destinoPendiente); destinoPendiente = null; };
     // Duración del paso de un dibujo a otro: al mover un control, al arrastrar y al elegir una opción
     const AL_MOVER = { ms: 160, freno: true }, AL_ARRASTRAR = { ms: 90, freno: true }, AL_ELEGIR = { ms: 450 };
     // Al acumular casos, cada barra sigue a su valor sin temblar
@@ -165,9 +220,10 @@
       });
     }
     const cambiar = (k, v, como = AL_ELEGIR) => { cortar(); olvidar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); if ((sim.llegaAl || []).includes(k)) { acciones.llegar(); return; } pintar((sim.vista || []).includes(k) ? undefined : como); };
-    function animar(duracion, paso, como = { entra: 160 }) {
+    function animar(duracion, paso, como = { entra: 160 }, destino = null) {
       cortar();
       if (quieto.matches) { paso(1); pintar(); return; }
+      destinoPendiente = destino;
       let antes, pasado = 0;
       const mover = (ahora) => {
         // Si un cuadro tarda, el movimiento sigue desde donde quedó en lugar de saltar
@@ -175,6 +231,7 @@
         antes = ahora;
         const t = Math.min(1, pasado / duracion);
         paso(t);
+        if (t === 1) destinoPendiente = null;
         cuadro = t < 1 ? requestAnimationFrame(mover) : 0;
         pintar(t === 1 ? { ms: sim.vista ? 0 : 260, entra: 200 } : como);
       };
@@ -201,7 +258,7 @@
     function abrirModo(nuevo, enfocar) {
       if (nuevo === modo) return;
       cortar();
-      modo = nuevo;
+      caja.dataset.modo = modo = nuevo;
       paso = -1;
       pestanas.querySelectorAll("button").forEach((b) => {
         const si = b.dataset.modo === modo;
@@ -327,26 +384,28 @@
     const acciones = {
       // Agrega casos poco a poco para que se vea cómo se forma el resultado
       sumar(k, cantidad, tope) {
+        cortar();
         const desde = estado[k], hasta = Math.min(tope, desde + cantidad);
-        if (cantidad === 1) { cortar(); if (hasta === desde) return; estado[k] = hasta; if (sim.llega) acciones.llegar(); else pintar(AL_ELEGIR); return; }
-        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, ACUMULAR);
+        if (cantidad === 1) { if (hasta === desde) return; estado[k] = hasta; if (sim.llega) acciones.llegar(); else pintar(AL_ELEGIR); return; }
+        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, ACUMULAR, { [k]: hasta });
       },
       // Un caso nuevo recorre el gráfico hasta su lugar. sim.cae es el avance de esa llegada, de 0 a 1
       llegar() { animar(sim.llega, (t) => { sim.cae = t; }, ACUMULAR); },
       // Reemplaza todos los casos a la vista por otros, en un solo movimiento
       pasar(k, cantidad, tope) { cortar(); estado[k] = Math.min(tope, estado[k] + cantidad); pintar({ ms: 600 }); },
       llevar(destino) {
-        const desde = { ...estado };
+        cortar();
+        const desde = { ...estado }, fijos = Object.fromEntries(Object.entries(destino).filter(([k]) => !(sim.vista || []).includes(k)));
         // El giro toma el camino más corto
         if ("giro" in destino) desde.giro += 360 * Math.round((destino.giro - desde.giro) / 360);
-        animar(800, (t) => { for (const k in destino) estado[k] = t === 1 ? destino[k] : desde[k] + (destino[k] - desde[k]) * suave(t); });
+        animar(800, (t) => { for (const k in destino) estado[k] = t === 1 ? destino[k] : desde[k] + (destino[k] - desde[k]) * suave(t); }, undefined, fijos);
       },
     };
 
     const piezas = base.controles.map((c, i) => {
       const cid = `${id}-c${i}`;
       if (c.tipo === "rango") {
-        const el = crear("div", "df-campo", `<label for="${cid}">${c.nombre}</label><output for="${cid}"></output><input type="range" id="${cid}">`);
+        const el = crear("div", "df-campo", `<label for="${cid}">${c.nombre}</label><output for="${cid}"></output><input type="range" id="${cid}"${c.completo ? ` aria-label="${c.completo}"` : ""}>`);
         const [, salida, entrada] = el.children;
         entrada.addEventListener("input", () => cambiar(c.k, Number(entrada.value), AL_MOVER));
         let puesto = "";
@@ -401,7 +460,8 @@
         b.addEventListener("click", () => {
           olvidar();
           tocado = true;
-          if (hacer.length < 2) { cortar(); hacer(estado); pintar(AL_ELEGIR); } else hacer(estado, acciones);
+          cortar();
+          if (hacer.length < 2) { hacer(estado); pintar(AL_ELEGIR); } else hacer(estado, acciones);
         });
         fila.append(b);
       }
@@ -409,18 +469,34 @@
       return { c, el, poner() {} };
     });
     let seccion;
+    const secciones = [];
     for (const p of piezas) {
       if (!seccion || p.c.grupo) {
         seccion = crear("div", "df-seccion", typeof p.c.grupo === "string" ? `<p class="df-sobre">${p.c.grupo}</p>` : "");
         mandos.append(seccion);
+        secciones.push(seccion);
       }
       seccion.append(p.el);
+    }
+    // En la página de la Datáfora, dos ejemplos llevan a resultados que conviene comparar. En los capítulos los ofrece resultados.js
+    const ejemplos = JSON.parse(caja.dataset.ejemplos || "[]").map(([nombre, consulta]) => {
+      const boton = crear("button", "df-ejemplo", nombre), valores = leerValores(base, consulta), claves = Object.keys(valores).filter((k) => k !== "semilla");
+      boton.type = "button";
+      boton.addEventListener("click", () => { olvidar(); tocado = true; cortar(); Object.assign(estado, valores); pintar(AL_ELEGIR); });
+      return { boton, poner() { boton.setAttribute("aria-pressed", String(claves.every((k) => estado[k] === valores[k]))); } };
+    });
+    if (ejemplos.length) {
+      const bloque = crear("div", "df-ejemplos", `<p class="df-sobre" id="${id}-ejemplos">Ejemplos</p>`);
+      bloque.setAttribute("role", "group");
+      bloque.setAttribute("aria-labelledby", `${id}-ejemplos`);
+      bloque.append(...ejemplos.map((x) => x.boton));
+      mandos.prepend(bloque);
     }
     const inicial = crear("button", "df-discreto", "Restablecer valores");
     reversible(inicial, () => { tocado = false; Object.assign(estado, base.estado); });
     const enlazar = crear("button", "df-discreto", "Copiar enlace"), final = crear("div", "df-final");
     enlazar.type = "button";
-    enlazar.title = "El enlace abre la simulación con los valores elegidos";
+    enlazar.title = "El enlace abre el gráfico con los valores elegidos";
     enlazar.addEventListener("click", async () => {
       const pagina = enPagina ? location.href.split("#")[0] : new URL("datafora.html", location.href).href, enlace = `${pagina}#${SIM}${escribirValores(base, estado)}`;
       try { await navigator.clipboard.writeText(enlace); } catch {
@@ -433,15 +509,78 @@
         campo.remove();
         enlazar.focus({ preventScroll: true });
       }
-      enlazar.textContent = "Enlace con estos valores copiado";
+      enlazar.textContent = "Enlace copiado";
       setTimeout(() => { enlazar.textContent = "Copiar enlace"; }, 2000);
     });
-    final.append(inicial, enlazar);
+    const guardarEste = crear("button", "df-discreto", "Guardar para comparar");
+    guardarEste.type = "button";
+    guardarEste.title = "El resultado queda debajo mientras pruebas otros valores";
+    guardarEste.addEventListener("click", () => {
+      cortar();
+      guardadoAntes = { estado: { ...estado } };
+      pintar();
+      aviso.textContent = "Resultado guardado. Al cambiar un valor se compara con el nuevo.";
+      if (comparar.getBoundingClientRect().top > window.innerHeight - 60) {
+        guardarEste.textContent = "Guardado debajo";
+        setTimeout(() => { guardarEste.textContent = "Guardar para comparar"; }, 2000);
+      }
+    });
+    final.append(guardarEste, enlazar, inicial);
     mandos.append(final);
+
+    // Un resultado guardado se compara con el actual: los controles que cambiaron, las cifras y el gráfico a la misma escala
+    let guardadoAntes = null;
+    const comparar = crear("section", "df-comparar");
+    comparar.hidden = true;
+    comparar.setAttribute("aria-label", "Comparación con el resultado guardado");
+    cuerpo.after(comparar);
+    comparar.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-comparar]");
+      if (!b) return;
+      cortar();
+      olvidar();
+      if (b.dataset.comparar === "quitar") { guardadoAntes = null; pintar(); (guardarEste.offsetParent ? guardarEste : pestanas.querySelector("[aria-selected=true]")).focus({ preventScroll: true }); return; }
+      // Intercambia los dos resultados
+      const actual = { ...estado };
+      Object.assign(estado, guardadoAntes.estado);
+      guardadoAntes = { estado: actual };
+      pintar(AL_ELEGIR);
+      comparar.querySelector('[data-comparar="cambiar"]').focus({ preventScroll: true });
+    });
+    // El valor de un control como se lee en pantalla
+    function leido(c, e) {
+      if (c.si && !c.si(e)) return "No aplica";
+      if (c.tipo === "interruptor") return e[c.k] ? "Sí" : "No";
+      const ops = c.tipo === "lista" ? c.grupos.flatMap(([, o]) => o) : c.ops;
+      return ops ? (ops.find(([v]) => v === e[c.k]) || ["", ""])[1] : c.fmt ? c.fmt(e[c.k], e) : num(e[c.k]);
+    }
+    function ponerComparacion(actuales) {
+      const g = guardadoAntes, libre = modo === "explorar" || (modo === "retos" && !enRevision() && !porResponder());
+      comparar.hidden = !g || !libre;
+      if (comparar.hidden) return;
+      // Se calcula con una copia para no perder los casos que la simulación tiene en memoria
+      if (g.ancho !== ancho) {
+        const otra = Object.create(base);
+        otra.compacto = ancho < 480;
+        const d = otra.calcular(g.estado), { alto, svg } = otra.dibujar(g.estado, d, ancho);
+        g.ancho = ancho;
+        g.cifras = otra.cifras(g.estado, d);
+        g.dibujo = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${dentro(svg, ancho).replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
+      }
+      const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.completo || c.nombre, leido(c, g.estado), leido(c, estado)]);
+      const antes = new Map(g.cifras.map(([n, v]) => [n, v])), ahora = new Map(actuales.map(([n, v]) => [n, v]));
+      const resultados = [...new Set([...antes.keys(), ...ahora.keys()])].map((n) => [n, antes.get(n) ?? "\u2013", ahora.get(n) ?? "\u2013"]);
+      const filas = (titulo, lista) => (lista.length ? `<tbody><tr><th colspan="3" scope="colgroup">${titulo}</th></tr>${lista.map(([n, a, b]) => `<tr${a === b ? "" : ' class="df-distinto"'}><th scope="row">${n}</th>${[a, b].map((v) => `<td${sinEtiquetas(v).length < 14 ? ' class="df-corto"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody>` : "");
+      const foco = document.activeElement?.dataset?.comparar;
+      comparar.innerHTML = `<div class="df-comparar-cabeza"><p class="df-guia-titulo">Comparación</p><button type="button" class="df-discreto" data-comparar="cambiar">Intercambiar</button><button type="button" class="df-discreto" data-comparar="quitar">Quitar</button></div>
+        <div class="df-comparar-cuerpo"><div class="df-comparar-grafico"><p class="df-sobre">Gráfico guardado</p><div class="df-vista">${g.dibujo}</div></div>
+        <table><thead><tr><td></td><th scope="col">Guardado</th><th scope="col">Actual</th></tr></thead>${filas("Valores que cambiaron", cambios)}${filas("Resultados", resultados)}</table></div>`;
+      if (foco) comparar.querySelector(`[data-comparar="${foco}"]`)?.focus({ preventScroll: true });
+    }
 
     // Dibujo
     // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
-    const ANCHO_MINIMO = 326;
+    const ANCHO_MINIMO = base.anchoMinimo || 284;
     let ancho = 0, reduccion = 1, medida = "", rotulos = "", detalle = "";
     const dibujo = lienzo(svg);
     // En el celular, el gráfico queda a la vista mientras se mueven los controles, si deja lugar para ellos
@@ -494,11 +633,14 @@
         svg.setAttribute("viewBox", nueva);
         svg.style.height = `${alto * reduccion}px`;
       }
-      dibujo.pintar(piezasSvg.replaceAll("df-recorte", `${id}-recorte`), quieto.matches ? {} : como);
+      dibujo.pintar(dentro(piezasSvg, ancho).replaceAll("df-recorte", `${id}-recorte`), quieto.matches ? {} : como);
       caja.classList.toggle("df-moviendo", cuadro !== 0);
       ponerCifras(sim.cifras(e, d));
       inicial.hidden = !(deshacer && deshacer.boton === inicial) && !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
       for (const p of piezas) { p.el.hidden = Boolean(p.c.si && !p.c.si(estado)); if (!p.el.hidden) p.poner(); }
+      // Un grupo sin controles a la vista tampoco muestra su título
+      for (const s of secciones) s.hidden = ![...s.children].some((h) => !h.hidden && !h.classList.contains("df-sobre"));
+      ejemplos.forEach((x) => x.poner());
       clearTimeout(voz);
       // El texto y el código se escriben cuando el movimiento termina
       if (cuadro) return;
@@ -510,9 +652,9 @@
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
       const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
-      if (pre.textContent !== codigoR) pre.textContent = codigoR;
+      if (pre.textContent !== codigoR) pre.innerHTML = window.Datafora.colorR(codigoR.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"));
       // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
-      const alAzar = /\b(rnorm|runif|rexp|rbinom|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
+      const alAzar = /\b(rnorm|runif|rexp|rbinom|rhyper|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
       const clave = `${tabla || ""} ${alAzar}`;
       archivo.hidden = !tabla && !alAzar;
       if (archivo.dataset.base !== clave) {
@@ -521,7 +663,8 @@
           (alAzar ? "<span>El código usa valores al azar y su resultado cambia en cada ejecución. Con <code>set.seed(123)</code> en la primera línea, se repite.</span>" : "");
       }
       comprobarRetos(d);
-      svg.setAttribute("aria-label", lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : `Gráfico. ${lectura.textContent}`);
+      ponerComparacion(sim.cifras(e, d));
+      svg.setAttribute("aria-label", `${lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico interactivo") : "Gráfico"}. ${ejesDe(piezasSvg)}${lectura.hidden && modo === "retos" ? "" : lectura.textContent}`.trim());
       if (enPagina && !guiado) {
         clearTimeout(guardar);
         guardar = setTimeout(() => { try { sessionStorage.setItem(guardado, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }, 250);
@@ -608,59 +751,111 @@
 
   // Página de la Datáfora: una portada y una simulación a la vez, cada una con su dirección -------------------
   // Miniatura: el mismo gráfico de la simulación, sin sus textos
+  // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
+  const RECORTES = {
+    muestreo: [30, 14, 400, 286], medicion: [60, 34, 330, 136], "tipos-variables": [0, 4, 460, 250], "no-respuesta": [2, 34, 440, 218], "asignacion-azar": [0, 4, 460, 236], "operaciones-vectores": [0, 14, 460, 214], "seleccion-vectores": [0, 14, 460, 240], "union-tablas": [0, 18, 460, 200], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
+    "capas-ggplot": [0, 160, 440, 260], "eleccion-grafico": [0, 50, 440, 262], "barras-dos-variables": [36, 20, 420, 262], "centro-dispersion": [5, 30, 440, 245], "division-n-1": [10, 24, 440, 330], percentiles: [6, 62, 448, 232], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
+    "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "cambio-porcentual": [0, 0, 420, 215], "valor-z": [0, 16, 440, 250], "grupos-personas": [30, 24, 425, 226], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
+    distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
+    "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "distribucion-t": [40, 20, 400, 300], "intervalo-prueba": [40, 28, 400, 236], "intervalo-proporcion": [0, 190, 460, 200], "revision-repetida": [30, 60, 430, 210], "tamano-muestra": [45, 22, 410, 200], normalidad: [30, 24, 430, 190], "funciones-probabilidad": [40, 26, 420, 176], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
+    "comparar-proporciones": [5, 26, 445, 200], "muestras-relacionadas": [10, 30, 440, 305], anova: [85, 12, 300, 268], "comparaciones-multiples": [130, 10, 325, 208],
+    rangos: [15, 32, 440, 145], "efecto-estudios": [40, 50, 390, 230], "regresion-media": [36, 20, 400, 236], "chi-cuadrado": [0, 16, 460, 190], "prueba-fisher": [40, 164, 370, 180], bootstrap: [15, 125, 430, 250], permutacion: [90, 238, 300, 132],
+    determinacion: [0, 44, 460, 220], "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "regresion-poisson": [30, 30, 430, 250], "regresion-logistica": [34, 34, 426, 236], "regresion-polinomica": [30, 28, 430, 210], "pendiente-muestras": [20, 28, 440, 196], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
+    prediccion: [28, 100, 425, 228], "plano-regresion": [80, 40, 315, 262], multicolinealidad: [20, 22, 440, 190], "variables-control": [0, 0, 460, 272],
+    "variables-categoricas": [60, 18, 230, 176], "grafico-coeficientes": [0, 14, 330, 246], interaccion: [20, 22, 440, 192], "observaciones-agrupadas": [28, 36, 432, 190],
+  };
   function miniatura(id) {
     const sim = Object.create(SIMS[id]), e = { ...sim.estado, ...(sim.miniatura || {}) };
     const { alto, svg } = sim.dibujar(e, sim.calcular(e), 460), clave = `dfm-${id}`;
-    return `<svg viewBox="0 0 460 ${Math.min(alto, 290)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg.replaceAll("df-recorte", clave)}</svg>`;
+    // El segundo <svg> corta lo que queda fuera del recorte cuando la tarjeta tiene otra proporción
+    const [x, y, w, h] = RECORTES[id] || [0, 0, 460, Math.min(alto, 290)], vista = `viewBox="${x} ${y} ${w} ${h}"`;
+    return `<svg ${vista} aria-hidden="true"><svg x="${x}" y="${y}" width="${w}" height="${h}" ${vista}>${svg.replaceAll("df-recorte", clave)}</svg></svg>`;
   }
   // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
   const ALIAS = {
     muestreo: "muestra aleatoria simple estratificado conglomerados conveniencia sistemático sesgo encuesta población",
-    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
-    "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
-    "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
+    "tipos-variables": "variable numérica categórica continua discreta nominal ordinal binaria dicotómica factor códigos media mediana moda nivel de medición escala Stevens",
+    medicion: "confiabilidad validez fiabilidad sesgo error de medición operacionalización indicador cuestionario pregunta escala likert encuesta",
+    "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración ponderar pesos",
+    "asignacion-azar": "experimento causa causalidad confusora observacional aleatorización sesgo de selección evaluación de impacto tratamiento control variable de confusión confusora",
+    "operaciones-vectores": "suma multiplicación vectorizado reciclaje longitud sum mean max TRUE FALSE lógico conteo R básico",
+    "seleccion-vectores": "corchetes índice posición filtrar condición operadores comparación lógicos y o & | NA which TRUE FALSE R básico",
+    "union-tablas": "left_join inner_join full_join anti_join join merge cruzar bases llave clave NA duplicados relationship many-to-many dplyr",
+    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas filtrar ordenar agrupar resumir seleccionar crear variables",
+    "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na datos ausentes datos perdidos valores perdidos",
+    "division-n-1": "var sd varianza desviación estándar muestral corrección de Bessel grados de libertad sesgo estimador insesgado n menos 1",
+    percentiles: "cuartiles deciles mediana boxplot diagrama de caja bigotes rango intercuartílico IQR quantile atípicos posición",
+    "capas-ggplot": "ggplot geom aes estética geometría facet facetas scale labs theme tema capas gramática de los gráficos visualización geom_smooth",
+    "barras-dos-variables": "gráfico de barras apiladas agrupadas geom_bar position stack dodge fill variables categóricas proporción porcentaje fct_relevel",
+    "eleccion-grafico": "tipos de gráficos geom_bar geom_col geom_histogram geom_line geom_boxplot geom_point barras líneas cajas dispersión cuál usar ggplot visualización",
+    "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen rango",
+    desigualdad: "gini lorenz concentración ingresos pobreza riqueza reparto distribución del ingreso índice",
     "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma",
     histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
     "tablas-contingencia": "tabla cruzada doble entrada bivariado categóricas frecuencias relativas prop.table margin table count porcentajes condicional",
     "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",
-    correlacion: "Pearson dispersión atípico relación asociación cor scatterplot",
+    correlacion: "Pearson dispersión atípico relación asociación cor scatterplot covarianza",
+    "cambio-porcentual": "puntos porcentuales aumento disminución variación relativa porcentaje tasa titular",
+    "valor-z": "puntaje z estandarizar tipificar scale comparar notas posición percentil",
+    "grupos-personas": "falacia ecológica paradoja de Simpson agregados nivel de análisis distritos regiones multinivel datos agrupados",
     "grandes-numeros": "dado azar probabilidad proporción frecuencia",
+    "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table pobreza",
     distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",
-    normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm",
-    "limite-central": "TLC distribución muestral error estándar media",
-    "intervalos-confianza": "IC margen de error nivel de confianza cobertura",
-    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba",
-    "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
-    "comparar-medias": "prueba t Student Welch t.test dos grupos independientes",
+    normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm curva normal campana de gauss",
+    "limite-central": "TLC distribución muestral error estándar media promedio muestras",
+    "intervalos-confianza": "IC margen de error nivel de confianza cobertura estándar muestras",
+    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba significativo estadísticamente prueba de hipótesis test de hipótesis contraste",
+    "distribucion-t": "Student qt pt dt qnorm grados de libertad df valor crítico colas muestra pequeña cobertura intervalo de confianza media error estándar",
+    "intervalo-prueba": "t.test prueba t una muestra media intervalo contraste significancia zona de rechazo valor crítico prueba de hipótesis test de hipótesis contraste",
+    "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta prueba de hipótesis test de hipótesis error tipo 1 error tipo 2",
+    "intervalo-proporcion": "porcentaje prop.test Wilson Wald binomial cobertura muestra pequeña proporción cercana a cero intervalo de confianza encuesta error estándar",
+    "revision-repetida": "detener estudio antes de tiempo revisiones intermedias optional stopping p hacking error tipo I falso positivo valor p participantes secuencial error tipo 1",
+    "tamano-muestra": "cuántas personas encuestar cálculo muestral margen de error muestreo no respuesta efecto de diseño deff poder power.prop.test tasa de respuesta población finita encuesta",
+    "funciones-probabilidad": "dnorm pnorm qnorm rnorm densidad probabilidad acumulada función de distribución cuantil percentil área bajo la curva números aleatorios",
+    normalidad: "Shapiro-Wilk shapiro.test supuestos prueba t distribución normal asimetría no paramétrica Wilcoxon wilcox.test tamaño de muestra cobertura",
+    "comparar-medias": "prueba t Student Welch t.test dos grupos independientes tamaño del efecto d de Cohen poder replicación repetir estudio power.t.test prueba de hipótesis",
+    "regresion-media": "regresión hacia la media Galton pretest postest antes y después grupo de control grupo de comparación efecto placebo puntajes extremos evaluación de programas",
+    "efecto-estudios": "exageración sesgo de publicación replicación réplica poder estadístico estudios pequeños significativos d de Cohen magnitud",
     varianzas: "homogeneidad homocedasticidad Levene leveneTest var.equal t.test supuestos error tipo I Student",
-    "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia",
+    "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia prueba de hipótesis",
     "muestras-relacionadas": "pareadas apareadas dependientes prueba t antes después t.test paired",
     anova: "análisis de varianza F aov tres grupos o más",
-    "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD",
+    "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD error tipo 1",
     rangos: "no paramétrica Mann-Whitney Wilcoxon wilcox.test atípico extremo Kruskal",
     "prueba-fisher": "fisher.test exacta hipergeométrica tabla 2x2 conteos pequeños no paramétrica corrección por continuidad Yates",
-    "chi-cuadrado": "ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
+    "chi-cuadrado": "Cramér tamaño del efecto ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
     bootstrap: "remuestreo reemplazo intervalo",
     permutacion: "aleatorización remuestreo etiquetas valor p",
-    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm R2 r cuadrado coeficiente de determinación",
+    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm geom_smooth",
+    "pendiente-muestras": "error estándar coeficiente intervalo de confianza confint valor p t beta distribución muestral significancia summary Std. Error",
+    determinacion: "R2 r cuadrado ajustado r.squared adj.r.squared variación explicada varianza suma de cuadrados TSS SSE sobreajuste ajuste del modelo",
     "correlacion-pendiente": "regresión coeficiente beta unidades R2",
     "plano-regresion": "regresión múltiple 3D dos predictores lm R2 r cuadrado",
+    prediccion: "predict intervalo de predicción confianza extrapolación interval prediction estimación",
     residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo R2 r cuadrado lm homocedasticidad heterocedasticidad",
-    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm",
+    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm variable de confusión confusora",
     "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",
     "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico lm",
     multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple lm",
+    "grafico-coeficientes": "tidy broom geom_pointrange forest plot coefplot unidades estandarizados beta scale desviación estándar comparar coeficientes importancia lm regresión múltiple",
     interaccion: "moderación moderadora efecto regresión múltiple lm",
+    "regresion-polinomica": "sobreajuste overfitting poly cuadrática cúbica curva no lineal grado validación entrenamiento prueba RMSE error de predicción casos nuevos",
+    "regresion-poisson": "conteo número de eventos glm poisson quasipoisson binomial negativa sobredispersión razón de tasas irr incidence rate ratio varianza media",
+    "regresion-logistica": "logit odds ratio razón de odds momios binaria dicotómica probabilidad glm binomial plogis clasificación variable categorías",
+    "observaciones-agrupadas": "multinivel jerárquico conglomerados colegios efectos aleatorios efectos mixtos lme correlación intraclase independencia",
   };
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function montarPortada(lista, grupos, imagenes) {
-    const portada = crear("div", "df-portada");
+    const portada = crear("div", "df-portada"), tonoDe = (g) => SIMS[lista.find((s) => s.capitulo === g).id].tono;
+    // Dos capítulos seguidos con dos simulaciones comparten fila
+    const cantidad = (g) => lista.filter((s) => s.capitulo === g).length;
+    const mitad = (g) => { const i = grupos.indexOf(g); return cantidad(g) === 2 && [i - 1, i + 1].some((k) => grupos[k] && cantidad(grupos[k]) === 2); };
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
-      <p>Cambia un valor y observa qué ocurre. Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
+      <p class="df-presenta">Cambia un valor y observa qué ocurre</p><p>Todos los gráficos tienen una explicación paso a paso y retos. El último de cada uno propone revisar la conclusión de un análisis.</p>
       <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
-      <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
-      <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton" data-ir="${i}">${g}</button>`).join("")}</nav>` +
-      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div></div>
+      <div class="df-buscar" role="search"><label for="df-buscar">Buscar un gráfico</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
+      <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton df-${tonoDe(g)}" data-ir="${i}">${g}</button>`).join("")}</nav>` +
+      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo df-${tonoDe(g)}${mitad(g) ? " df-mitad" : ""}" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
     const dibujarMini = (x) => { ver.unobserve(x); if (!x.firstChild) x.innerHTML = miniatura(x.dataset.mini); };
@@ -685,7 +880,7 @@
       for (const [tarjeta, t] of indice) { const si = palabras.every((x) => (x.length < 3 ? ` ${t} `.includes(` ${x} `) : t.includes(x))); tarjeta.hidden = !si; n += si; }
       portada.classList.toggle("df-buscando", hay);
       quitar.hidden = !hay;
-      estado.textContent = !hay ? "" : n ? (n === 1 ? "1 simulación" : `${n} simulaciones`) : "Ninguna simulación coincide. Prueba con el nombre de un concepto o de una función de R.";
+      estado.textContent = !hay ? "" : n ? (n === 1 ? "1 gráfico" : `${n} gráficos`) : "Ningún gráfico coincide. Prueba con el nombre de un concepto o de una función de R.";
     };
     campo.addEventListener("input", filtrar);
     campo.addEventListener("keydown", (ev) => {
@@ -702,7 +897,7 @@
         hechos += h; total += t;
         const [a, b] = partes.get(s.capitulo) || [0, 0];
         partes.set(s.capitulo, [a + h, b + t]);
-        portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : `${t} retos`;
+        portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : "";
       }
       // El avance de un capítulo aparece desde su primer reto resuelto
       portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.firstChild.textContent = `Retos resueltos: ${h} de ${t}`;
@@ -713,7 +908,7 @@
       const s = conRetosPendientes(lista), seguir = portada.querySelector(".df-seguir");
       seguir.hidden = !s;
       if (s) { seguir.href = `#${s.id}/retos`; seguir.textContent = hechos ? `Continuar con los retos: ${s.titulo}` : "Empezar con los retos"; }
-      portada.querySelector(".df-avance").textContent = `${lista.length} simulaciones. Retos resueltos: ${hechos} de ${total}.`;
+      portada.querySelector(".df-avance").textContent = `${lista.length} gráficos interactivos. Retos resueltos: ${hechos} de ${total}.`;
     };
     return portada;
   }
@@ -723,10 +918,10 @@
     const imagenes = panel.dataset.imagenes || new URL("flor/", ORIGEN).href;
     panel.textContent = "";
     const barraPagina = crear("nav", "df-barra"), lugar = crear("div", "df-lugar");
-    barraPagina.setAttribute("aria-label", "Simulaciones");
+    barraPagina.setAttribute("aria-label", "Gráficos interactivos");
     const grupos = [...new Set(lista.map((s) => s.capitulo))];
     const retosDe = (s) => (RETOS[s.id] || []).length;
-    barraPagina.innerHTML = `<a class="df-volver" href="#inicio">Todas las simulaciones</a>
+    barraPagina.innerHTML = `<a class="df-volver" href="#inicio">Todos los gráficos</a>
       <button type="button" class="df-ayuda" data-recorrido="simulacion" data-pasos="${recorrido.pasos}"><b aria-hidden="true">?</b><span>Ver cómo funciona</span></button>
       <div class="df-elegir"><button type="button" class="df-elegir-boton" data-ayuda="lista" aria-expanded="false" aria-controls="df-menu"><span><small></small><b></b></span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="df-menu" id="df-menu" hidden><div>${grupos.map((g) => { const del = lista.filter((s) => s.capitulo === g); return `<section><p><img src="${imagenes}${del[0].imagen}.webp" alt="" loading="lazy">${g}</p><ul>${del.map((s) =>
@@ -763,12 +958,17 @@
     panel.append(barraPagina, lugar, portada);
     const cajas = {};
     let primera = true, altura = 0, anterior;
+    // Una dirección mal escrita, con un % suelto, se lee tal como está
+    const direccionPedida = () => { const t = location.hash.slice(1); try { return decodeURIComponent(t); } catch { return t; } };
     function abrir() {
-      const [ruta, consulta] = decodeURIComponent(location.hash.slice(1)).split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
+      const [ruta, consulta] = direccionPedida().split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
       if (s && !portada.hidden) altura = window.scrollY;
       panel.classList.toggle("df-en-portada", !s);
       portada.hidden = Boolean(s);
-      for (const k in cajas) cajas[k].hidden = !s || k !== s.id;
+      // Solo la simulación abierta está en la página. Las demás conservan sus valores fuera de ella:
+      // con muchas visitadas, la página tardaba el triple en responder a cada movimiento
+      for (const k in cajas) if (!s || k !== s.id) cajas[k].remove();
+      if (s && cajas[s.id] && !cajas[s.id].isConnected) lugar.append(cajas[s.id]);
       if (!s) {
         portada.actualizar();
         document.title = titulo;
@@ -779,9 +979,16 @@
       } else {
         if (!cajas[s.id]) {
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
-          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
+          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", imagen: `${imagenes}${s.imagen}.webp`, ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.ejemplos ? { ejemplos: JSON.stringify(s.ejemplos) } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
-          bloque.append(caja, pie);
+          const cercanas = (window.Datafora.SIMS[s.id].relacionadas || []).map((id) => lista.find((x) => x.id === id)).filter(Boolean);
+          bloque.append(caja);
+          if (cercanas.length) {
+            const nav = crear("nav", "df-relacionadas", `<p id="df-relacionadas-${s.id}">Gráficos relacionados</p>${cercanas.map((x) => `<a class="df-boton" href="#${x.id}">${x.titulo}</a>`).join("")}`);
+            nav.setAttribute("aria-labelledby", `df-relacionadas-${s.id}`);
+            bloque.append(nav);
+          }
+          bloque.append(pie);
           cajas[s.id] = bloque;
           lugar.append(bloque);
           montar(caja);

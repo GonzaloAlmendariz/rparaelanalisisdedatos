@@ -1,6 +1,10 @@
 /* Letras de la web, guardadas en el libro (licencias en estilos/letras) */
+/* Licencia de las letras: SIL Open Font License 1.1 (https://openfontlicense.org)
+   Inter: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+   Literata: Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
+   Source Code Pro: © 2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' */
 @font-face { font-family: "Inter"; src: url("letras/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Literata"; src: url("letras/literata-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("letras/literata-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: "Source Code Pro"; src: url("letras/source-code-pro-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
 
 /* Tablas, ejercicios y solucionario. El resto del aspecto está en tema.scss */
@@ -46,7 +50,7 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
   .en-fichas tbody, .en-fichas tr, .en-fichas td { display: block; width: 100%; }
   .en-fichas thead { display: none; }
   .en-fichas tbody tr { padding: .75rem 0; border-bottom: 1px solid #d9d2d5; }
-  main.content .en-fichas td { padding: .15rem 0; border: 0; }
+  main.content .en-fichas td { padding: .15rem 0; border: 0; text-align: left !important; } /* Pandoc escribe la alineación en cada celda */
   main.content .en-fichas td:first-child { font-weight: 600; font-size: .95rem; }
   .en-fichas td:not(:first-child) { display: grid; grid-template-columns: 7.5rem 1fr; gap: .75rem; }
   .en-fichas td:not(:first-child) > .ficha-rotulo { display: block; color: #75686d; }
@@ -201,5 +205,16 @@ main.content .ejercicio table:not(.resultado table) thead { background: var(--ni
 .ejercicio td > code { white-space: nowrap; overflow-wrap: normal; }
 
 
-/* Direcciones largas de la bibliografía en pantallas angostas */
+/* Bibliografía: cada referencia separada de la siguiente y alineada con el título.
+   Las direcciones largas se parten en pantallas angostas */
+#refs#refs { margin-left: 0; line-height: 1.55; }
+#refs#refs .csl-entry { margin: 0 0 .8rem; padding-left: 1.5rem; text-indent: -1.5rem; }
 #refs a { overflow-wrap: anywhere; }
+
+/* Una ruta o una función larga dentro de una oración pasa a la línea siguiente en el teléfono */
+:is(p, li, td, figcaption) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Figuras de dos en dos: ocupan su columna también antes de cargar */
+.quarto-layout-row > .quarto-layout-cell {
+  width: 100%;
+}

@@ -70,7 +70,7 @@ main.content .anchorjs-link { color: $magenta; text-decoration: none; }
 
 /* Inicio del capítulo: número sobre el título */
 #title-block-header { margin: 2.6rem 0 2.2rem !important; }
-#title-block-header h1.title { margin: 0; font-size: clamp(2rem, 1.4rem + 2.4vw, 2.9rem); letter-spacing: -.022em; line-height: 1.12; }
+#title-block-header h1.title { margin: 0; font-variation-settings: "opsz" 40; font-size: clamp(2rem, 1.4rem + 2.4vw, 2.9rem); letter-spacing: -.022em; line-height: 1.12; }
 #title-block-header .quarto-title .chapter-number {
   display: block;
   margin-bottom: .7rem;
@@ -119,6 +119,7 @@ main.content pre.sourceCode {
   line-height: 1.6;
   overflow-x: auto;
 }
+main.content pre > code { padding: 0; } // el margen de los bloques es el de pre
 main.content pre.sourceCode > code { font-size: inherit; }
 main.content pre.sourceCode > code > span > a:first-child::before { text-decoration: none; }
 
@@ -164,7 +165,11 @@ code span:is(.er, .al) { color: #b42318; }
   transition: opacity 120ms;
 }
 .code-copy-outer-scaffold:hover .code-copy-button, div.sourceCode:hover .code-copy-button, .code-copy-button:focus-visible { opacity: 1; }
-.code-copy-button > .bi::before { display: block; width: 16px; height: 16px; margin: auto; }
+.code-copy-button > .bi::before { display: block; width: 16px; height: 16px; margin: auto; background-size: 16px 16px !important; }
+.tooltip[data-popper-placement="left"] { translate: -12px 0; } // el aviso "Copiado" no tapa el botón
+
+// Una fórmula dentro de una oración no separa las líneas del párrafo
+mjx-container:not([display="true"]) { line-height: 0; }
 
 /* ---------- Barra superior ---------- */
 #quarto-header { border-bottom: 1px solid $linea; background: #fff; }
@@ -252,8 +257,12 @@ code span:is(.er, .al) { color: #b42318; }
 .page-navigation .nav-page-next { grid-column: 2; }
 .page-navigation .nav-page-next .pagination-link { text-align: right; }
 .page-navigation .bi { display: none; }
-.page-navigation .nav-page-text { display: flex; }
-.page-navigation .nav-page-next .nav-page-text { justify-content: flex-end; }
+.page-navigation .nav-page-text { display: flex; margin: 0; padding: 0; }
+.page-navigation .chapter-title { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 480px) { .page-navigation { gap: 10px; } .page-navigation .pagination-link { padding: 12px 14px; } .page-navigation .nav-page-text { font-size: .95rem; } }
+.page-navigation .nav-page-next .nav-page-text { display: block; } /* el número queda junto a su título */
+.page-navigation .nav-page-next .chapter-number { margin-right: -.25em; }
+.page-navigation .nav-page-next .chapter-title { hyphens: manual; }
 
 /* ---------- Botones y página de inicio ---------- */
 .boton { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 1px solid $linea-control; border-radius: 9px; background: #fff; color: $tinta; font-size: .9rem; font-weight: 500; line-height: 1.3; text-decoration: none !important; }
@@ -262,11 +271,12 @@ code span:is(.er, .al) { color: #b42318; }
 .boton-principal:hover { border-color: #7d0d3d; background: #7d0d3d; color: #fff; }
 
 body:has(.portada) #title-block-header { display: none; }
-.solo-telefono { display: none; }
+@media (min-width: 992px), print { .solo-telefono.sidebar { display: none !important; } }
 body:has(.portada) :is(main, #quarto-document-content) { max-width: none; padding: 0; margin: 0; }
 .portada { background: $azul; color: $tinta; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 96px); align-items: center; padding: clamp(40px, 5vw, 72px) clamp(20px, 6vw, 120px); }
 .portada img { display: block; width: min(100%, 440px); height: auto; justify-self: center; border-radius: 6px; box-shadow: 0 18px 44px rgba($tinta, .32); }
-body .portada h1 { margin: 0 0 1.2rem !important; font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5rem); letter-spacing: -.03em !important; line-height: 1.02 !important; }
+/* Safari no elige solo el corte de la letra para títulos grandes */
+body .portada h1 { font-variation-settings: "opsz" 64; margin: 0 0 1.2rem !important; font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5rem); letter-spacing: -.03em !important; line-height: 1.02 !important; }
 .portada-autor { font-size: 1.1rem; font-weight: 600; }
 body .portada p { margin-bottom: .9rem; }
 .portada-tema { max-width: 34rem; font-size: 1.15rem; line-height: 1.5; }
@@ -284,7 +294,7 @@ body .indice li { margin: 0; }
 .tarjeta { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 18px; background: var(--fondo, #{$fondo-2}); color: $tinta; text-decoration: none; }
 .tarjeta img { display: block; width: 100%; height: auto; transition: transform 300ms cubic-bezier(.23, 1, .32, 1); }
 .tarjeta:hover img { transform: scale(1.03); }
-.tarjeta-texto { position: relative; display: flex; flex: 1; flex-direction: column; padding: 20px 22px 24px; background: inherit; }
+.tarjeta-texto { position: relative; display: flex; flex: 1; flex-direction: column; padding: 20px 22px 24px; background: inherit; text-wrap: pretty; }
 .tarjeta-numero { margin-bottom: 4px; color: $magenta; font-size: .83rem; font-weight: 600; }
 .tarjeta-titulo { font-family: $headings-font-family; font-size: 1.22rem; font-weight: 600; letter-spacing: -.012em; line-height: 1.25; text-wrap: balance; }
 .tarjeta-resumen { margin-top: 8px; font-size: .83rem; line-height: 1.5; }
@@ -341,6 +351,8 @@ body .nombres p { margin: 0; }
 
 /* ---------- Teléfono y tableta ---------- */
 @media (max-width: 991.98px) {
+  /* Sin índice al costado, el capítulo ocupa también ese espacio */
+  #quarto-content.page-columns > :is(main.content, .page-navigation) { grid-column: body-content-start / screen-end-inset; width: auto; max-width: none; justify-self: stretch; }
   /* En los capítulos queda una sola barra: menú, título, buscador e índice */
   body.nav-sidebar #quarto-header > .navbar { display: none; }
   .quarto-secondary-nav { padding: 0; border: 0; background: #fff; }
@@ -488,11 +500,48 @@ body .nombres p { margin: 0; }
   .aa-DetachedContainer .search-result-text { margin: 0; color: $tinta-2 !important; font-size: .83rem; font-weight: 400; line-height: 1.45; }
   .aa-DetachedContainer .aa-List .aa-Item .search-result-more { display: flex; align-items: center; min-height: 44px; padding: 0 20px !important; color: $enlace !important; font-size: .83rem; font-weight: 600; }
 }
+/* Figuras ampliadas en el teléfono (estilos/telefono.html) */
+.figura-ampliar { display: none; }
+.figura-ampliada {
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: #fff;
+  &::backdrop { background: #fff; }
+}
+.figura-lienzo {
+  display: grid; width: 100%; height: 100%; padding: 64px 16px 24px; overflow: auto; overscroll-behavior: contain;
+  img { width: max(200vw, 760px); max-width: none; height: auto; margin: auto; }
+}
+.figura-cerrar {
+  position: absolute; z-index: 1; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0;
+  border: 1px solid $linea; border-radius: 50%; background: #fff;
+  &::before, &::after { content: ""; position: absolute; top: 20px; left: 13px; width: 16px; height: 2px; border-radius: 1px; background: $tinta; rotate: 45deg; }
+  &::after { rotate: -45deg; }
+}
+@media screen and (max-width: 767.98px) {
+  .figura-ampliar {
+    position: relative; display: inline; padding: 0; border: 0; background: none;
+    color: $enlace; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em;
+    &::after { content: ""; position: absolute; inset: -11px -8px; }
+  }
+}
+/* El título del libro y el buscador no se pisan en los teléfonos angostos */
+@media (max-width: 400px) {
+  .navbar > .navbar-container { gap: 4px; }
+  .navbar .navbar-toggler { margin-right: 0; }
+  .navbar .navbar-title { font-size: .82rem; }
+}
+@media (max-width: 350px) { .navbar .navbar-brand-logo { display: none; } }
 @media (max-width: 767.98px) {
   #title-block-header { margin: 1.6rem 0 1.5rem !important; }
   main.content h2 { margin-top: 2.8rem; font-size: 1.5rem; }
   main.content h3 { font-size: 1.22rem; }
-  main.content pre.sourceCode { padding-top: 2.5rem; font-size: .78rem; } /* lugar del botón de copiar */
+  main.content pre.sourceCode { padding: 2.5rem .85rem .9rem; font-size: .73rem; } /* lugar del botón de copiar */
+  main.content pre.sourceCode.sin-espacio { padding-top: .9rem; }
+  main.content .cell-output > pre { padding-inline: .85rem; font-size: .73rem; }
+  main.content .resultado { margin-left: 0; }
+  mjx-container[display="true"] > mjx-math { font-size: 91%; } /* fracciones que no se pueden partir */
+  main.content .resultado table { font-size: .8rem; }
+  main.content .resultado table :is(th, td) { padding-right: .65rem; }
   .portada { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
   .portada img { grid-row: 1; width: min(62%, 260px); }
   .portada-acciones .boton { flex: 1; justify-content: center; }
@@ -517,4 +566,10 @@ body .nombres p { margin: 0; }
 }
 @media print {
   #quarto-header, #quarto-margin-sidebar, .page-navigation, .telon { display: none !important; }
+  /* Un título no queda solo al pie de la hoja y una figura no se parte */
+  main.content :is(h2, h3, h4, h5) { break-after: avoid; }
+  main.content :is(figure, tr, .resultado) { break-inside: avoid; }
+  main.content pre.sourceCode { padding-top: .9rem; } /* sin botón de copiar */
+  .code-copy-button { display: none; }
+  main.content p { orphans: 3; widows: 3; }
 }

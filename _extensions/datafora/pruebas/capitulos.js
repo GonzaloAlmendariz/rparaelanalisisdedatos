@@ -86,6 +86,7 @@ const CASOS = [
   ["solucionario", "datos-faltantes", { motivo: "educacion", trato: "estimar" }, "| Más educación, menos respuestas | 2190 | 2460", ["2460"]],
   ["solucionario", "datos-faltantes", { motivo: "ingreso" }, "| Más ingreso, menos respuestas | 2118 | 2296", ["2118", "2471"]],
   ["solucionario", "datos-faltantes", { motivo: "ingreso", trato: "estimar" }, "| Más ingreso, menos respuestas | 2118 | 2296", ["2296"]],
+  ["prob", "funciones-probabilidad", { fn: "d" }, "El valor es 0.035.", ["0.035"]],
   ["solucionario", "centro-dispersion", { x7: 3000 }, "La media pasa a 1714 y la mediana sigue en 1600", ["1714", "1600"]],
   ["solucionario", "centro-dispersion", { x1: 3000 }, "la mediana sube a 1800 y la media, a 1886", ["1800", "1886"]],
   ["solucionario", "centro-dispersion", { x1: 1400, x7: 1800 }, "La desviación estándar baja a 283", ["1600", "283"]],
@@ -117,12 +118,23 @@ for (const [archivo, id, cambios, frase, cifras] of CASOS) {
   const lectura = sim.lectura(e, d).replaceAll("\u00a0", " ");
   for (const c of cifras) if (!vistas.includes(c) && !lectura.includes(c)) fallas.push(`${archivo}, ${id} ${JSON.stringify(cambios)}: el texto cita ${c} y la simulación muestra ${vistas.join(", ")}`);
 }
-// Cada simulación se inserta una sola vez en los capítulos y tiene sus dos resultados para el PDF
+// Una simulación se inserta como máximo una vez en los capítulos y tiene sus dos resultados para el PDF.
+// Las que no están en un capítulo se abren desde la página de la Datáfora
+const sinColocar = [];
 const todo = fs.readdirSync(".").filter((f) => f.endsWith(".qmd")).map((f) => fs.readFileSync(f, "utf8")).join("\n");
 for (const id in SIMS) {
-  const veces = [...todo.matchAll(new RegExp(`\\{\\{< datafora ${id}( fijo)? >\\}\\}`, "g"))].length;
-  if (veces !== 1) fallas.push(`${id} aparece ${veces} veces en los capítulos`);
+  const veces = [...todo.matchAll(new RegExp(`\\{\\{< datafora ${id}(?: fijo| breve)? >\\}\\}`, "g"))].length;
+  if (veces > 1) fallas.push(`${id} aparece ${veces} veces en los capítulos`);
+  if (!veces) sinColocar.push(id);
   if (!fs.existsSync(`images/datafora/${id}.png`)) fallas.push(`${id} no tiene images/datafora/${id}.png`);
+}
+// La portada y el índice siguen el orden en que las simulaciones aparecen en cada capítulo
+const paginas = {};
+for (const [, id, pagina] of fs.readFileSync("_extensions/datafora/datafora.lua", "utf8").matchAll(/\{ id = "([\w-]+)"[\s\S]*?pagina = "([^"]+)"/g)) (paginas[pagina] = paginas[pagina] || []).push(id);
+for (const [pagina, lista] of Object.entries(paginas)) {
+  const orden = [...fs.readFileSync(`${pagina}.qmd`, "utf8").matchAll(/^\{\{< datafora ([\w-]+)(?: fijo| breve)? >\}\}/gm)].map((m) => m[1]).filter((id) => lista.includes(id));
+  if (orden.length === lista.length && orden.join() !== lista.join()) fallas.push(`${pagina}.qmd sigue otro orden que datafora.lua: ${orden.join(", ")}`);
 }
 if (fallas.length) { console.error(fallas.join("\n")); process.exit(1); }
 console.log(`${CASOS.length} cifras comprobadas en los capítulos`);
+if (sinColocar.length) console.log(`${sinColocar.length} simulaciones solo en la página de la Datáfora`);

@@ -8,8 +8,8 @@
     const fila = document.createElement("div"), rotulo = document.createElement("span");
     fila.className = "df-resultados";
     fila.setAttribute("role", "group");
-    fila.setAttribute("aria-label", `Resultados de la simulación ${caja.dataset.titulo}`);
-    rotulo.textContent = "Ver en la simulación:";
+    fila.setAttribute("aria-label", `Resultados del gráfico interactivo ${caja.dataset.titulo}`);
+    rotulo.textContent = "Ver en el gráfico interactivo:";
     fila.append(rotulo);
     for (const [texto, consulta] of JSON.parse(caja.dataset.resultados)) {
       const boton = document.createElement("button");

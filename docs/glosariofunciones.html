@@ -8,6 +8,18 @@
 
 
 <title>9&nbsp; Glosario de funciones y operaciones útiles en R – R para el análisis de datos</title>
+<meta name="description" content="Funciones y operaciones de R por tema, con ejemplos.">
+<link rel="canonical" href="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/glosariofunciones.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="R para el análisis de datos">
+<meta property="og:title" content="Glosario de funciones y operaciones útiles en R, R para el análisis de datos">
+<meta property="og:description" content="Funciones y operaciones de R por tema, con ejemplos.">
+<meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/glosariofunciones.html">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -102,7 +114,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -340,7 +352,7 @@ div.csl-indent {
 <div id="fig-glos-vectores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-vectores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-vectores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="841" alt="Cinco funciones con su resultado. append() agrega 4 y 5 al final de 1, 2, 3. rev() invierte el orden. sort() ordena de menor a mayor. unique() quita los valores repetidos. diff() calcula la diferencia entre cada valor y el anterior: de 1, 2, 4, 8, 16, 32 resulta 1, 2, 4, 8, 16." src="glosariofunciones_files/figure-html/fig-glos-vectores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-vectores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.1: Un vector antes y después de cinco funciones
@@ -470,7 +482,7 @@ Usa <code>rep</code> para repetir elementos de un vector. Hay dos opciones princ
 <div id="fig-glos-rep" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-rep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-rep-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="336" alt="Con times = 2, el vector 1, 2, 3 se repite completo: 1, 2, 3, 1, 2, 3. Con each = 2 se repite cada elemento: 1, 1, 2, 2, 3, 3." src="glosariofunciones_files/figure-html/fig-glos-rep-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-rep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.2: Diferencia entre los argumentos <code>times</code> y <code>each</code>
@@ -490,11 +502,11 @@ Usa <code>sample</code> para obtener valores aleatorios de un vector.</li>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="at">size =</span> <span class="dv">5</span>)  <span class="co"># Selecciona 5 números aleatorios del 1 al 10</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 7 3 5 2 1</code></pre>
+<pre><code>[1] 10  2  1  7  3</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)  <span class="co"># Permite que los valores se repitan</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 1 8 8 9 5</code></pre>
+<pre><code>[1] 7 3 4 4 9</code></pre>
 </div>
 </div>
 <ol start="4" type="1">
@@ -629,13 +641,13 @@ Usa la función <code>data.frame()</code> para crear un data frame combinando ve
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mi_dataframe)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    Nombre               Edad          Ciudad         
- Length:7           Min.   :23.00   Length:7          
- Class :character   1st Qu.:25.50   Class :character  
- Mode  :character   Median :34.00   Mode  :character  
-                    Mean   :31.43                     
-                    3rd Qu.:35.50                     
-                    Max.   :41.00                     </code></pre>
+<pre><code>       Nombre       Edad             Ciudad 
+ Length   :7   Min.   :23.00   Length   :7  
+ N.unique :7   1st Qu.:25.50   N.unique :5  
+ N.blank  :0   Median :34.00   N.blank  :0  
+ Min.nchar:3   Mean   :31.43   Min.nchar:3  
+ Max.nchar:8   3rd Qu.:35.50   Max.nchar:7  
+               Max.   :41.00                </code></pre>
 </div>
 </div>
 <p><strong>Acceso y selección de datos</strong></p>
@@ -715,7 +727,7 @@ Usa la función <code>data.frame()</code> para crear un data frame combinando ve
 <div id="fig-glos-corchetes" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-corchetes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-corchetes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="718" alt="La misma tabla con tres selecciones. [2, ] devuelve la segunda fila. [, c(1, 3)] devuelve la primera y la tercera columna. [2, 3] devuelve una sola celda." src="glosariofunciones_files/figure-html/fig-glos-corchetes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-corchetes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.3: Partes de un data frame que se obtienen con <code>[fila, columna]</code>
@@ -904,7 +916,7 @@ Figura&nbsp;9.3: Partes de un data frame que se obtienen con <code>[fila, column
 <div id="fig-glos-unir" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-unir-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-unir-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="920" alt="rbind() agrega la fila de una tabla debajo de otra con las mismas columnas. cbind() agrega la columna Salario al costado de una tabla con las mismas filas." src="glosariofunciones_files/figure-html/fig-glos-unir-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-unir-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.4: Unión de tablas por filas y por columnas
@@ -1103,7 +1115,7 @@ Figura&nbsp;9.4: Unión de tablas por filas y por columnas
 <div id="fig-glos-texto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-texto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-texto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="El nombre LUCÍA__Huert@ con cuatro problemas marcados: mayúsculas, tilde, guiones y un símbolo. Debajo, el nombre corregido: Lucia Huerta." src="glosariofunciones_files/figure-html/fig-glos-texto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-texto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.5: Problemas de un nombre y su corrección
@@ -1231,7 +1243,7 @@ Figura&nbsp;9.5: Problemas de un nombre y su corrección
 <div id="fig-na-variables" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-na-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-na-variables-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Una línea por variable. Las que tienen más valores perdidos son ingreso_mensual, con 26, sexo, con 25, y encuesta_fecha, con 20. region y nombre_completo no tienen ninguno." src="glosariofunciones_files/figure-html/fig-na-variables-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-na-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.6: Valores perdidos por variable
@@ -1248,7 +1260,7 @@ Figura&nbsp;9.6: Valores perdidos por variable
 <div id="fig-na-casos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-na-casos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-na-casos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Observaciones ordenadas por su número de valores perdidos. Unas pocas tienen cuatro, y cerca de 28 de las 100 no tienen ninguno." src="glosariofunciones_files/figure-html/fig-na-casos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-na-casos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.7: Valores perdidos por observación
@@ -1283,7 +1295,7 @@ Figura&nbsp;9.7: Valores perdidos por observación
 <div id="fig-glos-perdidos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-perdidos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-perdidos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="807" alt="Una tabla de cuatro filas con dos valores NA. drop_na() quita las filas incompletas y quedan 2. mice() completa los valores perdidos y quedan las 4." src="glosariofunciones_files/figure-html/fig-glos-perdidos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-perdidos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.8: Eliminación e imputación de valores perdidos (datos de ejemplo)
@@ -1327,7 +1339,7 @@ Figura&nbsp;9.8: Eliminación e imputación de valores perdidos (datos de ejempl
 <div id="fig-na-imputados" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-na-imputados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-na-imputados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="El mismo gráfico, con todas las variables en cero." src="glosariofunciones_files/figure-html/fig-na-imputados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-na-imputados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.9: Valores perdidos por variable después de la imputación
@@ -1370,7 +1382,7 @@ Figura&nbsp;9.9: Valores perdidos por variable después de la imputación
 <div id="fig-glos-separar" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-separar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-separar-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="471" alt="La columna nombre_completo, con valores como Ana Perez, se convierte en dos: nombre, con Ana, y apellido, con Perez." src="glosariofunciones_files/figure-html/fig-glos-separar-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-separar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.10: Una columna separada en dos con <code>separate()</code>
@@ -1414,7 +1426,7 @@ Figura&nbsp;9.10: Una columna separada en dos con <code>separate()</code>
 <div id="fig-glos-formato-largo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-formato-largo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-formato-largo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="841" alt="Una tabla con una fila por persona y tres columnas de puntaje pasa a tener una fila por respuesta, con las columnas nombre, pregunta y puntaje. De 2 filas pasa a 6." src="glosariofunciones_files/figure-html/fig-glos-formato-largo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-formato-largo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.11: Paso de formato ancho a formato largo con <code>pivot_longer()</code> (datos de ejemplo)
@@ -1456,7 +1468,7 @@ Figura&nbsp;9.11: Paso de formato ancho a formato largo con <code>pivot_longer()
 <div id="fig-glos-verbos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-verbos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-verbos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Seis tablas antes y después. filter() conserva algunas filas. select() conserva algunas columnas. arrange() cambia el orden de las filas. mutate() agrega una columna. summarise() resume las filas de cada grupo en una. relocate() cambia una columna de lugar." src="glosariofunciones_files/figure-html/fig-glos-verbos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-verbos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.12: Efecto de seis funciones de dplyr en una tabla
@@ -1846,7 +1858,7 @@ Figura&nbsp;9.12: Efecto de seis funciones de dplyr en una tabla
 <div id="fig-glos-otros-verbos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-otros-verbos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-otros-verbos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1088" alt="De una tabla de cuatro filas con una repetida, distinct() devuelve tres filas distintas, count(Educacion) devuelve 1 en Primaria y 3 en Superior, y slice(1:2) devuelve las dos primeras filas." src="glosariofunciones_files/figure-html/fig-glos-otros-verbos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-otros-verbos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.13: Resultado de <code>distinct()</code>, <code>count()</code> y <code>slice()</code> en una misma tabla (datos de ejemplo)
@@ -1892,7 +1904,7 @@ Figura&nbsp;9.13: Resultado de <code>distinct()</code>, <code>count()</code> y <
 <div id="fig-glos-case-when" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-case-when-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-case-when-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="583" alt="Los valores 4 y 5 cumplen la condición >= 4 y pasan a Alta. El 3 cumple == 3 y pasa a Media. El 1 y el 2 llegan a TRUE y pasan a Baja." src="glosariofunciones_files/figure-html/fig-glos-case-when-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-case-when-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.14: Categoría que asigna <code>case_when()</code> a cada valor
@@ -1966,7 +1978,7 @@ Tabla&nbsp;9.1: Argumentos visuales de ggplot2
 <div id="fig-glos-argumentos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-argumentos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-argumentos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1077" alt="Ocho argumentos con tres ejemplos. color cambia el borde y fill, el relleno. alpha cambia la transparencia, size, el tamaño del punto, linewidth, el grosor de la línea, shape, la forma, linetype, el tipo de línea y stroke, el grosor del borde del punto." src="glosariofunciones_files/figure-html/fig-glos-argumentos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-argumentos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.15: Efecto de los argumentos visuales, con tres valores de cada uno
@@ -1990,7 +2002,7 @@ Figura&nbsp;9.15: Efecto de los argumentos visuales, con tres valores de cada un
 <div id="fig-glos-puntos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-puntos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-puntos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Un punto por persona, según su edad y su ingreso. El ingreso tiende a aumentar con la edad." src="glosariofunciones_files/figure-html/fig-glos-puntos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-puntos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.16: Gráfico de dispersión con <code>geom_point()</code>
@@ -2014,7 +2026,7 @@ Figura&nbsp;9.16: Gráfico de dispersión con <code>geom_point()</code>
 <div id="fig-glos-histograma" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-histograma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-histograma-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Histograma del ingreso, casi simétrico, con la mayor frecuencia cerca de 2800." src="glosariofunciones_files/figure-html/fig-glos-histograma-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-histograma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.17: Histograma con <code>geom_histogram()</code>
@@ -2037,7 +2049,7 @@ Figura&nbsp;9.17: Histograma con <code>geom_histogram()</code>
 <div id="fig-glos-caja" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Dos diagramas de caja del ingreso, uno por género. Las medianas y las cajas son muy parecidas, cerca de 2800." src="glosariofunciones_files/figure-html/fig-glos-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.18: Diagrama de caja con <code>geom_boxplot()</code>
@@ -2059,7 +2071,7 @@ Figura&nbsp;9.18: Diagrama de caja con <code>geom_boxplot()</code>
 <div id="fig-glos-barras" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-barras-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-barras-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Tres barras: 100 personas con educación primaria, cerca de 150 con secundaria y cerca de 250 con universitaria." src="glosariofunciones_files/figure-html/fig-glos-barras-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-barras-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.19: Gráfico de barras con <code>geom_bar()</code>
@@ -2085,7 +2097,7 @@ Figura&nbsp;9.19: Gráfico de barras con <code>geom_bar()</code>
 <div id="fig-glos-lineas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-lineas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-lineas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Línea con un punto por cada edad. El ingreso promedio sube de unos 1800 a los 18 años a cerca de 4000 a los 60, con variaciones de una edad a otra." src="glosariofunciones_files/figure-html/fig-glos-lineas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-lineas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.20: Gráfico de líneas con <code>geom_line()</code>
@@ -2110,7 +2122,7 @@ Figura&nbsp;9.20: Gráfico de líneas con <code>geom_line()</code>
 <div id="fig-glos-densidad" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-densidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-densidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Curva de densidad del ingreso, con el máximo cerca de 2700 y un descenso más lento hacia la derecha." src="glosariofunciones_files/figure-html/fig-glos-densidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-densidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.21: Curva de densidad con <code>geom_density()</code>
@@ -2138,7 +2150,7 @@ Figura&nbsp;9.21: Curva de densidad con <code>geom_density()</code>
 <div id="fig-glos-area" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-area-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-area-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="La misma relación entre edad e ingreso promedio, con el área bajo la línea coloreada." src="glosariofunciones_files/figure-html/fig-glos-area-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-area-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.22: Gráfico de área con <code>geom_area()</code>
@@ -2162,7 +2174,7 @@ Figura&nbsp;9.22: Gráfico de área con <code>geom_area()</code>
 <div id="fig-glos-facetas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-facetas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-facetas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Dos histogramas del ingreso, uno por género, con los mismos ejes. En ambos, la mayoría de los ingresos está entre 2000 y 3500." src="glosariofunciones_files/figure-html/fig-glos-facetas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-facetas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.23: Un panel por género con <code>facet_wrap()</code>
@@ -2186,7 +2198,7 @@ Figura&nbsp;9.23: Un panel por género con <code>facet_wrap()</code>
 <div id="fig-glos-apiladas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-apiladas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-apiladas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Una barra por nivel educativo, dividida por género. La altura muestra el número de personas, mayor en el nivel universitario." src="glosariofunciones_files/figure-html/fig-glos-apiladas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-apiladas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.24: Barras apiladas con <code>position = "stack"</code>
@@ -2211,7 +2223,7 @@ Figura&nbsp;9.24: Barras apiladas con <code>position = "stack"</code>
 <div id="fig-glos-proporcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Tres barras de la misma altura, divididas por género. En los tres niveles educativos, cada género es cerca de la mitad." src="glosariofunciones_files/figure-html/fig-glos-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.25: Barras proporcionales con <code>position = "fill"</code>
@@ -2236,7 +2248,7 @@ Figura&nbsp;9.25: Barras proporcionales con <code>position = "fill"</code>
 <div id="fig-glos-violin" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-violin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-violin-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Dos figuras simétricas del ingreso, una por género, más anchas donde hay más personas. Tres líneas horizontales marcan los cuartiles." src="glosariofunciones_files/figure-html/fig-glos-violin-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-violin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.26: Gráfico de violín con <code>geom_violin()</code>
@@ -2265,7 +2277,7 @@ Figura&nbsp;9.26: Gráfico de violín con <code>geom_violin()</code>
 <div id="fig-glos-regresion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-regresion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-regresion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Puntos con una recta ascendente entre la edad y el ingreso. Una banda gris alrededor de la recta marca el intervalo de confianza, más ancho en los extremos." src="glosariofunciones_files/figure-html/fig-glos-regresion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-regresion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.27: Recta de regresión y su intervalo de confianza con <code>geom_smooth()</code>
@@ -2305,7 +2317,7 @@ Figura&nbsp;9.27: Recta de regresión y su intervalo de confianza con <code>geom
 <div id="fig-ggsci-nejm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ggsci-nejm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-ggsci-nejm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Diagramas de caja de la esperanza de vida por continente, en rojo, azul, naranja y verde." src="glosariofunciones_files/figure-html/fig-ggsci-nejm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ggsci-nejm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.28: Paleta NEJM
@@ -2328,7 +2340,7 @@ Figura&nbsp;9.28: Paleta NEJM
 <div id="fig-ggsci-lancet" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ggsci-lancet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-ggsci-lancet-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Los mismos diagramas de caja, en azul oscuro, rojo, verde y turquesa." src="glosariofunciones_files/figure-html/fig-ggsci-lancet-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ggsci-lancet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.29: Paleta Lancet
@@ -2351,7 +2363,7 @@ Figura&nbsp;9.29: Paleta Lancet
 <div id="fig-ggsci-jama" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ggsci-jama-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-ggsci-jama-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Los mismos diagramas de caja, en gris oscuro, naranja, celeste y rojo ladrillo." src="glosariofunciones_files/figure-html/fig-ggsci-jama-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ggsci-jama-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.30: Paleta JAMA
@@ -2391,7 +2403,7 @@ Figura&nbsp;9.30: Paleta JAMA
 <div id="fig-viridis-plasma" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-viridis-plasma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-viridis-plasma-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Cinco histogramas de la esperanza de vida, uno por continente, con colores que van del azul oscuro al morado, el naranja y el amarillo." src="glosariofunciones_files/figure-html/fig-viridis-plasma-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-viridis-plasma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.31: Paleta plasma
@@ -2415,7 +2427,7 @@ Figura&nbsp;9.31: Paleta plasma
 <div id="fig-viridis-cividis" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-viridis-cividis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-viridis-cividis-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Los mismos histogramas, con colores que van del azul oscuro al gris y el amarillo." src="glosariofunciones_files/figure-html/fig-viridis-cividis-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-viridis-cividis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.32: Paleta cividis
@@ -2436,7 +2448,7 @@ Figura&nbsp;9.32: Paleta cividis
 <div id="fig-glos-operadores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-glos-operadores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-glos-operadores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="661" alt="Tres disposiciones. p1 | p2 pone un gráfico al lado del otro. p1 / p2 pone uno encima del otro. (p1 | p2) / p3 pone dos arriba y uno abajo, a todo el ancho." src="glosariofunciones_files/figure-html/fig-glos-operadores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-glos-operadores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.33: Combinación de gráficos con los operadores de <code>patchwork</code>
@@ -2484,7 +2496,7 @@ Figura&nbsp;9.33: Combinación de gráficos con los operadores de <code>patchwor
 <div id="fig-patchwork" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-patchwork-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-patchwork-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="2131" alt="Un diagrama de caja, una curva de densidad y un histograma de la esperanza de vida, uno debajo del otro y con el mismo eje horizontal." src="glosariofunciones_files/figure-html/fig-patchwork-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-patchwork-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.34: Tres gráficos de la misma variable combinados con <code>patchwork</code>
@@ -2514,7 +2526,7 @@ Figura&nbsp;9.34: Tres gráficos de la misma variable combinados con <code>patch
 <div id="fig-theme-economist" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-theme-economist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-theme-economist-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Diagramas de caja de la esperanza de vida por continente, en tonos azules sobre un fondo celeste con líneas blancas." src="glosariofunciones_files/figure-html/fig-theme-economist-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-theme-economist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.35: Estilo de The Economist
@@ -2537,7 +2549,7 @@ Figura&nbsp;9.35: Estilo de The Economist
 <div id="fig-theme-wsj" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-theme-wsj-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-theme-wsj-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="El mismo gráfico sobre un fondo crema, con líneas punteadas y el título en una letra de ancho fijo." src="glosariofunciones_files/figure-html/fig-theme-wsj-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-theme-wsj-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.36: Estilo de The Wall Street Journal
@@ -2604,7 +2616,7 @@ Figura&nbsp;9.36: Estilo de The Wall Street Journal
 <div id="fig-ggtext" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ggtext-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-ggtext-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Diagramas de caja de la esperanza de vida en 2007. En el título, el nombre de cada continente está escrito con el color de su caja." src="glosariofunciones_files/figure-html/fig-ggtext-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ggtext-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.37: Título con los colores de cada continente en lugar de una leyenda
@@ -2639,7 +2651,7 @@ Figura&nbsp;9.37: Título con los colores de cada continente en lugar de una ley
 <div id="fig-scales-dolares" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-scales-dolares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-scales-dolares-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión del PIB per cápita y la esperanza de vida. El eje horizontal muestra US$0, US$20,000 y US$40,000." src="glosariofunciones_files/figure-html/fig-scales-dolares-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scales-dolares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.38: Eje en dólares con <code>dollar_format()</code>
@@ -2670,7 +2682,7 @@ Figura&nbsp;9.38: Eje en dólares con <code>dollar_format()</code>
 <div id="fig-scales-porcentaje" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-scales-porcentaje-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-scales-porcentaje-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Una barra de 100% por continente, dividida en esperanza de vida baja, media y alta. En Oceanía todos los países tienen una alta, y en África, más de tres cuartas partes tienen una baja." src="glosariofunciones_files/figure-html/fig-scales-porcentaje-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scales-porcentaje-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.39: Eje en porcentajes con <code>percent_format()</code>
@@ -2705,7 +2717,7 @@ Figura&nbsp;9.39: Eje en porcentajes con <code>percent_format()</code>
 <div id="fig-gghighlight" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gghighlight-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-gghighlight-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión con todos los países en gris, salvo Japan y Hong Kong, China, resaltados y con su nombre." src="glosariofunciones_files/figure-html/fig-gghighlight-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gghighlight-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.40: Países con esperanza de vida mayor a 82 años, 2007
@@ -2843,7 +2855,7 @@ Figura&nbsp;9.40: Países con esperanza de vida mayor a 82 años, 2007
 <div id="fig-dlookr-hist" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dlookr-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-dlookr-hist-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3300" height="2145" alt="Cuatro histogramas: ID, casi plano, Edad e Ingreso, en forma de campana, y Satisfaccion, con cinco barras y la más alta en 3." src="glosariofunciones_files/figure-html/fig-dlookr-hist-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dlookr-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.41: Distribución de las variables numéricas
@@ -2859,7 +2871,7 @@ Figura&nbsp;9.41: Distribución de las variables numéricas
 <div id="fig-dlookr-caja" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dlookr-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-dlookr-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3300" height="2145" alt="Cuatro diagramas de caja. ID no tiene valores atípicos. Edad, Ingreso y Satisfaccion tienen uno, en el extremo superior." src="glosariofunciones_files/figure-html/fig-dlookr-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dlookr-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.42: Valores atípicos de las variables numéricas
@@ -2875,7 +2887,7 @@ Figura&nbsp;9.42: Valores atípicos de las variables numéricas
 <div id="fig-dlookr-normalidad-1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dlookr-normalidad-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-dlookr-normalidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3300" height="2145" alt="Cuatro gráficos de ID: histograma, Q-Q, y los histogramas de su logaritmo y de su raíz cuadrada. El histograma es casi plano y el Q-Q se separa de la recta en los extremos." src="glosariofunciones_files/figure-html/fig-dlookr-normalidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dlookr-normalidad-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.43: Normalidad de las variables numéricas y sus transformaciones
@@ -2887,7 +2899,7 @@ Figura&nbsp;9.43: Normalidad de las variables numéricas y sus transformaciones
 <div id="fig-dlookr-normalidad-2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dlookr-normalidad-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-dlookr-normalidad-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3300" height="2145" alt="Los mismos cuatro gráficos para Edad. El histograma tiene forma de campana y el Q-Q sigue la recta, salvo en las edades más bajas." src="glosariofunciones_files/figure-html/fig-dlookr-normalidad-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dlookr-normalidad-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.44: Normalidad de las variables numéricas y sus transformaciones
@@ -2899,7 +2911,7 @@ Figura&nbsp;9.44: Normalidad de las variables numéricas y sus transformaciones
 <div id="fig-dlookr-normalidad-3" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dlookr-normalidad-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-dlookr-normalidad-3.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3300" height="2145" alt="Los mismos cuatro gráficos para Ingreso. El histograma tiene forma de campana y el Q-Q sigue la recta." src="glosariofunciones_files/figure-html/fig-dlookr-normalidad-3.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dlookr-normalidad-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.45: Normalidad de las variables numéricas y sus transformaciones
@@ -2911,7 +2923,7 @@ Figura&nbsp;9.45: Normalidad de las variables numéricas y sus transformaciones
 <div id="fig-dlookr-normalidad-4" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dlookr-normalidad-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-dlookr-normalidad-4.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3300" height="2145" alt="Los mismos cuatro gráficos para Satisfaccion. Como solo tiene cinco valores, el Q-Q forma escalones." src="glosariofunciones_files/figure-html/fig-dlookr-normalidad-4.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dlookr-normalidad-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.46: Normalidad de las variables numéricas y sus transformaciones
@@ -2927,7 +2939,7 @@ Figura&nbsp;9.46: Normalidad de las variables numéricas y sus transformaciones
 <div id="fig-dlookr-barras" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dlookr-barras-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-dlookr-barras-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3300" height="2145" alt="Dos gráficos de barras. En Genero, las dos categorías tienen 250 personas. En Educacion, Universitaria es la más frecuente y Primaria, la menos." src="glosariofunciones_files/figure-html/fig-dlookr-barras-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dlookr-barras-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.47: Frecuencia de las variables categóricas
@@ -2969,7 +2981,7 @@ Figura&nbsp;9.47: Frecuencia de las variables categóricas
 <div id="fig-dlookr-correlacion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dlookr-correlacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="glosariofunciones_files/figure-html/fig-dlookr-correlacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3080" height="1848" alt="Matriz de correlación. Edad e Ingreso, 0.68. Ingreso y Satisfaccion, 0.5. Edad y Satisfaccion, 0.28." src="glosariofunciones_files/figure-html/fig-dlookr-correlacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dlookr-correlacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;9.48: Correlaciones entre las variables numéricas
@@ -3021,11 +3033,44 @@ Yutani, Hiroaki. 2023. <em>gghighlight: Highlight Lines and Points in ’ggplot2
       add(doc) {
         if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
         // El texto de una sección empieza con su título, que el resultado ya muestra
-        const { section, text } = doc;
+        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+        // está al inicio del texto anterior
+        let { section, text } = doc;
+        if (!doc.href.includes("#")) {
+          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+          section = this.primero;
+          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+        } else if (!section && this.primero) {
+          section = this.primero;
+          doc = { ...doc, section };
+        }
+        text = doc.text;
         super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
-        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+        if (typeof consulta !== "string") return super.search(consulta, opciones);
+        // Primero, el apartado que explica el término: lo lleva en el título o lo
+        // menciona varias veces, en el orden del libro. Al final, resúmenes,
+        // ejercicios y respuestas
+        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+        const termino = simple(consulta).trim();
+        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+        const puntaje = ({ item }) => {
+          const { title = "", section = "", text = "" } = item;
+          const menciones = simple(text).match(palabra)?.length ?? 0;
+          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+        };
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+          .map((resultado) => [puntaje(resultado), resultado])
+          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+          .slice(0, opciones?.limit)
+          .map(([, resultado]) => resultado);
       }
     };
   }
@@ -3232,6 +3277,158 @@ Yutani, Hiroaki. 2023. <em>gghighlight: Highlight Lines and Points in ’ggplot2
     window.MathJax?.startup?.promise?.then(ajustar);
   });
   celular.addEventListener("change", ajustar);
+})();
+</script>
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">

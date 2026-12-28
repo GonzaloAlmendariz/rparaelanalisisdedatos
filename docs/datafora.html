@@ -8,6 +8,18 @@
 
 
 <title>Datáfora interactiva – R para el análisis de datos</title>
+<meta name="description" content="Simulaciones de los conceptos del libro, con retos.">
+<link rel="canonical" href="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/datafora.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="R para el análisis de datos">
+<meta property="og:title" content="Datáfora interactiva, R para el análisis de datos">
+<meta property="og:description" content="Simulaciones de los conceptos del libro, con retos.">
+<meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/datafora.html">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -48,23 +60,24 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-4.0.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-4.0.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -279,8 +292,9 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Simulaciones de los conceptos que se explican en el libro. Cada una incluye el código para repetirla en R.</p>
-<div class="datafora-panel"><script type="application/json">[{"capitulo":"Fundamentos de la estadística","enlace":"fundamentos.html#datafora-muestreo","id":"muestreo","imagen":"poder-de-r","resumen":"Cinco formas de elegir a quién encuestar","titulo":"Métodos de muestreo"},{"capitulo":"Integración","enlace":"integración.html#datafora-datos-faltantes","id":"datos-faltantes","imagen":"manipula-datos","resumen":"Eliminar filas o imputar sus valores","titulo":"Datos faltantes"},{"capitulo":"Integración","enlace":"integración.html#datafora-verbos-dplyr","id":"verbos-dplyr","imagen":"manipula-datos","resumen":"Una tabla que cambia con cada función","titulo":"Funciones de dplyr"},{"capitulo":"Estadística descriptiva","enlace":"statdesc.html#datafora-centro-dispersion","id":"centro-dispersion","imagen":"pinta-graficos","resumen":"El efecto de un ingreso muy alto","titulo":"Media, mediana y desviación estándar"},{"capitulo":"Estadística descriptiva","enlace":"statdesc.html#datafora-forma-distribucion","id":"forma-distribucion","imagen":"pinta-graficos","resumen":"Lo que aportan los casos alejados","titulo":"Asimetría y curtosis"},{"capitulo":"Estadística descriptiva","enlace":"statdesc.html#datafora-histograma","id":"histograma","imagen":"pinta-graficos","resumen":"Los mismos datos en dos gráficos","titulo":"Histograma y diagrama de caja"},{"capitulo":"Estadística descriptiva","enlace":"statdesc.html#datafora-graficos-escalas","id":"graficos-escalas","imagen":"pinta-graficos","resumen":"Los mismos valores con otro eje, forma u orden","titulo":"Gráficos y escalas"},{"capitulo":"Estadística descriptiva","enlace":"statdesc.html#datafora-correlacion","id":"correlacion","imagen":"pinta-graficos","resumen":"La relación lineal y los casos atípicos","titulo":"Correlación"},{"capitulo":"Estadística descriptiva","enlace":"statdesc.html#datafora-tablas-contingencia","id":"tablas-contingencia","imagen":"pinta-graficos","resumen":"Porcentajes por fila, por columna y del total","titulo":"Tablas de contingencia"},{"capitulo":"Probabilidad","enlace":"prob.html#datafora-grandes-numeros","id":"grandes-numeros","imagen":"probabilidad","resumen":"Un dado justo y uno trucado","titulo":"Ley de los grandes números"},{"capitulo":"Probabilidad","enlace":"prob.html#datafora-distribuciones","id":"distribuciones","imagen":"probabilidad","resumen":"Nueve distribuciones y sus áreas","titulo":"Distribuciones de probabilidad"},{"capitulo":"Probabilidad","enlace":"prob.html#datafora-normal","id":"normal","imagen":"probabilidad","resumen":"Media, desviación estándar y valor z","titulo":"Distribución normal"},{"capitulo":"Probabilidad","enlace":"prob.html#datafora-limite-central","id":"limite-central","imagen":"probabilidad","resumen":"La distribución de las medias","titulo":"Teorema del límite central"},{"capitulo":"Estadística inferencial","enlace":"inf.html#datafora-intervalos-confianza","id":"intervalos-confianza","imagen":"tipos-de-error","resumen":"Cien muestras y sus intervalos","titulo":"Intervalos de confianza"},{"capitulo":"Estadística inferencial","enlace":"inf.html#datafora-valor-p","id":"valor-p","imagen":"tipos-de-error","resumen":"Encuestas simuladas si la hipótesis nula es cierta","titulo":"Valor p"},{"capitulo":"Estadística inferencial","enlace":"inf.html#datafora-tipos-error","id":"tipos-error","imagen":"tipos-de-error","resumen":"El nivel de significancia y el poder","titulo":"Tipos de error"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-comparar-medias","id":"comparar-medias","imagen":"compara-grupos","resumen":"La prueba t con dos grupos","titulo":"Comparación de dos medias"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-comparar-proporciones","id":"comparar-proporciones","imagen":"compara-grupos","resumen":"El intervalo de una diferencia de porcentajes","titulo":"Comparación de dos proporciones"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-muestras-relacionadas","id":"muestras-relacionadas","imagen":"compara-grupos","resumen":"Las mismas personas, antes y después","titulo":"Muestras relacionadas"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-anova","id":"anova","imagen":"compara-grupos","resumen":"La variación entre grupos y dentro de ellos","titulo":"ANOVA"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-comparaciones-multiples","id":"comparaciones-multiples","imagen":"compara-grupos","resumen":"El error tipo I al comparar muchos pares","titulo":"Comparaciones múltiples"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-chi-cuadrado","id":"chi-cuadrado","imagen":"compara-grupos","resumen":"Conteos observados y esperados","titulo":"Chi-cuadrado"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-varianzas","id":"varianzas","imagen":"compara-grupos","resumen":"Grupos con distinta dispersión y tamaño","titulo":"Prueba t clásica y de Welch"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-rangos","id":"rangos","imagen":"compara-grupos","resumen":"La prueba de Mann-Whitney y los valores extremos","titulo":"Valores y rangos"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-prueba-fisher","id":"prueba-fisher","imagen":"compara-grupos","resumen":"Una alternativa cuando hay pocos casos","titulo":"Prueba exacta de Fisher"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-bootstrap","id":"bootstrap","imagen":"compara-grupos","resumen":"Una muestra que se remuestrea","titulo":"Bootstrap"},{"capitulo":"Comparación de grupos","enlace":"comp.html#datafora-permutacion","id":"permutacion","imagen":"compara-grupos","resumen":"Etiquetas repartidas al azar","titulo":"Prueba de permutación"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-recta-regresion","id":"recta-regresion","imagen":"regresion","resumen":"La suma de los residuos al cuadrado","titulo":"Recta de regresión"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-correlacion-pendiente","id":"correlacion-pendiente","imagen":"regresion","resumen":"El efecto de cambiar las unidades","titulo":"Correlación y pendiente"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-valores-influyentes","id":"valores-influyentes","imagen":"regresion","resumen":"El efecto de un solo caso sobre la recta","titulo":"Valores influyentes"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-residuos","id":"residuos","imagen":"regresion","resumen":"Los patrones que revelan un modelo inadecuado","titulo":"Residuos y supuestos"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-plano-regresion","id":"plano-regresion","imagen":"regresion","resumen":"Dos variables explicativas en un gráfico que gira","titulo":"Plano de regresión"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-multicolinealidad","id":"multicolinealidad","imagen":"regresion","resumen":"Dos variables que comparten información","titulo":"Multicolinealidad"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-variables-control","id":"variables-control","imagen":"regresion","resumen":"El efecto de agregar una tercera variable","titulo":"Variables de control"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-variables-categoricas","id":"variables-categoricas","imagen":"regresion","resumen":"Coeficientes y categoría de referencia","titulo":"Variables categóricas en la regresión"},{"capitulo":"Regresión lineal","enlace":"regr.html#datafora-interaccion","id":"interaccion","imagen":"regresion","resumen":"Una pendiente distinta en cada grupo","titulo":"Interacción entre variables"}]</script></div><noscript><p>Las simulaciones necesitan JavaScript.</p></noscript>
+<p>Gráficos interactivos de los conceptos que se explican en el libro. Cada uno incluye el código para repetirlo en R.</p>
+<div class="datafora-panel"><script type="application/json">[{"capitulo":"Fundamentos de la estadística","ejemplos":[["Media de los códigos de distrito",""],["Mediana del nivel educativo","?resumen=mediana&variable=educacion"]],"id":"tipos-variables","imagen":"bienvenida","resumen":"La media, la mediana y la moda según la variable","titulo":"Tipos de variables"},{"capitulo":"Fundamentos de la estadística","ejemplos":[["Confiable, pero no válida",""],["Poco confiable","?fuera=0&varia=450"]],"id":"medicion","imagen":"bienvenida","resumen":"Una pregunta repetida a la misma persona","titulo":"Medición confiable y válida"},{"capitulo":"Fundamentos de la estadística","ejemplos":[["Aleatorio simple, 60 personas",""],["Por conveniencia, 120 personas","?metodo=conveniencia&n=120"]],"enlace":"fundamentos.html#datafora-muestreo","id":"muestreo","imagen":"bienvenida","resumen":"Cinco formas de elegir a quién encuestar","titulo":"Métodos de muestreo"},{"capitulo":"Fundamentos de la estadística","ejemplos":[["Sin ponderar",""],["Con ponderadores","?ponderar=true"]],"id":"no-respuesta","imagen":"bienvenida","resumen":"Una encuesta en la que un grupo responde menos","titulo":"No respuesta y ponderadores"},{"capitulo":"Fundamentos de la estadística","ejemplos":[["Inscripción voluntaria",""],["Asignación al azar","?forma=azar"]],"id":"asignacion-azar","imagen":"bienvenida","resumen":"Un programa de tutorías y dos formas de evaluarlo","titulo":"Asignación al azar y causalidad"},{"capitulo":"Fundamentos de R","ejemplos":[["Suma de un número",""],["Elementos mayores que 3","?k=3&op=>"]],"id":"operaciones-vectores","imagen":"poder-de-r","resumen":"Una operación que se aplica a cada elemento","titulo":"Operaciones con vectores"},{"capitulo":"Fundamentos de R","ejemplos":[["Mayores que 5",""],["Mayores que 5 y menores que 10","?union=y"]],"id":"seleccion-vectores","imagen":"poder-de-r","resumen":"Elementos elegidos por su posición o por una condición","titulo":"Selección en vectores"},{"capitulo":"Integración","ejemplos":[["Eliminar las filas sin ingreso",""],["Reemplazar por la media","?trato=media"]],"enlace":"integración.html#datafora-datos-faltantes","id":"datos-faltantes","imagen":"manipula-datos","resumen":"Eliminar filas o imputar sus valores","titulo":"Datos faltantes"},{"capitulo":"Integración","ejemplos":[["Un distrito por fila",""],["Un distrito repetido","?tabla=repetida"]],"id":"union-tablas","imagen":"manipula-datos","resumen":"Las filas que conserva cada función de unión","titulo":"Unión de tablas"},{"capitulo":"Integración","ejemplos":[["Tabla inicial",""],["Tabla final","?av=6"]],"enlace":"integración.html#datafora-verbos-dplyr","id":"verbos-dplyr","imagen":"manipula-datos","resumen":"Una tabla que cambia con cada función","titulo":"Funciones de dplyr"},{"capitulo":"Integración","ejemplos":[["Datos, estética y geometría",""],["Con escala, color y etiquetas","?color=continente&etiquetas=true&log=true&tema=minimal"]],"id":"capas-ggplot","imagen":"pinta-graficos","resumen":"El gráfico y su código, paso a paso","titulo":"Componentes de un gráfico en ggplot2"},{"capitulo":"Integración","ejemplos":[["Barras con la suma de cada continente","?ver=grupos"],["Cajas por continente","?grafico=cajas&ver=grupos"]],"id":"eleccion-grafico","imagen":"pinta-graficos","resumen":"El gráfico según el tipo de variables","titulo":"Elección del gráfico"},{"capitulo":"Estadística descriptiva","ejemplos":[["Muestras de 4 personas",""],["Muestras de 30 personas","?n=30"]],"id":"division-n-1","imagen":"pinta-graficos","resumen":"La varianza calculada con una muestra","titulo":"División entre n − 1"},{"capitulo":"Estadística descriptiva","ejemplos":[["Ingreso de la persona 7: 2200",""],["Ingreso de la persona 7: 9000","?x7=9000"]],"enlace":"statdesc.html#datafora-centro-dispersion","id":"centro-dispersion","imagen":"pinta-graficos","resumen":"El efecto de un ingreso muy alto","titulo":"Media, mediana y desviación estándar"},{"capitulo":"Estadística descriptiva","ejemplos":[["Percentil 90",""],["Un dato atípico","?datos=veinte&max=22&p=50"]],"id":"percentiles","imagen":"pinta-graficos","resumen":"La posición de un valor entre los demás","titulo":"Percentiles y diagrama de caja"},{"capitulo":"Estadística descriptiva","ejemplos":[["Grupo A",""],["Grupo B","?h1=0&h2=0&h3=2000&h4=2000&h5=2000"]],"id":"desigualdad","imagen":"pinta-graficos","resumen":"Cinco hogares que se reparten un ingreso","titulo":"Curva de Lorenz y coeficiente de Gini"},{"capitulo":"Estadística descriptiva","ejemplos":[["Los 142 países",""],["Con un caso a 6 desviaciones estándar","?extra=6"]],"enlace":"statdesc.html#datafora-forma-distribucion","id":"forma-distribucion","imagen":"pinta-graficos","resumen":"Lo que aportan los casos alejados","titulo":"Asimetría y curtosis"},{"capitulo":"Estadística descriptiva","ejemplos":[["Intervalos de 1 año","?ancho=1"],["Intervalos de 20 años","?ancho=20"]],"enlace":"statdesc.html#datafora-histograma","id":"histograma","imagen":"pinta-graficos","resumen":"Los mismos datos en dos gráficos","titulo":"Histograma y diagrama de caja"},{"capitulo":"Estadística descriptiva","ejemplos":[["Barras apiladas",""],["Barras de proporción, con África en la base","?base=true&forma=proporcion"]],"id":"barras-dos-variables","imagen":"pinta-graficos","resumen":"Barras apiladas, agrupadas y de proporción","titulo":"Barras con dos variables"},{"capitulo":"Estadística descriptiva","ejemplos":[["Eje desde 0",""],["Eje desde 50","?inicio=50"]],"enlace":"statdesc.html#datafora-graficos-escalas","id":"graficos-escalas","imagen":"pinta-graficos","resumen":"Los mismos valores con otro eje, forma u orden","titulo":"Gráficos y escalas"},{"capitulo":"Estadística descriptiva","ejemplos":[["Sin el caso atípico",""],["Con el caso atípico","?atipico=true"]],"enlace":"statdesc.html#datafora-correlacion","id":"correlacion","imagen":"pinta-graficos","resumen":"La relación lineal y los casos atípicos","titulo":"Correlación"},{"capitulo":"Estadística descriptiva","ejemplos":[["Porcentajes por fila",""],["Porcentajes por columna","?base=columna"]],"enlace":"statdesc.html#datafora-tablas-contingencia","id":"tablas-contingencia","imagen":"pinta-graficos","resumen":"Porcentajes por fila, por columna y del total","titulo":"Tablas de contingencia"},{"capitulo":"Estadística descriptiva","ejemplos":[["Desempleo de un distrito",""],["Asia: vida baja, 1952 y 2007","?a=97&b=24.2"]],"id":"cambio-porcentual","imagen":"pinta-graficos","resumen":"Dos formas de expresar un mismo cambio","titulo":"Puntos porcentuales y cambio relativo"},{"capitulo":"Estadística descriptiva","ejemplos":[["Cada punto es un distrito",""],["Cada punto es una persona","?ver=personas"]],"id":"grupos-personas","imagen":"pinta-graficos","resumen":"Lo que ocultan los datos por distrito","titulo":"Relaciones entre grupos y entre personas"},{"capitulo":"Probabilidad","ejemplos":[["Dado trucado, 10 lanzamientos","?dado=trucado"],["Dado trucado, 1000 lanzamientos","?dado=trucado&total=1000"]],"enlace":"prob.html#datafora-grandes-numeros","id":"grandes-numeros","imagen":"probabilidad","resumen":"Un dado justo y uno trucado","titulo":"Ley de los grandes números"},{"capitulo":"Probabilidad","ejemplos":[["Agrupados por su situación","?grupo=situacion"],["Agrupados por el resultado",""]],"id":"probabilidad-condicional","imagen":"probabilidad","resumen":"Los mismos hogares divididos entre dos grupos","titulo":"Probabilidad condicional"},{"capitulo":"Probabilidad","ejemplos":[["Binomial, solo el valor 5","?a=5&b=5"],["Normal, solo el valor 0","?a=0&b=0&dist=normal&m=0&s=2"]],"enlace":"prob.html#datafora-distribuciones","id":"distribuciones","imagen":"probabilidad","resumen":"Nueve distribuciones y sus áreas","titulo":"Distribuciones de probabilidad"},{"capitulo":"Probabilidad","ejemplos":[["Media 50, desviación estándar 10",""],["Media 60, desviación estándar 5","?m=60&s=5"]],"enlace":"prob.html#datafora-normal","id":"normal","imagen":"probabilidad","resumen":"Media, desviación estándar y valor z","titulo":"Distribución normal"},{"capitulo":"Probabilidad","ejemplos":[["Hombres de 180 cm o menos",""],["Percentil 90","?fn=q"]],"id":"funciones-probabilidad","imagen":"probabilidad","resumen":"Densidad, probabilidad acumulada, cuantil y valores al azar","titulo":"Funciones de probabilidad en R"},{"capitulo":"Probabilidad","ejemplos":[["15 en Matemática y 16 en Lectura",""],["La misma nota en dos cursos","?a=15&b=15"]],"id":"valor-z","imagen":"probabilidad","resumen":"Dos notas de cursos distintos en una escala común","titulo":"Comparación con valores z"},{"capitulo":"Probabilidad","ejemplos":[["Muestras de 1 caso","?n=1"],["Muestras de 30 casos","?n=30"]],"enlace":"prob.html#datafora-limite-central","id":"limite-central","imagen":"probabilidad","resumen":"La distribución de las medias","titulo":"Teorema del límite central"},{"capitulo":"Estadística inferencial","ejemplos":[["Nivel de confianza de 95 %",""],["Nivel de confianza de 80 %","?nivel=0.8"]],"enlace":"inf.html#datafora-intervalos-confianza","id":"intervalos-confianza","imagen":"tipos-de-error","resumen":"Cien muestras y sus intervalos","titulo":"Intervalos de confianza"},{"capitulo":"Estadística inferencial","ejemplos":[["Muestra de 5 personas",""],["Muestra de 30 personas","?n=30"]],"id":"distribucion-t","imagen":"tipos-de-error","resumen":"El valor crítico con muestras pequeñas","titulo":"Distribución t y grados de libertad"},{"capitulo":"Estadística inferencial","ejemplos":[["1 de 30 personas",""],["60 de 1194 personas","?casos=60&n=1194"]],"id":"intervalo-proporcion","imagen":"tipos-de-error","resumen":"El intervalo con la normal y el de Wilson","titulo":"Intervalo de confianza de una proporción"},{"capitulo":"Estadística inferencial","ejemplos":[["Encuesta de 100 personas",""],["Encuesta de 50 personas","?n=50"]],"enlace":"inf.html#datafora-valor-p","id":"valor-p","imagen":"tipos-de-error","resumen":"Encuestas simuladas si la hipótesis nula es cierta","titulo":"Valor p"},{"capitulo":"Estadística inferencial","ejemplos":[["60 personas",""],["1200 personas y la misma media","?n=1200"]],"id":"intervalo-prueba","imagen":"tipos-de-error","resumen":"Los valores que la prueba no rechaza","titulo":"Intervalo de confianza y prueba t"},{"capitulo":"Estadística inferencial","ejemplos":[["Revisiones cada 20 participantes",""],["Una prueba al final","?cada=0"]],"id":"revision-repetida","imagen":"tipos-de-error","resumen":"El error tipo I al detener un estudio antes de tiempo","titulo":"Revisión repetida de los resultados"},{"capitulo":"Estadística inferencial","ejemplos":[["Nivel de significancia de 5 %",""],["Nivel de significancia de 1 %","?alfa=0.01"]],"enlace":"inf.html#datafora-tipos-error","id":"tipos-error","imagen":"tipos-de-error","resumen":"El nivel de significancia y el poder","titulo":"Tipos de error"},{"capitulo":"Estadística inferencial","ejemplos":[["Margen de error de 5 puntos","?margen=0.05"],["Margen de error de 3 puntos",""]],"id":"tamano-muestra","imagen":"tipos-de-error","resumen":"Las personas que requiere un margen de error o una diferencia","titulo":"Tamaño de la muestra"},{"capitulo":"Estadística inferencial","ejemplos":[["Muestras de 10 casos",""],["Muestras de 500 casos","?i=7"]],"id":"normalidad","imagen":"tipos-de-error","resumen":"La prueba de Shapiro-Wilk y la prueba t según el número de casos","titulo":"Supuesto de normalidad"},{"capitulo":"Comparación de grupos","ejemplos":[["20 personas por grupo",""],["40 personas por grupo","?n=40"]],"enlace":"comp.html#datafora-comparar-medias","id":"comparar-medias","imagen":"compara-grupos","resumen":"La prueba t con dos grupos","titulo":"Comparación de dos medias"},{"capitulo":"Comparación de grupos","ejemplos":[["50 personas por zona","?na=50&nb=50"],["20 personas por zona","?na=20&nb=20"]],"enlace":"comp.html#datafora-comparar-proporciones","id":"comparar-proporciones","imagen":"compara-grupos","resumen":"El intervalo de una diferencia de porcentajes","titulo":"Comparación de dos proporciones"},{"capitulo":"Comparación de grupos","ejemplos":[["Puntajes más bajos",""],["Con un grupo sin programa","?compara=true&efecto=5"]],"id":"regresion-media","imagen":"compara-grupos","resumen":"El cambio de un grupo elegido por sus puntajes","titulo":"Regresión a la media"},{"capitulo":"Comparación de grupos","ejemplos":[["Muestras relacionadas",""],["Muestras independientes","?analisis=grupos"]],"enlace":"comp.html#datafora-muestras-relacionadas","id":"muestras-relacionadas","imagen":"compara-grupos","resumen":"Las mismas personas, antes y después","titulo":"Muestras relacionadas"},{"capitulo":"Comparación de grupos","ejemplos":[["Desviación dentro del sector: 1.4",""],["Desviación dentro del sector: 0.8","?dentro=0.8"]],"enlace":"comp.html#datafora-anova","id":"anova","imagen":"compara-grupos","resumen":"La variación entre grupos y dentro de ellos","titulo":"ANOVA"},{"capitulo":"Comparación de grupos","ejemplos":[["Sin ajuste",""],["Con el ajuste de Tukey","?ajuste=tukey"]],"enlace":"comp.html#datafora-comparaciones-multiples","id":"comparaciones-multiples","imagen":"compara-grupos","resumen":"El error tipo I al comparar muchos pares","titulo":"Comparaciones múltiples"},{"capitulo":"Comparación de grupos","ejemplos":[["500 personas",""],["200 personas","?n=200"]],"enlace":"comp.html#datafora-chi-cuadrado","id":"chi-cuadrado","imagen":"compara-grupos","resumen":"Conteos observados y esperados","titulo":"Chi-cuadrado"},{"capitulo":"Comparación de grupos","ejemplos":[["20 personas por grupo","?ver=sig"],["150 personas por grupo","?n=150&ver=sig"]],"id":"efecto-estudios","imagen":"compara-grupos","resumen":"La diferencia que informan los estudios significativos","titulo":"Tamaño del efecto en estudios pequeños"},{"capitulo":"Comparación de grupos","ejemplos":[["Prueba clásica con 45 y 10 personas","?na=45&nb=10"],["Prueba de Welch con 45 y 10 personas","?na=45&nb=10&prueba=welch"]],"enlace":"comp.html#datafora-varianzas","id":"varianzas","imagen":"compara-grupos","resumen":"Grupos con distinta dispersión y tamaño","titulo":"Prueba t clásica y de Welch"},{"capitulo":"Comparación de grupos","ejemplos":[["Prueba t con un valor extremo","?extra=60"],["Mann-Whitney con un valor extremo","?extra=60&prueba=rangos"]],"enlace":"comp.html#datafora-rangos","id":"rangos","imagen":"compara-grupos","resumen":"La prueba de Mann-Whitney y los valores extremos","titulo":"Valores y rangos"},{"capitulo":"Comparación de grupos","ejemplos":[["10 personas por zona",""],["20 personas por zona","?n=20"]],"enlace":"comp.html#datafora-prueba-fisher","id":"prueba-fisher","imagen":"compara-grupos","resumen":"Una alternativa cuando hay pocos casos","titulo":"Prueba exacta de Fisher"},{"capitulo":"Comparación de grupos","ejemplos":[["12 personas, 1000 remuestras","?total=1000"],["50 personas, 1000 remuestras","?n=50&total=1000"]],"enlace":"comp.html#datafora-bootstrap","id":"bootstrap","imagen":"compara-grupos","resumen":"Una muestra que se remuestrea","titulo":"Bootstrap"},{"capitulo":"Comparación de grupos","ejemplos":[["10 personas por grupo",""],["20 personas por grupo","?n=20"]],"enlace":"comp.html#datafora-permutacion","id":"permutacion","imagen":"compara-grupos","resumen":"Etiquetas repartidas al azar","titulo":"Prueba de permutación"},{"capitulo":"Regresión lineal","ejemplos":[["Recta horizontal","?ver=cuadrados"],["Recta de mínimos cuadrados","?a=13.902&b=-2.1994&ver=cuadrados"]],"enlace":"regr.html#datafora-recta-regresion","id":"recta-regresion","imagen":"regresion","resumen":"La suma de los residuos al cuadrado","titulo":"Recta de regresión"},{"capitulo":"Regresión lineal","ejemplos":[["Metros y 10 000 TWD",""],["Kilómetros y TWD","?x=km&y=uno"]],"enlace":"regr.html#datafora-correlacion-pendiente","id":"correlacion-pendiente","imagen":"regresion","resumen":"El efecto de cambiar las unidades","titulo":"Correlación y pendiente"},{"capitulo":"Regresión lineal","ejemplos":[["Promedio y recta",""],["20 variables al azar","?k=20&ver=variables"]],"id":"determinacion","imagen":"regresion","resumen":"El error con el promedio y con la recta","titulo":"Coeficiente de determinación"},{"capitulo":"Regresión lineal","ejemplos":[["100 muestras",""],["Población sin relación","?rel=no"]],"id":"pendiente-muestras","imagen":"regresion","resumen":"Las pendientes de muchas muestras de viviendas","titulo":"Inferencia sobre la pendiente"},{"capitulo":"Regresión lineal","ejemplos":[["Caso con 19 horas y 30 puntos",""],["Caso con 7 horas y 98 puntos","?x=7&y=98"]],"enlace":"regr.html#datafora-valores-influyentes","id":"valores-influyentes","imagen":"regresion","resumen":"El efecto de un solo caso sobre la recta","titulo":"Valores influyentes"},{"capitulo":"Regresión lineal","ejemplos":[["Distancia original",""],["Logaritmo de la distancia","?escala=log"]],"enlace":"regr.html#datafora-residuos","id":"residuos","imagen":"regresion","resumen":"Los patrones que revelan un modelo inadecuado","titulo":"Residuos y supuestos"},{"capitulo":"Regresión lineal","ejemplos":[["Con 1 tienda cercana","?fija=tiendas&residuos=false&tiendas=1"],["Con 9 tiendas cercanas","?fija=tiendas&residuos=false&tiendas=9"]],"enlace":"regr.html#datafora-plano-regresion","id":"plano-regresion","imagen":"regresion","resumen":"Dos variables explicativas en un gráfico que gira","titulo":"Plano de regresión"},{"capitulo":"Regresión lineal","ejemplos":[["Correlación de 0.90",""],["Correlación de 0.60","?r=0.6"]],"enlace":"regr.html#datafora-multicolinealidad","id":"multicolinealidad","imagen":"regresion","resumen":"Dos variables que comparten información","titulo":"Multicolinealidad"},{"capitulo":"Regresión lineal","ejemplos":[["Sin control por la edad",""],["Con control por la edad","?controla=true"]],"enlace":"regr.html#datafora-variables-control","id":"variables-control","imagen":"regresion","resumen":"El efecto de agregar una tercera variable","titulo":"Variables de control"},{"capitulo":"Regresión lineal","ejemplos":[["Referencia: 0 a 15 años",""],["Referencia: 15 a 30 años","?ref=1"]],"enlace":"regr.html#datafora-variables-categoricas","id":"variables-categoricas","imagen":"regresion","resumen":"Coeficientes y categoría de referencia","titulo":"Variables categóricas en la regresión"},{"capitulo":"Regresión lineal","ejemplos":[["Modelo ajustado con 50 viviendas",""],["Modelo ajustado con 200 viviendas","?n=200"]],"id":"prediccion","imagen":"regresion","resumen":"El precio promedio y el de una sola vivienda","titulo":"Predicción de casos nuevos"},{"capitulo":"Regresión lineal","ejemplos":[["Modelo aditivo","?modelo=aditivo"],["Modelo con interacción",""]],"enlace":"regr.html#datafora-interaccion","id":"interaccion","imagen":"regresion","resumen":"Una pendiente distinta en cada grupo","titulo":"Interacción entre variables"},{"capitulo":"Regresión lineal","ejemplos":[["Un estudio",""],["Mil estudios","?ver=mil"]],"id":"observaciones-agrupadas","imagen":"regresion","resumen":"Estudiantes de los mismos colegios","titulo":"Observaciones agrupadas"},{"capitulo":"Regresión lineal","ejemplos":[["Distancia por metro",""],["Aumentos de una desviación estándar","?dist=de&tiendas=de"]],"id":"grafico-coeficientes","imagen":"regresion","resumen":"Un mismo modelo con otras unidades","titulo":"Gráfico de coeficientes"},{"capitulo":"Regresión lineal","ejemplos":[["Modelo logístico",""],["Modelo lineal","?ver=recta"]],"id":"regresion-logistica","imagen":"regresion","resumen":"La probabilidad de votar según el interés","titulo":"Regresión logística"},{"capitulo":"Regresión lineal","ejemplos":[["Grado 2",""],["Grado 9 con casos nuevos","?grado=9&nuevos=true"]],"id":"regresion-polinomica","imagen":"regresion","resumen":"El error en la muestra y en casos nuevos","titulo":"Regresión polinómica y sobreajuste"},{"capitulo":"Regresión lineal","ejemplos":[["Modelo de Poisson y modelo lineal",""],["Varianza mayor que la media","?varia=4&ver=varianza"]],"id":"regresion-poisson","imagen":"regresion","resumen":"Conteos y razón de tasas","titulo":"Regresión de Poisson"}]</script></div><noscript><p>Los gráficos interactivos necesitan JavaScript.</p></noscript>
+<p>Los gráficos con viviendas usan datos de I-Cheng Yeh (2018), <a href="https://doi.org/10.24432/C5J30W">Real Estate Valuation</a>, UCI Machine Learning Repository, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a> y cambios en las unidades y en los nombres de las variables. Los datos de los países son de Gapminder y provienen del paquete <a href="https://CRAN.R-project.org/package=gapminder">gapminder</a>, de Jennifer Bryan.</p>
 
 
 
@@ -303,11 +317,44 @@ ul.task-list li input[type="checkbox"] {
       add(doc) {
         if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
         // El texto de una sección empieza con su título, que el resultado ya muestra
-        const { section, text } = doc;
+        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+        // está al inicio del texto anterior
+        let { section, text } = doc;
+        if (!doc.href.includes("#")) {
+          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+          section = this.primero;
+          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+        } else if (!section && this.primero) {
+          section = this.primero;
+          doc = { ...doc, section };
+        }
+        text = doc.text;
         super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
-        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+        if (typeof consulta !== "string") return super.search(consulta, opciones);
+        // Primero, el apartado que explica el término: lo lleva en el título o lo
+        // menciona varias veces, en el orden del libro. Al final, resúmenes,
+        // ejercicios y respuestas
+        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+        const termino = simple(consulta).trim();
+        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+        const puntaje = ({ item }) => {
+          const { title = "", section = "", text = "" } = item;
+          const menciones = simple(text).match(palabra)?.length ?? 0;
+          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+        };
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+          .map((resultado) => [puntaje(resultado), resultado])
+          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+          .slice(0, opciones?.limit)
+          .map(([, resultado]) => resultado);
       }
     };
   }
@@ -514,6 +561,158 @@ ul.task-list li input[type="checkbox"] {
     window.MathJax?.startup?.promise?.then(ajustar);
   });
   celular.addEventListener("change", ajustar);
+})();
+</script>
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
