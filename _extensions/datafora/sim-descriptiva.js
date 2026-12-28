@@ -109,8 +109,8 @@
         ["Todos los trabajos", (e, a) => a.llevar({ fuera: 0, varia: 20 }), "¿Cuánto ganó el mes pasado en todos sus trabajos?"],
         ["Trabajo principal", (e, a) => a.llevar({ fuera: 500, varia: 20 }), "¿Cuánto gana en su trabajo principal?"],
         ["Ingreso aproximado", (e, a) => a.llevar({ fuera: 0, varia: 450 }), "Aproximadamente, ¿cuánto suele ganar?"]] },
-      { tipo: "rango", k: "fuera", grupo: "Características de la pregunta", nombre: "Ingreso que deja fuera (soles)", min: 0, max: 900, paso: 50, fmt: (v) => num(v) },
-      { tipo: "rango", k: "varia", nombre: "Variación entre respuestas (soles)", min: 10, max: 500, paso: 10, fmt: (v) => num(v) },
+      { tipo: "rango", k: "fuera", grupo: "Características de la pregunta", nombre: "Ingreso que deja fuera (soles)", min: 0, max: 700, paso: 50, fmt: (v) => num(v) },
+      { tipo: "rango", k: "varia", nombre: "Variación entre respuestas (soles)", min: 10, max: 450, paso: 10, fmt: (v) => num(v) },
       { tipo: "rango", k: "n", grupo: "Respuestas", nombre: "Veces que se pregunta", min: 8, max: MAX_RESPUESTAS, paso: 4 },
       { tipo: "acciones", ops: [["Generar otras respuestas", (e) => { e.semilla++; }]] },
     ],
@@ -134,20 +134,21 @@
       { titulo: "Repetición de la medición", texto: (e, d) => `Con 200 respuestas, el promedio es ${num(d.media)} soles, cerca del valor real. Repetir la pregunta compensa la variación entre respuestas, pero no corrige lo que la pregunta deja fuera.` },
     ],
     dibujar(e, d, W, av) {
-      const chico = this.compacto, x0 = 14, x1 = W - 14, sx = escala(600, 3000, x0, x1), y1 = chico ? 128 : 166, r0 = chico ? 3.6 : 4.8;
+      const chico = this.compacto, x0 = 14, x1 = W - 22, sx = escala(0, 3000, x0, x1), y1 = chico ? 128 : 166, r0 = chico ? 3.6 : 4.8;
       // La altura de cada punto no tiene significado: solo separa las respuestas parecidas
       const alturaDe = (i) => mezcla(y1 - 12, 52, (0.5 + i * 0.618034) % 1);
       const xr = sx(INGRESO_REAL), xm = sx(d.media), izq = d.media <= INGRESO_REAL;
-      let s = capa(1, d.v.map((v, i) => punto(sx(v), alturaDe(i), r0, C.azul, 'fill-opacity="0.6"')).join("")) + ejeX(sx, y1, "Ingreso declarado (soles)", { lista: Object.assign([1000, 1500, 2000, 2500], { decimales: 0 }) });
+      let s = capa(1, d.v.map((v, i) => punto(sx(v), alturaDe(i), r0, C.azul, 'fill-opacity="0.6"')).join("")) + ejeX(sx, y1, "Ingreso declarado (soles)", { lista: Object.assign([0, 1000, 2000, 3000], { decimales: 0 }) });
       s += linea(xr, 24, xr, y1, C.tinta, 2) + texto(xr + (izq ? 8 : -8), 32, "Ingreso real: 1800", izq ? "start" : "end", 'font-weight="600"');
       // En el teléfono, el promedio va en su propia línea para no tocar el otro rótulo
       const lado = izq && xm > 112;
       s += linea(xm, chico ? 18 : 24, xm, y1 + 5, C.magenta, 2.4, 'stroke-dasharray="6 4"') + texto(xm + (chico ? (lado ? 4 : -4) : lado ? -8 : 8), chico ? 13 : 32, `Promedio: ${num(d.media)}`, lado ? "end" : "start", 'font-weight="600"');
       // Promedio acumulado
-      const a = y1 + (chico ? 80 : 88), b = a + (chico ? 76 : 112), sn = escala(1, MAX_RESPUESTAS, 44, x1), sy = escala(800, 2400, b, a);
-      s += ejeY(sy, 44, x1, "Promedio de las respuestas (soles)", { lista: Object.assign([1000, 1400, 1800, 2200], { decimales: 0 }) }) + ejeX(sn, b, "Cantidad de respuestas", { lista: Object.assign([1, 50, 100, 150, 200], { decimales: 0 }) });
-      s += linea(44, sy(INGRESO_REAL), x1, sy(INGRESO_REAL), C.tinta, 1.8) + capa(1, camino(d.acumulado.map((v, i) => [sn(i + 1), sy(Math.max(800, Math.min(2400, v)))]), C.magenta, 2.6) + punto(sn(e.n), sy(Math.max(800, Math.min(2400, d.media))), 5, C.magenta, 'stroke="#fff" stroke-width="1.5"'));
-      if (av === undefined && !chico && e.fuera >= 300 && e.fuera <= 500 && e.varia <= 200 && e.n <= 100) s += apunte("no se acerca al ingreso\nreal aunque se repita", [sn(e.n) + 70, sy(Math.max(900, d.media)) + 6], [sn(e.n) + 8, sy(d.media)], { curva: 0.1 });
+      const a = y1 + (chico ? 80 : 88), b = a + (chico ? 76 : 112), sn = escala(1, MAX_RESPUESTAS, 44, x1), // El eje incluye todos los promedios, también los de las primeras respuestas
+        bajo = Math.min(800, Math.floor(Math.min(...d.acumulado) / 200) * 200), sy = escala(bajo, Math.max(2400, Math.ceil(Math.max(...d.acumulado) / 200) * 200), b, a);
+      s += ejeY(sy, 44, x1, "Promedio de las respuestas (soles)", { lista: Object.assign(bajo < 600 ? [600, 1200, 1800, 2400] : [1000, 1400, 1800, 2200], { decimales: 0 }) }) + ejeX(sn, b, "Cantidad de respuestas", { lista: Object.assign([1, 50, 100, 150, 200], { decimales: 0 }) });
+      s += linea(44, sy(INGRESO_REAL), x1, sy(INGRESO_REAL), C.tinta, 1.8) + capa(1, camino(d.acumulado.map((v, i) => [sn(i + 1), sy(v)]), C.magenta, 2.6) + punto(sn(e.n), sy(d.media), 5, C.magenta, 'stroke="#fff" stroke-width="1.5"'));
+      if (av === undefined && !chico && e.fuera >= 300 && e.fuera <= 500 && e.varia <= 200 && e.n <= 100) s += apunte("no se acerca al ingreso\nreal aunque se repita", [sn(e.n) + 70, sy(d.media) + 6], [sn(e.n) + 8, sy(d.media)], { curva: 0.1 });
       return { alto: b + 46, svg: s };
     },
     leyenda: [[C.azul, "Respuesta"], [C.tinta, "Ingreso real", "solid"], [C.magenta, "Promedio", "dashed"]],
@@ -1006,12 +1007,14 @@
         while (niveles.some((q) => q.n === n && Math.abs(q.x - sx(v)) < 17)) n++;
         niveles.push({ x: sx(v), n, i });
       });
+      // Con muchos ingresos parecidos, la pila se comprime para no pasar del título
+      const alza = Math.min(17, (y - 38) / Math.max(1, ...niveles.map((q) => q.n)));
       // El rótulo de la mediana se corre si la pila de personas llega a su altura
-      const libre = Math.max(xd + 6, ...niveles.filter((q) => y - 26 - 17 * q.n < 42 && Math.abs(q.x - xd) < 60).map((q) => q.x + 13));
+      const libre = Math.max(xd + 6, ...niveles.filter((q) => y - 26 - alza * q.n < 42 && Math.abs(q.x - xd) < 60).map((q) => q.x + 13));
       s += linea(xd, 40, xd, y, C.verde, 2, 'stroke-dasharray="4 3"') + texto(xd > W - 130 ? xd - 6 : libre, 38, `Mediana: ${num(d.mediana)}`, xd > W - 130 ? "end" : "start");
       const punta = {};
       for (const q of niveles) {
-        const cy = y - 9 - 17 * q.n, elegido = String(q.i + 1) === e.caso;
+        const cy = y - 9 - alza * q.n, elegido = String(q.i + 1) === e.caso;
         punta[q.i] = [q.x, cy];
         s += punto(q.x, cy, 8.5, elegido ? C.magenta : C.azul, 'stroke="#fff" stroke-width="1.5" class="df-tirador"');
         s += `<text x="${P(q.x)}" y="${P(cy + 4)}" text-anchor="middle" class="df-claro df-chico" pointer-events="none">${q.i + 1}</text>`;
