@@ -796,7 +796,7 @@ Al tener un $t$-valor de -18.5, podemos observar que la probabilidad de obtener 
 
 De hecho, si observas bien, ya está calculado al lado.
 
-Siguiendo la lógica de pruebas anteriores, el **valor p** asociado a ese estadístico $t$ nos da la **probabilidad de obtener un valor tan extremo como el observado**, bajo el supuesto de que la **hipótesis nula** es verdadera, es decir, si $\beta = 0$. Si el valor p es **menor que el nivel de significancia que hayamos definido** (por ejemplo, $\alpha = 0.05$), entonces **rechazamos la hipótesis nula** y sostenemos que **la relación lineal observada en la muestra es suficientemente fuerte como para no atribuirla al azar**. En ese caso, aceptamos la posibilidad de que $x$ e $y$ **no sean independientes**.
+Siguiendo la lógica de pruebas anteriores, el **valor p** asociado a ese estadístico $t$ nos da la **probabilidad de obtener un valor tan extremo como el observado, o más**, bajo el supuesto de que la **hipótesis nula** es verdadera, es decir, si $\beta = 0$. Si el valor p es **menor que el nivel de significancia que hayamos definido** (por ejemplo, $\alpha = 0.05$), entonces **rechazamos la hipótesis nula** y sostenemos que **la relación lineal observada en la muestra es suficientemente fuerte como para no atribuirla al azar**. En ese caso, aceptamos la posibilidad de que $x$ e $y$ **no sean independientes**.
 
 La función `summary()` en R indica visualmente el nivel de significancia con asteriscos al costado de cada coeficiente: mientras más asteriscos aparecen, más pequeño es el valor p.
 
