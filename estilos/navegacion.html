@@ -76,10 +76,11 @@
       window.quartoOpenSearch();
     }
   });
-  document.addEventListener("DOMContentLoaded", () => {
+  // Después de que el programa del buscador haya creado el campo
+  document.addEventListener("DOMContentLoaded", () => setTimeout(() => {
     const campo = document.querySelector("#quarto-search .aa-Form");
     if (campo) campo.insertAdjacentHTML("beforeend", `<kbd class="atajo" aria-hidden="true">${mac ? "⌘" : "Ctrl"} K</kbd>`);
-  });
+  }));
 
   // Sin el espacio fijo que separa el número del título: la distancia va en tema.scss
   document.querySelectorAll("#title-block-header .chapter-number, #quarto-sidebar .chapter-number").forEach((n) => {
