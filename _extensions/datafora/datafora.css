@@ -375,7 +375,7 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 .df-mini { display: block; position: relative; aspect-ratio: 460 / 270; }
 .df-mini [stroke="#ece7e9"] { stroke: var(--df-malla); }
 .df-mini [fill="#ece7e9"] { fill: var(--df-malla); }
-.df-mini svg { position: absolute; top: 18px; left: 20px; width: calc(100% - 40px); height: calc(100% - 20px); }
+.df-mini > svg { position: absolute; top: 18px; left: 20px; width: calc(100% - 40px); height: calc(100% - 20px); }
 .df-mini :is(text, .df-apunte) { display: none; }
 /* Las notas explican el gráfico: en un reto darían la respuesta, y en la comparación ya se leyeron */
 .datafora[data-modo="retos"] .df-apunte, .df-comparar .df-apunte { display: none; }
@@ -394,7 +394,7 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
   .df-tarjetas { gap: 10px; }
   .df-tarjeta { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-content: center; }
   .df-mini { grid-row: 1 / span 3; aspect-ratio: auto; height: 100%; min-height: 104px; }
-  .df-mini svg { top: 8px; left: 14px; width: calc(100% - 16px); height: calc(100% - 16px); }
+  .df-mini > svg { top: 8px; left: 14px; width: calc(100% - 16px); height: calc(100% - 16px); }
   .df-tarjeta-retos { padding: 4px 20px 14px; }
 }
 /* Con dos filas, la segunda también ocupa todo el ancho */

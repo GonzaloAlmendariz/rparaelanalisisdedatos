@@ -200,7 +200,7 @@
         s += xp < W - 300 ? apunte(t, [xp + 88, 19], [xp + 56, 16], { curva: 0.3 }) : apunte(t, [xp - 88, 19], [xp - 56, 16], { ancla: "end", curva: -0.3 });
         // El intervalo que no la contiene y deja más lugar al costado
         const lugares = visibles.map((i, k) => ({ ...i, y: y0 + 4 + paso * (k + 0.5), libre: i.est > e.p ? x1 - sx(i.b) : sx(i.a) - x0 })).filter((i) => !i.contiene && i.y > y0 + 40 && i.y < y1 - 40).sort((a, b) => b.libre - a.libre), i = lugares[0];
-        if (i && i.libre > 128) s += i.est > e.p ? apunte("esta muestra\nno acertó", [x1 - 88, i.y - 26], [sx(i.b), i.y]) : apunte("esta muestra\nno acertó", [x0, i.y - 26], [sx(i.a), i.y], { curva: -0.22 });
+        if (i && i.libre > 128) s += i.est > e.p ? apunte("este intervalo\nno la contiene", [x1 - 88, i.y - 26], [sx(i.b), i.y]) : apunte("este intervalo\nno la contiene", [x0, i.y - 26], [sx(i.a), i.y], { curva: -0.22 });
       }
       return { alto, svg: s };
     },
