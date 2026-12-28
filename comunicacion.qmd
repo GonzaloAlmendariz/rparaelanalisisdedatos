@@ -190,7 +190,7 @@ Sea cual sea tu elección, usa la misma en todo el documento. Y redondea solo al
 
 ### Incertidumbre
 
-Muchos informes publican el porcentaje y dejan el margen de error en una nota, o no lo mencionan. A veces se hace por temor a que el lector desconfíe. ¿Ocurre eso en realidad?
+Muchos informes publican el porcentaje y dejan el margen de error en una nota, o no lo mencionan. ¿Desconfiaría el lector de una cifra si supiera que tiene un margen de error?
 
 Un equipo de la Universidad de Cambridge lo puso a prueba en cinco experimentos con 5780 personas, uno de ellos en una noticia publicada en la web de la BBC [@vanderbles2020uncertainty]. Comunicar la incertidumbre como un rango de números apenas redujo la confianza en la cifra y en la fuente. La reducción fue mayor cuando se hizo solo con palabras, como "podría ser algo mayor o menor". **Escribe el intervalo con sus dos números.**
 
