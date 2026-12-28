@@ -43,12 +43,12 @@
     },
     preparar: (e, av) => [{ variable: "ingreso", resumen: "media", codigos: "a" }, { variable: "hijos", resumen: "media", codigos: "a" }, { variable: "distrito", resumen: "media", codigos: "a" }, { variable: "distrito", resumen: "media", codigos: "b" }, { variable: "educacion", resumen: "mediana", codigos: "a" }, { variable: "voto", resumen: "media", codigos: "a" }][Math.max(0, Math.min(5, Math.ceil(av) - 1))],
     pasos: [
-      { titulo: "Una variable continua", texto: (e, d) => `Cada punto es una de las ${ENCUESTADAS} personas de una encuesta. El ingreso puede tomar cualquier valor, y casi todas declaran uno distinto. La media es de ${num(d.media)} soles.` },
-      { titulo: "Una variable discreta", texto: (e, d) => `Las mismas personas se ubican ahora según su número de hijos. Solo hay valores enteros, pero la media, ${num(d.media, 1)}, puede tener decimales: describe al grupo y no a una persona.` },
-      { titulo: "Una variable nominal", texto: (e, d) => `El distrito se guardó con números: 1 para Ate, 2 para Comas, 3 para Lince y 4 para Surco. R puede calcular la media de esos códigos, ${num(d.media, 2)}, pero ningún distrito le corresponde.` },
-      { titulo: "Otros códigos", texto: (e, d) => `Los números se asignaron sin un motivo, así que podrían ser otros. Nadie cambió de distrito y la media pasó de 2.55 a ${num(d.media, 2)}. Un resumen que depende del código no describe a las personas.` },
-      { titulo: "Una variable ordinal", texto: (e, d) => `El nivel educativo sí tiene un orden. La persona que está en el centro de ese orden tiene educación ${d.cual(d.mediana).toLowerCase()}: esa es la mediana, y no cambia con otros códigos que respeten el orden.` },
-      { titulo: "Una variable binaria", texto: (e, d) => `Con 0 para "No" y 1 para "Sí", la media es ${num(d.media, 2)}. Coincide con la proporción de personas que votaron, ${pct(d.media, 0)}. Por eso es frecuente usar esos dos códigos.` },
+      { titulo: "Una variable continua", texto: (e, d) => `Cada punto es una de las ${ENCUESTADAS} personas de una encuesta. El ingreso puede tomar cualquier valor, y por eso casi todas declaran uno distinto. La media es de ${num(d.media)} soles.` },
+      { titulo: "Una variable discreta", texto: (e, d) => `Las mismas personas se ubican ahora según su número de hijos. Solo hay valores enteros, pero la media, ${num(d.media, 1)}, puede tener decimales porque resume al grupo y no corresponde a una persona.` },
+      { titulo: "Una variable nominal", texto: (e, d) => `El distrito se guardó con números: 1 para Ate, 2 para Comas, 3 para Lince y 4 para Surco. R puede calcular la media de esos códigos, ${num(d.media, 2)}, pero ese resultado no corresponde a ningún distrito.` },
+      { titulo: "Otros códigos", texto: (e, d) => `La asignación de números es arbitraria. Con otros códigos, las personas siguen en los mismos distritos y la media pasa de 2.55 a ${num(d.media, 2)}. Como el resultado depende del código, no describe a las personas.` },
+      { titulo: "Una variable ordinal", texto: (e, d) => `El nivel educativo sí tiene un orden. La mediana es el nivel de la persona que queda en el centro: ${d.cual(d.mediana).toLowerCase()}. El resultado es el mismo con cualquier código que respete el orden.` },
+      { titulo: "Una variable binaria", texto: (e, d) => `Con 0 para "No" y 1 para "Sí", la media es ${num(d.media, 2)}. Ese valor es la proporción de personas que votaron, ${pct(d.media, 0)}. Por esa razón es habitual codificar así las variables binarias.` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, chico = this.compacto, x0 = 16, x1 = W - 16, r0 = chico ? 5 : 6.4, paso = 2 * r0 + 1.6, y0 = 44, y1 = y0 + 14 * paso;
@@ -73,19 +73,19 @@
       const tx = hay ? `${NOMBRE_RESUMEN[e.resumen]}: ${V.cat && e.resumen !== "media" && d.cual(d.valor) ? d.cual(d.valor) : num(d.valor, dec)}` : "Ningún valor se repite lo suficiente", mitad = tx.length * 3.9;
       s += capa(ver, (hay ? linea(xv, 30, xv, y1, malo ? C.tinta2 : C.magenta, 2.2, malo ? 'stroke-dasharray="4 4"' : "") : "") + texto(hay ? Math.max(mitad + 2, Math.min(W - mitad - 2, xv)) : W / 2, 20, tx, "middle", 'font-weight="600"'));
       s += capa(1, d.v.map((_, i) => punto(mezcla(A.xy[i][0], B.xy[i][0], t), mezcla(A.xy[i][1], B.xy[i][1], t), r0, resalta && d.r[i] === d.mayor ? C.magenta : C.azul, 'fill-opacity="0.75"')).join(""));
-      if (!guiado && !chico && malo && e.resumen === "media") s += apunte("ningún distrito\nqueda aquí", [e.codigos === "a" ? xv + 62 : xv + 78, 50], [xv + 6, 80], { curva: -0.2 });
+      if (!guiado && !chico && malo && e.resumen === "media") s += apunte("ningún distrito\ntiene este código", [e.codigos === "a" ? xv + 62 : xv + 78, 50], [xv + 6, 80], { curva: -0.2 });
       return { alto: y1 + 84, svg: s };
     },
     leyenda: (e) => [[C.azul, "Persona"], ...(e.resumen === "moda" && e.variable !== "ingreso" ? [[C.magenta, "Categoría o valor más frecuente"]] : [])],
     cifras: (e, d) => [["Tipo de variable", d.V.tipo], [e.resumen === "media" && d.V.cat ? "Media de los códigos" : NOMBRE_RESUMEN[e.resumen], e.resumen === "media" ? num(d.media, d.V.cat ? 2 : e.variable === "ingreso" ? 0 : 1) : !Number.isFinite(d.valor) ? "\u2013" : d.V.cat ? d.cual(d.valor) : num(d.valor)], ["Interpretación", d.juicio, C.magenta]],
     lectura(e, d) {
       const V = d.V, m = e.resumen, n = V.cuantos;
-      if (e.variable === "ingreso") return m === "moda" ? "Casi todas las personas declaran un ingreso distinto, así que ningún valor resume al grupo por repetirse. En una variable continua se usan la media o la mediana." : m === "media" ? `La media es de ${num(d.media)} soles. Las distancias entre ingresos tienen sentido, y por eso se pueden sumar y promediar.` : `La mitad de las personas gana menos de ${num(d.mediana)} soles y la otra mitad, más. A diferencia de la media, no cambia si la persona con más ingresos gana todavía más.`;
-      if (e.variable === "hijos") return m === "media" ? `La media es de ${num(d.media, 1)} hijos. Nadie tiene ese número, pero es el total de hijos dividido entre las ${ENCUESTADAS} personas.` : m === "mediana" ? `Al ordenar a las personas por su número de hijos, las dos del centro tienen ${num(d.mediana)}.` : `Lo más frecuente es tener ${num(d.moda)} hijos: es el caso de ${n[d.mayor]} de las ${ENCUESTADAS} personas.`;
+      if (e.variable === "ingreso") return m === "moda" ? "Casi todas las personas declaran un ingreso distinto, así que ningún valor resume al grupo por repetirse. En una variable continua se usan la media o la mediana." : m === "media" ? `La media es de ${num(d.media)} soles. Se puede calcular porque la distancia entre dos ingresos tiene un significado: una cantidad de soles.` : `La mitad de las personas gana menos de ${num(d.mediana)} soles y la otra mitad, más. A diferencia de la media, no cambia si aumenta el ingreso más alto, y por eso se usa cuando hay valores extremos.`;
+      if (e.variable === "hijos") return m === "media" ? `La media es de ${num(d.media, 1)} hijos. Ninguna persona tiene ese número de hijos, porque la media es el total dividido entre las ${ENCUESTADAS} personas.` : m === "mediana" ? `Al ordenar a las personas por su número de hijos, las dos del centro tienen ${num(d.mediana)}.` : `Lo más frecuente es tener ${num(d.moda)} hijos: es el caso de ${n[d.mayor]} de las ${ENCUESTADAS} personas.`;
       if (m === "moda") return `La categoría más frecuente es ${d.cual(d.moda)}, con ${n[d.mayor]} de las ${ENCUESTADAS} personas. Este resumen sirve para cualquier variable categórica y no depende de los códigos.`;
-      if (e.variable === "distrito") return m === "media" ? `La media de los códigos es ${num(d.media, 2)}. No describe a las personas, porque los números solo identifican a cada distrito. Con otros códigos el resultado cambia, aunque nadie se mude.` : `Con estos códigos, la mediana cae en ${d.cual(d.mediana)}, y con los otros, en ${e.codigos === "a" ? "Surco" : "Comas"}. Los distritos no tienen un orden, así que no hay una persona en el centro.`;
-      if (e.variable === "educacion") return m === "mediana" ? `Al ordenar a las personas por su nivel educativo, las dos del centro tienen educación ${d.cual(d.mediana).toLowerCase()}. El resultado es el mismo con cualquier código que respete el orden.` : `La media es ${num(d.media, 2)} con estos códigos y ${num(E.media(d.r.map((x) => V.codigos[e.codigos === "a" ? "b" : "a"][x])), 2)} con los otros. Supone que la distancia entre niveles es la que indican los números, y eso no se puede comprobar. Se usa a veces con escalas de satisfacción, con esa advertencia.`;
-      return m === "mediana" ? `La mediana solo puede señalar una de las dos respuestas. Aquí es "${d.cual(d.mediana)}", y no indica si la eligió el 51\u00a0% o el 99\u00a0%.` : e.codigos === "a" ? `Con 0 para "No" y 1 para "Sí", la media es la proporción de personas que votaron: ${n[1]} de ${ENCUESTADAS}, es decir, ${pct(d.media, 0)}.` : `Con 1 para "No" y 2 para "Sí", la media es ${num(d.media, 2)}. Hay que restarle 1 para obtener la proporción de personas que votaron, ${pct(d.media - 1, 0)}. Con los códigos 0 y 1 se lee directamente.`;
+      if (e.variable === "distrito") return m === "media" ? `La media de los códigos es ${num(d.media, 2)}. No describe a las personas, porque los números solo identifican a cada distrito. Con otros códigos el resultado cambia, aunque las personas vivan en los mismos distritos.` : `Con estos códigos, la mediana cae en ${d.cual(d.mediana)}, y con los otros, en ${e.codigos === "a" ? "Surco" : "Comas"}. Los distritos no tienen un orden, así que no hay una persona en el centro.`;
+      if (e.variable === "educacion") return m === "mediana" ? `Al ordenar a las personas por su nivel educativo, las dos del centro tienen educación ${d.cual(d.mediana).toLowerCase()}. El resultado es el mismo con cualquier código que respete el orden.` : `La media es ${num(d.media, 2)} con estos códigos y ${num(E.media(d.r.map((x) => V.codigos[e.codigos === "a" ? "b" : "a"][x])), 2)} con los otros. La media supone que la distancia entre niveles es la que indican los números, y eso no se puede comprobar. En las escalas de satisfacción se calcula con frecuencia, y el informe debe declarar ese supuesto.`;
+      return m === "mediana" ? `La mediana de una variable binaria es una de las dos respuestas. Aquí es "${d.cual(d.mediana)}", y no indica si la eligió el 51\u00a0% o el 99\u00a0%.` : e.codigos === "a" ? `Con 0 para "No" y 1 para "Sí", la media es la proporción de personas que votaron: ${n[1]} de ${ENCUESTADAS}, es decir, ${pct(d.media, 0)}.` : `Con 1 para "No" y 2 para "Sí", la media es ${num(d.media, 2)}. Hay que restarle 1 para obtener la proporción de personas que votaron, ${pct(d.media - 1, 0)}. Con los códigos 0 y 1 se lee directamente.`;
     },
     codigo(e, d) {
       const V = d.V, n = e.variable;
@@ -128,10 +128,10 @@
     preparar: (e, av) => ({ ...e, semilla: 8, ...(av <= 2 ? { fuera: 0, varia: 20, n: av <= 1 ? 8 : Math.round(mezcla(8, 200, tramo(av, 1, 1.9)) / 4) * 4 } : av <= 3 ? { fuera: 500, varia: 20, n: 200 } : { fuera: 0, varia: 450, n: av <= 4 ? 8 : Math.round(mezcla(8, 200, tramo(av, 4, 4.9)) / 4) * 4 }) }),
     pasos: [
       { titulo: "Ocho respuestas", texto: "A una persona que gana 1800 soles se le pregunta ocho veces cuánto ganó el mes pasado en todos sus trabajos. Cada punto es una respuesta." },
-      { titulo: "Medición confiable y válida", texto: "Las respuestas se parecen entre sí y se concentran en el ingreso real. El promedio, en el gráfico inferior, casi no cambia al agregar respuestas." },
-      { titulo: "Medición confiable y no válida", texto: (e, d) => `Ahora se pregunta solo por el trabajo principal. Las respuestas también se parecen, pero el promedio es ${num(d.media)} soles. La pregunta deja fuera el otro trabajo.` },
-      { titulo: "Medición poco confiable", texto: (e, d) => `Con un "aproximado" de lo que suele ganar, las respuestas varían mucho. El promedio de las primeras ocho es ${num(d.acumulado[7])} soles.` },
-      { titulo: "Repetición de la medición", texto: (e, d) => `Con 200 respuestas, el promedio es ${num(d.media)} soles, cerca del valor real. Repetir compensa la variación, pero no agrega lo que una pregunta deja fuera.` },
+      { titulo: "Medición confiable y válida", texto: "Las respuestas se parecen entre sí, y por eso la medición es confiable. También se concentran cerca del ingreso real, lo que indica que es válida. El gráfico inferior muestra que el promedio casi no cambia al agregar respuestas." },
+      { titulo: "Medición confiable y no válida", texto: (e, d) => `Ahora se pregunta solo por el trabajo principal. Las respuestas también se parecen, pero el promedio es ${num(d.media)} soles. La diferencia con los 1800 reales corresponde al otro trabajo, que la pregunta no recoge.` },
+      { titulo: "Medición poco confiable", texto: (e, d) => `Si se pide un monto aproximado, las respuestas varían mucho de una vez a otra. El promedio de las primeras ocho es ${num(d.acumulado[7])} soles.` },
+      { titulo: "Repetición de la medición", texto: (e, d) => `Con 200 respuestas, el promedio es ${num(d.media)} soles, cerca del valor real. Repetir la pregunta compensa la variación entre respuestas, pero no corrige lo que la pregunta deja fuera.` },
     ],
     dibujar(e, d, W, av) {
       const chico = this.compacto, x0 = 14, x1 = W - 14, sx = escala(600, 3000, x0, x1), y1 = chico ? 128 : 166, r0 = chico ? 3.6 : 4.8;
@@ -192,7 +192,7 @@
   const TODAS = PERSONAS.map((_, i) => i);
   const METODOS = {
     simple: { nombre: "Aleatorio simple", muestra: (n, u) => elegir(TODAS, n, u),
-      dice: "Se eligen personas al azar entre todas las del distrito. Algunos barrios pueden quedar con más personas que otros.",
+      dice: "Se eligen personas al azar entre todas las del distrito. Todas tienen la misma probabilidad de salir, aunque algunos barrios pueden quedar con más personas que otros.",
       r: (n) => `  slice_sample(n = ${n})` },
     estratificado: { nombre: "Estratificado", muestra: (n, u) => BARRIOS.flatMap((_, b) => elegir(TODAS.slice(100 * b, 100 * b + 100), n / 6, u)),
       dice: "De cada barrio se elige al azar la misma cantidad de personas. Como los barrios opinan distinto, asegurar la presencia de todos reduce el error.",
@@ -201,10 +201,10 @@
       dice: (n) => `Se parte de una persona al azar y se avanza por la lista con un intervalo de ${num(600 / n, n === 90 ? 1 : 0)}. Como la lista está ordenada por barrio, todos los barrios quedan incluidos.`,
       r: (n) => `  filter(row_number() %in% floor(runif(1, 1, ${600 / n === Math.round(600 / n) ? 600 / n + 1 : "1 + 600 / " + n}) + 600 / ${n} * (0:${n - 1})))` },
     conglomerados: { nombre: "Por conglomerados", muestra: (n, u) => elegir(Array.from({ length: 60 }, (_, i) => i), n / 10, u).flatMap((m) => TODAS.slice(10 * m, 10 * m + 10)),
-      dice: (n) => `Se eligen ${n / 10} manzanas al azar y se encuesta a todos sus vecinos. Ahorra recorridos, pero los vecinos se parecen entre sí y el error es mayor.`,
+      dice: (n) => `Se eligen ${n / 10} manzanas al azar y se encuesta a todos sus vecinos. Este método reduce los traslados del trabajo de campo. A cambio, el error es mayor, porque los vecinos se parecen entre sí.`,
       r: (n) => `  filter(manzana %in% sample(1:60, ${n / 10}))` },
     conveniencia: { nombre: "Por conveniencia", muestra: (n, u) => elegir(CERCANAS.slice(0, Math.round(1.5 * n)), n, u),
-      dice: "Se encuesta a quienes están cerca de la plaza del barrio F. Ese barrio apoya más la propuesta, y tomar una muestra más grande en el mismo lugar no corrige el sesgo.",
+      dice: "Se encuesta a quienes están cerca de la plaza del barrio F. El resto del distrito no puede salir elegido. Como ese barrio apoya más la propuesta, la estimación tiene un sesgo que no se corrige con más encuestas en el mismo lugar.",
       r: (n) => `  filter(barrio %in% c("E", "F")) %>%\n  slice_tail(n = ${n})` },
   };
   const REPETICIONES = 200;
@@ -287,7 +287,7 @@
       { titulo: "Repetición del muestreo", texto: (e, d) => `Otra muestra del mismo tamaño daría otra estimación. Aquí hay ${REPETICIONES}, obtenidas con el mismo método. En promedio, se alejan ${num(100 * d.lejos[e.metodo], 1)} puntos del valor real.` },
       { titulo: "Comparación de métodos", texto: (e, d) => {
         const orden = Object.keys(METODOS).sort((a, b) => d.lejos[a] - d.lejos[b]), dato = (k) => `${METODOS[k].nombre.toLowerCase()} (${num(100 * d.lejos[k], 1)} puntos)`;
-        return `Con ${e.n} personas, el método con menor distancia media al valor real es el ${dato(orden[0])}. El de mayor distancia es el muestreo ${dato(orden[4])}: sus estimaciones se concentran lejos de la línea, así que repetirlo no corrige el error.`;
+        return `Con ${e.n} personas, el método con menor distancia media al valor real es el ${dato(orden[0])}. El de mayor distancia es el muestreo ${dato(orden[4])}. Sus estimaciones se concentran lejos de la línea, de modo que repetir la encuesta con ese método daría el mismo error.`;
       } },
     ],
     cifras: (e, d) => [["Apoyo en la población", pct(REAL)], ["Apoyo en esta muestra", pct(d.est), C.verde],
@@ -329,10 +329,10 @@
     preparar: (e, av) => ({ superior: 0.6, resto: 0.2, motivo: av > 4 ? "distinto" : "igual", ponderar: av > 3 }),
     pasos: [
       { titulo: "Muestra", texto: `Se eligió al azar a ${num(CONTACTADAS)} personas. El 35\u00a0% tiene educación superior y el ${pct(REAL_APRUEBA)} aprueba la gestión de su municipalidad, igual que en la población.` },
-      { titulo: "Respuestas", texto: (e, d) => `Responde el 60\u00a0% de las personas con educación superior y el 20\u00a0% de las demás. Quedan ${num(d.total)} respuestas.` },
-      { titulo: "Estimación", texto: (e, d) => `Las personas con educación superior son el ${pct(d.grupos[0].muestra)} de las respuestas y aprueban menos la gestión. Por eso la estimación baja a ${pct(d.simple)}.` },
+      { titulo: "Respuestas", texto: (e, d) => `Responde el 60\u00a0% de las personas con educación superior y el 20\u00a0% de las demás. Se obtienen ${num(d.total)} respuestas.` },
+      { titulo: "Estimación", texto: (e, d) => `Las personas con educación superior son el ${pct(d.grupos[0].muestra)} de las respuestas y aprueban menos la gestión. Como están representadas en exceso, la estimación baja a ${pct(d.simple)}.` },
       { titulo: "Ponderadores", texto: (e, d) => `Cada respuesta recibe un ponderador para que los dos grupos recuperen su tamaño en la población: ${num(d.grupos[0].peso, 2)} con educación superior y ${num(d.grupos[1].peso, 2)} sin ella. La estimación vuelve a ${pct(d.ponderada)}.` },
-      { titulo: "Límite de los ponderadores", texto: (e, d) => `Si dentro de cada grupo quienes aprueban la gestión responden menos, los ponderadores no lo corrigen. La estimación es ${pct(d.ponderada)} y el valor de la población sigue en ${pct(REAL_APRUEBA)}.` },
+      { titulo: "Límite de los ponderadores", texto: (e, d) => `Si dentro de cada grupo quienes aprueban la gestión responden menos, los ponderadores no corrigen esa diferencia, porque solo ajustan el tamaño de los grupos. La estimación es ${pct(d.ponderada)} y el valor de la población sigue en ${pct(REAL_APRUEBA)}.` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto;
@@ -444,10 +444,10 @@
     pasos: [
       { titulo: "Inscripción voluntaria", texto: (e, d) => `Cada punto es un estudiante, ubicado según su nota. En ocre están quienes leen a diario: ${d.voluntaria.leen[0]} de ${e.n / 2} en el programa y ${d.voluntaria.leen[1]} de ${e.n / 2} fuera de él.` },
       { titulo: "Diferencia observada", texto: (e, d) => `Quienes recibieron tutorías tienen en promedio ${enP(d.voluntaria.dif)} más. Con estos datos no se puede saber cuánto se debe al programa.` },
-      { titulo: "Influencia del programa", texto: "En estos datos simulados sí se conoce: las tutorías suben la nota 1.0 punto." },
-      { titulo: "Influencia de la lectura", texto: (e, d) => `Leer a diario sube la nota 3.0 puntos. Como en el programa hay más lectores, su promedio sería ${enP(d.voluntaria.porLectura)} mayor aunque las tutorías no sirvieran. La lectura es la variable confusora.` },
+      { titulo: "Influencia del programa", texto: "Como los datos son simulados, se conoce el efecto de las tutorías: suben la nota 1.0 punto." },
+      { titulo: "Influencia de la lectura", texto: (e, d) => `Leer a diario sube la nota 3.0 puntos. Como en el programa hay más lectores, su promedio sería ${enP(d.voluntaria.porLectura)} mayor aunque las tutorías no tuvieran ningún efecto. La lectura es una variable confusora, porque influye en la nota y también en quién participa.` },
       { titulo: "Asignación al azar", texto: (e, d) => `Los mismos ${e.n} estudiantes se reparten al azar. Ahora leen a diario ${d.azar.leen[0]} en un grupo y ${d.azar.leen[1]} en el otro. La diferencia, ${enP(d.azar.dif)}, está más cerca de la influencia del programa.` },
-      { titulo: "Mil estudios", texto: (e, d) => `Al repetir el estudio, las diferencias con asignación al azar se reparten alrededor de 1.0. Con inscripción voluntaria se reparten alrededor de ${num(d.mil?.medias.voluntaria ?? 2.5, 1)}, y ninguna cantidad de estudios corrige ese error.` },
+      { titulo: "Mil estudios", texto: (e, d) => `Al repetir el estudio, las diferencias con asignación al azar se reparten alrededor de 1.0. Con inscripción voluntaria se reparten alrededor de ${num(d.mil?.medias.voluntaria ?? 2.5, 1)}, un error que no se corrige al repetir el estudio.` },
     ],
     dibujar(e, d, W, av) { return e.ver === "mil" ? this.dibujarMil(e, d, W, av) : this.dibujarUno(e, d, W, av); },
     dibujarUno(e, d, W, av) {
@@ -504,12 +504,12 @@
     lectura(e, d) {
       if (e.ver === "mil") {
         const sesgo = d.mil.medias.voluntaria - e.efecto;
-        return `Con asignación al azar, los estudios se equivocan hacia los dos lados y en promedio aciertan. ${sesgo > 0.15 ? `Con inscripción voluntaria, la diferencia es en promedio ${enP(sesgo)} mayor que el efecto real, también con más estudiantes.` : "Aquí la inscripción voluntaria también acierta en promedio, porque la lectura no influye en la nota o no influye en quién se inscribe."}`;
+        return `Con asignación al azar, las diferencias se reparten a ambos lados del efecto real y su promedio coincide con él. ${sesgo > 0.15 ? `Con inscripción voluntaria, la diferencia es en promedio ${enP(sesgo)} mayor que el efecto real, también con más estudiantes.` : "Aquí también ocurre con la inscripción voluntaria, porque la lectura no influye en la nota o no influye en quién se inscribe."}`;
       }
       const V = d.visto, l = V.porLectura;
-      if (Math.abs(l) < 0.05) return `La lectura no aporta a la diferencia: ${e.lectura ? "los dos grupos tienen la misma cantidad de lectores" : "en esta población no influye en la nota"}. Lo que se aleja del efecto real se debe a otras diferencias entre los estudiantes.`;
+      if (Math.abs(l) < 0.05) return `La lectura no aporta a la diferencia: ${e.lectura ? "los dos grupos tienen la misma cantidad de lectores" : "en esta población no influye en la nota"}. La distancia con el efecto real se debe a otras diferencias entre los estudiantes.`;
       return e.forma === "voluntaria" ? Math.abs(V.dif) < 0.05 ? "En este estudio los dos grupos tienen el mismo promedio, aunque en el programa hay más lectores. En un estudio real no se sabría cuántos hay en cada grupo." : `La diferencia es de ${enP(V.dif)}. La lectura aporta ${num(l, 1)}, porque en el programa hay más lectores. En un estudio real solo se conocería la diferencia total, y se podría atribuir por error a las tutorías.`
-        : `Al azar, los grupos no quedan idénticos: la lectura aporta ${conSigno(l)} a la diferencia. Esa parte cambia de signo de un estudio a otro y se reduce al aumentar la cantidad de estudiantes.`;
+        : `La asignación al azar no forma grupos idénticos. En este estudio la lectura aporta ${conSigno(l)} a la diferencia. Esa parte cambia de signo de un estudio a otro y se reduce al aumentar la cantidad de estudiantes.`;
     },
     codigo: (e) => `estudiantes = tibble(\n  lee = rep(c(1, 0), each = ${e.n / 2}),\n  # Inscripción voluntaria: se inscribe el ${num(100 * e.inscribe)} % de quienes leen a diario\n  voluntaria = c(sample(rep(c(1, 0), c(${Math.round(e.inscribe * e.n / 2)}, ${e.n / 2 - Math.round(e.inscribe * e.n / 2)}))),\n                 sample(rep(c(1, 0), c(${e.n / 2 - Math.round(e.inscribe * e.n / 2)}, ${Math.round(e.inscribe * e.n / 2)})))),\n  # Asignación al azar: cualquiera puede quedar en cualquier grupo\n  azar = sample(rep(c(1, 0), each = ${e.n / 2})),\n  base = ${NOTA_BASE} + ${e.lectura} * lee + rnorm(${e.n}, sd = ${DE_NOTA})\n)\n\n# Diferencia entre los grupos. El efecto real es ${e.efecto}\nestudiantes %>%\n  summarise(\n    voluntaria = mean((base + ${e.efecto})[voluntaria == 1]) - mean(base[voluntaria == 0]),\n    azar = mean((base + ${e.efecto})[azar == 1]) - mean(base[azar == 0])\n  )`,
     pie: "Los datos son simulados. En un estudio real no se conoce el efecto del programa.",
@@ -551,9 +551,9 @@
       return { ...e, k: k >= 4 ? 3 : 1, op: k >= 4 ? ">" : "+", con: k === 2 ? "vector" : k === 3 ? "corto" : "numero", resumen: "sum" };
     },
     pasos: [
-      { titulo: "Un número", texto: "R suma 1 a cada elemento del vector. No hace falta repetir la operación seis veces." },
+      { titulo: "Un número", texto: "R suma 1 a cada elemento del vector. La operación se escribe una vez y se aplica a todo el vector." },
       { titulo: "Otro vector", texto: "Con dos vectores del mismo tamaño, R suma los elementos que están en la misma posición: el primero con el primero, el segundo con el segundo." },
-      { titulo: "Un vector más corto", texto: "Si el segundo vector tiene solo dos elementos, R los repite hasta completar seis. Aquí no muestra ninguna advertencia, así que conviene revisar el tamaño de los vectores." },
+      { titulo: "Un vector más corto", texto: "Si el segundo vector tiene solo dos elementos, R los repite hasta completar seis. En este caso no muestra ninguna advertencia, por lo que conviene revisar el tamaño de los vectores antes de operar." },
       { titulo: "Una comparación", texto: "La comparación también se hace elemento por elemento. El resultado es un vector lógico, con <code>TRUE</code> donde la condición se cumple." },
       { titulo: "Conteo de casos", texto: (e, d) => `Para R, <code>TRUE</code> vale 1 y <code>FALSE</code> vale 0. Por eso <code>sum()</code> cuenta cuántos elementos son mayores que ${e.k}: son ${d.resumen}.` },
     ],
@@ -581,7 +581,7 @@
         const que = e.resumen === "sum" ? `<code>sum()</code> cuenta los <code>TRUE</code>: son ${n}.` : e.resumen === "mean" ? `<code>mean()</code> da la proporción de <code>TRUE</code>: ${num(d.resumen, 2)}, el ${pct(d.resumen)} de los elementos.` : `<code>max()</code> da ${num(d.resumen)}, así que ${n ? "al menos un elemento cumple" : "ningún elemento cumple"} la condición.`;
         return `La comparación devuelve un <code>TRUE</code> o un <code>FALSE</code> por elemento. ${que}`;
       }
-      if (e.con === "corto") return "R repite los valores 1 y 10 hasta completar seis elementos y no lo advierte. Solo muestra una advertencia si el vector más corto no entra un número exacto de veces en el otro.";
+      if (e.con === "corto") return "R repite los valores 1 y 10 hasta completar seis elementos y no lo advierte. Solo muestra una advertencia si el vector más corto no cabe un número exacto de veces en el otro.";
       return e.con === "numero" ? `El número ${e.k} se usa con cada uno de los seis elementos.` : "Cada elemento se combina con el que está en la misma posición del otro vector.";
     },
     codigo: (e) => `mi_vector = c(2, 4, 6, 3, 9, 12)\n${e.con === "vector" ? "otro_vector = c(1, 2, 3, 4, 14, 7)\n" : ""}\nresultado = mi_vector ${e.op} ${segundoR(e)}\nresultado\n\n${e.resumen}(resultado)`,
@@ -624,8 +624,8 @@
       { titulo: "Una condición", texto: "<code>mi_vector > 5</code> devuelve un <code>TRUE</code> o un <code>FALSE</code> por cada elemento. Todavía no selecciona ningún valor." },
       { titulo: "Selección", texto: "Al escribir la condición entre corchetes, R conserva los elementos que tienen <code>TRUE</code>: 6, 9 y 12." },
       { titulo: "Dos condiciones con &", texto: "Con <code>&</code>, un elemento queda solo si cumple las dos condiciones. El 12 es mayor que 5, pero no es menor que 10." },
-      { titulo: "Dos condiciones con |", texto: "Con <code>|</code> basta con cumplir una de las dos. Quedan los menores que 5 y los mayores que 10." },
-      { titulo: "Un dato faltante", texto: "Si falta un valor, R no puede saber si cumple la condición y el resultado es <code>NA</code>. Ese <code>NA</code> también aparece entre los elementos seleccionados." },
+      { titulo: "Dos condiciones con |", texto: "Con <code>|</code>, un elemento queda si cumple al menos una de las dos. Quedan los menores que 5 y los mayores que 10." },
+      { titulo: "Un dato faltante", texto: "Si falta un valor, no se puede determinar si cumple la condición y el resultado es <code>NA</code>. Ese <code>NA</code> aparece también entre los elementos seleccionados y puede afectar los cálculos siguientes." },
     ],
     dibujar(e, d, W, av) {
       const chico = this.compacto, m = medidas(W, chico), guiado = av !== undefined, k = guiado ? Math.max(1, Math.ceil(av - 0.001)) : 0, t = (a, b) => (guiado ? tramo(av - k + 1, a, b) : 1), sub = chico ? 14 : 18, y = (i) => 22 + i * m.paso + (i ? sub : 0), n = d.filas.length;
@@ -652,7 +652,7 @@
       const v = d.valores.map(enR), lista = v.length > 1 ? `${v.slice(0, -1).join(", ")} y ${v[v.length - 1]}` : v[0];
       if (!v.length) return "Ningún elemento cumple la condición. R devuelve un vector vacío: <code>numeric(0)</code>.";
       if (e.modo === "posicion") return e.pos === "menos" ? `El signo menos retira la primera posición y conserva las demás: ${lista}.` : `${v.length === 1 ? "Se elige el elemento" : "Se eligen los elementos"} por su lugar en el vector: ${lista}.`;
-      if (e.falta) return `El resultado es ${lista}. El <code>NA</code> no cumple la condición ni la incumple, así que R lo conserva como dato desconocido. Con <code>which()</code> quedan solo los elementos que la cumplen.`;
+      if (e.falta) return `El resultado es ${lista}. El <code>NA</code> no cumple la condición ni la incumple, así que R lo conserva como un dato desconocido. Con <code>which()</code> quedan solo los elementos que la cumplen.`;
       return `${["", "Un elemento tiene", "Dos elementos tienen", "Tres elementos tienen", "Cuatro elementos tienen", "Cinco elementos tienen", "Los seis elementos tienen"][v.length]} <code>TRUE</code>${e.union === "no" ? "" : e.union === "y" ? " en las dos condiciones" : " en al menos una condición"}: ${lista}.`;
     },
     codigo: (e, d) => `mi_vector = c(${d.v.map(enR).join(", ")})\n\n${e.modo === "posicion" ? "" : `# Un valor lógico por cada elemento\n${d.dentro}\n\n`}# Elementos seleccionados\nmi_vector[${d.dentro}]${e.falta && e.modo !== "posicion" ? `\n\n# Sin los valores NA\nmi_vector[which(${d.dentro})]` : ""}`,
@@ -682,9 +682,9 @@
       `<code>filter()</code> conserva las filas que cumplen la condición y retira ${plural(9 - d.filas.length, "país", "países")}.`,
       "<code>mutate()</code> agrega una columna calculada a partir de otra. Las filas no cambian.",
       "<code>select()</code> elige columnas. El signo menos retira <code>gdpPercap</code>.",
-      `<code>group_by()</code> no cambia los valores: marca a qué grupo pertenece cada fila. Aquí hay ${d.grupos.length} grupos.`,
+      `<code>group_by()</code> indica a qué grupo pertenece cada fila y no modifica los valores. Aquí hay ${d.grupos.length} grupos.`,
       `<code>summarise()</code> reduce cada grupo a una fila con <code>${fun}</code>. Las columnas que no son el grupo ni el resumen desaparecen.`,
-      `<code>arrange()</code> ordena las filas por <code>${col}</code>. Primero queda ${primero.g}.`][k];
+      `<code>arrange()</code> ordena las filas por <code>${col}</code>. La primera es ${primero.g}.`][k];
   };
   SIMS["verbos-dplyr"] = {
     anchoMinimo: 326,
@@ -812,9 +812,9 @@
     pasos: [
       { titulo: "Llave", texto: "La primera tabla tiene cinco personas y la segunda, la zona de cada distrito. Las dos comparten la columna <code>distrito</code>, que es la llave. Cada línea une una persona con su distrito." },
       { titulo: "left_join()", texto: "Conserva las cinco personas y agrega la zona. Rímac no está en la segunda tabla, así que su zona queda como <code>NA</code>. Surco no aparece, porque ninguna persona vive ahí." },
-      { titulo: "inner_join()", texto: "Conserva solo las filas que tienen pareja en las dos tablas. La persona de Rímac desaparece del resultado y el promedio de satisfacción cambia." },
+      { titulo: "inner_join()", texto: "Conserva solo las filas que tienen pareja en las dos tablas. La persona de Rímac queda fuera del resultado, y por eso cambia el promedio de satisfacción." },
       { titulo: "full_join()", texto: "Conserva todas las filas de las dos tablas. Vuelve la persona de Rímac y se agrega Surco, sin datos de ninguna persona." },
-      { titulo: "anti_join()", texto: "Muestra las personas que no tienen pareja y no agrega columnas. Sirve para revisar qué filas se quedarán sin datos antes de unir las tablas." },
+      { titulo: "anti_join()", texto: "Muestra las personas que no tienen pareja y no agrega columnas. Permite revisar, antes de unir las tablas, qué filas se quedarán sin datos." },
       { titulo: "Una llave repetida", texto: (e, d) => `Si Ate está dos veces en la segunda tabla, <code>left_join()</code> repite a quienes viven ahí. Hay ${d.filas.length} filas para cinco personas y el promedio de satisfacción pasa de 3.40 a ${num(d.media, 2)}.` },
     ],
     dibujar(e, d, W, av) {
@@ -939,27 +939,27 @@
         + texto((c1 + c2) / 2, y1 + 40, chico ? "Media ± DE" : "Media ± desv. estándar", "middle", 'class="df-eje"'));
       if (!guiado && !chico) {
         const faltan = d.x.map((v, i) => [v, d.y[i]]).filter(([v, y], i) => d.falta[i] && y < 4300 && v > 6).sort((a, b) => Math.hypot(a[0] - 8, (a[1] - 3700) / 250) - Math.hypot(b[0] - 8, (b[1] - 3700) / 250));
-        if (faltan.length) s += apunte("ingreso real que\nno se registró", [x0 + 14, sy(4600)], [sx(faltan[0][0]) - 3, sy(faltan[0][1]) - 3]);
+        if (faltan.length) s += apunte("ingreso que no\nse registró", [x0 + 14, sy(4600)], [sx(faltan[0][0]) - 3, sy(faltan[0][1]) - 3]);
       }
       return { alto, svg: s };
     },
     leyenda: (e) => [[C.azul, "Respondió"], [C.gris, "No respondió"], ...(e.trato === "eliminar" ? [] : [[C.ocre, "Valor imputado"]]), [C.tinta, "Media real"], [C.magenta, "Media obtenida"]],
     pasos: [
-      { titulo: "Datos completos", texto: (e, d) => `Cada punto es una de las ${e.n} personas encuestadas. La línea punteada es su ingreso medio, ${num(d.real, 0)} soles.` },
-      { titulo: "Datos faltantes", texto: (e, d) => `De ${d.nf} personas no se registró el ingreso. Los círculos vacíos están en su ingreso real, que en una encuesta no se conocería.${{ azar: " Aparecen en todo el gráfico.", educacion: " La mayoría está a la derecha: son quienes más estudiaron.", ingreso: " La mayoría está arriba: son quienes más ganan." }[e.motivo]}` },
-      { titulo: "Media de quienes respondieron", texto: (e, d) => `Con las ${e.n - d.nf} respuestas, la media es ${num(d.observada, 0)} soles y la real, ${num(d.real, 0)}. ${{ azar: "La diferencia se debe al azar.", educacion: "Faltan sobre todo personas con más estudios, que suelen ganar más.", ingreso: "Faltan sobre todo los ingresos altos." }[e.motivo]}` },
-      { titulo: "Tratamiento", texto: (e, d) => ({ eliminar: `Se eliminan las ${d.nf} filas sin ingreso. La media sigue siendo la de quienes respondieron.`, media: `Las ${d.nf} personas reciben el mismo ingreso, la media de las demás. La media no cambia.`,
-        estimar: `A cada persona se le asigna un ingreso según sus años de educación, más un residuo al azar. La media pasa a ${num(d.media, 0)} soles.` })[e.trato] },
-      { titulo: "Comparación", texto: (e, d) => `La media obtenida es ${num(d.media, 0)} soles y la real, ${num(d.real, 0)}. La desviación estándar obtenida es ${num(d.de, 0)} y la real, ${num(d.deReal, 0)}.` },
+      { titulo: "Datos completos", texto: (e, d) => `Cada punto es una de las ${e.n} personas encuestadas, ubicada según sus años de educación y su ingreso. La línea punteada marca el ingreso medio de todas: ${num(d.real, 0)} soles.` },
+      { titulo: "Datos faltantes", texto: (e, d) => `Hay ${d.nf} personas que no declararon su ingreso. Los círculos vacíos muestran cuánto ganan, un dato que en una encuesta real no se conoce.${{ azar: " Se reparten por todo el gráfico, porque la falta de respuesta no se relaciona con ninguna de las dos variables.", educacion: " La mayoría está a la derecha, entre las personas con más años de educación.", ingreso: " La mayoría está en la parte superior, entre las personas con ingresos más altos." }[e.motivo]}` },
+      { titulo: "Media de quienes respondieron", texto: (e, d) => `La media de las ${e.n - d.nf} personas que respondieron es ${num(d.observada, 0)} soles, mientras que la de todas es ${num(d.real, 0)}. ${{ azar: "La diferencia se debe al azar.", educacion: "La diferencia aparece porque faltan sobre todo personas con más estudios, que suelen ganar más.", ingreso: "La diferencia aparece porque los ingresos altos son los que más faltan." }[e.motivo]}` },
+      { titulo: "Tratamiento", texto: (e, d) => ({ eliminar: `Se eliminan las ${d.nf} filas sin ingreso. Es lo que hacen funciones como <code>lm()</code> si no se indica otra cosa. La media sigue siendo la de quienes respondieron.`, media: `A las ${d.nf} personas se les asigna la media de quienes respondieron. La base queda completa, pero la media es la misma y los ingresos parecen variar menos de lo que varían.`,
+        estimar: `A cada persona se le asigna el ingreso que corresponde a sus años de educación, más una variación al azar. La media pasa a ${num(d.media, 0)} soles.` })[e.trato] },
+      { titulo: "Comparación", texto: (e, d) => `La media obtenida es ${num(d.media, 0)} soles y la real, ${num(d.real, 0)}. La desviación estándar obtenida es ${num(d.de, 0)} y la real, ${num(d.deReal, 0)}. En una encuesta no se puede hacer esta comparación, y por eso el informe debe indicar cuántos datos faltan y cómo se trataron.` },
     ],
     cifras: (e, d) => [["Media real", num(d.real, 0)], ["Media obtenida", num(d.media, 0), C.magenta], ["Desv. est. real", num(d.deReal, 0)], ["Desv. est. obtenida", num(d.de, 0), C.magenta]],
     lectura(e, d) {
-      const l = distancia(d.media - d.real), junto = " Completar con la media no cambia ese resultado y reduce la desviación estándar, porque todas reciben el mismo ingreso.";
-      if (e.motivo === "azar") return e.trato === "estimar" ? `${l} Quienes faltan se parecen a los demás, y estimar su ingreso mantiene la variación de los datos.`
-        : `Quienes faltan se parecen a los demás, y la diferencia con la media real se debe al azar. ${l}${e.trato === "media" ? junto : ""}`;
-      if (e.trato !== "estimar") return `${e.motivo === "educacion" ? "Quienes más estudiaron suelen ganar más y son quienes menos responden." : "Los ingresos altos son los que menos se declaran."} ${l}${e.trato === "media" ? junto : ""}`;
-      return e.motivo === "educacion" ? `La educación explica por qué faltan los datos y se conoce para todas las personas. Al usarla para estimar, el sesgo suele reducirse. ${l}`
-        : `La regresión corrige solo una parte, porque entre personas con los mismos años de educación también faltan los ingresos más altos. ${l}`;
+      const l = distancia(d.media - d.real), junto = " Completar con la media no corrige esa diferencia y reduce la desviación estándar, porque a todas se les asigna el mismo ingreso.";
+      if (e.motivo === "azar") return e.trato === "estimar" ? `${l} Quienes no respondieron se parecen a los demás, y asignarles un ingreso según su educación conserva la variación de los datos.`
+        : `Quienes no respondieron se parecen a los demás, así que la diferencia con la media real se debe al azar. ${l}${e.trato === "media" ? junto : ""}`;
+      if (e.trato !== "estimar") return `${e.motivo === "educacion" ? "Las personas con más estudios suelen ganar más y son las que menos responden." : "Las personas con ingresos altos son las que menos los declaran, y la media de quienes responden las representa poco."} ${l}${e.trato === "media" ? junto : ""}`;
+      return e.motivo === "educacion" ? `Los años de educación explican por qué faltan los datos y se conocen para todas las personas. Al usarlos para estimar el ingreso, el sesgo suele reducirse. ${l}`
+        : `La regresión corrige una parte del sesgo. Entre personas con los mismos años de educación también faltan los ingresos más altos, y la educación no permite saberlo. ${l}`;
     },
     codigo(e) {
       const pesa = { azar: "0", educacion: "2.2 * (educacion - 11) / 3", ingreso: "2.2 * (ingreso - 2400) / 900" }[e.motivo];
@@ -986,7 +986,7 @@
       { tipo: "lista", k: "caso", nombre: "Persona", grupos: [[null, CASOS.map((i) => [String(i), `Persona ${i}`])]] },
       ...CASOS.map((i) => ({ tipo: "rango", k: `x${i}`, nombre: "Ingreso mensual (soles)", completo: `Ingreso mensual (soles), persona ${i}`, min: 0, max: 10000, paso: 100, si: (e) => e.caso === String(i) })),
       { tipo: "acciones", ops: [
-        ["Subir el ingreso a 9000", (e, a) => { e.caso = "7"; a.llevar({ x7: 9000 }); }]] },
+        ["Ingreso de 9000 soles", (e, a) => { e.caso = "7"; a.llevar({ x7: 9000 }); }]] },
     ],
     calcular(e) {
       const v = CASOS.map((i) => e[`x${i}`]);
@@ -1043,8 +1043,8 @@
       s += capa(p(2), cu);
       if (av === undefined) {
         const [x7, y7] = punta[6];
-        if (d.v[6] > 2050 && d.v[6] < 3500 && e.caso === "7" && (!chico || y7 > 62)) s += apunte(chico ? "arrastra a la 7" : "arrastra a la persona 7", [x7 + (chico ? 40 : 52), y7 + (chico ? 4 : -14)], [x7 + 9, y7 - (chico ? 1 : 4)], { curva: chico ? 0 : 0.2 });
-        if (!chico) s += xm < W - 330 ? apunte("es el punto de equilibrio", [xm + 146, ym + 11], [xm + 108, ym + 6], { curva: 0 }) : apunte("es el punto de equilibrio", [xm - 146, ym + 11], [xm - 112, ym + 6], { ancla: "end", curva: 0 });
+        if (d.v[6] > 2050 && d.v[6] < 3500 && e.caso === "7" && (!chico || y7 > 62)) s += apunte(chico ? "arrastra a la 7" : "se puede arrastrar", [x7 + (chico ? 40 : 52), y7 + (chico ? 4 : -14)], [x7 + 9, y7 - (chico ? 1 : 4)], { curva: chico ? 0 : 0.2 });
+        if (!chico) s += xm < W - 330 ? apunte("las distancias a cada\nlado se compensan", [xm + 146, ym + 11], [xm + 108, ym + 6], { curva: 0 }) : apunte("las distancias a cada\nlado se compensan", [xm - 146, ym + 11], [xm - 112, ym + 6], { ancla: "end", curva: 0 });
       }
       return { alto: base + 32, svg: s };
     },
@@ -1059,17 +1059,17 @@
     },
     nota: () => "Cada persona se puede arrastrar.",
     pasos: [
-      { titulo: "Media", texto: (e, d) => `La media (${num(d.media)}) es el punto donde los ingresos quedan en equilibrio. La mediana (${num(d.mediana)}) deja tres personas a cada lado.` },
-      { titulo: "Distancias", texto: "Cada línea mide cuánto se aleja una persona de la media. Las distancias hacia la izquierda y hacia la derecha suman lo mismo, así que su promedio con signo siempre es 0." },
-      { titulo: "Cuadrados", texto: "Al elevar cada distancia al cuadrado, todas quedan positivas y las más grandes pesan más." },
-      { titulo: "Desviación estándar", texto: (e, d) => `La varianza es el cuadrado promedio: la suma dividida entre <i>n</i> \u2212 1, que aquí es 6. Su lado es la desviación estándar, ${num(d.de)} soles, en la misma unidad que los ingresos.` },
+      { titulo: "Media", texto: (e, d) => `Los ingresos suman lo mismo por encima y por debajo de la media (${num(d.media)}), aunque haya más personas de un lado. La mediana (${num(d.mediana)}) es el ingreso de la persona del centro, con tres a cada lado.` },
+      { titulo: "Distancias", texto: "Cada línea es la distancia entre una persona y la media. Las distancias hacia la izquierda y hacia la derecha suman lo mismo, así que promediarlas con su signo daría siempre 0 y no serviría para medir la dispersión." },
+      { titulo: "Cuadrados", texto: "Elevar cada distancia al cuadrado resuelve ese problema, porque todas quedan positivas. También da más peso a las personas que están más lejos de la media." },
+      { titulo: "Desviación estándar", texto: (e, d) => `La varianza es la suma de los cuadrados dividida entre <i>n</i> \u2212 1, que aquí es 6. Su raíz es la desviación estándar, ${num(d.de)} soles. Está en la misma unidad que los ingresos y por eso es la que se suele informar.` },
     ],
     cifras: (e, d) => [["Media", num(d.media), C.ocre], ["Mediana", num(d.mediana), C.verde], ["Desviación estándar", num(d.de), C.petroleo]],
     lectura(e, d) {
       const dif = d.media - d.mediana;
-      if (d.de === 0) return "Todas las personas ganan lo mismo: la media y la mediana coinciden, y la desviación estándar es 0.";
-      if (Math.abs(dif) < 60) return "La media y la mediana casi coinciden, porque los ingresos se reparten de forma parecida a ambos lados.";
-      return `La media está ${num(Math.abs(dif))} soles por ${dif > 0 ? "encima" : "debajo"} de la mediana. Los ingresos ${dif > 0 ? "altos" : "bajos"} cambian mucho la media, mientras que la mediana solo depende del orden.`;
+      if (d.de === 0) return "Todas las personas ganan lo mismo. La media y la mediana coinciden, y la desviación estándar es 0 porque no hay dispersión.";
+      if (Math.abs(dif) < 60) return "La media y la mediana son similares porque los ingresos se reparten de forma parecida a ambos lados. En ese caso cualquiera de las dos resume bien al grupo.";
+      return `La media queda ${num(Math.abs(dif))} soles por ${dif > 0 ? "encima" : "debajo"} de la mediana. La diferencia se debe a los ingresos más ${dif > 0 ? "altos" : "bajos"}, que cuentan en la media por su monto y en la mediana solo por su posición. En ese caso conviene informar las dos.`;
     },
     codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\nmean(ingresos)\nmedian(ingresos)\nsd(ingresos)`,
   };
@@ -1095,9 +1095,9 @@
     },
     preparar: (e, av) => ({ ...e, datos: "paises", p: Math.round(mezcla(1, 50, tramo(av, 1, 1.9))) }),
     pasos: [
-      { titulo: "Datos ordenados", texto: "Cada punto es un país. Está ubicado según su esperanza de vida en 2007, del valor más bajo al más alto." },
-      { titulo: "Percentil 50", texto: (e, d) => `La línea avanza hasta dejar por debajo a la mitad de los países. Ese valor, ${num(d.valor, 1)} años, es el percentil 50 o mediana.` },
-      { titulo: "Cuartiles", texto: (e, d) => `Los percentiles 25, 50 y 75 forman cuatro grupos con la misma cantidad de países. El primer grupo abarca de ${num(d.v[0], 1)} a ${num(d.q[0], 1)} años y el último, de ${num(d.q[2], 1)} a ${num(d.v[d.v.length - 1], 1)}. Donde los países se parecen más, el grupo ocupa menos espacio.` },
+      { titulo: "Datos ordenados", texto: "Cada punto es un país, ubicado según su esperanza de vida en 2007." },
+      { titulo: "Percentil 50", texto: (e, d) => `La línea deja por debajo a la mitad de los países. Ese valor, ${num(d.valor, 1)} años, es el percentil 50 o mediana.` },
+      { titulo: "Cuartiles", texto: (e, d) => `Los percentiles 25, 50 y 75 forman cuatro grupos con la misma cantidad de países. El primer grupo abarca de ${num(d.v[0], 1)} a ${num(d.q[0], 1)} años y el último, de ${num(d.q[2], 1)} a ${num(d.v[d.v.length - 1], 1)}. Los grupos más cortos corresponden a las zonas donde los países tienen valores más parecidos.` },
       { titulo: "Caja", texto: (e, d) => `La caja va del primer al tercer cuartil y contiene a la mitad central de los países. Su largo es el rango intercuartílico, ${num(d.iqr, 1)} años. La línea interior es la mediana.` },
       { titulo: "Bigotes", texto: (e, d) => `Cada bigote llega hasta el último país que está a menos de 1.5 veces el largo de la caja. ${d.atipicos.length ? "Los que quedan más lejos se dibujan como puntos." : "Aquí llegan a los dos extremos, porque ningún país queda más lejos."}` },
     ],
@@ -1186,10 +1186,10 @@
     preparar(e, av) { const t = tramo(av, 4.1, 4.8); return { hogar: "5", compara: av > 4, ...enHogares(REPARTOS.uno.map((x, i) => mezcla(x, REPARTOS.dos[i], t))) }; },
     pasos: [
       { titulo: "Ingresos", texto: "Estos son los ingresos mensuales de cinco hogares. En total suman 6000 soles." },
-      { titulo: "Curva de Lorenz", texto: "Los hogares se ordenan del ingreso más bajo al más alto y se suma lo que reciben. El primero, que es el 20\u00a0% de los hogares, recibe el 10\u00a0% del total. Los cuatro primeros reúnen el 40\u00a0%." },
+      { titulo: "Curva de Lorenz", texto: "Los hogares se ordenan del ingreso más bajo al más alto y se suma lo que reciben. El primero, que representa al 20\u00a0% de los hogares, recibe el 10\u00a0% del total. Los cuatro primeros reúnen el 40\u00a0%." },
       { titulo: "Línea de igualdad", texto: "Si todos los hogares ganaran lo mismo, el 20\u00a0% recibiría el 20\u00a0% del ingreso, el 40\u00a0% recibiría el 40\u00a0% y la curva coincidiría con la diagonal." },
-      { titulo: "Coeficiente de Gini", texto: "Es la parte del triángulo bajo la diagonal que ocupa el área sombreada. Aquí es 0.40." },
-      { titulo: "Curvas distintas con el mismo coeficiente", texto: "En este otro grupo, dos hogares no tienen ingresos y tres ganan 2000 soles. El coeficiente también es 0.40, pero las dos curvas se cruzan: el reparto es distinto." },
+      { titulo: "Coeficiente de Gini", texto: "Es la parte del triángulo bajo la diagonal que ocupa el área sombreada. Aquí es 0.40, y sería mayor si la curva estuviera más lejos de la diagonal." },
+      { titulo: "Curvas distintas con el mismo coeficiente", texto: "En este otro grupo, dos hogares no tienen ingresos y tres ganan 2000 soles. El coeficiente también es 0.40, aunque el reparto es distinto. Por eso conviene mostrar la curva y no informar solo el coeficiente." },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 560;
@@ -1221,7 +1221,7 @@
       s += capa(t(1, 1.3), g);
       if (!guiado && !chico && d.gini > 0.25 && !e.compara && W > 600) {
         const q = [0.6, (0.6 + d.puntos[3][1]) / 2];
-        s += apunte("más área,\nmás desigualdad", [sx(0.1), sl(0.66)], [sx(q[0]) - 6, sl(q[1]) - 2], { curva: 0.2 });
+        s += apunte("el área aumenta con\nla desigualdad", [sx(0.1), sl(0.66)], [sx(q[0]) - 6, sl(q[1]) - 2], { curva: 0.2 });
       }
       this.g = { cimas, sy, paso, b0, yb };
       return { alto: y1 + (chico ? 44 : 50), svg: s };
@@ -1239,10 +1239,10 @@
     leyenda: (e) => [[C.azul, "Reparto actual"], [C.magenta, "Hogar elegido"], ...(e.compara ? [[C.ocre, "Curva del grupo A"]] : [])],
     cifras: (e, d) => [["Coeficiente de Gini", num(d.gini, 2), C.azul], ["40\u00a0% más pobre", d.total ? pct(d.bajo) : "Sin calcular"], ["20\u00a0% más rico", d.total ? pct(d.alto) : "Sin calcular"]],
     lectura(e, d) {
-      if (!d.total) return "Ningún hogar tiene ingresos, así que no hay nada que repartir y el coeficiente no se puede calcular.";
+      if (!d.total) return "Ningún hogar tiene ingresos, de modo que el coeficiente no se puede calcular.";
       if (d.gini < 0.005) return "Todos los hogares ganan lo mismo. La curva coincide con la diagonal y el coeficiente es 0.";
       const cruza = e.compara && (() => { const o = lorenz(REPARTOS.uno).puntos.map((q, i) => d.puntos[i][1] - q[1]); return Math.min(...o) < -0.001 && Math.max(...o) > 0.001; })();
-      return `Los dos hogares con menos ingresos ${d.bajo ? `reciben el ${pct(d.bajo)} del total` : "no reciben nada"} y el de mayor ingreso${d.bajo ? "," : " recibe"} el ${pct(d.alto)}${d.bajo ? "" : " del total"}.${d.alto > 0.9999 ? " Con cinco hogares el coeficiente llega como máximo a 0.80. Con más hogares se acerca a 1." : ""}${cruza ? " Las dos curvas se cruzan, así que decidir cuál reparto es más desigual depende de la parte de la población que se mire." : ""}`;
+      return `Los dos hogares con menos ingresos ${d.bajo ? `reciben el ${pct(d.bajo)} del total` : "no reciben nada"} y el de mayor ingreso${d.bajo ? "," : " recibe"} el ${pct(d.alto)}${d.bajo ? "" : " del total"}.${d.alto > 0.9999 ? " Con cinco hogares el coeficiente llega como máximo a 0.80. Con más hogares se acerca a 1." : ""}${cruza ? " Las dos curvas se cruzan, de modo que un reparto es más desigual en una parte de la población y el otro, en la otra." : ""}`;
     },
     codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\n# Promedio de las diferencias entre todas las parejas\ngini = function(x) {\n  diferencias = abs(outer(x, x, "-"))\n  mean(diferencias) / (2 * mean(x))\n}\ngini(ingresos)\n\n# Puntos de la curva de Lorenz\ntibble(ingreso = sort(ingresos)) %>%\n  mutate(hogares = row_number() / n() * 100,\n         acumulado = cumsum(ingreso) / sum(ingreso) * 100)`,
     pie: "El coeficiente de Gini va de 0, cuando todos reciben lo mismo, a valores cercanos a 1, cuando casi todo lo recibe una persona. Los datos son simulados.",
@@ -1312,7 +1312,7 @@
     cifras: (e, d) => { const f = (v) => num(v, SERIES[e.serie].dec); return [["Primer cuartil", f(d.q1), C.magenta], ["Mediana", f(d.q2), C.magenta], ["Tercer cuartil", f(d.q3), C.magenta], ["Media", f(d.media), C.ocre], ["Atípicos", num(d.fuera.length)]]; },
     lectura(e, d) {
       const n = d.barras.length, forma = { vida: "La media queda a la izquierda de la mediana, porque la reducen los países con una esperanza de vida baja.", pib: "La media queda muy a la derecha de la mediana, porque pocos países concentran los valores altos.", alturas: "La distribución es casi simétrica, por eso la media y la mediana están muy cerca." }[e.serie];
-      const vista = n <= 4 ? "Con tan pocos intervalos se pierde la forma de la distribución. " : n >= 40 ? "Con intervalos tan angostos caen pocos casos en cada uno, y las barras suben y bajan sin mostrar la forma general. " : "";
+      const vista = n <= 4 ? "Con tan pocos intervalos no se distingue la forma de la distribución. " : n >= 40 ? "Con intervalos tan angostos caen pocos casos en cada uno, y las barras suben y bajan sin mostrar la forma general. " : "";
       return `${vista}${forma} El diagrama de caja no cambia con el ancho de los intervalos.`;
     },
     codigo: (e) => { const S = SERIES[e.serie]; return `datos = ${S.r}\n\nggplot(datos, aes(x = valor)) +\n  geom_histogram(binwidth = ${e.ancho}, boundary = ${S.dom[0]})\n\nggplot(datos, aes(x = valor)) +\n  geom_boxplot()\n\nquantile(datos$valor)`; },
@@ -1358,7 +1358,7 @@
     pasos: [
       { titulo: "Distancia a la media", texto: (e, d) => `El eje mide cuántas desviaciones estándar separan a cada caso de la media. La media de ${d.S.simulada ? "estos valores" : "estos datos"} es ${num(d.f.m, d.S.dec)} y queda en 0.` },
       { titulo: "Aporte de cada caso", texto: "Para la asimetría, cada distancia se eleva al cubo. Los casos por debajo de la media restan, los que están por encima suman, y los más alejados cuentan mucho más." },
-      { titulo: "Asimetría", texto: (e, d) => `La parte izquierda aporta ${num(d.izq, 2)} y la derecha, ${num(d.der, 2)}. La suma es la asimetría: ${num(d.f.A, 2)}.` },
+      { titulo: "Asimetría", texto: (e, d) => `Los casos por debajo de la media aportan ${num(d.izq, 2)} y los que están por encima, ${num(d.der, 2)}. La suma es la asimetría: ${num(d.f.A, 2)}.` },
       { titulo: "Curtosis", texto: (e, d) => `Para la curtosis, la distancia se eleva a la cuarta potencia y todos los casos suman. Los que están a más de 2 desviaciones son el ${pct(d.lejos / d.n)} y aportan el ${pct(d.aporte)} del total, que es ${num(d.f.K, 2)}.` },
       { titulo: "Un caso agregado", texto: (e, d) => `Se agrega un solo caso, a 6 desviaciones estándar de la media. La curtosis pasa de ${num(d.base.K, 2)} a ${num(d.f.K, 2)}, aunque los demás casos son los mismos.` },
     ],
@@ -1387,7 +1387,7 @@
       s += ejeX(sx, y3, chico ? "Desviaciones estándar desde la media" : "Distancia a la media, en desviaciones estándar", { lista: ticks });
       if (!guiado && !chico) {
         // El intervalo que más aporta
-        const c = d.barras.map((b) => (g ? b.c4 : b.c3)), i = c.reduce((m, v, k) => (Math.abs(v) > Math.abs(c[m]) ? k : m), 0), z = BORDES[i], izq = z < 0, borde = sx(izq ? z : z + 0.25), t = "los extremos\npesan más";
+        const c = d.barras.map((b) => (g ? b.c4 : b.c3)), i = c.reduce((m, v, k) => (Math.abs(v) > Math.abs(c[m]) ? k : m), 0), z = BORDES[i], izq = z < 0, borde = sx(izq ? z : z + 0.25), t = "los extremos\naportan más";
         if (g === 0 && (izq ? sx(BORDES[c.findIndex((v) => v)]) - x0 : x1 - sx(BORDES[c.findLastIndex((v) => v)] + 0.25)) > 90) s += izq ? apunte(t, [x0 + 8, y3 - 36], [borde, mezcla(sc(0), sc(c[i]), 0.6)]) : apunte(t, [x1 - 4, y2 + 36], [borde, mezcla(sc(0), sc(c[i]), 0.6)], { ancla: "end", curva: -0.22 });
       }
       return { alto: y3 + 48, svg: s };
@@ -1398,9 +1398,9 @@
       const { A, K } = d.f, k = e.medida === "curtosis", antes = num(k ? d.base.K : d.base.A, 2), hoy = num(k ? K : A, 2);
       const caso = !e.extra ? "" : antes === hoy ? ` El caso agregado casi no cambia la ${k ? "curtosis" : "asimetría"}.` : ` Un solo caso agregado cambia la ${k ? "curtosis" : "asimetría"} de ${antes} a ${hoy}.`;
       if (k) return `Los casos a más de 2 desviaciones estándar son el ${pct(d.lejos / d.n)} y aportan el ${pct(d.aporte)} de la curtosis. ${K > 3.3 ? "Es mayor que 3, el valor de una distribución normal: hay casos más alejados de la media." : K < 2.7 ? "Es menor que 3, el valor de una distribución normal: hay pocos casos muy alejados de la media." : "Es cercana a 3, el valor de una distribución normal."}${caso}`;
-      if (Math.abs(A) < 0.1) return `La asimetría es casi 0 porque los dos lados se compensan. Esta medida no indica dónde se concentran los casos.${caso}`;
+      if (Math.abs(A) < 0.1) return `La asimetría es casi 0 porque los dos lados se compensan. Eso no significa que los casos se concentren cerca de la media, y por eso conviene revisar también el gráfico.${caso}`;
       const dif = d.f.m - d.mediana, clara = Math.abs(dif) > 0.02 * d.f.s;
-      return `La asimetría es ${Math.abs(A) < 0.5 ? "ligeramente " : ""}${A > 0 ? "positiva: los casos más alejados están por encima de la media" : "negativa: los casos más alejados están por debajo de la media"}.${clara ? ` ${dif > 0 === A > 0 ? "La" : "Aun así, la"} media queda por ${dif > 0 ? "encima" : "debajo"} de la mediana.` : ""}${caso}`;
+      return `La asimetría es ${Math.abs(A) < 0.5 ? "ligeramente " : ""}${A > 0 ? "positiva: los casos más alejados están por encima de la media" : "negativa: los casos más alejados están por debajo de la media"}.${clara ? ` ${dif > 0 === A > 0 ? "La" : "Sin embargo, la"} media queda por ${dif > 0 ? "encima" : "debajo"} de la mediana.` : ""}${caso}`;
     },
     codigo: (e, d) => `datos = ${d.S.r}\n\nx = datos$valor\n${e.extra ? `# Un caso a ${e.extra} desviaciones estándar de la media\nx = c(x, mean(x) + ${e.extra} * sqrt(mean((x - mean(x))^2)))\n` : ""}\n# Distancia a la media, en desviaciones estándar\nz = (x - mean(x)) / sqrt(mean((x - mean(x))^2))\n\nmean(z^3)  # asimetría, igual que skewness() de dlookr\nmean(z^4)  # curtosis, igual que kurtosis() de dlookr`,
     pie: "Las distribuciones simuladas tienen 1000 valores. La desviación estándar divide entre el número de casos, como en las fórmulas de estas dos medidas. El caso agregado puede tomar un valor imposible, como ocurre con un error de registro.",
@@ -1438,9 +1438,9 @@
     pasos: [
       { titulo: "Valores", texto: (e, d) => `La altura de cada barra representa un valor. ${CONTINENTES[d.mayor]} tiene ${num(d.razon, 1)} veces el valor de ${CONTINENTES[d.menor]}, y su barra mide también ${num(d.razon, 1)} veces la otra.` },
       { titulo: "Eje recortado", texto: (e, d) => `Los datos son los mismos, pero el eje empieza en ${num(e.inicio, 0)}. Ahora la barra de ${CONTINENTES[d.mayor]} mide ${num(d.dibujo, 1)} veces la de ${CONTINENTES[d.menor]}.` },
-      { titulo: "Puntos", texto: "Un punto se lee por su posición y no por su altura. Por eso el eje puede empezar en otro valor, siempre que los números del eje se vean con claridad." },
-      { titulo: "Orden", texto: "Ordenar por valor permite ver el primero, el último y las distancias entre continentes. El orden alfabético solo ayuda a buscar un nombre." },
-      { titulo: "Torta", texto: (e, d) => `Una torta muestra las partes de un total. ${d.V.que} no se suma entre continentes, así que el círculo completo no representa nada.` },
+      { titulo: "Puntos", texto: "Un punto se compara por su posición en el eje y no por su altura. Por eso el eje puede empezar en otro valor, siempre que sus números se lean con claridad." },
+      { titulo: "Orden", texto: "Ordenar por valor permite ver el primero, el último y las distancias entre continentes. El orden alfabético es útil para ubicar un nombre en una lista larga." },
+      { titulo: "Torta", texto: (e, d) => `Una torta muestra las partes de un total. ${d.V.que} no se suma entre continentes, así que el círculo completo no representa ningún total y las partes no se pueden interpretar.` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => tramo(av, a, b), chico = W < 600, V = d.V, v = d.v;
@@ -1477,7 +1477,7 @@
       s += capa(1, q);
       if (!guiado && !chico && e.forma === "barras") {
         const y = ry + 2 * alto1 + 34, exagera = vista > 1.12 * d.razon;
-        if (exagera || vista < 1.005 * d.razon) s += apunte(exagera ? "las barras exageran\nla diferencia" : "con el eje desde 0,\nlas dos coinciden", [rx0 + 24, y], [rx0 + 16, ry + alto1 + 28], { curva: -0.3 });
+        if (exagera || vista < 1.005 * d.razon) s += apunte(exagera ? "más diferencia que\nentre los valores" : "con el eje desde 0,\nlas dos coinciden", [rx0 + 24, y], [rx0 + 16, ry + alto1 + 28], { curva: -0.3 });
       }
       return { alto: chico ? ry + alto1 + 28 : y1 + 36, svg: s };
     },
@@ -1485,7 +1485,7 @@
     cifras: (e, d) => [["Valor más alto", num(d.v[d.mayor], d.V.dec), C.magenta], ["Valor más bajo", num(d.v[d.menor], d.V.dec), C.ocre], ["Razón de los valores", num(d.razon, 1)], ["Razón de las barras", e.forma === "barras" ? num(d.dibujo, 1) : "\u2013"]],
     lectura(e, d) {
       const [a, b] = [CONTINENTES[d.mayor], CONTINENTES[d.menor]];
-      if (e.forma === "torta") return d.V.total ? `Los países suman ${num(d.total)} y cada parte es una proporción de ese total, así que una torta es posible. Las partes parecidas, como Asia y Europa, se comparan mejor con barras.`
+      if (e.forma === "torta") return d.V.total ? `Los países suman ${num(d.total)} y cada parte es una proporción de ese total, de modo que se puede usar una torta. Las partes parecidas, como Asia y Europa, se comparan mejor con barras.`
         : `${d.V.que} no se suma entre continentes. El círculo completo no representa ningún total, y las partes se ven más parecidas o más distintas según cuántos continentes se incluyan.`;
       if (e.forma === "puntos") return e.inicio > 0 ? `Los puntos se comparan por su posición, y el eje puede empezar en ${num(e.inicio, 0)}. Los números del eje indican que la distancia entre ${a} y ${b} es de ${num(d.v[d.mayor] - d.v[d.menor], d.V.dec)}.` : `Los puntos se comparan por su posición. Con el eje desde 0 queda espacio sin usar, y las diferencias entre continentes se distinguen menos.`;
       return e.inicio > 0 ? `El valor de ${a} es ${num(d.razon, 1)} veces el de ${b}, pero su barra mide ${num(d.dibujo, 1)} veces la otra. Un eje que no empieza en 0 exagera las diferencias entre barras.` : `El eje empieza en 0, y la altura de las barras guarda la misma proporción que los valores: ${a} tiene ${num(d.razon, 1)} veces el valor de ${b}.`;
@@ -1528,7 +1528,7 @@
       { titulo: "Porcentaje del total", texto: (e, d) => `Cada conteo se divide entre los ${TODO} países. Las 15 celdas suman 100\u00a0%, y la elegida es ${pct(d.n / TODO)}.` },
       { titulo: "Porcentaje por fila", texto: (e, d) => `Ahora cada conteo se divide entre los países de su continente. De los ${d.filas[d.i]} ${DEL[d.i]}, ${pct(d.n / d.filas[d.i])} tiene un nivel ${NIVEL[d.j]}. Cada fila suma 100\u00a0%.` },
       { titulo: "Porcentaje por columna", texto: (e, d) => `Aquí cada conteo se divide entre los países de su nivel. De los ${d.columnas[d.j]} con nivel ${NIVEL[d.j]}, ${pct(d.n / d.columnas[d.j])} está en ${CONTINENTES[d.i]}. Cada columna suma 100\u00a0%.` },
-      { titulo: "Base del porcentaje", texto: (e, d) => `La parte coloreada de las tres barras es la misma: ${plural(d.n, "país", "países")}. Cambia el grupo con el que se compara. Por eso un porcentaje siempre se informa con su base.` },
+      { titulo: "Base del porcentaje", texto: (e, d) => `La parte coloreada de las tres barras es la misma: ${plural(d.n, "país", "países")}. El porcentaje cambia porque se calcula sobre un grupo distinto, y por eso siempre se informa con su base.` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 480, fila = chico ? 25 : 32, y0 = chico ? 38 : 44, xa = chico ? 70 : 96, xt = W - (chico ? 58 : 84), ancho = (xt - xa) / 3;
@@ -1568,7 +1568,7 @@
       if (e.base === "conteo") return `${paises} ${DEL[d.i]} ${d.n === 1 ? "tiene" : "tienen"} una ${nivel}. Con los conteos es difícil comparar continentes, porque no tienen la misma cantidad de países: África tiene ${d.filas[0]} y Oceanía, ${d.filas[4]}.`;
       if (e.base === "total") return `De los ${TODO} países, ${parte} está en ${CONTINENTES[d.i]} y tiene una ${nivel}. Este porcentaje también depende de cuántos países tiene el continente.`;
       if (e.base === "fila") return `De los ${d.filas[d.i]} países ${DEL[d.i]}, ${parte} tiene una ${nivel}. Los porcentajes por fila permiten comparar los continentes entre sí.`;
-      return `De los ${d.columnas[d.j]} países con ${nivel}, ${parte} está en ${CONTINENTES[d.i]}.${d.n ? ` No es lo mismo que la parte de ${CONTINENTES[d.i]} con ese nivel, que es ${pct(d.n / d.filas[d.i])}.` : ""}`;
+      return `De los ${d.columnas[d.j]} países con ${nivel}, ${parte} está en ${CONTINENTES[d.i]}.${d.n ? ` Ese porcentaje es distinto de la parte de ${CONTINENTES[d.i]} con ese nivel, que es ${pct(d.n / d.filas[d.i])}.` : ""}`;
     },
     codigo: (e) => `paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007) %>%\n  mutate(nivel = cut(lifeExp,\n                     breaks = c(0, ${e.baja}, ${e.alta}, Inf),\n                     labels = c("Baja", "Media", "Alta")))\n\ntabla = table(paises$continent, paises$nivel)\n${{ conteo: "addmargins(tabla)", total: "round(100 * prop.table(tabla), 1)", fila: "round(100 * prop.table(tabla, margin = 1), 1)", columna: "round(100 * prop.table(tabla, margin = 2), 1)" }[e.base]}`,
     pie: "Los límites iniciales son los del capítulo 4. Los datos salen de datos/gapminder.csv.",
@@ -1597,7 +1597,7 @@
     preparar: (e, av) => ({ eje: "nivel", continente: "0", nivel: "0", forma: av <= 2 ? "apiladas" : av <= 3 ? "agrupadas" : "proporcion", base: av > 4 }),
     pasos: [
       { titulo: "Una variable", texto: (e, d) => `Los ${TODO} países se reparten en tres niveles de esperanza de vida: ${d.total.slice(0, 2).join(", ")} y ${d.total[2]}. La altura de cada barra es su número de países.` },
-      { titulo: "Barras apiladas", texto: () => "El color agrega una segunda variable, el continente. Cada barra conserva su altura y se divide en segmentos. El total se lee bien, pero los segmentos empiezan a alturas distintas y cuesta compararlos." },
+      { titulo: "Barras apiladas", texto: () => "El color agrega una segunda variable, el continente. Cada barra conserva su altura y se divide en segmentos. El total de cada nivel se lee con facilidad. Los segmentos, en cambio, empiezan a alturas distintas y son difíciles de comparar." },
       { titulo: "Barras agrupadas", texto: (e, d) => `Los segmentos se colocan uno al lado del otro y todos parten de 0. Así se comparan los conteos: la mayor cantidad de países de África, ${d.cuenta[d.mayorCuenta]}, está en el nivel ${NIVEL[d.mayorCuenta]}.` },
       { titulo: "Barras de proporción", texto: (e, d) => `Cada barra pasa a medir 100\u00a0% y muestra cómo se compone cada nivel. África reúne ${pct(d.parte[0])} del nivel bajo y ${pct(d.parte[1])} del medio, aunque en el medio tiene más países.` },
       { titulo: "Segmento en la base", texto: () => "El segmento que está en la base es el único que parte de 0 en las tres barras. Conviene colocar ahí la categoría que interesa comparar." },
@@ -1649,7 +1649,7 @@
       // Altura en que empieza el segmento de cada barra que lo tiene. Las categorías posteriores se apilan debajo
       const inicios = con.map((b) => (e.base ? 0 : d.n[b].slice(d.elegida + 1).reduce((x, y) => x + y, 0) / (e.forma === "proporcion" ? d.total[b] : 1)));
       const sitio = con.length === 1 ? `Los países ${de}, con contorno, están todos en una sola barra.`
-        : inicios.every((v) => v === 0) ? `Los segmentos ${de}, con contorno, están en la base y parten de 0. Por eso se comparan bien entre barras.`
+        : inicios.every((v) => v === 0) ? `Los segmentos ${de}, con contorno, están en la base y parten de 0. Por eso se pueden comparar entre barras.`
           : `Los segmentos ${de}, con contorno, empiezan a alturas distintas, y eso dificulta compararlos entre barras.`;
       if (e.forma === "apiladas") return `La altura de cada barra es su total de países. ${sitio}${otra}`;
       const menor = d.total.indexOf(Math.min(...d.total)), mas = d.total.indexOf(Math.max(...d.total));
@@ -1731,7 +1731,7 @@
         this.g = { sx, sy };
       }
       if (av === undefined && !e.atipico && Math.abs(d.todo.pendiente) > 0.25) {
-        const sube = d.todo.pendiente > 0, t = this.compacto ? "puntos cerca de la recta:\nr lejos de 0" : "cuanto más cerca de la recta\nestán los puntos, más lejos de 0 está r", v = sube ? -1.7 : 1.7;
+        const sube = d.todo.pendiente > 0, t = this.compacto ? "r indica qué tan cerca\nestán de la recta" : "mientras más cerca de 1 o \u22121 está r,\nmenos se alejan los casos de la recta", v = sube ? -1.7 : 1.7;
         s += apunte(t, [sube ? x0 + 14 : x1 - 8, y0 + (this.compacto ? 32 : 44)], [sx(v), sy(d.todo.intercepto + d.todo.pendiente * v) - 2], { ancla: sube ? "start" : "end", curva: sube ? -0.12 : 0.12 });
       }
       return { alto, svg: s };
@@ -1745,21 +1745,21 @@
     },
     preparar: (e) => ({ ...e, atipico: false }),
     pasos: [
-      { titulo: "Medias", texto: "Las líneas punteadas marcan la media de cada variable y dividen el gráfico en cuatro partes." },
-      { titulo: "Un caso", texto: "El caso forma un rectángulo con las dos medias. Su área es el producto de sus dos distancias. Es positiva (verde) si ambas variables están por encima o ambas por debajo de su media." },
-      { titulo: "Todos los casos", texto: "Los rectángulos son negativos (ocre) cuando una variable está por encima de su media y la otra por debajo." },
-      { titulo: "Correlación", texto: (e, d) => `La correlación es el promedio de esas áreas, con las variables medidas en desviaciones estándar. Aquí es ${num(d.todo.r, 2)}: ${Math.abs(d.todo.r) < 0.1 ? "lo positivo y lo negativo se compensan" : d.todo.r > 0 ? "predomina el área positiva" : "predomina el área negativa"}.` },
+      { titulo: "Medias", texto: "Las líneas punteadas marcan la media de cada variable y dividen el gráfico en cuatro partes. Sirven de referencia para ubicar cada caso." },
+      { titulo: "Un caso", texto: "El caso señalado y las dos medias forman un rectángulo, cuya área es el producto de sus distancias a cada media. El área es positiva (verde) cuando el caso está por encima o por debajo de la media en las dos variables a la vez." },
+      { titulo: "Todos los casos", texto: "El área es negativa (ocre) cuando un caso está por encima de la media en una variable y por debajo en la otra. Con todos los casos se puede comparar cuánta área hay de cada tipo." },
+      { titulo: "Correlación", texto: (e, d) => `La correlación es el promedio de esas áreas cuando las dos variables se miden en desviaciones estándar. Aquí es ${num(d.todo.r, 2)}, porque ${Math.abs(d.todo.r) < 0.1 ? "las áreas positivas y negativas se compensan" : d.todo.r > 0 ? "predominan las áreas positivas" : "predominan las áreas negativas"}.` },
     ],
     nota: (e) => (e.atipico ? "El caso atípico se puede arrastrar." : ""),
     cifras: (e, d) => [["Correlación (<i>r</i>)", num(d.todo.r, 2), C.magenta],
       ...(e.atipico ? [["Sin el caso atípico", num(d.base.r, 2)]] : [])],
     lectura(e, d) {
       const r = d.todo.r;
-      if (e.atipico) return `Un solo caso cambia la correlación de ${num(d.base.r, 2)} a ${num(r, 2)}. La línea punteada es la recta sin ese caso.`;
-      if (e.forma === "curva") return `X e Y están relacionadas, pero la correlación es ${num(r, 2)}, porque solo mide la relación lineal.`;
-      if (Math.abs(r) > 0.995) return "Todos los puntos están sobre la recta.";
-      if (Math.abs(r) < 0.025) return "No hay relación lineal: una recta no permite anticipar Y a partir de X.";
-      return `Cuando X aumenta, Y tiende a ${r > 0 ? "aumentar" : "disminuir"}. Los puntos se acercan más a la recta cuanto más cerca está <i>r</i> de ${r > 0 ? "1" : "\u22121"}.`;
+      if (e.atipico) return `Un solo caso cambia la correlación de ${num(d.base.r, 2)} a ${num(r, 2)}. La línea punteada es la recta que se obtiene sin él. Antes de informar el coeficiente conviene revisar si ese caso es un error o un dato real.`;
+      if (e.forma === "curva") return `X e Y están relacionadas y, sin embargo, la correlación es ${num(r, 2)}. El coeficiente mide relaciones lineales y esta es una curva, por lo que un valor cercano a 0 no permite descartar una relación.`;
+      if (Math.abs(r) > 0.995) return "Todos los puntos están sobre la recta. Con el valor de X se puede calcular exactamente el de Y, algo que no ocurre con datos de encuestas.";
+      if (Math.abs(r) < 0.025) return "No hay una relación lineal. Conocer el valor de X no ayuda a estimar el de Y con una recta.";
+      return `Cuando X aumenta, Y tiende a ${r > 0 ? "aumentar" : "disminuir"}. Mientras más cerca está <i>r</i> de ${r > 0 ? "1" : "\u22121"}, menos se alejan los casos de la recta. El coeficiente describe la relación, pero no indica que una variable cause la otra.`;
     },
     codigo: (e) => e.forma === "lineal"
       ? `x = rnorm(${e.n})\ny = ${e.r.toFixed(2)} * x + sqrt(1 - ${e.r < 0 ? `(${e.r.toFixed(2)})` : e.r.toFixed(2)}^2) * rnorm(${e.n})\n${e.atipico ? `\n# Caso atípico\nx = c(x, ${e.ax})\ny = c(y, ${e.ay})\n` : ""}\ncor(x, y)\nplot(x, y)`
@@ -1796,10 +1796,10 @@
     preparar: (e, av) => ({ ...e, entre: 1.1, dentro: -1.4, ver: av > 2 ? "personas" : "distritos", todas: false }),
     pasos: [
       { titulo: "Distritos", texto: "Cada punto es el promedio de un distrito: su ingreso y su apoyo a un programa social." },
-      { titulo: "Relación entre los distritos", texto: "La recta sube. Por cada mil soles más de ingreso promedio, el apoyo del distrito es 1.1 puntos mayor." },
+      { titulo: "Relación entre los distritos", texto: "La recta es creciente. Por cada mil soles más de ingreso promedio, el apoyo del distrito es 1.1 puntos mayor." },
       { titulo: "Personas", texto: `Cada distrito resume a ${POR_DISTRITO} personas. Ahora cada una tiene su propio punto, con los mismos datos.` },
-      { titulo: "Relación dentro de cada distrito", texto: "Las tres rectas bajan. En un mismo distrito, quienes ganan mil soles más apoyan el programa 1.4 puntos menos." },
-      { titulo: "Falacia ecológica", texto: "Con los datos por distrito se habría concluido que las personas con más ingresos apoyan más el programa. Atribuir a las personas una relación observada entre grupos se llama falacia ecológica." },
+      { titulo: "Relación dentro de cada distrito", texto: "Las tres rectas son decrecientes. En un mismo distrito, quienes ganan mil soles más apoyan el programa 1.4 puntos menos." },
+      { titulo: "Falacia ecológica", texto: "Con los datos por distrito se podría concluir, por error, que las personas con más ingresos apoyan más el programa. Atribuir a las personas una relación observada entre grupos se llama falacia ecológica." },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, chico = this.compacto, alto = chico ? 292 : 390, x0 = 34, x1 = W - 12, y0 = 34, y1 = alto - 50, sx = escala(0.4, 6, x0, x1), sy = escala(0, 10, y1, y0), gente = e.ver === "personas";
@@ -1822,7 +1822,7 @@
         s += capa(1 - sale, punto(sx(cx), y, 10, TONO_D[k], 'stroke="#fff" stroke-width="2"') + texto(sx(cx) + 15, y + (abajo ? 18 : -10), `Distrito ${k + 1}`, "start", 'font-weight="600"'));
         s += capa(sale, texto(sx(cx), y1 - 9, `Distrito ${k + 1}`, "middle", 'font-weight="600"'));
       });
-      if (!guiado && !chico && !gente && sentido(e.entre) * sentido(e.dentro) < 0) s += apunte("las personas pueden\nmostrar lo contrario", [sx(0.75), sy(e.entre > 0 ? 8.7 : 2.6)], [sx(2.6) - 4, sy(CENTRO_Y - 0.6 * e.entre) + (e.entre > 0 ? -5 : 5)], { curva: e.entre > 0 ? -0.15 : 0.15 });
+      if (!guiado && !chico && !gente && sentido(e.entre) * sentido(e.dentro) < 0) s += apunte("dentro de un distrito, la\nrelación puede ser la contraria", [sx(0.75), sy(e.entre > 0 ? 8.7 : 2.6)], [sx(2.6) - 4, sy(CENTRO_Y - 0.6 * e.entre) + (e.entre > 0 ? -5 : 5)], { curva: e.entre > 0 ? -0.15 : 0.15 });
       this.g = { sx, sy, centros: d.centros, activo: !gente };
       return { alto, svg: s };
     },
@@ -1892,7 +1892,7 @@
       return { ...e, ejes: hay(1), puntos: hay(2), tendencia: false, log: hay(3), color: hay(4) ? "continente" : "ninguno", facetas: hay(5), etiquetas: hay(6), tema: hay(6) ? "minimal" : "gris" };
     },
     pasos: [
-      { titulo: "Datos", texto: "<code>ggplot()</code> recibe la tabla con 142 países de 2007. El gráfico está vacío porque R todavía no sabe qué variables representar." },
+      { titulo: "Datos", texto: "<code>ggplot()</code> recibe la tabla con 142 países de 2007. El gráfico está vacío porque todavía no se indicó qué variables representar." },
       { titulo: "Estética", texto: "<code>aes()</code> asigna una variable a cada eje: el PIB per cápita al horizontal y la esperanza de vida al vertical." },
       { titulo: "Geometría", texto: "<code>geom_point()</code> dibuja un punto por cada país, en el lugar que indican sus dos variables." },
       { titulo: "Escala", texto: "<code>scale_x_log10()</code> cambia la escala del eje horizontal. Los países con un PIB bajo, que estaban muy juntos, se distinguen mejor." },
@@ -1954,7 +1954,7 @@
     cifras: (e, d) => [["Componentes", num(d.capas)], ["Variables", num(d.variables)], ["Paneles", num(d.paneles)]],
     lectura(e, d) {
       if (!e.ejes) return "Solo con los datos, el gráfico queda vacío. Falta <code>aes()</code>, que indica qué variable va en cada eje.";
-      if (!e.puntos && !e.tendencia) return "Los ejes ya tienen sus variables, pero no hay nada dibujado. Falta una geometría, como <code>geom_point()</code>.";
+      if (!e.puntos && !e.tendencia) return "Los ejes ya tienen sus variables, pero todavía falta una geometría que represente los datos, como <code>geom_point()</code>.";
       const uno = e.log ? "En la escala logarítmica, cada distancia igual del eje multiplica el PIB por un mismo número. Los países con un PIB bajo se distinguen mejor." : `La mitad de los países tiene un PIB per cápita menor que ${num(Math.round(d.mediana / 10) * 10)} dólares. Por eso se juntan a la izquierda.`;
       const dos = e.facetas ? "Cada continente tiene su panel, con los mismos ejes." : e.color === "continente" ? `El color representa una variable y va dentro de <code>aes()</code>.${e.tendencia ? " Por eso hay una recta por continente." : ""}` : e.color === "fijo" ? "El color fijo no representa ninguna variable y va fuera de <code>aes()</code>." : e.tendencia ? "La recta resume los 142 países." : "";
       return `${uno} ${dos}`.trim();
@@ -1981,13 +1981,13 @@
       barras: ["Inadecuado", "Hay una barra por cada valor distinto. Ningún país repite su esperanza de vida, así que las 142 barras miden 1."],
       histograma: ["Adecuado", "Cada barra cuenta los países de un intervalo de 5 años. Se ve la forma de la distribución: la mayor parte de los países está entre 70 y 85 años."],
       lineas: ["Con error", FALTA_Y("geom_line")],
-      cajas: ["Posible", "La caja resume la mediana y los cuartiles. En ella no se ve cuántos países hay en cada intervalo, como en el histograma."],
+      cajas: ["Posible", "La caja resume la mediana y los cuartiles. No muestra cuántos países hay en cada intervalo, y para eso es preferible el histograma."],
       dispersion: ["Con error", FALTA_Y("geom_point")] } },
     tiempo: { nombre: "Esperanza de vida promedio de cada año", tipo: "Numérica en el tiempo", x: "year", y: "lifeExp", ejes: ["Año", "Esperanza de vida promedio (años)"], graficos: {
       barras: ["Posible", "Las barras empiezan en 0 y permiten comparar los años. El cambio entre un año y otro se distingue mejor con una línea."],
       histograma: ["Con error", "R devuelve un error: el histograma usa una sola variable, porque la altura de las barras es el conteo."],
       lineas: ["Adecuado", "La línea une en orden los valores de una misma serie. Su inclinación indica en qué años el aumento fue más rápido."],
-      cajas: ["Inadecuado", "La caja reúne los 12 años y pierde su orden. No se ve si la esperanza de vida aumentó o disminuyó."],
+      cajas: ["Inadecuado", "La caja reúne los 12 años sin conservar su orden, de modo que no se puede saber si la esperanza de vida aumentó o disminuyó."],
       dispersion: ["Posible", "Se ven los 12 valores y su orden. La línea ayuda a seguirlos como una sola serie."] } },
     grupos: { nombre: "Esperanza de vida y continente", tipo: "Numérica y categórica", x: "continent", y: "lifeExp", ejes: ["Continente", "Esperanza de vida (años)"], graficos: {
       barras: ["Inadecuado", "<code>geom_col()</code> suma los valores de cada continente. La barra de África llega a 2850 porque reúne 52 países, aunque sea el continente con la esperanza de vida más baja."],
@@ -2000,7 +2000,7 @@
       histograma: ["Con error", "R devuelve un error: el histograma usa una sola variable. Se puede hacer uno para el PIB y otro para la esperanza de vida."],
       lineas: ["Inadecuado", "La línea une países distintos según su PIB. Las subidas y bajadas son diferencias entre un país y el siguiente."],
       cajas: ["Inadecuado", "La caja resume solo la esperanza de vida. El PIB está en el eje, pero no se usa."],
-      dispersion: ["Adecuado", "Cada punto es un país. Se ve que la esperanza de vida aumenta con el PIB, y que el aumento es más rápido entre los países con un PIB bajo."] } },
+      dispersion: ["Adecuado", "Cada punto es un país. La esperanza de vida es mayor en los países con un PIB más alto, y la diferencia es más marcada entre los países con un PIB bajo."] } },
   };
   const GEOM = (p, g) => ({ barras: PREGUNTAS[p].y ? "geom_col()" : "geom_bar()", histograma: "geom_histogram(binwidth = 5, boundary = 0)", lineas: "geom_line()", cajas: "geom_boxplot()", dispersion: "geom_point()" })[g];
   const AES = (p) => { const q = PREGUNTAS[p]; return `aes(x = ${q.x}${q.y ? `, y = ${q.y}` : ""})`; };
@@ -2029,7 +2029,7 @@
       { titulo: "Una variable en el tiempo", texto: "Hay un promedio por año, de 1952 a 2007. La línea une los valores en orden y muestra cómo cambian." },
       { titulo: "Una numérica en varios grupos", texto: "Para comparar la esperanza de vida entre continentes, cada caja resume los países de uno de ellos." },
       { titulo: "Dos variables numéricas", texto: "Cada punto es un país. La dispersión muestra si la esperanza de vida cambia con el PIB per cápita y qué forma tiene esa relación." },
-      { titulo: "Un gráfico que no responde la pregunta", texto: (e, d) => `Con las mismas variables que las cajas, estas barras suman la esperanza de vida de los países. África llega a ${num(d.sumas[0])} porque tiene 52. R lo dibuja sin ningún aviso.` },
+      { titulo: "Un gráfico que no responde la pregunta", texto: (e, d) => `Con las mismas variables que las cajas, estas barras suman la esperanza de vida de los países. África llega a ${num(d.sumas[0])} porque tiene 52. R no muestra ninguna advertencia, así que la elección del gráfico depende de quien analiza.` },
     ],
     dibujar(e, d, W, av) {
       const chico = this.compacto, guiado = av !== undefined, q = PREGUNTAS[e.ver], g = e.grafico, sin = d.nivel === "Con error", t = guiado ? tramo(av % 1 || 1, 0, 0.7) : 1;
@@ -2100,9 +2100,9 @@
     pasos: [
       { titulo: "Media de la muestra", texto: (e, d) => `La media de la población es 170 cm. Estas ${e.n} personas tienen una media de ${num(d.m, 1)}, y las distancias se miden desde ella.` },
       { titulo: "Distancias", texto: (e, d) => `La media de la muestra es el punto más cercano a sus propios datos. La suma de las distancias al cuadrado es ${num(d.propia)}. Medida desde 170, sería ${num(d.real)}.` },
-      { titulo: "División entre <i>n</i>", texto: (e, d) => `En la población, la varianza es 100. Con muchas muestras de ${e.n} personas, el promedio de las varianzas divididas entre <i>n</i> es ${num(d.promN, 1)}. Queda por debajo.` },
+      { titulo: "División entre <i>n</i>", texto: (e, d) => `En la población, la varianza es 100. Con muchas muestras de ${e.n} personas, el promedio de las varianzas divididas entre <i>n</i> es ${num(d.promN, 1)}. Es menor que la varianza real.` },
       { titulo: "División entre <i>n</i> \u2212 1", texto: (e, d) => `Al dividir entre ${e.n - 1} en lugar de ${e.n}, el promedio es ${num(d.promN1, 1)}. La diferencia con la varianza de la población casi desaparece.` },
-      { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas, los dos promedios son parecidos: ${num(d.promN, 1)} y ${num(d.promN1, 1)}. La división importa sobre todo en muestras pequeñas.` },
+      { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas, los dos promedios son parecidos: ${num(d.promN, 1)} y ${num(d.promN1, 1)}. Dividir entre <i>n</i> \u2212 1 cambia el resultado sobre todo en las muestras pequeñas.` },
     ],
     dibujar(e, d, W, av) {
       const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = 10, x1 = W - 10, sx = escala(140, 200, x0, x1);
@@ -2121,7 +2121,7 @@
         const y = by + i * cada; s += capa(t, texto(0, y + 4, `${n}: ${num(v, 1)}`, "start", 'font-weight="600"') + barra(x0, y + 11, (sb(v) - x0) * t, h, c, 'rx="3"'));
       });
       s += capa(p(2, 2.4), linea(sb(100), by, sb(100), yb, C.tinta, 1.6, 'stroke-dasharray="5 4"') + texto(sb(100), yb + 17, chico ? "Población: 100" : "Varianza de la población: 100", "middle", 'font-weight="600"'));
-      if (av === undefined && W > 600 && e.n < 7) s += apunte("falta esta parte", [sb(103), by + 8], [sb((d.promN + 100) / 2), by + 11 + h / 2], { curva: 0.2 });
+      if (av === undefined && W > 600 && e.n < 7) s += apunte("diferencia con la\nvarianza real", [sb(103), by + 8], [sb((d.promN + 100) / 2), by + 11 + h / 2], { curva: 0.2 });
       return { alto: yb + 26, svg: s };
     },
     leyenda: () => [[C.verde, "Distancia a la media de la muestra", "solid"], [C.tinta, "Población", "dashed"]],
@@ -2148,10 +2148,10 @@
     preparar: (e, av) => { const k = tramo(av, 4, 4.6); return { a: mezcla(4, 6, k), b: mezcla(6, 4, k) }; },
     pasos: [
       { titulo: "Dos porcentajes", texto: "El desempleo de un distrito pasa de 4\u00a0% a 6\u00a0%. Las dos barras se leen en la misma escala, de 0 a 100\u00a0%." },
-      { titulo: "Puntos porcentuales", texto: "La resta de los dos porcentajes es 2. Se expresa en puntos porcentuales, porque es la resta de dos porcentajes." },
+      { titulo: "Puntos porcentuales", texto: "La resta de los dos porcentajes es 2. Se expresa en puntos porcentuales, la unidad que se usa para la diferencia entre dos porcentajes." },
       { titulo: "Cambio relativo", texto: "Aquí la diferencia se divide entre el valor inicial. Como 2 es la mitad de 4, el desempleo aumentó un 50\u00a0%." },
       { titulo: "Personas", texto: "De cada 1000 personas que trabajan o buscan empleo, antes 40 estaban desempleadas y ahora 60. Son 20 más por cada 1000." },
-      { titulo: "Cambio inverso", texto: "De 6\u00a0% a 4\u00a0% también hay 2 puntos, pero la disminución es de 33.3\u00a0%. El valor inicial es otro y el cambio relativo se calcula sobre él." },
+      { titulo: "Cambio inverso", texto: "De 6\u00a0% a 4\u00a0% también hay 2 puntos, pero la disminución es de 33.3\u00a0%. El cambio relativo se calcula sobre el valor inicial, que ahora es 6\u00a0%." },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 0.8)), chico = this.compacto, xr = chico ? 46 : 60, x1 = W - 4, ancho = x1 - xr, h = chico ? 14 : 18, sube = d.puntos >= 0;
