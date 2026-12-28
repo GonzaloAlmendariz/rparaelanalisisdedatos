@@ -1446,6 +1446,7 @@ La @fig-d-cohen muestra cómo se verían las horas de ocio de ambos grupos con c
 ```{r}
 #| label: fig-d-cohen
 #| fig-cap: "Distribución de las horas de ocio según el valor de d. Las líneas marcan las medias"
+#| fig-alt: 'Cuatro pares de curvas con valores de d de 0.2, 0.5, 0.8 y 1.5. Con 0.2 las dos curvas casi coinciden. Con 1.5 se distinguen a simple vista, aunque una parte se superpone.'
 #| fig-asp: 0.72
 #| echo: false
 fig_d_cohen(eje_x = "Horas de ocio a la semana")
@@ -1456,6 +1457,7 @@ También podemos contar personas. En nuestra muestra, solo 8 de las 100 mujeres 
 ```{r}
 #| label: fig-ocio-superan
 #| fig-cap: "Mujeres de la muestra con más horas de ocio que la media de los hombres (15.7 horas)"
+#| fig-alt: 'Cien figuras de mujeres. Ocho están destacadas porque tienen más de 15.7 horas de ocio y las otras 92 tienen 15.7 horas o menos.'
 #| fig-asp: 0.42
 #| echo: false
 fig_cien_personas(100, 8, 20, "8 mujeres con más de 15.7 horas", "92 mujeres con 15.7 horas o menos",

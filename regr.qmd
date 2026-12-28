@@ -1608,6 +1608,7 @@ Los dos intervalos tienen el mismo centro (`fit`) y un ancho muy distinto. El pr
 ```{r}
 #| label: fig-prediccion
 #| fig-cap: "Intervalos del 95 % para viviendas de menos de 15 años con cinco tiendas cerca. La franja oscura es la del precio promedio y la clara, la del precio de una vivienda"
+#| fig-alt: 'Precio según la distancia al metro, con una curva descendente y dos franjas a su alrededor. La del precio promedio es estrecha y la del precio de una vivienda es mucho más ancha.'
 #| fig-asp: 0.58
 #| echo: false
 fig_prediccion(casas, modelo_completo_log)
@@ -1809,6 +1810,7 @@ El error estándar es 0.16 y el intervalo va de 2.49 a 3.12. Parece una estimaci
 ```{r}
 #| label: fig-colegios
 #| fig-cap: "Puntaje promedio en matemática de cada uno de los 160 colegios, según su tipo"
+#| fig-alt: 'Un punto por colegio, separados en públicos y católicos. Los católicos tienen promedios más altos en conjunto, pero los puntos de los dos tipos se superponen en gran parte.'
 #| fig-asp: 0.5
 #| echo: false
 fig_colegios(estudiantes)
@@ -1901,6 +1903,7 @@ Cuando hay varias variables, un gráfico permite comparar los coeficientes con m
 ```{r}
 #| label: fig-coeficientes
 #| fig-cap: "Coeficientes del modelo de precios con su intervalo de confianza del 95 %"
+#| fig-alt: 'Cuatro coeficientes con su intervalo y una línea vertical en cero. El de tiendas cercanas es positivo. Los de la distancia al metro y los dos grupos de antigüedad son negativos.'
 #| fig-asp: 0.45
 tidy(modelo_completo_log, conf.int = TRUE) %>%
   filter(term != "(Intercept)") %>%

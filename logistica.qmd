@@ -69,6 +69,7 @@ range(fitted(modelo_recta))
 ```{r}
 #| label: fig-recta-binaria
 #| fig-cap: "Recta de regresión entre el apoyo al statu quo y el voto por el Sí. Cada punto es una persona. Base: 1747 personas"
+#| fig-alt: 'Puntos en 0 y en 1 según el voto y una recta ascendente que pasa por debajo de 0 en un extremo y por encima de 1 en el otro.'
 #| fig-asp: 0.6
 #| echo: false
 fig_recta_binaria(voto)
@@ -89,6 +90,7 @@ Conservamos la palabra en inglés porque en español tiene varias traducciones (
 ```{r}
 #| label: fig-odds
 #| fig-cap: "Probabilidad y odds de votar Sí en tres grupos de diez personas (datos de ejemplo)"
+#| fig-alt: 'Tres grupos de diez personas según su voto por el Sí o por el No. En el último, ocho votarían Sí y dos No: la probabilidad es 0.8 y las odds son 4.'
 #| fig-asp: 0.47
 #| echo: false
 fig_odds()
@@ -130,6 +132,7 @@ $$\text{logit}(p) = \log\left(\frac{p}{1-p}\right)$$
 ```{r}
 #| label: fig-logit
 #| fig-cap: "Relación entre el logit y la probabilidad"
+#| fig-alt: 'Curva en forma de S. Al logit 0 le corresponde una probabilidad de 0.5, a -2.2 le corresponde 0.1 y a 2.2, 0.9. La curva se acerca a 0 y a 1 sin alcanzarlos.'
 #| fig-asp: 0.6
 #| echo: false
 fig_logit()
@@ -168,6 +171,7 @@ La tabla de coeficientes se parece a la de `lm()`, con dos cambios. En lugar del
 ```{r}
 #| label: fig-verosimilitud
 #| fig-cap: "Probabilidad que dos curvas asignan a la respuesta de ocho personas (datos de ejemplo). Cada barra va de la curva a la respuesta contraria y su longitud es la probabilidad de la respuesta que dio la persona"
+#| fig-alt: 'Dos curvas logísticas, A y B, con las respuestas de ocho personas. A la persona de mayor edad, que votaría Sí, la curva A le asigna una probabilidad de 0.37 y la B, de 0.89.'
 #| fig-asp: 0.62
 #| echo: false
 fig_verosimilitud()
@@ -201,6 +205,7 @@ Según el modelo, el 40.3% de las personas de 20 años votaría Sí. A los 70 a�
 ```{r}
 #| label: fig-voto-edad
 #| fig-cap: "Probabilidad de votar Sí según la edad (curva, con su intervalo de confianza del 95 %) y porcentaje observado en cinco grupos de edad (puntos)"
+#| fig-alt: 'Curva ascendente, casi recta, que va de 40.3 % a los 20 años a 65.0 % a los 70. Los porcentajes observados en cinco grupos de edad quedan cerca de la curva.'
 #| fig-asp: 0.6
 #| echo: false
 fig_voto_edad(voto, modelo_edad)
@@ -215,6 +220,7 @@ Antes de seguir, observa algo que la recta no tenía. Supón que una caracterís
 ```{r}
 #| label: fig-mismo-or
 #| fig-cap: "Cambio de la probabilidad con una razón de odds de 2, según la probabilidad inicial"
+#| fig-alt: 'Cambio de cinco probabilidades iniciales cuando las odds se duplican. De 50 % se pasa a 66.7 % y de 95 % a 97.4 %.'
 #| fig-asp: 0.6
 #| echo: false
 fig_mismo_or()
@@ -276,6 +282,7 @@ Los efectos marginales tienen otra ventaja. **Las razones de odds de dos modelos
 ```{r}
 #| label: fig-voto-grupos
 #| fig-cap: "Probabilidad estimada de votar Sí según la edad, el sexo y la educación"
+#| fig-alt: 'Tres paneles según la educación, con una línea para mujeres y otra para hombres. Las líneas suben con la edad, la de las mujeres queda por encima y las dos bajan al aumentar el nivel educativo.'
 #| fig-asp: 0.6
 casos = expand_grid(edad = 18:70, 
                     sexo = levels(voto$sexo),
@@ -326,6 +333,7 @@ voto %>%
 ```{r}
 #| label: fig-calibracion
 #| fig-cap: "Porcentaje de votos por el Sí estimado y observado en cinco grupos, con intervalos de confianza del 95 %"
+#| fig-alt: 'Cinco puntos con el porcentaje estimado y el observado. Todos quedan muy cerca de la diagonal, donde ambos porcentajes son iguales.'
 #| fig-asp: 0.8
 #| fig-width: 4.2
 #| out-width: "80%"
@@ -434,6 +442,7 @@ La **regresión logística ordinal** aprovecha lo que ya sabes. Con tres categor
 ```{r}
 #| label: fig-cortes
 #| fig-cap: "Los dos cortes de una respuesta con tres categorías, con los porcentajes de Australia"
+#| fig-alt: 'Las tres respuestas divididas de dos maneras. El primer corte separa "Muy poco" de las otras dos. El segundo separa "Demasiado" de las otras dos.'
 #| fig-asp: 0.45
 #| fig-width: 6
 #| echo: false
@@ -545,6 +554,7 @@ Es 13.2. La variación que queda es trece veces la que admite el modelo.
 ```{r}
 #| label: fig-ausencias
 #| fig-cap: "Días de ausencia observados y los que se esperarían si siguieran una distribución de Poisson con la misma media"
+#| fig-alt: 'Distribución de los días de ausencia. Con la distribución de Poisson casi todos los estudiantes estarían entre 9 y 25 días. Los observados se reparten desde 0 hasta más de 40.'
 #| fig-asp: 0.5
 #| echo: false
 fig_ausencias(ausencias$Days)

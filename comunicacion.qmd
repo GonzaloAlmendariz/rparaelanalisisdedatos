@@ -116,6 +116,7 @@ La oración que acabas de leer está hecha así en este libro. Para no llenar el
 ```{r}
 #| label: fig-documento-cifras
 #| fig-cap: "La misma oración antes y después de corregir la base. El texto no se modifica (los datos de la derecha son de ejemplo)"
+#| fig-alt: 'Una oración con código y su resultado con dos bases de datos. El código es el mismo y las cifras cambian al corregir la base.'
 #| fig-asp: 0.41
 #| fig-pos: "H"
 #| echo: false

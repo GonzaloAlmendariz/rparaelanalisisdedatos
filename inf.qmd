@@ -1022,6 +1022,7 @@ Queda un punto que no se ve en ningún resultado de R. El valor p solo tiene el 
 ```{r}
 #| label: fig-ic-dos-muestras
 #| fig-cap: "Intervalo de confianza del 95 % de un apoyo de 61 % con 100 y con 50 personas. La línea marca la hipótesis nula"
+#| fig-alt: 'Dos intervalos centrados en 61 %. Con 100 personas el intervalo no incluye el 50 %. Con 50 personas es más ancho, incluye el 50 % y llega a 74.5 %.'
 #| fig-asp: 0.36
 #| echo: false
 fig_ic_muestras(0.61, c(100, 50), 0.5)
@@ -1248,6 +1249,7 @@ La función `ceiling()` redondea hacia arriba, porque no se puede encuestar a un
 ```{r}
 #| label: fig-margen-muestra
 #| fig-cap: "Margen de error de un porcentaje cercano a 50 % según el número de personas, con 95 % de confianza"
+#| fig-alt: 'Curva descendente del margen de error según el número de personas. Baja con rapidez al inicio y se aplana después: 5 puntos con 385 personas, 3 con 1068 y 2 con 2401.'
 #| fig-asp: 0.5
 #| echo: false
 fig_margen_muestra()

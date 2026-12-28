@@ -358,6 +358,7 @@ $$
 ```{r}
 #| label: fig-condicional
 #| fig-cap: "Dos preguntas sobre las mismas 85 personas con educación superior y empleo formal. Cada figura representa a unas cinco personas"
+#| fig-alt: 'Las mismas 85 personas en dos grupos distintos. Son 59.4 % de las 143 con educación superior y 33.5 % de las 254 con empleo formal.'
 #| fig-asp: 0.56
 #| echo: false
 fig_condicional()
@@ -403,6 +404,7 @@ $$
 ```{r}
 #| label: fig-clasificados
 #| fig-cap: "Hogares que el cuestionario clasifica en pobreza extrema (datos de ejemplo). Cada casa es un hogar"
+#| fig-alt: '140 casas que representan los hogares clasificados en pobreza extrema. 45 lo están y 95 no.'
 #| fig-asp: 0.5
 #| echo: false
 fig_clasificados()

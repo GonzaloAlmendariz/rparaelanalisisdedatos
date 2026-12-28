@@ -908,6 +908,7 @@ Cada persona recibe la zona de su distrito. Ate aparece dos veces en la primera 
 ```{r}
 #| label: fig-left-join
 #| fig-cap: "Unión con left_join(): cada fila de la primera tabla busca su distrito en la segunda"
+#| fig-alt: 'Tabla de cinco personas unida a una tabla de tres distritos. Las dos filas de Ate reciben la zona Este y la fila de Rímac queda con NA porque no está en la segunda tabla.'
 #| fig-asp: 0.46
 #| echo: false
 fig_left_join()
