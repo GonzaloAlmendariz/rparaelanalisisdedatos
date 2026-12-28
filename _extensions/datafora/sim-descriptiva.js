@@ -6,6 +6,98 @@
 
   const D = window.DataforaDatos;
 
+  // Tipos de variables ------------------------------------------------------------------------------------
+  // Las mismas 40 personas en cinco variables. Una variable categórica se ubica en el eje según el código de cada categoría.
+  const CINCO_VARIABLES = {
+    ingreso: { nombre: "Ingreso mensual", tipo: "Continua", eje: "Ingreso mensual (soles)", dom: [600, 5000] },
+    hijos: { nombre: "Número de hijos", tipo: "Discreta", eje: "Número de hijos", dom: [-0.5, 5.5], cuantos: [9, 11, 12, 5, 2, 1], codigos: { a: [0, 1, 2, 3, 4, 5] } },
+    distrito: { nombre: "Distrito", tipo: "Nominal", eje: "Código del distrito", cuantos: [8, 14, 6, 12], cat: ["Ate", "Comas", "Lince", "Surco"], codigos: { a: [1, 2, 3, 4], b: [3, 1, 4, 2] } },
+    educacion: { nombre: "Nivel educativo", tipo: "Ordinal", eje: "Código del nivel educativo", cuantos: [7, 16, 13, 4], cat: ["Primaria", "Secundaria", "Universidad", "Posgrado"], codigos: { a: [1, 2, 3, 4], b: [1, 2, 5, 8] } },
+    voto: { nombre: "Votó en la última elección", tipo: "Binaria", eje: "Código de la respuesta", cuantos: [12, 28], cat: ["No", "Sí"], codigos: { a: [0, 1], b: [1, 2] } },
+  };
+  const ENCUESTADAS = 40, R_RESUMEN = { media: "mean", mediana: "median" }, NOMBRE_RESUMEN = { media: "Media", mediana: "Mediana", moda: "Moda" };
+  // Valor de cada persona en cada variable, repartido al azar y siempre igual. En las categóricas, el lugar de su categoría.
+  const RESPUESTAS = (() => {
+    const u = E.azar(90), mezclar = (v) => { for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(u() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; }, r = {};
+    r.ingreso = mezclar(Array.from({ length: ENCUESTADAS }, (_, i) => Math.round(Math.exp(7.45 + 0.42 * E.qnorm((i + 0.5) / ENCUESTADAS)) / 10) * 10));
+    for (const k of ["hijos", "distrito", "educacion", "voto"]) r[k] = mezclar(CINCO_VARIABLES[k].cuantos.flatMap((n, c) => Array(n).fill(c)));
+    return r;
+  })();
+  const CATEGORICA = (e) => Boolean(CINCO_VARIABLES[e.variable].cat);
+  SIMS["tipos-variables"] = {
+    estado: { variable: "distrito", resumen: "media", codigos: "a" },
+    controles: [
+      { tipo: "lista", k: "variable", grupo: "Encuesta", nombre: "Variable", grupos: [["Numéricas", [["ingreso", "Ingreso mensual"], ["hijos", "Número de hijos"]]], ["Categóricas", [["distrito", "Distrito"], ["educacion", "Nivel educativo"], ["voto", "Votó en la última elección"]]]] },
+      { tipo: "opciones", k: "codigos", si: CATEGORICA, nombre: "Códigos de las categorías", ops: [["a", "Iniciales"], ["b", "Otros"]] },
+      { tipo: "opciones", k: "resumen", grupo: "Resumen", nombre: "Medida", ops: [["media", "Media"], ["mediana", "Mediana"], ["moda", "Moda"]] },
+    ],
+    calcular(e) {
+      const V = CINCO_VARIABLES[e.variable], cods = V.codigos && (V.codigos[e.codigos] || V.codigos.a), r = RESPUESTAS[e.variable], v = r.map((x) => (cods ? cods[x] : x)), orden = [...v].sort((a, b) => a - b);
+      const media = E.media(v), mediana = (orden[ENCUESTADAS / 2 - 1] + orden[ENCUESTADAS / 2]) / 2, mayor = V.cuantos ? V.cuantos.indexOf(Math.max(...V.cuantos)) : -1;
+      const veces = v.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map()), repite = Math.max(...veces.values()), moda = mayor >= 0 ? cods[mayor] : NaN;
+      const cual = (x) => (V.cat ? V.cat[cods.indexOf(x)] : ""), valor = { media, mediana, moda }[e.resumen];
+      // Qué se puede interpretar en cada tipo
+      const juicio = { Continua: { media: "Válida", mediana: "Válida", moda: "Poco útil" }, Discreta: { media: "Válida", mediana: "Válida", moda: "Válida" }, Nominal: { media: "No válida", mediana: "No válida", moda: "Válida" },
+        Ordinal: { media: "Con reservas", mediana: "Válida", moda: "Válida" }, Binaria: { media: e.codigos === "a" ? "Proporción" : "Con reservas", mediana: "Poco útil", moda: "Válida" } }[V.tipo][e.resumen];
+      return { V, cods, r, v, media, mediana, moda, mayor, repite, cual, valor, juicio };
+    },
+    preparar: (e, av) => [{ variable: "ingreso", resumen: "media", codigos: "a" }, { variable: "hijos", resumen: "media", codigos: "a" }, { variable: "distrito", resumen: "media", codigos: "a" }, { variable: "distrito", resumen: "media", codigos: "b" }, { variable: "educacion", resumen: "mediana", codigos: "a" }, { variable: "voto", resumen: "media", codigos: "a" }][Math.max(0, Math.min(5, Math.ceil(av) - 1))],
+    pasos: [
+      { titulo: "Una variable continua", texto: (e, d) => `Cada punto es una de las ${ENCUESTADAS} personas de una encuesta. El ingreso puede tomar cualquier valor, y casi todas declaran uno distinto. La media es de ${num(d.media)} soles.` },
+      { titulo: "Una variable discreta", texto: (e, d) => `Las mismas personas se ubican ahora según su número de hijos. Solo hay valores enteros, pero la media, ${num(d.media, 1)}, puede tener decimales: describe al grupo y no a una persona.` },
+      { titulo: "Una variable nominal", texto: (e, d) => `El distrito se guardó con números: 1 para Ate, 2 para Comas, 3 para Lince y 4 para Surco. R puede calcular la media de esos códigos, ${num(d.media, 2)}, pero ningún distrito le corresponde.` },
+      { titulo: "Otros códigos", texto: (e, d) => `Los números se asignaron sin un motivo, así que podrían ser otros. Nadie cambió de distrito y la media pasó de 2.55 a ${num(d.media, 2)}. Un resumen que depende del código no describe a las personas.` },
+      { titulo: "Una variable ordinal", texto: (e, d) => `El nivel educativo sí tiene un orden. La persona que está en el centro de ese orden tiene educación ${d.cual(d.mediana).toLowerCase()}: esa es la mediana, y no cambia con otros códigos que respeten el orden.` },
+      { titulo: "Una variable binaria", texto: (e, d) => `Con 0 para "No" y 1 para "Sí", la media es ${num(d.media, 2)}. Coincide con la proporción de personas que votaron, ${pct(d.media, 0)}. Por eso es frecuente usar esos dos códigos.` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, chico = this.compacto, x0 = 16, x1 = W - 16, r0 = chico ? 5 : 6.4, paso = 2 * r0 + 1.6, y0 = 44, y1 = y0 + 14 * paso;
+      const lugares = (z) => {
+        const V = z.V, cods = z.cods, dom = V.dom || [Math.min(...cods) - 0.6, Math.max(...cods) + 0.6], sx = escala(...dom, x0, x1), pila = {}, clase = V.cat || V.cuantos ? null : (dom[1] - dom[0]) / (chico ? 14 : 18);
+        const orden = z.v.map((_, i) => i).sort((a, b) => z.v[a] - z.v[b]), xy = [];
+        for (const i of orden) { const c = clase ? Math.floor((z.v[i] - dom[0]) / clase) : z.v[i], k = (pila[c] = (pila[c] || 0) + 1) - 1; xy[i] = clase ? [sx(dom[0] + (c + 0.5) * clase), y1 - r0 - 3 - k * paso] : [sx(c) + (k % 2 ? 1 : -1) * (paso / 2), y1 - r0 - 3 - Math.floor(k / 2) * paso]; }
+        return { sx, xy };
+      };
+      const B = lugares(d), k = guiado ? Math.ceil(av) : 0, A = guiado && k > 1 ? lugares(this.calcular(this.preparar(e, k - 1))) : B, t = guiado && k > 1 ? tramo(av, k - 1, k - 0.45) : 1, ver = guiado ? (k > 1 ? tramo(av, k - 0.5, k - 0.1) : tramo(av, 0.4, 0.8)) : 1;
+      const resalta = e.resumen === "moda" && d.mayor >= 0;
+      let s = "";
+      const { sx } = B, V = d.V, muestra = guiado && k > 1 ? tramo(t, 0.7, 1) : 1;
+      if (V.cat) {
+        const cerca = d.cods.map((c, i) => [c, V.cat[i]]).sort((a, b) => a[0] - b[0]);
+        // En el teléfono, dos categorías con códigos seguidos van en líneas distintas si no caben juntas
+        let fin = -99, baja = false;
+        s += linea(x0, y1, x1, y1, C.tinta2, 1.2) + capa(muestra, cerca.map(([c, n]) => { const x = sx(c), mitad = n.length * (chico ? 3.5 : 3.8); baja = x - mitad < fin + 6 && !baja; fin = x + mitad; return texto(x, y1 + 20, num(c), "middle", 'font-weight="600"') + texto(Math.max(mitad, Math.min(W - mitad, x)), y1 + (baja ? 54 : 38), n, "middle"); }).join(""));
+      } else s += capa(muestra, ejeX(sx, y1, "", V.cuantos ? { lista: Object.assign([0, 1, 2, 3, 4, 5], { decimales: 0 }) } : { lista: Object.assign([1000, 2000, 3000, 4000, 5000], { decimales: 0 }) }));
+      s += texto((x0 + x1) / 2, y1 + 74, V.eje, "middle", 'class="df-eje"');
+      const hay = Number.isFinite(d.valor), xv = hay ? sx(d.valor) : 0, dec = e.variable === "ingreso" ? 0 : e.resumen === "media" ? (V.cat ? 2 : 1) : 0, malo = d.juicio === "No válida";
+      const tx = hay ? `${NOMBRE_RESUMEN[e.resumen]}: ${V.cat && e.resumen !== "media" && d.cual(d.valor) ? d.cual(d.valor) : num(d.valor, dec)}` : "Ningún valor se repite lo suficiente", mitad = tx.length * 3.9;
+      s += capa(ver, (hay ? linea(xv, 30, xv, y1, malo ? C.tinta2 : C.magenta, 2.2, malo ? 'stroke-dasharray="4 4"' : "") : "") + texto(hay ? Math.max(mitad + 2, Math.min(W - mitad - 2, xv)) : W / 2, 20, tx, "middle", 'font-weight="600"'));
+      s += capa(1, d.v.map((_, i) => punto(mezcla(A.xy[i][0], B.xy[i][0], t), mezcla(A.xy[i][1], B.xy[i][1], t), r0, resalta && d.r[i] === d.mayor ? C.magenta : C.azul, 'fill-opacity="0.75"')).join(""));
+      if (!guiado && !chico && malo && e.resumen === "media") s += apunte("ningún distrito\nqueda aquí", [e.codigos === "a" ? xv + 62 : xv + 78, 50], [xv + 6, 80], { curva: -0.2 });
+      return { alto: y1 + 84, svg: s };
+    },
+    leyenda: (e) => [[C.azul, "Persona"], ...(e.resumen === "moda" && e.variable !== "ingreso" ? [[C.magenta, "Categoría o valor más frecuente"]] : [])],
+    cifras: (e, d) => [["Tipo de variable", d.V.tipo], [e.resumen === "media" && d.V.cat ? "Media de los códigos" : NOMBRE_RESUMEN[e.resumen], e.resumen === "media" ? num(d.media, d.V.cat ? 2 : e.variable === "ingreso" ? 0 : 1) : !Number.isFinite(d.valor) ? "\u2013" : d.V.cat ? d.cual(d.valor) : num(d.valor)], ["Interpretación", d.juicio, C.magenta]],
+    lectura(e, d) {
+      const V = d.V, m = e.resumen, n = V.cuantos;
+      if (e.variable === "ingreso") return m === "moda" ? "Casi todas las personas declaran un ingreso distinto, así que ningún valor resume al grupo por repetirse. En una variable continua se usan la media o la mediana." : m === "media" ? `La media es de ${num(d.media)} soles. Las distancias entre ingresos tienen sentido, y por eso se pueden sumar y promediar.` : `La mitad de las personas gana menos de ${num(d.mediana)} soles y la otra mitad, más. A diferencia de la media, no cambia si la persona con más ingresos gana todavía más.`;
+      if (e.variable === "hijos") return m === "media" ? `La media es de ${num(d.media, 1)} hijos. Nadie tiene ese número, pero es el total de hijos dividido entre las ${ENCUESTADAS} personas.` : m === "mediana" ? `Al ordenar a las personas por su número de hijos, las dos del centro tienen ${num(d.mediana)}.` : `Lo más frecuente es tener ${num(d.moda)} hijos: es el caso de ${n[d.mayor]} de las ${ENCUESTADAS} personas.`;
+      if (m === "moda") return `La categoría más frecuente es ${d.cual(d.moda)}, con ${n[d.mayor]} de las ${ENCUESTADAS} personas. Este resumen sirve para cualquier variable categórica y no depende de los códigos.`;
+      if (e.variable === "distrito") return m === "media" ? `La media de los códigos es ${num(d.media, 2)}. No describe a las personas, porque los números solo identifican a cada distrito. Con otros códigos el resultado cambia, aunque nadie se mude.` : `Con estos códigos, la mediana cae en ${d.cual(d.mediana)}, y con los otros, en ${e.codigos === "a" ? "Surco" : "Comas"}. Los distritos no tienen un orden, así que no hay una persona en el centro.`;
+      if (e.variable === "educacion") return m === "mediana" ? `Al ordenar a las personas por su nivel educativo, las dos del centro tienen educación ${d.cual(d.mediana).toLowerCase()}. El resultado es el mismo con cualquier código que respete el orden.` : `La media es ${num(d.media, 2)} con estos códigos y ${num(E.media(d.r.map((x) => V.codigos[e.codigos === "a" ? "b" : "a"][x])), 2)} con los otros. Supone que la distancia entre niveles es la que indican los números, y eso no se puede comprobar. Se usa a veces con escalas de satisfacción, con esa advertencia.`;
+      return m === "mediana" ? `La mediana solo puede señalar una de las dos respuestas. Aquí es "${d.cual(d.mediana)}", y no indica si la eligió el 51\u00a0% o el 99\u00a0%.` : e.codigos === "a" ? `Con 0 para "No" y 1 para "Sí", la media es la proporción de personas que votaron: ${n[1]} de ${ENCUESTADAS}, es decir, ${pct(d.media, 0)}.` : `Con 1 para "No" y 2 para "Sí", la media es ${num(d.media, 2)}. Hay que restarle 1 para obtener la proporción de personas que votaron, ${pct(d.media - 1, 0)}. Con los códigos 0 y 1 se lee directamente.`;
+    },
+    codigo(e, d) {
+      const V = d.V, n = e.variable;
+      if (n === "ingreso") return `ingreso = c(${[...d.v].sort((a, b) => a - b).join(", ").replace(/((?:\d+, ){10})/g, "$1\n            ").replace(/ +\n/g, "\n")})\n\n${e.resumen === "moda" ? "# Valores que se repiten\nsort(table(ingreso), decreasing = TRUE)[1:5]" : `${R_RESUMEN[e.resumen]}(ingreso)`}`;
+      if (n === "hijos") return `hijos = rep(0:5, times = c(${V.cuantos.join(", ")}))\n\n${e.resumen === "moda" ? "# El valor más frecuente\nsort(table(hijos), decreasing = TRUE)[1]" : `${R_RESUMEN[e.resumen]}(hijos)`}`;
+      const datos = `${n} = rep(c(${d.cods.join(", ")}), times = c(${V.cuantos.join(", ")}))`, factorR = `${n} = factor(${n},\n${" ".repeat(n.length + 10)}levels = c(${d.cods.join(", ")}),\n${" ".repeat(n.length + 10)}labels = c(${V.cat.map((c) => `"${c}"`).join(", ")})${n === "educacion" ? `,\n${" ".repeat(n.length + 10)}ordered = TRUE` : ""})`;
+      if (e.resumen === "moda") return `${datos}\n\n# Un factor guarda el nombre de cada categoría\n${factorR}\n\nsort(table(${n}), decreasing = TRUE)[1]`;
+      return `${datos}\n\n# R calcula ${e.resumen === "media" ? "la media" : "la mediana"} de los códigos aunque no tenga interpretación\n${R_RESUMEN[e.resumen]}(${n})\n\n# Un factor guarda el nombre de cada categoría y evita ese error\n${factorR}\ntable(${n})`;
+    },
+    pie: "Los datos son simulados. En R, una variable categórica se guarda como texto o como factor para que no se trate como un número.",
+  };
+
   // Medición confiable y válida ------------------------------------------------------------------------------------
   // La persona del capítulo 1, con un ingreso de 1800 soles, y las tres preguntas que se le hacen
   const INGRESO_REAL = 1800, MAX_RESPUESTAS = 200;

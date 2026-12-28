@@ -15,6 +15,9 @@ local DIRECCION = "https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/da
 -- su código QR (images/qr/) y de su simulación en los archivos sim-*.js.
 -- imagen es la ilustración de Flor que acompaña al capítulo (flor/).
 local SIMULACIONES = {
+  { id = "tipos-variables", titulo = "Tipos de variables",
+    resumen = "La media, la mediana y la moda según la variable",
+    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida" },
   { id = "medicion", titulo = "Medición confiable y válida",
     resumen = "Una pregunta repetida a la misma persona",
     capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida" },
