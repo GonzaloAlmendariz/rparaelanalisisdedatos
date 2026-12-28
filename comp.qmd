@@ -1462,6 +1462,8 @@ fig_cien_personas(100, 8, 20, "8 mujeres con más de 15.7 horas", "92 mujeres co
                   tipos = c(2, 4, 6, 8, 10, 12))
 ```
 
+A diferencia del valor p, la *d* no depende de cuántas personas se encuestan. En la simulación {{< datafora ref comparar-medias dif=0.5 ver=efecto >}}, una diferencia de 0.5 horas tiene un valor p de 0.601 con 20 personas por grupo y de 0.009 con 500. La *d* es de 0.17 en ambos casos.
+
 Cohen propuso como referencia los valores 0.2 (pequeño), 0.5 (mediano) y 0.8 (grande). Son útiles cuando no hay nada mejor con qué comparar, pero **son valores arbitrarios y no deben aplicarse de forma rígida** [@lakens2013effect]. Una diferencia "pequeña" en la asistencia a clases puede ser importante si se logra con un mensaje de texto, y una "grande" puede no servir de mucho si el programa cuesta demasiado. La mejor comparación es la que se hace con otros estudios sobre el mismo tema.
 
 ### Varios grupos: eta cuadrado

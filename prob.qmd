@@ -426,7 +426,11 @@ p_clasificado = p_acierto * p_pobreza + p_error * (1 - p_pobreza)
 p_acierto * p_pobreza / p_clasificado
 ```
 
-<!-- datafora: probabilidad-condicional -->
+En la siguiente simulación, cada punto es uno de esos 1000 hogares. Agrúpalos primero por su situación y después por el resultado del cuestionario: son los mismos hogares, pero cambia el grupo con el que se comparan los 45 aciertos. Luego sube el porcentaje de hogares en pobreza extrema de 5% a 30%, sin cambiar los aciertos ni los errores.
+
+{{< datafora probabilidad-condicional >}}
+
+El cuestionario sigue identificando al 90% de los hogares en pobreza extrema. Sin embargo, la probabilidad de que un hogar identificado esté en esa situación pasa de 32.1% a 79.4%, porque ahora 270 de los 340 hogares identificados lo están. El cambio se debe solo a lo frecuente que es la pobreza extrema en la zona.
 
 Cuando leas que una prueba o un modelo "acierta en el 90% de los casos", pregúntate de qué casos se trata y qué tan frecuente es lo que intenta detectar.
 

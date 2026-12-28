@@ -1605,6 +1605,12 @@ fig_prediccion(casas, modelo_completo_log)
 
 Con más datos, el intervalo del promedio se hace cada vez más angosto. El de una vivienda casi no cambia, porque depende de la desviación estándar condicional. **Un modelo puede describir bien un promedio y ser poco preciso para un caso individual.** Conviene recordarlo cuando un modelo se usa para decidir sobre personas, por ejemplo, a quién se le otorga un crédito o una beca.
 
+La siguiente simulación usa un modelo más sencillo, que estima el precio solo con el logaritmo de la distancia. Se ajusta con una parte de las viviendas, y las demás sirven como casos nuevos para comprobarlo. Empieza con 50 viviendas y muestra las nuevas en el gráfico. Luego ajusta el modelo con 200.
+
+{{< datafora prediccion >}}
+
+Con 50 viviendas, el precio promedio a 500 metros del metro se estima entre 11.4 y 12.9, y el de una vivienda, entre 6.6 y 17.7. De las 364 viviendas nuevas, el 95.6% está dentro del intervalo de predicción y menos de la mitad dentro del intervalo del promedio. Con 200 viviendas, el intervalo del promedio se reduce a menos de la mitad (11.7 a 12.5) y el de una vivienda casi no cambia (6.8 a 17.3).
+
 El modelo tampoco advierte si le pedimos algo que está fuera de los datos. En la base, ninguna vivienda tiene más de diez tiendas cerca. Si escribimos `n_convenience = 40`, R devolverá un precio sin ningún aviso, aunque no exista ningún caso que lo respalde. A esto se le llama **extrapolar**, y antes de predecir hay que revisar el rango de cada variable explicativa.
 
 ### Modelos múltiples con interacción
