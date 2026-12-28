@@ -2110,7 +2110,7 @@ Agregar términos tiene un límite. En la siguiente simulación, 30 personas for
 
 {{< datafora regresion-polinomica >}}
 
-Con grado 2, el modelo se equivoca en 0.98 puntos con la muestra y en 1.30 con los casos nuevos. Con grado 9, el error en la muestra baja a 0.70 y el de los casos nuevos sube a 1.99. Cuando un modelo sigue también las variaciones que se deben al azar de una muestra, hay **sobreajuste**. Por eso un $R^2$ más alto no basta para elegirlo.
+Con grado 2, el modelo se equivoca en 0.98 puntos con la muestra y en 1.30 con los casos nuevos. Con grado 9, el error en la muestra baja a 0.70 y el de los casos nuevos sube a 1.99. Cuando un modelo sigue también las variaciones que se deben al azar de una muestra, hay **sobreajuste** [@babyak2004overfitting]. Por eso un $R^2$ más alto no basta para elegirlo.
 
 **Regresión de Poisson (cuando contamos eventos)**
 
