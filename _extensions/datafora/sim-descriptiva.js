@@ -50,7 +50,7 @@
       s += linea(xr, 24, xr, y1, C.tinta, 2) + texto(xr + (izq ? 8 : -8), 32, "Ingreso real: 1800", izq ? "start" : "end", 'font-weight="600"');
       // En el teléfono, el promedio va en su propia línea para no tocar el otro rótulo
       const lado = izq && xm > 112;
-      s += linea(xm, chico ? 18 : 24, xm, y1 + 5, C.magenta, 2.4, 'stroke-dasharray="6 4"') + texto(xm + (chico ? (lado ? 4 : -4) : izq ? -8 : 8), chico ? 13 : 32, `Promedio: ${num(d.media)}`, chico ? (lado ? "end" : "start") : izq ? "end" : "start", 'font-weight="600"');
+      s += linea(xm, chico ? 18 : 24, xm, y1 + 5, C.magenta, 2.4, 'stroke-dasharray="6 4"') + texto(xm + (chico ? (lado ? 4 : -4) : lado ? -8 : 8), chico ? 13 : 32, `Promedio: ${num(d.media)}`, lado ? "end" : "start", 'font-weight="600"');
       // Promedio acumulado
       const a = y1 + (chico ? 80 : 88), b = a + (chico ? 76 : 112), sn = escala(1, MAX_RESPUESTAS, 44, x1), sy = escala(800, 2400, b, a);
       s += ejeY(sy, 44, x1, "Promedio de las respuestas (soles)", { lista: Object.assign([1000, 1400, 1800, 2200], { decimales: 0 }) }) + ejeX(sn, b, "Cantidad de respuestas", { lista: Object.assign([1, 50, 100, 150, 200], { decimales: 0 }) });
@@ -403,7 +403,7 @@
         s += linea(sx(m), ys[k] - alto + 6, sx(m), ys[k], C.magenta, 2.4);
       });
       s += ys.map((y) => linea(sx(e.efecto), y - alto + 4, sx(e.efecto), y, C.tinta, 1.8, 'stroke-dasharray="5 4"')).join("") + texto(Math.max(70, Math.min(W - 80, sx(e.efecto))), 14, `Efecto de las tutorías: ${num(e.efecto, 1)}`, sx(e.efecto) < 90 ? "start" : "middle", 'font-weight="600"');
-      s += ejeX(sx, ys[1], "Diferencia entre los grupos en cada estudio (puntos)");
+      s += ejeX(sx, ys[1], W < 340 ? "Diferencia en cada estudio (puntos)" : "Diferencia entre los grupos en cada estudio (puntos)");
       return { alto: ys[1] + 48, svg: s };
     },
     leyenda: (e) => (e.ver === "mil" ? [[C.magenta, "Promedio de los 1000 estudios", "solid"], [C.tinta, "Efecto de las tutorías", "dashed"]] : [[C.ocre, "Lee a diario"], [C.azul, "No lee a diario"], [C.magenta, "Promedio del grupo", "solid"]]),
@@ -753,7 +753,7 @@
         s += capa(q.op * ver, (copia ? barra(0, y + 1, ancho, h - 2, C.magenta, 'fill-opacity="0.1" rx="5"') : "") + (i >= 0 ? dato(c1[0] + 6, y + ht, ENCUESTA[i][0]) + dato(c1[2] + 6, y + ht, ENCUESTA[i][2]) : na(c1[0] + 6, y + ht) + na(c1[2] + 6, y + ht)) +
           llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + capa(columna, j >= 0 ? dato(xz + 6, y + ht, ZONAS[j][1]) : na(xz + 6, y + ht)) + raya(0, y, ancho));
       }
-      if (!guiado && !chico && e.fn !== "anti") {
+      if (!guiado && !chico && e.fn !== "anti" && xz + wz + 24 + 22 * 6.7 < W) {
         const xn = xz + wz + 24;
         if (e.tabla === "repetida") s += apunte("quienes viven en Ate\naparecen dos veces", [xn, r0 + 36], [xz + wz + 2, lugares["0,1"] + 6], { curva: 0.2 });
         else if (e.fn !== "inner") s += apunte(e.tabla === "tilde" ? "para R, Rimac y Rímac\nson textos distintos" : "Rímac no está en\nla segunda tabla", [xn, r0 + 60], [xz + 34, lugares["4,-1"] + h / 2], { curva: -0.2 });
@@ -1716,7 +1716,7 @@
       const chico = this.compacto, guiado = av !== undefined, k = (i, v) => (guiado ? tramo(av, i, i + 0.8) : v ? 1 : 0);
       const [kEjes, kPuntos, kLog, kColor, kFac, kEti] = [k(1, e.ejes), k(2, e.ejes && e.puntos), k(3, e.log), k(4, e.color === "continente"), k(5, e.ejes && e.facetas), k(6, e.etiquetas)];
       // El código, con una fila por componente
-      const filas = filasR(e, chico), alto = chico ? 14 : 18, letra = chico ? 10.5 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
+      const angosto = W < 660, filas = filasR(e, angosto), alto = chico ? 14 : 18, letra = W < 340 ? 9 : chico ? 10.5 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
       let s = "", y = 12;
       filas.forEach(([nombre, si, codigo], i) => {
         s += texto(0, y, nombre, "start", `style="font-size:${chico ? 11.5 : 13}px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.55}"`);
@@ -1724,14 +1724,14 @@
         y += alto * (si ? codigo.length : 1);
       });
       // El gráfico
-      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = 12 + alto * (chico ? 10 : 8) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
+      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = 12 + alto * (angosto ? 10 : 8) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
       const caja = (g) => { const c = g % 3, f = Math.floor(g / 3), b = y0 + franja + f * (h + franja + aire); return [x0 + c * (w + aire), x0 + c * (w + aire) + w, b, b + h]; };
       const VIDA = [35, 95], lineal = (v) => (v + 1500) / 53000, loga = (v) => (Math.log10(v) - Math.log10(200)) / (Math.log10(75000) - Math.log10(200)), parte = (v) => mezcla(lineal(v), loga(v), kLog);
       const enCaja = (b, x, v) => [b[0] + parte(x) * (b[1] - b[0]), b[3] - (v - VIDA[0]) / (VIDA[1] - VIDA[0]) * (b[3] - b[2])], todo = [x0, x1, y0, y1];
       const lugar = (g, x, v) => { const a = enCaja(todo, x, v), b = enCaja(caja(g), x, v); return [mezcla(a[0], b[0], kFac), mezcla(a[1], b[1], kFac)]; };
       const gris = e.tema === "gris" ? 1 : 0, malla = e.tema === "clasico" ? 0 : 1;
       const panel = (b, { nombre, ejeX: conX, ejeY: conY, pocos }) => {
-        const marcasX = (log) => (log ? (pocos ? [1000, chico ? 30000 : 10000] : [1000, 3000, 10000, 30000]) : pocos ? [0, 40000] : chico ? [0, 20000, 40000] : [0, 10000, 20000, 30000, 40000, 50000]), marcasY = [40, 60, 80];
+        const marcasX = (log) => (log ? (pocos ? [1000, chico ? 30000 : 10000] : [1000, 3000, 10000, 30000]) : pocos ? [0, 40000] : angosto ? [0, 20000, 40000] : [0, 10000, 20000, 30000, 40000, 50000]), marcasY = [40, 60, 80];
         const enX = (v, log) => b[0] + (log ? loga(v) : lineal(v)) * (b[1] - b[0]), enY = (v) => enCaja(b, 1000, v)[1];
         const trama = gris ? "#fff" : C.suave;
         let q = capa(gris, barra(b[0], b[2], b[1] - b[0], b[3] - b[2], "#e4dde0", 'rx="0"'));
@@ -1818,7 +1818,7 @@
       const g = r * 0.7;
       s += capa(p(3), texto(0, y, "De cada 1000 personas", "start", 'font-weight="600"') + trazos(partes[2] || "M0 -9h0", C.gris, g, 0.28) + trazos(partes[0] || "M0 -9h0", C.azul, g, 1) + trazos(partes[1] || "M0 -9h0", C.magenta, g, 1) + (sube ? "" : trazos(partes[1] || "M0 -9h0", "#fff", g * 0.5, 1)) +
         texto(W, y, d.personas ? `${num(Math.abs(d.personas))} ${signo}` : "Sin cambio", "end", `style="fill:${C.magenta};font-weight:600"`));
-      if (av === undefined && !chico && sube && d.puntos && e.b <= 25) s += apunte("la misma diferencia", [xr + ancho * 0.45, paso - 6], [xr + ancho * (1 + e.a / e.b) / 2, paso + 22], { curva: -0.15 });
+      if (av === undefined && !chico && sube && d.puntos && e.b <= (W > 600 ? 25 : 12)) s += apunte("la misma diferencia", [xr + ancho * 0.45, paso - 6], [xr + ancho * (1 + e.a / e.b) / 2, paso + 22], { curva: -0.15 });
       return { alto: y + 14 + filas * r + 8, svg: s };
     },
     leyenda: (e) => [[C.azul, "Porcentaje inicial y final"], [C.magenta, e.b >= e.a ? "Aumento" : "Disminución"]],
