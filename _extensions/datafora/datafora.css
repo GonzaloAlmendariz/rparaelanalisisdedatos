@@ -128,6 +128,12 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
   .datafora .df-pie { padding: 0 20px 20px 32px; }
   .df-panel { padding: 24px 32px 8px 20px; }
 }
+/* Cuatro cifras con rótulos largos también quedan en una fila */
+@container (min-width: 900px) {
+  .datafora .df-cifras:has(> :nth-child(4)) { flex-wrap: nowrap; column-gap: 22px; }
+  .df-cifras:has(> :nth-child(4)) > div { display: flex; flex-direction: column; justify-content: flex-end; }
+  .df-cifras:has(> :nth-child(4)) dd { white-space: nowrap; }
+}
 /* Con el gráfico angosto, las cifras se mantienen en una fila y sus rótulos pasan a dos líneas */
 @container (min-width: 700px) and (max-width: 899px) {
   .datafora .df-cifras { flex-wrap: nowrap; gap: 6px 18px; }
@@ -461,6 +467,7 @@ body:has(#quarto-header.fixed-top) :is(.df-fija .df-vista, .df-lado) { top: 57px
 @container (max-width: 519px) {
   .df-vista { padding: 9px 18px 1px; }
   .datafora .df-cifras { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 0 10px; margin-bottom: 8px; }
+  .datafora .df-cifras:not(:has(> :nth-child(4))) { column-gap: 14px; }
   .df-cifras > div { display: flex; flex-direction: column; justify-content: flex-end; }
   .df-cifras dt { font-size: var(--df-t-nota); line-height: 1.25; }
   .df-cifras .df-color { width: 9px; height: 9px; margin-right: 5px; }
@@ -473,7 +480,7 @@ body:has(#quarto-header.fixed-top) :is(.df-fija .df-vista, .df-lado) { top: 57px
 }
 
 @container (max-width: 350px) {
-  .datafora .df-cifras { column-gap: 6px; }
+  .datafora .df-cifras, .datafora .df-cifras:not(:has(> :nth-child(4))) { column-gap: 9px; }
   .df-cifras dd { font-size: var(--df-t-cuerpo); }
 }
 @container (max-width: 322px) {
@@ -511,7 +518,7 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
   .df-color, .df-tramos i, .df-campo input[type="range"] { forced-color-adjust: none; }
   .df-campo input[type="range"]::-webkit-slider-runnable-track { border: 1px solid CanvasText; }
   .df-opciones input:checked + span, .df-pestanas button[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .df-discreto, .df-ejemplo { border: 1px solid ButtonText; }
+  .df-discreto, .df-ejemplo, .df-ayuda, .df-elegir-boton, .df-boton, .df-pestanas button, a.df-volver, .datafora a.df-enlace, .df-relacionadas a, .df-siguiente a, .df-capitulos a, .df-tarjeta { border: 1px solid ButtonText; }
   .df-ejemplo[aria-pressed="true"] { border: 3px solid Highlight; }
 }
 /* En papel queda el resultado: título, cifras, gráfico, leyenda, valores elegidos y lectura */

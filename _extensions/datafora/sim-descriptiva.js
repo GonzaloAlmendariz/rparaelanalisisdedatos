@@ -966,7 +966,7 @@
         media: "resultado = encuesta %>%\n  mutate(ingreso = replace_na(ingreso, mean(ingreso, na.rm = TRUE)))",
         estimar: "modelo = lm(ingreso ~ educacion, data = encuesta)\nresultado = encuesta %>%\n  mutate(estimado = predict(modelo, encuesta) + rnorm(n(), sd = sigma(modelo)),\n         ingreso = coalesce(ingreso, estimado))",
       }[e.trato];
-      return `library(tidyverse)\n\npersonas = tibble(\n  educacion = rnorm(${e.n}, mean = 11, sd = 3),\n  ingreso = 2400 + 230 * (educacion - 11) + rnorm(${e.n}, sd = 580)\n)\n\n# ${MOTIVOS[e.motivo].nombre}. runif() agrega una parte al azar\nencuesta = personas %>%\n  mutate(orden = rank(-(${pesa} - log(-log(runif(n()))))),\n         ingreso = if_else(orden <= ${Math.round(e.n * e.falta)}, NA, ingreso))\n\n${trato}\n\nmean(personas$ingreso); sd(personas$ingreso)     # reales\nmean(resultado$ingreso); sd(resultado$ingreso)   # obtenidas`;
+      return `library(tidyverse)\n\npersonas = tibble(\n  educacion = rnorm(${e.n}, mean = 11, sd = 3),\n  ingreso = 2400 + 230 * (educacion - 11) + rnorm(${e.n}, sd = 580)\n)\n\n# ${MOTIVOS[e.motivo].nombre}. runif() agrega una parte al azar\nencuesta = personas %>%\n  mutate(orden = rank(-(${pesa} - log(-log(runif(n()))))),\n         ingreso = if_else(orden <= ${Math.round(e.n * e.falta)}, NA, ingreso))\n\n${trato}\n\n# Media y desviación estándar reales y obtenidas\nc(media = mean(personas$ingreso), de = sd(personas$ingreso))\nc(media = mean(resultado$ingreso), de = sd(resultado$ingreso))`;
     },
     pie: "Los datos son simulados, por eso se conocen los ingresos que faltan. En una encuesta, el motivo se evalúa al comparar a quienes respondieron con quienes no lo hicieron en las variables que sí se conocen.",
   };

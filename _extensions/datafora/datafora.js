@@ -52,7 +52,11 @@
   const topes = (base) => ({ semilla: 1e6, total: base.tope || 5000 });
   function escribirValores(base, estado) {
     const q = new URLSearchParams();
-    for (const k in estado) if (estado[k] !== base.estado[k]) q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
+    const anotar = (k) => q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
+    for (const k in estado) if (estado[k] !== base.estado[k]) anotar(k);
+    // Elegir una opción puede cambiar otros valores: se anotan también los que al abrir el enlace serían distintos
+    const leidos = leerValores(base, q.toString());
+    for (const k in estado) if (!q.has(k) && leidos[k] !== estado[k]) anotar(k);
     return q.size ? `?${q}` : "";
   }
   function leerValores(base, consulta) {
@@ -64,9 +68,11 @@
       else if (ops) { const op = ops.find(([v]) => String(v) === t); if (op) estado[c.k] = op[0]; } else continue;
       if (base.alCambiar) base.alCambiar(estado, c.k);
     }
+    // Un control oculto también conserva su valor, salvo que otro control visible use el mismo
+    const rige = (c) => !c.si || c.si(estado) || !controles.some((x) => x !== c && x.k === c.k);
     for (const c of controles) {
       const v = Number(q.get(c.k));
-      if (c.tipo === "rango" && Number.isFinite(v) && (!c.si || c.si(estado))) estado[c.k] = Math.max(valor(c.min), Math.min(valor(c.max), v));
+      if (c.tipo === "rango" && Number.isFinite(v) && rige(c)) estado[c.k] = Math.max(valor(c.min), Math.min(valor(c.max), v));
     }
     for (const [k, tope] of Object.entries(topes(base))) if (k in estado && q.has(k)) { const v = Math.round(Number(q.get(k))); if (v >= 0) estado[k] = Math.min(tope, v); }
     return estado;
@@ -151,7 +157,9 @@
 
     // Controles
     let cuadro = 0;
-    const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; sim.cae = 1; };
+    // Un movimiento que se interrumpe deja los valores en su destino y no a medio camino
+    let destinoPendiente = null;
+    const cortar = () => { cancelAnimationFrame(cuadro); cuadro = 0; sim.cae = 1; if (destinoPendiente) Object.assign(estado, destinoPendiente); destinoPendiente = null; };
     // Duración del paso de un dibujo a otro: al mover un control, al arrastrar y al elegir una opción
     const AL_MOVER = { ms: 160, freno: true }, AL_ARRASTRAR = { ms: 90, freno: true }, AL_ELEGIR = { ms: 450 };
     // Al acumular casos, cada barra sigue a su valor sin temblar
@@ -180,9 +188,10 @@
       });
     }
     const cambiar = (k, v, como = AL_ELEGIR) => { cortar(); olvidar(); tocado = true; estado[k] = v; if (sim.alCambiar) sim.alCambiar(estado, k); if ((sim.llegaAl || []).includes(k)) { acciones.llegar(); return; } pintar((sim.vista || []).includes(k) ? undefined : como); };
-    function animar(duracion, paso, como = { entra: 160 }) {
+    function animar(duracion, paso, como = { entra: 160 }, destino = null) {
       cortar();
       if (quieto.matches) { paso(1); pintar(); return; }
+      destinoPendiente = destino;
       let antes, pasado = 0;
       const mover = (ahora) => {
         // Si un cuadro tarda, el movimiento sigue desde donde quedó en lugar de saltar
@@ -190,6 +199,7 @@
         antes = ahora;
         const t = Math.min(1, pasado / duracion);
         paso(t);
+        if (t === 1) destinoPendiente = null;
         cuadro = t < 1 ? requestAnimationFrame(mover) : 0;
         pintar(t === 1 ? { ms: sim.vista ? 0 : 260, entra: 200 } : como);
       };
@@ -342,19 +352,21 @@
     const acciones = {
       // Agrega casos poco a poco para que se vea cómo se forma el resultado
       sumar(k, cantidad, tope) {
+        cortar();
         const desde = estado[k], hasta = Math.min(tope, desde + cantidad);
-        if (cantidad === 1) { cortar(); if (hasta === desde) return; estado[k] = hasta; if (sim.llega) acciones.llegar(); else pintar(AL_ELEGIR); return; }
-        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, ACUMULAR);
+        if (cantidad === 1) { if (hasta === desde) return; estado[k] = hasta; if (sim.llega) acciones.llegar(); else pintar(AL_ELEGIR); return; }
+        animar(900, (t) => { estado[k] = t === 1 ? hasta : Math.max(estado[k], Math.round(desde + (hasta - desde) * t * t)); }, ACUMULAR, { [k]: hasta });
       },
       // Un caso nuevo recorre el gráfico hasta su lugar. sim.cae es el avance de esa llegada, de 0 a 1
       llegar() { animar(sim.llega, (t) => { sim.cae = t; }, ACUMULAR); },
       // Reemplaza todos los casos a la vista por otros, en un solo movimiento
       pasar(k, cantidad, tope) { cortar(); estado[k] = Math.min(tope, estado[k] + cantidad); pintar({ ms: 600 }); },
       llevar(destino) {
-        const desde = { ...estado };
+        cortar();
+        const desde = { ...estado }, fijos = Object.fromEntries(Object.entries(destino).filter(([k]) => !(sim.vista || []).includes(k)));
         // El giro toma el camino más corto
         if ("giro" in destino) desde.giro += 360 * Math.round((destino.giro - desde.giro) / 360);
-        animar(800, (t) => { for (const k in destino) estado[k] = t === 1 ? destino[k] : desde[k] + (destino[k] - desde[k]) * suave(t); });
+        animar(800, (t) => { for (const k in destino) estado[k] = t === 1 ? destino[k] : desde[k] + (destino[k] - desde[k]) * suave(t); }, undefined, fijos);
       },
     };
 
@@ -416,7 +428,8 @@
         b.addEventListener("click", () => {
           olvidar();
           tocado = true;
-          if (hacer.length < 2) { cortar(); hacer(estado); pintar(AL_ELEGIR); } else hacer(estado, acciones);
+          cortar();
+          if (hacer.length < 2) { hacer(estado); pintar(AL_ELEGIR); } else hacer(estado, acciones);
         });
         fila.append(b);
       }
@@ -732,15 +745,15 @@
     "tipos-variables": "variable numérica categórica continua discreta nominal ordinal binaria dicotómica factor códigos media mediana moda nivel de medición escala Stevens",
     medicion: "confiabilidad validez fiabilidad sesgo error de medición operacionalización indicador cuestionario pregunta escala likert encuesta",
     "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración ponderar pesos",
-    "asignacion-azar": "experimento causa causalidad confusora observacional aleatorización sesgo de selección evaluación de impacto tratamiento control",
+    "asignacion-azar": "experimento causa causalidad confusora observacional aleatorización sesgo de selección evaluación de impacto tratamiento control variable de confusión confusora",
     "operaciones-vectores": "suma multiplicación vectorizado reciclaje longitud sum mean max TRUE FALSE lógico conteo R básico",
     "seleccion-vectores": "corchetes índice posición filtrar condición operadores comparación lógicos y o & | NA which TRUE FALSE R básico",
     "union-tablas": "left_join inner_join full_join anti_join join merge cruzar bases llave clave NA duplicados relationship many-to-many dplyr",
     "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas filtrar ordenar agrupar resumir seleccionar crear variables",
-    "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
+    "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na datos ausentes datos perdidos valores perdidos",
     "division-n-1": "var sd varianza desviación estándar muestral corrección de Bessel grados de libertad sesgo estimador insesgado n menos 1",
     percentiles: "cuartiles deciles mediana boxplot diagrama de caja bigotes rango intercuartílico IQR quantile atípicos posición",
-    "capas-ggplot": "ggplot geom aes estética geometría facet facetas scale labs theme tema capas gramática de los gráficos visualización",
+    "capas-ggplot": "ggplot geom aes estética geometría facet facetas scale labs theme tema capas gramática de los gráficos visualización geom_smooth",
     "barras-dos-variables": "gráfico de barras apiladas agrupadas geom_bar position stack dodge fill variables categóricas proporción porcentaje fct_relevel",
     "eleccion-grafico": "tipos de gráficos geom_bar geom_col geom_histogram geom_line geom_boxplot geom_point barras líneas cajas dispersión cuál usar ggplot visualización",
     "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen rango",
@@ -749,46 +762,46 @@
     histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
     "tablas-contingencia": "tabla cruzada doble entrada bivariado categóricas frecuencias relativas prop.table margin table count porcentajes condicional",
     "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",
-    correlacion: "Pearson dispersión atípico relación asociación cor scatterplot",
+    correlacion: "Pearson dispersión atípico relación asociación cor scatterplot covarianza",
     "cambio-porcentual": "puntos porcentuales aumento disminución variación relativa porcentaje tasa titular",
     "valor-z": "puntaje z estandarizar tipificar scale comparar notas posición percentil",
     "grupos-personas": "falacia ecológica paradoja de Simpson agregados nivel de análisis distritos regiones multinivel datos agrupados",
     "grandes-numeros": "dado azar probabilidad proporción frecuencia",
-    "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table",
+    "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table pobreza",
     distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",
-    normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm",
+    normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm curva normal campana de gauss",
     "limite-central": "TLC distribución muestral error estándar media promedio muestras",
     "intervalos-confianza": "IC margen de error nivel de confianza cobertura estándar muestras",
-    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba significativo estadísticamente",
+    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba significativo estadísticamente prueba de hipótesis test de hipótesis contraste",
     "distribucion-t": "Student qt pt dt qnorm grados de libertad df valor crítico colas muestra pequeña cobertura intervalo de confianza media error estándar",
-    "intervalo-prueba": "t.test prueba t una muestra media intervalo contraste significancia zona de rechazo valor crítico",
-    "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
+    "intervalo-prueba": "t.test prueba t una muestra media intervalo contraste significancia zona de rechazo valor crítico prueba de hipótesis test de hipótesis contraste",
+    "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta prueba de hipótesis test de hipótesis error tipo 1 error tipo 2",
     "intervalo-proporcion": "porcentaje prop.test Wilson Wald binomial cobertura muestra pequeña proporción cercana a cero intervalo de confianza encuesta error estándar",
-    "revision-repetida": "detener estudio antes de tiempo revisiones intermedias optional stopping p hacking error tipo I falso positivo valor p participantes secuencial",
+    "revision-repetida": "detener estudio antes de tiempo revisiones intermedias optional stopping p hacking error tipo I falso positivo valor p participantes secuencial error tipo 1",
     "tamano-muestra": "cuántas personas encuestar cálculo muestral margen de error muestreo no respuesta efecto de diseño deff poder power.prop.test tasa de respuesta población finita encuesta",
     "funciones-probabilidad": "dnorm pnorm qnorm rnorm densidad probabilidad acumulada función de distribución cuantil percentil área bajo la curva números aleatorios",
     normalidad: "Shapiro-Wilk shapiro.test supuestos prueba t distribución normal asimetría no paramétrica Wilcoxon wilcox.test tamaño de muestra cobertura",
-    "comparar-medias": "prueba t Student Welch t.test dos grupos independientes tamaño del efecto d de Cohen poder replicación repetir estudio power.t.test",
+    "comparar-medias": "prueba t Student Welch t.test dos grupos independientes tamaño del efecto d de Cohen poder replicación repetir estudio power.t.test prueba de hipótesis",
     "regresion-media": "regresión hacia la media Galton pretest postest antes y después grupo de control grupo de comparación efecto placebo puntajes extremos evaluación de programas",
     "efecto-estudios": "exageración sesgo de publicación replicación réplica poder estadístico estudios pequeños significativos d de Cohen magnitud",
     varianzas: "homogeneidad homocedasticidad Levene leveneTest var.equal t.test supuestos error tipo I Student",
-    "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia",
+    "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia prueba de hipótesis",
     "muestras-relacionadas": "pareadas apareadas dependientes prueba t antes después t.test paired",
     anova: "análisis de varianza F aov tres grupos o más",
-    "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD",
+    "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD error tipo 1",
     rangos: "no paramétrica Mann-Whitney Wilcoxon wilcox.test atípico extremo Kruskal",
     "prueba-fisher": "fisher.test exacta hipergeométrica tabla 2x2 conteos pequeños no paramétrica corrección por continuidad Yates",
     "chi-cuadrado": "Cramér tamaño del efecto ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
     bootstrap: "remuestreo reemplazo intervalo",
     permutacion: "aleatorización remuestreo etiquetas valor p",
-    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm",
+    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm geom_smooth",
     "pendiente-muestras": "error estándar coeficiente intervalo de confianza confint valor p t beta distribución muestral significancia summary Std. Error",
     determinacion: "R2 r cuadrado ajustado r.squared adj.r.squared variación explicada varianza suma de cuadrados TSS SSE sobreajuste ajuste del modelo",
     "correlacion-pendiente": "regresión coeficiente beta unidades R2",
     "plano-regresion": "regresión múltiple 3D dos predictores lm R2 r cuadrado",
     prediccion: "predict intervalo de predicción confianza extrapolación interval prediction estimación",
     residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo R2 r cuadrado lm homocedasticidad heterocedasticidad",
-    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm",
+    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm variable de confusión confusora",
     "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",
     "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico lm",
     multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple lm",
@@ -913,8 +926,10 @@
     panel.append(barraPagina, lugar, portada);
     const cajas = {};
     let primera = true, altura = 0, anterior;
+    // Una dirección mal escrita, con un % suelto, se lee tal como está
+    const direccionPedida = () => { const t = location.hash.slice(1); try { return decodeURIComponent(t); } catch { return t; } };
     function abrir() {
-      const [ruta, consulta] = decodeURIComponent(location.hash.slice(1)).split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
+      const [ruta, consulta] = direccionPedida().split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
       if (s && !portada.hidden) altura = window.scrollY;
       panel.classList.toggle("df-en-portada", !s);
       portada.hidden = Boolean(s);

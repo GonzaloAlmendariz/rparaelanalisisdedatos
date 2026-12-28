@@ -52,7 +52,7 @@
     pasos: [
       { titulo: "Dos grupos", texto: (e, d) => `Cada punto es una persona y su posición indica las horas de ocio por semana. Hay ${d.n} mujeres y ${d.n} hombres.` },
       { titulo: "Diferencia observada", texto: (e) => `La media de los hombres supera a la de las mujeres en ${num(e.dif, 1)} horas. Falta saber si una diferencia así podría deberse solo al azar del muestreo.` },
-      { titulo: "Hipótesis nula", texto: (e, d) => `Si en la población no hubiera diferencia, muestras como estas darían diferencias alrededor de 0. El ancho de la curva es el error estándar (${num(d.ee, 2)} horas): crece con la dispersión y disminuye con más personas.` },
+      { titulo: "Hipótesis nula", texto: (e, d) => `Si en la población no hubiera diferencia, muestras como estas darían diferencias alrededor de 0. El error estándar (${num(d.ee, 2)} horas) mide cuánto varían esas diferencias. Aumenta con la dispersión de los datos y disminuye con más personas.` },
       { titulo: "Comparación", texto: (e, d) => `La diferencia observada está a ${num(d.t, 2)} errores estándar de 0. Ese es el estadístico <i>t</i>.` },
       { titulo: "Decisión", texto: (e, d) => `Con un \u03b1 de 5\u00a0%, se rechaza H\u2080 si <i>t</i> pasa de ${num(d.critico, 2)} en cualquier sentido. Aquí ${d.p <= 0.05 ? "se rechaza" : "no se rechaza"}.` },
       { titulo: "Tamaño del efecto", texto: (e, d) => `El valor p depende también de cuántas personas hay. Para juzgar el tamaño, la diferencia se compara con la dispersión de los grupos: ${num(e.dif, 1)} horas son ${num(d.cohen, 2)} desviaciones estándar.` },
@@ -655,7 +655,7 @@
     codigo(e) {
       const prueba = { ninguno: 'pairwise.t.test(datos$satisfaccion, datos$sector, p.adjust.method = "none")', bonferroni: 'pairwise.t.test(datos$satisfaccion, datos$sector, p.adjust.method = "bonferroni")', tukey: "TukeyHSD(aov(satisfaccion ~ sector, data = datos))" }[e.ajuste];
       const p = e.ajuste === "tukey" ? 'TukeyHSD(aov(satisfaccion ~ sector))$sector[, "p adj"]' : `pairwise.t.test(satisfaccion, sector,\n                      p.adjust.method = "${e.ajuste === "ninguno" ? "none" : "bonferroni"}")$p.value`;
-      return `sectores = c(${RAMAS.slice(0, e.k).map((r) => `"${r}"`).join(", ")})\ndatos = data.frame(sector = rep(sectores, each = ${e.n}))\n\n# Todos los sectores tienen la misma media en la población\ndatos$satisfaccion = rnorm(${e.k * e.n}, mean = 5, sd = 1.5)\n${prueba}\n\n# Cien estudios: ¿en cuántos aparece al menos un error tipo I?\nsector = datos$sector\ncon_error = replicate(100, {\n  satisfaccion = rnorm(${e.k * e.n}, mean = 5, sd = 1.5)\n  p = ${p}\n  any(p < 0.05, na.rm = TRUE)\n})\nsum(con_error)`;
+      return `sectores = c(${RAMAS.slice(0, e.k).map((r) => `"${r}"`).join(", ")})\ndatos = data.frame(sector = rep(sectores, each = ${e.n}))\n\n# Todos los sectores tienen la misma media en la población\ndatos$satisfaccion = rnorm(${e.k * e.n}, mean = 5, sd = 1.5)\n${prueba}\n\n# Cien estudios: cantidad con al menos un error tipo I\nsector = datos$sector\ncon_error = replicate(100, {\n  satisfaccion = rnorm(${e.k * e.n}, mean = 5, sd = 1.5)\n  p = ${p}\n  any(p < 0.05, na.rm = TRUE)\n})\nsum(con_error)`;
     },
     pie: "Los datos son simulados. En una investigación no se sabe si las medias son iguales en la población, por eso el ajuste se decide antes de ver los resultados.",
   };

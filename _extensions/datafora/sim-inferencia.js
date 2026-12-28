@@ -409,7 +409,7 @@
       { titulo: "Intervalo con la normal", texto: (e, d) => `Al sumar y restar 1.96 errores estándar, el intervalo va de \u2212${pct(-d.normal[0])} a ${pct(d.normal[1])}. Incluye valores menores que 0\u00a0%, que una proporción no puede tener.` },
       { titulo: "Intervalo de Wilson", texto: (e, d) => `Este intervalo reúne las proporciones de la población que no se rechazarían con esta muestra. Va de ${pct(d.wilson[0])} a ${pct(d.wilson[1])} y nunca sale de 0\u00a0% a 100\u00a0%.` },
       { titulo: "Muchas muestras", texto: (e, d) => `Si en la población confía ${pct(e.pob, 0)}, el intervalo con la normal incluye ese valor en ${pct(d.cubre.normal)} de las muestras de ${num(e.n)} personas, y el de Wilson, en ${pct(d.cubre.wilson)}. Los dos deberían acertar en 95\u00a0%.` },
-      { titulo: "Otras proporciones", texto: () => `Las líneas repiten el cálculo con cada proporción de la población. El intervalo con la normal falla sobre todo cuando la proporción está cerca de 0\u00a0%. Tienen saltos porque el número de personas que confían es un entero.` },
+      { titulo: "Otras proporciones", texto: () => `Las líneas repiten el cálculo con cada proporción de la población. El intervalo con la normal falla sobre todo cuando la proporción está cerca de 0\u00a0%. Las líneas tienen saltos porque el número de personas que confían es un entero.` },
     ],
     dibujar(e, d, W, av) {
       const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = 6, x1 = W - 16;
@@ -777,7 +777,7 @@
       return `Para estimar un porcentaje cercano a ${pct(e.p, 0)} con un margen de ${puntos(e.margen)} y ${pct(e.nivel, 0)} de confianza se necesitan ${num(d.n)} personas elegidas al azar.${campo}`;
     },
     codigo(e) {
-      const campo = `\n\n# Efecto de diseño y tasa de respuesta\nentrevistas = ceiling(n * ${e.deff})\nceiling(entrevistas / ${e.responde})`;
+      const campo = `\n\n# Personas por entrevistar y por contactar\nefecto_diseno = ${e.deff}\ntasa_respuesta = ${e.responde}\nentrevistas = ceiling(n * efecto_diseno)\ncontactos = ceiling(entrevistas / tasa_respuesta)\nc(entrevistas = entrevistas, contactos = contactos)`;
       if (e.objetivo === "comparar") return `resultado = power.prop.test(p1 = ${Number(e.p.toFixed(2))}, p2 = ${Number((e.p + e.dif).toFixed(2))}, power = ${e.poder})\nresultado\n\n# Personas en cada grupo\nn = ceiling(resultado$n)\nn${campo}`;
       return `p = ${Number(e.p.toFixed(2))}\nmargen = ${e.margen}\nz = qnorm(1 - (1 - ${e.nivel}) / 2)\n\nn = z^2 * p * (1 - p) / margen^2${e.N === PAIS ? "" : `\n\n# Corrección por una población de ${num(e.N)} personas\nn = n / (1 + (n - 1) / ${e.N})`}\nn = ceiling(n)\nn${campo}`;
     },

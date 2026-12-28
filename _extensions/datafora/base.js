@@ -78,7 +78,7 @@
     let s = "";
     for (const v of m) {
       if (arriba !== undefined) s += linea(sx(v), arriba, sx(v), y, C.suave);
-      s += texto(sx(v), y + 18, fmt ? fmt(v) : num(v, m.decimales), "middle");
+      s += texto(sx(v), y + 20, fmt ? fmt(v) : num(v, m.decimales), "middle");
     }
     s += linea(a, y, b, y, C.tinta, 1);
     if (titulo) s += texto((a + b) / 2, y + 40, titulo, "middle", 'class="df-eje" data-eje="horizontal"');
