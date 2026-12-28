@@ -934,7 +934,14 @@
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
           Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", imagen: `${imagenes}${s.imagen}.webp`, ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.ejemplos ? { ejemplos: JSON.stringify(s.ejemplos) } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
-          bloque.append(caja, pie);
+          const cercanas = (window.Datafora.SIMS[s.id].relacionadas || []).map((id) => lista.find((x) => x.id === id)).filter(Boolean);
+          bloque.append(caja);
+          if (cercanas.length) {
+            const nav = crear("nav", "df-relacionadas", `<p id="df-relacionadas-${s.id}">Simulaciones relacionadas</p>${cercanas.map((x) => `<a class="df-boton" href="#${x.id}">${x.titulo}</a>`).join("")}`);
+            nav.setAttribute("aria-labelledby", `df-relacionadas-${s.id}`);
+            bloque.append(nav);
+          }
+          bloque.append(pie);
           cajas[s.id] = bloque;
           lugar.append(bloque);
           montar(caja);

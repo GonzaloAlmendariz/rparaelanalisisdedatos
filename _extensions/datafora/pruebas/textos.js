@@ -2,7 +2,7 @@
 // Uso, desde la carpeta del libro: node _extensions/datafora/pruebas/textos.js [semilla]
 global.window = global;
 const d = require("path").join(__dirname, "..") + "/";
-for (const f of ["estadistica", "datos", "base", "sim-descriptiva", "sim-probabilidad", "sim-inferencia", "sim-comparacion", "sim-regresion", "sim-modelo", "retos"]) require(d + f + ".js");
+for (const f of ["estadistica", "datos", "base", "sim-descriptiva", "sim-probabilidad", "sim-inferencia", "sim-comparacion", "sim-regresion", "sim-modelo", "textos", "retos"]) require(d + f + ".js");
 const { SIMS, RETOS, E } = window.Datafora, u = E.azar(Number(process.argv[2]) || 9), VECES = 120, fallas = new Map();
 const REGLAS = {
   "valor sin calcular": /undefined|NaN|\[object|Infinity/,
@@ -49,6 +49,8 @@ for (const [id, S] of Object.entries(SIMS)) {
     ver(`${id}: paso ${i + 1}`, typeof p.texto === "function" ? p.texto.call(S, e, S.calcular(e)) : p.texto, ""); textos++;
   });
   ver(`${id}: pie`, S.pie, "");
+  const cerca = S.relacionadas || [];
+  if (!cerca.length || cerca.length > 3 || cerca.some((x) => !SIMS[x])) fallas.set(`${id}: relacionadas`, `Debe tener de una a tres y tiene ${cerca.length}`);
   (RETOS[id] || []).forEach((r, i) => [r.texto, r.porque, ...(r.ops || []), ...(r.pistas || [])].forEach((t) => { ver(`${id}: reto ${i + 1}`, t, ""); textos++; }));
 }
 for (const [donde, t] of fallas) console.log(donde, t);

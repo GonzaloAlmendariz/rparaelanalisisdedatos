@@ -91,4 +91,51 @@
     }],
   ];
   for (const [tono, ideas] of CAPITULOS) for (const id in ideas) Object.assign(window.Datafora.SIMS[id], { tono, idea: ideas[id] });
+
+  // Simulaciones de otros apartados que tratan un tema cercano. Cada par se escribe una vez y vale en los dos sentidos
+  const RELACIONADAS = {
+    "tipos-variables": "eleccion-grafico variables-categoricas",
+    medicion: "no-respuesta",
+    muestreo: "tamano-muestra intervalos-confianza",
+    "no-respuesta": "datos-faltantes tamano-muestra",
+    "asignacion-azar": "variables-control regresion-media permutacion",
+    "operaciones-vectores": "verbos-dplyr",
+    "seleccion-vectores": "verbos-dplyr union-tablas",
+    "union-tablas": "capas-ggplot",
+    "capas-ggplot": "graficos-escalas",
+    "eleccion-grafico": "graficos-escalas barras-dos-variables",
+    "division-n-1": "distribucion-t",
+    "centro-dispersion": "valor-z valores-influyentes desigualdad",
+    percentiles: "valor-z funciones-probabilidad histograma",
+    desigualdad: "histograma",
+    histograma: "normalidad",
+    "forma-distribucion": "normalidad",
+    "barras-dos-variables": "tablas-contingencia chi-cuadrado",
+    correlacion: "correlacion-pendiente valores-influyentes",
+    "tablas-contingencia": "probabilidad-condicional chi-cuadrado",
+    "cambio-porcentual": "comparar-proporciones regresion-logistica",
+    "grupos-personas": "observaciones-agrupadas variables-control",
+    "grandes-numeros": "limite-central",
+    distribuciones: "regresion-poisson",
+    normal: "distribucion-t valor-z",
+    "limite-central": "bootstrap pendiente-muestras",
+    "intervalos-confianza": "prediccion",
+    "intervalo-proporcion": "comparar-proporciones prueba-fisher",
+    "valor-p": "permutacion comparaciones-multiples tipos-error",
+    "intervalo-prueba": "comparar-medias",
+    "revision-repetida": "comparaciones-multiples efecto-estudios",
+    "tipos-error": "efecto-estudios varianzas",
+    "comparar-medias": "rangos anova",
+    "muestras-relacionadas": "observaciones-agrupadas",
+    anova: "variables-categoricas",
+    "recta-regresion": "residuos plano-regresion",
+    determinacion: "regresion-polinomica plano-regresion",
+    residuos: "regresion-polinomica",
+    multicolinealidad: "grafico-coeficientes",
+    interaccion: "plano-regresion",
+    "regresion-logistica": "regresion-poisson",
+  };
+  const SIMS = window.Datafora.SIMS;
+  const relacionar = (a, b) => { const lista = SIMS[a].relacionadas = SIMS[a].relacionadas || []; if (!lista.includes(b)) lista.push(b); };
+  for (const id in RELACIONADAS) for (const otra of RELACIONADAS[id].split(" ")) { relacionar(id, otra); relacionar(otra, id); }
 })();
