@@ -464,6 +464,9 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 @container (max-width: 519px) {
   /* En el teléfono, los resultados aparecen justo debajo del campo */
   .df-capitulos .df-boton { min-height: 44px; }
+  .df-grupo-cabeza { flex-wrap: wrap; }
+  .df-grupo-cabeza > div { flex: 1 1 calc(100% - 84px); min-width: 0; }
+  .datafora-panel a.df-leer { margin: -8px 0 4px 84px; }
   .df-buscando .df-bienvenida { display: none; }
   .df-bienvenida { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0 6px; padding: 20px 8px 0 20px; }
   .df-bienvenida div { display: contents; }
