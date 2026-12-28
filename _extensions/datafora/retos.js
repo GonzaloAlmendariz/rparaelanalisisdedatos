@@ -776,7 +776,7 @@
   revision("regresion-media", { quien: "bajos", r: 0.6, efecto: 0, compara: false, semilla: 508 },
     "Los 100 estudiantes con las notas más bajas recibieron tutorías y su promedio subió en el segundo examen. Un informe concluye que las tutorías funcionaron.",
     ["El grupo es demasiado pequeño para comparar promedios", "Un grupo elegido por sus notas bajas suele subir aunque no reciba tutorías", VALIDA], 1,
-    "En esta simulación el programa no tiene ningún efecto y el promedio sube de todos modos. Hace falta comparar con otros estudiantes de notas bajas que no hayan recibido las tutorías.", (e, d) => d.programa.cambio > 5);
+    "En este ejemplo el programa no tiene ningún efecto y el promedio sube de todos modos. Hace falta comparar con otros estudiantes de notas bajas que no hayan recibido las tutorías.", (e, d) => d.programa.cambio > 5);
   revision("varianzas", { da: 6, db: 18, na: 45, nb: 10, prueba: "clasica", semilla: 3 },
     "Con la prueba t clásica, el valor p es 0.022. Un informe concluye que los dos grupos tienen medias distintas en la población.",
     ["La prueba supone varianzas iguales, y el grupo pequeño es mucho más disperso", "Los grupos tienen tamaños distintos y no se pueden comparar con una prueba t", VALIDA], 0,
@@ -889,7 +889,7 @@
     ["Los vecinos se parecen entre sí y el error es grande, pero las manzanas se eligen al azar en todo el distrito.", "Recorre la lista de todos los barrios, así que ninguno queda fuera.", null],
     ["Una muestra más grande en el mismo lugar repite el mismo sesgo.", null, "Compara el apoyo del barrio F con el de los barrios A y B."]);
   pistas("operaciones-vectores",
-    [null, "mean() recibe los valores TRUE y FALSE, no los números del vector.", "Para contar se usa sum(). Compara los dos resultados en la simulación."],
+    [null, "mean() recibe los valores TRUE y FALSE, no los números del vector.", "Para contar se usa sum(). Compara los dos resultados en el gráfico."],
     ["Mira qué valor del segundo vector se usa en cada posición.", null, "El resultado tiene seis elementos. Observa de dónde salen los cuatro últimos."]);
   pistas("seleccion-vectores",
     [null, "Mira la fila que aparece debajo del vector.", "Para contar se usa sum(). La condición sola da un valor por elemento."],
@@ -1000,7 +1000,7 @@
     [null, "Con un \u03b1 menor, la línea del valor crítico se aleja. Mira qué parte de la otra curva queda detrás.", "Los dos errores comparten la línea del valor crítico. Al moverla cambian ambos."],
     [null, "Un \u03b1 menor haría todavía más difícil encontrar evidencia.", "Mira el poder: cuántas veces lo detectaría un estudio como este si el apoyo fuera de 65\u00a0%."]);
   pistas("tamano-muestra",
-    [null, "Elige 34 millones de personas en la población y compara el resultado con 1014.", "Con 20\u00a0000 habitantes se encuesta a cerca del 5\u00a0%. Calcula cuánto sería el 5\u00a0% de 34 millones y compáralo con lo que indica la simulación."],
+    [null, "Elige 34 millones de personas en la población y compara el resultado con 1014.", "Con 20\u00a0000 habitantes se encuesta a cerca del 5\u00a0%. Calcula cuánto sería el 5\u00a0% de 34 millones y compáralo con lo que indica el gráfico."],
     ["El margen de 3 puntos corresponde a las 1068 personas. Mira cuántas personas requiere un margen de 10 puntos.", null, "Un margen de 3 puntos es habitual en las encuestas nacionales. Piensa a cuántas personas se refiere cada resultado."]);
   pistas("normalidad",
     [null, "Elige la población asimétrica y compara el porcentaje de rechazos con 10 y con 100 casos.", "La forma de la población es la misma, pero cambia cuánta información tiene la prueba."],
