@@ -42,10 +42,10 @@
       return { ...e, ver: av < 1 ? "nada" : av < 2 ? "residuos" : "cuadrados", a: mezcla(a, AJUSTE.intercepto, t), b: mezcla(b, AJUSTE.pendiente, t) };
     },
     pasos: [
-      { titulo: "Una recta", texto: "Cada punto es una vivienda. La recta da un precio esperado para cada distancia, y esta todavía no es la mejor." },
-      { titulo: "Residuos", texto: "El residuo de cada vivienda es la distancia vertical entre su precio y el que espera la recta." },
+      { titulo: "Una recta", texto: "Cada punto es una vivienda. La recta da un precio esperado para cada distancia. Esta recta todavía no es la que mejor se ajusta a los datos." },
+      { titulo: "Residuos", texto: "El residuo de cada vivienda es la distancia vertical entre su precio y el que estima la recta." },
       { titulo: "Cuadrados", texto: (e, d) => `Cada residuo se eleva al cuadrado. La suma de todas las áreas es ${num(d.sce)}.` },
-      { titulo: "Mínimos cuadrados", texto: (e, d) => `La recta gira hasta que la suma de las áreas es la menor posible: ${num(d.sce)}. Ninguna otra recta da una suma más baja.` },
+      { titulo: "Mínimos cuadrados", texto: (e, d) => `La recta gira hasta que la suma de las áreas es la menor posible: ${num(d.sce)}. Ese es el criterio de los mínimos cuadrados, y ninguna otra recta da una suma más baja.` },
     ],
     dibujar(e, d, W, av) {
       const crece = av === undefined ? 1 : av < 2 ? tramo(av, 1, 1.8) : 1, cuadro = av === undefined ? 1 : tramo(av, 2, 2.8);
@@ -70,7 +70,7 @@
       if (av === undefined && e.ver !== "nada") {
         // Señala el residuo de una vivienda con espacio libre a su derecha
         const i = NOTA_RESIDUO, py = sy(PRECIO[i]), pr = sy(e.a + e.b * KM[i]), libre = e.a + 2 * e.b < 14.5 && e.a + 4.4 * e.b < 14.5;
-        if (libre && Math.abs(py - pr) > 14) s += apunte(e.ver === "cuadrados" ? "el área es el\nresiduo al cuadrado" : "residuo: lo que la recta\nno alcanza a explicar", [sx(this.compacto ? 1.75 : 2), sy(18.6)], [sx(KM[i]) + 3, mezcla(py, pr, 0.4)]);
+        if (libre && Math.abs(py - pr) > 14) s += apunte(e.ver === "cuadrados" ? "el área es el\nresiduo al cuadrado" : "residuo: diferencia entre el\nprecio real y el estimado", [sx(this.compacto ? 1.75 : 2), sy(18.6)], [sx(KM[i]) + 3, mezcla(py, pr, 0.4)]);
       }
       this.g = { sx, sy, yb };
       return { alto, svg: s };
@@ -96,7 +96,7 @@
       const mas = d.sce / AJUSTE.sce - 1;
       if (mas < 0.002) return `Esta es la recta de mínimos cuadrados. Por cada kilómetro más de distancia, el precio esperado baja ${num(-AJUSTE.pendiente, 1)} unidades, es decir, ${num(Math.round(-AJUSTE.pendiente * 100) * 100)} TWD por metro cuadrado.`;
       if (mas < 0.05) return "La recta está muy cerca de la de mínimos cuadrados.";
-      return `Los residuos son las distancias verticales entre cada vivienda y la recta. La suma de sus cuadrados es ${num(d.sce / AJUSTE.sce, 1)} veces la mínima posible.`;
+      return `Los residuos son las distancias verticales entre cada vivienda y la recta. La suma de sus cuadrados es ${num(d.sce / AJUSTE.sce, 1)} veces la mínima posible, así que otra recta se ajusta mejor a los datos.`;
     },
     codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n\n# Suma de cuadrados de la recta elegida, con las 414 viviendas\nresiduos = casas$price_twd_msq -\n  (${Number(e.a.toFixed(1))} + ${e.b < 0 ? `(${Number(e.b.toFixed(1))})` : Number(e.b.toFixed(1))} * casas$distancia_km)\nsum(residuos^2)\n\n# Recta de mínimos cuadrados\nlm(price_twd_msq ~ distancia_km, data = casas)`,
     pie: "El gráfico usa 40 de las 414 viviendas del capítulo 8. Con la base completa, las sumas de cuadrados son mayores.",
@@ -136,7 +136,7 @@
     },
     preparar: (e, av) => ({ queda: 100, max: KM_TODAS, semilla: 13, ver: av <= 4 ? "errores" : "variables", k: av <= 4 ? 0 : Math.round(mezcla(0, 20, tramo(av, 4.1, 4.9))) }),
     pasos: [
-      { titulo: "Predicción con el promedio", texto: (e, d) => `Si solo se conoce el precio medio, ${num(d.media, 1)}, esa es la predicción para todas las viviendas. Cada línea vertical es el error de una de ellas.` },
+      { titulo: "Predicción con el promedio", texto: (e, d) => `Si solo se conoce el precio medio, ${num(d.media, 1)}, ese precio es la mejor predicción para todas las viviendas. Cada línea vertical es el error de una de ellas.` },
       { titulo: "Suma total de cuadrados", texto: (e, d) => `Los errores se elevan al cuadrado y se suman. El resultado, ${num(d.sct)}, es toda la variación de los precios.` },
       { titulo: "Predicción con la recta", texto: (e, d) => `La recta usa la distancia al metro para predecir. Los errores son menores y sus cuadrados suman ${num(d.recta.sce)}.` },
       { titulo: "Reducción del error", texto: (e, d) => `La suma bajó de ${num(d.sct)} a ${num(d.recta.sce)}, una reducción del ${pct(d.r2, 0)}. Esa proporción es el coeficiente de determinación, <i>R</i>².` },
@@ -152,7 +152,7 @@
         s += capa(av === undefined ? 0.25 : 0, linea2(0, MAX_AZAR) + linea2(1, MAX_AZAR)) + capa(1, linea2(0, e.k) + linea2(1, e.k));
         s += linea(sx(e.k), y0, sx(e.k), y1, C.tinta2, 1.2, 'stroke-dasharray="4 3"');
         s += [[d.total, C.magenta], [d.ajustado, C.verde]].map(([v, c]) => punto(sx(e.k), sy(Math.max(0, v)), 6, c, 'stroke="#fff" stroke-width="2"')).join("");
-        if (av === undefined && !chico && e.k <= 8) s += apunte("sube aunque solo\nsean números al azar", [sx(9.5), sy(0.93)], [sx(15), sy(d.curva[15][0]) - 6], { curva: -0.15 });
+        if (av === undefined && !chico && e.k <= 8) s += apunte("aumenta aunque las variables\nsean números al azar", [sx(9.5), sy(0.93)], [sx(15), sy(d.curva[15][0]) - 6], { curva: -0.15 });
         return { alto: y1 + 48, svg: s };
       }
       const x0 = 30, x1 = W - 8, hueco = chico ? 14 : 26, ancho = (x1 - x0 - hueco) / 2, y0 = chico ? 58 : 62, y1 = chico ? 186 : 256, sy = escala(0, 21, y1, y0), rad = chico ? 2.6 : 3.6;
@@ -179,12 +179,12 @@
       if (e.ver === "variables") {
         if (!e.k) return `Con la distancia como única variable explicativa, <i>R</i>² es ${pct(d.total, 0)}. El control agrega variables sin ninguna relación con el precio.`;
         const cambio = d.ajustado - d.curva[0][1];
-        return `Con ${plural(e.k, "variable", "variables")} de números al azar, <i>R</i>² pasa de ${pct(d.curva[0][0], 0)} a ${pct(d.total, 0)}. Nunca baja al agregar variables. El ajustado ${Math.abs(cambio) < 0.03 ? "casi no cambia" : cambio > 0 ? "también sube, esta vez por casualidad" : "baja"}: pasa de ${pct(d.curva[0][1], 0)} a ${pct(d.ajustado, 0)}.`;
+        return `Con ${plural(e.k, "variable", "variables")} de números al azar, <i>R</i>² pasa de ${pct(d.curva[0][0], 0)} a ${pct(d.total, 0)}. <i>R</i>² nunca baja al agregar variables, aunque no tengan relación con el precio. El ajustado ${Math.abs(cambio) < 0.03 ? "casi no cambia" : cambio > 0 ? "también sube, en este caso por azar" : "baja"}: pasa de ${pct(d.curva[0][1], 0)} a ${pct(d.ajustado, 0)}.`;
       }
-      if (!e.queda) return "Sin residuos, la recta predice el precio exacto de cada vivienda. No queda error y <i>R</i>² es 100\u00a0%.";
+      if (!e.queda) return "Sin residuos, la recta predice el precio exacto de cada vivienda. Por eso <i>R</i>² es 100\u00a0%, un resultado que no se obtiene con datos reales.";
       const base = `La recta reduce la suma de los errores al cuadrado de ${num(d.sct)} a ${num(d.recta.sce)}, un ${pct(d.r2, 0)}.`;
-      if (e.max < KM_TODAS) return `Las ${d.n} viviendas a ${f1(e.max)} km o menos tienen precios más parecidos entre sí. ${base} <i>R</i>² depende también de cuánto varían los casos que se estudian.`;
-      return `${base} El ${pct(1 - d.r2, 0)} restante depende de otras características de las viviendas.`;
+      if (e.max < KM_TODAS) return `Las ${d.n} viviendas a ${f1(e.max)} km o menos tienen precios más parecidos entre sí. ${base} Por eso <i>R</i>² no se puede comparar entre estudios sin considerar cuánto varían sus casos.`;
+      return `${base} El ${pct(1 - d.r2, 0)} restante corresponde a otras características de las viviendas y al azar.`;
     },
     codigo(e) {
       const inicio = `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000, precio = price_twd_msq)`;
@@ -224,7 +224,7 @@
       { titulo: "Pendiente", texto(e, d) { return `Un kilómetro más de distancia equivale a una baja de ${num(-d.pendiente * d.fx, decimalesPendiente({ pendiente: d.pendiente * d.fx }))} ${PRECIO_U[e.y][3]} en el precio esperado. ${e.x === "m" ? `Como la distancia está en metros, la pendiente es esa baja dividida entre 1000: ${num(d.pendiente, decimalesPendiente(d))}.` : `Como la distancia está en kilómetros, esa es la pendiente: ${num(d.pendiente, decimalesPendiente(d))}.`}`; } },
       { titulo: "Cambio de unidad", texto(e, d) {
         const otro = { pendiente: e.x === "km" ? d.pendiente / 1000 : d.pendiente * 1000 }, f = decimalesPendiente;
-        return `Con la distancia en ${DIST_U[e.x][2]}, los números del eje se ${e.x === "km" ? "dividen entre" : "multiplican por"} 1000 y la pendiente pasa de ${num(otro.pendiente, f(otro))} a ${num(d.pendiente, f(d))}. Los puntos y la recta no se mueven. Una pendiente pequeña no indica una relación débil.`;
+        return `Con la distancia en ${DIST_U[e.x][2]}, los números del eje se ${e.x === "km" ? "dividen entre" : "multiplican por"} 1000 y la pendiente pasa de ${num(otro.pendiente, f(otro))} a ${num(d.pendiente, f(d))}. Los puntos y la recta conservan su lugar, porque los datos son los mismos. Una pendiente pequeña, por lo tanto, no indica una relación débil.`;
       } },
       { titulo: "Correlación", texto: (e, d) => `La correlación compara cada valor con su media y lo expresa en desviaciones estándar, así que no depende de la unidad. ${OPUESTAS} de las ${KM_414.length} viviendas están en los cuadrantes sombreados, con un valor mayor que su media y el otro menor. Por eso la correlación es negativa: ${num(d.r, 2)}.` },
     ],
@@ -248,14 +248,14 @@
       s += capa(av === undefined ? 0 : tramo(av, 1, 1.1) * (1 - medias), linea(sx(a), sy(y(a)), mezcla(sx(a), sx(b), lleva), sy(y(a)), C.tinta, 2) + linea(sx(b), sy(y(a)), sx(b), mezcla(sy(y(a)), sy(y(b)), baja), C.tinta, 2) +
         capa(lleva * cambio, texto((sx(a) + sx(b)) / 2, sy(y(a)) - 8, e.x === "km" ? "1 km" : "1000 m", "middle", 'font-weight="600"')) +
         capa(baja, texto(sx(b) + 7, (sy(y(a)) + sy(y(b))) / 2 + 4, `\u2212${num(-d.pendiente * d.fx, decimalesPendiente({ pendiente: d.pendiente * d.fx }))}`, "start", 'font-weight="600"')));
-      if (av === undefined && W > 310) s += apunte(`la pendiente: cuánto baja\nel precio por cada ${this.compacto && e.x === "km" ? "km" : DIST_U[e.x][4]}`, [sx((this.compacto ? 1.95 : 2.7) * d.fx), y0 + 34], [sx(3.4 * d.fx), sy(y(3.4 * d.fx)) - 3], { curva: -0.12 });
+      if (av === undefined && W > 310) s += apunte(`pendiente: cambio del\nprecio por cada ${this.compacto && e.x === "km" ? "km" : DIST_U[e.x][4]}`, [sx((this.compacto ? 1.95 : 2.7) * d.fx), y0 + 34], [sx(3.4 * d.fx), sy(y(3.4 * d.fx)) - 3], { curva: -0.12 });
       return { alto, svg: s };
     },
     cifras(e, d) { return [["Pendiente (\u03b2)", num(d.pendiente, decimalesPendiente(d)), C.magenta], ["Correlación (<i>r</i>)", num(d.r, 2), C.azul]]; },
     lectura(e, d) {
       if (e.queda === 0) return `Sin residuos, todos los puntos están sobre la recta y la correlación es \u22121. La pendiente es la misma que con los datos reales.`;
       if (e.queda < 100) return `Los residuos se redujeron al ${pct(e.queda / 100, 0)} de su tamaño. La correlación pasa de ${num(RECTA_414.r, 2)} a ${num(d.r, 2)} porque los puntos están más cerca de la recta. La pendiente es la misma: el precio esperado baja lo mismo por cada ${DIST_U[e.x][4]}.`;
-      return `Por cada ${DIST_U[e.x][4]}, el precio esperado baja ${num(-d.pendiente, decimalesPendiente(d))} ${PRECIO_U[e.y][3]} por metro cuadrado. Al cambiar la unidad cambia la pendiente, pero no la nube de puntos ni la correlación.`;
+      return `Por cada ${DIST_U[e.x][4]}, el precio esperado baja ${num(-d.pendiente, decimalesPendiente(d))} ${PRECIO_U[e.y][3]} por metro cuadrado. Al cambiar la unidad cambia la pendiente, pero la correlación y la distancia de los puntos a la recta son las mismas.`;
     },
     codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia = dist_to_mrt_m${e.x === "km" ? " / 1000" : ""},\n         precio = price_twd_msq${e.y === "uno" ? " * 10000" : ""})\n\ncoef(lm(precio ~ distancia, data = casas))${e.queda < 100 ? `\n\n# Residuos reducidos al ${e.queda}\u00a0%\nmodelo = lm(precio ~ distancia, data = casas)\ncasas$precio = fitted(modelo) + ${e.queda / 100} * resid(modelo)\ncoef(lm(precio ~ distancia, data = casas))` : ""}\ncor(casas$precio, casas$distancia)`,
     pie: "Los datos son las 414 viviendas del capítulo 8.",
@@ -297,8 +297,8 @@
       { titulo: "Población", texto: (e, d) => `Aquí las 414 viviendas son toda la población. Su pendiente es ${signo2(d.real.pendiente)}: el precio baja en promedio ${num(-d.real.pendiente, 1)} decenas de miles de TWD por cada kilómetro. En un estudio real no se conoce.` },
       { titulo: "Una muestra", texto: (e, d) => `Se eligen al azar ${e.n} viviendas y se ajusta una recta. Su pendiente es ${signo2(d.ultima.b)}, un poco distinta de la que tiene la población.` },
       { titulo: "Otra muestra", texto: (e, d) => `Con otras ${e.n} viviendas, la pendiente es ${signo2(d.ultima.b)}. En el gráfico inferior queda un punto por cada muestra.` },
-      { titulo: "Cien muestras", texto: (e, d) => `Las pendientes se concentran alrededor de la real. Su desviación estándar es ${signo2(d.de)}: esa es la variación que se debe solo a qué viviendas entraron en cada muestra.` },
-      { titulo: "Error estándar", texto: (e, d) => `Un estudio tiene una sola muestra. Con ella, R estima esa variación: el error estándar es ${signo2(d.ultima.ee)}. El intervalo de confianza de 95\u00a0% va de ${signo2(d.ultima.bajo)} a ${signo2(d.ultima.alto)}.` },
+      { titulo: "Cien muestras", texto: (e, d) => `Las pendientes se concentran alrededor de la real. Su desviación estándar es ${signo2(d.de)}: esa es la variación que se debe a las viviendas elegidas en cada muestra.` },
+      { titulo: "Error estándar", texto: (e, d) => `En un estudio se tiene una sola muestra, y con ella se estima esa variación. El error estándar es ${signo2(d.ultima.ee)}. El intervalo de confianza de 95\u00a0% va de ${signo2(d.ultima.bajo)} a ${signo2(d.ultima.alto)}.` },
       { titulo: "Una población sin relación", texto: (e, d) => `Si la distancia no tuviera relación con el precio, las muestras también darían pendientes distintas de 0. En ${d.rechazan} de ${d.lista.length}, el valor p es menor que 0.05.` },
     ],
     dibujar(e, d, W, av) {
@@ -334,7 +334,7 @@
       const q = d.ultima, k = d.lista.length, dentro = q.bajo <= d.real.pendiente && q.alto >= d.real.pendiente;
       const una = `En la última muestra, el intervalo de 95\u00a0% va de ${signo2(q.bajo)} a ${signo2(q.alto)} y ${dentro ? "incluye" : "no incluye"} la pendiente de la población, ${signo2(d.real.pendiente)}.`;
       if (k < 20) return una;
-      if (e.rel === "no") return `En la población no hay relación. Aun así, ${plural(d.rechazan, "muestra", "muestras")} de ${k} ${d.rechazan === 1 ? "tiene" : "tienen"} un valor p menor que 0.05. Con ese nivel de significancia se esperan 5 de cada 100.`;
+      if (e.rel === "no") return `En la población no hay relación. Por azar, ${plural(d.rechazan, "muestra", "muestras")} de ${k} ${d.rechazan === 1 ? "tiene" : "tienen"} un valor p menor que 0.05. Con ese nivel de significancia se esperan 5 de cada 100.`;
       return `Las ${k} pendientes tienen una desviación estándar de ${signo2(d.de)}. El error estándar de una sola muestra la estima: en la última es ${signo2(q.ee)}. ${d.rechazan === k ? "En todas las muestras se detecta la relación." : `En ${plural(k - d.rechazan, "muestra", "muestras")} no se detecta la relación.`}`;
     },
     codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n${e.rel === "si" ? "" : "\n# Precios repartidos al azar: ya no tienen relación con la distancia\ncasas$price_twd_msq = sample(casas$price_twd_msq)\n"}\n# Pendiente de una muestra de ${e.n} viviendas\npendiente = function() {\n  muestra = casas %>% slice_sample(n = ${e.n}, replace = TRUE)\n  coef(lm(price_twd_msq ~ distancia_km, data = muestra))[2]\n}\npendientes = replicate(${Math.min(500, Math.max(100, Math.round(e.total)))}, pendiente())\nsd(pendientes)\n\n# Error estándar, valor p e intervalo a partir de una sola muestra\nmodelo = lm(price_twd_msq ~ distancia_km,\n            data = slice_sample(casas, n = ${e.n}, replace = TRUE))\nsummary(modelo)$coefficients\nconfint(modelo)`,
@@ -393,11 +393,11 @@
         fija: corte ? "tiendas" : "ninguna", tiendas: 10 * tramo(av, 4.1, 5) };
     },
     pasos: [
-      { titulo: "Dos variables explicativas", texto: "Cada punto es una vivienda vista desde arriba. Su lugar indica la distancia al metro y las tiendas cercanas. Las viviendas alejadas tienen menos tiendas." },
+      { titulo: "Dos variables explicativas", texto: "Cada punto es una vivienda vista desde arriba. Su posición indica la distancia al metro y el número de tiendas cercanas. Las viviendas más alejadas tienen menos tiendas, así que las dos variables están relacionadas." },
       { titulo: "Precio", texto: "El precio es la altura de cada punto. Las viviendas cercanas al metro y con más tiendas quedan más arriba." },
       { titulo: "Plano", texto: "Con dos variables explicativas, la recta de regresión se convierte en un plano. El plano da un precio esperado para cada combinación de distancia y tiendas." },
       { titulo: "Residuos", texto: "El residuo es la distancia vertical entre cada vivienda y el plano. El plano de mínimos cuadrados hace menor la suma de los residuos al cuadrado." },
-      { titulo: "Una variable constante", texto: () => `La línea recorre las viviendas con el mismo número de tiendas. Sube cuando hay más tiendas, pero su pendiente es siempre ${num(PLANO.b1, 1)} por kilómetro. Ese es el coeficiente de la distancia.` },
+      { titulo: "Una variable constante", texto: () => `La línea recorre las viviendas con el mismo número de tiendas. Está más arriba cuando hay más tiendas, pero su pendiente es siempre ${num(PLANO.b1, 1)} por kilómetro. Ese es el coeficiente de la distancia: el cambio esperado cuando las tiendas no cambian.` },
     ],
     dibujar(e, d, W, av) {
       const alza = av === undefined ? 1 : tramo(av, 1.2, 2), verPlano = av === undefined ? 1 : tramo(av, 2, 2.6);
@@ -477,7 +477,7 @@
       if (av === undefined && !this.compacto && !fija) {
         // La esquina del plano más cercana a la nota
         const esquina = [[0, 0], [KM_MAX, 0], [KM_MAX, TIENDAS_MAX], [0, TIENDAS_MAX]].map(([km, t]) => sobre(mezcla(2.2, km, 0.85), mezcla(5, t, 0.85))).sort((a, b) => (b[0] - 0.6 * b[1]) - (a[0] - 0.6 * a[1]))[0];
-        q += apunte("el plano da el precio\nesperado de cada vivienda", [W - 172, 24], esquina, { curva: 0.12 });
+        q += apunte("el plano indica el precio\nesperado de cada vivienda", [W - 172, 24], esquina, { curva: 0.12 });
       }
       return { alto, svg: q };
     },
@@ -507,8 +507,8 @@
       if (e.fija === "tiendas") return `Entre las viviendas con ${plural(Math.round(e.tiendas), "tienda cercana", "tiendas cercanas")}, el precio esperado baja ${num(-PLANO.b1, 1)} decenas de miles de TWD por cada kilómetro más. La línea sube o baja según las tiendas, pero su pendiente no cambia.`;
       if (e.fija === "km") return `Entre las viviendas a ${num(e.km, 1)} km del metro, el precio esperado sube ${num(PLANO.b2, 1)} decenas de miles de TWD por cada tienda más. La línea sube o baja según la distancia, pero su pendiente no cambia.`;
       if (Math.abs(d.frente) < 0.035) return "Desde aquí el plano se ve como una recta, y los residuos son las distancias verticales a esa recta.";
-      if (cerca(e, 0)) return `De frente solo se ven la distancia y el precio, como en la regresión simple. Sin las tiendas en el modelo, la pendiente de la distancia sería ${num(SIMPLE.pendiente, 1)}.`;
-      if (cerca(e, 90)) return "De frente solo se ven las tiendas y el precio, como en la regresión simple.";
+      if (cerca(e, 0)) return `Desde este ángulo se ven la distancia y el precio, como en la regresión simple. Sin las tiendas en el modelo, la pendiente de la distancia sería ${num(SIMPLE.pendiente, 1)}.`;
+      if (cerca(e, 90)) return "Desde este ángulo se ven las tiendas y el precio, como en la regresión simple.";
       return `El plano da un precio esperado para cada combinación de distancia y tiendas. A 1 km del metro y con 5 tiendas cercanas, es de ${num(esperado(1, 5), 1)} decenas de miles de TWD por metro cuadrado.`;
     },
     codigo(e) {

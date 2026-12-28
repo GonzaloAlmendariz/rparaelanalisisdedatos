@@ -88,7 +88,7 @@ local SIMULACIONES = {
     resumen = "Lo que ocultan los datos por distrito",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "grandes-numeros", titulo = "Ley de los grandes números",
-    resumen = "Un dado justo y uno trucado",
+    resumen = "Un dado equilibrado y uno trucado",
     capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "probabilidad-condicional", titulo = "Probabilidad condicional",
     resumen = "Los mismos hogares divididos entre dos grupos",
@@ -410,7 +410,7 @@ local function panel_web()
   local lista = {}
   for _, s in ipairs(SIMULACIONES) do
     lista[#lista + 1] = { id = s.id, titulo = s.titulo, capitulo = s.capitulo,
-      resumen = s.resumen, imagen = s.imagen, enlace = colocada(s) and s.pagina .. ".html#datafora-" .. s.id or nil, ejemplos = ejemplos(s) }
+      resumen = s.resumen, imagen = s.imagen, pagina = s.pagina .. ".html", enlace = colocada(s) and s.pagina .. ".html#datafora-" .. s.id or nil, ejemplos = ejemplos(s) }
   end
   return pandoc.RawBlock("html",
     '<div class="datafora-panel"><script type="application/json">' .. quarto.json.encode(lista) ..

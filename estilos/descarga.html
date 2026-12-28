@@ -1,0 +1,36 @@
+<!-- Ventana para descargar el libro. La abren los enlaces al PDF de la barra y de la
+     página de inicio. Sin JavaScript, esos enlaces abren el PDF. Aspecto en tema.scss. -->
+<script>
+(function () {
+  const enlaces = [...document.querySelectorAll('.navbar a[href$=".pdf"], .portada a[href$=".pdf"], .df-cabecera a[href$=".pdf"]')];
+  if (!enlaces.length || !window.HTMLDialogElement) return;
+  const pdf = enlaces[0].href, epub = pdf.replace(/\.pdf$/, ".epub"), raiz = new URL(".", pdf).href;
+  const ventana = document.createElement("dialog");
+  ventana.className = "descarga";
+  ventana.setAttribute("aria-labelledby", "descarga-titulo");
+  ventana.innerHTML = `<button type="button" class="descarga-cerrar" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <img src="${raiz}images/web/portada.webp" width="900" height="1275" alt="" loading="lazy">
+    <div><h2 id="descarga-titulo">Descargar el libro</h2>
+      <p>R para el análisis de datos, de Gonzalo Almendariz Villanueva. Los dos archivos tienen el libro completo.</p>
+      <ul>
+        <li><div><b>PDF</b><span>Para imprimir o leer en una computadora<small></small></span></div><a class="boton boton-principal" href="${pdf}" target="_blank" rel="noopener" aria-label="Abrir el PDF en otra pestaña">Abrir PDF</a></li>
+        <li><div><b>EPUB</b><span>Para un lector electrónico o un teléfono<small></small></span></div><a class="boton" href="${epub}" download>Descargar EPUB</a></li>
+      </ul></div>`;
+  document.body.append(ventana);
+  let pesos = false;
+  const abrir = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    ventana.showModal();
+    if (pesos) return;
+    pesos = true;
+    // El peso se consulta al servidor, para que no quede desactualizado
+    [pdf, epub].forEach((url, i) => fetch(url, { method: "HEAD" }).then((r) => {
+      const mb = Number(r.headers.get("content-length")) / 1e6;
+      if (r.ok && mb > 0.1) ventana.querySelectorAll("small")[i].textContent = `${Math.round(mb)} MB`;
+    }).catch(() => {}));
+  };
+  enlaces.forEach((a) => { a.setAttribute("aria-haspopup", "dialog"); a.addEventListener("click", abrir); });
+  ventana.addEventListener("click", (e) => { if (e.target === ventana || e.target.closest(".descarga-cerrar")) ventana.close(); });
+})();
+</script>
