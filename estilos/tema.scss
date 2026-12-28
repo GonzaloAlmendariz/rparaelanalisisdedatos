@@ -166,6 +166,7 @@ code span:is(.er, .al) { color: #b42318; }
 }
 .code-copy-outer-scaffold:hover .code-copy-button, div.sourceCode:hover .code-copy-button, .code-copy-button:focus-visible { opacity: 1; }
 .code-copy-button > .bi::before { display: block; width: 16px; height: 16px; margin: auto; background-size: 16px 16px !important; }
+.tooltip[data-popper-placement="left"] { translate: -12px 0; } // el aviso "Copiado" no tapa el botón
 
 /* ---------- Barra superior ---------- */
 #quarto-header { border-bottom: 1px solid $linea; background: #fff; }
