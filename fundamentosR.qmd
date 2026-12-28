@@ -508,7 +508,7 @@ lienzo(2.6) +
   guia(6.38, 0.36, 6.7, 0.36) + rotulo(6.8, 0.36, "Vista previa", h = 0, negrita = TRUE)
 ```
 
-Este botón ejecuta todo el código y produce el documento final con el formato seleccionado, que en nuestro caso es HTML (con más extensiones incluso puede exportar a PDF o Word). En Positron, el resultado se abre en el panel **Visor (Viewer)**. Garantiza que tu trabajo esté organizado, documentado y listo para ser publicado.
+Este botón ejecuta todo el código y produce el documento final con el formato seleccionado, que en nuestro caso es HTML (también puede exportar a Word y, si instalas TinyTeX con `quarto install tinytex` en la terminal, a PDF). En Positron, el resultado se abre en el panel **Visor (Viewer)**. Garantiza que tu trabajo esté organizado, documentado y listo para ser publicado.
 
 ## Objetos
 
@@ -531,7 +531,7 @@ a + b
 
 ### Nombrar un objeto
 
-Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe tener espacios. Por eso, a veces usamos guiones bajos (`_`) para conectar dos palabras, por ejemplo, `mi_objeto` o `resultado_final`.
+Podemos declarar (nombrar) a un objeto como deseemos, pero su nombre no debe tener espacios ni empezar con un número. R también distingue las mayúsculas de las minúsculas: `Edad` y `edad` son dos objetos distintos. Como no se admiten espacios, a veces usamos guiones bajos (`_`) para conectar dos palabras, por ejemplo, `mi_objeto` o `resultado_final`.
 
 Los objetos se almacenan en el entorno (Environment) de R y los puedes ver en el panel **Entorno (Environment)** de RStudio o en el panel **Variables** de Positron. En adelante, las figuras muestran el nombre que usa RStudio.
 
