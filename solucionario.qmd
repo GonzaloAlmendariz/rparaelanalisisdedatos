@@ -1037,7 +1037,7 @@ iv) Esta es una versión posible:
 
 > La satisfacción con el gobierno local es mayor en la zona rural (5.5 puntos) que en la urbana (3.7). La diferencia es de 1.8 puntos (IC del 95%: 1.4 a 2.3) y equivale a 1.2 desviaciones estándar. En el ingreso no encontramos evidencia de una diferencia. La que hay en la muestra es pequeña (0.14 desviaciones estándar) y su intervalo incluye el cero.
 
-**14.** Una sola diferencia significativa entre 12 es lo que cabría esperar por azar:
+**14.** Una diferencia significativa entre 12 no sorprende, aunque en la población no haya ninguna:
 
 ```{r}
 # Probabilidad de al menos una diferencia falsa en 12 pruebas
