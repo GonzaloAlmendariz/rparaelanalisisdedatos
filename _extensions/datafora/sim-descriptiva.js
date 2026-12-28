@@ -508,7 +508,7 @@
       }
       const V = d.visto, l = V.porLectura;
       if (Math.abs(l) < 0.05) return `La lectura no aporta a la diferencia: ${e.lectura ? "los dos grupos tienen la misma cantidad de lectores" : "en esta población no influye en la nota"}. Lo que se aleja del efecto real se debe a otras diferencias entre los estudiantes.`;
-      return e.forma === "voluntaria" ? Math.abs(V.dif) < 0.05 ? "En este estudio los dos grupos tienen el mismo promedio, aunque en el programa hay más lectores. En un estudio real no se sabría cuántos hay en cada grupo." : `De los ${enP(V.dif)} de diferencia, ${num(l, 1)} se deben a que en el programa hay más lectores. En un estudio real solo se conocería la diferencia total, y se podría atribuir por error a las tutorías.`
+      return e.forma === "voluntaria" ? Math.abs(V.dif) < 0.05 ? "En este estudio los dos grupos tienen el mismo promedio, aunque en el programa hay más lectores. En un estudio real no se sabría cuántos hay en cada grupo." : `La diferencia es de ${enP(V.dif)}. La lectura aporta ${num(l, 1)}, porque en el programa hay más lectores. En un estudio real solo se conocería la diferencia total, y se podría atribuir por error a las tutorías.`
         : `Al azar, los grupos no quedan idénticos: la lectura aporta ${conSigno(l)} a la diferencia. Esa parte cambia de signo de un estudio a otro y se reduce al aumentar la cantidad de estudiantes.`;
     },
     codigo: (e) => `estudiantes = tibble(\n  lee = rep(c(1, 0), each = ${e.n / 2}),\n  # Inscripción voluntaria: se inscribe el ${num(100 * e.inscribe)} % de quienes leen a diario\n  voluntaria = c(sample(rep(c(1, 0), c(${Math.round(e.inscribe * e.n / 2)}, ${e.n / 2 - Math.round(e.inscribe * e.n / 2)}))),\n                 sample(rep(c(1, 0), c(${e.n / 2 - Math.round(e.inscribe * e.n / 2)}, ${Math.round(e.inscribe * e.n / 2)})))),\n  # Asignación al azar: cualquiera puede quedar en cualquier grupo\n  azar = sample(rep(c(1, 0), each = ${e.n / 2})),\n  base = ${NOTA_BASE} + ${e.lectura} * lee + rnorm(${e.n}, sd = ${DE_NOTA})\n)\n\n# Diferencia entre los grupos. El efecto real es ${e.efecto}\nestudiantes %>%\n  summarise(\n    voluntaria = mean((base + ${e.efecto})[voluntaria == 1]) - mean(base[voluntaria == 0]),\n    azar = mean((base + ${e.efecto})[azar == 1]) - mean(base[azar == 0])\n  )`,
@@ -651,7 +651,7 @@
       if (!v.length) return "Ningún elemento cumple la condición. R devuelve un vector vacío: <code>numeric(0)</code>.";
       if (e.modo === "posicion") return e.pos === "menos" ? `El signo menos retira la primera posición y conserva las demás: ${lista}.` : `${v.length === 1 ? "Se elige el elemento" : "Se eligen los elementos"} por su lugar en el vector: ${lista}.`;
       if (e.falta) return `El resultado es ${lista}. El <code>NA</code> no cumple la condición ni la incumple, así que R lo conserva como dato desconocido. Con <code>which()</code> quedan solo los elementos que la cumplen.`;
-      return `${v.length === 1 ? "Un elemento tiene" : `${v.length} elementos tienen`} <code>TRUE</code>${e.union === "no" ? "" : e.union === "y" ? " en las dos condiciones" : " en al menos una condición"}: ${lista}.`;
+      return `${["", "Un elemento tiene", "Dos elementos tienen", "Tres elementos tienen", "Cuatro elementos tienen", "Cinco elementos tienen", "Los seis elementos tienen"][v.length]} <code>TRUE</code>${e.union === "no" ? "" : e.union === "y" ? " en las dos condiciones" : " en al menos una condición"}: ${lista}.`;
     },
     codigo: (e, d) => `mi_vector = c(${d.v.map(enR).join(", ")})\n\n${e.modo === "posicion" ? "" : `# Un valor lógico por cada elemento\n${d.dentro}\n\n`}# Elementos seleccionados\nmi_vector[${d.dentro}]${e.falta && e.modo !== "posicion" ? `\n\n# Sin los valores NA\nmi_vector[which(${d.dentro})]` : ""}`,
     pie: "El vector es el del capítulo 2.",
@@ -982,7 +982,7 @@
     estado: { caso: "7", ...Object.fromEntries(INGRESOS.map((v, i) => [`x${i + 1}`, v])) },
     controles: [
       { tipo: "lista", k: "caso", nombre: "Persona", grupos: [[null, CASOS.map((i) => [String(i), `Persona ${i}`])]] },
-      ...CASOS.map((i) => ({ tipo: "rango", k: `x${i}`, nombre: "Ingreso mensual (soles)", min: 0, max: 10000, paso: 100, si: (e) => e.caso === String(i) })),
+      ...CASOS.map((i) => ({ tipo: "rango", k: `x${i}`, nombre: "Ingreso mensual (soles)", completo: `Ingreso mensual (soles), persona ${i}`, min: 0, max: 10000, paso: 100, si: (e) => e.caso === String(i) })),
       { tipo: "acciones", ops: [
         ["Subir el ingreso a 9000", (e, a) => { e.caso = "7"; a.llevar({ x7: 9000 }); }]] },
     ],
@@ -1170,7 +1170,7 @@
     controles: [
       { tipo: "acciones", grupo: "Reparto del ingreso", ops: [["Hogares iguales", (e, a) => a.llevar(enHogares(REPARTOS.iguales))], ["Grupo B", (e, a) => a.llevar(enHogares(REPARTOS.dos))], ["Un solo hogar", (e, a) => a.llevar(enHogares(REPARTOS.extremo))]] },
       { tipo: "opciones", k: "hogar", grupo: "Ingreso de un hogar", nombre: "Hogar", ops: HOGARES5.map((h, i) => [String(i + 1), h]) },
-      ...HOGARES5.map((h, i) => ({ tipo: "rango", k: `h${i + 1}`, nombre: "Ingreso mensual (soles)", min: 0, max: 6000, paso: 100, si: (e) => e.hogar === String(i + 1) })),
+      ...HOGARES5.map((h, i) => ({ tipo: "rango", k: `h${i + 1}`, nombre: "Ingreso mensual (soles)", completo: `Ingreso mensual (soles), hogar ${h}`, min: 0, max: 6000, paso: 100, si: (e) => e.hogar === String(i + 1) })),
       { tipo: "acciones", ops: [["Pasar 200 soles del mayor al menor", (e, a) => {
         const v = HOGARES5.map((_, i) => e[`h${i + 1}`]), alto = v.indexOf(Math.max(...v)), bajo = v.indexOf(Math.min(...v)), monto = Math.min(200, 50 * Math.floor((v[alto] - v[bajo]) / 100));
         if (monto > 0) a.llevar({ [`h${alto + 1}`]: v[alto] - monto, [`h${bajo + 1}`]: v[bajo] + monto });

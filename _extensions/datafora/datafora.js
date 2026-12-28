@@ -361,7 +361,7 @@
     const piezas = base.controles.map((c, i) => {
       const cid = `${id}-c${i}`;
       if (c.tipo === "rango") {
-        const el = crear("div", "df-campo", `<label for="${cid}">${c.nombre}</label><output for="${cid}"></output><input type="range" id="${cid}">`);
+        const el = crear("div", "df-campo", `<label for="${cid}">${c.nombre}</label><output for="${cid}"></output><input type="range" id="${cid}"${c.completo ? ` aria-label="${c.completo}"` : ""}>`);
         const [, salida, entrada] = el.children;
         entrada.addEventListener("input", () => cambiar(c.k, Number(entrada.value), AL_MOVER));
         let puesto = "";
@@ -522,7 +522,7 @@
         g.cifras = otra.cifras(g.estado, d);
         g.dibujo = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${dentro(svg, ancho).replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
       }
-      const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.nombre, leido(c, g.estado), leido(c, estado)]);
+      const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.completo || c.nombre, leido(c, g.estado), leido(c, estado)]);
       const antes = new Map(g.cifras.map(([n, v]) => [n, v])), ahora = new Map(actuales.map(([n, v]) => [n, v]));
       const resultados = [...new Set([...antes.keys(), ...ahora.keys()])].map((n) => [n, antes.get(n) ?? "\u2013", ahora.get(n) ?? "\u2013"]);
       const filas = (titulo, lista) => (lista.length ? `<tbody><tr><th colspan="3" scope="colgroup">${titulo}</th></tr>${lista.map(([n, a, b]) => `<tr${a === b ? "" : ' class="df-distinto"'}><th scope="row">${n}</th>${[a, b].map((v) => `<td${sinEtiquetas(v).length < 14 ? ' class="df-corto"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody>` : "");

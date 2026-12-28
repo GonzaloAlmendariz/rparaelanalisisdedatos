@@ -614,9 +614,9 @@
   SIMS["valor-z"] = {
     estado: { a: 15, ma: 12, sa: 2, b: 16, mb: 14, sb: 3 },
     controles: CURSOS.flatMap((curso, i) => { const q = "ab"[i]; return [
-      { tipo: "rango", k: q, grupo: curso, nombre: "Nota del estudiante", ...NOTA, fmt: enNota },
-      { tipo: "rango", k: `m${q}`, nombre: "Media del curso (\u03bc)", min: 8, max: 17, paso: 0.5, fmt: enNota },
-      { tipo: "rango", k: `s${q}`, nombre: "Desviación estándar (\u03c3)", min: 1, max: 4, paso: 0.5, fmt: enNota }]; }),
+      { tipo: "rango", k: q, grupo: curso, nombre: "Nota del estudiante", completo: `Nota del estudiante, ${curso}`, ...NOTA, fmt: enNota },
+      { tipo: "rango", k: `m${q}`, nombre: "Media del curso (\u03bc)", completo: `Media del curso (\u03bc), ${curso}`, min: 8, max: 17, paso: 0.5, fmt: enNota },
+      { tipo: "rango", k: `s${q}`, nombre: "Desviación estándar (\u03c3)", completo: `Desviación estándar (\u03c3), ${curso}`, min: 1, max: 4, paso: 0.5, fmt: enNota }]; }),
     calcular(e) {
       const uno = (x, m, s) => ({ x, m, s, z: (x - m) / s, p: E.pnorm((x - m) / s) });
       return { q: [uno(e.a, e.ma, e.sa), uno(e.b, e.mb, e.sb)] };

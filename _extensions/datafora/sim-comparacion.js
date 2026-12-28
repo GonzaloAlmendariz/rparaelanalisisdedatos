@@ -189,7 +189,7 @@
     cifras: (e, d) => [["Estudios significativos", `${num(d.cuantos)} de 1000`, C.magenta], ["Promedio de los significativos", d.cuantos ? horas(d.promedioSig) : "Ninguno"], ["Promedio de todos", horas(d.promedio)]],
     lectura(e, d) {
       if (!e.dif) return `No hay diferencia en la población. Aun así, ${num(d.cuantos)} de los mil estudios son significativos por azar, unos a favor de un grupo y otros a favor del otro.`;
-      const contra = d.contrarios ? ` ${plural(d.contrarios, "estudio significativo tiene", "estudios significativos tienen")} incluso el signo contrario.` : "";
+      const contra = d.contrarios ? ` Además, ${plural(d.contrarios, "estudio significativo tiene", "estudios significativos tienen")} el signo contrario al real.` : "";
       return d.veces < 1.1 ? `Con ${num(e.n)} personas por grupo, casi todos los estudios detectan la diferencia y el promedio de los significativos es parecido al real.`
         : `Con ${num(e.n)} personas por grupo, la diferencia promedio de los estudios significativos es de ${horas(d.promedioSig)}: ${num(d.veces, 1)} veces la real.${contra}`;
     },
