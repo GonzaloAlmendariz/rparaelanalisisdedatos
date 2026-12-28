@@ -222,6 +222,12 @@ main.content .datafora .df-reto-tipo, .datafora .df-reto-tipo { margin-bottom: 4
 .df-rotulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .df-discreto { min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--df-r-capsula); background: var(--df-hondo); color: var(--df-tinta); font: inherit; font-size: var(--df-t-apoyo); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease-out; }
 .df-discreto:hover { background: var(--df-malla); }
+.df-ejemplos { display: grid; gap: 6px; }
+.datafora .df-ejemplos .df-sobre { margin-bottom: 4px; font-size: var(--df-t-control); font-weight: 500; color: var(--df-tinta); }
+.df-ejemplo { min-height: var(--df-alto); padding: 7px 16px; border: 1.5px solid transparent; border-radius: 19px; background: var(--df-hondo); color: var(--df-tinta); font: inherit; font-size: var(--df-t-control); line-height: 1.35; text-align: left; cursor: pointer; transition: background-color 160ms ease-out; }
+.df-ejemplo:hover { background: #fff; }
+.df-ejemplo[aria-pressed="true"] { border-color: var(--df-tinta); background: #fff; font-weight: 600; }
+.datafora[data-modo="retos"] .df-ejemplos { display: none; }
 .df-final { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Código en R */
@@ -469,7 +475,7 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
   .df-campo input[type="range"] { height: 44px; }
   .df-campo input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; }
   .df-campo select { height: 44px; font-size: 16px; }
-  .df-marcar label, .df-codigo summary, .df-discreto { min-height: 44px; }
+  .df-marcar label, .df-codigo summary, .df-discreto, .df-ejemplo { min-height: 44px; }
   .datafora a.df-enlace { min-height: 44px; }
 }
 /* Contraste alto del sistema: los colores que informan se conservan y lo elegido lleva los de selección */
@@ -478,7 +484,8 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
   .df-color, .df-tramos i, .df-campo input[type="range"] { forced-color-adjust: none; }
   .df-campo input[type="range"]::-webkit-slider-runnable-track { border: 1px solid CanvasText; }
   .df-opciones input:checked + span, .df-pestanas button[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .df-discreto { border: 1px solid ButtonText; }
+  .df-discreto, .df-ejemplo { border: 1px solid ButtonText; }
+  .df-ejemplo[aria-pressed="true"] { border: 3px solid Highlight; }
 }
 /* En papel queda el resultado: título, cifras, gráfico, leyenda, valores elegidos y lectura */
 .df-papel { display: none; }

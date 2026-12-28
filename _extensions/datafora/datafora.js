@@ -424,6 +424,20 @@
       }
       seccion.append(p.el);
     }
+    // En la página de la Datáfora, dos ejemplos llevan a resultados que conviene comparar. En los capítulos los ofrece resultados.js
+    const ejemplos = JSON.parse(caja.dataset.ejemplos || "[]").map(([nombre, consulta]) => {
+      const boton = crear("button", "df-ejemplo", nombre), valores = leerValores(base, consulta), claves = Object.keys(valores).filter((k) => k !== "semilla");
+      boton.type = "button";
+      boton.addEventListener("click", () => { olvidar(); tocado = true; cortar(); Object.assign(estado, valores); pintar(AL_ELEGIR); });
+      return { boton, poner() { boton.setAttribute("aria-pressed", String(claves.every((k) => estado[k] === valores[k]))); } };
+    });
+    if (ejemplos.length) {
+      const bloque = crear("div", "df-ejemplos", `<p class="df-sobre" id="${id}-ejemplos">Ejemplos</p>`);
+      bloque.setAttribute("role", "group");
+      bloque.setAttribute("aria-labelledby", `${id}-ejemplos`);
+      bloque.append(...ejemplos.map((x) => x.boton));
+      mandos.prepend(bloque);
+    }
     const inicial = crear("button", "df-discreto", "Restablecer valores");
     reversible(inicial, () => { tocado = false; Object.assign(estado, base.estado); });
     const enlazar = crear("button", "df-discreto", "Copiar enlace"), final = crear("div", "df-final");
@@ -570,6 +584,7 @@
       ponerCifras(sim.cifras(e, d));
       inicial.hidden = !(deshacer && deshacer.boton === inicial) && !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
       for (const p of piezas) { p.el.hidden = Boolean(p.c.si && !p.c.si(estado)); if (!p.el.hidden) p.poner(); }
+      ejemplos.forEach((x) => x.poner());
       clearTimeout(voz);
       // El texto y el código se escriben cuando el movimiento termina
       if (cuadro) return;
@@ -853,7 +868,7 @@
       } else {
         if (!cajas[s.id]) {
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
-          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", imagen: `${imagenes}${s.imagen}.webp`, ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
+          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", imagen: `${imagenes}${s.imagen}.webp`, ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.ejemplos ? { ejemplos: JSON.stringify(s.ejemplos) } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
           bloque.append(caja, pie);
           cajas[s.id] = bloque;

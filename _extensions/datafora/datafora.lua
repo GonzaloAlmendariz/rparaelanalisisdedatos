@@ -189,10 +189,16 @@ local function descripcion(s)
     s.titulo, v[1][1], v[2][1])
 end
 
--- Los valores de los dos resultados van en el bloque: resultados.js los ofrece bajo la explicación
-local function web(s)
+-- Rótulo y valores de los dos resultados, para los botones que llevan a ellos
+local function ejemplos(s)
   local v = {}
   for i, r in ipairs(resultados(s)) do v[i] = { r[1], consulta(r[2]) } end
+  return v
+end
+
+-- Los valores de los dos resultados van en el bloque: resultados.js los ofrece bajo la explicación
+local function web(s)
+  local v = ejemplos(s)
   return pandoc.RawBlock("html", string.format(
     '<section class="datafora" id="datafora-%s" data-sim="%s" data-titulo="%s" data-resultados="%s">' ..
     '<p>Datáfora interactiva: %s. Esta simulación necesita JavaScript.</p></section>',
@@ -289,7 +295,7 @@ local function panel_web()
   local lista = {}
   for _, s in ipairs(SIMULACIONES) do
     lista[#lista + 1] = { id = s.id, titulo = s.titulo, capitulo = s.capitulo,
-      resumen = s.resumen, imagen = s.imagen, enlace = s.pagina .. ".html#datafora-" .. s.id }
+      resumen = s.resumen, imagen = s.imagen, enlace = s.pagina .. ".html#datafora-" .. s.id, ejemplos = ejemplos(s) }
   end
   return pandoc.RawBlock("html",
     '<div class="datafora-panel"><script type="application/json">' .. quarto.json.encode(lista) ..
