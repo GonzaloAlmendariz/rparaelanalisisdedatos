@@ -169,6 +169,7 @@ ii) La matriz de correlaciones, para ver si las preguntas de cada tema se relaci
 
 iii) Faltan el tamaño de las dos muestras y un intervalo de confianza para la diferencia. Una décima puede deberse al azar del muestreo. También hay que comprobar que las preguntas y la forma de aplicar la encuesta fueron las mismas en los dos años.
 
-iv) Una redacción posible:
+iv) Dos ejemplos. En las zonas con menos horas de recojo de basura, el puntaje de limpieza debería ser más bajo. Y quienes calificaron bien la última gestión que hicieron en la municipalidad deberían tener un puntaje más alto en trámites. Si ninguna de las dos relaciones apareciera, habría que revisar las preguntas. También sirve comprobar que el índice se relacione poco con algo distinto, como la opinión sobre el gobierno nacional.
+v)  Una redacción posible:
 
 > Construimos un índice de satisfacción ciudadana con 25 preguntas sobre limpieza, seguridad, trámites y áreas verdes (alfa de Cronbach de 0.88). Como los temas son distintos, presentamos también el resultado de cada uno. El índice general fue de 3.4 puntos este año y de 3.3 el anterior. Sin el intervalo de confianza de esa diferencia, no podemos afirmar que la satisfacción haya cambiado.

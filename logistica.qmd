@@ -367,6 +367,38 @@ Los aciertos tampoco se reparten por igual. Entre quienes votarían No, clasific
 
 Ahora junta los dos resultados. El modelo está bien calibrado y, sin embargo, se equivoca con casi cuatro de cada diez personas. No hay contradicción. **Describe bien a los grupos y predice mal a los individuos**, porque dos personas del mismo sexo, edad y educación pueden votar distinto. En las ciencias sociales es lo habitual, y suele bastar cuando el objetivo es entender cómo se distribuye una opinión.
 
+### Capacidad para distinguir las respuestas
+
+Los aciertos cambian con el punto de corte. ¿Hay una medida que no dependa de él? Podemos revisar todos los cortes posibles y anotar en cada uno la sensibilidad y la especificidad. El resultado es la **curva ROC** (*receiver operating characteristic*).
+
+```{r}
+#| label: fig-roc
+#| fig-cap: "Curva ROC del modelo con edad, sexo y educación. Los puntos marcan los cortes de 0.4, 0.5 y 0.6"
+#| fig-alt: 'Curva que sube desde la esquina inferior izquierda hasta la superior derecha, por encima de la diagonal pero no lejos de ella. Con el corte de 0.4 la sensibilidad es 81 %, con 0.5 es 56 % y con 0.6 es 35 %.'
+#| fig-asp: 0.8
+#| fig-width: 4.2
+#| out-width: "80%"
+#| echo: false
+fig_roc(voto$voto_si, fitted(modelo_voto))
+```
+
+En la @fig-roc, con el corte de 0.4 el modelo encuentra al 81% de quienes votarían Sí, pero clasifica mal al 62% de quienes votarían No. Con el corte de 0.6 ocurre lo contrario. Un modelo que asignara las probabilidades al azar seguiría la diagonal, y uno que distinguiera sin errores llegaría a la esquina superior izquierda.
+
+El **área bajo la curva** (AUC) resume el gráfico en un número, y tiene una lectura sencilla: **si elegimos al azar a una persona que votaría Sí y a otra que votaría No, es la probabilidad de que el modelo asigne un valor más alto a la primera** [@hanley1982meaning]. La podemos calcular tal como suena, comparando todas las parejas:
+
+```{r}
+p_si = fitted(modelo_voto)[voto$voto_si == 1]
+p_no = fitted(modelo_voto)[voto$voto_si == 0]
+
+# outer() resta cada valor de p_no a cada valor de p_si
+diferencias = outer(p_si, p_no, "-")
+
+# Los empates cuentan como medio acierto
+mean(diferencias > 0) + mean(diferencias == 0) / 2
+```
+
+El modelo ordena bien al 64.9% de las parejas. Al azar sería el 50%, así que la edad, el sexo y la educación ayudan a distinguir el voto, aunque no mucho. El AUC tiene un límite que conviene recordar: **solo mide el orden**. Si dividiéramos entre dos todas las probabilidades, el AUC sería el mismo y el modelo estaría mal calibrado. Por eso se informan las dos cosas.
+
 ### Una variable que explica demasiado
 
 Alguien podría proponer que incluyamos `statuquo`, la escala de apoyo a la situación política. Veamos qué pasa:
@@ -378,7 +410,7 @@ modelo_statuquo = glm(voto_si ~ statuquo + edad + sexo + educacion,
 mean((fitted(modelo_statuquo) > 0.5) == voto$voto_si)
 ```
 
-Los aciertos suben al 92.8%. ¿Es entonces un mejor modelo? Para predecir el voto, sí. Para entenderlo, piensa en qué mide esa variable. Estar de acuerdo con la situación política y votar para que continúe son casi la misma opinión, preguntada dos veces. Al controlar por ella, el coeficiente de la edad queda prácticamente en cero, y no porque la edad carezca de relación con el voto. Comparar a personas con el mismo apoyo a la situación política elimina buena parte de lo que las diferenciaba. **Un porcentaje alto de aciertos no indica que el modelo responda tu pregunta.**
+Los aciertos suben al 92.8% y el AUC, a 0.97. ¿Es entonces un mejor modelo? Para predecir el voto, sí. Para entenderlo, piensa en qué mide esa variable. Estar de acuerdo con la situación política y votar para que continúe son casi la misma opinión, preguntada dos veces. Al controlar por ella, el coeficiente de la edad queda prácticamente en cero, y no porque la edad carezca de relación con el voto. Comparar a personas con el mismo apoyo a la situación política elimina buena parte de lo que las diferenciaba. **Un porcentaje alto de aciertos no indica que el modelo responda tu pregunta.**
 
 ### Supuestos
 
@@ -658,7 +690,7 @@ La **regresión logística** modela la probabilidad de una respuesta con dos val
 
 Las **odds** son el cociente entre la probabilidad de que un evento ocurra y la de que no ocurra. Al aplicar `exp()` a un coeficiente se obtiene la **razón de odds**, que indica por cuánto se multiplican las odds cuando la variable aumenta una unidad, manteniendo constantes las demás. Un valor de 1 indica que no hay diferencia. La razón de odds no es un cociente de probabilidades, y un mismo valor puede corresponder a cambios de probabilidad muy distintos según el punto de partida. Por eso conviene presentar también las probabilidades estimadas o los **efectos marginales promedio**, en puntos porcentuales.
 
-Los coeficientes se estiman por **máxima verosimilitud**. Para evaluar el modelo se comparan devianzas, se contrastan las probabilidades estimadas con las observadas y se revisa la clasificación de los casos. El porcentaje de aciertos se compara siempre con el que se obtendría al asignar a todos la respuesta más frecuente. Un modelo puede describir bien a los grupos y predecir mal a los individuos.
+Los coeficientes se estiman por **máxima verosimilitud**. Para evaluar el modelo se comparan devianzas, se contrastan las probabilidades estimadas con las observadas y se revisa la clasificación de los casos. El **AUC** indica qué tan bien ordena el modelo a las personas, sin depender de un punto de corte. El porcentaje de aciertos se compara siempre con el que se obtendría al asignar a todos la respuesta más frecuente. Un modelo puede describir bien a los grupos y predecir mal a los individuos.
 
 Cuando la respuesta tiene más de dos categorías ordenadas, la **regresión logística ordinal** analiza todos los cortes a la vez y supone que las razones de odds son las mismas en cada uno. Ese supuesto se revisa ajustando una regresión por corte y comparando los porcentajes estimados con los observados.
 
@@ -733,7 +765,7 @@ predict(modelo, newdata = data.frame(edad = 25))
 i)  Con todas las personas que respondieron la pregunta sobre el voto, crea la variable `indeciso`, con valor 1 si `vote == "U"` y 0 en los demás casos. ¿Qué porcentaje estaba indeciso?
 ii) Ajusta un modelo con la edad, el sexo y la educación. Presenta las razones de odds con sus intervalos.
 iii) Calcula la diferencia entre mujeres y hombres en puntos porcentuales.
-iv) ¿Cuántos casos clasifica bien con un punto de corte de 0.5? ¿Sirve ese porcentaje para valorar el modelo?
+iv) ¿Cuántos casos clasifica bien con un punto de corte de 0.5? ¿Sirve ese porcentaje para valorar el modelo? Calcula también el AUC.
 v)  Escribe un párrafo de cinco o seis oraciones para una persona que no conoce la regresión logística. Explica qué relación tiene este resultado con la diferencia entre la encuesta y el plebiscito, y qué no se puede afirmar.
 
 ### Revisión {.unnumbered .unlisted}
