@@ -821,6 +821,12 @@ ggplot(base, aes(x, y)) +
 
 No te preocupes si esto resulta particularmente complejo, lo es. Intenta entender y poner en práctica los siguientes ejemplos.
 
+La siguiente simulación usa los mismos datos de esos ejemplos: las alturas de los hombres adultos de una región, con una media de 175 cm y una desviación estándar de 10 cm. Mueve la altura y observa cómo cambia el área del gráfico superior y, con ella, el punto del gráfico inferior. Después elige *Cuantil* para hacer el camino inverso.
+
+{{< datafora funciones-probabilidad >}}
+
+La probabilidad acumulada hasta 180 cm es de 69.15%. Con el cuantil se parte de la probabilidad: al 90% le corresponde una altura de 187.82 cm. En R, `pnorm()` recibe una altura y devuelve una probabilidad, y `qnorm()` recibe una probabilidad y devuelve una altura.
+
 Como ya sabes, la distribución normal describe fenómenos continuos simétricos. En la vida real, puede modelar características como la **altura de las personas**.
 
 Imaginemos que las alturas de los hombres adultos en una región siguen una distribución normal con media de 175 cm y desviación estándar de 10 cm.
