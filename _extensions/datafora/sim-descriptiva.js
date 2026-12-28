@@ -11,6 +11,7 @@
   const INGRESO_REAL = 1800, MAX_RESPUESTAS = 200;
   SIMS.medicion = {
     estado: { fuera: 500, varia: 20, n: 40, semilla: 8 },
+    miniatura: { varia: 160, n: 100 },
     controles: [
       { tipo: "acciones", nombre: "Pregunta", ops: [
         ["Todos los trabajos", (e, a) => a.llevar({ fuera: 0, varia: 20 }), "¿Cuánto ganó el mes pasado en todos sus trabajos?"],
