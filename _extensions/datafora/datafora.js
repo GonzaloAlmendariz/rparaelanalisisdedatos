@@ -855,7 +855,7 @@
     const cantidad = (g) => lista.filter((s) => s.capitulo === g).length;
     const mitad = (g) => { const i = grupos.indexOf(g); return cantidad(g) === 2 && [i - 1, i + 1].some((k) => grupos[k] && cantidad(grupos[k]) === 2); };
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
-      <p class="df-presenta">Datáfora interactiva</p><p>Gráficos para practicar los conceptos del libro <a href="index.html">R para el análisis de datos</a>. En cada uno se cambian los valores, se ve el resultado y se copia el código en R. También hay una explicación paso a paso y retos.</p>
+      <p class="df-presenta">Datáfora interactiva</p><p>Gráficos interactivos que acompañan al libro <a href="index.html">R para el análisis de datos</a>. Muestran cómo cambia un resultado cuando cambian los datos o los supuestos, e incluyen el código para repetirlo en R. Cada uno tiene una explicación paso a paso y retos.</p>
       <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
       <div class="df-buscar" role="search"><label for="df-buscar">Buscar un gráfico</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
       <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton df-${tonoDe(g)}" data-ir="${i}">${g}</button>`).join("")}</nav>` +
