@@ -449,6 +449,68 @@
     codigo: (e) => `# Datos de la muestra\nmedia = ${e.media}\ns = ${e.s}\nn = ${e.n}\n\n# Error estándar y estadístico t\nee = s / sqrt(n)\nt = (media - ${e.h0}) / ee\nt\n\n# Valor p, a ambos lados\n2 * pt(-abs(t), df = n - 1)\n\n# Intervalo de confianza de ${Math.round(100 * e.conf)} %\nmedia + c(-1, 1) * qt(${num(1 - (1 - e.conf) / 2, 3)}, df = n - 1) * ee`,
   };
 
+  // Revisión repetida de los datos ------------------------------------------------------------------------------------
+  // Un programa sin efecto: el cambio en el puntaje de cada participante viene de una normal con media 0
+  const CADA = [[0, "Al final"], [50, "Cada 50"], [20, "Cada 20"], [10, "Cada 10"]];
+  // Parte de 200 000 estudios simulados con un valor p menor que 0.05 en alguna revisión, con 100, 200, 300, 400 y 500
+  // participantes. pruebas/exportar.js la vuelve a simular.
+  const ERROR_REVISION = { 0: [0.05, 0.05, 0.05, 0.05, 0.05], 50: [0.083, 0.127, 0.157, 0.178, 0.195], 20: [0.142, 0.195, 0.228, 0.25, 0.268], 10: [0.197, 0.252, 0.285, 0.307, 0.325] };
+  const revisionesDe = (e) => (e.cada ? Array.from({ length: Math.floor(e.max / e.cada) }, (_, i) => (i + 1) * e.cada) : [e.max]);
+  SIMS["revision-repetida"] = {
+    estado: { cada: 20, max: 200, semilla: 6 },
+    controles: [
+      { tipo: "opciones", k: "cada", grupo: "Plan del estudio", nombre: "Revisión de los resultados", ops: CADA },
+      { tipo: "rango", k: "max", nombre: "Participantes previstos", min: 100, max: 500, paso: 100, fmt: (v) => num(v) },
+      { tipo: "acciones", ops: [["Simular otro estudio", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const u = E.azar(e.semilla * 86028121 + 41), datos = [], p = []; let s = 0, c = 0;
+      for (let n = 1; n <= e.max; n++) { const x = 8 * E.rnorm(u); datos.push(x); s += x; c += x * x; if (n >= 5) p.push([n, 2 * E.pt(-Math.abs(s / n) / Math.sqrt((c - s * s / n) / (n - 1) / n), n - 1)]); }
+      const miradas = revisionesDe(e), en = (n) => p[n - 5][1], corte = miradas.find((n) => en(n) < 0.05);
+      return { datos, p, miradas, en, corte, final: en(e.max), error: ERROR_REVISION[e.cada][e.max / 100 - 1], unaVez: 0.05 };
+    },
+    preparar: (e, av) => ({ ...e, cada: av <= 1 ? 0 : 20, max: 200, semilla: 6 }),
+    pasos: [
+      { titulo: "Un programa sin efecto", texto: (e, d) => `Un equipo mide el cambio en el puntaje de ${e.max} participantes. El programa no tiene efecto. Si calcula el valor p solo al final, obtiene ${valorP(d.final)}.` },
+      { titulo: "Los resultados parciales", texto: (e, d) => `La línea muestra el valor p que habría obtenido con cada número de participantes. Sube y baja por azar, y a veces pasa por debajo de 0.05.` },
+      { titulo: "La detención del estudio", texto: (e, d) => d.corte ? `El equipo revisa cada ${e.cada} participantes y se detiene en cuanto el valor p es menor que 0.05. En este estudio ocurre con ${d.corte} participantes: ${valorP(d.en(d.corte))}.` : "" },
+      { titulo: "Muchos estudios iguales", texto: (e, d) => `De cada 1000 estudios de un programa sin efecto, ${num(1000 * d.error)} obtienen un resultado significativo en alguna de las revisiones. Con una sola prueba al final serían ${num(1000 * d.unaVez)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = chico ? 34 : 40, x1 = W - 14, y0 = 34, y1 = y0 + (chico ? 150 : 210), sx = escala(0, e.max, x0, x1);
+      // La raíz cuadrada separa los valores p pequeños, que son los que importan
+      const sy = (v) => y1 - Math.sqrt(v) * (y1 - y0), fin = d.corte && e.cada ? d.corte : e.max, visto = av === undefined ? 1 : p(1, 1.9);
+      let s = barra(x0, sy(0.05), x1 - x0, y1 - sy(0.05), C.magenta, 'fill-opacity="0.13" rx="0"');
+      s += [0.05, 0.25, 0.5, 1].map((v) => linea(x0, sy(v), x1, sy(v), v === 0.05 ? C.magenta : C.suave, v === 0.05 ? 1.4 : 1, v === 0.05 ? 'stroke-dasharray="5 4"' : "") + texto(x0 - 6, sy(v) + 4, String(v), "end")).join("") + texto(0, y0 - 18, "Valor p", "start", 'class="df-eje"');
+      s += ejeX(sx, y1, "Participantes", { lista: Array.from({ length: 5 }, (_, i) => (i + 1) * e.max / 5) });
+      const puntos = d.p.map(([n, v]) => [sx(n), sy(v)]), hasta = Math.max(2, Math.round(puntos.length * visto)), corte = fin - 4;
+      s += capa(av === undefined ? 0.4 : 0.4 * p(1, 1.3), camino(puntos.slice(0, hasta), C.gris, 1.6));
+      s += capa(p(2, 2.3), camino(puntos.slice(0, Math.max(2, Math.round(corte * p(2, 2.8)))), C.azul, 2.6));
+      // Las revisiones, hasta la que detiene el estudio
+      const ver = av === undefined || av > 2 ? d.miradas.filter((n) => n <= fin && n <= 5 + corte * p(2, 2.8)) : av <= 1 ? [e.max] : [];
+      s += capa(1, ver.map((n) => { const si = d.en(n) < 0.05; return punto(sx(n), sy(d.en(n)), si ? (chico ? 6 : 7.5) : ver.length > 25 ? 2.8 : chico ? 3.8 : 5, si ? C.magenta : C.azul, si ? 'stroke="#fff" stroke-width="2"' : ""); }).join(""));
+      if (d.corte && ver.includes(fin)) {
+        // En la franja, al lado del punto: ahí casi no pasa la línea
+        const izq = sx(fin) > W * 0.55, h = 'font-weight="600" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:5px"';
+        s += texto(sx(fin) + (izq ? -14 : 14), y1 - 9, `${e.cada ? "Se detiene" : "Significativo"} con ${fin}`, izq ? "end" : "start", h);
+      }
+      // Todos los estudios
+      const by = y1 + (chico ? 84 : 88), cada = chico ? 40 : 44, h = chico ? 13 : 16, sb = escala(0, 0.4, 4, W - 60);
+      let q = texto(0, by - 20, chico ? "Resultados significativos por azar" : `Estudios de un programa sin efecto que obtienen un resultado significativo`, "start", 'class="df-eje"');
+      [["Una prueba al final", d.unaVez, C.gris], ...(e.cada ? [[`Revisiones cada ${e.cada} participantes`, d.error, C.magenta]] : [])].forEach(([n, v, c], i) => { const y = by + i * cada; q += texto(0, y + 4, `${n}: ${pct(v)}`, "start", 'font-weight="600"') + barra(4, y + 11, (sb(v) - 4) * p(3, 3.8), h, c, 'rx="3"'); });
+      s += capa(p(3, 3.3), q);
+      return { alto: by + 2 * cada - 4, svg: s };
+    },
+    leyenda: (e) => [[C.azul, "Revisión"], [C.magenta, "Revisión con <i>p</i> &lt; 0.05"], ...(e.cada ? [[C.gris, "Si el estudio continuara", "solid"]] : [])],
+    cifras: (e, d) => [["Revisiones previstas", num(d.miradas.length)], ["Valor p al final", valorP(d.final)], ["Error tipo I", pct(d.error), C.magenta]],
+    lectura(e, d) {
+      const uno = !e.cada ? `El valor p se calcula una sola vez, con ${num(e.max)} participantes: ${valorP(d.final)}.` : d.corte ? `El estudio se detiene con ${num(d.corte)} participantes, porque el valor p es ${valorP(d.en(d.corte))}.${d.corte < e.max ? ` Con los ${num(e.max)} previstos habría sido ${valorP(d.final)}.` : ""}` : `Ninguna de las ${num(d.miradas.length)} revisiones da un valor p menor que 0.05, y el estudio llega a ${num(e.max)} participantes.`;
+      return `${uno} El programa no tiene efecto, y con este plan ${pct(d.error)} de los estudios concluye que sí lo tiene.`;
+    },
+    codigo: (e) => `revisiones = ${e.cada ? `seq(${e.cada}, ${e.max}, by = ${e.cada})` : e.max}\n\n# Un estudio de un programa sin efecto\ncambio = rnorm(${e.max}, mean = 0, sd = 8)\nsapply(revisiones, function(n) t.test(cambio[1:n])$p.value)\n\n# Estudios con un valor p menor que 0.05 en alguna revisión\nsignificativo = replicate(1000, {\n  cambio = rnorm(${e.max}, mean = 0, sd = 8)\n  p = sapply(revisiones, function(n) t.test(cambio[1:n])$p.value)\n  any(p < 0.05)\n})\nmean(significativo)`,
+    pie: "Los datos son simulados. En cada revisión se hace una prueba t con los participantes que hay hasta ese momento.",
+  };
+
   // Tipos de error -----------------------------------------------------------------------------------------
   const APOYO0 = 0.6, TOPE_ERRORES = 10000;
   SIMS["tipos-error"] = {

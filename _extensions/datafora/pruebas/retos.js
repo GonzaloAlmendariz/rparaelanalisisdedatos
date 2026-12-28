@@ -39,6 +39,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomia
   "intervalos-confianza": [,{n:1050},{nivel:.8,total:1000}],
   "valor-p": [,{obs:.55,n:450},{total:1000}],
   "distribucion-t": [, { n: 20 }, { conf: 0.99, n: 20 }],
+  "revision-repetida": [, { cada: 10, max: 400 }, { cada: 0, max: 500 }],
   "intervalo-prueba": [, { n: 200 }, { h0: 2.03 }],
   "tipos-error": [,{n:150},{n:300,alfa:.045},,{h1:.6,total:1000}],
 "tamano-muestra": [, { margen: 0.035 }, { objetivo: "comparar", dif: 0.05 }],
@@ -90,5 +91,9 @@ for (const id in RETOS) RETOS[id].forEach((r, i) => {
   if (cumple({ ...inicio })) fallas.push(`${id} ${i + 1}: ya está resuelto al inicio`);
   if (!cumple({ ...inicio, ...S[id][i] })) fallas.push(`${id} ${i + 1}: no se logra`);
 });
+// La respuesta correcta no se debe adivinar por su lugar
+const lugares = [0, 0, 0], preguntas = Object.values(RETOS).flat().filter((r) => r.ops && !r.caso);
+preguntas.forEach((r) => lugares[r.correcta]++);
+if (Math.max(...lugares) > 0.45 * preguntas.length) fallas.push(`las respuestas correctas se concentran en un lugar: ${lugares}`);
 if (fallas.length) { console.error(fallas.join("\n")); process.exit(1); }
 console.log(`${total} retos comprobados`);
