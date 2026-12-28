@@ -260,7 +260,9 @@ mjx-container:not([display="true"]) { line-height: 0; }
 .page-navigation .nav-page-text { display: flex; margin: 0; padding: 0; }
 .page-navigation .chapter-title { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
 @media (max-width: 480px) { .page-navigation { gap: 10px; } .page-navigation .pagination-link { padding: 12px 14px; } .page-navigation .nav-page-text { font-size: .95rem; } }
-.page-navigation .nav-page-next .nav-page-text { justify-content: flex-end; }
+.page-navigation .nav-page-next .nav-page-text { display: block; } /* el número queda junto a su título */
+.page-navigation .nav-page-next .chapter-number { margin-right: -.25em; }
+.page-navigation .nav-page-next .chapter-title { hyphens: manual; }
 
 /* ---------- Botones y página de inicio ---------- */
 .boton { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 1px solid $linea-control; border-radius: 9px; background: #fff; color: $tinta; font-size: .9rem; font-weight: 500; line-height: 1.3; text-decoration: none !important; }
