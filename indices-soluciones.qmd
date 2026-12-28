@@ -8,7 +8,6 @@ execute:
 #| include: false
 source("estilos/configurar.R")
 library(tidyverse)
-escala_01 = function(x) (x - min(x)) / (max(x) - min(x))
 ```
 
 # Respuestas del capítulo de construcción de índices {.unnumbered}
@@ -72,6 +71,10 @@ En el capítulo las invertimos para que un valor alto significara estabilidad. S
 **8.** La mortalidad infantil va en la dirección contraria a los otros dos indicadores. Tal como está, el índice premia a los países donde mueren más niños. Hay que restarla de 1:
 
 ```{r}
+escala_01 = function(x) {
+  (x - min(x)) / (max(x) - min(x))
+}
+
 europa = carData::UN %>% 
   rownames_to_column("pais") %>% 
   filter(region == "Europe") %>% 
