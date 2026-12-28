@@ -700,7 +700,7 @@ Sabiendo que:
 
 $$ \text{Nivel de confianza} = 1 - \alpha $$
 
-El nivel de significancia $\alpha$ nos dice cuánto estamos dispuestos a aceptar el riesgo de cometer un **Error Tipo I** (rechazar $H_0$ cuando en realidad es cierta). Si elegimos $\alpha = 0.05$, estamos definiendo que solo el 5% de los valores más extremos de la distribución nula serán considerados "demasiado improbables" bajo $H_0$.
+El nivel de significancia $\alpha$ nos dice cuánto estamos dispuestos a aceptar el riesgo de cometer un **Error Tipo I** (rechazar $H_0$ cuando en realidad es cierta). Si elegimos $\alpha = 0.05$, estamos definiendo que solo el 5% de los valores más extremos de la distribución nula serán considerados "demasiado improbables" bajo $H_0$. Usar 5% es una convención que se difundió con los trabajos de Ronald Fisher en la década de 1920 [@cowles1982origins], y no una propiedad de los datos.
 
 Por ejemplo, si elegimos un nivel de confianza del **95%**, significa que aceptamos un **5% de riesgo** de cometer un **Error Tipo I** (rechazar $H_0$ cuando en realidad es cierta). Esto implica que el **nivel de significancia** en este caso es:
 
@@ -1210,7 +1210,7 @@ Las encuestas nacionales suelen seleccionar a las personas por etapas, por ejemp
 
 **Tamaño suficiente de la muestra**
 
-Recordarás que una muestra pequeña puede introducir una alta variabilidad en las estimaciones, lo que dificulta obtener resultados confiables. El Teorema del Límite Central (TLC) permite que la distribución muestral sea aproximadamente normal, pero esto solo es válido cuando el tamaño de la muestra es suficientemente grande. En general, se recomienda que ($n > 30$) para confiabilidad en análisis basados en el TLC. Ese número es una referencia y no un límite exacto: con datos casi simétricos puede bastar una muestra menor, y con datos muy asimétricos puede hacer falta una bastante mayor. Para proporciones, cada categoría debe tener al menos cinco observaciones para asegurar una buena aproximación. Si el tamaño de la muestra es insuficiente, los resultados pueden ser demasiado inestables.
+Recordarás que una muestra pequeña puede introducir una alta variabilidad en las estimaciones, lo que dificulta obtener resultados confiables. El Teorema del Límite Central (TLC) permite que la distribución muestral sea aproximadamente normal, pero esto solo es válido cuando el tamaño de la muestra es suficientemente grande. En general, se recomienda que ($n > 30$) para confiabilidad en análisis basados en el TLC. Ese número es una referencia y no un límite exacto: con datos casi simétricos puede bastar una muestra menor, y con datos muy asimétricos puede hacer falta una bastante mayor. Para proporciones, cada categoría debe tener al menos cinco observaciones para asegurar una buena aproximación, y algunos manuales piden diez [@cetinkaya2021modern]. Si el tamaño de la muestra es insuficiente, los resultados pueden ser demasiado inestables.
 
 **Normalidad de la Distribución**
 

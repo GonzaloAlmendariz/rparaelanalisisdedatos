@@ -565,7 +565,7 @@ df %>%
 
 En el análisis de datos reales, lidiar con valores perdidos es inevitable. Ya sea por errores en la recolección, datos incompletos o fallas de ingreso, siempre es necesario diagnosticar y decidir cómo abordarlos.
 
-El paquete `naniar` facilita la visualización y exploración de patrones de `NA` en un conjunto de datos. Permite entender en qué columnas se concentran los valores faltantes y si hay patrones comunes entre ellos.
+El paquete `naniar` [@naniar] facilita la visualización y exploración de patrones de `NA` en un conjunto de datos. Permite entender en qué columnas se concentran los valores faltantes y si hay patrones comunes entre ellos.
 
 ```{r}
 library(naniar)
@@ -632,8 +632,8 @@ Este paquete nos permite aplicar un algoritmo de imputación. Por ejemplo, para 
 imputado = mice(df, m = 1, method = "pmm", seed = 123)
 ```
 
--   `m = 1`: número de conjuntos de datos imputados. Se puede aumentar si se desea evaluar incertidumbre.
--   `method = "pmm"`: *predictive mean matching*, útil para imputar variables numéricas.
+-   `m = 1`: número de conjuntos de datos imputados. Con uno solo, los análisis posteriores tratan los valores imputados como si se hubieran observado y subestiman la incertidumbre. Para sacar conclusiones conviene usar varios, por ejemplo `m = 5`, y combinar los resultados [@vanbuuren2011mice].
+-   `method = "pmm"`: *predictive mean matching*, útil para imputar variables numéricas. Reemplaza cada valor perdido por uno observado en un caso con una predicción parecida.
 -   `seed`: asegura que los resultados sean reproducibles.
 
 Una vez realizado el proceso, se extrae el conjunto de datos completo con:
@@ -642,7 +642,7 @@ Una vez realizado el proceso, se extrae el conjunto de datos completo con:
 df = complete(imputado)
 ```
 
-Con esto, se preservan todas las observaciones, pero con los valores faltantes sustituidos por predicciones consistentes con la estructura de los datos. Este método es especialmente útil cuando hay varias variables correlacionadas o cuando perder datos no es una opción que podamos costear.
+Con esto, se preservan todas las observaciones, pero con los valores faltantes sustituidos por valores consistentes con la estructura de los datos. Este método es especialmente útil cuando hay varias variables correlacionadas o cuando perder datos no es una opción que podamos costear.
 
 ```{r}
 #| label: fig-na-imputados
@@ -1234,7 +1234,7 @@ ggplot(gm_07, aes(x = continent,
 
 2.  `viridis`
 
-`viridis` ofrece escalas de color perceptualmente uniformes, es decir, los colores cambian de manera coherente incluso para personas con discapacidad visual o en impresión en blanco y negro. Estas paletas fueron desarrolladas originalmente para Python y se adaptaron a R.
+`viridis` ofrece escalas de color perceptualmente uniformes, es decir, los colores cambian de manera coherente incluso para personas con daltonismo o en impresión en blanco y negro [@viridis]. Estas paletas fueron desarrolladas originalmente para Python y se adaptaron a R.
 
 -   Las funciones principales son: `scale_fill_viridis_d()` para variables categóricas y `scale_fill_viridis_c()` para variables continuas.
 -   Los argumentos más importantes son:

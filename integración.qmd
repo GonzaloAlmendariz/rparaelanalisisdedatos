@@ -158,7 +158,7 @@ Un ejemplo interesante es el caso de la **Encuesta Nacional de Hogares (Enaho)*
 
 ### Importación
 
-Los archivos que utilizaremos a lo largo de este libro están disponibles en la **carpeta de archivos del libro**, la cual se recomienda descargar y guardar en una **carpeta de trabajo** en tu computadora. Para seguir los ejemplos en este capítulo, asegúrate de tener los archivos en tu carpeta de trabajo y configurar tu directorio de trabajo, como vimos en el capítulo 2. Los datos están dentro de una subcarpeta llamada `datos`, por eso verás rutas como `"datos/encuesta.csv"`.
+Los archivos que utilizaremos a lo largo de este libro están disponibles en la **carpeta de archivos del libro**, la cual se recomienda descargar y guardar en una **carpeta de trabajo** en tu computadora. Para seguir los ejemplos en este capítulo, asegúrate de tener los archivos en tu carpeta de trabajo y configurar tu directorio de trabajo, como vimos en el capítulo 2. Salvo `gapminder.csv` y `taiwan_casas.csv`, las bases de la carpeta contienen datos simulados que preparé para los ejemplos, así que sus resultados no describen a una población real. Los datos están dentro de una subcarpeta llamada `datos`, por eso verás rutas como `"datos/encuesta.csv"`.
 
 El formato **CSV** (Comma-Separated Values) es uno de los más utilizados debido a su simplicidad y compatibilidad. Cada fila en un archivo CSV representa una observación, y los valores dentro de cada fila están separados por comas.
 
@@ -179,7 +179,7 @@ ID,Edad,Género,Ingreso
 fig_csv()
 ```
 
-El paquete **`readr`** es parte del tidyverse y está diseñado para leer archivos CSV.
+El paquete **`readr`** [@readr] es parte del tidyverse y está diseñado para leer archivos CSV.
 
 ```{r}
 # Cargamos el paquete readr
@@ -463,7 +463,7 @@ Primero, identificamos los nombres originales del conjunto de datos utilizando l
 colnames(datos_problema)
 ```
 
-Para resolver esto, utilizamos la función **`clean_names()`** del paquete **janitor**. Esta función transforma automáticamente los nombres de las columnas en un formato limpio y consistente:
+Para resolver esto, utilizamos la función **`clean_names()`** del paquete **janitor** [@janitor]. Esta función transforma automáticamente los nombres de las columnas en un formato limpio y consistente:
 
 ```{r}
 # Cargar el paquete janitor
@@ -499,7 +499,7 @@ datos_problema
 
 Para los siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjunto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años. Es un extracto de los datos de la fundación Gapminder, preparado por Jennifer Bryan para el paquete de R del mismo nombre [@gapminder].
 
-Puedes descargar el conjunto de datos desde la Datáfora o en el siguiente enlace y guardarlo en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
+Puedes descargar el conjunto de datos desde la Datáfora o en el siguiente enlace y guardarlo en tu carpeta de trabajo: [gapminder.csv](https://github.com/gonzaloalmendariz/rparaelanalisisdedatos/blob/main/datos/gapminder.csv).
 
 Dado que el archivo está en formato `.csv` (valores separados por comas), utilizaremos la función `read_csv()` del paquete `readr`, que forma parte del tidyverse, para leer los datos:
 

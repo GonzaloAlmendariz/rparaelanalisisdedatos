@@ -1263,7 +1263,7 @@ Hasta ahora, hemos estado enfocados en variables numéricas, pero ¿qué pasa co
 univar_category(gapminder_2007)
 ```
 
-Finalmente, podemos utilizar otra herramienta útil para un resumen general del conjunto de datos: `skimr`. Este paquete nos da una visión rápida de todas las variables, tanto numéricas como categóricas:
+Finalmente, podemos utilizar otra herramienta útil para un resumen general del conjunto de datos: `skimr` [@skimr]. Este paquete nos da una visión rápida de todas las variables, tanto numéricas como categóricas:
 
 ```{r}
 #install.packages('skimr')
@@ -1297,7 +1297,7 @@ lienzo(2) +
   rotulo(5, 1.25, "Asociación")
 ```
 
-El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
+El análisis se centra en cómo el resultado de la variable de respuesta es explicado por el valor de la variable explicativa [@agresti2018, sec. 3.5]. Si no hay asociación entre las variables, se considera que son **independientes**, lo que significa que conocer el valor de una no nos dice nada sobre la otra: la distribución de una es la misma en cada grupo de la otra, aunque no sea pareja.
 
 **Bivariado numérico**
 
@@ -1417,7 +1417,7 @@ La correlación es una herramienta muy útil para identificar **asociaciones en
 
 **Bivariado categórico: Tablas de contingencia**
 
-Una herramienta útil para reportar la relación entre variables categóricas son las tablas de contingencia. Estas tablas muestran el número de observaciones en las combinaciones de resultados posibles entre dos variables, lo que permite visualizar cómo los resultados de una variable de respuesta dependen de las categorías de una variable explicativa.
+Una herramienta útil para reportar la relación entre variables categóricas son las tablas de contingencia. Estas tablas muestran el número de observaciones en las combinaciones de resultados posibles entre dos variables, lo que permite visualizar cómo los resultados de una variable de respuesta dependen de las categorías de una variable explicativa [@agresti2018, sec. 8.1].
 
 Por ejemplo, si estamos interesados en entender cómo se distribuyen los niveles de expectativa de vida entre diferentes continentes, una tabla de contingencia puede ser extremadamente útil. Esta tabla nos permite ver cuántos países en cada continente se agrupan en cada nivel de expectativa de vida (bajo, medio, alto).
 

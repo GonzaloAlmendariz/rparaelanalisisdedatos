@@ -1280,7 +1280,7 @@ En los próximos capítulos, exploraremos cómo aplicar estas herramientas estad
 
 ## Práctica con horas en redes sociales
 
-Reunamos lo aprendido en un ejemplo. El archivo `internet.csv` contiene las respuestas de 2000 personas adultas sobre cuántas horas a la semana dedican a las redes sociales.
+Reunamos lo aprendido en un ejemplo. El archivo `internet.csv` contiene las respuestas simuladas de 2000 personas adultas sobre cuántas horas a la semana dedican a las redes sociales.
 
 ```{r}
 library(readr)
