@@ -511,7 +511,7 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
   .df-color, .df-tramos i, .df-campo input[type="range"] { forced-color-adjust: none; }
   .df-campo input[type="range"]::-webkit-slider-runnable-track { border: 1px solid CanvasText; }
   .df-opciones input:checked + span, .df-pestanas button[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .df-discreto, .df-ejemplo { border: 1px solid ButtonText; }
+  .df-discreto, .df-ejemplo, .df-ayuda, .df-elegir-boton, .df-boton, .df-pestanas button, a.df-volver, .datafora a.df-enlace, .df-relacionadas a, .df-siguiente a, .df-capitulos a, .df-tarjeta { border: 1px solid ButtonText; }
   .df-ejemplo[aria-pressed="true"] { border: 3px solid Highlight; }
 }
 /* En papel queda el resultado: título, cifras, gráfico, leyenda, valores elegidos y lectura */
