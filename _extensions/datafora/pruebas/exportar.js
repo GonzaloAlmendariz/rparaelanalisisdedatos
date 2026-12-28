@@ -262,6 +262,12 @@ for (const caso of [{}, { fn: "d" }, { x: 140, m: 182, s: 7 }, { fn: "q" }, { fn
   if (e.fn === "q") probar(`qnorm(${e.p}, ${r})`, d.x);
   if (e.fn === "r") probar(`sum(c(${d.v}) <= ${d.x})`, d.hasta);
 }
+// Unión de tablas: las mismas filas y en el mismo orden que dplyr
+for (const fn of ["left", "inner", "full", "anti"]) for (const tabla of ["sin", "repetida", "tilde"]) {
+  const e = { fn, tabla }, d = calcular("union-tablas", e), t = `suppressPackageStartupMessages(library(dplyr)); ${SIMS["union-tablas"].codigo(e).split("unidas\n\n#")[0]}`;
+  probar(`${t}nrow(unidas)`, d.filas.length); probar(`${t}mean(unidas$satisfaccion, na.rm = TRUE)`, d.media);
+  probar(`${t}sum(seq_len(nrow(unidas)) * coalesce(unidas$persona, 0L))`, d.filas.reduce((s, [i], k) => s + (k + 1) * (i + 1), 0));
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;

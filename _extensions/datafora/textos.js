@@ -11,6 +11,7 @@
     }],
     ["rosa", {
       "datos-faltantes": "Cuando faltan respuestas, eliminar filas o imputar valores puede cambiar el resultado.",
+      "union-tablas": "Dos tablas se unen a partir de una columna que comparten. La función decide qué filas quedan.",
       "verbos-dplyr": "Cada función de dplyr recibe una tabla, la transforma y devuelve otra.",
     }],
     ["arena", {
