@@ -1131,7 +1131,7 @@
       }
       if (veces < 1.15) return `Los dos modelos dan casi el mismo intervalo. En esta muestra, los estudiantes de un mismo colegio no se parecen mucho más entre sí que a los de otros colegios.`;
       const a = de0(d.lineal), b = de0(d.multinivel);
-      return `La diferencia estimada es la misma, pero el intervalo del modelo multinivel es ${num(veces, 1)} veces más amplio. ${a && !b ? `El modelo lineal la presenta como significativa porque cuenta ${num(total)} casos independientes, aunque solo hay ${2 * e.k} colegios.` : a && b ? "Aun así, los dos excluyen el 0: la conclusión se mantiene, con menos precisión." : "Ninguno de los dos permite descartar que la diferencia sea 0."}`;
+      return `La diferencia estimada es la misma, pero el intervalo del modelo multinivel mide ${num(veces, 1)} veces lo que mide el del modelo lineal. ${a && !b ? `El modelo lineal la presenta como significativa porque cuenta ${num(total)} casos independientes, aunque solo hay ${2 * e.k} colegios.` : a && b ? "Aun así, los dos excluyen el 0: la conclusión se mantiene, con menos precisión." : "Ninguno de los dos permite descartar que la diferencia sea 0."}`;
     },
     codigo: (e) => `library(nlme)\n\n# ${2 * e.k} colegios con ${e.m} estudiantes en cada uno\ncolegios = tibble(\n  colegio = 1:${2 * e.k},\n  tutoria = rep(c("no", "sí"), each = ${e.k}),\n  efecto = rnorm(${2 * e.k}, sd = ${num(DE_PUNTAJE * Math.sqrt(e.icc), 2)})\n)\nestudiantes = colegios %>%\n  slice(rep(1:${2 * e.k}, each = ${e.m})) %>%\n  mutate(puntaje = 50 + ${e.dif} * (tutoria == "sí") + efecto +\n           rnorm(${2 * e.k * e.m}, sd = ${num(DE_PUNTAJE * Math.sqrt(1 - e.icc), 2)}))\n\n# Modelo lineal: supone que los estudiantes son independientes\nconfint(lm(puntaje ~ tutoria, data = estudiantes))\n\n# Modelo multinivel: agrega una diferencia propia de cada colegio\nmultinivel = lme(puntaje ~ tutoria, random = ~ 1 | colegio, data = estudiantes)\nintervals(multinivel, which = "fixed")`,
     pie: "Los datos son simulados, con puntajes de 0 a 100.",
@@ -1218,6 +1218,6 @@
       return `${una} La diferencia con el grado ${d.mejor}, el de menor error en los casos nuevos, es muy pequeña. Conviene el modelo con menos términos.`;
     },
     codigo: (e) => `# Una muestra de la población\ngenerar = function(n) {\n  edad = round(runif(n, min = 18, max = 80))\n  satisfaccion = ${e.rel === "curva" ? "6.2 - 0.0036 * (edad - 48)^2" : "7.4 - 0.055 * edad"} + rnorm(n, sd = 1.2)\n  data.frame(edad, satisfaccion = pmin(10, pmax(0, satisfaccion)))\n}\nmuestra = generar(${e.n})\nnuevos = generar(1000)\n\nmodelo = lm(satisfaccion ~ poly(edad, ${Math.round(e.grado)}), data = muestra)\nsummary(modelo)$r.squared\n\n# Error en la muestra y en los casos nuevos\nsqrt(mean(residuals(modelo)^2))\nsqrt(mean((nuevos$satisfaccion - predict(modelo, nuevos))^2))`,
-    pie: "Datos simulados. El error es la raíz del promedio de los errores al cuadrado, en puntos de satisfacción.",
+    pie: "Los datos son simulados. El error es la raíz del promedio de los errores al cuadrado, en puntos de satisfacción.",
   };
 })();

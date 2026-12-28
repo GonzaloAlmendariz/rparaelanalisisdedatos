@@ -1385,8 +1385,8 @@
       s += ejeX(sx, y3, chico ? "Desviaciones estándar desde la media" : "Distancia a la media, en desviaciones estándar", { lista: ticks });
       if (!guiado && !chico) {
         // El intervalo que más aporta
-        const c = d.barras.map((b) => (g ? b.c4 : b.c3)), i = c.reduce((m, v, k) => (Math.abs(v) > Math.abs(c[m]) ? k : m), 0), z = BORDES[i], izq = z < 0, borde = sx(izq ? z : z + 0.25), t = "los casos\nalejados\npesan más";
-        if (g === 0 && (izq ? sx(BORDES[c.findIndex((v) => v)]) - x0 : x1 - sx(BORDES[c.findLastIndex((v) => v)] + 0.25)) > 90) s += izq ? apunte(t, [x0 + 8, y3 - 54], [borde, mezcla(sc(0), sc(c[i]), 0.6)]) : apunte(t, [x1 - 4, y2 + 36], [borde, mezcla(sc(0), sc(c[i]), 0.6)], { ancla: "end", curva: -0.22 });
+        const c = d.barras.map((b) => (g ? b.c4 : b.c3)), i = c.reduce((m, v, k) => (Math.abs(v) > Math.abs(c[m]) ? k : m), 0), z = BORDES[i], izq = z < 0, borde = sx(izq ? z : z + 0.25), t = "los extremos\npesan más";
+        if (g === 0 && (izq ? sx(BORDES[c.findIndex((v) => v)]) - x0 : x1 - sx(BORDES[c.findLastIndex((v) => v)] + 0.25)) > 90) s += izq ? apunte(t, [x0 + 8, y3 - 36], [borde, mezcla(sc(0), sc(c[i]), 0.6)]) : apunte(t, [x1 - 4, y2 + 36], [borde, mezcla(sc(0), sc(c[i]), 0.6)], { ancla: "end", curva: -0.22 });
       }
       return { alto: y3 + 48, svg: s };
     },
@@ -1721,7 +1721,7 @@
         this.g = { sx, sy };
       }
       if (av === undefined && !e.atipico && Math.abs(d.todo.pendiente) > 0.25) {
-        const sube = d.todo.pendiente > 0, t = this.compacto ? "más cerca de la recta,\nmás lejos de 0 está r" : "cuanto más cerca de la recta,\nmás lejos de 0 está r", v = sube ? -1.7 : 1.7;
+        const sube = d.todo.pendiente > 0, t = this.compacto ? "puntos cerca de la recta:\nr lejos de 0" : "cuanto más cerca de la recta\nestán los puntos, más lejos de 0 está r", v = sube ? -1.7 : 1.7;
         s += apunte(t, [sube ? x0 + 14 : x1 - 8, y0 + (this.compacto ? 32 : 44)], [sx(v), sy(d.todo.intercepto + d.todo.pendiente * v) - 2], { ancla: sube ? "start" : "end", curva: sube ? -0.12 : 0.12 });
       }
       return { alto, svg: s };

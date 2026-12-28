@@ -526,7 +526,7 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
 /* En papel queda el resultado: título, cifras, gráfico, leyenda, valores elegidos y lectura */
 .df-papel { display: none; }
 @media print {
-  .datafora .df-papel:not(:empty) { display: block; padding: 8px 20px; font-size: var(--df-t-apoyo); }
+  .datafora .df-papel:not(:empty) { display: block; padding: 8px 32px; font-size: var(--df-t-apoyo); }
   .df-comparar-cabeza button, .df-panel, .df-codigo, .df-nota, .df-barra, .df-relacionadas, .df-siguiente, .df-buscar, .df-capitulos, .datafora .df-enlace, .df-portada .df-boton { display: none !important; }
   .datafora .df-cuerpo { display: block; }
   .df-lado { display: block; position: static; }

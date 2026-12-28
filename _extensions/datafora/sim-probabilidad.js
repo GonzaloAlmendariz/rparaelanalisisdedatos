@@ -383,10 +383,10 @@
       const xm = medida ? dentro(d.media) : x0, der = xm > (x0 + x1) / 2;
       s += capa(medida, linea(xm, y0 - 8, xm, y1, C.tinta, 1.8, 'stroke-dasharray="4 3"') + texto(xm + (der ? -6 : 6), y0 - 2, `Media: ${num(d.media, 2)}`, der ? "end" : "start", 'font-weight="600"'));
       if (!guiado && !this.compacto) {
-        // La nota va al lado que la distribución deja libre
+        // La nota va al lado que la distribución deja libre. Si la barra vecina taparía la flecha, esta llega por arriba
         const medio = (mn + mx) / 2, centro = Number.isFinite(d.media) ? d.media : medio, der = centro < medio + 0.001 * (mx - mn) && !(def.discreta && e.dist === "binomial" && centro > 0.4 * mx), a = def.discreta ? Math.ceil(e.a) : mezcla(e.a, e.b, 0.12), b = def.discreta ? Math.floor(e.b) : mezcla(e.b, e.a, 0.12), v = Math.max(mn, Math.min(mx, der ? b : a));
-        const hy = sy(Math.min(sy.dominio[1], f(v))), t = "la zona resaltada es la\nprobabilidad del rango";
-        if (e.b > e.a && e.dist !== "uniforme" && y1 - hy > 12) s += der ? apunte(t, [x1 - 4, y0 + (def.referencia ? 44 : 22)], [sx(v) + 2, hy + 6], { ancla: "end", curva: -0.18 }) : apunte(t, [x0 + 14, y0 + 22], [sx(v) - 2, hy + 6], { curva: 0.18 });
+        const hy = sy(Math.min(sy.dominio[1], f(v))), lado = def.discreta ? 0.42 * (sx(1) - sx(0)) : 0, baja = def.discreta ? 18 : 6, tapa = def.discreta && f(v + (der ? 1 : -1)) > 0.8 * f(v), t = "la zona resaltada es la\nprobabilidad del rango";
+        if (e.b > e.a && e.dist !== "uniforme" && y1 - hy > 12) s += der ? apunte(t, [x1 - 4, y0 + (def.referencia ? 44 : 22)], tapa ? [sx(v) + 2, hy - 2] : [sx(v) + lado + 2, hy + baja], { ancla: "end", curva: tapa ? 0.12 : -0.18 }) : apunte(t, [x0 + 14, y0 + 22], tapa ? [sx(v) - 2, hy - 2] : [sx(v) - lado - 2, hy + baja], { curva: tapa ? -0.12 : 0.18 });
       }
       return { alto, svg: s };
     },
