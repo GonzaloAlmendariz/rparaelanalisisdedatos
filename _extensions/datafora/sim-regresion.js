@@ -248,7 +248,7 @@
       s += capa(av === undefined ? 0 : tramo(av, 1, 1.1) * (1 - medias), linea(sx(a), sy(y(a)), mezcla(sx(a), sx(b), lleva), sy(y(a)), C.tinta, 2) + linea(sx(b), sy(y(a)), sx(b), mezcla(sy(y(a)), sy(y(b)), baja), C.tinta, 2) +
         capa(lleva * cambio, texto((sx(a) + sx(b)) / 2, sy(y(a)) - 8, e.x === "km" ? "1 km" : "1000 m", "middle", 'font-weight="600"')) +
         capa(baja, texto(sx(b) + 7, (sy(y(a)) + sy(y(b))) / 2 + 4, `\u2212${num(-d.pendiente * d.fx, decimalesPendiente({ pendiente: d.pendiente * d.fx }))}`, "start", 'font-weight="600"')));
-      if (av === undefined) s += apunte(`la pendiente: cuánto baja\nel precio por cada ${this.compacto && e.x === "km" ? "km" : DIST_U[e.x][4]}`, [sx((this.compacto ? 1.95 : 2.7) * d.fx), y0 + 34], [sx(3.4 * d.fx), sy(y(3.4 * d.fx)) - 3], { curva: -0.12 });
+      if (av === undefined && W > 310) s += apunte(`la pendiente: cuánto baja\nel precio por cada ${this.compacto && e.x === "km" ? "km" : DIST_U[e.x][4]}`, [sx((this.compacto ? 1.95 : 2.7) * d.fx), y0 + 34], [sx(3.4 * d.fx), sy(y(3.4 * d.fx)) - 3], { curva: -0.12 });
       return { alto, svg: s };
     },
     cifras(e, d) { return [["Pendiente (\u03b2)", num(d.pendiente, decimalesPendiente(d)), C.magenta], ["Correlación (<i>r</i>)", num(d.r, 2), C.azul]]; },
@@ -335,7 +335,7 @@
       const una = `En la última muestra, el intervalo de 95\u00a0% va de ${signo2(q.bajo)} a ${signo2(q.alto)} y ${dentro ? "incluye" : "no incluye"} la pendiente de la población, ${signo2(d.real.pendiente)}.`;
       if (k < 20) return una;
       if (e.rel === "no") return `En la población no hay relación. Aun así, ${plural(d.rechazan, "muestra", "muestras")} de ${k} ${d.rechazan === 1 ? "tiene" : "tienen"} un valor p menor que 0.05. Con ese nivel de significancia se esperan 5 de cada 100.`;
-      return `Las ${k} pendientes tienen una desviación estándar de ${signo2(d.de)}. El error estándar de una sola muestra la estima: en la última es ${signo2(q.ee)}. ${d.rechazan === k ? "Todas las muestras detectan la relación." : `${num(k - d.rechazan)} de ellas no ${k - d.rechazan === 1 ? "detecta" : "detectan"} la relación.`}`;
+      return `Las ${k} pendientes tienen una desviación estándar de ${signo2(d.de)}. El error estándar de una sola muestra la estima: en la última es ${signo2(q.ee)}. ${d.rechazan === k ? "En todas las muestras se detecta la relación." : `En ${plural(k - d.rechazan, "muestra", "muestras")} no se detecta la relación.`}`;
     },
     codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n${e.rel === "si" ? "" : "\n# Precios repartidos al azar: ya no tienen relación con la distancia\ncasas$price_twd_msq = sample(casas$price_twd_msq)\n"}\n# Pendiente de una muestra de ${e.n} viviendas\npendiente = function() {\n  muestra = casas %>% slice_sample(n = ${e.n}, replace = TRUE)\n  coef(lm(price_twd_msq ~ distancia_km, data = muestra))[2]\n}\npendientes = replicate(${Math.min(500, Math.max(100, Math.round(e.total)))}, pendiente())\nsd(pendientes)\n\n# Error estándar, valor p e intervalo a partir de una sola muestra\nmodelo = lm(price_twd_msq ~ distancia_km,\n            data = slice_sample(casas, n = ${e.n}, replace = TRUE))\nsummary(modelo)$coefficients\nconfint(modelo)`,
     pie: "La población son las 414 viviendas del capítulo 8, con la distancia en kilómetros. Una vivienda puede salir más de una vez en una muestra.",

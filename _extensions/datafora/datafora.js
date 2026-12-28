@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   // Montaje --------------------------------------------------------------------------------------------------------------
-  const { SIMS, RETOS, num, recorrido, lienzo, suave, escribir } = window.Datafora;
+  const { SIMS, RETOS, num, recorrido, lienzo, suave, escribir, dentro } = window.Datafora;
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ORIGEN = (document.currentScript && document.currentScript.src) || document.baseURI; // las ilustraciones están junto a este archivo
   let contador = 0;
@@ -361,7 +361,7 @@
     const piezas = base.controles.map((c, i) => {
       const cid = `${id}-c${i}`;
       if (c.tipo === "rango") {
-        const el = crear("div", "df-campo", `<label for="${cid}">${c.nombre}</label><output for="${cid}"></output><input type="range" id="${cid}">`);
+        const el = crear("div", "df-campo", `<label for="${cid}">${c.nombre}</label><output for="${cid}"></output><input type="range" id="${cid}"${c.completo ? ` aria-label="${c.completo}"` : ""}>`);
         const [, salida, entrada] = el.children;
         entrada.addEventListener("input", () => cambiar(c.k, Number(entrada.value), AL_MOVER));
         let puesto = "";
@@ -520,9 +520,9 @@
         const d = otra.calcular(g.estado), { alto, svg } = otra.dibujar(g.estado, d, ancho);
         g.ancho = ancho;
         g.cifras = otra.cifras(g.estado, d);
-        g.dibujo = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${svg.replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
+        g.dibujo = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${dentro(svg, ancho).replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
       }
-      const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.nombre, leido(c, g.estado), leido(c, estado)]);
+      const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.completo || c.nombre, leido(c, g.estado), leido(c, estado)]);
       const antes = new Map(g.cifras.map(([n, v]) => [n, v])), ahora = new Map(actuales.map(([n, v]) => [n, v]));
       const resultados = [...new Set([...antes.keys(), ...ahora.keys()])].map((n) => [n, antes.get(n) ?? "\u2013", ahora.get(n) ?? "\u2013"]);
       const filas = (titulo, lista) => (lista.length ? `<tbody><tr><th colspan="3" scope="colgroup">${titulo}</th></tr>${lista.map(([n, a, b]) => `<tr${a === b ? "" : ' class="df-distinto"'}><th scope="row">${n}</th>${[a, b].map((v) => `<td${sinEtiquetas(v).length < 14 ? ' class="df-corto"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody>` : "");
@@ -535,7 +535,7 @@
 
     // Dibujo
     // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
-    const ANCHO_MINIMO = 326;
+    const ANCHO_MINIMO = base.anchoMinimo || 284;
     let ancho = 0, reduccion = 1, medida = "", rotulos = "", detalle = "";
     const dibujo = lienzo(svg);
     // En el celular, el gráfico queda a la vista mientras se mueven los controles, si deja lugar para ellos
@@ -588,7 +588,7 @@
         svg.setAttribute("viewBox", nueva);
         svg.style.height = `${alto * reduccion}px`;
       }
-      dibujo.pintar(piezasSvg.replaceAll("df-recorte", `${id}-recorte`), quieto.matches ? {} : como);
+      dibujo.pintar(dentro(piezasSvg, ancho).replaceAll("df-recorte", `${id}-recorte`), quieto.matches ? {} : como);
       caja.classList.toggle("df-moviendo", cuadro !== 0);
       ponerCifras(sim.cifras(e, d));
       inicial.hidden = !(deshacer && deshacer.boton === inicial) && !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
@@ -934,7 +934,14 @@
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
           Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", imagen: `${imagenes}${s.imagen}.webp`, ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.ejemplos ? { ejemplos: JSON.stringify(s.ejemplos) } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
-          bloque.append(caja, pie);
+          const cercanas = (window.Datafora.SIMS[s.id].relacionadas || []).map((id) => lista.find((x) => x.id === id)).filter(Boolean);
+          bloque.append(caja);
+          if (cercanas.length) {
+            const nav = crear("nav", "df-relacionadas", `<p id="df-relacionadas-${s.id}">Simulaciones relacionadas</p>${cercanas.map((x) => `<a class="df-boton" href="#${x.id}">${x.titulo}</a>`).join("")}`);
+            nav.setAttribute("aria-labelledby", `df-relacionadas-${s.id}`);
+            bloque.append(nav);
+          }
+          bloque.append(pie);
           cajas[s.id] = bloque;
           lugar.append(bloque);
           montar(caja);

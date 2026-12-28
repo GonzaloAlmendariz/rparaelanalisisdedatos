@@ -51,11 +51,11 @@ local SIMULACIONES = {
   { id = "eleccion-grafico", titulo = "Elección del gráfico",
     resumen = "El gráfico según el tipo de variables",
     capitulo = "Integración", pagina = "integración", imagen = "pinta-graficos" },
-  { id = "centro-dispersion", titulo = "Media, mediana y desviación estándar",
-    resumen = "El efecto de un ingreso muy alto",
-    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "division-n-1", titulo = "División entre n − 1",
     resumen = "La varianza calculada con una muestra",
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
+  { id = "centro-dispersion", titulo = "Media, mediana y desviación estándar",
+    resumen = "El efecto de un ingreso muy alto",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "percentiles", titulo = "Percentiles y diagrama de caja",
     resumen = "La posición de un valor entre los demás",
@@ -69,23 +69,23 @@ local SIMULACIONES = {
   { id = "histograma", titulo = "Histograma y diagrama de caja",
     resumen = "Los mismos datos en dos gráficos",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
+  { id = "barras-dos-variables", titulo = "Barras con dos variables",
+    resumen = "Barras apiladas, agrupadas y de proporción",
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "graficos-escalas", titulo = "Gráficos y escalas",
     resumen = "Los mismos valores con otro eje, forma u orden",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "correlacion", titulo = "Correlación",
     resumen = "La relación lineal y los casos atípicos",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
+  { id = "tablas-contingencia", titulo = "Tablas de contingencia",
+    resumen = "Porcentajes por fila, por columna y del total",
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "cambio-porcentual", titulo = "Puntos porcentuales y cambio relativo",
     resumen = "Dos formas de expresar un mismo cambio",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "grupos-personas", titulo = "Relaciones entre grupos y entre personas",
     resumen = "Lo que ocultan los datos por distrito",
-    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
-  { id = "barras-dos-variables", titulo = "Barras con dos variables",
-    resumen = "Barras apiladas, agrupadas y de proporción",
-    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
-  { id = "tablas-contingencia", titulo = "Tablas de contingencia",
-    resumen = "Porcentajes por fila, por columna y del total",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "grandes-numeros", titulo = "Ley de los grandes números",
     resumen = "Un dado justo y uno trucado",
@@ -111,20 +111,20 @@ local SIMULACIONES = {
   { id = "intervalos-confianza", titulo = "Intervalos de confianza",
     resumen = "Cien muestras y sus intervalos",
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
-  { id = "valor-p", titulo = "Valor p",
-    resumen = "Encuestas simuladas si la hipótesis nula es cierta",
-    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
   { id = "distribucion-t", titulo = "Distribución t y grados de libertad",
     resumen = "El valor crítico con muestras pequeñas",
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
   { id = "intervalo-proporcion", titulo = "Intervalo de confianza de una proporción",
     resumen = "El intervalo con la normal y el de Wilson",
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
-  { id = "revision-repetida", titulo = "Revisión repetida de los resultados",
-    resumen = "El error tipo I al detener un estudio antes de tiempo",
+  { id = "valor-p", titulo = "Valor p",
+    resumen = "Encuestas simuladas si la hipótesis nula es cierta",
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
   { id = "intervalo-prueba", titulo = "Intervalo de confianza y prueba t",
     resumen = "Los valores que la prueba no rechaza",
+    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
+  { id = "revision-repetida", titulo = "Revisión repetida de los resultados",
+    resumen = "El error tipo I al detener un estudio antes de tiempo",
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
   { id = "tipos-error", titulo = "Tipos de error",
     resumen = "El nivel de significancia y el poder",
@@ -141,6 +141,9 @@ local SIMULACIONES = {
   { id = "comparar-proporciones", titulo = "Comparación de dos proporciones",
     resumen = "El intervalo de una diferencia de porcentajes",
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
+  { id = "regresion-media", titulo = "Regresión a la media",
+    resumen = "El cambio de un grupo elegido por sus puntajes",
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
   { id = "muestras-relacionadas", titulo = "Muestras relacionadas",
     resumen = "Las mismas personas, antes y después",
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
@@ -155,9 +158,6 @@ local SIMULACIONES = {
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
   { id = "efecto-estudios", titulo = "Tamaño del efecto en estudios pequeños",
     resumen = "La diferencia que informan los estudios significativos",
-    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
-  { id = "regresion-media", titulo = "Regresión a la media",
-    resumen = "El cambio de un grupo elegido por sus puntajes",
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
   { id = "varianzas", titulo = "Prueba t clásica y de Welch",
     resumen = "Grupos con distinta dispersión y tamaño",
@@ -177,11 +177,11 @@ local SIMULACIONES = {
   { id = "recta-regresion", titulo = "Recta de regresión",
     resumen = "La suma de los residuos al cuadrado",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
-  { id = "determinacion", titulo = "Coeficiente de determinación",
-    resumen = "El error con el promedio y con la recta",
-    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "correlacion-pendiente", titulo = "Correlación y pendiente",
     resumen = "El efecto de cambiar las unidades",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "determinacion", titulo = "Coeficiente de determinación",
+    resumen = "El error con el promedio y con la recta",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "pendiente-muestras", titulo = "Inferencia sobre la pendiente",
     resumen = "Las pendientes de muchas muestras de viviendas",
@@ -191,9 +191,6 @@ local SIMULACIONES = {
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "residuos", titulo = "Residuos y supuestos",
     resumen = "Los patrones que revelan un modelo inadecuado",
-    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
-  { id = "prediccion", titulo = "Predicción de casos nuevos",
-    resumen = "El precio promedio y el de una sola vivienda",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "plano-regresion", titulo = "Plano de regresión",
     resumen = "Dos variables explicativas en un gráfico que gira",
@@ -207,8 +204,8 @@ local SIMULACIONES = {
   { id = "variables-categoricas", titulo = "Variables categóricas en la regresión",
     resumen = "Coeficientes y categoría de referencia",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
-  { id = "grafico-coeficientes", titulo = "Gráfico de coeficientes",
-    resumen = "Un mismo modelo con otras unidades",
+  { id = "prediccion", titulo = "Predicción de casos nuevos",
+    resumen = "El precio promedio y el de una sola vivienda",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "interaccion", titulo = "Interacción entre variables",
     resumen = "Una pendiente distinta en cada grupo",
@@ -216,14 +213,17 @@ local SIMULACIONES = {
   { id = "observaciones-agrupadas", titulo = "Observaciones agrupadas",
     resumen = "Estudiantes de los mismos colegios",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "grafico-coeficientes", titulo = "Gráfico de coeficientes",
+    resumen = "Un mismo modelo con otras unidades",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "regresion-logistica", titulo = "Regresión logística",
     resumen = "La probabilidad de votar según el interés",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
-  { id = "regresion-poisson", titulo = "Regresión de Poisson",
-    resumen = "Conteos y razón de tasas",
-    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
   { id = "regresion-polinomica", titulo = "Regresión polinómica y sobreajuste",
     resumen = "El error en la muestra y en casos nuevos",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "regresion-poisson", titulo = "Regresión de Poisson",
+    resumen = "Conteos y razón de tasas",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
 }
 
@@ -305,7 +305,10 @@ end
 -- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
 -- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
 -- en su lugar. La caja vacía permite pasar de página cuando no cabe bajo esas figuras.
-local function impreso_latex(s, en_capitulo, fijo)
+-- Con {{< datafora id breve >}} se imprime solo el QR con el nombre, sin los dos resultados.
+local INDICACION_BREVE = "Simulación para explorar en el navegador."
+local function impreso_latex(s, en_capitulo, forma)
+  local fijo, breve = forma == "fijo", forma == "breve"
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
   local function latex(t) return (t:gsub("[#&%%]", "\\%0")) end
@@ -315,11 +318,15 @@ local function impreso_latex(s, en_capitulo, fijo)
 %s\textbf{%s}\par\smallskip
 %s{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
 \end{minipage}]], latex(direccion(s)), qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
-    "{\\footnotesize " .. (en_capitulo and INDICACION or string.format(
+    "{\\footnotesize " .. (en_capitulo and (breve and INDICACION_BREVE or INDICACION) or string.format(
       "%s, página~\\pageref{datafora-%s}", s.capitulo, s.id)) .. "\\par}\\smallskip\n",
     latex(direccion(s)), base, latex(pagina))
   if not en_capitulo then
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
+  end
+  if breve then
+    return pandoc.RawBlock("latex", string.format(
+      "\\par\\medskip\\noindent\\phantomsection\\label{datafora-%s}%%\n%s\n\\par\\medskip\n", s.id, ficha))
   end
   -- Cada mitad de la imagen enlaza a la simulación con los valores de ese resultado
   local v = resultados(s)
@@ -334,7 +341,7 @@ local function impreso_latex(s, en_capitulo, fijo)
     latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2]))))
 end
 
-local function impreso_general(s, en_capitulo)
+local function impreso_general(s, en_capitulo, forma)
   local enlace = pandoc.Link(direccion(s), direccion(s))
   local bloques = pandoc.List({
     pandoc.Para({ pandoc.Str(en_capitulo and "Datáfora interactiva: " or ""), pandoc.Strong(s.titulo),
@@ -343,7 +350,7 @@ local function impreso_general(s, en_capitulo)
     pandoc.Para({ pandoc.Image("Código QR de la simulación " .. s.titulo, qr(s), "",
       pandoc.Attr("", {}, { width = "110" })) }),
   })
-  if en_capitulo then
+  if en_capitulo and forma ~= "breve" then
     bloques:insert(2, pandoc.Para({ pandoc.Image(descripcion(s), vistas(s)) }))
     bloques:insert(2, pandoc.Para({ pandoc.Str(INDICACION) }))
     local v = resultados(s)
@@ -418,7 +425,9 @@ return {
 
     local s = buscar(id)
     if es_web then return web(s) end
-    if quarto.doc.is_format("latex") then return impreso_latex(s, true, pandoc.utils.stringify(args[2] or "") == "fijo") end
-    return impreso_general(s, true)
+    local forma = pandoc.utils.stringify(args[2] or "")
+    assert(forma == "" or forma == "fijo" or forma == "breve", "La Datáfora no tiene el formato '" .. forma .. "'")
+    if quarto.doc.is_format("latex") then return impreso_latex(s, true, forma) end
+    return impreso_general(s, true, forma)
   end,
 }

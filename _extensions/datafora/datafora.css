@@ -305,6 +305,11 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
 .df-menu a[aria-current] { background: var(--df-tinta); color: #fff; font-weight: 600; }
 .df-menu a small { position: relative; flex: none; font-size: var(--df-t-apoyo); font-weight: 400; font-variant-numeric: tabular-nums; opacity: .85; }
 .df-en-portada .df-barra, .df-en-portada .df-lugar { display: none; }
+.datafora-panel .df-relacionadas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 1080px; margin: 18px 0 0; }
+.df-relacionadas p { margin: 0 8px 0 0; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
+.df-relacionadas .df-boton { display: inline-flex; align-items: center; padding: 6px 16px; background: var(--df-suave); line-height: 1.3; text-decoration: none; }
+.df-relacionadas .df-boton:hover { padding: 6px 16px; background: var(--df-hover); color: var(--df-tinta); }
+@media (max-width: 600px) { .df-relacionadas p { flex-basis: 100%; margin: 0; } }
 .datafora-panel .df-siguiente { display: flex; flex-wrap: wrap; gap: 12px; max-width: 1080px; margin: 14px 0 0; }
 .df-siguiente a { display: flex; flex-direction: column; justify-content: center; min-height: 60px; padding: 9px 24px; border-radius: 30px; background: var(--df-suave); color: var(--df-tinta); font-weight: 500; line-height: 1.35; text-decoration: none; }
 .df-siguiente a:hover { padding: 9px 24px; border-radius: 30px; background: var(--df-hover); color: var(--df-tinta); }
@@ -331,7 +336,7 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
 @container (max-width: 699px) {
   .df-elegir { order: 3; flex-basis: 100%; }
   .df-elegir-boton { max-width: none; }
-  .df-ayuda { padding: 0 7px; }
+  .df-ayuda { justify-content: center; min-width: var(--df-alto); padding: 0 7px; }
   .df-ayuda span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
@@ -493,6 +498,7 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
 
 @media (pointer: coarse) {
   .datafora, .datafora-panel { --df-alto: 44px; }
+  .df-boton { min-width: 44px; }
   .df-campo input[type="range"] { height: 44px; }
   .df-campo input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; }
   .df-campo select { height: 44px; font-size: 16px; }
@@ -512,7 +518,7 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
 .df-papel { display: none; }
 @media print {
   .datafora .df-papel:not(:empty) { display: block; padding: 8px 20px; font-size: var(--df-t-apoyo); }
-  .df-comparar-cabeza button, .df-panel, .df-codigo, .df-nota, .df-barra, .df-siguiente, .df-buscar, .df-capitulos, .datafora .df-enlace, .df-portada .df-boton { display: none !important; }
+  .df-comparar-cabeza button, .df-panel, .df-codigo, .df-nota, .df-barra, .df-relacionadas, .df-siguiente, .df-buscar, .df-capitulos, .datafora .df-enlace, .df-portada .df-boton { display: none !important; }
   .datafora .df-cuerpo { display: block; }
   .df-lado { display: block; position: static; }
   .datafora, .df-tarjeta, .df-grupo h2 { break-inside: avoid; }

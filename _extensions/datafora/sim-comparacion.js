@@ -113,7 +113,7 @@
     lectura(e, d) {
       if (REPITE(e)) {
         if (e.dif === 0) return `Sin una diferencia en la población, todos los valores p son igual de frecuentes y cada barra reúne cerca de 50 estudios. Aun así, ${num(d.rechazan)} de los 1000 rechazan H\u2080. Son errores tipo\u00a0I.`;
-        return `Los 1000 estudios se hacen en la misma población, con ${d.n} personas por grupo, y ${num(d.rechazan)} detectan la diferencia. El valor p cambia según quiénes salen elegidos: en los tres primeros fue de ${d.primeros.map((p) => (p < 0.001 ? "menor que 0.001" : num(p, 3))).join(", ").replace(/, ([^,]*)$/, " y $1")}.`;
+        return `Los 1000 estudios se hacen en la misma población, con ${d.n} personas por grupo, y ${num(d.rechazan)} detectan la diferencia. El valor p cambia según quiénes salen elegidos: en los tres primeros es ${d.primeros.every((p) => p < 0.001) ? "menor que 0.001" : d.primeros.map((p) => (p < 0.001 ? "menor que 0.001" : num(p, 3))).join(", ").replace(/, ([^,]*)$/, " y $1")}.`;
       }
       if (EFECTO(e)) {
         if (e.dif === 0) return "Las dos muestras tienen la misma media: la diferencia es de 0 desviaciones estándar.";
@@ -189,7 +189,7 @@
     cifras: (e, d) => [["Estudios significativos", `${num(d.cuantos)} de 1000`, C.magenta], ["Promedio de los significativos", d.cuantos ? horas(d.promedioSig) : "Ninguno"], ["Promedio de todos", horas(d.promedio)]],
     lectura(e, d) {
       if (!e.dif) return `No hay diferencia en la población. Aun así, ${num(d.cuantos)} de los mil estudios son significativos por azar, unos a favor de un grupo y otros a favor del otro.`;
-      const contra = d.contrarios ? ` ${plural(d.contrarios, "estudio significativo tiene", "estudios significativos tienen")} incluso el signo contrario.` : "";
+      const contra = d.contrarios ? ` Además, ${plural(d.contrarios, "estudio significativo tiene", "estudios significativos tienen")} el signo contrario al real.` : "";
       return d.veces < 1.1 ? `Con ${num(e.n)} personas por grupo, casi todos los estudios detectan la diferencia y el promedio de los significativos es parecido al real.`
         : `Con ${num(e.n)} personas por grupo, la diferencia promedio de los estudios significativos es de ${horas(d.promedioSig)}: ${num(d.veces, 1)} veces la real.${contra}`;
     },
@@ -241,7 +241,7 @@
       // Promedio de cada grupo en los dos exámenes
       const yb = y1 + 78, paso = 42, filas = [[e.compara || e.efecto ? "Con el programa" : "Estudiantes elegidos", d.programa, C.magenta], ...(d.sin ? [["Sin el programa", d.sin, C.petroleo]] : [])], fin = yb + filas.length * paso - 8;
       const ver = guiado ? (av <= 1 ? 0 : av < 2 ? t(1.5, 2) : 1) : 1, avanza = guiado ? (av <= 2 ? 0 : av <= 3 ? t(2, 3) : av <= 4 ? t(3.2, 4) : t(4.2, 5)) : 1;
-      s += capa(ver, linea(sx(MEDIA_EXAMEN), yb - 14, sx(MEDIA_EXAMEN), fin, C.tinta2, 1.4, 'stroke-dasharray="2 4"') + texto(sx(MEDIA_EXAMEN) + 7, yb, `${W < 310 ? "Media" : "Media de todos"}: ${MEDIA_EXAMEN}`, "start", 'class="df-eje"') + filas.map(([nombre, g, c], i) => {
+      s += capa(ver, linea(sx(MEDIA_EXAMEN), yb - 14, sx(MEDIA_EXAMEN), fin, C.tinta2, 1.4, 'stroke-dasharray="2 4"') + (W < 310 ? texto(x1, yb, `Media: ${MEDIA_EXAMEN}`, "end", 'class="df-eje"') : texto(sx(MEDIA_EXAMEN) + 7, yb, `Media de todos: ${MEDIA_EXAMEN}`, "start", 'class="df-eje"')) + filas.map(([nombre, g, c], i) => {
         const y = yb + i * paso + 16, xa = sx(g.antes), xb = mezcla(xa, sx(g.despues), avanza), sentido = Math.sign(xb - xa) || 1, largo = Math.abs(xb - xa);
         const izq = Math.min(xa, xb), der = Math.max(xa, xb), va = `${num(g.antes, 1)}`, vb = num(g.despues, 1), halo = 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
         return texto(x0, y - 16, nombre, "start", `font-weight="600" ${halo}`) + linea(xa, y, xb, y, c, 3) + punto(xa, y, 5.5, "#fff", `stroke="${c}" stroke-width="2.4"`) + punto(xb, y, avanza ? 6 : 0, c) +
@@ -388,7 +388,7 @@
       s += capa(ver, linea(sx(d.r.p), y0 + cada + alto, sx(d.r.p), fin, C.tinta, 1.4, 'stroke-dasharray="4 4"') + linea(sx(d.u.p), y0 + alto, sx(d.u.p), yd, C.magenta, 1.2, 'stroke-dasharray="4 4"'));
       zonas.forEach(([nombre, q, c], i) => {
         const y = y0 + i * cada;
-        s += texto(2, y - 9, `${nombre}: ${pct(q.p)}`, "start", 'font-weight="600"') + texto(x1, y - 9, `${num(q.x)} de ${num(q.n)} personas`, "end", 'class="df-eje" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"');
+        s += texto(2, y - 9, `${nombre}: ${pct(q.p)}`, "start", 'font-weight="600"') + texto(x1, y - 9, `${num(q.x)} de ${num(q.n)}${W < 310 ? "" : " personas"}`, "end", 'class="df-eje" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"');
         s += barra(x0, y, x1 - x0, alto, tinte(C.gris, "#ffffff", 0.6), 'rx="3"') + barra(x0, y, (sx(q.p) - x0) * t(0, 0.8), alto, c, 'rx="3" fill-opacity="0.85"');
         s += capa(t(2, 2.6), linea(sx(acota(q.desde)), yc(i), sx(acota(q.hasta)), yc(i), c, 4, 'stroke-linecap="round"') + punto(sx(q.p), yc(i), 5, c, 'stroke="#fff" stroke-width="1.5"'));
       });

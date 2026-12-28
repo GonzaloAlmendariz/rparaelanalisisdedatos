@@ -103,7 +103,7 @@
       sy = enVeces ? escala(-lejos, lejos, y1, y0) : escala(0, 0.6, y1, y0);
       const esperado = sy(enVeces ? 0 : teorica);
       const barras = s;
-      s = ejeY(sy, x0, x1, enVeces ? (chico ? "Veces de más o de menos" : "Veces de más o de menos que las esperadas") : "Proporción de 3 acumulada", { fmt: (v) => (enVeces ? num(v) : pct(v, 0)), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
+      s = ejeY(sy, x0, x1, enVeces ? (chico ? "Veces de más o de menos" : "Veces de más o de menos que las esperadas") : W < 310 ? "Proporción de 3" : "Proporción de 3 acumulada", { fmt: (v) => (enVeces ? num(v) : pct(v, 0)), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
       const lista = [1, 10, 100, 1000, 10000, 100000].filter((v, i) => v <= fin && !(chico && fin > 1000 && i % 2)).map(Math.log10);
       s += ejeX(sx, y1, chico ? "Lanzamientos (esc. log.)" : "Lanzamientos (escala logarítmica)", { lista, fmt: (v) => num(10 ** v), arriba: y0 });
       s += linea(x0, esperado, x1, esperado, C.tinta, 1.5, 'stroke-dasharray="4 4"');
@@ -220,7 +220,7 @@
       const franja = (titulo, [ka, kb], [ta, tb], op) => {
         const n = d[ka] + d[kb], ca = partes[ORDEN.indexOf(ka)][1], cb = partes[ORDEN.indexOf(kb)][1], ancho = n ? (W - 8) * d[ka] / n : 0;
         const f = texto(4, y, `${titulo}: ${plural(n, "hogar", "hogares")}`, "start", 'font-weight="600"') + barra(4, y + 9, W - 8, 13, cb) + barra(4, y + 9, ancho, 13, ca) +
-          texto(4, y + 40, n ? `${num(d[ka])} ${ta} (${pct(d[ka] / n)})` : "Ninguno") + texto(W - 4, y + 40, n ? `${num(d[kb])} ${tb} (${pct(d[kb] / n)})` : "", "end");
+          texto(4, y + 40, n ? `${num(d[ka])} ${ta} (${pct(d[ka] / n)})` : "Ninguno") + texto(W - 4, y + 40, n ? `${num(d[kb])} ${tb}${W < 310 ? "" : ` (${pct(d[kb] / n)})`}` : "", "end");
         y += chico ? 66 : 68;
         return capa(op, f);
       };
@@ -614,9 +614,9 @@
   SIMS["valor-z"] = {
     estado: { a: 15, ma: 12, sa: 2, b: 16, mb: 14, sb: 3 },
     controles: CURSOS.flatMap((curso, i) => { const q = "ab"[i]; return [
-      { tipo: "rango", k: q, grupo: curso, nombre: "Nota del estudiante", ...NOTA, fmt: enNota },
-      { tipo: "rango", k: `m${q}`, nombre: "Media del curso (\u03bc)", min: 8, max: 17, paso: 0.5, fmt: enNota },
-      { tipo: "rango", k: `s${q}`, nombre: "Desviación estándar (\u03c3)", min: 1, max: 4, paso: 0.5, fmt: enNota }]; }),
+      { tipo: "rango", k: q, grupo: curso, nombre: "Nota del estudiante", completo: `Nota del estudiante, ${curso}`, ...NOTA, fmt: enNota },
+      { tipo: "rango", k: `m${q}`, nombre: "Media del curso (\u03bc)", completo: `Media del curso (\u03bc), ${curso}`, min: 8, max: 17, paso: 0.5, fmt: enNota },
+      { tipo: "rango", k: `s${q}`, nombre: "Desviación estándar (\u03c3)", completo: `Desviación estándar (\u03c3), ${curso}`, min: 1, max: 4, paso: 0.5, fmt: enNota }]; }),
     calcular(e) {
       const uno = (x, m, s) => ({ x, m, s, z: (x - m) / s, p: E.pnorm((x - m) / s) });
       return { q: [uno(e.a, e.ma, e.sa), uno(e.b, e.mb, e.sb)] };
@@ -636,12 +636,12 @@
       d.q.forEach((q, i) => {
         const x0 = 8 + i * (w + aire), sx = escala(0, 20, x0, x0 + w), f = (x) => E.dnorm(x, q.m, q.s), sy = escala(0, f(q.m) * 1.05, y1, y0), xq = sx(q.x), xm = sx(q.m), xz = sz(enZ(q.z)), yf = (y0 + y1) / 2 + (chico ? 10 : 14), der = q.x >= q.m;
         s += texto(x0, 14, CURSOS[i], "start", 'font-weight="600"') + texto(x0 + w, 14, W < 340 ? enNota(q.x) : `Nota: ${enNota(q.x)}`, "end", 'font-weight="600"') +
-          capa(p(4), area(f, sx, sy, 0, q.x, COLOR[i], 0.45)) + camino(curva(f, sx, sy), C.tinta2, 2) + ejeX(sx, y1, "", { lista: Object.assign([0, 5, 10, 15, 20], { decimales: 0 }) }) +
+          capa(p(4), area(f, sx, sy, 0, q.x, COLOR[i], 0.45)) + camino(curva(f, sx, sy), C.tinta2, 2) + ejeX(sx, y1, "", { lista: Object.assign(W < 310 ? [0, 5, 10, 15] : [0, 5, 10, 15, 20], { decimales: 0 }) }) +
           linea(xm, y1, xm, y0 - 2, C.tinta, 1.3, 'stroke-dasharray="3 4"') + texto(xm, y0 - 8, `Media: ${enNota(q.m)}`, "middle", 'style="font-size:12px"') + linea(xq, y1, xq, y0 + 8, COLOR[i], 2.6);
         // La distancia entre la nota y la media, y el valor z
         const punta = Math.abs(xq - xm) > 9 ? `<path d="M${P(xq - (der ? 7 : -7))} ${P(yf - 4)}L${P(xq - (der ? 1.5 : -1.5))} ${P(yf)}L${P(xq - (der ? 7 : -7))} ${P(yf + 4)}" fill="none" stroke="${C.tinta}" stroke-width="1.8"/>` : "";
         s += capa(p(1), linea(xm, yf, xq, yf, C.tinta, 1.8) + punta);
-        s += capa(p(2), texto(x0 + w / 2, y1 + (chico ? 40 : 42), `(${enNota(q.x)} \u2212 ${enNota(q.m)}) / ${enNota(q.s)} = ${num(q.z, 2)}`, "middle", `style="font-weight:600${W < 340 ? ";font-size:11px" : ""}"`));
+        s += capa(p(2), texto(x0 + w / 2, y1 + (chico ? 40 : 42), `(${enNota(q.x)} \u2212 ${enNota(q.m)}) / ${enNota(q.s)} = ${num(q.z, 2)}`, "middle", `style="font-weight:600${W < 340 ? ";font-size:12px" : ""}"`));
         const medio = (y1 + yz0) / 2 + (chico ? 12 : 14), inicio = x0 + w / 2, ya = y1 + (chico ? 47 : 50), alto = syz(E.dnorm(enZ(q.z)));
         abajo += capa(p(3), `<path d="M${P(inicio)} ${P(ya)}C${P(inicio)} ${P(medio + 14)} ${P(xz)} ${P(medio)} ${P(xz)} ${P(yz0 - 8)}V${P(yz1)}" fill="none" stroke="${COLOR[i]}" stroke-width="2.2"/>` + punto(xz, yz1, 6.5, COLOR[i], 'stroke="#fff" stroke-width="2"'));
       });
