@@ -6,6 +6,8 @@
 @font-face { font-family: "Inter"; src: url("letras/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Literata"; src: url("letras/literata-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: "Source Code Pro"; src: url("letras/source-code-pro-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+/* Solo los iconos que usa la web. Si falta uno, el navegador carga la colección completa */
+@font-face { font-family: "bootstrap-icons"; src: url("letras/iconos.woff2") format("woff2"); font-display: block; }
 
 /* Tablas, ejercicios y solucionario. El resto del aspecto está en tema.scss */
 :root {

@@ -4,6 +4,7 @@ project:
   resources:
     - images/web/compartir.jpg
     - images/web/flor/*.webp
+    - images/web/*-s.webp
     - 404.html
   # Figuras de la web (carga al acercarse, medidas y descripción) y vista previa
   # al compartir un enlace
@@ -11,6 +12,7 @@ project:
     - estilos/figuras-web.lua
     - estilos/compartir.lua
     - estilos/enlaces-solucionario.lua
+    - estilos/rapidez.lua
 
 lang: es
 

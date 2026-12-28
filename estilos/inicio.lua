@@ -62,7 +62,7 @@ local function portada(primero)
       <a class="boton" href="https://gonzaloalmendariz.github.io/ladatafora/">Web del autor</a>
     </div>
   </div>
-  <img src="images/web/portada.webp" width="900" height="1275" alt="Portada del libro: Flor, con lentes, trabaja en una computadora portátil rodeada de dados, un gráfico circular y letras griegas">
+  <img src="images/web/portada.webp" srcset="images/web/portada-s.webp 780w, images/web/portada.webp 900w" sizes="(max-width: 767px) 260px, 440px" width="900" height="1275" loading="eager" fetchpriority="high" alt="Portada del libro: Flor, con lentes, trabaja en una computadora portátil rodeada de dados, un gráfico circular y letras griegas">
 </header>]], primero, PDF, EPUB))
 end
 
@@ -86,8 +86,8 @@ local function lista()
         recursos[pagina.recurso] = string.format('<li><a class="tarjeta" href="%s">%s</a></li>', destino, texto)
       else
         table.insert(capitulos, string.format(
-          '<li><a class="tarjeta" href="%s" style="--fondo: %s"><img src="%s" width="800" height="800" alt="%s" loading="lazy">%s</a></li>',
-          destino, pagina.fondo, pagina.imagen, escapar(pagina.alt), texto))
+          '<li><a class="tarjeta" href="%s" style="--fondo: %s"><img src="%s" srcset="%s 520w, %s 800w" sizes="(max-width: 767px) 38vw, (max-width: 1199px) 45vw, 22vw" width="800" height="800" alt="%s" loading="lazy">%s</a></li>',
+          destino, pagina.fondo, pagina.imagen, (pagina.imagen:gsub("%.webp$", "-s.webp")), pagina.imagen, escapar(pagina.alt), texto))
       end
     end
   end
