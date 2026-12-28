@@ -928,6 +928,8 @@ Las variables categóricas representan distintos grupos o categorías dentro de 
 
 Los gráficos más comunes para visualizar variables categóricas son los gráficos de barras, los diagramas de torta y los diagramas aluviales. Cada uno de estos gráficos cumple un propósito particular, pero todos nos ofrecen una representación visual clara de la frecuencia o proporción de cada categoría.
 
+Para los gráficos creamos la variable `nivel`, que divide la esperanza de vida en 50 y 70 años. Son cortes distintos de los de `nivel_esp` (65 y 80), así que el número de países de cada nivel también cambia.
+
 ```{r}
 gapminder_2007 = gapminder_2007 %>%
   mutate(nivel = cut(lifeExp, 
