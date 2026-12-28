@@ -72,7 +72,7 @@ main.content a { text-underline-offset: .18em; text-decoration-thickness: 1px; }
   em { font-style: normal; }
   &:hover { background: $magenta; color: #fff; }
 }
-main.content :is(p, li, dd, figcaption) > a[href]:not([role], .quarto-xref, .boton, .tarjeta, .datafora *, .vuelta-ejercicios *) { @include boton-en-texto; }
+main.content :is(p, li, dd, figcaption) > a[href]:not([role], .quarto-xref, .boton, .tarjeta, .datafora *, .datafora-panel *, .vuelta-ejercicios *) { @include boton-en-texto; }
 main.content .csl-entry a { color: inherit; text-decoration: none; }
 main.content :is(.quarto-xref, .footnote-back) { text-decoration: none; }
 
