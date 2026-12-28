@@ -519,6 +519,8 @@ El **ponderador** es el inverso de la probabilidad de selección e indica cuánt
 
 En una **muestra no probabilística** no se conoce la probabilidad de cada selección. Aumentar su tamaño reduce la variación aleatoria y no corrige el sesgo.
 
+Si vas a trabajar con encuestas de hogares, hay dos manuales en español y de acceso libre que desarrollan estos temas con más detalle: el de la CEPAL sobre encuestas de América Latina [@cepal2023hogares] y las directrices prácticas de Naciones Unidas para el diseño de muestras [@onu2009muestras].
+
 ## Ejercicios
 
 Los ejercicios usan datos del paquete `survey`. Las respuestas están en el solucionario.
