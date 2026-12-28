@@ -1327,6 +1327,12 @@ Pero, ¿eso basta para descartar la prueba t? No, porque la respuesta de Shapiro
 -   **Muestra pequeña** y datos muy asimétricos o con valores atípicos: suele ser preferible un método no paramétrico, que trabaja con el orden de los datos y es menos sensible a los valores extremos. Esto vale aunque Shapiro-Wilk no rechace la normalidad.
 -   **Muestra grande**: la prueba t suele ser adecuada para la media, aunque Shapiro-Wilk la rechace [@lumley2002normality]. Queda por decidir si la media es la medida que nos interesa. En una distribución muy asimétrica, quizá la mediana describa mejor a la mayoría.
 
+En la siguiente simulación conoces la población, así que puedes comprobar las dos cosas a la vez: con qué frecuencia Shapiro-Wilk rechaza la normalidad y con qué frecuencia el intervalo de 95% de la prueba t incluye la media. Empieza con la población muy asimétrica y aumenta el número de casos de 10 a 500. Después repítelo con la población asimétrica.
+
+{{< datafora normalidad >}}
+
+Con 10 casos de la población muy asimétrica, la prueba rechaza la normalidad solo en el 61% de las muestras, y el intervalo incluye la media en el 83%, lejos del 95% previsto. Con 500 casos la rechaza casi siempre, pero el intervalo incluye la media en el 94%. **El valor p de Shapiro-Wilk indica si se detectó una desviación de la normalidad, no si esa desviación afecta a la prueba t.**
+
 Flor aplica la prueba a su índice de confianza:
 
 ```{r}
