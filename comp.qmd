@@ -1389,7 +1389,7 @@ $$
 $$
 
 -   $\chi^2 = 10.3$ es el **estadístico de Chi-cuadrado**, que mide cuánto difieren las frecuencias observadas de las esperadas. Un valor mayor indica una mayor discrepancia entre lo que observamos en la muestra y lo que esperaríamos si las variables fueran independientes.\
--   $\text{valor }p = 0.00585$ representa la probabilidad de obtener una diferencia tan extrema entre lo observado y lo esperado **si en realidad no hubiera relación** entre el nivel educativo y el tipo de empleo.\
+-   $\text{valor }p = 0.00585$ representa la probabilidad de obtener una diferencia tan extrema entre lo observado y lo esperado, o más, **si en realidad no hubiera relación** entre el nivel educativo y el tipo de empleo.\
 -   $\text{k} = 2$ son los **grados de libertad**, que dependen del número de categorías en cada variable y determinan la forma de la distribución de Chi-cuadrado. Se calculan como:
 
 $$
@@ -1452,6 +1452,8 @@ oneway.test(nivel_satisfaccion ~ sector, data = satisfaccion)
 ```
 
 El valor p sigue siendo muy pequeño, así que nuestra conclusión no cambia: al menos un sector tiene una satisfacción media distinta. Revisar los supuestos no siempre cambia el resultado, pero nos permite confiar en él.
+
+La prueba de Tukey también supone varianzas iguales. Cuando no lo son, se puede usar la prueba de Games-Howell [@games1976pairwise], que compara cada par de sectores con la varianza de esos dos grupos. En nuestros datos las diferencias que ya eran significativas lo siguen siendo, y se suma una: la de Manufactura y Finanzas, cuyo valor p pasa de 0.080 a 0.043. Aquí revisar el supuesto sí cambia un detalle de la conclusión.
 
 ¿Cuándo importa que las varianzas sean distintas? En la siguiente simulación hay 1000 estudios de dos grupos que tienen la misma media en la población. Con 25 personas en cada grupo, el error tipo I de la prueba t clásica está cerca del 5% esperado. Cambia los tamaños a 45 en el grupo A y 10 en el grupo B, que es el más disperso, y después elige la prueba de *Welch*.
 
