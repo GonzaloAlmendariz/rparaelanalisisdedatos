@@ -2124,6 +2124,14 @@ Con grado 2, el modelo se equivoca en 0.98 puntos con la muestra y en 1.30 con l
 
 Hay veces en que la variable respuesta **no es continua ni categórica**, sino un **conteo**: número de asistencias, número de reuniones comunitarias, cantidad de conflictos, etc. Estos datos suelen tener una distribución asimétrica, con muchos ceros, y su varianza suele crecer con la media. La regresión de Poisson está pensada para conteos. Supone que la varianza es igual a la media, así que cuando es bastante mayor se suele usar la regresión binomial negativa [@gardner1995regression]. Modela el logaritmo del valor esperado de los conteos en función de los predictores. Es ampliamente usada en estudios de criminalidad, participación, salud pública y movimientos sociales.
 
+En la siguiente simulación, 150 personas de una organización vecinal asistieron a distinto número de reuniones en el año. Compara los dos modelos y luego elige la vista de la varianza:
+
+{{< datafora regresion-poisson >}}
+
+El modelo lineal asigna un número negativo de reuniones a quien acaba de entrar. El de Poisson estima siempre un promedio mayor que 0. Su coeficiente también se interpreta después de aplicarle `exp()`: cada año más en la organización multiplica el promedio de reuniones por 1.29. Ese número se llama **razón de tasas**. De 4 a 5 años el promedio aumenta 0.5 reuniones y de 8 a 9, 1.5.
+
+El supuesto sobre la varianza también cambia las conclusiones. Cuando la varianza de estos conteos es cuatro veces la media, el modelo de Poisson da un intervalo de 1.28 a 1.37 para la razón de tasas, que no incluye el valor de la población (1.25). Al tener en cuenta la varianza observada, el intervalo va de 1.23 a 1.42 y sí lo incluye. **Antes de interpretar un modelo de Poisson conviene comparar la varianza con la media.**
+
 **Regresión ordinal (cuando hay orden, pero no distancia)**
 
 En ciencias sociales abundan las escalas de tipo Likert [@likert1932attitudes]: de 1 a 5, de “muy en desacuerdo” a “muy de acuerdo”. Aquí las categorías tienen orden, pero no hay una distancia clara entre ellas. Una regresión lineal forzaría un supuesto que no es real (que la diferencia entre 2 y 3 es igual a la de 4 y 5). En estos casos usamos modelos **logísticos ordinales**, que asumen que hay un continuo subyacente (una “satisfacción latente”), y que cada categoría representa un corte en ese continuo. Así modelamos la **probabilidad acumulada** de estar en una categoría o inferior.

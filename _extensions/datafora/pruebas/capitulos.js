@@ -153,6 +153,8 @@ const CASOS = [
   ["statdesc", "division-n-1", {}, "el promedio de las varianzas es 74.7 al dividir entre $n$ y 99.6", ["74.7"]],
   ["inf", "revision-repetida", {}, "se detiene con 120 participantes y un valor p de 0.032", ["120", "0.032", "0.117", "19.5"]],
   ["inf", "intervalo-proporcion", {}, "ese valor en el 78.2% de las muestras de 30 personas, y el de Wilson, en el 93.9%", ["78.2", "93.9"]],
+  ["regr", "regresion-poisson", {}, "multiplica el promedio de reuniones por 1.29", ["1.29"]],
+  ["regr", "regresion-poisson", { ver: "varianza", varia: 4 }, "de 1.28 a 1.37 para la razón de tasas", ["1.32"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],
