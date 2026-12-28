@@ -159,6 +159,9 @@ local SIMULACIONES = {
   { id = "observaciones-agrupadas", titulo = "Observaciones agrupadas",
     resumen = "Estudiantes de los mismos colegios",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "regresion-logistica", titulo = "Regresión logística",
+    resumen = "La probabilidad de votar según el interés",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
 }
 
 local function buscar(id)

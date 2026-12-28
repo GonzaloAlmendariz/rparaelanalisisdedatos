@@ -235,6 +235,12 @@ for (const caso of [{}, { n: 10, total: 20 }, { rel: "no", n: 80, total: 60 }]) 
   probar(`${t}k[2, 1]`, q.b); probar(`${t}k[2, 2]`, q.ee); probar(`${t}k[2, 4]`, q.p); probar(`${t}confint(m)[2, 1]`, q.bajo); probar(`${t}confint(m)[2, 2]`, q.alto);
   probar(`sd(c(${d.lista.map((r) => r.b)}))`, d.de);
 }
+// Regresión logística: coeficientes de glm() y recta de lm()
+for (const caso of [{}, { or: 1.2, n: 100, medio: 3 }, { or: 3, n: 500, x: 8 }]) {
+  const e = { x: 5, ...caso }, d = calcular("regresion-logistica", caso), t = `x = c(${d.x}); y = c(${d.y}); m = glm(y ~ x, family = binomial, control = list(epsilon = 1e-14, maxit = 100)); `;
+  probar(`${t}exp(coef(m)[[2]])`, d.or); probar(`${t}coef(m)[[1]]`, d.curva.a); probar(`${t}predict(m, data.frame(x = ${e.x}), type = "response")[[1]]`, d.p0); probar(`${t}predict(m, data.frame(x = ${e.x + 1}), type = "response")[[1]]`, d.p1);
+  probar(`${t}predict(lm(y ~ x), data.frame(x = 10))[[1]]`, d.enRecta(10));
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;

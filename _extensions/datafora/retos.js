@@ -409,6 +409,14 @@
     { texto: "Con datos simulados, elige pendientes reales que difieran en 0.2 o más y consigue que la interacción no sea significativa.", cumple: (e, d) => e.datos === "simulados" && e.modelo === "interaccion" && Math.abs(e.rural - e.urbana) >= 0.195 && d.p > 0.05,
       porque: "Con pocas personas, una diferencia real entre pendientes puede no detectarse. Un valor p alto no demuestra que las pendientes sean iguales." },
   ];
+  R["regresion-logistica"] = [
+    { texto: "Un punto más de interés multiplica las odds siempre por lo mismo. ¿Ocurre igual con el aumento de la probabilidad?", ops: ["Sí, la probabilidad aumenta siempre lo mismo", "No, aumenta más cuando está cerca de 50\u00a0%", "No, aumenta más cuando está cerca de 100\u00a0%"], correcta: 1,
+      porque: "La curva tiene más pendiente en el centro. Cerca de 0\u00a0% y de 100\u00a0% queda poco espacio para cambiar." },
+    { texto: "Con una razón de odds de 2 o más en la muestra, encuentra un interés inicial desde el que la probabilidad aumente menos de 2 puntos porcentuales.", cumple: (e, d) => e.ver !== "recta" && d.or >= 2 && d.p1 - d.p0 < 0.02,
+      porque: "Las odds se duplican y la probabilidad casi no cambia. Por eso conviene informar también las probabilidades." },
+    { texto: "Consigue que el modelo lineal dé una probabilidad de 115\u00a0% o más a una persona con un interés de 10.", cumple: (e, d) => e.ver !== "curva" && d.enRecta(10) >= 1.15,
+      porque: "La recta crece siempre al mismo ritmo y no tiene límite. La curva logística se aplana antes de llegar a 100\u00a0%." },
+  ];
   R["observaciones-agrupadas"] = [
     { texto: "Con ocho colegios en cada grupo, se duplica la cantidad de estudiantes por colegio, de 30 a 60. ¿Qué ocurre con la amplitud del intervalo del modelo multinivel?", ops: ["Se reduce a la mitad", "Casi no cambia", "Se duplica"], correcta: 1,
       porque: "Con más estudiantes se conoce mejor el promedio de cada colegio, pero siguen siendo 16 colegios. Esa cantidad es la que limita la precisión." },
@@ -611,6 +619,10 @@
     "En el modelo con interacción, el coeficiente de la zona urbana es 0.31. Se concluye que, con el mismo ingreso, las personas de zonas urbanas están 0.31 puntos más satisfechas que las de zonas rurales.",
     [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente del ingreso en la zona urbana"], 1,
     "Con 3000 soles la diferencia es de 1.75 puntos a favor de la zona rural. Además, ninguna persona de la base tiene un ingreso cercano a 0.", (e, d) => Math.abs(d.brecha - 0.31) < 0.005 && Math.abs(d.en("interaccion", 3) + 1.75) < 0.006);
+  revision("regresion-logistica", {},
+    "La razón de odds del interés en la política es 1.98. El informe afirma que, por cada punto más de interés, la probabilidad de votar es casi el doble.",
+    ["Se duplican las odds, no la probabilidad", VALIDA, "La razón de odds debía ser menor que 1"], 0,
+    "Al pasar de 5 a 6, la probabilidad sube de 49\u00a0% a 66\u00a0%, que no es el doble. La razón de odds y el cociente de probabilidades solo se parecen cuando el evento es poco frecuente.", (e, d) => Math.abs(d.or - 1.98) < 0.005 && Math.round(100 * d.p0) === 49 && Math.round(100 * d.p1) === 66);
   revision("observaciones-agrupadas", {},
     "Un estudio evaluó a 240 estudiantes de ocho colegios con tutoría y a 240 de ocho colegios sin ella. Con un modelo lineal, el intervalo de la diferencia no incluye el 0, y se concluye que el puntaje es mayor en los colegios con tutoría.",
     [VALIDA, "Hacen falta más estudiantes en cada colegio", "El modelo trata como independientes a estudiantes del mismo colegio"], 2,
@@ -759,6 +771,9 @@
   pistas("interaccion",
     ["Para eso hace falta incluir la interacción entre el ingreso y la zona.", null, "Sería el resultado de un modelo que no incluye la zona."],
     ["Mueve el ingreso y mira si la diferencia se mantiene en 0.31.", null, "La pendiente urbana se obtiene al sumar el coeficiente del ingreso y el de la interacción: 0.40."]);
+  pistas("regresion-logistica",
+    ["Compara el aumento desde un interés de 5 y desde uno de 9.", null, "Lleva el interés inicial a 9 y mira cuánto aumenta."],
+    [null, "Compara la probabilidad con un interés de 5 y con uno de 6.", "Una razón de odds mayor que 1 indica que las odds aumentan con el interés."]);
   pistas("observaciones-agrupadas",
     ["Cambia los estudiantes por colegio de 30 a 60 y compara la amplitud media en mil estudios.", null, "Más estudiantes no reducen la precisión. Compara la amplitud media con 30 y con 60."],
     ["Mira el intervalo del modelo multinivel.", "La cantidad de estudiantes no es el problema. Mira cuántos colegios hay en cada grupo.", null]);

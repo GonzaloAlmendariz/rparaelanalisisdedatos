@@ -300,7 +300,7 @@
       { titulo: "Una población sin relación", texto: (e, d) => `Si la distancia no tuviera relación con el precio, las muestras también darían pendientes distintas de 0. En ${d.rechazan} de ${d.lista.length}, el valor p es menor que 0.05.` },
     ],
     dibujar(e, d, W, av) {
-      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 32, x1 = W - 10, y0 = 34, y1 = chico ? 168 : 218;
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 32, x1 = W - 10, y0 = 34, y1 = chico ? 158 : 218;
       const sx = escala(0, 6.6, x0, x1), sy = escala(0, 24, y1, y0), q = d.ultima, muestra = guiado ? (av <= 1 ? 0 : t(1, 1.5)) : 1, id = "df-recorte-p";
       const recta = (a, b) => `M${P(sx(0))} ${P(sy(a))}L${P(sx(6.6))} ${P(sy(a + b * 6.6))}`, trazo = (ruta, color, g, extra = "") => `<path d="${ruta}" stroke="${color}" stroke-width="${g}" fill="none" ${extra}/>`;
       let s = ejeY(sy, x0, x1, "Precio (10\u00a0000 TWD/m²)", { lista: Object.assign([0, 10, 20], { decimales: 0 }) }) + ejeX(sx, y1, "Distancia al metro (kilómetros)", { lista: Object.assign([0, 1, 2, 3, 4, 5, 6], { decimales: 0 }) });
@@ -312,7 +312,7 @@
       s += trazo(otras || "M0 0", C.magenta, 1, `stroke-opacity="${otras ? (d.lista.length > 25 ? 0.16 : 0.34) : 0}"`);
       s += trazo(recta(d.real.intercepto, d.real.pendiente), C.tinta, 2.4, 'stroke-dasharray="7 5"') + capa(guiado ? t(1.4, 1.9) : 1, trazo(recta(q.a, q.b), C.magenta, 2.8)) + "</g>";
       // Una pendiente por muestra
-      const base = y1 + (chico ? 142 : 176), tope = y1 + (chico ? 64 : 72), xi = 12, xf = W - 12, min = -6.8, max = 2, sb = escala(min, max, xi, xf), grano = 0.1, limite = (v) => Math.max(-6, Math.min(max - grano / 2, v));
+      const base = y1 + (chico ? 132 : 176), tope = y1 + (chico ? 64 : 72), xi = 12, xf = W - 12, min = -6.8, max = 2, sb = escala(min, max, xi, xf), grano = 0.1, limite = (v) => Math.max(-6, Math.min(max - grano / 2, v));
       const rad = Math.min(chico ? 3.2 : 4.4, (sb(grano) - sb(0)) * (chico ? 0.62 : 0.52)), pila = {}, lugares = d.lista.map((r) => { const c = Math.floor(limite(r.b) / grano); pila[c] = (pila[c] || 0) + 1; return [(c + 0.5) * grano, pila[c]]; });
       const alto = Math.min(2 * rad + 0.6, (base - tope - 12) / Math.max(1, ...Object.values(pila))), baja = guiado ? (av <= 1 ? 0 : t(1.6, 2)) : 1;
       const pinta = (si) => nube(d.lista.map((r, i) => [r, i]).filter(([r]) => r.p < 0.05 === si).map(([, i]) => [sb(lugares[i][0]), base - rad - 1 - (lugares[i][1] - 1) * alto]), rad);

@@ -63,6 +63,7 @@
       "variables-control": "Al agregar una tercera variable, el efecto estimado puede reducirse, desaparecer o cambiar de signo.",
       "variables-categoricas": "Cada coeficiente es la diferencia entre una categoría y la que se toma como referencia.",
       interaccion: "Hay interacción cuando el efecto de una variable depende del valor de otra.",
+      "regresion-logistica": "Cuando la respuesta es sí o no, el modelo logístico estima una probabilidad que siempre está entre 0 y 100\u00a0%.",
       "observaciones-agrupadas": "Dos estudiantes del mismo colegio suelen parecerse más entre sí que dos elegidos al azar, y el modelo debe tenerlo en cuenta.",
     }],
   ];

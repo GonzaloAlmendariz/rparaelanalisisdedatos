@@ -32,6 +32,7 @@
   "residuos": [["Distancia original", {}], ["Logaritmo de la distancia", {"escala": "log"}]],
   "variables-control": [["Sin controlar por la edad", {}], ["Controlando por la edad", {"controla": true}]],
   "interaccion": [["Modelo aditivo", {"modelo": "aditivo"}], ["Modelo con interacción", {}]],
+  "regresion-logistica": [["Modelo logístico", {}], ["Modelo lineal", {"ver": "recta"}]],
   "observaciones-agrupadas": [["Un estudio", {}], ["Mil estudios", {"ver": "mil"}]],
   "muestras-relacionadas": [["Muestras relacionadas", {}], ["Muestras independientes", {"analisis": "grupos"}]],
   "graficos-escalas": [["Eje desde 0", {}], ["Eje desde 50", {"inicio": 50}]],
