@@ -2,7 +2,7 @@
 
 Libro de estadística aplicada a las ciencias sociales con R, en español y de acceso libre. Está dirigido a estudiantes e investigadores sin formación matemática previa.
 
-[![Portada del libro, con Flor frente a su computadora](edicion/portada.jpg)](https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/)
+<img src="edicion/portada.jpg" alt="Portada del libro, con Flor frente a su computadora" width="260">
 
 - [Leer en línea](https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/)
 - [Descargar en PDF](https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/R-para-el-análisis-de-datos.pdf)
