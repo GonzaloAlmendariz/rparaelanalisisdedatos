@@ -32,6 +32,7 @@
   "residuos": [["Distancia original", {}], ["Logaritmo de la distancia", {"escala": "log"}]],
   "variables-control": [["Sin controlar por la edad", {}], ["Controlando por la edad", {"controla": true}]],
   "interaccion": [["Modelo aditivo", {"modelo": "aditivo"}], ["Modelo con interacción", {}]],
+  "regresion-logistica": [["Modelo logístico", {}], ["Modelo lineal", {"ver": "recta"}]],
   "observaciones-agrupadas": [["Un estudio", {}], ["Mil estudios", {"ver": "mil"}]],
   "muestras-relacionadas": [["Muestras relacionadas", {}], ["Muestras independientes", {"analisis": "grupos"}]],
   "graficos-escalas": [["Eje desde 0", {}], ["Eje desde 50", {"inicio": 50}]],
@@ -44,6 +45,7 @@
   "desigualdad": [["Grupo A", {}], ["Grupo B", {"h1": 0, "h2": 0, "h3": 2000, "h4": 2000, "h5": 2000}]],
   "forma-distribucion": [["Los 142 países", {}], ["Con un caso a 6 desviaciones estándar", {"extra": 6}]],
   "prueba-fisher": [["10 personas por zona", {}], ["20 personas por zona", {"n": 20}]],
+  "pendiente-muestras": [["100 muestras", {}], ["Población sin relación", {"rel": "no"}]],
   "valores-influyentes": [["Caso con 19 horas y 30 puntos", {}], ["Caso con 7 horas y 98 puntos", {"x": 7, "y": 98}]],
   "multicolinealidad": [["Correlación de 0.90", {}], ["Correlación de 0.60", {"r": 0.6}]]
 }

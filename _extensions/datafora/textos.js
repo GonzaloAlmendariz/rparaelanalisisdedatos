@@ -54,6 +54,7 @@
       determinacion: "R² indica qué parte del error se reduce al predecir con el modelo en lugar del promedio.",
       "recta-regresion": "La recta de regresión es la que da la menor suma de errores al cuadrado.",
       "correlacion-pendiente": "La pendiente depende de las unidades de medida. La correlación, no.",
+      "pendiente-muestras": "Con otra muestra de viviendas la pendiente sería distinta. El error estándar estima cuánto cambia.",
       "valores-influyentes": "Un solo caso alejado puede cambiar la pendiente de toda la recta.",
       residuos: "Los residuos muestran lo que el modelo no explica. Si forman un patrón, el modelo no es adecuado.",
       prediccion: "Estimar el precio promedio de muchas viviendas es más preciso que predecir el de una sola.",
@@ -62,6 +63,7 @@
       "variables-control": "Al agregar una tercera variable, el efecto estimado puede reducirse, desaparecer o cambiar de signo.",
       "variables-categoricas": "Cada coeficiente es la diferencia entre una categoría y la que se toma como referencia.",
       interaccion: "Hay interacción cuando el efecto de una variable depende del valor de otra.",
+      "regresion-logistica": "Cuando la respuesta es sí o no, el modelo logístico estima una probabilidad que siempre está entre 0 y 100\u00a0%.",
       "observaciones-agrupadas": "Dos estudiantes del mismo colegio suelen parecerse más entre sí que dos elegidos al azar, y el modelo debe tenerlo en cuenta.",
     }],
   ];

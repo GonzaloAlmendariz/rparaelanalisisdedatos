@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 8 (regresión)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, nube, quieta, intervalos, apunte } = window.Datafora;
 
   const f1 = (v) => num(v, 1);
@@ -257,6 +257,86 @@
     },
     codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia = dist_to_mrt_m${e.x === "km" ? " / 1000" : ""},\n         precio = price_twd_msq${e.y === "uno" ? " * 10000" : ""})\n\ncoef(lm(precio ~ distancia, data = casas))${e.queda < 100 ? `\n\n# Residuos reducidos al ${e.queda}\u00a0%\nmodelo = lm(precio ~ distancia, data = casas)\ncasas$precio = fitted(modelo) + ${e.queda / 100} * resid(modelo)\ncoef(lm(precio ~ distancia, data = casas))` : ""}\ncor(casas$precio, casas$distancia)`,
     pie: "Los datos son las 414 viviendas del capítulo 8.",
+  };
+
+  // Inferencia sobre la pendiente ----------------------------------------------------------------------------------
+  // Las 414 viviendas son la población. Cada muestra es al azar y con reposición, como si la población fuera más grande.
+  // Con relación "no", a cada distancia se le asigna el precio de otra vivienda al azar: la pendiente de la población es 0
+  const TOPE_PENDIENTES = 500, LINEAS = 60;
+  const signo2 = (v) => num(v, 2);
+  SIMS["pendiente-muestras"] = {
+    tope: TOPE_PENDIENTES,
+    estado: { rel: "si", n: 50, total: 100, semilla: 9 },
+    miniatura: { n: 20 },
+    controles: [
+      { tipo: "opciones", k: "rel", grupo: "Población", nombre: "Relación entre distancia y precio", ops: [["si", "Datos reales"], ["no", "Sin relación"]] },
+      { tipo: "rango", k: "n", grupo: "Muestras", nombre: "Viviendas en cada muestra", min: 10, max: 200, paso: 10 },
+      { tipo: "acciones", nombre: "Muestras nuevas", ops: [
+        ["1", (e, a) => a.sumar("total", 1, TOPE_PENDIENTES), "Extraer 1 muestra"],
+        ["20", (e, a) => a.sumar("total", 20, TOPE_PENDIENTES), "Extraer 20 muestras"],
+        ["100", (e, a) => a.sumar("total", 100, TOPE_PENDIENTES), "Extraer 100 muestras"]],
+        reiniciar: ["Empezar de nuevo", (e) => { e.total = 1; e.semilla++; }] },
+    ],
+    calcular(e) {
+      const clave = `${e.rel}|${e.n}|${e.semilla}`, N = KM_414.length, total = Math.round(e.total);
+      if (!this.memoria || this.memoria.clave !== clave) this.memoria = { clave, u: E.azar(e.semilla * 15487469 + 29), lista: [] };
+      const m = this.memoria, critico = E.qt(0.975, e.n - 2);
+      while (m.lista.length < total) {
+        const x = [], y = [];
+        for (let i = 0; i < e.n; i++) { const j = Math.floor(m.u() * N), k = Math.floor(m.u() * N); x.push(KM_414[j]); y.push(PRECIO_414[e.rel === "si" ? j : k]); }
+        const r = E.regresion(x, y), mx = E.media(x), ee = Math.sqrt(r.sce / (e.n - 2) / x.reduce((t, v) => t + (v - mx) ** 2, 0)), b = r.pendiente;
+        m.lista.push({ x, y, a: r.intercepto, b, ee, p: 2 * (1 - E.pt(Math.abs(b / ee), e.n - 2)), bajo: b - critico * ee, alto: b + critico * ee });
+      }
+      const lista = m.lista.slice(0, total), real = e.rel === "si" ? RECTA_414 : { pendiente: 0, intercepto: MEDIA_PRECIO };
+      return { lista, ultima: lista[total - 1], real, de: total > 1 ? E.desviacion(lista.map((q) => q.b)) : NaN, rechazan: lista.filter((q) => q.p < 0.05).length };
+    },
+    preparar: (e, av) => ({ n: 50, semilla: 9, rel: av > 5 ? "no" : "si", total: av <= 2 ? 1 : av <= 3 ? 2 : av <= 4 ? Math.round(mezcla(2, 100, tramo(av, 3, 3.9))) : av <= 5 ? 1 : Math.round(mezcla(1, 100, tramo(av, 5, 5.9))) }),
+    pasos: [
+      { titulo: "La población", texto: (e, d) => `Aquí las 414 viviendas son toda la población. Su pendiente es ${signo2(d.real.pendiente)}: el precio baja en promedio ${num(-d.real.pendiente, 1)} decenas de miles de TWD por cada kilómetro. En un estudio real no se conoce.` },
+      { titulo: "Una muestra", texto: (e, d) => `Se eligen al azar ${e.n} viviendas y se ajusta una recta. Su pendiente es ${signo2(d.ultima.b)}, un poco distinta de la que tiene la población.` },
+      { titulo: "Otra muestra", texto: (e, d) => `Con otras ${e.n} viviendas, la pendiente es ${signo2(d.ultima.b)}. En el gráfico inferior queda un punto por cada muestra.` },
+      { titulo: "Cien muestras", texto: (e, d) => `Las pendientes se concentran alrededor de la real. Su desviación estándar es ${signo2(d.de)}: esa es la variación que se debe solo a qué viviendas entraron en cada muestra.` },
+      { titulo: "El error estándar", texto: (e, d) => `Un estudio tiene una sola muestra. Con ella, R estima esa variación: el error estándar es ${signo2(d.ultima.ee)}. El intervalo de confianza de 95\u00a0% va de ${signo2(d.ultima.bajo)} a ${signo2(d.ultima.alto)}.` },
+      { titulo: "Una población sin relación", texto: (e, d) => `Si la distancia no tuviera relación con el precio, las muestras también darían pendientes distintas de 0. En ${d.rechazan} de ${d.lista.length}, el valor p es menor que 0.05.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 32, x1 = W - 10, y0 = 34, y1 = chico ? 158 : 218;
+      const sx = escala(0, 6.6, x0, x1), sy = escala(0, 24, y1, y0), q = d.ultima, muestra = guiado ? (av <= 1 ? 0 : t(1, 1.5)) : 1, id = "df-recorte-p";
+      const recta = (a, b) => `M${P(sx(0))} ${P(sy(a))}L${P(sx(6.6))} ${P(sy(a + b * 6.6))}`, trazo = (ruta, color, g, extra = "") => `<path d="${ruta}" stroke="${color}" stroke-width="${g}" fill="none" ${extra}/>`;
+      let s = ejeY(sy, x0, x1, "Precio (10\u00a0000 TWD/m²)", { lista: Object.assign([0, 10, 20], { decimales: 0 }) }) + ejeX(sx, y1, "Distancia al metro (kilómetros)", { lista: Object.assign([0, 1, 2, 3, 4, 5, 6], { decimales: 0 }) });
+      s += `<clipPath id="${id}"><rect x="${x0}" y="${y0 - 6}" width="${x1 - x0}" height="${y1 - y0 + 6}"/></clipPath><g clip-path="url(#${id})">`;
+      // En el primer paso se ven las 414. Después, solo las de la última muestra
+      s += capa(guiado ? 1 - 0.8 * muestra : 0, guiado && av <= 2 ? nube(KM_414.map((x, i) => [sx(x), sy(PRECIO_414[i])]), 2.4) : "");
+      s += capa(muestra, quieta(nube(q.x.map((x, i) => [sx(x), sy(q.y[i])]), chico ? 2.8 : 3.4)));
+      const otras = d.lista.slice(0, -1).slice(-LINEAS).map((r) => recta(r.a, r.b)).join("");
+      s += trazo(otras || "M0 0", C.magenta, 1, `stroke-opacity="${otras ? (d.lista.length > 25 ? 0.16 : 0.34) : 0}"`);
+      s += trazo(recta(d.real.intercepto, d.real.pendiente), C.tinta, 2.4, 'stroke-dasharray="7 5"') + capa(guiado ? t(1.4, 1.9) : 1, trazo(recta(q.a, q.b), C.magenta, 2.8)) + "</g>";
+      // Una pendiente por muestra
+      const base = y1 + (chico ? 132 : 176), tope = y1 + (chico ? 64 : 72), xi = 12, xf = W - 12, min = -6.8, max = 2, sb = escala(min, max, xi, xf), grano = 0.1, limite = (v) => Math.max(-6, Math.min(max - grano / 2, v));
+      const rad = Math.min(chico ? 3.2 : 4.4, (sb(grano) - sb(0)) * (chico ? 0.62 : 0.52)), pila = {}, lugares = d.lista.map((r) => { const c = Math.floor(limite(r.b) / grano); pila[c] = (pila[c] || 0) + 1; return [(c + 0.5) * grano, pila[c]]; });
+      const alto = Math.min(2 * rad + 0.6, (base - tope - 12) / Math.max(1, ...Object.values(pila))), baja = guiado ? (av <= 1 ? 0 : t(1.6, 2)) : 1;
+      const pinta = (si) => nube(d.lista.map((r, i) => [r, i]).filter(([r]) => r.p < 0.05 === si).map(([, i]) => [sb(lugares[i][0]), base - rad - 1 - (lugares[i][1] - 1) * alto]), rad);
+      s += linea(sb(d.real.pendiente), tope - 6, sb(d.real.pendiente), base, C.tinta, 2, 'stroke-dasharray="7 5"');
+      s += capa(1, e.rel === "si" ? linea(sb(0), tope + 14, sb(0), base, C.tinta2, 1.2) + texto(sb(0), tope + 8, "Sin relación: 0", "middle") : "");
+      s += capa(baja, quieta(pinta(true).replaceAll(C.azul, C.magenta) + pinta(false).replaceAll(C.azul, C.gris)));
+      // Intervalo de la última muestra
+      const yi = base + 14, li = (v) => Math.max(xi, Math.min(xf, sb(v)));
+      s += linea(xi, base, xf, base, C.gris, 1, 'stroke-opacity="0.5"') + capa(guiado ? (av > 4 ? t(4.1, 4.7) : 0) : 1, linea(li(q.bajo), yi, li(q.alto), yi, C.petroleo, 4, 'stroke-linecap="round"') + punto(li(q.b), yi, 5.5, C.petroleo, 'stroke="#fff" stroke-width="1.5"'));
+      s += ejeX(sb, base + 26, chico ? "Pendiente de cada muestra" : "Pendiente de cada muestra (cambio del precio por kilómetro)", { lista: [-6, -4, -3, -2, -1, 0, 1], fmt: (v) => (v === -6 ? "\u22126 o menos" : num(v)) });
+      if (!guiado && !chico && e.rel === "si" && d.lista.length >= 40 && e.n >= 40 && e.n <= 100) s += apunte("cada punto es\nuna muestra", [sb(-5.6), tope + 22], [sb(-2.2 - 2.4 * (Number.isFinite(d.de) ? d.de : 0.3)), base - 14], { curva: 0.18 });
+      return { alto: base + 72, svg: s };
+    },
+    leyenda: (e) => [[C.tinta, "Pendiente de la población", "dashed"], [C.magenta, "Valor p menor que 0.05"], [C.gris, "Valor p de 0.05 o más"], [C.petroleo, "Intervalo de la última muestra", "solid"]],
+    cifras: (e, d) => [["Pendiente", signo2(d.ultima.b), C.petroleo], ["Error estándar", signo2(d.ultima.ee)], ["Valor p", valorP(d.ultima.p)], ["Desviación de las pendientes", d.lista.length > 1 ? signo2(d.de) : "\u2013"]],
+    lectura(e, d) {
+      const q = d.ultima, k = d.lista.length, dentro = q.bajo <= d.real.pendiente && q.alto >= d.real.pendiente;
+      const una = `En la última muestra, el intervalo de 95\u00a0% va de ${signo2(q.bajo)} a ${signo2(q.alto)} y ${dentro ? "incluye" : "no incluye"} la pendiente de la población, ${signo2(d.real.pendiente)}.`;
+      if (k < 20) return una;
+      if (e.rel === "no") return `En la población no hay relación. Aun así, ${plural(d.rechazan, "muestra", "muestras")} de ${k} ${d.rechazan === 1 ? "tiene" : "tienen"} un valor p menor que 0.05. Con ese nivel de significancia se esperan 5 de cada 100.`;
+      return `Las ${k} pendientes tienen una desviación estándar de ${signo2(d.de)}. El error estándar de una sola muestra la estima: en la última es ${signo2(q.ee)}. ${d.rechazan === k ? "Todas las muestras detectan la relación." : `${num(k - d.rechazan)} de ellas no ${k - d.rechazan === 1 ? "detecta" : "detectan"} la relación.`}`;
+    },
+    codigo: (e) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(distancia_km = dist_to_mrt_m / 1000)\n${e.rel === "si" ? "" : "\n# Precios repartidos al azar: ya no tienen relación con la distancia\ncasas$price_twd_msq = sample(casas$price_twd_msq)\n"}\n# Pendiente de una muestra de ${e.n} viviendas\npendiente = function() {\n  muestra = casas %>% slice_sample(n = ${e.n}, replace = TRUE)\n  coef(lm(price_twd_msq ~ distancia_km, data = muestra))[2]\n}\npendientes = replicate(${Math.min(500, Math.max(100, Math.round(e.total)))}, pendiente())\nsd(pendientes)\n\n# Error estándar, valor p e intervalo a partir de una sola muestra\nmodelo = lm(price_twd_msq ~ distancia_km,\n            data = slice_sample(casas, n = ${e.n}, replace = TRUE))\nsummary(modelo)$coefficients\nconfint(modelo)`,
+    pie: "La población son las 414 viviendas del capítulo 8, con la distancia en kilómetros. Una vivienda puede salir más de una vez en una muestra.",
   };
 
   // Plano de regresión ------------------------------------------------------------------------------------------------

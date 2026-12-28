@@ -42,6 +42,8 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomia
   "chi-cuadrado": [,{a:49,b:49,c:49},{n:100,a:80,b:50,c:20}],
   bootstrap: [,{n:350}],
   permutacion: [,{n:20}],
+  "pendiente-muestras": [, { n: 10, total: 60 }, { rel: "no", total: 18 }],
+  "regresion-logistica": [, { x: 9, or: 3 }, { ver: "recta", medio: 3 }],
   determinacion: [, { queda: 45 }, { max: 2 }],
   "recta-regresion": [,{a:13.7,b:-2},{a:MEDIA,b:0}],
   "correlacion-pendiente": [,{x:"km",y:"uno"},{queda:40}],

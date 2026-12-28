@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control, variables categóricas e interacción)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, valorP, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, apunte } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, valorP, plural, escala, linea, punto, barra, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, apunte } = window.Datafora;
 
   // Residuos y supuestos -------------------------------------------------------------------------------------------
   const CASAS = window.DataforaDatos.casas;
@@ -748,6 +748,99 @@
       return `${datos}\n\nmodelo = lm(satisfaccion ~ ${f}, data = stf)\nsummary(modelo)\nconfint(modelo)\n\n# Diferencia entre las zonas con un ingreso de ${1000 * e.ref} soles\nnuevos = tibble(ingreso_miles = ${e.ref}, zona = c("rural", "urbana"))\ndiff(predict(modelo, nuevos))`;
     },
     pie: "Los puntos se separan un poco en vertical para que no se tapen. Con los datos del capítulo, la satisfacción es un número entero del 1 al 10.",
+  };
+
+  // Regresión logística --------------------------------------------------------------------------------------------
+  // Personas con un interés en la política de 0 a 10 que votan o no en las elecciones municipales (datos simulados)
+  const logistica = (v) => 1 / (1 + Math.exp(-v));
+  // Máxima verosimilitud con una variable, por el método de Newton. Es el mismo resultado de glm()
+  function ajusteLogistico(x, y) {
+    let a = 0, b = 0;
+    for (let k = 0; k < 40; k++) {
+      let ga = 0, gb = 0, haa = 0, hab = 0, hbb = 0;
+      x.forEach((v, i) => { const p = logistica(a + b * v), w = p * (1 - p), r = y[i] - p; ga += r; gb += r * v; haa += w; hab += w * v; hbb += w * v * v; });
+      const det = haa * hbb - hab * hab, da = (hbb * ga - hab * gb) / det, db = (haa * gb - hab * ga) / det;
+      a += da; b += db;
+      if (Math.abs(da) + Math.abs(db) < 1e-12) break;
+    }
+    return { a, b, p: (v) => logistica(a + b * v) };
+  }
+  // La curva nunca llega a 0 ni a 100\u00a0%, y el redondeo no debe decir lo contrario
+  const deCurva = (p, d = 0) => { const borde = 0.5 / 10 ** (d + 2); return p > 1 - borde ? `&gt; ${num(100 - 1 / 10 ** d, d)}\u00a0%` : p < borde ? `&lt; ${num(1 / 10 ** d, d)}\u00a0%` : pct(p, d); };
+  const corto = (v) => num(v, v % 1 ? 1 : 0);
+  const MAX_VOTANTES = 500, enteros = (p) => pct(p, 0), oddsDe = (p) => p / (1 - p), conOdds = (v) => num(v, v < 9.995 ? 2 : v < 99.95 ? 1 : 0);
+  const puntosP = (v) => { const t = num(100 * v, 1); return `${t} ${t === "1.0" ? "punto" : "puntos"}`; };
+  const puntosPP = (v) => { const t = puntosP(v); return `${t} ${t.endsWith("s") ? "porcentuales" : "porcentual"}`; };
+  SIMS["regresion-logistica"] = {
+    estado: { ver: "curva", x: 5, or: 2, medio: 5, n: 200, semilla: 20 },
+    miniatura: { ver: "ambas" },
+    controles: [
+      { tipo: "opciones", k: "ver", grupo: "Gráfico", nombre: "Modelo", ops: [["curva", "Logístico"], ["recta", "Lineal"], ["ambas", "Los dos"]] },
+      { tipo: "rango", k: "x", nombre: "Interés inicial (0 a 10)", min: 0, max: 9, paso: 0.5, fmt: (v) => num(v, 1), si: (e) => e.ver !== "recta" },
+      { tipo: "rango", k: "or", grupo: "Población", nombre: "Razón de odds por cada punto de interés", min: 1, max: 3, paso: 0.1, fmt: (v) => num(v, 1) },
+      { tipo: "rango", k: "medio", nombre: "Interés con una probabilidad de 50\u00a0%", min: 3, max: 7, paso: 0.5, fmt: (v) => num(v, 1) },
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas", min: 100, max: MAX_VOTANTES, paso: 50 },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      if (!this.memoria || this.memoria.semilla !== e.semilla) {
+        const u = E.azar(e.semilla * 22801763 + 9);
+        this.memoria = { semilla: e.semilla, gente: Array.from({ length: MAX_VOTANTES }, () => ({ x: Math.round(100 * u()) / 10, azar: u(), alto: u() })) };
+      }
+      const gente = this.memoria.gente.slice(0, e.n), b = Math.log(e.or), x = gente.map((g) => g.x), y = gente.map((g) => (g.azar < logistica(b * (g.x - e.medio)) ? 1 : 0));
+      const curva = ajusteLogistico(x, y), r = E.regresion(x, y), p0 = curva.p(e.x), p1 = curva.p(e.x + 1);
+      const recta = (v) => r.intercepto + r.pendiente * v;
+      return { x, y, alto: gente.map((g) => g.alto), curva, recta: r, enRecta: recta, fuera: x.filter((v) => recta(v) < 0 || recta(v) > 1).length, p0, p1, or: Math.exp(curva.b), votan: y.reduce((s, v) => s + v, 0) };
+    },
+    preparar: (e, av) => ({ or: 2, medio: 5, n: 200, semilla: 20, ver: av <= 1 ? "nada" : av <= 2 ? "recta" : av <= 3 ? "ambas" : "curva", x: av <= 5 ? 5 : mezcla(5, 8.5, tramo(av, 5, 5.8)) }),
+    pasos: [
+      { titulo: "Una respuesta binaria", texto: (e, d) => `Cada punto es una persona. Arriba están las ${d.votan} que votan en las elecciones municipales y abajo, las ${e.n - d.votan} que no. A la derecha, con más interés en la política, la mayoría vota.` },
+      { titulo: "El modelo lineal", texto: (e, d) => `Una recta estima la probabilidad de votar según el interés. Con un interés de 0 da ${enteros(d.enRecta(0))} y con 10, ${enteros(d.enRecta(10))}. Una probabilidad no puede tener esos valores.` },
+      { titulo: "El modelo logístico", texto: "La curva logística se acerca a 0\u00a0% y a 100\u00a0%, pero nunca los traspasa. Se elige la curva con la que las respuestas observadas resultan más probables." },
+      { titulo: "Las odds", texto: (e, d) => `Las odds dividen la probabilidad de votar entre la de no votar. Con un interés de 5, la probabilidad es ${deCurva(d.p0)} y las odds son ${conOdds(oddsDe(d.p0))}.` },
+      { titulo: "Un punto más de interés", texto: (e, d) => `Al pasar de 5 a 6, las odds se multiplican por ${num(d.or, 2)}. Ese número es la razón de odds. La probabilidad aumenta ${puntosPP(d.p1 - d.p0)}.` },
+      { titulo: "Otro punto de partida", texto: (e, d) => `Al pasar de 8.5 a 9.5, las odds también se multiplican por ${num(d.or, 2)}, pero la probabilidad aumenta solo ${puntosPP(d.p1 - d.p0)}. Ya estaba cerca de 100\u00a0%.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 52, x1 = W - 12, y0 = 40, y1 = chico ? 232 : 302;
+      const sx = escala(0, 10, x0, x1), sy = escala(-0.25, 1.25, y1, y0), logit = e.ver === "curva" || e.ver === "ambas", lineal = e.ver === "recta" || e.ver === "ambas";
+      // Franjas fuera de los valores posibles de una probabilidad
+      let s = capa(lineal ? 1 : 0, barra(x0, y0, x1 - x0, sy(1) - y0, C.ocre, 'fill-opacity="0.13"') + barra(x0, sy(0), x1 - x0, y1 - sy(0), C.ocre, 'fill-opacity="0.13"') + texto(x0 + 8, y0 + 16, "Más de 100\u00a0%") + texto(x1 - 8, y1 - 9, "Menos de 0\u00a0%", "end"));
+      s += ejeY(sy, x0, x1, "Probabilidad de votar", { fmt: (v) => enteros(v), lista: [0, 0.25, 0.5, 0.75, 1] }) + ejeX(sx, y1, "Interés en la política", { lista: Object.assign([0, 2, 4, 6, 8, 10], { decimales: 0 }) });
+      // Quienes votan están en 1 y quienes no, en 0. La separación vertical solo evita que se tapen
+      s += capa(1, nube(d.x.map((v, i) => [sx(v), sy(d.y[i]) + (d.alto[i] - 0.5) * (chico ? 17 : 24)]), chico ? 2.4 : 3.2));
+      const ruta = (f, fin = 10) => camino(Array.from({ length: 81 }, (_, i) => [sx(fin * i / 80), sy(Math.max(-0.25, Math.min(1.25, f(fin * i / 80))))]), "COLOR", 3);
+      s += capa(lineal ? 1 : 0, ruta(d.enRecta, guiado ? Math.max(0.01, 10 * t(1, 1.8)) : 10).replace("COLOR", C.ocre));
+      s += capa(logit ? 1 : 0, ruta(d.curva.p, guiado ? Math.max(0.01, 10 * t(2, 2.8)) : 10).replace("COLOR", C.magenta));
+      // De un valor de interés al siguiente
+      const xa = sx(e.x), xb = sx(e.x + 1), ya = sy(d.p0), yb = sy(d.p1), uno = guiado ? (av > 3 ? t(3, 3.4) : 0) : 1, dos = guiado ? (av > 4 ? t(4, 4.6) : 0) : 1, izq = e.x < 6.5;
+      this.g = { sx, x: e.x, y: ya };
+      s += capa(logit ? uno : 0, linea(xa, ya, xa, y1, C.tinta2, 1.2, 'stroke-dasharray="4 3"') + (guiado ? punto(xa, ya, 6, C.magenta, 'stroke="#fff" stroke-width="2"') : tirador(xa, ya, C.magenta)));
+      s += capa(logit ? dos : 0, linea(xb, yb, xb, y1, C.tinta2, 1.2, 'stroke-dasharray="4 3"') + linea(xa, ya, xb, ya, C.tinta, 1.6) + linea(xb, ya, xb, yb, C.tinta, 3) + punto(xb, yb, 6, C.magenta, 'stroke="#fff" stroke-width="2"') +
+        texto(izq ? xb + 10 : xb + 4, izq ? (Math.abs(ya - yb) < 16 ? Math.min(ya, yb) - 14 : (ya + yb) / 2 + 5) : ya + 26, `${d.p1 < d.p0 ? "" : "+"}${puntosP(d.p1 - d.p0)}`, izq ? "start" : "end", 'font-weight="600"'));
+      // Probabilidad y odds en los dos valores
+      const by = y1 + (chico ? 66 : 76), fila = chico ? 25 : 28, izqB = chico ? 122 : 132, finB = W - (chico ? 78 : 84), sp = escala(0, 1, izqB, finB);
+      const barraP = (y, nombre, p, op) => capa(op, texto(2, y + 13, `${nombre}: ${deCurva(p)}`) + barra(izqB, y, finB - izqB, 17, C.suave) + barra(izqB, y, Math.max(1, sp(p) - izqB), 17, C.magenta, 'fill-opacity="0.75"') + texto(finB + 8, y + 13, `odds ${conOdds(oddsDe(p))}`, "start", 'font-weight="600"'));
+      s += barraP(by, `Interés ${corto(e.x)}`, d.p0, logit ? uno : 0) + barraP(by + fila, `Interés ${corto(e.x + 1)}`, d.p1, logit ? dos : 0);
+      if (!guiado && !chico && e.ver !== "curva" && d.enRecta(0) < -0.05 && d.enRecta(2.6) < 0.3 && (e.ver === "recta" || e.x >= 3)) s += apunte("aquí la recta da una\nprobabilidad negativa", [sx(0.5), sy(0.7)], [sx(0.3), sy(d.enRecta(0.3)) - 4], { curva: 0.12 });
+      return { alto: logit || guiado ? by + 2 * fila + 4 : y1 + 48, svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x, y) => e.ver !== "recta" && Math.hypot(x - g.sx(g.x), y - g.y) < 28,
+      mueve(e, g, x) { e.x = Math.round(Math.max(0, Math.min(9, g.sx.inversa(x))) * 2) / 2; },
+    },
+    nota: (e) => (e.ver === "recta" ? "" : "El primer punto se puede arrastrar sobre la curva."),
+    leyenda: (e) => [[C.azul, "Persona"], ...(e.ver === "recta" ? [] : [[C.magenta, "Modelo logístico", "solid"]]), ...(e.ver === "curva" ? [] : [[C.ocre, "Modelo lineal", "solid"]])],
+    cifras: (e, d) => (e.ver === "recta" ? [["Probabilidad con interés 0", enteros(d.enRecta(0))], ["Probabilidad con interés 10", enteros(d.enRecta(10))], ["Fuera de 0 a 100\u00a0%", `${d.fuera} de ${e.n}`, C.ocre]]
+      : [["Razón de odds", num(d.or, 2), C.magenta], [`Probabilidad con ${corto(e.x)}`, deCurva(d.p0, 1)], [`Probabilidad con ${corto(e.x + 1)}`, deCurva(d.p1, 1)]]),
+    lectura(e, d) {
+      if (e.ver === "recta") return d.fuera ? `La recta da a ${plural(d.fuera, "persona", "personas")} una probabilidad menor que 0\u00a0% o mayor que 100\u00a0%. Además, supone que cada punto de interés suma siempre lo mismo: ${puntosPP(d.recta.pendiente)}.` : `En esta muestra la relación es débil y la recta no sale de los valores posibles. Con una relación más fuerte sí lo haría.`;
+      const cambio = d.p1 - d.p0;
+      if (Math.abs(d.or - 1) < 0.05) return `La razón de odds es casi 1: la probabilidad de votar es parecida con cualquier nivel de interés.`;
+      return `Con un punto más de interés, las odds de votar se multiplican por ${num(d.or, 2)}. Desde ${corto(e.x)}, eso equivale a ${puntosPP(cambio)} más. ${d.p0 > 0.85 || d.p1 < 0.15 ? "El cambio es pequeño porque la probabilidad ya está cerca de un extremo." : "Desde otro valor, la misma razón de odds produce un cambio distinto en la probabilidad."}`;
+    },
+    codigo: (e) => `# ${e.n} personas con un interés en la política de 0 a 10\ninteres = round(runif(${e.n}, 0, 10), 1)\nprobabilidad = plogis(log(${e.or}) * (interes - ${e.medio}))\nvota = rbinom(${e.n}, size = 1, prob = probabilidad)\n${e.ver === "curva" ? "" : `\n# Modelo lineal: puede dar probabilidades imposibles\nlineal = lm(vota ~ interes)\npredict(lineal, data.frame(interes = c(0, 10)))\n`}${e.ver === "recta" ? "" : `\n# Modelo logístico\nmodelo = glm(vota ~ interes, family = binomial)\nexp(coef(modelo)["interes"])  # Razón de odds\n\n# Probabilidad con un interés de ${e.x} y de ${e.x + 1}\npredict(modelo, data.frame(interes = c(${e.x}, ${e.x + 1})), type = "response")\n`}`.trimEnd(),
+    pie: "Los datos son simulados. Las odds son el cociente entre la probabilidad de votar y la de no votar.",
   };
 
   // Observaciones agrupadas ----------------------------------------------------------------------------------------

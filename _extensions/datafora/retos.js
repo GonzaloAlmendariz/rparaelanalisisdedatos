@@ -360,6 +360,14 @@
     { texto: "Con la relación curva y la variable original, consigue un <i>R</i>² de 65\u00a0% o más sin que desaparezca la curva de los residuos.", cumple: (e, d) => e.datos === "curva" && e.escala === "original" && d.r2 >= 0.65 && d.curvo,
       porque: "Un <i>R</i>² alto no descarta que la forma del modelo sea inadecuada." },
   ];
+  R["pendiente-muestras"] = [
+    { texto: "Si cada muestra pasa de 50 a 200 viviendas, ¿qué ocurre con la desviación estándar de las pendientes?", ops: ["Se reduce a cerca de la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
+      porque: "La variación entre muestras disminuye con la raíz cuadrada del tamaño. Con cuatro veces más viviendas se reduce a la mitad, aproximadamente." },
+    { texto: "Con los datos reales, encuentra un tamaño de muestra con el que alguna de 50 muestras o más no detecte la relación.", cumple: (e, d) => e.rel === "si" && d.lista.length >= 50 && d.rechazan < d.lista.length,
+      porque: "La relación existe en la población, pero con pocas viviendas una muestra puede dar un valor p de 0.05 o más. Es un error tipo II." },
+    { texto: "En la población sin relación, obtén una última muestra con un valor p menor que 0.05.", cumple: (e, d) => e.rel === "no" && d.ultima.p < 0.05,
+      porque: "Es un error tipo I. Ocurre en unas 5 de cada 100 muestras, y con una sola muestra no se puede saber si es una de ellas." },
+  ];
   R["valores-influyentes"] = [
     { texto: "Un caso tiene muchas más horas de estudio que el resto y su puntaje está sobre la recta. ¿Qué ocurre al quitarlo?", ops: ["La pendiente casi no cambia", "La pendiente cambia de signo", "La recta deja de ser válida"], correcta: 0,
       porque: "Un apalancamiento alto da la posibilidad de mover la recta. El caso la mueve solo si además se aleja de la relación que siguen los demás." },
@@ -400,6 +408,14 @@
       porque: "Las rectas se separan a medida que aumenta el ingreso. Por eso la diferencia se informa junto con el ingreso en que se calculó." },
     { texto: "Con datos simulados, elige pendientes reales que difieran en 0.2 o más y consigue que la interacción no sea significativa.", cumple: (e, d) => e.datos === "simulados" && e.modelo === "interaccion" && Math.abs(e.rural - e.urbana) >= 0.195 && d.p > 0.05,
       porque: "Con pocas personas, una diferencia real entre pendientes puede no detectarse. Un valor p alto no demuestra que las pendientes sean iguales." },
+  ];
+  R["regresion-logistica"] = [
+    { texto: "Un punto más de interés multiplica las odds siempre por lo mismo. ¿Ocurre igual con el aumento de la probabilidad?", ops: ["Sí, la probabilidad aumenta siempre lo mismo", "No, aumenta más cuando está cerca de 50\u00a0%", "No, aumenta más cuando está cerca de 100\u00a0%"], correcta: 1,
+      porque: "La curva tiene más pendiente en el centro. Cerca de 0\u00a0% y de 100\u00a0% queda poco espacio para cambiar." },
+    { texto: "Con una razón de odds de 2 o más en la muestra, encuentra un interés inicial desde el que la probabilidad aumente menos de 2 puntos porcentuales.", cumple: (e, d) => e.ver !== "recta" && d.or >= 2 && d.p1 - d.p0 < 0.02,
+      porque: "Las odds se duplican y la probabilidad casi no cambia. Por eso conviene informar también las probabilidades." },
+    { texto: "Consigue que el modelo lineal dé una probabilidad de 115\u00a0% o más a una persona con un interés de 10.", cumple: (e, d) => e.ver !== "curva" && d.enRecta(10) >= 1.15,
+      porque: "La recta crece siempre al mismo ritmo y no tiene límite. La curva logística se aplana antes de llegar a 100\u00a0%." },
   ];
   R["observaciones-agrupadas"] = [
     { texto: "Con ocho colegios en cada grupo, se duplica la cantidad de estudiantes por colegio, de 30 a 60. ¿Qué ocurre con la amplitud del intervalo del modelo multinivel?", ops: ["Se reduce a la mitad", "Casi no cambia", "Se duplica"], correcta: 1,
@@ -578,6 +594,10 @@
     "El intervalo de confianza va de 11.4 a 12.9. El informe concluye que una vivienda a 500 metros del metro se venderá a un precio entre esos dos valores.",
     ["Para una sola vivienda se usa el intervalo de predicción, que es más ancho", VALIDA, "El intervalo de confianza solo se puede calcular con las 414 viviendas"], 0,
     "El intervalo de confianza se refiere al promedio de las viviendas que están a esa distancia. El precio de una sola podría estar entre 6.6 y 17.7.", (e, d, c) => c.includes("11.4") && c.includes("17.7"));
+  revision("pendiente-muestras", { total: 1 },
+    "En una muestra de 50 viviendas, el valor p de la pendiente es menor que 0.001. El informe concluye que la distancia permite predecir con exactitud el precio de una vivienda.",
+    [VALIDA, "Con 50 viviendas no se puede calcular un valor p", "El valor p indica que hay una relación, no cuánto se acercan los precios a la recta"], 2,
+    "Los puntos siguen lejos de la recta. Para saber cuánto se acercan hay que mirar <i>R</i>² o el tamaño de los residuos.", (e, d) => d.ultima.p < 0.001);
   revision("valores-influyentes", { x: 19, y: 30, casos: 20, semilla: 4 },
     "Un caso tiene una distancia de Cook mayor que 1. Se elimina de la base y se reporta solo la pendiente sin él, porque así el modelo se ajusta mejor.",
     ["La distancia de Cook debe ser mayor que 5 para eliminar un caso", "Falta revisar por qué es distinto y mostrar el resultado con él", VALIDA], 1,
@@ -599,6 +619,10 @@
     "En el modelo con interacción, el coeficiente de la zona urbana es 0.31. Se concluye que, con el mismo ingreso, las personas de zonas urbanas están 0.31 puntos más satisfechas que las de zonas rurales.",
     [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente del ingreso en la zona urbana"], 1,
     "Con 3000 soles la diferencia es de 1.75 puntos a favor de la zona rural. Además, ninguna persona de la base tiene un ingreso cercano a 0.", (e, d) => Math.abs(d.brecha - 0.31) < 0.005 && Math.abs(d.en("interaccion", 3) + 1.75) < 0.006);
+  revision("regresion-logistica", {},
+    "La razón de odds del interés en la política es 1.98. El informe afirma que, por cada punto más de interés, la probabilidad de votar es casi el doble.",
+    ["Se duplican las odds, no la probabilidad", VALIDA, "La razón de odds debía ser menor que 1"], 0,
+    "Al pasar de 5 a 6, la probabilidad sube de 49\u00a0% a 66\u00a0%, que no es el doble. La razón de odds y el cociente de probabilidades solo se parecen cuando el evento es poco frecuente.", (e, d) => Math.abs(d.or - 1.98) < 0.005 && Math.round(100 * d.p0) === 49 && Math.round(100 * d.p1) === 66);
   revision("observaciones-agrupadas", {},
     "Un estudio evaluó a 240 estudiantes de ocho colegios con tutoría y a 240 de ocho colegios sin ella. Con un modelo lineal, el intervalo de la diferencia no incluye el 0, y se concluye que el puntaje es mayor en los colegios con tutoría.",
     [VALIDA, "Hacen falta más estudiantes en cada colegio", "El modelo trata como independientes a estudiantes del mismo colegio"], 2,
@@ -729,6 +753,9 @@
   pistas("prediccion",
     ["Compara el ancho de cada intervalo con 50 y con 200 viviendas.", "Una muestra más grande no hace que las viviendas se parezcan más entre sí.", null],
     [null, "Activa las viviendas nuevas y observa cuántas quedan dentro de la franja oscura.", "Se calcula con cualquier muestra. Mira a qué se refiere cada uno de los dos intervalos."]);
+  pistas("pendiente-muestras",
+    [null, "Compara la cifra con 50 y con 200 viviendas.", "Mira cuánto se separan los puntos del gráfico inferior con 50 y con 200 viviendas."],
+    ["Compara la distancia entre los puntos y la recta con la conclusión del informe.", "Se puede calcular desde tres viviendas. Con pocas, el intervalo es muy amplio.", null]);
   pistas("valores-influyentes",
     [null, "Eso puede ocurrir si el caso se aleja de la recta. Prueba a moverlo hacia arriba y hacia abajo.", "La recta se puede calcular con el caso o sin él. Compara las dos pendientes."],
     ["No hay un valor que obligue a eliminar un caso. Los límites de 0.5 y 1 señalan cuáles revisar.", null, "Un mejor ajuste no justifica quitar un dato. Piensa qué información le faltaría a quien lee el resultado."]);
@@ -744,6 +771,9 @@
   pistas("interaccion",
     ["Para eso hace falta incluir la interacción entre el ingreso y la zona.", null, "Sería el resultado de un modelo que no incluye la zona."],
     ["Mueve el ingreso y mira si la diferencia se mantiene en 0.31.", null, "La pendiente urbana se obtiene al sumar el coeficiente del ingreso y el de la interacción: 0.40."]);
+  pistas("regresion-logistica",
+    ["Compara el aumento desde un interés de 5 y desde uno de 9.", null, "Lleva el interés inicial a 9 y mira cuánto aumenta."],
+    [null, "Compara la probabilidad con un interés de 5 y con uno de 6.", "Una razón de odds mayor que 1 indica que las odds aumentan con el interés."]);
   pistas("observaciones-agrupadas",
     ["Cambia los estudiantes por colegio de 30 a 60 y compara la amplitud media en mil estudios.", null, "Más estudiantes no reducen la precisión. Compara la amplitud media con 30 y con 60."],
     ["Mira el intervalo del modelo multinivel.", "La cantidad de estudiantes no es el problema. Mira cuántos colegios hay en cada grupo.", null]);
