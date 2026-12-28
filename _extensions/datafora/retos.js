@@ -78,6 +78,14 @@
     { texto: "Consigue que la desviación estándar obtenida sea menos de la mitad de la real.", cumple: (e, d) => d.de < d.deReal / 2,
       porque: "Cuantas más personas reciben el mismo ingreso, menos variación queda en los datos." },
   ];
+  R["capas-ggplot"] = [
+    { texto: "Se quiere que los puntos de cada continente tengan un color distinto. ¿Dónde se escribe?", ops: ["En labs(), como color = \"Continente\"", "Dentro de aes(), como color = continent", "En geom_point(), como color = \"red\""], correcta: 1,
+      porque: "aes() relaciona las variables de la tabla con los elementos del gráfico. Fuera de aes(), el color es uno solo para todos los puntos." },
+    { texto: "Consigue una recta de tendencia para cada continente, todas en el mismo panel.", cumple: (e) => e.ejes && e.tendencia && e.color === "continente" && !e.facetas,
+      porque: "Al asignar el continente al color, ggplot2 forma un grupo por continente y ajusta una recta en cada uno." },
+    { texto: "Prepara el gráfico para otra persona: que los países con un PIB bajo se distingan y que los ejes tengan nombre y unidad.", cumple: (e) => e.ejes && e.puntos && e.log && e.etiquetas,
+      porque: "La escala logarítmica separa los puntos y labs() reemplaza los nombres de las columnas por textos que se entienden sin ver la tabla." },
+  ];
   R["centro-dispersion"] = [
     { texto: "La persona 7 pasa de ganar 2200 soles a ganar 9000. ¿Qué medida cambia?", ops: ["Solo la media", "Solo la mediana", "Ambas por igual"], correcta: 0,
       porque: "La mediana es el valor de la persona del medio, que sigue siendo la misma. La media usa todos los valores." },
@@ -133,6 +141,14 @@
       porque: "Un 100\u00a0% puede venir de grupos muy distintos: con los límites iniciales ocurre en Europa, con 30 países, y en Oceanía, con 2." },
     { texto: "Con los porcentajes por fila, consigue que 70\u00a0% o más de los países de África tenga un nivel bajo.", cumple: (e, d) => e.base === "fila" && d.i === 0 && d.j === 0 && d.v >= 0.7,
       porque: "Los países son los mismos. El resultado cambia porque los niveles se definieron con otros límites, y por eso conviene informarlos." },
+  ];
+  R["cambio-porcentual"] = [
+    { texto: "La asistencia a un programa pasa de 20\u00a0% a 30\u00a0%. ¿Qué frase es correcta?", ops: ["La asistencia aumentó un 10\u00a0%", "La asistencia aumentó 10 puntos porcentuales", "La asistencia aumentó 50 puntos porcentuales"], correcta: 1,
+      porque: "La resta de los porcentajes es 10 y se expresa en puntos porcentuales. En términos relativos, el aumento es de 50\u00a0%." },
+    { texto: "Encuentra un caso en que un aumento de un solo punto porcentual signifique que el porcentaje se duplicó.", cumple: (e, d) => d.puntos === 1 && Math.abs(d.relativo - 1) < 1e-6,
+      porque: "De 1\u00a0% a 2\u00a0% hay un punto, y el valor final es el doble. Por eso conviene presentar siempre los dos porcentajes." },
+    { texto: "Un porcentaje de 40\u00a0% disminuye a la mitad y después aumenta un 50\u00a0%. Muestra ese segundo cambio.", cumple: (e) => Math.abs(e.a - 20) < 0.01 && Math.abs(e.b - 30) < 0.01,
+      porque: "El porcentaje no regresa a 40\u00a0%. El segundo 50\u00a0% se calcula sobre 20, no sobre 40." },
   ];
   R["grupos-personas"] = [
     { texto: "En los distritos con más ingresos hay más apoyo al programa. Con estos datos, ¿qué se puede afirmar sobre las personas de un mismo distrito?", ops: ["Las que ganan más lo apoyan más", "Las que ganan más lo apoyan menos", "No se puede afirmar nada"], correcta: 2,
@@ -525,6 +541,10 @@
     "En una encuesta, 36 de 120 personas no declararon su ingreso. El informe elimina esas filas e indica que el ingreso medio es de 2118 soles.",
     ["Debió completar los datos con la media", "Falta comparar a quienes respondieron con quienes no lo hicieron", VALIDA], 1,
     "Aquí faltan sobre todo los ingresos altos, y la media real es de 2471 soles. En una encuesta ese dato no se conoce, pero comparar ambos grupos en otras variables da indicios del problema.", (e, d, c) => d.nf === 36 && c.replace(/\s/g, "").includes("2118") && c.replace(/\s/g, "").includes("2471"));
+  revision("capas-ggplot", { log: true },
+    "En el eje horizontal hay la misma distancia entre 1000 y 10\u00a0000 dólares que entre 3000 y 30\u00a0000. El informe concluye que ambas diferencias son de la misma cantidad de dólares.",
+    [VALIDA, "En una escala logarítmica, distancias iguales indican que el valor se multiplica por el mismo número", "La escala logarítmica cambia el PIB per cápita de los países"], 1,
+    "Las dos distancias equivalen a multiplicar el PIB por 10. La primera es de 9000 dólares y la segunda, de 27\u00a0000.", (e) => e.log);
   revision("centro-dispersion", { caso: "7", x7: 9000 },
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
@@ -553,6 +573,10 @@
     "Con esta tabla se informa que 94.7\u00a0% de los países de África tiene una esperanza de vida baja.",
     ["El porcentaje se calculó sobre los países con nivel bajo, no sobre los de África", "El porcentaje debía calcularse sobre el total de los 142 países de la base", VALIDA], 0,
     "De los países con nivel bajo, 94.7\u00a0% está en África. De los países de África, 34.6\u00a0% tiene un nivel bajo.", (e, d, c) => c.includes("94.7") && c.includes("34.6"));
+  revision("cambio-porcentual", { a: 4, b: 6 },
+    "El desempleo de un distrito pasó de 4\u00a0% a 6\u00a0%. El informe afirma que aumentó un 2\u00a0%.",
+    [VALIDA, "Con porcentajes tan bajos no se puede calcular el aumento", "El aumento es de 2 puntos porcentuales, que equivalen a un 50\u00a0%"], 2,
+    "Un aumento de 2\u00a0% sobre 4\u00a0% daría 4.08\u00a0%. La forma más clara es incluir los dos porcentajes: de 4\u00a0% a 6\u00a0%.", (e, d) => d.puntos === 2);
   revision("grupos-personas", {},
     "Con promedios por distrito, un análisis encuentra una pendiente de 1.1 puntos por cada mil soles. Se concluye que las personas con más ingresos apoyan más el programa.",
     [VALIDA, "La pendiente es demasiado pequeña para concluirlo", "Los datos describen distritos y la conclusión se refiere a las personas"], 2,
@@ -744,6 +768,9 @@
   pistas("datos-faltantes",
     ["La media de quienes respondieron ya es menor que la real. Repetir ese valor no agrega información.", null, "Para alejarla, los valores agregados tendrían que ser menores que la media de quienes respondieron."],
     ["El resultado sería la misma media, 2118 soles.", null, "Mira qué ingresos tienen las personas que no respondieron."]);
+  pistas("capas-ggplot",
+    ["labs() solo cambia los textos del gráfico.", null, "Así todos los puntos quedan del mismo color."],
+    ["Resta los valores en dólares: de 1000 a 10\u00a0000 y de 3000 a 30\u00a0000.", null, "Activa y desactiva la escala. Cambia el lugar de los puntos, no los datos."]);
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
@@ -765,6 +792,9 @@
   pistas("tablas-contingencia",
     ["Ese porcentaje se calcularía entre las personas menores de 40 años. Revisa de quiénes habla la frase.", "Ese porcentaje se calcularía entre todas las personas encuestadas. Revisa de quiénes habla la frase.", null],
     [null, "Ese sería el porcentaje del total, que responde otra pregunta. La frase habla solo de los países de África.", "Mira qué celdas suman 100\u00a0% y compáralas con el grupo que nombra la frase."]);
+  pistas("cambio-porcentual",
+    ["Un aumento de 10\u00a0% sobre 20\u00a0% daría 22\u00a0%.", null, "Resta los dos porcentajes. El 50 aparece al dividir entre el valor inicial."],
+    ["Calcula cuánto es el 2\u00a0% de 4.", "Divide la diferencia entre el valor inicial.", null]);
   pistas("grupos-personas",
     ["Eso describe a los distritos. Muestra a las personas y compara las rectas.", "Ocurre con los valores iniciales, pero los promedios serían los mismos con otra pendiente dentro de cada distrito.", null],
     ["Muestra a las personas y mira la recta de cada distrito.", "El problema no depende del tamaño de la pendiente. Mira qué representa cada punto.", null]);
