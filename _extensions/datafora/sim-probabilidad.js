@@ -14,7 +14,7 @@
     llega: 450,
     estado: { dado: "justo", ver: "prop", total: 10, semilla: 3 },
     controles: [
-      { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Equilibrado"], ["trucado", "Trucado"]] },
+      { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Justo"], ["trucado", "Trucado"]] },
       { tipo: "opciones", k: "ver", nombre: "Gráfico de la secuencia", ops: [["prop", "Proporción"], ["dif", "Diferencia"]] },
       { tipo: "acciones", nombre: "Lanzamientos", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_DADO), "Lanzar 1 vez"],
@@ -52,7 +52,7 @@
     preparar: (e, av) => ({ ...e, ver: av > 4 ? "dif" : "prop", total: Math.round(10 ** [[0, 0], [1, 1], [2, 1], [3, 2], [4, 4], [5, 5]].reduce((v, [k, n], i, l) =>
       (i && av > k - 1 ? mezcla(l[i - 1][1], n, Math.min(1, av - k + 1)) : v), 0)) }),
     pasos: [
-      { titulo: "Diez lanzamientos", texto: (e, d) => `En ${e.total} lanzamientos, el 3 salió ${plural(d.conteo[2], "vez", "veces")}: ${pct(d.prop)}. La línea punteada marca 16.7\u00a0%, la probabilidad de cada cara en un dado equilibrado.` },
+      { titulo: "Diez lanzamientos", texto: (e, d) => `En ${e.total} lanzamientos, el 3 salió ${plural(d.conteo[2], "vez", "veces")}: ${pct(d.prop)}. La línea punteada marca 16.7\u00a0%, la probabilidad de cada cara en un dado justo.` },
       { titulo: "Proporción acumulada", texto: "Después de cada lanzamiento se divide el número de veces que salió 3 entre los lanzamientos hechos hasta ese momento. Al inicio, cada resultado la modifica mucho." },
       { titulo: "Cien lanzamientos", texto: (e, d) => `A medida que aumentan los lanzamientos, cada resultado nuevo influye menos en el total. Después de ${e.total}, la proporción de 3 es ${pct(d.prop)}.` },
       { titulo: "Diez mil lanzamientos", texto: (e, d) => `La proporción se estabiliza en ${pct(d.prop)}, muy cerca de ${pct(DADO[e.dado][2])}, la probabilidad de 3 en este dado.` },
@@ -121,17 +121,17 @@
       if (av === undefined && !chico) {
         const [ux, uy] = pts[pts.length - 1], mucho = e.total >= 1000;
         if (enVeces) s += apunte(mucho ? (e.dado === "trucado" ? "la diferencia aumenta con\nmás lanzamientos" : "las variaciones son\ncada vez mayores") : "0: las veces\nesperadas", [x0 + 12, y0 + 18], mucho ? pts[Math.floor(pts.length * 0.8)].map((v, k) => v - (k ? 9 : 5)) : [mezcla(x0, x1, 0.12), esperado - 3], { curva: -0.12 });
-        else s += apunte(mucho ? "con tantos lanzamientos\nya casi no varía" : e.dado === "trucado" ? "la probabilidad con\nun dado equilibrado" : "con más lanzamientos, la\nproporción se acerca a esta línea", [x1 - 2, y0 + 18], mucho ? [ux - 4, uy - 8] : [mezcla(x0, x1, 0.86), sy(teorica) - 3], { ancla: "end", curva: 0.12 });
+        else s += apunte(mucho ? "con tantos lanzamientos\nya casi no varía" : e.dado === "trucado" ? "la probabilidad con\nun dado justo" : "con más lanzamientos, la\nproporción se acerca a esta línea", [x1 - 2, y0 + 18], mucho ? [ux - 4, uy - 8] : [mezcla(x0, x1, 0.86), sy(teorica) - 3], { ancla: "end", curva: 0.12 });
       }
       return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${capa(1, barras)}${capa(mezcla(0.35, 1, tramo(av ?? 9, 1, 1.3)), s)}</g>` };
     },
-    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado equilibrado" : "Probabilidad con un dado equilibrado: 16.7\u00a0%", "dashed"]],
+    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado justo" : "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
     cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió\u00a03", num(d.conteo[2])],
       ["Proporción de\u00a03", pct(d.prop), C.magenta], ...(e.ver === "dif" ? [["Veces esperadas", num(e.total / 6, 0)]] : [])],
     lectura(e, d) {
       if (e.ver === "dif") {
         const v = Math.round(d.dif);
-        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado equilibrado` : "casi las veces esperadas con un dado equilibrado"}. ${e.dado === "trucado"
+        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado justo` : "casi las veces esperadas con un dado justo"}. ${e.dado === "trucado"
           ? "Con este dado, la diferencia crece a medida que hay más lanzamientos."
           : "Los lanzamientos siguientes no tienden a compensarla. Con más lanzamientos suele ser mayor, pero influye menos en la proporción."}`;
       }
