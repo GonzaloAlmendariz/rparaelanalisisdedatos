@@ -518,6 +518,12 @@ summary(modelo)$r.squared
 
 Si obtenemos un $r^2 = 0.45$, esto quiere decir que **el 45% de la variabilidad** en los precios puede explicarse solo a partir de la distancia a la estación de metro. En otras palabras, **conocer cuán lejos está una vivienda del metro sí aporta información útil sobre su precio**, pero también nos deja claro que **el 55% restante de la variabilidad se debe a otros factores** no incluidos en el modelo, como el tamaño del inmueble, su estado de conservación, el nivel socioeconómico de la zona, o simplemente a variaciones aleatorias.
 
+En la siguiente simulación puedes comparar los errores del promedio con los de la recta en 40 de las viviendas. Reduce la distancia máxima a 2.5 kilómetros y observa qué ocurre con $r^2$.
+
+{{< datafora determinacion >}}
+
+Con las 40 viviendas, la suma de los errores al cuadrado baja de 606 a 341, una reducción del 44%. Entre las que están a 2.5 kilómetros o menos, la reducción es del 26%, aunque la pendiente es parecida. Sus precios varían menos y queda menos variación por explicar. **Un $r^2$ solo se puede comparar con otro si ambos modelos explican los mismos datos.**
+
 Para capturar una mayor proporción de esa variabilidad, será necesario realizar nuevas evaluaciones e **incorporar más variables al modelo**, algo que abordaremos más adelante en el apartado dedicado a la **regresión múltiple**.
 
 ### Resumen del modelo en R con `summary()`
@@ -1350,6 +1356,8 @@ Hasta ahora hemos evaluado cómo se comportan individualmente las variables expl
 Aquí entra en juego el coeficiente de determinación, el ya conocido $R^2$, que vimos en el caso de la regresión simple, pero que cobra **un nuevo sentido** en el contexto múltiple. Recordemos que $R^2$ mide la proporción de la varianza total de la variable respuesta que el modelo logra explicar con sus predictores. Cuanto más cerca esté de 1, mejor será el ajuste. Pero a diferencia del caso simple, **en los modelos con múltiples variables** $R^2$ nunca baja al añadir una variable, aunque esta no aporte nada sustancial.
 
 Por eso, cuando trabajamos con regresión múltiple, no basta con mirar el $R^2$ “a secas”. Debemos mirar también el $R^2$ **ajustado**, que penaliza la incorporación de predictores que no mejoran significativamente el modelo. Si al añadir una variable el $R^2$ aumenta, pero el $R^2$ ajustado se mantiene igual o incluso baja, eso es una señal clara de que **la nueva variable no está ayudando realmente**.
+
+Puedes comprobarlo en la simulación {{< datafora ref determinacion ver=variables k=20 >}}, que agrega al modelo 20 variables con números al azar. $R^2$ pasa de 43.7% a 70.8%, aunque ninguna tiene relación con el precio. El $R^2$ ajustado baja de 42.2% a 36.6%.
 
 Para ver esto con datos reales, podemos comparar tres modelos:
 
