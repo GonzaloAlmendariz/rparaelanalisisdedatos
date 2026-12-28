@@ -172,7 +172,7 @@ El párrafo tiene cinco porcentajes y ninguno sobra. Cada uno responde a la preg
 
 ### Número de decimales
 
-R calculó que el porcentaje es 34.28120063. ¿Cuántos decimales escribimos? El intervalo de confianza nos ayuda a decidir. Si el valor de la población puede estar entre 32 y 36, los decimales después del primero no informan nada. **Muchos decimales dan una impresión de precisión que los datos no tienen.**
+R calculó que el porcentaje es 34.2812. ¿Cuántos decimales escribimos? El intervalo de confianza nos ayuda a decidir. Si el valor de la población puede estar entre 32 y 36, los decimales después del primero no informan nada. **Muchos decimales dan una impresión de precisión que los datos no tienen.**
 
 Cole [-@cole2015digits] recomienda redondear más de lo que se acostumbra, porque un exceso de dígitos dificulta encontrar lo importante. Estas pautas resumen sus sugerencias y las de este libro:
 
