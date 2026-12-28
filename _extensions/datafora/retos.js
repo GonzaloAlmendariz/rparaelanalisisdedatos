@@ -45,6 +45,14 @@
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
       porque: "Un valor muy bajo reduce la media y apenas cambia la mediana." },
   ];
+  R.desigualdad = [
+    { texto: "Si el ingreso de todos los hogares se duplica, ¿qué ocurre con el coeficiente de Gini?", ops: ["Se duplica", "Se reduce a la mitad", "No cambia"], correcta: 2,
+      porque: "Cada hogar sigue recibiendo la misma parte del total. El coeficiente mide cómo se reparte el ingreso y no cuánto ingreso hay." },
+    { texto: "A partir del grupo A, consigue un coeficiente de Gini de 0.30 o menos sin cambiar el ingreso total de 6000 soles.", cumple: (e, d) => d.total === 6000 && d.gini <= 0.3001 && d.gini > 0.01,
+      porque: "Al pasar ingreso del hogar que más tiene al que menos tiene, la curva se acerca a la diagonal y el coeficiente baja." },
+    { texto: "Encuentra otro reparto con un coeficiente de Gini de 0.40 en el que los dos hogares con menos ingresos reciban menos del 5\u00a0% del total.", cumple: (e, d) => Math.abs(d.gini - 0.4) < 0.005 && d.bajo < 0.05,
+      porque: "El grupo B es un ejemplo: el coeficiente es el mismo que el del grupo A, pero los dos hogares más pobres no reciben nada. Por eso conviene acompañarlo con lo que reciben los más pobres y los más ricos." },
+  ];
   R["forma-distribucion"] = [
     { texto: "La asimetría de los ingresos de una ciudad es 2.5. ¿Qué indica?", ops: ["La mayoría gana más que la media", "Unos pocos ingresos son mucho más altos que los demás", "El ingreso medio es 2.5 veces la mediana"], correcta: 1,
       porque: "Los casos más alejados están por encima de la media. Llevan la media hacia arriba, así que la mayoría suele quedar por debajo de ella." },
@@ -76,6 +84,14 @@
       porque: "Un 100\u00a0% puede venir de grupos muy distintos: con los límites iniciales ocurre en Europa, con 30 países, y en Oceanía, con 2." },
     { texto: "Con los porcentajes por fila, consigue que 70\u00a0% o más de los países de África tenga un nivel bajo.", cumple: (e, d) => e.base === "fila" && d.i === 0 && d.j === 0 && d.v >= 0.7,
       porque: "Los países son los mismos. El resultado cambia porque los niveles se definieron con otros límites, y por eso conviene informarlos." },
+  ];
+  R["grupos-personas"] = [
+    { texto: "En los distritos con más ingresos hay más apoyo al programa. Con estos datos, ¿qué se puede afirmar sobre las personas de un mismo distrito?", ops: ["Las que ganan más lo apoyan más", "Las que ganan más lo apoyan menos", "No se puede afirmar nada"], correcta: 2,
+      porque: "Los promedios de los distritos no contienen información sobre las diferencias entre sus habitantes. Para eso hacen falta datos de personas." },
+    { texto: "Consigue que los distritos con más ingresos apoyen más el programa y que dentro de cada uno el ingreso no se relacione con el apoyo.", cumple: (e) => e.entre >= 0.3 && Math.abs(e.dentro) < 0.05,
+      porque: "La diferencia entre los distritos podría deberse a características del lugar, como sus servicios públicos, y no al ingreso de cada persona." },
+    { texto: "Con una pendiente de \u22121.4 o menos dentro de cada distrito, consigue que la recta con todas las personas sea casi horizontal, con una pendiente entre \u22120.05 y 0.05.", cumple: (e, d) => e.dentro <= -1.35 && Math.abs(d.todas.pendiente) <= 0.05,
+      porque: "Al mezclar a las personas de los tres distritos, las dos relaciones se compensan y la recta parece indicar que no hay relación. Conviene mirar también cada grupo." },
   ];
   R.correlacion = [
     { texto: "Si los puntos forman una U, ¿cuánto vale la correlación?", ops: ["Cerca de 1", "Cerca de 0", "Cerca de \u22121"], correcta: 1,
@@ -378,6 +394,10 @@
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
     "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("desigualdad", { ...{ h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }, compara: true },
+    "Dos distritos tienen un coeficiente de Gini de 0.40. El informe concluye que el ingreso se reparte de la misma forma en los dos.",
+    ["Repartos distintos pueden tener el mismo coeficiente", VALIDA, "Un coeficiente de 0.40 solo se puede comparar con el de un país"], 0,
+    "Las dos curvas tienen la misma área y son distintas. En una, los dos hogares con menos ingresos reciben el 20\u00a0% del total. En la otra no reciben nada.", (e, d, c) => c.includes("0.40") && d.bajo === 0);
   revision("forma-distribucion", { datos: "vida", medida: "asimetria", extra: 0 },
     "La asimetría de la esperanza de vida es \u22120.68. Se concluye que los países más alejados de la media tienen una esperanza de vida baja.",
     ["Una asimetría negativa indica que la esperanza de vida está bajando", "Una asimetría negativa indica que la mayoría está debajo de la media", VALIDA], 2,
@@ -394,6 +414,10 @@
     "Con esta tabla se informa que 94.7\u00a0% de los países de África tiene una esperanza de vida baja.",
     ["El porcentaje se calculó sobre los países con nivel bajo, no sobre los de África", "El porcentaje debía calcularse sobre el total de los 142 países de la base", VALIDA], 0,
     "De los países con nivel bajo, 94.7\u00a0% está en África. De los países de África, 34.6\u00a0% tiene un nivel bajo.", (e, d, c) => c.includes("94.7") && c.includes("34.6"));
+  revision("grupos-personas", {},
+    "Con promedios por distrito, un análisis encuentra una pendiente de 1.1 puntos por cada mil soles. Se concluye que las personas con más ingresos apoyan más el programa.",
+    [VALIDA, "La pendiente es demasiado pequeña para concluirlo", "Los datos describen distritos y la conclusión se refiere a las personas"], 2,
+    "La conclusión debe referirse a lo que representa cada fila de la base. Con estos datos solo se puede decir que los distritos con más ingresos apoyan más el programa.", (e, d, c) => c.includes("1.1") && e.ver === "distritos");
   revision("correlacion", { forma: "lineal", r: 0, n: 10, atipico: true, ax: 4, ay: 4 },
     "La correlación es de 0.62. Se concluye que las dos variables aumentan juntas.",
     [VALIDA, "El resultado depende de un solo caso", "Una correlación de 0.62 es muy baja para concluir algo"], 1,
@@ -537,6 +561,9 @@
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("desigualdad",
+    ["Lleva los hogares a 300, 300, 300, 300 y 1800, la mitad del grupo A, y compara el coeficiente.", "Lleva los hogares a 300, 300, 300, 300 y 1800, la mitad del grupo A, y compara el coeficiente.", null],
+    [null, "Compara la curva actual con la del grupo A, que tiene el mismo coeficiente.", "Se puede calcular para cualquier grupo de hogares. Mira la forma de las dos curvas."]);
   pistas("forma-distribucion",
     ["Elige la distribución exponencial, que también tiene asimetría positiva, y compara la media con la mediana.", null, "La asimetría no compara la media con la mediana en esos términos. Resume qué lado tiene los casos más alejados."],
     ["Los datos son de un solo año, así que no muestran un cambio en el tiempo.", "Compara la media con la mediana: la mitad de los países supera la mediana, que es mayor que la media.", null]);
@@ -549,6 +576,9 @@
   pistas("tablas-contingencia",
     ["Ese porcentaje se calcularía entre las personas menores de 40 años. Revisa de quiénes habla la frase.", "Ese porcentaje se calcularía entre todas las personas encuestadas. Revisa de quiénes habla la frase.", null],
     [null, "Ese sería el porcentaje del total, que responde otra pregunta. La frase habla solo de los países de África.", "Mira qué celdas suman 100\u00a0% y compáralas con el grupo que nombra la frase."]);
+  pistas("grupos-personas",
+    ["Eso describe a los distritos. Muestra a las personas y compara las rectas.", "Ocurre con los valores iniciales, pero los promedios serían los mismos con otra pendiente dentro de cada distrito.", null],
+    ["Muestra a las personas y mira la recta de cada distrito.", "El problema no depende del tamaño de la pendiente. Mira qué representa cada punto.", null]);
   pistas("correlacion",
     ["Haría falta que los puntos subieran a lo largo de una recta. En una U, la mitad baja.", null, "Haría falta que los puntos bajaran a lo largo de una recta. En una U, la mitad sube."],
     ["Quita el caso atípico y mira cuánto vale la correlación.", null, "El problema no es el tamaño del número. Mira de dónde sale."]);

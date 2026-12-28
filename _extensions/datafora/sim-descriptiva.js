@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones de los capítulos 1, 3 y 4 (muestreo, integración, datos faltantes y estadística descriptiva)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, trazo, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos, apunte } = window.Datafora;
 
   const D = window.DataforaDatos;
@@ -544,6 +544,101 @@
     codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\nmean(ingresos)\nmedian(ingresos)\nsd(ingresos)`,
   };
 
+  // Curva de Lorenz y coeficiente de Gini --------------------------------------------------------------
+  // Los repartos del capítulo 4: cinco hogares con el mismo ingreso total
+  const HOGARES5 = ["A", "B", "C", "D", "E"], REPARTOS = { uno: [600, 600, 600, 600, 3600], dos: [0, 0, 2000, 2000, 2000], iguales: [1200, 1200, 1200, 1200, 1200], extremo: [0, 0, 0, 0, 6000] };
+  const enHogares = (v) => Object.fromEntries(v.map((x, i) => [`h${i + 1}`, x]));
+  function lorenz(v) {
+    const orden = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), total = v.reduce((a, b) => a + b, 0), puntos = [[0, 0]];
+    let s = 0;
+    orden.forEach(([x], i) => { s += x; puntos.push([(i + 1) / v.length, total ? s / total : 0]); });
+    // Promedio de las diferencias entre todas las parejas, dividido entre el doble de la media
+    let dif = 0;
+    for (const a of v) for (const b of v) dif += Math.abs(a - b);
+    return { orden: orden.map((o) => o[1]), total, puntos, gini: total ? dif / v.length ** 2 / (2 * total / v.length) : 0 };
+  }
+  SIMS.desigualdad = {
+    miniatura: { compara: false },
+    estado: { hogar: "5", ...enHogares(REPARTOS.uno), compara: false },
+    controles: [
+      { tipo: "acciones", grupo: "Reparto del ingreso", ops: [["Hogares iguales", (e, a) => a.llevar(enHogares(REPARTOS.iguales))], ["Grupo B", (e, a) => a.llevar(enHogares(REPARTOS.dos))], ["Un solo hogar", (e, a) => a.llevar(enHogares(REPARTOS.extremo))]] },
+      { tipo: "opciones", k: "hogar", grupo: "Ingreso de un hogar", nombre: "Hogar", ops: HOGARES5.map((h, i) => [String(i + 1), h]) },
+      ...HOGARES5.map((h, i) => ({ tipo: "rango", k: `h${i + 1}`, nombre: "Ingreso mensual (soles)", min: 0, max: 6000, paso: 100, si: (e) => e.hogar === String(i + 1) })),
+      { tipo: "acciones", ops: [["Pasar 200 soles del mayor al menor", (e, a) => {
+        const v = HOGARES5.map((_, i) => e[`h${i + 1}`]), alto = v.indexOf(Math.max(...v)), bajo = v.indexOf(Math.min(...v)), monto = Math.min(200, 50 * Math.floor((v[alto] - v[bajo]) / 100));
+        if (monto > 0) a.llevar({ [`h${alto + 1}`]: v[alto] - monto, [`h${bajo + 1}`]: v[bajo] + monto });
+      }]] },
+      { tipo: "interruptor", k: "compara", grupo: "Comparación", nombre: "Mostrar la curva del grupo A" },
+    ],
+    calcular(e) {
+      const v = HOGARES5.map((_, i) => e[`h${i + 1}`]), l = lorenz(v);
+      return { v, ...l, bajo: l.puntos[2][1], alto: l.total ? 1 - l.puntos[4][1] : 0 };
+    },
+    preparar(e, av) { const t = tramo(av, 4.1, 4.8); return { hogar: "5", compara: av > 4, ...enHogares(REPARTOS.uno.map((x, i) => mezcla(x, REPARTOS.dos[i], t))) }; },
+    pasos: [
+      { titulo: "Los ingresos", texto: "Estos son los ingresos mensuales de cinco hogares. En total suman 6000 soles." },
+      { titulo: "La curva de Lorenz", texto: "Los hogares se ordenan del ingreso más bajo al más alto y se suma lo que reciben. El primero, que es el 20\u00a0% de los hogares, recibe el 10\u00a0% del total. Los cuatro primeros reúnen el 40\u00a0%." },
+      { titulo: "La línea de igualdad", texto: "Si todos los hogares ganaran lo mismo, el 20\u00a0% recibiría el 20\u00a0% del ingreso, el 40\u00a0% recibiría el 40\u00a0% y la curva coincidiría con la diagonal." },
+      { titulo: "El coeficiente de Gini", texto: "Es la parte del triángulo bajo la diagonal que ocupa el área sombreada. Aquí es 0.40." },
+      { titulo: "El mismo coeficiente", texto: "En este otro grupo, dos hogares no tienen ingresos y tres ganan 2000 soles. El coeficiente también es 0.40, pero las dos curvas se cruzan: el reparto es distinto." },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 560;
+      // Ingresos de los hogares. En el teléfono van encima de la curva
+      const anchoB = chico ? W - 8 : Math.min(250, W * 0.4), b0 = 4, altoB = chico ? 58 : 230, yb = 42 + altoB, sy = escala(0, 6000, yb, 42), paso = anchoB / 5, ancho = Math.min(38, paso * 0.68);
+      let s = texto(2, 14, "Ingreso de cada hogar (soles)", "start", 'class="df-eje"');
+      const cimas = d.v.map((v, i) => {
+        const x = b0 + paso * (i + 0.5), y = sy(v), elegido = !guiado && String(i + 1) === e.hogar;
+        s += barra(x - ancho / 2, y, ancho, yb - y, elegido ? C.magenta : C.azul, 'rx="3"') + texto(x, y - 7, num(Math.round(v)), "middle", elegido ? 'font-weight="600"' : "") + texto(x, yb + 18, HOGARES5[i], "middle");
+        return [x, y];
+      });
+      s += linea(b0, yb, b0 + anchoB, yb, C.tinta);
+      // Curva de Lorenz
+      const lado = chico ? Math.min(146, W - 150) : Math.min(262, W - anchoB - 96), x0 = chico ? 50 : anchoB + 74, y1 = chico ? yb + 58 + lado : 42 + lado, sx = escala(0, 1, x0, x0 + lado), sl = escala(0, 1, y1, y1 - lado), pc = { fmt: (v) => pct(v, 0) };
+      let g = texto(chico ? 2 : x0 - 44, y1 - lado - (chico ? 14 : 28), "Ingreso acumulado", "start", 'class="df-eje"') + ejeY(sl, x0, x0 + lado, "", { ...pc, lista: chico ? [0, 0.5, 1] : [0, 0.2, 0.4, 0.6, 0.8, 1] });
+      g += ejeX(sx, y1, chico ? "" : "Hogares, del menor al mayor ingreso", { ...pc, lista: chico ? [0, 0.4, 0.8] : [0, 0.2, 0.4, 0.6, 0.8, 1] });
+      if (chico) g += texto(x0 + lado / 2, y1 + 36, "Hogares, del menor al mayor ingreso", "middle", 'class="df-eje"');
+      const pts = d.puntos.map(([a, b]) => [sx(a), sl(b)]);
+      g += capa(t(3, 3.7), `<path d="${trazo([...pts, pts[0]])}Z" fill="${C.azul}" fill-opacity="0.24"/>`);
+      g += capa(t(2, 2.6), linea(sx(0), sl(0), sx(1), sl(1), C.tinta, 1.4, 'stroke-dasharray="4 4"'));
+      const otra = lorenz(REPARTOS.uno);
+      g += capa(e.compara ? t(4, 4.3) : 0, camino(otra.puntos.map(([a, b]) => [sx(a), sl(b)]), C.ocre, 2.2, 'stroke-dasharray="6 4"'));
+      // En la explicación, la curva se arma hogar por hogar
+      for (let i = 0; i < 5; i++) {
+        const q = t(1 + 0.16 * i, 1.16 + 0.16 * i), [a, b] = [pts[i], pts[i + 1]], elegido = !guiado && String(d.orden[i] + 1) === e.hogar;
+        g += linea(a[0], a[1], mezcla(a[0], b[0], q), mezcla(a[1], b[1], q), elegido ? C.magenta : C.azul, q ? 3 : 0, 'stroke-linecap="round"') + punto(b[0], b[1], q > 0.95 ? 4.2 : 0, elegido ? C.magenta : C.azul, 'stroke="#fff" stroke-width="1.5"');
+      }
+      g += capa(t(3.5, 3.9), texto(chico ? x0 + lado + 14 : sx(0.03), chico ? y1 - lado / 2 : sl(0.92), `Gini: ${num(d.gini, 2)}`, "start", 'font-weight="600"'));
+      s += capa(t(1, 1.3), g);
+      if (!guiado && !chico && d.gini > 0.25 && !e.compara && W > 600) {
+        const q = [0.6, (0.6 + d.puntos[3][1]) / 2];
+        s += apunte("más área,\nmás desigualdad", [sx(0.1), sl(0.66)], [sx(q[0]) - 6, sl(q[1]) - 2], { curva: 0.2 });
+      }
+      this.g = { cimas, sy, paso, b0, yb };
+      return { alto: y1 + (chico ? 44 : 50), svg: s };
+    },
+    arrastre: {
+      empieza(e, g, x, y) {
+        const i = Math.floor((x - g.b0) / g.paso);
+        if (i < 0 || i > 4 || y > g.yb + 6 || Math.abs(y - g.cimas[i][1]) > 26) return false;
+        g.cual = String(i + 1);
+        return true;
+      },
+      mueve(e, g, x, y) { e.hogar = g.cual; e[`h${g.cual}`] = 100 * Math.round(Math.max(0, Math.min(6000, g.sy.inversa(y))) / 100); },
+    },
+    nota: () => "El borde superior de cada barra se puede arrastrar.",
+    leyenda: (e) => [[C.azul, "Reparto actual"], [C.magenta, "Hogar elegido"], ...(e.compara ? [[C.ocre, "Curva del grupo A"]] : [])],
+    cifras: (e, d) => [["Coeficiente de Gini", num(d.gini, 2), C.azul], ["40\u00a0% más pobre", d.total ? pct(d.bajo) : "Sin calcular"], ["20\u00a0% más rico", d.total ? pct(d.alto) : "Sin calcular"]],
+    lectura(e, d) {
+      if (!d.total) return "Ningún hogar tiene ingresos, así que no hay nada que repartir y el coeficiente no se puede calcular.";
+      if (d.gini < 0.005) return "Todos los hogares ganan lo mismo. La curva coincide con la diagonal y el coeficiente es 0.";
+      const cruza = e.compara && (() => { const o = lorenz(REPARTOS.uno).puntos.map((q, i) => d.puntos[i][1] - q[1]); return Math.min(...o) < -0.001 && Math.max(...o) > 0.001; })();
+      return `Los dos hogares con menos ingresos ${d.bajo ? `reciben el ${pct(d.bajo)} del total` : "no reciben nada"} y el de mayor ingreso${d.bajo ? "," : " recibe"} el ${pct(d.alto)}${d.bajo ? "" : " del total"}.${d.alto > 0.9999 ? " Con cinco hogares el coeficiente llega como máximo a 0.80. Con más hogares se acerca a 1." : ""}${cruza ? " Las dos curvas se cruzan, así que decidir cuál reparto es más desigual depende de la parte de la población que se mire." : ""}`;
+    },
+    codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\n# Promedio de las diferencias entre todas las parejas\ngini = function(x) {\n  diferencias = abs(outer(x, x, "-"))\n  mean(diferencias) / (2 * mean(x))\n}\ngini(ingresos)\n\n# Puntos de la curva de Lorenz\ntibble(ingreso = sort(ingresos)) %>%\n  mutate(hogares = row_number() / n() * 100,\n         acumulado = cumsum(ingreso) / sum(ingreso) * 100)`,
+    pie: "El coeficiente de Gini va de 0, cuando todos reciben lo mismo, a valores cercanos a 1, cuando casi todo lo recibe una persona. Los datos son inventados.",
+  };
+
   // Histograma y diagrama de caja ---------------------------------------------------------------------------
   const SERIES = {
     vida: { nombre: "Esperanza de vida", datos: D.vida, dom: [35, 85], ancho: 5, anchos: [1, 20, 1], eje: "Esperanza de vida en 2007 (años)", uno: "países", dec: 1,
@@ -968,5 +1063,88 @@
     codigo: (e) => e.forma === "lineal"
       ? `x = rnorm(${e.n})\ny = ${e.r.toFixed(2)} * x + sqrt(1 - ${e.r < 0 ? `(${e.r.toFixed(2)})` : e.r.toFixed(2)}^2) * rnorm(${e.n})\n${e.atipico ? `\n# Caso atípico\nx = c(x, ${e.ax})\ny = c(y, ${e.ay})\n` : ""}\ncor(x, y)\nplot(x, y)`
       : `x = seq(-2.4, 2.4, length.out = ${e.n})\ny = 0.95 * x^2 - 2.3 + rnorm(${e.n}, sd = 0.35)\n${e.atipico ? `\n# Caso atípico\nx = c(x, ${e.ax})\ny = c(y, ${e.ay})\n` : ""}\ncor(x, y)\nplot(x, y)`,
+  };
+
+  // Relaciones entre grupos y entre personas ------------------------------------------------------------
+  // Como la figura del capítulo 4: tres distritos y 40 personas en cada uno
+  const DISTRITOS = [1.8, 3.2, 4.6], POR_DISTRITO = 40, CENTRO_Y = 5.2, TONO_D = [C.azul, C.gris, C.magenta];
+  const sentido = (b) => (Math.abs(b) < 0.05 ? 0 : Math.sign(b));
+  SIMS["grupos-personas"] = {
+    estado: { entre: 1.1, dentro: -1.4, ver: "distritos", todas: false, semilla: 3 },
+    controles: [
+      { tipo: "opciones", k: "ver", grupo: "Gráfico", nombre: "Cada punto representa", ops: [["distritos", "Un distrito"], ["personas", "Una persona"]] },
+      { tipo: "interruptor", k: "todas", si: (e) => e.ver === "personas", nombre: "Recta con todas las personas" },
+      { tipo: "rango", k: "entre", grupo: "Pendientes", nombre: "Entre los distritos", min: -1.5, max: 1.5, paso: 0.1, fmt: (v) => num(v, 1) },
+      { tipo: "rango", k: "dentro", nombre: "Dentro de cada distrito", min: -1.5, max: 1.5, paso: 0.1, fmt: (v) => num(v, 1) },
+      { tipo: "acciones", ops: [["Generar otras personas", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      if (!this.memoria || this.memoria.semilla !== e.semilla) {
+        // En cada distrito se quita del ruido lo que comparte con el ingreso: así la pendiente es exactamente la elegida
+        const u = E.azar(e.semilla * 15485863 + 11), est = (v) => { const m = E.media(v), s = E.desviacion(v); return v.map((a) => (a - m) / s); };
+        this.memoria = { semilla: e.semilla, partes: DISTRITOS.map(() => {
+          const z = est(Array.from({ length: POR_DISTRITO }, () => E.rnorm(u))), r = z.map(() => E.rnorm(u)), g = E.regresion(z, r);
+          return { z, r: est(r.map((v, i) => v - g.intercepto - g.pendiente * z[i])) };
+        }) };
+      }
+      const centros = DISTRITOS.map((x) => [x, CENTRO_Y + e.entre * (x - DISTRITOS[1])]);
+      const personas = this.memoria.partes.map((q, k) => q.z.map((z, i) => [centros[k][0] + 0.45 * z, centros[k][1] + e.dentro * 0.45 * z + 0.45 * q.r[i]]));
+      const juntas = personas.flat(), todas = E.regresion(juntas.map((q) => q[0]), juntas.map((q) => q[1]));
+      return { centros, personas, todas };
+    },
+    preparar: (e, av) => ({ ...e, entre: 1.1, dentro: -1.4, ver: av > 2 ? "personas" : "distritos", todas: false }),
+    pasos: [
+      { titulo: "Los distritos", texto: "Cada punto es el promedio de un distrito: su ingreso y su apoyo a un programa social." },
+      { titulo: "La relación entre los distritos", texto: "La recta sube. Por cada mil soles más de ingreso promedio, el apoyo del distrito es 1.1 puntos mayor." },
+      { titulo: "Las personas", texto: `Cada distrito resume a ${POR_DISTRITO} personas. Ahora cada una tiene su propio punto, con los mismos datos.` },
+      { titulo: "La relación dentro de cada distrito", texto: "Las tres rectas bajan. En un mismo distrito, quienes ganan mil soles más apoyan el programa 1.4 puntos menos." },
+      { titulo: "La falacia ecológica", texto: "Con los datos por distrito se habría concluido que las personas con más ingresos apoyan más el programa. Atribuir a las personas una relación observada entre grupos se llama falacia ecológica." },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, chico = this.compacto, alto = chico ? 292 : 390, x0 = 34, x1 = W - 12, y0 = 34, y1 = alto - 50, sx = escala(0.4, 6, x0, x1), sy = escala(0, 10, y1, y0), gente = e.ver === "personas";
+      const sale = guiado ? tramo(av, 2.1, 2.9) : gente ? 1 : 0, id = "df-recorte-distritos";
+      let s = ejeY(sy, x0, x1, "Apoyo al programa (0 a 10)", { lista: Object.assign([0, 2, 4, 6, 8, 10], { decimales: 0 }) }) + ejeX(sx, y1, "Ingreso mensual (miles de soles)", { lista: Object.assign([1, 2, 3, 4, 5, 6], { decimales: 0 }) });
+      s += `<clipPath id="${id}"><rect x="${x0}" y="${y0 - 6}" width="${x1 - x0}" height="${y1 - y0 + 6}"/></clipPath><g clip-path="url(#${id})">`;
+      const tira = (b, x, y, a, h, color, grosor, extra) => linea(sx(a), sy(y + b * (a - x)), sx(h), sy(y + b * (h - x)), color, grosor, `stroke-linecap="round" ${extra || ""}`);
+      // Las personas salen del promedio de su distrito
+      d.personas.forEach((lista, k) => {
+        const [cx, cy] = d.centros[k];
+        s += capa(sale ? 1 : 0, lista.map(([a, b]) => punto(sx(mezcla(cx, a, sale)), sy(mezcla(cy, b, sale)), chico ? 3 : 3.8, TONO_D[k], 'fill-opacity="0.5"')).join(""));
+      });
+      const verDistritos = guiado ? tramo(av, 1, 1.7) * (1 - 0.72 * tramo(av, 2, 2.4)) : gente ? 0 : 1, largo = guiado ? tramo(av, 1, 1.8) : 1;
+      s += capa(verDistritos, tira(e.entre, DISTRITOS[1], CENTRO_Y, 1, mezcla(1, 5.4, largo), C.tinta, 2.2));
+      const dentro = guiado ? tramo(av, 3, 3.8) : gente ? 1 : 0;
+      d.centros.forEach(([cx, cy], k) => { s += capa(dentro, tira(e.dentro, cx, cy, cx - 0.95, mezcla(cx - 0.95, cx + 0.95, dentro), TONO_D[k], 4)); });
+      s += capa(!guiado && gente && e.todas ? 1 : 0, tira(d.todas.pendiente, DISTRITOS[1], CENTRO_Y, 0.6, 5.8, C.tinta, 2, 'stroke-dasharray="6 5"')) + "</g>";
+      d.centros.forEach(([cx, cy], k) => {
+        const y = sy(cy), abajo = e.entre >= 0;
+        s += capa(1 - sale, punto(sx(cx), y, 10, TONO_D[k], 'stroke="#fff" stroke-width="2"') + texto(sx(cx) + 15, y + (abajo ? 18 : -10), `Distrito ${k + 1}`, "start", 'font-weight="600"'));
+        s += capa(sale, texto(sx(cx), y1 - 9, `Distrito ${k + 1}`, "middle", 'font-weight="600"'));
+      });
+      if (!guiado && !chico && !gente && sentido(e.entre) * sentido(e.dentro) < 0) s += apunte("las personas pueden\nmostrar lo contrario", [sx(0.75), sy(e.entre > 0 ? 8.7 : 2.6)], [sx(2.6) - 4, sy(CENTRO_Y - 0.6 * e.entre) + (e.entre > 0 ? -5 : 5)], { curva: e.entre > 0 ? -0.15 : 0.15 });
+      this.g = { sx, sy, centros: d.centros, activo: !gente };
+      return { alto, svg: s };
+    },
+    arrastre: {
+      empieza(e, g, x, y) {
+        const k = [0, 2].find((i) => g.activo && Math.hypot(x - g.sx(g.centros[i][0]), y - g.sy(g.centros[i][1])) < 26);
+        if (k === undefined) return false;
+        g.cual = k;
+        return true;
+      },
+      mueve(e, g, x, y) { e.entre = Math.round(10 * Math.max(-1.5, Math.min(1.5, (g.sy.inversa(y) - CENTRO_Y) / (DISTRITOS[g.cual] - DISTRITOS[1])))) / 10; },
+    },
+    nota: (e) => (e.ver === "distritos" ? "Los distritos 1 y 3 se pueden arrastrar." : `Cada distrito tiene ${POR_DISTRITO} personas.`),
+    leyenda: (e) => (e.ver === "distritos" ? [[C.tinta, "Recta entre los distritos"]] : [...TONO_D.map((c, k) => [c, `Distrito ${k + 1}`]), ...(e.todas ? [[C.tinta, "Recta con todas las personas"]] : [])]),
+    cifras: (e, d) => [["Entre los distritos", num(e.entre, 1)], ...(e.ver === "personas" ? [["Dentro de cada distrito", num(e.dentro, 1)], ["Todas las personas", num(d.todas.pendiente, 1)]] : [])],
+    lectura(e, d) {
+      const a = sentido(e.entre), b = sentido(e.dentro), mas = (v) => (v > 0 ? "más" : "menos"), pts = (v) => `${num(Math.abs(v), 1)} ${num(Math.abs(v), 1) === "1.0" ? "punto" : "puntos"}`;
+      const entre = a ? `Los distritos con más ingresos apoyan ${mas(a)} el programa: ${pts(e.entre)} por cada mil soles.` : "El apoyo es el mismo en los tres distritos.";
+      if (e.ver === "distritos") return `${entre} Estos datos no indican qué ocurre entre las personas de un mismo distrito.`;
+      const dentro = b ? `dentro de cada uno, quienes ganan más lo apoyan ${mas(b)}: ${pts(e.dentro)} por cada mil soles.` : "dentro de cada uno, el apoyo no depende del ingreso.";
+      return `${entre} ${a === b ? "También" : "En cambio,"} ${dentro}${a && b && a !== b ? " Una conclusión sobre las personas a partir de los distritos sería falsa." : ""}`;
+    },
+    codigo: (e) => `# Tres distritos con ${POR_DISTRITO} personas en cada uno\npersonas = tibble(\n  distrito = rep(1:3, each = ${POR_DISTRITO}),\n  centro = c(1.8, 3.2, 4.6)[distrito],\n  ingreso = centro + rnorm(${3 * POR_DISTRITO}, 0, 0.45),\n  apoyo = 5.2 + ${Number(e.entre.toFixed(1))} * (centro - 3.2) +\n    ${Number(e.dentro.toFixed(1))} * (ingreso - centro) + rnorm(${3 * POR_DISTRITO}, 0, 0.45)\n)\n\n# Relación entre los distritos\npromedios = personas %>%\n  group_by(distrito) %>%\n  summarise(ingreso = mean(ingreso), apoyo = mean(apoyo))\ncoef(lm(apoyo ~ ingreso, data = promedios))\n\n# Relación dentro de cada distrito\ncoef(lm(apoyo ~ ingreso + factor(distrito), data = personas))\n\n# Todas las personas, sin distinguir su distrito\ncoef(lm(apoyo ~ ingreso, data = personas))`,
+    pie: "Los datos son simulados. Las pendientes están en puntos de apoyo por cada mil soles de ingreso.",
   };
 })();
