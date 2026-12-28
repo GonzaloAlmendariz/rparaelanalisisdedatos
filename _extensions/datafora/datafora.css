@@ -128,6 +128,12 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
   .datafora .df-pie { padding: 0 20px 20px 32px; }
   .df-panel { padding: 24px 32px 8px 20px; }
 }
+/* Cuatro cifras con rótulos largos también quedan en una fila */
+@container (min-width: 900px) {
+  .datafora .df-cifras:has(> :nth-child(4)) { flex-wrap: nowrap; column-gap: 22px; }
+  .df-cifras:has(> :nth-child(4)) > div { display: flex; flex-direction: column; justify-content: flex-end; }
+  .df-cifras:has(> :nth-child(4)) dd { white-space: nowrap; }
+}
 /* Con el gráfico angosto, las cifras se mantienen en una fila y sus rótulos pasan a dos líneas */
 @container (min-width: 700px) and (max-width: 899px) {
   .datafora .df-cifras { flex-wrap: nowrap; gap: 6px 18px; }

@@ -52,7 +52,11 @@
   const topes = (base) => ({ semilla: 1e6, total: base.tope || 5000 });
   function escribirValores(base, estado) {
     const q = new URLSearchParams();
-    for (const k in estado) if (estado[k] !== base.estado[k]) q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
+    const anotar = (k) => q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
+    for (const k in estado) if (estado[k] !== base.estado[k]) anotar(k);
+    // Elegir una opción puede cambiar otros valores: se anotan también los que al abrir el enlace serían distintos
+    const leidos = leerValores(base, q.toString());
+    for (const k in estado) if (!q.has(k) && leidos[k] !== estado[k]) anotar(k);
     return q.size ? `?${q}` : "";
   }
   function leerValores(base, consulta) {
@@ -64,9 +68,11 @@
       else if (ops) { const op = ops.find(([v]) => String(v) === t); if (op) estado[c.k] = op[0]; } else continue;
       if (base.alCambiar) base.alCambiar(estado, c.k);
     }
+    // Un control oculto también conserva su valor, salvo que otro control visible use el mismo
+    const rige = (c) => !c.si || c.si(estado) || !controles.some((x) => x !== c && x.k === c.k);
     for (const c of controles) {
       const v = Number(q.get(c.k));
-      if (c.tipo === "rango" && Number.isFinite(v) && (!c.si || c.si(estado))) estado[c.k] = Math.max(valor(c.min), Math.min(valor(c.max), v));
+      if (c.tipo === "rango" && Number.isFinite(v) && rige(c)) estado[c.k] = Math.max(valor(c.min), Math.min(valor(c.max), v));
     }
     for (const [k, tope] of Object.entries(topes(base))) if (k in estado && q.has(k)) { const v = Math.round(Number(q.get(k))); if (v >= 0) estado[k] = Math.min(tope, v); }
     return estado;
