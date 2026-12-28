@@ -79,7 +79,7 @@ Ambos métodos aprovechan la idea de la distribución muestral. Gracias al Teore
 
 La estimación es el proceso mediante el cual **intentamos aproximarnos al verdadero valor de un parámetro poblacional**, como la media o la proporción, utilizando los estadísticos de una muestra. Dado que rara vez es posible observar a toda la población, la estimación nos permite hacer inferencias sobre sus características con base en una parte representativa de ella, la muestra. Gracias al Teorema del Límite Central, sabemos que, aunque los estadísticos obtenidos en distintas muestras pueden variar, con una muestra suficientemente grande, estos tienden a aproximarse al parámetro poblacional, siguiendo una distribución normal. Esta propiedad es fundamental en la estadística inferencial, ya que nos permite no solo obtener una estimación del parámetro desconocido, sino también **medir la incertidumbre asociada a dicha estimación**.
 
-Para cuantificar esta incertidumbre, utilizamos el **intervalo de confianza**, que nos proporciona un **rango de valores dentro del cual esperamos que se encuentre el verdadero parámetro poblacional** con un cierto nivel de certeza. Para ello, construimos una distribución normal alrededor del estadístico observado. Esta distribución refleja cómo variarían nuestras estimaciones si repitiéramos el muestreo múltiples veces, permitiéndonos delimitar un rango dentro del cual se encuentra el valor real del parámetro.
+Para cuantificar esta incertidumbre, utilizamos el **intervalo de confianza** [@neyman1937estimation], que nos proporciona un **rango de valores dentro del cual esperamos que se encuentre el verdadero parámetro poblacional** con un cierto nivel de certeza. Para ello, construimos una distribución normal alrededor del estadístico observado. Esta distribución refleja cómo variarían nuestras estimaciones si repitiéramos el muestreo múltiples veces, permitiéndonos delimitar un rango dentro del cual se encuentra el valor real del parámetro.
 
 ### Estimación y la regla empírica
 
@@ -1010,7 +1010,7 @@ Estos errores **siempre están presentes** y no podemos evadirlos. De hecho, la 
 
 **Error Tipo I y Error Tipo II**
 
-Imagina que estamos ante un juicio sobre la culpabilidad de una persona. En este juicio:
+La distinción entre estos dos errores proviene de @neyman1933tests. Imagina que estamos ante un juicio sobre la culpabilidad de una persona. En este juicio:
 
 -   Nuestra ($H_0$) es la opción conservadora: *el acusado es inocente*.\
 -   Nuestra ($H_1$) es la que propone un cambio y sobre la cual buscamos evidencia: *el acusado es culpable*.

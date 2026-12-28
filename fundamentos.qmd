@@ -118,7 +118,7 @@ Los datos categóricos se refieren a información que puede ser dividida en grup
 
     -   **Verdadero/Falso**: Estado de una condición.
 
-3.  **Variables Ordinales:** Tienen un orden o jerarquía implícita. Aunque las categorías son ordenadas, la diferencia entre ellas no necesariamente es igual. Por ejemplo:
+3.  **Variables Ordinales:** Tienen un orden o jerarquía implícita. Aunque las categorías son ordenadas, la diferencia entre ellas no necesariamente es igual [@stevens1946scales]. Por ejemplo:
 
     -   **Escala de satisfacción con el gobierno**: Muy insatisfecho, insatisfecho, neutral, satisfecho, muy satisfecho.
 
@@ -180,7 +180,7 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
     lienzo(3.3) + personas(cuadricula, 1.1) + leyenda_personas(2.6, 0.3)
     ```
 
--   **Estratificado:** Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.
+-   **Estratificado:** Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno [@neyman1934representative]. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.
 
     ```{r}
     #| label: fig-muestreo-estratificado

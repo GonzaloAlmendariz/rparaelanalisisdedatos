@@ -253,11 +253,11 @@ Un metro es una distancia muy corta, así que quizás te resulte más claro pens
 
 Aunque esta **representación matemática** puede parecer un poco abstracta al principio, es simplemente una manera formal de expresar algo que podemos ver intuitivamente en el gráfico. La línea recta nos ayuda a simplificar y entender mejor los patrones en nuestros datos. Sin embargo, como toda **simplificación**, debemos ser conscientes de sus **limitaciones**: no todos los puntos se alinean perfectamente con la línea, por lo que la relación que estamos estableciendo es una **aproximación**. Todos los modelos son aproximaciones simples de la realidad. **Un modelo es, en esencia, una representación simplificada de la relación entre variables en una población**. Nos ayuda a interpretar patrones observados en los datos.
 
-Sin embargo, es fundamental destacar que este tipo de modelos **no pretende capturar toda la complejidad de la realidad**. Más bien, funcionan como una **herramienta para aproximarnos a las relaciones observadas en los datos**. Es crucial recordar que **correlación no implica causalidad**, y que la relación entre variables dentro de un modelo estadístico no siempre refleja un vínculo de causa y efecto.
+Sin embargo, es fundamental destacar que este tipo de modelos **no pretende capturar toda la complejidad de la realidad**. Más bien, funcionan como una **herramienta para aproximarnos a las relaciones observadas en los datos**. Es crucial recordar que **correlación no implica causalidad**, y que la relación entre variables dentro de un modelo estadístico no siempre refleja un vínculo de causa y efecto [@holland1986causal].
 
 Por ejemplo, si un modelo muestra que un mayor **PIB per cápita** se asocia con una mayor **esperanza de vida**, esto no significa que un país pueda simplemente aumentar su PIB per cápita y, como resultado directo, su población vivirá más tiempo. Lo que el modelo realmente indica es que, según los datos disponibles, al comparar dos países, aquel con un PIB per cápita más alto **tiende** a presentar una mayor esperanza de vida. Sin embargo, esto **no implica que el PIB sea el único elemento asociado** a esta diferencia, sino que señala una relación observada en los datos, la cual puede estar influenciada por múltiples factores adicionales. @preston1975mortality comparó esta misma relación en las décadas de 1900, 1930 y 1960, y estimó que entre 75% y 90% del aumento de la esperanza de vida mundial desde la década de 1930 se debió a factores distintos del ingreso de cada país (debemos ser muy cautos e interpretar estos modelos como asociaciones, no como causas).
 
-Otro elemento importante a considerar es que **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
+Otro elemento importante a considerar es que **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. @anscombe1973graphs lo mostró con cuatro conjuntos de datos que tienen prácticamente la misma recta de regresión y la misma correlación, pero gráficos muy distintos. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
 
 ```{r}
 #| label: fig-no-lineales
@@ -1575,7 +1575,7 @@ Los signos son los mismos y el $R^2$ ajustado sube de 53.2% a 57.0%. El coeficie
 
 Hasta ahora, hemos trabajado con modelos múltiples que combinan varias variables explicativas para entender cómo se relacionan con una variable respuesta. En todos estos casos, el supuesto de fondo era claro: **cada variable tiene un efecto independiente, que se suma a los efectos de las demás**. Es lo que se conoce como **modelo aditivo**. Y si bien este tipo de modelos es útil y muchas veces suficiente, no siempre representa bien la complejidad de los fenómenos reales.
 
-En el mundo social (y en muchos otros contextos también) **los efectos rara vez son puros y aislados**. Lo que una variable hace, muchas veces **depende del entorno**. O dicho con más precisión: **el efecto de una variable puede cambiar según el valor que tome otra**. Este tipo de situación es lo que en estadística se llama una **interacción**.
+En el mundo social (y en muchos otros contextos también) **los efectos rara vez son puros y aislados**. Lo que una variable hace, muchas veces **depende del entorno**. O dicho con más precisión: **el efecto de una variable puede cambiar según el valor que tome otra**. Este tipo de situación es lo que en estadística se llama una **interacción** [@brambor2006interaction].
 
 Entonces, ¿cómo sabemos si necesitamos modelar una interacción? A veces es una hipótesis teórica, pero muchas veces podemos verlo **explorando visualmente los datos**. Si trazamos una relación entre dos variables, y esa relación **no tiene la misma forma o pendiente para distintos grupos**, estamos frente a un caso donde **el efecto de una variable cambia según otra**.
 
@@ -1844,7 +1844,7 @@ Hay veces en que la variable respuesta **no es continua ni categórica**, sino u
 
 **Regresión ordinal (cuando hay orden, pero no distancia)**
 
-En ciencias sociales abundan las escalas de tipo Likert: de 1 a 5, de “muy en desacuerdo” a “muy de acuerdo”. Aquí las categorías tienen orden, pero no hay una distancia clara entre ellas. Una regresión lineal forzaría un supuesto que no es real (que la diferencia entre 2 y 3 es igual a la de 4 y 5). En estos casos usamos modelos **logísticos ordinales**, que asumen que hay un continuo subyacente (una “satisfacción latente”), y que cada categoría representa un corte en ese continuo. Así modelamos la **probabilidad acumulada** de estar en una categoría o inferior.
+En ciencias sociales abundan las escalas de tipo Likert [@likert1932attitudes]: de 1 a 5, de “muy en desacuerdo” a “muy de acuerdo”. Aquí las categorías tienen orden, pero no hay una distancia clara entre ellas. Una regresión lineal forzaría un supuesto que no es real (que la diferencia entre 2 y 3 es igual a la de 4 y 5). En estos casos usamos modelos **logísticos ordinales**, que asumen que hay un continuo subyacente (una “satisfacción latente”), y que cada categoría representa un corte en ese continuo. Así modelamos la **probabilidad acumulada** de estar en una categoría o inferior.
 
 **Regresión multinomial (cuando las categorías no tienen orden)**
 
@@ -1856,7 +1856,7 @@ En muchos casos, los datos no vienen en observaciones individuales sueltas, sino
 
 ### Modelos lineales generalizados
 
-En principio, todos estos modelos (logística, Poisson, ordinal, multinomial) pueden parecer distintas herramientas. Pero en realidad, forman parte de una misma familia: **los modelos lineales generalizados**, o **GLM** por sus siglas en inglés (*Generalized Linear Models*). Los modelos ordinal y multinomial son extensiones de la misma idea. Todos siguen una misma lógica: parten de la misma idea básica de la regresión lineal, pero **relajan o adaptan dos cosas** fundamentales:
+En principio, todos estos modelos (logística, Poisson, ordinal, multinomial) pueden parecer distintas herramientas. Pero en realidad, forman parte de una misma familia: **los modelos lineales generalizados**, o **GLM** por sus siglas en inglés (*Generalized Linear Models*) [@nelder1972glm]. Los modelos ordinal y multinomial son extensiones de la misma idea. Todos siguen una misma lógica: parten de la misma idea básica de la regresión lineal, pero **relajan o adaptan dos cosas** fundamentales:
 
 1.  El tipo de **distribución** que tiene la variable respuesta.
 2.  La **función** que conecta esa variable respuesta con la combinación lineal de predictores.
