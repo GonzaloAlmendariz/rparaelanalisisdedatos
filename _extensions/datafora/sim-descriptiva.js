@@ -201,8 +201,8 @@
     cifras: (e, d) => [["Apoyo en la población", pct(REAL)], ["Apoyo en esta muestra", pct(d.est), C.verde],
       ["Distancia media al valor real", `${num(100 * d.lejos[e.metodo], 1)} puntos`]],
     lectura: (e) => { const t = METODOS[e.metodo].dice; return typeof t === "function" ? t(e.n) : t; },
-    codigo: (e) => `# Un distrito inventado con 6 barrios que opinan distinto\npoblacion = tibble(\n  barrio = rep(c("A", "B", "C", "D", "E", "F"), each = 100),\n  manzana = rep(1:60, each = 10),\n  apoya = rbinom(600, size = 1, prob = rep(c(0.12, 0.25, 0.40, 0.60, 0.75, 0.88), each = 100))\n)\n\nmuestra = poblacion %>%\n${METODOS[e.metodo].r(e.n)}\n\nmean(poblacion$apoya)\nmean(muestra$apoya)`,
-    pie: "Los datos del distrito son inventados.",
+    codigo: (e) => `# Un distrito simulado con 6 barrios que opinan distinto\npoblacion = tibble(\n  barrio = rep(c("A", "B", "C", "D", "E", "F"), each = 100),\n  manzana = rep(1:60, each = 10),\n  apoya = rbinom(600, size = 1, prob = rep(c(0.12, 0.25, 0.40, 0.60, 0.75, 0.88), each = 100))\n)\n\nmuestra = poblacion %>%\n${METODOS[e.metodo].r(e.n)}\n\nmean(poblacion$apoya)\nmean(muestra$apoya)`,
+    pie: "Los datos del distrito son simulados.",
   };
 
   // No respuesta y ponderadores ------------------------------------------------------------------
@@ -288,7 +288,7 @@
       const d = this.calcular(e), dos = (f) => d.grupos.map(f).join(", ");
       return `encuesta = tibble(\n  educacion = c("Superior", "Sin superior"),\n  poblacion = c(0.35, 0.65),\n  respuestas = c(${dos((g) => Number(g.responden.toFixed(1)))}),\n  aprueba = c(${dos((g) => Number(g.aprueban.toFixed(4)))})\n) %>%\n  mutate(muestra = respuestas / sum(respuestas),\n         ponderador = poblacion / muestra)\n\nencuesta\n\nencuesta %>%\n  summarise(sin_ponderar = weighted.mean(aprueba, respuestas),\n            ponderada = weighted.mean(aprueba, respuestas * ponderador))`;
     },
-    pie: "Los datos son inventados. En una encuesta real no se conoce la opinión de quienes no responden.",
+    pie: "Los datos son simulados. En una encuesta real no se conoce la opinión de quienes no responden.",
   };
 
   // Asignación de los grupos --------------------------------------------------------------------------------------
@@ -416,7 +416,7 @@
       }
       const V = d.visto, l = V.porLectura;
       if (Math.abs(l) < 0.05) return `La lectura no aporta a la diferencia: ${e.lectura ? "los dos grupos tienen la misma cantidad de lectores" : "en esta población no influye en la nota"}. Lo que se aleja del efecto real se debe a otras diferencias entre los estudiantes.`;
-      return e.forma === "voluntaria" ? `De los ${enP(V.dif)} de diferencia, ${num(l, 1)} se deben a que en el programa hay más lectores. En un estudio real solo se conocería la diferencia total, y se podría atribuir por error a las tutorías.`
+      return e.forma === "voluntaria" ? Math.abs(V.dif) < 0.05 ? "En este estudio los dos grupos tienen el mismo promedio, aunque en el programa hay más lectores. En un estudio real no se sabría cuántos hay en cada grupo." : `De los ${enP(V.dif)} de diferencia, ${num(l, 1)} se deben a que en el programa hay más lectores. En un estudio real solo se conocería la diferencia total, y se podría atribuir por error a las tutorías.`
         : `Al azar, los grupos no quedan idénticos: la lectura aporta ${conSigno(l)} a la diferencia. Esa parte cambia de signo de un estudio a otro y se reduce al aumentar la cantidad de estudiantes.`;
     },
     codigo: (e) => `estudiantes = tibble(\n  lee = rep(c(1, 0), each = ${e.n / 2}),\n  # Inscripción voluntaria: se inscribe el ${num(100 * e.inscribe)} % de quienes leen a diario\n  voluntaria = c(sample(rep(c(1, 0), c(${Math.round(e.inscribe * e.n / 2)}, ${e.n / 2 - Math.round(e.inscribe * e.n / 2)}))),\n                 sample(rep(c(1, 0), c(${e.n / 2 - Math.round(e.inscribe * e.n / 2)}, ${Math.round(e.inscribe * e.n / 2)})))),\n  # Asignación al azar: cualquiera puede quedar en cualquier grupo\n  azar = sample(rep(c(1, 0), each = ${e.n / 2})),\n  base = ${NOTA_BASE} + ${e.lectura} * lee + rnorm(${e.n}, sd = ${DE_NOTA})\n)\n\n# Diferencia entre los grupos. El efecto real es ${e.efecto}\nestudiantes %>%\n  summarise(\n    voluntaria = mean((base + ${e.efecto})[voluntaria == 1]) - mean(base[voluntaria == 0]),\n    azar = mean((base + ${e.efecto})[azar == 1]) - mean(base[azar == 0])\n  )`,
@@ -1149,7 +1149,7 @@
       return `Los dos hogares con menos ingresos ${d.bajo ? `reciben el ${pct(d.bajo)} del total` : "no reciben nada"} y el de mayor ingreso${d.bajo ? "," : " recibe"} el ${pct(d.alto)}${d.bajo ? "" : " del total"}.${d.alto > 0.9999 ? " Con cinco hogares el coeficiente llega como máximo a 0.80. Con más hogares se acerca a 1." : ""}${cruza ? " Las dos curvas se cruzan, así que decidir cuál reparto es más desigual depende de la parte de la población que se mire." : ""}`;
     },
     codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\n# Promedio de las diferencias entre todas las parejas\ngini = function(x) {\n  diferencias = abs(outer(x, x, "-"))\n  mean(diferencias) / (2 * mean(x))\n}\ngini(ingresos)\n\n# Puntos de la curva de Lorenz\ntibble(ingreso = sort(ingresos)) %>%\n  mutate(hogares = row_number() / n() * 100,\n         acumulado = cumsum(ingreso) / sum(ingreso) * 100)`,
-    pie: "El coeficiente de Gini va de 0, cuando todos reciben lo mismo, a valores cercanos a 1, cuando casi todo lo recibe una persona. Los datos son inventados.",
+    pie: "El coeficiente de Gini va de 0, cuando todos reciben lo mismo, a valores cercanos a 1, cuando casi todo lo recibe una persona. Los datos son simulados.",
   };
 
   // Histograma y diagrama de caja ---------------------------------------------------------------------------

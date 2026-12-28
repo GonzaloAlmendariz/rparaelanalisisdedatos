@@ -259,6 +259,7 @@
     lectura(e, d) {
       const c = d.programa.cambio, real = e.efecto === 1 ? "1 punto" : `${e.efecto} puntos`;
       if (d.sin) return `La mitad de los elegidos, tomada al azar, no recibió el programa. Los dos grupos se eligieron de la misma forma, así que la diferencia, ${puntos(d.diferencia)}${d.diferencia < 0 ? " en contra" : ""}, estima solo el efecto del programa. El real es de ${real}.`;
+      if (Math.abs(c) < 0.05) return e.r > 0.99 ? "El promedio de los elegidos no cambia. Con una correlación de 1, cada estudiante repite su puntaje y no hay regresión a la media." : "El promedio de los elegidos casi no cambia en esta simulación.";
       const sube = `El promedio de los elegidos ${c > 0 ? "sube" : "baja"} ${puntos(c)}`;
       if (e.quien === "azar") return `${sube}. Como se eligieron al azar, su primer puntaje es parecido al de todos y ${e.efecto ? `el cambio se acerca al efecto real, ${real}` : "no hay una regresión a la media que esperar"}.`;
       if (e.r > 0.99) return `${sube}. Con una correlación de 1, cada estudiante repite su puntaje y no hay regresión a la media.`;
@@ -721,7 +722,7 @@
       return `Con un \u03b1 de 5\u00a0%, la prueba de Mann-Whitney ${si ? "rechaza" : "no rechaza"} que los dos grupos tengan la misma distribución. ${minimo > 0.05 ? `Con ${e.n} personas por grupo, el menor valor p posible es ${num(minimo, 2)}, así que nunca podría rechazarla.` : "No compara las medias: evalúa si los valores de un grupo tienden a ser mayores que los del otro."}`;
     },
     codigo: (e, d) => `a = c(${d.a.join(", ")})\nb = c(${d.b.join(", ")})\n\n${e.prueba === "t" ? "t.test(b, a)" : "# Lugar de cada persona en el grupo completo\nrank(c(a, b))\n\nwilcox.test(b, a)"}`,
-    pie: "Datos inventados. La prueba se elige antes de ver los resultados. Aplicar las dos y conservar la de menor valor p aumenta el error tipo I.",
+    pie: "Los datos son simulados. La prueba se elige antes de ver los resultados. Aplicar las dos y conservar la de menor valor p aumenta el error tipo I.",
   };
 
   // Chi-cuadrado -----------------------------------------------------------------------------------------

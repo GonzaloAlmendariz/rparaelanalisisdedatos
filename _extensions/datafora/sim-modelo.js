@@ -371,7 +371,7 @@
     miniatura: { fuerza: 1 },
     controles: [
       { tipo: "lista", k: "tercera", nombre: "Tercera variable", grupos: [[null, Object.entries(TERCERA).map(([k, v]) => [k, `${v.nombre} (${v.rol.toLowerCase()})`])]] },
-      { tipo: "opciones", k: "controla", nombre: "Modelo", ops: [[false, "Sin controlar"], [true, "Controlando"]] },
+      { tipo: "opciones", k: "controla", nombre: "Modelo", ops: [[false, "Sin control"], [true, "Con control"]] },
       { tipo: "rango", grupo: "Datos", k: "fuerza", nombre: "Influencia de la tercera variable", min: 0, max: 1, paso: 0.05, fmt: (v) => pct(v, 0) },
       { tipo: "rango", k: "n", nombre: "Personas", min: 60, max: 300, paso: 30 },
       { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
@@ -435,7 +435,7 @@
       // Pendientes de los dos modelos y valor real, en un mismo eje
       const px0 = chico ? 104 : ex0, px1 = chico ? W - 14 : ex1 - 6, py = chico ? 340 : 226, se = escala(-0.4, 0.6, px0, px1);
       let q = (chico ? "" : texto(ex0, py - 56, "Pendiente de la educación", "start", 'class="df-eje"'));
-      const filas = [["Sin controlar", d.simple.pendiente, C.tinta, !e.controla], ["Controlando", d.dentro.pendiente, C.magenta, e.controla]];
+      const filas = [["Sin control", d.simple.pendiente, C.tinta, !e.controla], ["Con control", d.dentro.pendiente, C.magenta, e.controla]];
       const yf = (i) => py - 14 + i * (chico ? 22 : 36);
       q += linea(se(0), py - (chico ? 26 : 38), se(0), yf(1) + 12, C.suave, 1) + linea(se(REAL), py - (chico ? 26 : 38), se(REAL), yf(1) + 12, C.tinta, 1.6, 'stroke-dasharray="4 4"');
       const lim = (v) => Math.max(-0.4, Math.min(0.6, v));
@@ -452,7 +452,7 @@
       return { alto, svg: s };
     },
     leyenda: (e) => TERCERA[e.tercera].grupos.map((g, i) => [COLOR_G[i], g]),
-    cifras: (e, d) => [["Valor real", num(REAL, 2)], ["Sin controlar", num(d.simple.pendiente, 2), C.tinta], ["Controlando", num(d.dentro.pendiente, 2), C.magenta], ["<i>R</i>² ajustado", pct(d.r2[e.controla ? 1 : 0])]],
+    cifras: (e, d) => [["Valor real", num(REAL, 2)], ["Sin control", num(d.simple.pendiente, 2), C.tinta], ["Con control", num(d.dentro.pendiente, 2), C.magenta], ["<i>R</i>² ajustado", pct(d.r2[e.controla ? 1 : 0])]],
     lectura: (e, d) => juicio(e, d),
     codigo(e) {
       const t = TERCERA[e.tercera], f = Number(e.fuerza.toFixed(2)), n = e.n;
@@ -1004,7 +1004,7 @@
     lectura(e, d) {
       if (e.ver === "varianza") return d.f.dispersion < 1.5 ? `La varianza de los conteos es parecida a la media (${num(d.f.dispersion, 2)} veces) y los dos intervalos casi coinciden. El modelo de Poisson es adecuado para estos datos.`
         : `La varianza es ${num(d.f.dispersion, 1)} veces la media. El modelo de Poisson supone que son iguales, y por eso su intervalo es demasiado corto: con la varianza observada mide ${num(Math.sqrt(d.f.dispersion), 1)} veces más en la escala logarítmica.`;
-      const recta = e.ver === "ambas" && d.enRecta(0) < 0 ? ` La recta asigna ${conSigno(d.enRecta(0), 1)} reuniones a quien acaba de entrar.` : "";
+      const recta = e.ver === "ambas" && d.enRecta(0) < -0.05 ? ` La recta asigna ${conSigno(d.enRecta(0), 1)} reuniones a quien acaba de entrar.` : "";
       if (Math.abs(d.razon - 1) < 0.02) return `La razón de tasas es casi 1: el promedio de reuniones es parecido con cualquier número de años.${recta}`;
       return `Con un año más en la organización, el promedio de reuniones se multiplica por ${num(d.razon, 2)}. De ${e.x} a ${e.x + 1} años, pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)}.${recta}`;
     },
