@@ -411,6 +411,21 @@ hogares %>%
 
 iv) Probablemente no. `inner_join()` elimina las filas sin pareja y no avisa. El resultado tendría cuatro hogares y ningún `NA`, así que parecería correcto.
 
+**14.**
+
+i)  El código de estudiante. Cualquier persona con acceso a las listas de clase o al sistema de la universidad podría unirlo con los nombres.
+ii) Sí. En una carrera con pocos alumnos puede haber una sola mujer de 34 años en el octavo ciclo. Sus compañeros la reconocerían y sabrían su puntaje.
+iii) Primero se cuentan las personas de cada combinación y después, las combinaciones con una sola:
+
+``` r
+ansiedad %>% 
+  count(carrera, ciclo, sexo, edad) %>% 
+  filter(n == 1) %>% 
+  nrow()
+```
+
+iv) Tres cambios posibles: agrupar las carreras por facultad, con lo que no se podrían comparar carreras. Reemplazar la edad por rangos, con lo que no se podría estudiar el cambio año por año. Quitar el distrito, con lo que no se podría analizar la relación con el lugar de residencia. En todos los casos hay que eliminar el código y volver a contar las combinaciones únicas después del cambio.
+
 ## Capítulo 4: Estadística descriptiva {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}

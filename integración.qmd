@@ -949,6 +949,75 @@ personas_encuestadas %>%
 
 Ahora hay siete filas y eran cinco personas: quienes viven en Ate se duplicaron, y cualquier promedio que calculemos los contará dos veces. Escribimos `relationship = "many-to-many"` para que R haga la unión sin avisar. Si no lo pones, `dplyr` muestra una advertencia que no debes pasar por alto. **Después de una unión, comprueba que el número de filas sea el que esperabas.**
 
+### Datos personales
+
+La unión de tablas tiene una consecuencia que debes conocer antes de compartir una base. Una organización encuesta a cinco vecinos sobre su salud y, para proteger su identidad, borra los nombres:
+
+```{r}
+encuesta_salud = data.frame(
+  distrito = c("Lince", "Lince", "Rímac", "Rímac", "Ate"),
+  sexo = c("Mujer", "Hombre", "Mujer", "Mujer", "Hombre"),
+  nacimiento = c("1958-03-14", "1990-07-02", "1985-11-23", 
+                 "1985-04-09", "1972-01-30"),
+  diagnostico = c("Diabetes", "Ninguno", "Depresión", 
+                  "Ninguno", "Hipertensión")
+)
+```
+
+¿Es anónima? Supongamos que alguien tiene la lista de socios de un club, con datos que cualquiera entregaría al inscribirse:
+
+```{r}
+socios = data.frame(
+  nombre = c("Rosa Quispe", "Luis Torres", "Carmen Rojas"),
+  distrito = c("Lince", "Ate", "Rímac"),
+  sexo = c("Mujer", "Hombre", "Mujer"),
+  nacimiento = c("1958-03-14", "1972-01-30", "1985-11-23")
+)
+
+socios %>% 
+  inner_join(encuesta_salud, 
+             by = c("distrito", "sexo", "nacimiento")) %>% 
+  select(nombre, diagnostico)
+```
+
+Con una sola unión sabemos el diagnóstico de tres personas. Ninguna columna de la encuesta decía quiénes eran, pero **el distrito, el sexo y la fecha de nacimiento juntos bastaron para identificarlas**.
+
+Esto ocurrió con datos reales. La investigadora Latanya Sweeney compró por 20 dólares el registro de votantes de una ciudad de Estados Unidos y lo comparó con una base de atenciones médicas que se consideraba anónima. En ella encontró el historial del gobernador de Massachusetts: era el único hombre de su código postal nacido en esa fecha [@sweeney2002kanonymity]. Un cálculo posterior estimó que el 63% de la población de ese país se puede identificar con el código postal, el sexo y la fecha de nacimiento [@golle2006uniqueness].
+
+**Revisión de una base antes de compartirla**
+
+Sweeney propuso una comprobación sencilla: contar cuántas personas comparten cada combinación de características. Si hay combinaciones con una sola persona, esa persona se puede reconocer:
+
+```{r}
+encuesta_salud %>% 
+  count(distrito, sexo, nacimiento)
+```
+
+Las cinco combinaciones son únicas. Para protegerlas se reduce el detalle. Cambiemos la fecha por un grupo de edad y quitemos el distrito y el sexo:
+
+```{r}
+encuesta_protegida = encuesta_salud %>% 
+  mutate(grupo = ifelse(nacimiento < "1980-01-01", 
+                        "Nacidos antes de 1980", 
+                        "Nacidos desde 1980")) %>% 
+  select(grupo, diagnostico)
+
+encuesta_protegida %>% 
+  count(grupo)
+```
+
+Ahora cada combinación reúne a dos o más personas. En una base real se busca un número mayor y se revisa además que no todas las personas de un grupo tengan la misma respuesta, porque en ese caso bastaría saber que alguien pertenece al grupo para conocerla. Siempre se pierde algo de información, y **hay que decidir qué detalle necesita el análisis y cuál se puede quitar**.
+
+**Obligaciones de quien recoge datos**
+
+En el Perú, la Ley de Protección de Datos Personales y su reglamento establecen que, salvo excepciones, la persona debe dar su consentimiento de manera libre, previa, expresa e informada [@peru2024reglamento]. Al encuestarla hay que decirle quién es responsable de los datos, para qué se usarán y cuánto tiempo se conservarán. Algunos datos, como los de salud, tienen una protección mayor. Otros países de la región tienen leyes parecidas, así que consulta la del tuyo antes de empezar.
+
+En el trabajo diario ayudan tres costumbres:
+
+-   Recoger solo los datos que el estudio necesita. Si basta con la edad, no pidas la fecha de nacimiento.
+-   Guardar los nombres y los teléfonos en un archivo separado, con un código que permita unirlos cuando haga falta.
+-   No subir la base original a una carpeta compartida ni a un servicio en línea sin saber quién puede verla.
+
 ### Ejemplo integrado con dplyr
 
 Ahora que hemos aprendido las funciones básicas de `dplyr`, vamos a ponerlas en práctica con ejemplos concretos.
@@ -1685,7 +1754,7 @@ Los datos se trabajan sobre estructuras tabulares, como `data.frame` y `tibble`,
 
 La limpieza de datos es crítica. Se identifican y eliminan valores faltantes con `is.na()` y `drop_na()`, se estandarizan nombres con `clean_names()` del paquete `janitor`, se eliminan duplicados con `distinct()` y se corrigen los tipos de datos con funciones como `as.numeric()`. La inspección estructural se apoya en funciones como `str()`, `glimpse()`, `summary()`, `head()` y `dim()`.
 
-La transformación y manipulación se organiza mediante `dplyr`. Con `filter()` se filtran filas, `select()` permite aislar columnas, `mutate()` crea o modifica variables, `arrange()` ordena observaciones, `group_by()` agrupa por categorías, y `summarise()` extrae estadísticas resumidas. Con `left_join()` se unen dos tablas a partir de una columna común, y con `anti_join()` se revisa qué filas no encontraron pareja. El uso del operador `%>%` permite encadenar acciones una tras otra.
+La transformación y manipulación se organiza mediante `dplyr`. Con `filter()` se filtran filas, `select()` permite aislar columnas, `mutate()` crea o modifica variables, `arrange()` ordena observaciones, `group_by()` agrupa por categorías, y `summarise()` extrae estadísticas resumidas. Con `left_join()` se unen dos tablas a partir de una columna común, y con `anti_join()` se revisa qué filas no encontraron pareja. La misma operación puede revelar la identidad de las personas de una base sin nombres, por lo que antes de compartirla se cuentan las combinaciones únicas de sus características. El uso del operador `%>%` permite encadenar acciones una tras otra.
 
 Para visualizar se emplea `ggplot2`, que construye gráficos en capas a partir de una gramática declarativa. Se definen las estéticas con `aes()`, se elige la geometría adecuada (`geom_point()`, `geom_col()`, `geom_histogram()`, `geom_boxplot()`...), se pueden usar facetas con `facet_wrap()`, transformar escalas como con `scale_x_log10()` y ajustar diseño con `theme_minimal()` u otros temas prediseñados. Las visualizaciones se optimizan añadiendo títulos y etiquetas con `labs()` y organizando el gráfico en objetos que pueden modificarse sucesivamente.
 
@@ -1856,3 +1925,10 @@ i)  Antes de ejecutar nada, anticipa qué filas quedarán con `NA` después de `
 ii) Compruébalo con `anti_join()`. Uno de los casos es un error de escritura y el otro no. ¿Qué harías con cada uno?
 iii) Corrige el error de escritura con `mutate()` e `ifelse()`, une las tablas y calcula el ingreso promedio por distrito.
 iv) Si hubieras usado `inner_join()`, ¿te habrías dado cuenta del problema?
+
+**14.** Una universidad quiere publicar los resultados de una encuesta a sus estudiantes sobre salud mental. La base tiene estas columnas: código de estudiante, carrera, ciclo, sexo, edad, distrito y puntaje de ansiedad. No tiene nombres.
+
+i)  ¿Qué columna identifica directamente a cada estudiante? ¿Quién podría usarla para averiguar los nombres?
+ii) Sin esa columna, ¿podría reconocerse a alguien? Describe un caso.
+iii) Escribe el código que cuenta cuántas combinaciones de carrera, ciclo, sexo y edad corresponden a una sola persona. Llama `ansiedad` a la base.
+iv) Propón tres cambios para publicarla con menos riesgo y di qué análisis dejaría de ser posible con cada uno.
