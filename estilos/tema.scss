@@ -377,6 +377,8 @@ body .descarga h2 { margin: 0 40px 8px 0; padding: 0; border: 0; font-size: 26px
 #quarto-header .navbar-container:has(.df-cabecera) > :not(.df-cabecera) { display: none !important; }
 #quarto-header .navbar-container:has(.df-cabecera) { padding-inline: var(--borde-df); }
 body:has(.datafora-panel) { --borde-df: clamp(12px, 2.4vw, 56px); }
+/* Mismo fondo que la web */
+body:has(.datafora-panel), body:has(.datafora-panel) :is(#quarto-header, #quarto-header .navbar) { background: #edebf0 !important; }
 .df-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
 .df-cabecera .df-marca, .df-cabecera .df-marca:hover { padding: 0; display: flex; align-items: center; gap: 12px; min-width: 0; color: $tinta; text-decoration: none; }
 .df-marca img { flex: none; border-radius: 8px; }
@@ -384,8 +386,8 @@ body:has(.datafora-panel) { --borde-df: clamp(12px, 2.4vw, 56px); }
 .df-marca b { font-family: $headings-font-family; font-size: 18px; font-weight: 600; }
 .df-marca small { font-size: 13px; color: $tinta-2; }
 .df-cabecera nav { display: flex; flex: none; align-items: center; gap: 8px; }
-.df-cabecera nav a { display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: #f7f1f3; color: $tinta; font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color 160ms ease-out; }
-.df-cabecera nav a:hover { background: #efe1e7; color: $tinta; }
+.df-cabecera nav a { display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: #fff; color: $tinta; font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color 160ms ease-out; }
+.df-cabecera nav a:hover { background: #dedae4; color: $tinta; }
 @media (max-width: 640px) {
   .df-cabecera nav a[href$=".pdf"], .df-marca small { display: none; }
   .df-marca b { font-size: 16px; }
