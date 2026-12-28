@@ -1530,7 +1530,7 @@ sqrt(unname(chi_apoyo$statistic) / (sum(tabla_apoyo) * (2 - 1)))
 
 La asociación entre la zona y el apoyo a la política ambiental ($V = 0.24$) es más fuerte que la que hay entre la educación y el empleo ($V = 0.14$), aunque la segunda muestra tiene más personas. Ambas asociaciones son estadísticamente significativas y ninguna está cerca de 1.
 
-Igual que la *d*, la $V$ no depende de cuántas personas se encuestan. En la simulación {{< datafora ref chi-cuadrado n=200 >}}, con los mismos porcentajes, el valor p es 0.156 con 200 personas y 0.006 con 500. La $V$ es de 0.14 en ambos casos. Prueba también con 5000 personas y porcentajes muy parecidos en los tres niveles: el valor p puede ser bajo aunque la $V$ esté cerca de 0.
+Igual que la *d*, la $V$ no depende de cuántas personas se encuestan. En la simulación {{< datafora ref chi-cuadrado n=200 >}}, con casi los mismos porcentajes, el valor p es 0.156 con 200 personas y 0.006 con 500. La $V$ es de 0.14 en ambos casos. Prueba también con 5000 personas y porcentajes muy parecidos en los tres niveles: el valor p puede ser bajo aunque la $V$ esté cerca de 0.
 
 El paquete `effectsize` calcula estas medidas con su intervalo de confianza. No lo hemos usado antes, así que la primera vez hay que instalarlo:
 
