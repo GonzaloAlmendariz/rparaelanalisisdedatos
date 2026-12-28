@@ -32,7 +32,7 @@ return {
   ["glosariofunciones.qmd"] = { imagen = "images/web/capitulo-9.webp", fondo = "#dde7da", recurso = 1,
     resumen = "Funciones y operaciones de R por tema, con ejemplos." },
   ["solucionario.qmd"] = { recurso = 2, resumen = "Respuestas a los ejercicios de los capítulos 1 a 8." },
-  ["datafora.qmd"] = { recurso = 3, resumen = "Simulaciones de los conceptos del libro, con retos." },
+  ["datafora.qmd"] = { recurso = 3, resumen = "Gráficos interactivos de los conceptos del libro, con retos." },
   ["intro.qmd"] = { recurso = 4, resumen = "Origen y propósito del libro." },
   ["summary.qmd"] = { recurso = 5, resumen = "Contenido de cada capítulo." },
   ["references.qmd"] = { recurso = 6, resumen = "Fuentes citadas en el libro." },
