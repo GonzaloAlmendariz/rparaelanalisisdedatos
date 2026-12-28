@@ -359,13 +359,13 @@ body:has(.datafora-panel) { --borde-df: clamp(12px, 2.4vw, 56px); }
 .df-marca b, .df-marca small { display: block; line-height: 1.25; }
 .df-marca b { font-family: $headings-font-family; font-size: 18px; font-weight: 600; }
 .df-marca small { font-size: 13px; color: $tinta-2; }
-.df-cabecera nav { display: flex; flex: none; align-items: center; gap: 6px; margin-right: -14px; }
-.df-cabecera nav a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: $tinta; font-size: 15px; text-decoration: none; }
-.df-cabecera nav a:hover { background: $magenta-fondo; color: $magenta; }
+.df-cabecera nav { display: flex; flex: none; align-items: center; gap: 8px; }
+.df-cabecera nav a { display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: #f7f1f3; color: $tinta; font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color 160ms ease-out; }
+.df-cabecera nav a:hover { background: #efe1e7; color: $tinta; }
 @media (max-width: 640px) {
   .df-cabecera nav a[href$=".pdf"], .df-marca small { display: none; }
   .df-marca b { font-size: 16px; }
-  .df-cabecera nav a { padding: 0 8px; }
+  .df-cabecera nav a { min-height: 44px; padding: 0 16px; }
 }
 body:has(.datafora-panel) #quarto-content.page-columns { display: block; padding: 0; }
 body:has(.datafora-panel) #quarto-content.page-columns > :is(main.content, .page-navigation) { width: auto; max-width: none; margin: 0 var(--borde-df) !important; padding-top: 20px; }
