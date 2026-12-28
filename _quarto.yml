@@ -53,6 +53,7 @@ book:
             href: R-para-el-análisis-de-datos.epub
 
 bibliography: references.bib
+csl: estilos/referencias.csl
 
 # Encabezado de los capítulos en la web, composición de las páginas del PDF, y
 # diseño de los ejercicios y del solucionario
