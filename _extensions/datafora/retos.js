@@ -85,6 +85,9 @@
     { texto: "Se lanza un dado justo 10\u00a0000 veces. ¿Cuántas veces saldrá el 3?", ops: ["Exactamente 1667, porque son muchos lanzamientos", "Cerca de 1667, con una diferencia de decenas", "Cualquier cantidad entre 1000 y 2500 es posible"], correcta: 1,
       pistas: ["La proporción se acerca a 16.7\u00a0%, pero el azar no desaparece. Lanza 10\u00a0000 veces y repite.", null, "Sería una proporción de 10 a 25\u00a0%. Observa cuánto varía la línea después de 1000 lanzamientos."],
       porque: "La cantidad suele alejarse unas 37 unidades de 1667. Entre 10\u00a0000 lanzamientos, eso cambia la proporción en menos de medio punto." },
+    { texto: "Un dado justo pasa de 100 a 10\u00a0000 lanzamientos. ¿Qué suele ocurrir con la diferencia entre las veces que salió el 3 y las esperadas?", ops: ["Se acerca a 0, porque los resultados se compensan", "Crece en número de veces y se reduce como proporción", "Se mantiene igual, porque el dado no cambia"], correcta: 1,
+      pistas: ["Lo que se acerca a su valor es la proporción. Elige Diferencia en el gráfico de la secuencia y agrega lanzamientos.", null, "El dado no cambia, pero el azar se acumula. Elige Diferencia en el gráfico de la secuencia y agrega lanzamientos."],
+      porque: "Con 100 lanzamientos suele ser de unas 4 veces, y con 10\u00a0000, de unas 37. Como proporción baja de 4 puntos a 0.4." },
   ];
   R["probabilidad-condicional"] = [
     { texto: "Un cuestionario identifica a 90\u00a0% de los hogares en pobreza extrema. Si identifica a un hogar, ¿qué probabilidad hay de que esté en pobreza extrema?", ops: ["90\u00a0%", "10\u00a0%", "No se puede saber solo con ese dato"], correcta: 2,
