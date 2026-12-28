@@ -689,6 +689,7 @@
     "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",
     correlacion: "Pearson dispersión atípico relación asociación cor scatterplot",
     "grandes-numeros": "dado azar probabilidad proporción frecuencia",
+    "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table",
     distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",
     normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm",
     "limite-central": "TLC distribución muestral error estándar media",

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, trazos, tinte, intervalos } = window.Datafora;
 
   // Ley de los grandes números ------------------------------------------------------
   const DADO = { justo: [1, 1, 1, 1, 1, 1].map((v) => v / 6), trucado: [0.15, 0.15, 0.25, 0.15, 0.15, 0.15] };
@@ -129,6 +129,102 @@
     },
     codigo: (e) => `lanzamientos = sample(1:6, size = ${e.total}, replace = TRUE${e.dado === "trucado"
       ? ",\n                      prob = c(0.15, 0.15, 0.25, 0.15, 0.15, 0.15)" : ""})\n\n# Proporción de 3 después de cada lanzamiento\nproporcion = cumsum(lanzamientos == 3) / seq_along(lanzamientos)\n\nplot(proporcion, type = "l", log = "x")\nabline(h = 1/6, lty = 2)`,
+  };
+
+  // Probabilidad condicional --------------------------------------------------------
+  const HOGARES = 1000, PALIDO = { si: "#eebccf", no: "#cdd4fa" };
+  // Lugar de cada hogar en el orden al azar, siempre el mismo
+  const MEZCLA = (() => {
+    const u = E.azar(2027), l = Array.from({ length: HOGARES }, (_, i) => i);
+    for (let i = HOGARES - 1; i > 0; i--) { const j = Math.floor(u() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    return l;
+  })();
+  SIMS["probabilidad-condicional"] = {
+    estado: { base: 0.05, acierta: 0.9, falla: 0.1, grupo: "resultado" },
+    controles: [
+      { tipo: "opciones", k: "grupo", nombre: "Agrupar los hogares", ops: [["ninguno", "Sin agrupar"], ["situacion", "Situación"], ["resultado", "Resultado"]] },
+      { tipo: "rango", k: "base", grupo: "Población", nombre: "Hogares en pobreza extrema", min: 0.01, max: 0.5, paso: 0.01, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "acierta", grupo: "Cuestionario", nombre: "Hogares en pobreza extrema que identifica", min: 0.5, max: 1, paso: 0.1, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "falla", nombre: "Otros hogares que clasifica mal", min: 0, max: 0.3, paso: 0.02, fmt: (v) => pct(v, 0) },
+    ],
+    // vp y fn están en pobreza extrema. vp y fp son los que el cuestionario identifica.
+    calcular(e) {
+      const pobres = Math.round(HOGARES * e.base), otros = HOGARES - pobres, vp = Math.round(pobres * e.acierta), fp = Math.round(otros * e.falla);
+      return { pobres, otros, vp, fn: pobres - vp, fp, vn: otros - fp, identificados: vp + fp, inversa: vp / (vp + fp), directa: vp / pobres };
+    },
+    pasos: [
+      { titulo: "Mil hogares", texto: (e, d) => `Cada punto es un hogar. De 1000, ${num(d.pobres)} están en pobreza extrema: ${pct(e.base, 0)}.` },
+      { titulo: "Los hogares en pobreza extrema", texto: (e, d) => `Un cuestionario breve identifica a ${num(d.vp)} de los ${num(d.pobres)}. Esa es la probabilidad de ser identificado si el hogar está en pobreza extrema: ${pct(d.directa)}.` },
+      { titulo: "Los demás hogares", texto: (e, d) => `El cuestionario también se equivoca. De los otros ${num(d.otros)} hogares clasifica mal a ${num(d.fp)}: ${pct(d.fp / d.otros)} de un grupo ${d.otros > 2 * d.pobres ? "mucho más grande" : "que también cuenta"}.` },
+      { titulo: "Los hogares identificados", texto: (e, d) => `Los mismos hogares se agrupan ahora según el resultado. El cuestionario identifica a ${num(d.identificados)} y solo ${num(d.vp)} están en pobreza extrema.` },
+      { titulo: "Dos probabilidades distintas", texto: (e, d) => `Los ${num(d.vp)} hogares son los mismos en los dos casos y cambia el grupo entre el que se divide. Entre los ${num(d.pobres)} en pobreza extrema son ${pct(d.directa)}. Entre los ${num(d.identificados)} identificados son ${pct(d.inversa)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, filas = chico ? 25 : 20, y0 = 28;
+      // Partes de cada hogar en el orden vp, fn, fp, vn y grupo al que pertenece en cada agrupación
+      const partes = [["vp", C.magenta, 0, 0], ["fn", PALIDO.si, 0, 1], ["fp", C.azul, 1, 0], ["vn", PALIDO.no, 1, 1]];
+      const juntas = { ninguno: null, situacion: [["vp", "fn"], ["fp", "vn"]], resultado: [["vp", "fp"], ["fn", "vn"]] };
+      const ORDEN = ["vp", "fn", "fp", "vn"], inicio = { vp: 0, fn: d.vp, fp: d.pobres, vn: d.pobres + d.fp };
+      const cols = HOGARES / filas + 3, celda = (W - 8) / cols, r = 0.38 * celda;
+      const lugar = (modo) => {
+        // Sin agrupar, las columnas ocupan el centro. Agrupados, cada grupo llena sus columnas de arriba abajo.
+        if (modo === "ninguno") return { punto: (k, i) => { const j = MEZCLA[inicio[k] + i]; return [Math.floor(j / filas) + 1.5, j % filas]; }, corte: 0 };
+        const [a, b] = juntas[modo], na = a.reduce((s, k) => s + d[k], 0), corte = Math.ceil(na / filas) + 2, antes = { [a[0]]: 0, [a[1]]: d[a[0]], [b[0]]: 0, [b[1]]: d[b[0]] };
+        return { punto: (k, i) => { const j = antes[k] + i; return [Math.floor(j / filas) + (b.includes(k) ? corte : 0), j % filas]; }, corte };
+      };
+      const xy = ([c, f]) => [4 + celda * (c + 0.5), y0 + celda * (f + 0.5)];
+      // En la explicación, los hogares van de un orden a otro
+      const [desde, hasta, t] = av === undefined ? [e.grupo, e.grupo, 1] : av <= 1 ? ["ninguno", "ninguno", 1] : av <= 3 ? ["ninguno", "situacion", tramo(av, 1, 1.6)] : ["situacion", "resultado", tramo(av, 3, 3.8)];
+      const A = lugar(desde), B = lugar(hasta);
+      const marcaSi = av === undefined ? 1 : tramo(av, 1.6, 2), marcaNo = av === undefined ? 1 : tramo(av, 2, 2.6);
+      let s = "";
+      for (const [k, color] of partes) {
+        let trazo = "";
+        for (let i = 0; i < d[k]; i++) {
+          const [xa, ya] = xy(A.punto(k, i)), [xb, yb] = xy(B.punto(k, i));
+          trazo += `M${P(mezcla(xa, xb, t))} ${P(mezcla(ya, yb, t))}h0.01`;
+        }
+        // Antes de aplicar el cuestionario solo se distingue la situación del hogar
+        const tono = k === "fn" ? tinte(C.magenta, color, marcaSi) : k === "vn" ? tinte(C.azul, color, 0.55 + 0.45 * marcaNo) : k === "fp" ? tinte(tinte(C.azul, PALIDO.no, 0.55), C.azul, marcaNo) : color;
+        s += trazos(trazo, tono, 2 * r, 1);
+      }
+      const modo = t < 0.5 ? desde : hasta, donde = t < 0.5 ? A : B, ver = av === undefined ? 1 : Math.abs(2 * t - 1);
+      const rotulos = { situacion: ["En pobreza extrema", "Los demás hogares"], resultado: ["Identificados", "No identificados"] }[modo];
+      const nombre = (x, tx) => texto(x, 16, tx, "start", 'class="df-eje"');
+      if (!rotulos) s += capa(ver, nombre(4, `${num(HOGARES)} hogares`));
+      else {
+        const x = Math.min(W - (chico ? 112 : 118), Math.max(modo === "situacion" ? 134 : 92, 4 + celda * donde.corte));
+        s += capa(ver, nombre(4, rotulos[0]) + nombre(x, rotulos[1]));
+      }
+      // Cada grupo como un todo: qué parte ocupa cada situación o cada resultado
+      let y = y0 + celda * filas + 26;
+      const franja = (titulo, [ka, kb], [ta, tb], op) => {
+        const n = d[ka] + d[kb], ca = partes[ORDEN.indexOf(ka)][1], cb = partes[ORDEN.indexOf(kb)][1], ancho = n ? (W - 8) * d[ka] / n : 0;
+        const f = texto(4, y, `${titulo}: ${plural(n, "hogar", "hogares")}`, "start", 'font-weight="600"') + barra(4, y + 9, W - 8, 13, cb) + barra(4, y + 9, ancho, 13, ca) +
+          texto(4, y + 40, n ? `${num(d[ka])} ${ta} (${pct(d[ka] / n)})` : "Ninguno") + texto(W - 4, y + 40, n ? `${num(d[kb])} ${tb} (${pct(d[kb] / n)})` : "", "end");
+        y += chico ? 66 : 68;
+        return capa(op, f);
+      };
+      const pasoB = av === undefined ? 1 : av <= 3 ? tramo(av, 2, 2.6) : ver;
+      if (modo === "situacion") {
+        s += franja("En pobreza extrema", ["vp", "fn"], ["identificados", "no"], av === undefined ? 1 : av <= 3 ? marcaSi : ver) + franja("Los demás", ["fp", "vn"], ["identificados", "no"], pasoB);
+      } else if (modo === "resultado") {
+        s += franja("Identificados", ["vp", "fp"], ["en pobreza extrema", "no"], ver) + franja("No identificados", ["fn", "vn"], ["en pobreza extrema", "no"], ver);
+      } else {
+        const parte = (titulo, v, color, op) => { const f = texto(4, y, titulo, "start", 'font-weight="600"') + barra(4, y + 9, W - 8, 13, PALIDO.no) + barra(4, y + 9, (W - 8) * v / HOGARES, 13, color) + texto(4, y + 40, `${num(v)} de ${num(HOGARES)} (${pct(v / HOGARES)})`); y += chico ? 66 : 68; return capa(op, f); };
+        s += parte("Hogares en pobreza extrema", d.pobres, C.magenta, ver) + parte("Hogares identificados", d.identificados, C.tinta2, av === undefined ? 1 : 0);
+      }
+      return { alto: Math.ceil(y - 20), svg: s };
+    },
+    leyenda: [[C.magenta, "En pobreza extrema, identificado"], [PALIDO.si, "En pobreza extrema, no identificado"], [C.azul, "Otro hogar, identificado por error"], [PALIDO.no, "Otro hogar, no identificado"]],
+    cifras: (e, d) => [["Identificados", num(d.identificados)], ["De ellos, en pobreza extrema", pct(d.inversa), C.magenta], ["En pobreza extrema identificados", pct(d.directa)]],
+    lectura(e, d) {
+      const inicio = `El cuestionario identifica a ${pct(d.directa, 0)} de los hogares en pobreza extrema. Sin embargo, `;
+      if (!d.fp) return `El cuestionario no clasifica mal a ningún otro hogar, así que todos los identificados están en pobreza extrema. Aun así, ${d.fn ? `deja sin identificar a ${num(d.fn)}` : "eso no ocurre con un instrumento real"}.`;
+      return d.vp <= d.fp ? `${inicio}de los ${num(d.identificados)} identificados solo ${num(d.vp)} lo están (${pct(d.inversa)}). Los demás hogares son muchos más y de ellos vienen los otros ${num(d.fp)}.`
+        : `El cuestionario identifica a ${pct(d.directa, 0)} de los hogares en pobreza extrema. De los ${num(d.identificados)} identificados, ${num(d.vp)} lo están (${pct(d.inversa)}). Esta segunda probabilidad cambia con la cantidad de hogares en pobreza extrema, aunque el cuestionario sea el mismo.`;
+    },
+    codigo: (e) => `hogares = 1000\npobres = hogares * ${Number(e.base.toFixed(2))}\notros = hogares - pobres\n\n# Hogares que el cuestionario identifica en cada grupo\npobres_si = pobres * ${Number(e.acierta.toFixed(1))}\notros_si = round(otros * ${Number(e.falla.toFixed(2))})\n\ntabla = matrix(c(pobres_si, pobres - pobres_si,\n                 otros_si, otros - otros_si),\n               nrow = 2, byrow = TRUE,\n               dimnames = list(c("Pobreza extrema", "Otros"),\n                               c("Identificado", "No identificado")))\ntabla\n${e.grupo === "ninguno" ? "" : e.grupo === "situacion" ? "\n# Probabilidad de ser identificado según la situación del hogar\nprop.table(tabla, margin = 1)" : "\n# Probabilidad de estar en pobreza extrema según el resultado\nprop.table(tabla, margin = 2)"}`.trimEnd(),
   };
 
   // Distribuciones de probabilidad -------------------------------------------------------

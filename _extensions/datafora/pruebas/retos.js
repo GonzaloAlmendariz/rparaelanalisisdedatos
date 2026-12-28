@@ -17,6 +17,7 @@ const S = {muestreo:[,{metodo:"conveniencia",n:120},{metodo:"estratificado",n:90
   "tablas-contingencia": [, { continente: "3", nivel: "2" }, { baja: 60 }],
 correlacion:[,{r:0,n:10,atipico:true,ax:4,ay:4},{r:.9,n:20,atipico:true,ax:4,ay:-4}],
   "grandes-numeros": [,{dado:"trucado",total:1000}],
+  "probabilidad-condicional": [, { base: 0.15 }, { falla: 0.02 }],
   normal: [,{zona:"x",x:63},{zona:"x",x:70,s:20}],
 distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomial", n: 10, p: 0.25, a: 5, b: 10 }],
   "limite-central": [,{n:60},{pob:"bimodal",n:30,total:1000}],
