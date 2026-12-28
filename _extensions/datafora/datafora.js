@@ -106,6 +106,13 @@
       cabeza.append(a);
     }
     caja.setAttribute("aria-labelledby", `${id}-t`);
+    // Los términos del gráfico: los de la idea, los controles, los pasos y las preguntas, y los que aparezcan en la lectura y las cifras
+    const terminos = new Set(), botonTerminos = crear("button", "df-boton df-abrir-terminos", "Términos");
+    const reunirTerminos = (...textos) => { textos.forEach((t) => window.Datafora.terminosEn(t, caja.dataset.sim, terminos)); botonTerminos.hidden = !terminos.size; };
+    botonTerminos.type = "button";
+    botonTerminos.setAttribute("aria-haspopup", "dialog");
+    botonTerminos.addEventListener("click", () => window.Datafora.abrirTerminos(caja.dataset.titulo, terminos));
+    reunirTerminos(base.idea);
     // A la izquierda, el resultado y el gráfico. A la derecha, el panel con lo que se puede hacer
     const cuerpo = crear("div", "df-cuerpo"), vista = crear("div", "df-vista"), apoyo = crear("div", "df-apoyo");
     const panel = crear("div", "df-panel"), pestanas = crear("div", "df-pestanas"), hoja = crear("div", "df-hoja");
@@ -121,6 +128,13 @@
     if (sim.leyenda) apoyo.append(leyenda);
     apoyo.append(nota);
     const lista = RETOS[caja.dataset.sim] || [], SIM = caja.dataset.sim;
+    // Los pasos y las preguntas se leen con los valores iniciales
+    for (const [i, { texto }] of (sim.pasos || []).entries()) {
+      const e = typeof texto === "function" ? { ...base.estado, ...(sim.preparar ? sim.preparar({ ...base.estado }, i + 1) : {}) } : null;
+      reunirTerminos(e ? texto.call(sim, e, Object.create(base).calcular(e)) : texto);
+    }
+    for (const { texto, ops } of lista) reunirTerminos(texto, ...(ops || []));
+    for (const c of base.controles) reunirTerminos(...[c.nombre, c.completo].filter((t) => typeof t === "string"));
     const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Preguntas <span></span>"]] : [])];
     pestanas.setAttribute("role", "tablist");
     pestanas.setAttribute("aria-label", "Formas de usar el gráfico");
@@ -131,7 +145,7 @@
     panel.append(pestanas, hoja);
     // Con el panel al lado, esta columna queda a la vista mientras se recorren los controles
     const lado = crear("div", "df-lado");
-    lado.append(vista, apoyo, lectura);
+    lado.append(vista, apoyo, lectura, botonTerminos);
     cuerpo.append(lado, panel);
     for (const [el, k] of [[vista, "resultado"], [pestanas, "pestanas"], [hoja, "controles"]]) el.dataset.ayuda = k;
     const codigo = crear("details", "df-codigo", "<summary>Código en R</summary>");
@@ -152,7 +166,7 @@
       if (getComputedStyle(lado).display !== "contents" && ultimo) {
         const fin = ultimo === mandos && mandos.lastElementChild, previo = fin && [...mandos.children].slice(0, -1).reverse().find((el) => alto(el));
         const suelto = previo ? fin.getBoundingClientRect().top - previo.getBoundingClientRect().bottom - 26 : 0;
-        sobra = ultimo.getBoundingClientRect().bottom - suelto - panel.getBoundingClientRect().top - alto(vista) - alto(apoyo) - alto(lectura);
+        sobra = ultimo.getBoundingClientRect().bottom - suelto - panel.getBoundingClientRect().top - alto(vista) - alto(apoyo) - alto(lectura) - alto(botonTerminos);
       }
       // Con mucho espacio va el código abierto. Con menos, solo la fila final. Los límites cambian según el lugar actual para no ir y volver
       const falta = panel.offsetWidth >= 440 ? -sobra : 0;
@@ -660,6 +674,7 @@
       fijar();
       const frase = sim.lectura(e, d), ayuda = sim.nota && !guiado ? sim.nota(estado) : "";
       lectura.innerHTML = juntar(frase);
+      reunirTerminos(frase, ...sim.cifras(e, d).map(([n]) => n));
       if (typeof sim.leyenda === "function") leyenda.innerHTML = listar(e);
       nota.textContent = ayuda;
       nota.hidden = !ayuda;
