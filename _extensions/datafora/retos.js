@@ -153,6 +153,16 @@
     { texto: "Haz que H\u2080 sea cierta y simula las encuestas necesarias para reunir 20 errores tipo\u00a0I o más.", cumple: (e, d) => d.nula && d.rechazan >= 20,
       porque: "Con un \u03b1 de 5\u00a0% hacen falta entre 400 y 500 encuestas. El error tipo\u00a0I solo puede ocurrir cuando H\u2080 es cierta." },
   ];
+  R["tamano-muestra"] = [
+    { texto: "En un distrito de 20\u00a0000 habitantes hacen falta 1014 personas para un margen de error de 3 puntos. ¿Cuántas se necesitan en un país de 34 millones?", ops: ["Casi las mismas", "Unas 10 veces más", "El mismo porcentaje de la población"], correcta: 0,
+      porque: "Se necesitan 1068. El margen de error depende sobre todo de cuántas personas se encuestan. El tamaño de la población solo importa cuando la muestra es una parte considerable de ella." },
+    { texto: "Hay presupuesto para contactar a 1000 personas y se espera que responda el 80\u00a0%. Consigue el menor margen de error posible para un porcentaje cercano a 50\u00a0%, con 95\u00a0% de confianza y un efecto de diseño de 1.",
+      cumple: (e, d) => e.objetivo === "estimar" && igual(e.p, 0.5) && igual(e.nivel, 0.95) && igual(e.responde, 0.8) && e.deff === 1 && e.N > 1e6 && d.contactos <= 1000 && e.margen < 0.036,
+      porque: "Con un margen de 3.5 puntos se contacta a 980 personas y se completan 784 entrevistas. Con 3 puntos habría que contactar a 1335." },
+    { texto: "Se sospecha que el apoyo a una política es de 50\u00a0% en una zona y de 55\u00a0% en otra. Encuentra cuántas personas hacen falta en cada una para detectar esa diferencia con un poder de 80\u00a0%.",
+      cumple: (e) => e.objetivo === "comparar" && igual(e.p, 0.5) && igual(e.dif, 0.05) && igual(e.poder, 0.8),
+      porque: "Hacen falta 1565 en cada zona. Para una diferencia de 10 puntos bastan 388: con la mitad de la diferencia se necesitan unas cuatro veces más personas." },
+  ];
   R["comparar-medias"] = [
     { texto: "Si la diferencia observada es la misma y aumenta la desviación estándar de cada grupo, ¿qué pasa con <i>t</i>?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 1,
       porque: "El error estándar aumenta y la diferencia queda a menos errores estándar de 0." },
@@ -408,6 +418,10 @@
     "Con 50 personas, un estudio no encontró evidencia de que el apoyo supere 60\u00a0%. Se concluye que no lo supera.",
     ["El estudio tenía poca capacidad para detectarlo", "El nivel de significancia debía ser menor", VALIDA], 0,
     "Si el apoyo real fuera de 65\u00a0%, solo 17 de cada 100 encuestas como esta lo detectarían. El tamaño de la muestra se decide antes, a partir del poder.", (e, d) => Math.round(100 * d.poder) === 17);
+  revision("tamano-muestra", { margen: 0.1, responde: 1 },
+    "Una encuesta a 1068 personas tiene un margen de error de 3 puntos. El informe usa ese mismo margen para describir a las 97 personas mayores de 70 años que respondieron.",
+    [VALIDA, "El margen de error de un grupo depende de cuántas personas de ese grupo respondieron", "El margen de error de 3 puntos es demasiado amplio para una encuesta"], 1,
+    "Con 97 personas el margen es de 10 puntos. Si interesa describir a un grupo, se decide antes de la encuesta y se entrevista a más personas de ese grupo.", (e, d) => d.n === 97);
   revision("comparar-medias", { dif: 0.5, de: 1, n: 100 },
     "El valor p es menor que 0.001. Se concluye que la diferencia de horas de ocio entre hombres y mujeres es muy grande.",
     ["El valor p debe ser mayor que 0.05 para concluir que hay una diferencia", VALIDA, "La diferencia es de media hora por semana, aunque sea significativa"], 2,
@@ -547,6 +561,9 @@
   pistas("tipos-error",
     [null, "Con un \u03b1 menor, la línea del valor crítico se aleja. Mira qué parte de la otra curva queda detrás.", "Los dos errores comparten la línea del valor crítico. Al moverla cambian ambos."],
     [null, "Un \u03b1 menor haría todavía más difícil encontrar evidencia.", "Mira el poder: cuántas veces lo detectaría un estudio como este si el apoyo fuera de 65\u00a0%."]);
+  pistas("tamano-muestra",
+    [null, "Elige 34 millones de personas en la población y compara el resultado con 1014.", "Con 20\u00a0000 habitantes se encuesta a cerca del 5\u00a0%. Calcula cuánto sería el 5\u00a0% de 34 millones y compáralo con lo que indica la simulación."],
+    ["El margen de 3 puntos corresponde a las 1068 personas. Mira cuántas personas requiere un margen de 10 puntos.", null, "Un margen de 3 puntos es habitual en las encuestas nacionales. Piensa a cuántas personas se refiere cada resultado."]);
   pistas("comparar-medias",
     ["<i>t</i> es la diferencia dividida entre el error estándar. Piensa qué le ocurre al error estándar.", null, "La diferencia es la misma, pero cambia el error estándar entre el que se divide."],
     ["Un valor p mayor daría menos evidencia de una diferencia.", "El valor p no mide el tamaño de la diferencia. Mírala en horas.", null]);

@@ -62,7 +62,7 @@ probar(`${tabla}$expected[3, 2]`, c.esperados[2][1]);
 probar(`${xy}scale(y)[4, 1]`, E.estandarizar(y)[3]);
 // Residuos y supuestos, con la base completa de viviendas (la web guarda la distancia con un decimal y el precio con dos)
 global.window = global;
-for (const f of ["datos", "base", "sim-regresion", "sim-modelo"]) require(`../${f}.js`);
+for (const f of ["datos", "base", "sim-inferencia", "sim-regresion", "sim-modelo"]) require(`../${f}.js`);
 const { SIMS } = global.Datafora, calcular = (id, cambios) => SIMS[id].calcular({ ...SIMS[id].estado, ...cambios });
 const base = 'v = read.csv("datos/taiwan_casas.csv"); v = data.frame(x = round(v$dist_to_mrt_m, 1), y = round(v$price_twd_msq, 2)); ';
 for (const [escala, x] of [["original", "x"], ["log", "log(x)"]]) {
@@ -180,6 +180,14 @@ for (const caso of [{}, { metros: 50, n: 20 }, { metros: 6450, n: 100, semilla: 
   d.una.forEach((q, i) => probar(`${t}predict(m, ${v}, interval = "prediction")[1, ${i + 2}]`, q));
   probar(`${t}n = ${base(d.m.nuevas)}; l = predict(m, n, interval = "prediction"); sum(n$y >= l[, 2] & n$y <= l[, 3])`, d.m.enUna);
 }
+// Tamaño de la muestra: margen de error, población pequeña y poder de una comparación
+for (const caso of [{}, { margen: 0.02, nivel: 0.99 }, { margen: 0.05, p: 0.2, deff: 1.5 }, { N: 900, margen: 0.045, deff: 2, responde: 0.65 }, { N: 20000, nivel: 0.9 }]) {
+  const e = { ...global.Datafora.SIMS["tamano-muestra"].estado, ...caso }, d = calcular("tamano-muestra", caso);
+  const t = `n = qnorm(1 - (1 - ${e.nivel}) / 2)^2 * ${e.p} * (1 - ${e.p}) / ${e.margen}^2; n = ceiling(n / (1 + (n - 1) / ${e.N > 1e6 ? "Inf" : e.N})); `;
+  probar(`${t}n`, d.n); probar(`${t}ceiling(n * ${e.deff})`, d.entrevistas); probar(`${t}ceiling(ceiling(n * ${e.deff}) / ${e.responde})`, d.contactos);
+}
+for (const [p, dif, poder] of [[0.5, 0.1, 0.8], [0.5, 0.05, 0.8], [0.1, 0.04, 0.95], [0.7, 0.2, 0.9]])
+  probar(`ceiling(power.prop.test(p1 = ${p}, p2 = ${p} + ${dif}, power = ${poder})$n)`, calcular("tamano-muestra", { objetivo: "comparar", p, dif, poder }).n);
 // Tamaño del efecto en la comparación de medias
 for (const caso of [{}, { dif: 0.5, n: 500 }, { dif: 5, de: 1.4, n: 5 }]) {
   const d = calcular("comparar-medias", { ...caso, ver: "efecto" }), t = `h = c(${d.hombres}); m = c(${d.mujeres}); `;

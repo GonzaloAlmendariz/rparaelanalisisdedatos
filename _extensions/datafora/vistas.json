@@ -12,6 +12,7 @@
   "intervalos-confianza": [["Nivel de confianza de 95 %", {}], ["Nivel de confianza de 80 %", {"nivel": 0.8}]],
   "valor-p": [["Encuesta de 100 personas", {}], ["Encuesta de 50 personas", {"n": 50}]],
   "tipos-error": [["Nivel de significancia de 5 %", {}], ["Nivel de significancia de 1 %", {"alfa": 0.01}]],
+  "tamano-muestra": [["Margen de error de 5 puntos", {"margen": 0.05}], ["Margen de error de 3 puntos", {}]],
   "comparar-medias": [["20 personas por grupo", {}], ["40 personas por grupo", {"n": 40}]],
   "anova": [["Desviación dentro del sector: 1.4", {}], ["Desviación dentro del sector: 0.8", {"dentro": 0.8}]],
   "comparaciones-multiples": [["Sin ajuste", {}], ["Con el ajuste de Tukey", {"ajuste": "tukey"}]],
