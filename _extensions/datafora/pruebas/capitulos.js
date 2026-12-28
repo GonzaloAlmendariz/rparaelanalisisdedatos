@@ -124,5 +124,12 @@ for (const id in SIMS) {
   if (veces !== 1) fallas.push(`${id} aparece ${veces} veces en los capítulos`);
   if (!fs.existsSync(`images/datafora/${id}.png`)) fallas.push(`${id} no tiene images/datafora/${id}.png`);
 }
+// La portada y el índice siguen el orden en que las simulaciones aparecen en cada capítulo
+const paginas = {};
+for (const [, id, pagina] of fs.readFileSync("_extensions/datafora/datafora.lua", "utf8").matchAll(/\{ id = "([\w-]+)"[\s\S]*?pagina = "([^"]+)"/g)) (paginas[pagina] = paginas[pagina] || []).push(id);
+for (const [pagina, lista] of Object.entries(paginas)) {
+  const orden = [...fs.readFileSync(`${pagina}.qmd`, "utf8").matchAll(/^\{\{< datafora ([\w-]+)(?: fijo)? >\}\}/gm)].map((m) => m[1]).filter((id) => lista.includes(id));
+  if (orden.length === lista.length && orden.join() !== lista.join()) fallas.push(`${pagina}.qmd sigue otro orden que datafora.lua: ${orden.join(", ")}`);
+}
 if (fallas.length) { console.error(fallas.join("\n")); process.exit(1); }
 console.log(`${CASOS.length} cifras comprobadas en los capítulos`);
