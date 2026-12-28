@@ -1226,3 +1226,15 @@ iii) El modelo estima 16.8. Ninguna vivienda de la base tiene más de diez tiend
 iv) Esta es una versión posible:
 
 > Comparamos el precio de 414 viviendas. Entre viviendas a la misma distancia del metro y de antigüedad similar, las que tienen una tienda más cerca cuestan en promedio unos 2300 dólares taiwaneses más por metro cuadrado (IC del 95%: 1100 a 3500). El modelo explica poco más de la mitad de la variabilidad del precio. No incluye otras características, como el tamaño o el estado de la vivienda, y no demuestra que abrir una tienda aumente los precios.
+
+**15.** El número de estudiantes es alto, pero el programa se asignó a pocos colegios:
+
+i)  Los colegios. Todos los estudiantes de un mismo colegio están en la misma situación: 6 colegios tuvieron el programa y 6 no.
+ii) No se cumple la independencia de los errores, porque los estudiantes de un colegio comparten docentes, recursos y entorno. El error estándar calculado es demasiado pequeño, así que el intervalo de 3.1 a 4.9 es más estrecho de lo que corresponde. Los 4 puntos siguen siendo la diferencia observada.
+iii) Con una columna que identifique el colegio:
+
+``` r
+nlme::lme(puntaje ~ programa, random = ~ 1 | colegio, data = lectura)
+```
+
+iv) La segunda. Más estudiantes en los mismos colegios mejoran el promedio de cada uno, pero siguen siendo 12 colegios, y la diferencia puede deberse a cómo eran antes del programa. Con 12 colegios nuevos se duplica el número de unidades que se comparan, aunque el total de estudiantes sea menor.

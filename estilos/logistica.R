@@ -131,3 +131,26 @@ fig_calibracion <- function(datos, modelo, grupos = 5) {
     scale_y_continuous(labels = porcentaje, limits = c(0.2, 0.85)) +
     labs(x = "Estimado por el modelo", y = "Observado")
 }
+
+# Dos cortes de una respuesta con tres categorías ordenadas
+fig_cortes <- function(respuesta) {
+  p <- as.vector(prop.table(table(respuesta)))
+  fin <- cumsum(p)
+  d <- data.frame(nivel = levels(respuesta), x0 = c(0, fin[-3]), x1 = fin)
+  d <- rbind(cbind(d, y = 2, corte = 1), cbind(d, y = 1, corte = 2))
+  d$orden <- rep(1:3, 2)
+  d$encima <- d$orden > d$corte
+  cortes <- data.frame(y = c(2, 1), x = fin[1:2])
+  suma <- data.frame(y = c(2, 1), x = (fin[1:2] + 1) / 2, texto = porcentaje(1 - fin[1:2]))
+  ggplot(d) +
+    geom_rect(aes(xmin = x0, xmax = x1, ymin = y - 0.2, ymax = y + 0.2, fill = encima), colour = "white", linewidth = 0.8) +
+    geom_text(aes(x = (x0 + x1) / 2, y = y, label = nivel, colour = encima), size = 2.7, family = letra) +
+    geom_segment(data = cortes, aes(x = x, xend = x, y = y - 0.3, yend = y + 0.3), colour = tinta, linewidth = 1) +
+    geom_text(data = suma, aes(x, y + 0.34, label = paste("Por encima del corte:", texto)), size = 2.7, fontface = "bold",
+              colour = magenta, family = letra) +
+    annotate("text", x = -0.02, y = c(2, 1), label = c("Primer corte", "Segundo corte"), hjust = 1, size = 2.8, colour = tinta, family = letra) +
+    scale_fill_manual(values = c("#DDD8DA", magenta), guide = "none") +
+    scale_colour_manual(values = c(tinta, "white"), guide = "none") +
+    coord_cartesian(xlim = c(-0.2, 1.02), ylim = c(0.65, 2.45), clip = "off") +
+    theme_void()
+}

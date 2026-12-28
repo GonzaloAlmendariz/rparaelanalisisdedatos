@@ -394,6 +394,101 @@ El modelo describe a las personas que declararon una de las dos opciones en abri
 
 Ninguna de ellas se resuelve con un modelo más complejo. **Un modelo ajustado con precisión describe a los casos que entraron en él**, y decidir si se puede extender a otros es una tarea tuya.
 
+## Respuestas con categorías ordenadas
+
+Hasta aquí la respuesta tenía dos valores. En las encuestas es frecuente que tenga más, y que sigan un orden: poca, alguna o mucha confianza, o en desacuerdo, indiferente y de acuerdo. ¿Qué modelo corresponde entonces?
+
+La Encuesta Mundial de Valores preguntó entre 1995 y 1997 si lo que hacía el gobierno por las personas en situación de pobreza era muy poco, lo adecuado o demasiado. El paquete `carData` incluye las respuestas de cuatro países:
+
+```{r}
+pobreza = carData::WVS %>% 
+  mutate(
+    opinion = factor(poverty, labels = c("Muy poco", "Lo adecuado", 
+                                         "Demasiado")),
+    pais = factor(country, labels = c("Australia", "Noruega", 
+                                      "Suecia", "Estados Unidos")),
+    sexo = factor(gender, levels = c("female", "male"), 
+                  labels = c("Mujer", "Hombre")),
+    universidad = factor(degree, labels = c("No", "Sí")),
+    decadas = age / 10
+  )
+
+pobreza %>% 
+  count(pais, opinion) %>% 
+  group_by(pais) %>% 
+  mutate(porcentaje = round(100 * n / sum(n), 1)) %>% 
+  select(-n) %>% 
+  pivot_wider(names_from = opinion, values_from = porcentaje)
+```
+
+En Estados Unidos, el 32.7% considera que el gobierno hace demasiado. En Suecia, el 2.5%.
+
+Hay dos salidas rápidas, y las dos tienen un costo. La primera es unir categorías hasta quedarnos con dos, con lo que dejamos de distinguir entre "Lo adecuado" y "Demasiado". La segunda es numerarlas del 1 al 3 y ajustar una regresión lineal. Pero numerarlas supone que la distancia entre "Muy poco" y "Lo adecuado" es la misma que entre "Lo adecuado" y "Demasiado", algo que nadie ha medido. Tratar así una respuesta ordinal puede señalar diferencias que no existen, ocultar las que sí existen e incluso invertir su dirección [@liddell2018ordinal].
+
+### Regresión logística ordinal
+
+La **regresión logística ordinal** aprovecha lo que ya sabes. Con tres categorías ordenadas se pueden hacer dos cortes, y cada corte deja una respuesta binaria:
+
+```{r}
+#| label: fig-cortes
+#| fig-cap: "Los dos cortes de una respuesta con tres categorías, con los porcentajes de Australia"
+#| fig-asp: 0.45
+#| fig-width: 6
+#| echo: false
+fig_cortes(pobreza$opinion[pobreza$pais == "Australia"])
+```
+
+El modelo estima los dos cortes de la @fig-cortes al mismo tiempo. Cada uno tiene su propio intercepto, pero **ambos comparten los coeficientes de las variables explicativas**. Peter McCullagh lo llamó modelo de **odds proporcionales** [@mccullagh1980ordinal]. En R se ajusta con la función `polr()` del paquete `MASS` [@venables2002modern]:
+
+```{r}
+modelo_ordinal = MASS::polr(opinion ~ pais + sexo + universidad + decadas,
+                            data = pobreza, Hess = TRUE)
+
+tidy(modelo_ordinal, exponentiate = TRUE, conf.int = TRUE) %>% 
+  filter(coef.type == "coefficient") %>% 
+  select(term, estimate, conf.low, conf.high)
+```
+
+Escribimos `MASS::polr()` sin cargar el paquete porque `MASS` tiene una función `select()` que ocultaría la de `dplyr`.
+
+La lectura se parece a la de antes. Una razón de odds mayor que 1 indica que las respuestas se desplazan hacia el final de la escala, en este caso hacia "Demasiado". Por cada diez años más de edad, las odds de estar por encima de un corte se multiplican por 1.12, **y el modelo supone que ocurre lo mismo en los dos cortes**. En Noruega se multiplican por 0.74 respecto de Australia, y en Estados Unidos, por 1.85. Los intervalos de todas las variables excluyen el 1.
+
+¿Podemos quedarnos con este resultado? Todavía no hemos revisado ese supuesto.
+
+### Supuesto de odds proporcionales
+
+Hagamos lo mismo que en la calibración: comparar lo que estima el modelo con lo que se observó. Esta vez, por país y para la respuesta "Demasiado":
+
+```{r}
+pobreza %>% 
+  mutate(p = fitted(modelo_ordinal)[, "Demasiado"]) %>% 
+  group_by(pais) %>% 
+  summarise(estimado = round(100 * mean(p), 1),
+            observado = round(100 * mean(opinion == "Demasiado"), 1))
+```
+
+En Noruega el modelo estima que el 11.3% diría que el gobierno hace demasiado, y lo dijo el 3.2%. En Estados Unidos estima un 25.0%, y fue el 32.7%. **Son errores grandes, y nada en la tabla de coeficientes los anunciaba.** Los intervalos eran estrechos y todos excluían el 1.
+
+Para encontrar el origen, ajustemos una regresión logística por cada corte, sin obligarlas a compartir coeficientes:
+
+```{r}
+corte_1 = glm(opinion != "Muy poco" ~ pais + sexo + universidad + decadas,
+              data = pobreza, family = binomial)
+corte_2 = glm(opinion == "Demasiado" ~ pais + sexo + universidad + decadas,
+              data = pobreza, family = binomial)
+
+tibble(termino = names(coef(corte_1)),
+       primer_corte = exp(coef(corte_1)),
+       segundo_corte = exp(coef(corte_2))) %>% 
+  filter(termino != "(Intercept)")
+```
+
+Si las odds fueran proporcionales, las dos columnas serían parecidas. Con la edad lo son: 1.11 y 1.14. Con los países, no. Entre Noruega y Australia, la razón de odds es 0.89 en el primer corte y 0.17 en el segundo. **Los dos países se parecen en el porcentaje que pide más ayuda y se distinguen en el que considera que ya hay demasiada.** El 0.74 del modelo ordinal era un valor intermedio que no describía bien ninguno de los dos cortes.
+
+¿Qué hacer cuando el supuesto no se cumple? Lo más sencillo es presentar los dos cortes por separado, como en la última tabla. También puedes ajustar un modelo que deje variar solo los coeficientes que lo necesitan, con la función `clm()` del paquete `ordinal`. Y si las categorías no tienen un orden, como el partido por el que se vota, corresponde una **regresión logística multinomial**, disponible en `nnet::multinom()`.
+
+Con muestras grandes, una prueba estadística puede rechazar el supuesto por diferencias mínimas. Por eso conviene mirar cuánto cambian los coeficientes de un corte a otro y cuánto se alejan los porcentajes estimados de los observados, como acabamos de hacer.
+
 ## Flor y la confianza en el Congreso
 
 Flor vuelve a la pregunta del inicio con la herramienta que le faltaba. Su **VARIABLE RESPUESTA** será ahora binaria: 1 si la persona tiene mucha o algo de confianza en el Congreso y 0 si tiene poca o ninguna. Mantiene las cuatro variables explicativas del capítulo 8, con las escalas invertidas de la misma manera:
@@ -466,6 +561,8 @@ La **regresión logística** modela la probabilidad de una respuesta con dos val
 Las **odds** son el cociente entre la probabilidad de que un evento ocurra y la de que no ocurra. Al aplicar `exp()` a un coeficiente se obtiene la **razón de odds**, que indica por cuánto se multiplican las odds cuando la variable aumenta una unidad, manteniendo constantes las demás. Un valor de 1 indica que no hay diferencia. La razón de odds no es un cociente de probabilidades, y un mismo valor puede corresponder a cambios de probabilidad muy distintos según el punto de partida. Por eso conviene presentar también las probabilidades estimadas o los **efectos marginales promedio**, en puntos porcentuales.
 
 Los coeficientes se estiman por **máxima verosimilitud**. Para evaluar el modelo se comparan devianzas, se contrastan las probabilidades estimadas con las observadas y se revisa la clasificación de los casos. El porcentaje de aciertos se compara siempre con el que se obtendría al asignar a todos la respuesta más frecuente. Un modelo puede describir bien a los grupos y predecir mal a los individuos.
+
+Cuando la respuesta tiene más de dos categorías ordenadas, la **regresión logística ordinal** analiza todos los cortes a la vez y supone que las razones de odds son las mismas en cada uno. Ese supuesto se revisa ajustando una regresión por corte y comparando los porcentajes estimados con los observados.
 
 ## Ejercicios
 
@@ -549,3 +646,10 @@ i)  Comprueba la razón de odds con los porcentajes.
 ii) Calcula el cociente de probabilidades y la diferencia en puntos porcentuales. ¿Es correcta la frase "tres veces más probabilidad"?
 iii) ¿Qué tendrías que saber sobre la asignación de los estudiantes a las tutorías antes de atribuirles la diferencia?
 iv) Escribe una versión corregida del informe.
+
+**12.** El paquete `MASS` incluye `housing`, una encuesta a inquilinos de Copenhague. La variable `Sat` es la satisfacción con la vivienda (baja, media o alta) e `Infl`, la influencia que sienten tener en la administración del edificio. Cada fila es una combinación de respuestas, y `Freq` indica cuántas personas la dieron.
+
+i)  Calcula el porcentaje de cada nivel de satisfacción según la influencia.
+ii) Ajusta un modelo ordinal con `Sat ~ Infl + Type + Cont` y el argumento `weights = Freq`. Interpreta la razón de odds de la influencia alta.
+iii) Ajusta una regresión logística por cada corte y compara los coeficientes de la influencia. ¿Te parece razonable el supuesto de odds proporcionales?
+iv) Un informe concluye: "Si los administradores dan más influencia a los inquilinos, aumentará su satisfacción". ¿Qué otra explicación sería compatible con estos datos?

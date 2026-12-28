@@ -156,3 +156,35 @@ iii) Si los estudiantes se inscribieron por decisión propia, los que recibieron
 iv) Esta es una versión posible:
 
 > Aprobó el 90% de los estudiantes con tutoría y el 75% de los que no la tuvieron, una diferencia de 15 puntos porcentuales. Los datos no indican cómo se asignaron las tutorías, por lo que la diferencia puede deberse en parte a otras características de los estudiantes. Antes de extender el programa conviene evaluarlo con una asignación al azar o comparar estudiantes con condiciones iniciales similares.
+
+**12.** Primero, los porcentajes y el modelo ordinal:
+
+```{r}
+vivienda = MASS::housing
+
+vivienda %>% 
+  group_by(Infl, Sat) %>% 
+  summarise(personas = sum(Freq), .groups = "drop_last") %>% 
+  mutate(porcentaje = round(100 * personas / sum(personas), 1))
+
+modelo_vivienda = MASS::polr(Sat ~ Infl + Type + Cont, weights = Freq, 
+                             data = vivienda, Hess = TRUE)
+exp(coef(modelo_vivienda))
+exp(confint(modelo_vivienda))
+```
+
+Después, una regresión por cada corte:
+
+```{r}
+corte_1 = glm(Sat != "Low" ~ Infl + Type + Cont, weights = Freq, 
+              data = vivienda, family = binomial)
+corte_2 = glm(Sat == "High" ~ Infl + Type + Cont, weights = Freq, 
+              data = vivienda, family = binomial)
+
+exp(cbind(corte_1 = coef(corte_1), corte_2 = coef(corte_2)))
+```
+
+i)  Entre quienes sienten poca influencia, el 27.9% tiene una satisfacción alta. Entre quienes sienten mucha, el 58.0%.
+ii) Al comparar inquilinos con el mismo tipo de vivienda y el mismo nivel de contacto, las odds de estar por encima de cualquiera de los dos cortes de satisfacción son 3.63 veces mayores con influencia alta que con influencia baja (intervalo de 2.83 a 4.66).
+iii) Sí. Las razones de odds de la influencia media son 1.82 y 1.71, y las de la influencia alta, 3.47 y 3.68. Los dos cortes cuentan prácticamente lo mismo, así que un solo coeficiente los resume bien.
+iv) La encuesta recoge las dos respuestas al mismo tiempo. Es posible que las personas satisfechas con su vivienda valoren mejor su relación con la administración y sientan por eso que tienen más influencia. También puede haber edificios mejor gestionados, donde sean altas las dos cosas. Los datos muestran una asociación y no permiten saber qué ocurriría al cambiar la influencia.

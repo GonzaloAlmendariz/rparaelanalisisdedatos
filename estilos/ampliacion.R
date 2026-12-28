@@ -353,3 +353,22 @@ fig_mismo_gini <- function(a, b) {
     scale_y_continuous(limits = c(0, 4000)) +
     labs(x = "Hogar", y = "Ingreso mensual (soles)")
 }
+
+# Promedio de cada colegio y promedio de los estudiantes de cada tipo
+fig_colegios <- function(datos) {
+  d <- aggregate(matematica ~ colegio + tipo, datos, mean)
+  # Los colegios con un promedio parecido se apilan para que no se tapen
+  d$tramo <- round(d$matematica / 0.4) * 0.4
+  d$puesto <- ave(d$tramo, d$tipo, d$tramo, FUN = seq_along)
+  d$base <- as.integer(d$tipo)
+  medias <- aggregate(matematica ~ tipo, datos, mean)
+  medias$base <- as.integer(medias$tipo)
+  ggplot(d, aes(tramo, base + 0.075 * (puesto - 1))) +
+    geom_point(colour = azul, size = 1.9) +
+    geom_segment(data = medias, aes(x = matematica, xend = matematica, y = base - 0.12, yend = base + 0.72),
+                 colour = magenta, linewidth = 1) +
+    geom_text(data = medias, aes(x = matematica, y = base + 0.8, label = paste("Promedio:", sprintf("%.1f", matematica))),
+              size = 2.8, fontface = "bold", colour = magenta, family = letra) +
+    scale_y_continuous(breaks = medias$base, labels = medias$tipo, limits = c(0.85, 2.85)) +
+    labs(x = "Puntaje promedio del colegio en matemática", y = NULL)
+}
