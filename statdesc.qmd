@@ -551,7 +551,7 @@ Las medidas de forma de la distribución nos permiten describir la simetría de 
 
 **Asimetría (Skewness)**
 
-Otra característica de una distribución es su asimetría. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de manera uniforme a ambos lados de la media.
+Otra característica de una distribución es su asimetría. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de la misma forma a ambos lados de la media.
 
 ```{r}
 #| label: fig-colas
