@@ -14,6 +14,7 @@ const S = {"no-respuesta": [, { superior: 0.3, resto: 0.3 }, { ponderar: true, m
   "union-tablas": [, { tabla: "repetida" }, { tabla: "tilde", fn: "full" }],
   "verbos-dplyr": [,{av:6,orden:"asc"},{av:6,filtro:"africa"}],
   "datos-faltantes": [, { motivo: "educacion", trato: "estimar", falta: 0.4 }, { trato: "media", falta: 0.6 }],
+  "capas-ggplot": [, { tendencia: true, color: "continente" }, { log: true, etiquetas: true }],
   "centro-dispersion": [,{x7:9000},{x1:0}],
   "asignacion-azar": [, { ver: "mil", efecto: 0, lectura: 4 }, { ver: "mil", lectura: 0 }],
   medicion: [, { fuera: 0, varia: 400, n: 200 }, { fuera: 700 }],

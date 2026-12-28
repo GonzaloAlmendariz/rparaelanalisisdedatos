@@ -19,6 +19,7 @@
       "verbos-dplyr": "Cada función de dplyr recibe una tabla, la transforma y devuelve otra.",
     }],
     ["arena", {
+      "capas-ggplot": "Un gráfico de ggplot2 se construye sumando componentes, y cada uno tiene su función.",
       "centro-dispersion": "Una sola persona con un ingreso muy alto mueve la media y casi no cambia la mediana.",
       percentiles: "El percentil 90 es el valor que deja por debajo a nueve de cada diez casos.",
       desigualdad: "La curva de Lorenz muestra qué parte del ingreso recibe cada parte de la población. El coeficiente de Gini la resume en un número.",

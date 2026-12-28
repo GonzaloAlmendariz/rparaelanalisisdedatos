@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, trazo, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos, apunte } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, tinte, quieta, intervalos, apunte } = window.Datafora;
 
   const D = window.DataforaDatos;
 
@@ -1659,5 +1659,120 @@
     },
     codigo: (e) => `# Tres distritos con ${POR_DISTRITO} personas en cada uno\npersonas = tibble(\n  distrito = rep(1:3, each = ${POR_DISTRITO}),\n  centro = c(1.8, 3.2, 4.6)[distrito],\n  ingreso = centro + rnorm(${3 * POR_DISTRITO}, 0, 0.45),\n  apoyo = 5.2 + ${Number(e.entre.toFixed(1))} * (centro - 3.2) +\n    ${Number(e.dentro.toFixed(1))} * (ingreso - centro) + rnorm(${3 * POR_DISTRITO}, 0, 0.45)\n)\n\n# Relación entre los distritos\npromedios = personas %>%\n  group_by(distrito) %>%\n  summarise(ingreso = mean(ingreso), apoyo = mean(apoyo))\ncoef(lm(apoyo ~ ingreso, data = promedios))\n\n# Relación dentro de cada distrito\ncoef(lm(apoyo ~ ingreso + factor(distrito), data = personas))\n\n# Todas las personas, sin distinguir su distrito\ncoef(lm(apoyo ~ ingreso, data = personas))`,
     pie: "Los datos son simulados. Las pendientes están en puntos de apoyo por cada mil soles de ingreso.",
+  };
+
+  // Capas de un gráfico de ggplot2 ------------------------------------------------------------------------------
+  const PAISES_GG = D.pib.map((x, i) => [x, D.vida[i], Number(D.continente[i])]), COLOR_GG = [C.ocre, C.magenta, C.azul, C.verde, C.petroleo], NOMBRE_GG = ["África", "América", "Asia", "Europa", "Oceanía"];
+  const COLOR_FIJO = "#A0134F", TEMA_GG = { gris: ["Gris", ""], minimal: ["Minimal", "theme_minimal()"], clasico: ["Clásico", "theme_classic()"] };
+  const EJES_GG = { x: "PIB per cápita (dólares)", y: "Esperanza de vida (años)" };
+  // Cada fila: componente, si está en el gráfico y su código. Las filas partidas son las del teléfono.
+  const filasR = (e, chico) => {
+    const porContinente = e.color === "continente";
+    return [["Datos", true, ["ggplot(paises)"]],
+      ["Estética", e.ejes, chico ? ["aes(x = gdpPercap,", `    y = lifeExp${porContinente ? ", color = continent" : ""})`] : [`aes(x = gdpPercap, y = lifeExp${porContinente ? ", color = continent" : ""})`]],
+      ["Geometría", e.ejes && e.puntos, [e.color === "fijo" ? `geom_point(color = "${COLOR_FIJO}")` : "geom_point()"]],
+      ["Estadística", e.ejes && e.tendencia, ['geom_smooth(method = "lm", se = FALSE)']],
+      ["Escala", e.ejes && e.log, ["scale_x_log10()"]],
+      ["Facetas", e.ejes && e.facetas, ["facet_wrap(~ continent)"]],
+      ["Etiquetas", e.ejes && e.etiquetas, chico ? [`labs(x = "${EJES_GG.x}",`, `     y = "${EJES_GG.y}")`] : [`labs(x = "${EJES_GG.x}", y = "${EJES_GG.y}")`]],
+      ["Tema", e.tema !== "gris", [TEMA_GG[e.tema][1]]]];
+  };
+  SIMS["capas-ggplot"] = {
+    estado: { ejes: true, puntos: true, tendencia: false, color: "ninguno", log: false, facetas: false, etiquetas: false, tema: "gris" },
+    miniatura: { color: "continente", log: true, tema: "minimal" },
+    controles: [
+      { tipo: "interruptor", k: "ejes", grupo: "Estética", nombre: "Variables en los ejes" },
+      { tipo: "opciones", k: "color", si: (e) => e.ejes, nombre: "Color de los puntos", ops: [["ninguno", "Ninguno"], ["fijo", "Fijo"], ["continente", "Continente"]] },
+      { tipo: "interruptor", k: "puntos", si: (e) => e.ejes, grupo: "Geometría y estadística", nombre: "Puntos" },
+      { tipo: "interruptor", k: "tendencia", si: (e) => e.ejes, nombre: "Recta de tendencia" },
+      { tipo: "interruptor", k: "log", si: (e) => e.ejes, grupo: "Otros componentes", nombre: "Escala logarítmica del PIB" },
+      { tipo: "interruptor", k: "facetas", si: (e) => e.ejes, nombre: "Un panel por continente" },
+      { tipo: "interruptor", k: "etiquetas", si: (e) => e.ejes, nombre: "Etiquetas de los ejes" },
+      { tipo: "opciones", k: "tema", nombre: "Tema", ops: Object.entries(TEMA_GG).map(([k, v]) => [k, v[0]]) },
+    ],
+    calcular(e) {
+      const f = e.log ? Math.log10 : (x) => x, porGrupo = e.color === "continente" || e.facetas;
+      const rectas = (porGrupo ? [0, 1, 2, 3, 4] : [-1]).map((g) => {
+        const q = PAISES_GG.filter((v) => g < 0 || v[2] === g), x = q.map((v) => v[0]), m = E.regresion(x.map(f), q.map((v) => v[1]));
+        return { g, desde: Math.min(...x), hasta: Math.max(...x), a: m.intercepto, b: m.pendiente, en: (v) => m.intercepto + m.pendiente * f(v) };
+      });
+      const capas = filasR(e).filter((q) => q[1]).length, xs = D.pib.slice().sort((a, b) => a - b);
+      return { rectas, capas, variables: e.ejes ? 2 + (porGrupo ? 1 : 0) : 0, paneles: e.ejes && e.facetas ? 5 : 1, mediana: (xs[70] + xs[71]) / 2 };
+    },
+    preparar(e, av) {
+      const hay = (i) => av > i + 0.02;
+      return { ...e, ejes: hay(1), puntos: hay(2), tendencia: false, log: hay(3), color: hay(4) ? "continente" : "ninguno", facetas: hay(5), etiquetas: hay(6), tema: hay(6) ? "minimal" : "gris" };
+    },
+    pasos: [
+      { titulo: "Los datos", texto: "<code>ggplot()</code> recibe la tabla con 142 países de 2007. El gráfico está vacío porque R todavía no sabe qué variables representar." },
+      { titulo: "La estética", texto: "<code>aes()</code> asigna una variable a cada eje: el PIB per cápita al horizontal y la esperanza de vida al vertical." },
+      { titulo: "La geometría", texto: "<code>geom_point()</code> dibuja un punto por cada país, en el lugar que indican sus dos variables." },
+      { titulo: "La escala", texto: "<code>scale_x_log10()</code> cambia la escala del eje horizontal. Los países con un PIB bajo, que estaban muy juntos, se distinguen mejor." },
+      { titulo: "Una variable más", texto: "<code>color = continent</code> va dentro de <code>aes()</code>, porque el color representa una variable de la tabla." },
+      { titulo: "Las facetas", texto: "<code>facet_wrap()</code> separa los países en un panel por continente. Los ejes son iguales, así que los paneles se pueden comparar." },
+      { titulo: "Las etiquetas y el tema", texto: "<code>labs()</code> da a cada eje un nombre y una unidad. <code>theme_minimal()</code> cambia el aspecto. Los datos son los mismos." },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, k = (i, v) => (guiado ? tramo(av, i, i + 0.8) : v ? 1 : 0);
+      const [kEjes, kPuntos, kLog, kColor, kFac, kEti] = [k(1, e.ejes), k(2, e.ejes && e.puntos), k(3, e.log), k(4, e.color === "continente"), k(5, e.ejes && e.facetas), k(6, e.etiquetas)];
+      // El código, con una fila por componente
+      const filas = filasR(e, chico), alto = chico ? 14 : 18, letra = chico ? 10.5 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
+      let s = "", y = 12;
+      filas.forEach(([nombre, si, codigo], i) => {
+        s += texto(0, y, nombre, "start", `style="font-size:${chico ? 11.5 : 13}px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.55}"`);
+        s += capa(si ? (guiado ? sale[i] : 1) : 0, codigo.map((q, j) => `<text x="${xc}" y="${P(y + j * alto)}" class="df-mono" style="font-size:${letra}px;white-space:pre">${sinSignos(q)}${i < ultima && j === codigo.length - 1 ? " +" : ""}</text>`).join(""));
+        y += alto * (si ? codigo.length : 1);
+      });
+      // El gráfico
+      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = 12 + alto * (chico ? 10 : 8) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
+      const caja = (g) => { const c = g % 3, f = Math.floor(g / 3), b = y0 + franja + f * (h + franja + aire); return [x0 + c * (w + aire), x0 + c * (w + aire) + w, b, b + h]; };
+      const VIDA = [35, 95], lineal = (v) => (v + 1500) / 53000, loga = (v) => (Math.log10(v) - Math.log10(200)) / (Math.log10(75000) - Math.log10(200)), parte = (v) => mezcla(lineal(v), loga(v), kLog);
+      const enCaja = (b, x, v) => [b[0] + parte(x) * (b[1] - b[0]), b[3] - (v - VIDA[0]) / (VIDA[1] - VIDA[0]) * (b[3] - b[2])], todo = [x0, x1, y0, y1];
+      const lugar = (g, x, v) => { const a = enCaja(todo, x, v), b = enCaja(caja(g), x, v); return [mezcla(a[0], b[0], kFac), mezcla(a[1], b[1], kFac)]; };
+      const gris = e.tema === "gris" ? 1 : 0, malla = e.tema === "clasico" ? 0 : 1;
+      const panel = (b, { nombre, ejeX: conX, ejeY: conY, pocos }) => {
+        const marcasX = (log) => (log ? (pocos ? [1000, chico ? 30000 : 10000] : [1000, 3000, 10000, 30000]) : pocos ? [0, 40000] : [0, 10000, 20000, 30000, 40000, 50000]), marcasY = [40, 60, 80];
+        const enX = (v, log) => b[0] + (log ? loga(v) : lineal(v)) * (b[1] - b[0]), enY = (v) => enCaja(b, 1000, v)[1];
+        const trama = gris ? "#fff" : C.suave;
+        let q = capa(gris, barra(b[0], b[2], b[1] - b[0], b[3] - b[2], "#e4dde0", 'rx="0"'));
+        q += capa(kEjes * malla, marcasY.map((v) => linea(b[0], enY(v), b[1], enY(v), trama, 1.2)).join(""));
+        for (const log of [false, true]) {
+          const op = kEjes * (log ? kLog : 1 - kLog);
+          q += capa(op, (malla ? marcasX(log).map((v) => linea(enX(v, log), b[2], enX(v, log), b[3], trama, 1.2)).join("") : "") +
+            (conX ? marcasX(log).map((v) => texto(enX(v, log), b[3] + 15, num(v), !log && v === 50000 && chico ? "end" : "middle", `style="font-size:${chico ? 11 : 12}px"`)).join("") : ""));
+        }
+        if (conY) q += capa(kEjes, marcasY.map((v) => texto(b[0] - 5, enY(v) + 4, num(v), "end", `style="font-size:${chico ? 11 : 12}px"`)).join(""));
+        q += capa(kEjes * (e.tema === "clasico" ? 1 : 0), linea(b[0], b[3], b[1], b[3], C.tinta, 1.4) + linea(b[0], b[2], b[0], b[3], C.tinta, 1.4));
+        return q + (nombre ? texto((b[0] + b[1]) / 2, b[2] - 5, nombre, "middle", `style="font-size:${chico ? 11 : 12.5}px;font-weight:600"`) : "");
+      };
+      s += capa(1 - kFac, panel(todo, { ejeX: true, ejeY: true }));
+      s += capa(kFac, [0, 1, 2, 3, 4].map((g) => panel(caja(g), { nombre: ["Africa", "Americas", "Asia", "Europe", "Oceania"][g], ejeX: g >= 2, ejeY: g % 3 === 0, pocos: true })).join(""));
+      const base = e.color === "fijo" ? COLOR_FIJO.toLowerCase() : C.tinta2;
+      s += capa(kPuntos, [0, 1, 2, 3, 4].map((g) => trazos(PAISES_GG.filter((q) => q[2] === g).map((q) => { const [a, b] = lugar(g, q[0], q[1]); return `M${P(a)} ${P(b)}h0.01`; }).join(""), tinte(base, COLOR_GG[g], kColor), chico ? 5.5 : 7.5, 0.75)).join(""));
+      const recta = (r) => { const q = []; for (let i = 0; i <= 40; i++) { const x = e.log ? r.desde * (r.hasta / r.desde) ** (i / 40) : mezcla(r.desde, r.hasta, i / 40), v = r.en(x); if (v >= VIDA[0] && v <= VIDA[1]) q.push(lugar(Math.max(0, r.g), x, v)); } return camino(q, e.color === "continente" ? COLOR_GG[r.g] : e.color === "fijo" ? C.azul : C.azul, chico ? 2.2 : 3); };
+      s += capa(e.ejes && e.tendencia ? 1 : 0, d.rectas.map(recta).join(""));
+      for (const [op, tx, ty] of [[kEjes * (1 - kEti), "gdpPercap", "lifeExp"], [kEjes * kEti, EJES_GG.x, EJES_GG.y]]) {
+        s += capa(op, texto((x0 + x1) / 2, y1 + (chico ? 31 : 34), tx, "middle", 'class="df-eje"') + texto(0, y0 - (chico ? 5 : 8), ty, "start", 'class="df-eje"'));
+      }
+      if (!guiado && !chico && e.ejes && e.puntos && !e.log && !e.facetas && !e.tendencia) {
+        const [ax, ay] = enCaja(todo, 26000, 50), [bx, by] = enCaja(todo, d.mediana + 1200, 47);
+        s += apunte("la mitad de los países\nestá en esta franja", [ax, ay], [bx, by], { curva: 0.2 });
+      }
+      return { alto: y1 + (chico ? 38 : 42), svg: s };
+    },
+    leyenda: (e) => (e.ejes && e.color === "continente" && (e.puntos || e.tendencia) ? NOMBRE_GG.map((q, i) => [COLOR_GG[i], q]) : []),
+    cifras: (e, d) => [["Componentes", num(d.capas)], ["Variables", num(d.variables)], ["Paneles", num(d.paneles)]],
+    lectura(e, d) {
+      if (!e.ejes) return "Solo con los datos, el gráfico queda vacío. Falta <code>aes()</code>, que indica qué variable va en cada eje.";
+      if (!e.puntos && !e.tendencia) return "Los ejes ya tienen sus variables, pero no hay nada dibujado. Falta una geometría, como <code>geom_point()</code>.";
+      const uno = e.log ? "En la escala logarítmica, cada distancia igual del eje multiplica el PIB por un mismo número. Los países con un PIB bajo se distinguen mejor." : `La mitad de los países tiene un PIB per cápita menor que ${num(Math.round(d.mediana / 10) * 10)} dólares. Por eso se juntan a la izquierda.`;
+      const dos = e.facetas ? "Cada continente tiene su panel, con los mismos ejes." : e.color === "continente" ? `El color representa una variable y va dentro de <code>aes()</code>.${e.tendencia ? " Por eso hay una recta por continente." : ""}` : e.color === "fijo" ? "El color fijo no representa ninguna variable y va fuera de <code>aes()</code>." : e.tendencia ? "La recta resume los 142 países." : "";
+      return `${uno} ${dos}`.trim();
+    },
+    codigo(e) {
+      const estetica = filasR(e)[1], resto = filasR(e).slice(2).filter((q) => q[1]).map((q) => q[2][0].replace('", y = "', '",\n       y = "'));
+      return `# Países en 2007\npaises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007)\n\n${[estetica[1] ? `ggplot(paises, ${estetica[2][0].replace(", y =", ",\n                   y =").replace(", color =", ",\n                   color =")})` : "ggplot(paises)", ...resto].join(" +\n  ")}`;
+    },
+    pie: "Los datos son los de 2007 en datos/gapminder.csv. En R, el signo + une los componentes.",
   };
 })();

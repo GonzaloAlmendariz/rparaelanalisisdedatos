@@ -78,6 +78,14 @@
     { texto: "Consigue que la desviación estándar obtenida sea menos de la mitad de la real.", cumple: (e, d) => d.de < d.deReal / 2,
       porque: "Cuantas más personas reciben el mismo ingreso, menos variación queda en los datos." },
   ];
+  R["capas-ggplot"] = [
+    { texto: "Se quiere que los puntos de cada continente tengan un color distinto. ¿Dónde se escribe?", ops: ["En labs(), como color = \"Continente\"", "Dentro de aes(), como color = continent", "En geom_point(), como color = \"red\""], correcta: 1,
+      porque: "aes() relaciona las variables de la tabla con los elementos del gráfico. Fuera de aes(), el color es uno solo para todos los puntos." },
+    { texto: "Consigue una recta de tendencia para cada continente, todas en el mismo panel.", cumple: (e) => e.ejes && e.tendencia && e.color === "continente" && !e.facetas,
+      porque: "Al asignar el continente al color, ggplot2 forma un grupo por continente y ajusta una recta en cada uno." },
+    { texto: "Prepara el gráfico para otra persona: que los países con un PIB bajo se distingan y que los ejes tengan nombre y unidad.", cumple: (e) => e.ejes && e.puntos && e.log && e.etiquetas,
+      porque: "La escala logarítmica separa los puntos y labs() reemplaza los nombres de las columnas por textos que se entienden sin ver la tabla." },
+  ];
   R["centro-dispersion"] = [
     { texto: "La persona 7 pasa de ganar 2200 soles a ganar 9000. ¿Qué medida cambia?", ops: ["Solo la media", "Solo la mediana", "Ambas por igual"], correcta: 0,
       porque: "La mediana es el valor de la persona del medio, que sigue siendo la misma. La media usa todos los valores." },
@@ -525,6 +533,10 @@
     "En una encuesta, 36 de 120 personas no declararon su ingreso. El informe elimina esas filas e indica que el ingreso medio es de 2118 soles.",
     ["Debió completar los datos con la media", "Falta comparar a quienes respondieron con quienes no lo hicieron", VALIDA], 1,
     "Aquí faltan sobre todo los ingresos altos, y la media real es de 2471 soles. En una encuesta ese dato no se conoce, pero comparar ambos grupos en otras variables da indicios del problema.", (e, d, c) => d.nf === 36 && c.replace(/\s/g, "").includes("2118") && c.replace(/\s/g, "").includes("2471"));
+  revision("capas-ggplot", { log: true },
+    "En el eje horizontal hay la misma distancia entre 1000 y 10\u00a0000 dólares que entre 3000 y 30\u00a0000. El informe concluye que ambas diferencias son de la misma cantidad de dólares.",
+    [VALIDA, "En una escala logarítmica, distancias iguales indican que el valor se multiplica por el mismo número", "La escala logarítmica cambia el PIB per cápita de los países"], 1,
+    "Las dos distancias equivalen a multiplicar el PIB por 10. La primera es de 9000 dólares y la segunda, de 27\u00a0000.", (e) => e.log);
   revision("centro-dispersion", { caso: "7", x7: 9000 },
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
@@ -744,6 +756,9 @@
   pistas("datos-faltantes",
     ["La media de quienes respondieron ya es menor que la real. Repetir ese valor no agrega información.", null, "Para alejarla, los valores agregados tendrían que ser menores que la media de quienes respondieron."],
     ["El resultado sería la misma media, 2118 soles.", null, "Mira qué ingresos tienen las personas que no respondieron."]);
+  pistas("capas-ggplot",
+    ["labs() solo cambia los textos del gráfico.", null, "Así todos los puntos quedan del mismo color."],
+    ["Resta los valores en dólares: de 1000 a 10\u00a0000 y de 3000 a 30\u00a0000.", null, "Activa y desactiva la escala. Cambia el lugar de los puntos, no los datos."]);
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);

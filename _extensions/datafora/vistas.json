@@ -8,6 +8,7 @@
   "union-tablas": [["Un distrito por fila", {}], ["Un distrito repetido", {"tabla": "repetida"}]],
   "verbos-dplyr": [["Tabla inicial", {}], ["Tabla final", {"av": 6}]],
   "datos-faltantes": [["Eliminar las filas sin ingreso", {}], ["Reemplazar por la media", {"trato": "media"}]],
+  "capas-ggplot": [["Datos, estética y geometría", {}], ["Con escala, color y etiquetas", {"log": true, "color": "continente", "etiquetas": true, "tema": "minimal"}]],
   "centro-dispersion": [["Ingreso de la persona 7: 2200", {}], ["Ingreso de la persona 7: 9000", {"x7": 9000}]],
   "percentiles": [["Percentil 90", {}], ["Un dato atípico", {"datos": "veinte", "max": 22, "p": 50}]],
   "histograma": [["Intervalos de 1 año", {"ancho": 1}], ["Intervalos de 20 años", {"ancho": 20}]],
