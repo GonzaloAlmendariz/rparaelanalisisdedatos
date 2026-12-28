@@ -134,3 +134,34 @@ iii) La composición por sexo y edad se parecerá a la del país. Siguen fuera q
 iv) Esta es una versión posible:
 
 > El 71% de los 48 000 lectores que participaron en nuestra consulta rechaza el nuevo impuesto. La participación fue voluntaria, por lo que el resultado describe la opinión de quienes respondieron y no se puede extender a la población del país. Por la misma razón, no corresponde calcular un margen de error.
+
+### Aplicación {.unnumbered .unlisted}
+
+**12.** Primero, las probabilidades y la selección:
+
+```{r}
+comunidades = tibble(comunidad = 1:8,
+                     familias = c(90, 240, 60, 150, 30, 180, 120, 30)) %>% 
+  mutate(prob_comunidad = 3 * familias / sum(familias),
+         prob_dentro = 20 / familias,
+         ponderador = 1 / (prob_comunidad * prob_dentro),
+         hasta = cumsum(familias),
+         desde = hasta - familias + 1)
+
+comunidades %>% 
+  filter(comunidad %in% c(2, 5)) %>% 
+  select(comunidad, familias, prob_comunidad, prob_dentro, ponderador)
+
+set.seed(123)
+intervalo = sum(comunidades$familias) / 3
+puntos = sample(1:intervalo, 1) + intervalo * (0:2)
+
+tibble(punto = puntos) %>% 
+  left_join(comunidades, by = join_by(between(punto, desde, hasta))) %>% 
+  select(punto, comunidad, familias)
+```
+
+i)  La segunda comunidad tiene una probabilidad de 0.80 y la quinta, de 0.10. El ponderador es 15 en las dos, porque la probabilidad de elegir la comunidad y la de elegir a la familia se compensan.
+ii) Los puntos son 179, 479 y 779, y caen en las comunidades 2, 4 y 7.
+iii) La comunidad se eligió con una probabilidad de $3 \times 60 / 900 = 0.20$ y la familia, con $20 / 100 = 0.20$. El ponderador correcto es $1 / (0.20 \times 0.20) = 25$. Con el original, de 15, las 20 entrevistas representarían a 300 familias y no a 500, y las que no estaban en el registro quedarían fuera del cálculo.
+iv) Que el cambio altera la selección. Las comunidades alejadas dejarían de tener la probabilidad que les corresponde, y es posible que tengan más dificultades para llegar a un centro de salud, que es parte de lo que el programa quiere conocer. Si no se puede llegar, hay que informarlo como falta de respuesta. Cuando se prevén reemplazos, se eligen también al azar y antes de salir al campo.

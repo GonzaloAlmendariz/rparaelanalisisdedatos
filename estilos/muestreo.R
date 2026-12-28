@@ -117,3 +117,23 @@ fig_disenos <- function(sim, datos) {
     facet_wrap(~variable, scales = "free_x") +
     labs(x = "Media de cada muestra", y = NULL)
 }
+
+# Selección sistemática con probabilidad proporcional al tamaño
+fig_ppt <- function(tamano, puntos) {
+  hasta <- cumsum(tamano)
+  d <- data.frame(n = seq_along(tamano), x1 = 10 * (hasta - tamano) / sum(tamano), x2 = 10 * hasta / sum(tamano))
+  p <- data.frame(valor = puntos, x = 10 * puntos / sum(tamano))
+  d$elegida <- vapply(seq_along(tamano), function(i) any(puntos > hasta[i] - tamano[i] & puntos <= hasta[i]), logical(1))
+  lienzo(3) +
+    annotate("rect", xmin = d$x1 + 0.025, xmax = d$x2 - 0.025, ymin = 0.85, ymax = 1.6,
+             fill = ifelse(d$elegida, magenta, azul), alpha = ifelse(d$elegida, 1, 0.35)) +
+    annotate("text", x = (d$x1 + d$x2) / 2, y = 1.225, label = d$n, family = letra, size = 3,
+             fontface = "bold", colour = ifelse(d$elegida, "white", tinta)) +
+    annotate("segment", x = p$x, xend = p$x, y = 2.15, yend = 1.68, colour = magenta, linewidth = 0.6,
+             arrow = arrow(length = unit(1.6, "mm"), type = "closed")) +
+    annotate("text", x = p$x, y = 2.35, label = p$valor, family = letra, size = 2.9, fontface = "bold", colour = magenta) +
+    rotulo(0, 2.8, "Viviendas elegidas para ubicar las manzanas", h = 0) +
+    rotulo(0, 0.5, "Vivienda 1", h = 0) +
+    rotulo(10, 0.5, "Vivienda 1000", h = 1) +
+    rotulo(5, 0.5, "Número de manzana dentro de cada bloque")
+}

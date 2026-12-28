@@ -241,7 +241,7 @@ $$\text{deff} = 1 + (b - 1)\rho$$
 
 En una guía de Naciones Unidas para encuestas de hogares, uno de los ejemplos usa 17 hogares por conglomerado y $\rho = 0.05$, un parecido que parece muy pequeño. El efecto es $1 + 16 \times 0.05 = 1.8$ [@kalton2005estimating]. Los intervalos de confianza son entonces un 34% más anchos ($\sqrt{1.8} = 1.34$) que los de la fórmula del capítulo 6.
 
-Esto también cambia el cálculo del tamaño de la muestra. Con un margen de error de 5 puntos necesitábamos 385 personas. Con un efecto de diseño de 1.8 harían falta $385 \times 1.8 = 693$.
+Esto también cambia el cálculo del tamaño de la muestra. Con un margen de error de 5 puntos necesitábamos 385 personas. Con un efecto de diseño de 1.8 harían falta $385 \times 1.8 = 693$. Y si esperamos que responda el 80% de los hogares, hay que elegir desde el inicio $693 / 0.80 = 867$. Esa previsión asegura el número de respuestas, pero no evita el sesgo si quienes no responden son distintos.
 
 ## Ponderadores
 
@@ -291,6 +291,75 @@ apistrat %>%
 ```
 
 El valor real es 619. La media sin ponderar, 747, se aleja mucho porque la cuarta parte de la muestra son colegios de secundaria, que en la población son el 12%. La ponderada, 595, queda bastante más cerca.
+
+### Conglomerados de distinto tamaño
+
+En una encuesta de hogares se eligen primero manzanas y después viviendas dentro de cada una. Pero unas manzanas tienen 200 viviendas y otras, 30. ¿Deben tener todas la misma probabilidad de ser elegidas?
+
+Imagina un barrio con 1000 viviendas repartidas en 10 manzanas. Elegimos 4 manzanas al azar y 10 viviendas en cada una. La probabilidad de una vivienda es la de su manzana multiplicada por la que tiene dentro de ella:
+
+```{r}
+manzanas = tibble(
+  manzana = 1:10,
+  viviendas = c(200, 60, 120, 40, 150, 80, 30, 140, 100, 80)
+)
+
+manzanas %>% 
+  mutate(prob_manzana = 4 / 10,
+         prob_dentro = 10 / viviendas,
+         ponderador = 1 / (prob_manzana * prob_dentro)) %>% 
+  filter(viviendas %in% c(30, 200))
+```
+
+Cada vivienda encuestada en la manzana más grande representa a 50, y en la más pequeña, a 7.5. Los ponderadores son muy distintos y eso suele aumentar el error estándar.
+
+La solución habitual es la selección con **probabilidad proporcional al tamaño** (PPT). Una manzana con el doble de viviendas tiene el doble de probabilidad de ser elegida:
+
+```{r}
+manzanas = manzanas %>% 
+  mutate(prob_manzana = 4 * viviendas / sum(viviendas),
+         prob_dentro = 10 / viviendas,
+         ponderador = 1 / (prob_manzana * prob_dentro))
+
+manzanas %>% 
+  filter(viviendas %in% c(30, 200))
+```
+
+La manzana grande se elige con más frecuencia, pero dentro de ella es más difícil que toque una vivienda determinada. Las dos cosas se compensan, y **todas las viviendas del barrio tienen la misma probabilidad**, 0.04, y el mismo ponderador, 25. Una muestra así se llama **autoponderada**. Además, en cada manzana hay que hacer el mismo número de entrevistas, lo que facilita organizar el trabajo de campo.
+
+¿Cómo se eligen las manzanas en la práctica? Con el muestreo sistemático del capítulo 1. Contamos las viviendas de forma acumulada, de la 1 a la 1000, y elegimos una de cada 250 desde un inicio al azar. La muestra incluye las manzanas donde están esas cuatro viviendas:
+
+```{r}
+set.seed(123)
+
+intervalo = 1000 / 4
+inicio = sample(1:intervalo, 1)
+puntos = inicio + intervalo * (0:3)
+
+puntos
+
+manzanas = manzanas %>% 
+  mutate(hasta = cumsum(viviendas),
+         desde = hasta - viviendas + 1)
+
+# Una fila por punto, con la manzana que lo contiene
+tibble(punto = puntos) %>% 
+  left_join(manzanas, by = join_by(between(punto, desde, hasta))) %>% 
+  select(punto, manzana, viviendas, desde, hasta)
+```
+
+```{r}
+#| label: fig-ppt
+#| fig-cap: "Selección sistemática de 4 de 10 manzanas con probabilidad proporcional al tamaño (datos de ejemplo)"
+#| fig-alt: 'Las 1000 viviendas en una línea dividida en 10 manzanas, cada una tan ancha como su número de viviendas. Cuatro puntos separados por 250 viviendas caen en las manzanas 1, 4, 7 y 9.'
+#| fig-asp: 0.3
+#| echo: false
+fig_ppt(manzanas$viviendas, puntos)
+```
+
+En la @fig-ppt, una manzana más ancha tiene más posibilidades de contener uno de los puntos. Las pequeñas también pueden ser elegidas, como ocurrió con la 4 y la 7. El orden de la lista importa: si las manzanas están ordenadas por zona, los puntos se reparten por todo el barrio. Hay que comprobar que el orden no tenga un patrón que se repita con el mismo intervalo. En un edificio con cuatro departamentos por piso, elegir uno de cada cuatro daría siempre los que tienen la misma ubicación.
+
+Este método depende de los tamaños del marco. Si el censo registró 100 viviendas y hoy hay 160, la manzana se eligió con una probabilidad que ya no corresponde a su tamaño. Por eso el equipo de campo vuelve a contar las viviendas antes de elegirlas, y **el ponderador se calcula con las dos probabilidades que se usaron realmente** [@yansaneh2005overview]. La ENAHO también selecciona sus conglomerados con probabilidad proporcional al tamaño [@inei2024ficha].
 
 ### Ajustes de los ponderadores
 
@@ -530,7 +599,7 @@ El **marco muestral** es la lista o el registro del que se extrae la muestra. Qu
 
 Con los ponderadores que le corresponden, un diseño probabilístico da estimaciones sin sesgo de selección. Los diseños difieren en su precisión. El **muestreo estratificado** mejora la estimación cuando los estratos son distintos entre sí y parecidos por dentro. El **muestreo por conglomerados** reduce los costos y suele perder precisión, porque los casos de un mismo conglomerado se parecen. El **efecto de diseño** mide esa diferencia respecto al muestreo aleatorio simple y es distinto para cada variable. Al dividir el número de casos entre él se obtiene el **tamaño efectivo** de la muestra.
 
-El **ponderador** es el inverso de la probabilidad de selección e indica cuántos casos de la población representa cada caso de la muestra. Puede ajustarse por no respuesta y por posestratificación. Los ponderadores modifican la estimación y, cuando son muy distintos entre sí, también el error estándar. Los estratos y los conglomerados modifican solo el error estándar. Para analizar una encuesta con estas características se declara primero el diseño, con `srvyr` o `survey`, y después se calculan los resultados.
+El **ponderador** es el inverso de la probabilidad de selección e indica cuántos casos de la población representa cada caso de la muestra. Cuando los conglomerados se eligen con **probabilidad proporcional al tamaño** y se toma el mismo número de casos en cada uno, todos los casos tienen el mismo ponderador. Puede ajustarse por no respuesta y por posestratificación. Los ponderadores modifican la estimación y, cuando son muy distintos entre sí, también el error estándar. Los estratos y los conglomerados modifican solo el error estándar. Para analizar una encuesta con estas características se declara primero el diseño, con `srvyr` o `survey`, y después se calculan los resultados.
 
 En una **muestra no probabilística** no se conoce la probabilidad de cada selección. Aumentar su tamaño reduce la variación aleatoria y no corrige el sesgo.
 
@@ -616,3 +685,12 @@ i)  ¿Cómo obtuvo el medio ese margen de error? Compruébalo.
 ii) ¿Por qué ese número no describe la precisión de la encuesta?
 iii) El medio decide ponderar los resultados por sexo y edad. ¿Qué mejora y qué problema queda?
 iv) Escribe una versión de la noticia que informe el resultado de manera correcta.
+
+### Aplicación {.unnumbered .unlisted}
+
+**12.** Un programa de salud visitará 3 de las 8 comunidades de un distrito y entrevistará a 20 familias en cada una. Las comunidades tienen 90, 240, 60, 150, 30, 180, 120 y 30 familias, en ese orden.
+
+i)  Calcula la probabilidad de elegir la segunda comunidad y la quinta si la selección es proporcional al tamaño. ¿Cuál es el ponderador de una familia en cada una?
+ii) Selecciona las tres comunidades con el método sistemático. Usa `set.seed(123)`.
+iii) Supón que sale elegida la tercera comunidad. El registro indica 60 familias y, al llegar, el equipo cuenta 100. Entrevista a 20 de ellas, como estaba previsto. ¿Cuál es el ponderador correcto y qué pasaría si se usara el original?
+iv) Una persona del equipo propone cambiar una comunidad elegida, porque está lejos, por otra más cercana del mismo tamaño. ¿Qué le responderías?
