@@ -179,6 +179,10 @@
     cabeza.addEventListener("touchcancel", soltar);
   }
 
+  // En el teléfono la barra superior no muestra sus enlaces: el menú termina con
+  // la web del autor
+  const webAutor = [...document.querySelectorAll(".navbar-nav .nav-link")].find((a) => a.textContent.trim() === "Web del autor");
+  const AUTOR = webAutor ? `<li class="grupo solo-hoja">Autor</li><li class="sidebar-item solo-hoja"><a class="sidebar-link" href="${webAutor.href}"><span class="menu-text">Web de Gonzalo Almendariz</span></a></li>` : "";
   const TITULO = '<p class="hoja-titulo">R para el análisis de datos</p>';
   const soltarBootstrap = (x) => ["data-bs-toggle", "data-bs-target", "onclick", "role"].forEach((a) => x.removeAttribute(a));
 
@@ -194,7 +198,7 @@
     const capitulos = tarjetas.filter((t) => t.numero).map((t) => t.fila);
     const otras = tarjetas.filter((t) => !t.numero).map((t) => t.fila);
     if (!botonInicio || !capitulos.length) return;
-    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Recursos</li>${otras.join("")}</ul></div></nav>`);
+    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Recursos</li>${otras.join("")}${AUTOR}</ul></div></nav>`);
     soltarBootstrap(botonInicio);
     botonInicio.innerHTML = icono("list");
     hoja(document.getElementById("quarto-sidebar"), botonInicio, "Menú del libro", TITULO);
@@ -203,6 +207,7 @@
 
   const menu = document.getElementById("quarto-sidebar"), botonMenu = barra.querySelector(".quarto-btn-toggle");
   if (menu && botonMenu) {
+    menu.querySelector(".sidebar-menu-container > ul")?.insertAdjacentHTML("beforeend", AUTOR);
     // El menú deja de usar el panel lateral de Quarto
     [botonMenu, ...barra.querySelectorAll("[data-bs-toggle]")].forEach(soltarBootstrap);
     botonMenu.innerHTML = icono("list");
