@@ -373,6 +373,11 @@ for (const c of [{}, { quien: "altos", r: 0.3 }, { efecto: 5, compara: true }, {
     probar(`abs(${d.programa.cambio} - ${e.quien === "altos" ? "-1" : "1"} * (1 - ${e.r}) * 12 * dnorm(qnorm(0.2)) / 0.2) < 3`, true);
   }
 }
+// Barras con dos variables: conteos y proporciones de los mismos cortes
+for (const c of [{}, { continente: "2" }, { eje: "continente", nivel: "1" }]) {
+  const d = calcular("barras-dos-variables", c), h = 'h = subset(read.csv("datos/gapminder.csv"), year == 2007); m = table(h$continent, cut(h$lifeExp, c(0, 50, 70, Inf))); ', col = d.porNivel ? `m[${d.elegida + 1}, ]` : `m[, ${d.elegida + 1}]`, tot = d.porNivel ? "colSums(m)" : "rowSums(m)";
+  d.cuenta.forEach((v, i) => { probar(`${h}${col}[[${i + 1}]]`, v); probar(`${h}(${col} / ${tot})[[${i + 1}]]`, d.parte[i]); });
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);

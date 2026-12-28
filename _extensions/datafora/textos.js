@@ -20,6 +20,7 @@
     }],
     ["arena", {
       "capas-ggplot": "Un gráfico de ggplot2 se construye sumando componentes, y cada uno tiene su función.",
+      "barras-dos-variables": "Las barras apiladas, agrupadas y de proporción muestran los mismos datos y facilitan comparaciones distintas.",
       "eleccion-grafico": "El tipo y la cantidad de variables indican qué gráfico conviene usar.",
       "centro-dispersion": "Una sola persona con un ingreso muy alto mueve la media y casi no cambia la mediana.",
       "division-n-1": "Los datos de una muestra están más cerca de su propia media que de la media de la población.",

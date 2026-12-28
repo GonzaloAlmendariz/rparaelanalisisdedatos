@@ -1474,6 +1474,89 @@
     pie: "Los límites iniciales son los del capítulo 4. Los datos salen de datos/gapminder.csv.",
   };
 
+  // Barras con dos variables categóricas -----------------------------------------------------------------------
+  // Los 142 países, con los mismos niveles del capítulo. Cada rectángulo es un continente en un nivel, y pasa de un gráfico a otro.
+  const TONO_CONTINENTE = [C.magenta, C.azul, C.ocre, C.verde, C.petroleo], TONO_NIVEL = ["#e3b9ca", "#c4608a", "#a0134f"], INGLES = ["Africa", "Americas", "Asia", "Europe", "Oceania"];
+  const POR_NIVEL = (e) => e.eje === "nivel", POSICION_GG = { apiladas: "stack", agrupadas: "dodge", proporcion: "fill" };
+  SIMS["barras-dos-variables"] = {
+    estado: { forma: "apiladas", eje: "nivel", continente: "0", nivel: "0", base: false },
+    controles: [
+      { tipo: "opciones", k: "forma", grupo: "Gráfico", nombre: "Tipo de barras", ops: [["apiladas", "Apiladas"], ["agrupadas", "Agrupadas"], ["proporcion", "Proporción"]] },
+      { tipo: "opciones", k: "eje", nombre: "Variable del eje horizontal", ops: [["nivel", "Nivel"], ["continente", "Continente"]] },
+      { tipo: "lista", k: "continente", si: POR_NIVEL, grupo: "Comparación", nombre: "Continente por comparar", grupos: [[null, CONTINENTES.map((c, i) => [String(i), c])]] },
+      { tipo: "opciones", k: "nivel", si: (e) => !POR_NIVEL(e), grupo: "Comparación", nombre: "Nivel por comparar", ops: GRADOS.map((g, j) => [String(j), g]) },
+      { tipo: "interruptor", k: "base", si: (e) => e.forma !== "agrupadas", nombre: "Colocarlo en la base" },
+    ],
+    calcular(e) {
+      const porNivel = POR_NIVEL(e), tabla = D.vidaPorContinente.map((v) => { const f = [0, 0, 0]; for (const x of v) f[x <= 50 ? 0 : x <= 70 ? 1 : 2]++; return f; });
+      const barras = porNivel ? GRADOS : CONTINENTES, partes = porNivel ? CONTINENTES : GRADOS, n = barras.map((_, b) => partes.map((_, c) => (porNivel ? tabla[c][b] : tabla[b][c])));
+      const total = n.map((f) => f.reduce((a, b) => a + b, 0)), elegida = Number(porNivel ? e.continente : e.nivel), cuenta = n.map((f) => f[elegida]), parte = cuenta.map((v, b) => v / total[b]), mayor = (v) => v.indexOf(Math.max(...v));
+      return { porNivel, barras, partes, n, total, elegida, cuenta, parte, mayorCuenta: mayor(cuenta), mayorParte: mayor(parte), suma: cuenta.reduce((a, b) => a + b, 0),
+        quien: porNivel ? CONTINENTES[elegida] : `nivel ${NIVEL[elegida]}`, donde: (b) => (porNivel ? `nivel ${NIVEL[b]}` : CONTINENTES[b]) };
+    },
+    preparar: (e, av) => ({ eje: "nivel", continente: "0", nivel: "0", forma: av <= 2 ? "apiladas" : av <= 3 ? "agrupadas" : "proporcion", base: av > 4 }),
+    pasos: [
+      { titulo: "Una variable", texto: (e, d) => `Los ${TODO} países se reparten en tres niveles de esperanza de vida: ${d.total.slice(0, 2).join(", ")} y ${d.total[2]}. La altura de cada barra es su número de países.` },
+      { titulo: "Las barras apiladas", texto: () => "El color agrega una segunda variable, el continente. Cada barra conserva su altura y se divide en segmentos. El total se lee bien, pero los segmentos empiezan a alturas distintas y cuesta compararlos." },
+      { titulo: "Las barras agrupadas", texto: (e, d) => `Los segmentos se colocan uno al lado del otro y todos parten de 0. Así se comparan los conteos: la mayor cantidad de países de África, ${d.cuenta[d.mayorCuenta]}, está en el nivel ${NIVEL[d.mayorCuenta]}.` },
+      { titulo: "Las barras de proporción", texto: (e, d) => `Cada barra pasa a medir 100\u00a0% y muestra cómo se compone cada nivel. África reúne ${pct(d.parte[0])} del nivel bajo y ${pct(d.parte[1])} del medio, aunque en el medio tiene más países.` },
+      { titulo: "El segmento en la base", texto: () => "El segmento que está en la base es el único que parte de 0 en las tres barras. Conviene colocar ahí la categoría que interesa comparar." },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, chico = this.compacto, x0 = 52, x1 = W - 4, y0 = 26, y1 = y0 + (chico ? 210 : 260), B = d.barras.length, K = d.partes.length, ancho = (x1 - x0) / B, util = ancho * (B > 3 && chico ? 0.86 : 0.72);
+      const techo = { apiladas: Math.max(...d.total) * 1.04, agrupadas: Math.max(...d.n.flat()) * 1.1, proporcion: 1.08 };
+      // Lugar de cada rectángulo en cada gráfico: x, y, ancho y alto. ggplot apila el primer nivel arriba y el último en la base.
+      const lugar = (forma, base) => d.n.map((f, b) => {
+        const x = x0 + ancho * b + (ancho - util) / 2, alto = (v) => ((y1 - y0) * v) / techo[forma], orden = [...Array(K).keys()].reverse(), r = [];
+        if (base) orden.sort((p, q) => (q === d.elegida) - (p === d.elegida));
+        let suma = 0;
+        for (const c of orden) {
+          const v = forma === "proporcion" ? f[c] / d.total[b] : f[c];
+          if (forma === "agrupadas") r[c] = [x + (util * c) / K, y1 - alto(v), util / K, alto(v)];
+          else { r[c] = [x, y1 - alto(suma + v), util, alto(v)]; suma += v; }
+        }
+        return r;
+      });
+      const [de, a, t] = !guiado ? [null, lugar(e.forma, e.base && e.forma !== "agrupadas"), 1] : av <= 2 ? [null, lugar("apiladas", false), 1] : av <= 3 ? [lugar("apiladas", false), lugar("agrupadas", false), tramo(av, 2, 2.9)] : av <= 4 ? [lugar("agrupadas", false), lugar("proporcion", false), tramo(av, 3, 3.9)] : [lugar("proporcion", false), lugar("proporcion", true), tramo(av, 4, 4.9)];
+      const tonos = d.porNivel ? TONO_CONTINENTE : TONO_NIVEL, color = guiado ? tramo(av, 1, 1.6) : 1, dice = (b) => (e.forma === "proporcion" ? pct(d.parte[b], chico || B > 3 ? 0 : 1) : num(d.cuenta[b]));
+      const sy = escala(0, techo[e.forma], y1, y0), llega = guiado && av > 2 && av <= 4 ? tramo(av - Math.ceil(av) + 1, 0.4, 0.8) : 1;
+      let s = capa(llega, ejeY(sy, x0, x1, e.forma === "proporcion" ? "Proporción de los países de cada barra" : "Número de países", e.forma === "proporcion" ? { lista: [0, 0.25, 0.5, 0.75, 1], fmt: (v) => pct(v, 0) } : { cantidad: 4 }));
+      const caja = (b, c) => { const q = a[b][c]; return de ? q.map((v, i) => mezcla(de[b][c][i], v, t)) : q; };
+      let encima = "", cifras = "";
+      d.barras.forEach((nombre, b) => {
+        for (let c = 0; c < K; c++) {
+          const [x, y, w, h] = caja(b, c), propia = c === d.elegida;
+          s += `<rect x="${P(x)}" y="${P(y)}" width="${P(w)}" height="${P(Math.max(0, h))}" fill="${tinte(C.gris, tonos[c], color)}" stroke="var(--df-fondo, #fff)" stroke-width="${h > 3 ? P(1.2 * color) : 0}"/>`;
+          if (propia && (h > 0.5 || e.forma === "agrupadas")) {
+            const dentro = h > 19 && w > 30, claro = d.porNivel ? c === 0 || c === 4 : c > 0;
+            encima += `<rect x="${P(x)}" y="${P(y)}" width="${P(w)}" height="${P(Math.max(0, h))}" fill="none" stroke="${C.tinta}" stroke-width="${h > 0.5 ? P(2.2 * color) : 0}"/>`;
+            cifras += texto(x + w / 2, dentro ? y + h / 2 + 5 : y - 6, dice(b), "middle", `font-weight="600" ${dentro ? `fill="${claro ? "#fff" : C.tinta}" style="stroke-width:0;fill:${claro ? "#fff" : C.tinta}"` : 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:5px"'}`);
+          }
+        }
+        s += texto(x0 + ancho * (b + 0.5), y1 + 20, nombre, "middle");
+      });
+      s += capa(1, encima) + capa(guiado ? (av <= 1 ? 0 : av <= 2 ? tramo(av, 1.5, 1.9) : tramo(av - Math.ceil(av) + 1, 0.85, 1)) : 1, cifras);
+      if (guiado && av <= 2) s += capa(1 - tramo(av, 1, 1.4), d.total.map((v, b) => texto(x0 + ancho * (b + 0.5), sy(v) - 7, num(v), "middle", 'font-weight="600"')).join(""));
+      s += linea(x0, y1, x1, y1, C.tinta2, 1.2) + texto((x0 + x1) / 2, y1 + 42, d.porNivel ? "Nivel de esperanza de vida" : "Continente", "middle", 'class="df-eje"');
+      return { alto: y1 + 50, svg: s };
+    },
+    leyenda: (e) => (POR_NIVEL(e) ? CONTINENTES.map((c, i) => [TONO_CONTINENTE[i], c]) : GRADOS.map((g, i) => [TONO_NIVEL[i], `Nivel ${NIVEL[i]}`])),
+    cifras: (e, d) => [[d.porNivel ? `Países ${DEL[d.elegida]}` : `Países de ${d.quien}`, num(d.suma)], ["Mayor cantidad", `${d.barras[d.mayorCuenta]}: ${num(d.cuenta[d.mayorCuenta])}`], ["Mayor proporción", `${d.barras[d.mayorParte]}: ${pct(d.parte[d.mayorParte])}`, C.magenta]],
+    lectura(e, d) {
+      const [a, b] = [d.mayorCuenta, d.mayorParte], otra = a !== b ? ` La mayor cantidad está en ${d.porNivel ? "el " : ""}${d.donde(a)} y la mayor proporción, en ${d.porNivel ? "el " : ""}${d.donde(b)}.` : "";
+      if (e.forma === "agrupadas") return `Todas las barras parten de 0, así que los conteos se comparan con facilidad. En cambio, no se ve cuántos países suma cada ${d.porNivel ? "nivel" : "continente"}.${otra}`;
+      const de = d.porNivel ? DEL[d.elegida] : `del ${d.quien}`, sitio = e.base ? `Los segmentos ${de}, con contorno, están en la base y parten de 0. Por eso se comparan bien entre barras.` : `Los segmentos ${de}, con contorno, empiezan a alturas distintas, y eso dificulta compararlos entre barras.`;
+      if (e.forma === "apiladas") return `La altura de cada barra es su total de países. ${sitio}${otra}`;
+      const menor = d.total.indexOf(Math.min(...d.total)), mas = d.total.indexOf(Math.max(...d.total));
+      return `Todas las barras miden 100\u00a0% y muestran su composición. No indican que ${d.porNivel ? "el " : ""}${d.donde(menor)} reúne ${plural(d.total[menor], "país", "países")} y ${d.porNivel ? "el " : ""}${d.donde(mas)}, ${d.total[mas]}. ${sitio}`;
+    },
+    codigo(e, d) {
+      const pone = e.base && e.forma !== "agrupadas", quien = d.porNivel ? INGLES[d.elegida] : GRADOS[d.elegida], v = d.porNivel ? "continent" : "nivel", color = pone ? `fct_relevel(${v}, "${quien}", after = Inf)` : v;
+      return `paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007) %>%\n  mutate(nivel = cut(lifeExp,\n                     breaks = c(0, 50, 70, Inf),\n                     labels = c("Baja", "Media", "Alta")))\n\n${pone ? "# El último nivel de la variable se dibuja en la base\n" : ""}ggplot(paises, aes(x = ${d.porNivel ? "nivel" : "continent"},\n                   fill = ${color})) +\n  geom_bar(position = "${POSICION_GG[e.forma]}") +\n  labs(x = NULL, y = "${e.forma === "proporcion" ? "Proporción" : "Número de países"}", fill = NULL)`;
+    },
+    pie: "Los datos son los 142 países de datos/gapminder.csv en 2007. El nivel es bajo hasta 50 años, medio hasta 70 y alto por encima de 70.",
+  };
+
   // Correlación ------------------------------------------------------------------
   SIMS.correlacion = {
     estado: { forma: "lineal", r: 0.7, n: 60, atipico: false, ax: 2.6, ay: -2.6, semilla: 12 },

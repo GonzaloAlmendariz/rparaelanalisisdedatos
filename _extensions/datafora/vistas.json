@@ -9,6 +9,7 @@
   "verbos-dplyr": [["Tabla inicial", {}], ["Tabla final", {"av": 6}]],
   "datos-faltantes": [["Eliminar las filas sin ingreso", {}], ["Reemplazar por la media", {"trato": "media"}]],
   "capas-ggplot": [["Datos, estética y geometría", {}], ["Con escala, color y etiquetas", {"log": true, "color": "continente", "etiquetas": true, "tema": "minimal"}]],
+  "barras-dos-variables": [["Barras apiladas", {}], ["Barras de proporción, con África en la base", {"forma": "proporcion", "base": true}]],
   "eleccion-grafico": [["Barras con la suma de cada continente", {"ver": "grupos"}], ["Cajas por continente", {"ver": "grupos", "grafico": "cajas"}]],
   "centro-dispersion": [["Ingreso de la persona 7: 2200", {}], ["Ingreso de la persona 7: 9000", {"x7": 9000}]],
   "division-n-1": [["Muestras de 4 personas", {}], ["Muestras de 30 personas", {"n": 30}]],

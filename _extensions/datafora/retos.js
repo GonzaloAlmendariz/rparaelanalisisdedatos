@@ -86,6 +86,14 @@
     { texto: "Prepara el gráfico para otra persona: que los países con un PIB bajo se distingan y que los ejes tengan nombre y unidad.", cumple: (e) => e.ejes && e.puntos && e.log && e.etiquetas,
       porque: "La escala logarítmica separa los puntos y labs() reemplaza los nombres de las columnas por textos que se entienden sin ver la tabla." },
   ];
+  R["barras-dos-variables"] = [
+    { texto: "Se quiere saber en qué nivel de esperanza de vida es mayor la parte de países africanos, y cada nivel reúne una cantidad distinta de países. ¿Qué gráfico conviene?", ops: ["Barras de proporción", "Barras agrupadas", "Barras apiladas"], correcta: 0,
+      porque: "Al llevar todas las barras a 100\u00a0%, la parte de África se compara sin que influya cuántos países tiene cada nivel." },
+    { texto: "Consigue un gráfico en el que los segmentos de Asia partan de 0 en las tres barras y se vea el total de cada nivel.", cumple: (e) => e.eje === "nivel" && e.forma === "apiladas" && e.continente === "2" && e.base,
+      porque: "En las barras apiladas solo el segmento de la base parte de 0. Las agrupadas también parten de 0, pero no muestran el total." },
+    { texto: "Encuentra un gráfico que permita comparar qué parte de los países de cada continente tiene un nivel alto.", cumple: (e) => e.eje === "continente" && e.forma === "proporcion" && e.nivel === "2",
+      porque: "La variable del eje horizontal define los grupos que suman 100\u00a0%. Aquí cada barra es un continente." },
+  ];
   R["eleccion-grafico"] = [
     { texto: "En un gráfico de barras con la esperanza de vida de los países, la barra de África llega a 2850. ¿A qué se debe?", ops: ["África tiene la esperanza de vida más alta", "Hay un error en los datos de un país", "La barra suma los valores de sus 52 países"], correcta: 2,
       porque: "<code>geom_col()</code> suma las filas que comparten un mismo valor en el eje horizontal. Para comparar continentes conviene usar cajas o calcular antes un promedio." },
@@ -625,6 +633,10 @@
     "En el eje horizontal hay la misma distancia entre 1000 y 10\u00a0000 dólares que entre 3000 y 30\u00a0000. El informe concluye que ambas diferencias son de la misma cantidad de dólares.",
     [VALIDA, "En una escala logarítmica, distancias iguales indican que el valor se multiplica por el mismo número", "La escala logarítmica cambia el PIB per cápita de los países"], 1,
     "Las dos distancias equivalen a multiplicar el PIB por 10. La primera es de 9000 dólares y la segunda, de 27\u00a0000.", (e) => e.log);
+  revision("barras-dos-variables", { forma: "proporcion", eje: "nivel", continente: "0", base: true },
+    "En un gráfico de barras de proporción, el segmento de África es más alto en el nivel bajo que en el medio. Un informe concluye que hay más países africanos en el nivel bajo que en el medio.",
+    [VALIDA, "Las barras de proporción no sirven para variables con un orden", "El gráfico muestra la parte de cada nivel, no la cantidad de países"], 2,
+    "En el nivel bajo hay 18 países africanos de 19, y en el medio, 27 de 40. La proporción es mayor en el bajo y la cantidad, en el medio.", (e, d) => d.cuenta[0] === 18 && d.total[0] === 19 && d.cuenta[1] === 27 && d.total[1] === 40);
   revision("eleccion-grafico", { ver: "dos", grafico: "lineas" },
     "La línea une los 142 países según su PIB per cápita de 2007. Se concluye que, cuando la economía de un país crece, su esperanza de vida sube y baja varias veces.",
     ["La línea une países distintos en un mismo año", VALIDA, "La esperanza de vida es una categoría y necesita barras"], 0,
@@ -891,6 +903,9 @@
   pistas("capas-ggplot",
     ["labs() solo cambia los textos del gráfico.", "Así todos los puntos quedan del mismo color.", null],
     ["Resta los valores en dólares: de 1000 a 10\u00a0000 y de 3000 a 30\u00a0000.", null, "Activa y desactiva la escala. Cambia el lugar de los puntos, no los datos."]);
+  pistas("barras-dos-variables",
+    [null, "Las agrupadas comparan cantidades. Fíjate en que los tres niveles no tienen el mismo total.", "En las apiladas la altura depende del total de países. Prueba las otras dos opciones."],
+    ["Cambia a barras agrupadas y compara cuántos países africanos hay en cada nivel.", "Los niveles sí se pueden comparar por su composición. Revisa qué mide el eje vertical.", null]);
   pistas("eleccion-grafico",
     ["Mira las mismas variables con cajas y compara las medianas.", "Todos los valores están entre 39 y 83 años. Piensa cómo se llega a 2850.", null],
     [null, "Los datos son de un solo año. Revisa si pueden mostrar el crecimiento de una economía.", "La esperanza de vida se mide en años y es numérica."]);
