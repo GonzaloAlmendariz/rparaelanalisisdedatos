@@ -884,7 +884,7 @@
         s += capa(cae < 1 && baja > 0 ? 1 : 0, punto(s2(x), mezcla(y0 - 4, y1 - 6, baja), 4.6, extrema(x) ? C.magenta : C.tinta2, 'stroke="#fff"'));
       }
       s += capa(p(0), linea(s2(e.dif), y1, s2(e.dif), y0 - 4, C.tinta, 2) + (e.dif > 0 ? linea(s2(-e.dif), y1, s2(-e.dif), y0 + 14, C.tinta, 1.2, 'stroke-dasharray="3 4"') : "") +
-        texto(s2(e.dif) + (e.dif > 2.2 ? -7 : 7), y0 + 4, `Observada: ${num(e.dif, 1)}`, e.dif > 2.2 ? "end" : "start", 'font-weight="600"'));
+        texto(s2(e.dif) + (e.dif > (W < 340 ? 1.5 : 2.2) ? -7 : 7), y0 + 4, `Observada: ${num(e.dif, 1)}`, e.dif > (W < 340 ? 1.5 : 2.2) ? "end" : "start", 'font-weight="600"'));
       s += ejeX(s2, y1, W < 400 ? "Hombres menos mujeres (horas)" : "Diferencia de medias, hombres menos mujeres (horas)");
       if (av === undefined && !chico && e.total >= 30 && d.extremas / e.total <= 0.1 && s2(-e.dif) > 158) s += apunte("el azar llega pocas\nveces tan lejos", [x0, y0 + 26], [s2(-e.dif) - 8, y1 - 16], { curva: -0.15 });
       return { alto: y1 + 46, svg: s };

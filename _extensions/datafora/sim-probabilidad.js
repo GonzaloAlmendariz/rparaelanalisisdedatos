@@ -556,7 +556,7 @@
     dibujar(e, d, W, av) {
       const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 52, x1 = W - 14, y0 = 34, y1 = chico ? 142 : 196, a0 = y1 + (chico ? 40 : 46), a1 = a0 + (chico ? 96 : 132);
       const sx = escala(DESDE_CM, HASTA_CM, x0, x1), f = (x) => E.dnorm(x, e.m, e.s), F = (x) => E.pnorm(x, e.m, e.s), tope = Math.max(0.0399, d.enMedia) * 1.12, sy = escala(0, tope, y1, y0), py = escala(0, 1, a1, a0), px = sx(d.x), azar = e.fn === "r";
-      let s = ejeY(sy, x0, x1, "Densidad", { lista: Object.assign(tope > 0.07 ? [0, 0.04, 0.08] : [0, 0.02, 0.04], { decimales: 2 }) }) + ejeY(py, x0, x1, chico ? "Probabilidad acumulada" : "Probabilidad acumulada: hombres con esa altura o menos", { lista: Object.assign([0, 0.5, 1], { decimales: 0 }), fmt: (v) => pct(v, 0) });
+      let s = ejeY(sy, x0, x1, "Densidad", { lista: Object.assign(tope > 0.085 ? [0, 0.04, 0.08] : tope > 0.065 ? [0, 0.03, 0.06] : [0, 0.02, 0.04], { decimales: 2 }) }) + ejeY(py, x0, x1, chico ? "Probabilidad acumulada" : "Probabilidad acumulada: hombres con esa altura o menos", { lista: Object.assign([0, 0.5, 1], { decimales: 0 }), fmt: (v) => pct(v, 0) });
       // Barras de los valores generados, de 5 cm
       const crece = guiado && av <= 5 ? t(4, 4.7) : 1, grupos = intervalos(d.v || [], DESDE_CM, HASTA_CM, 5);
       s += capa(azar ? 1 : 0, grupos.map((g) => { const h = Math.min(y1 - y0, (y1 - sy(g.cuenta / e.n / 5)) * crece); return columna(sx(g.desde) + 1, y1 - (azar ? h : 0), sx(5) - sx(0) - 2, azar ? h : 0, C.azul, 'fill-opacity="0.6"'); }).join(""));

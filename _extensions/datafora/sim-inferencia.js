@@ -294,7 +294,7 @@
         s += capa(cae < 1 && Math.abs(x - H0) < HASTA - H0 ? 1 : 0, punto(sx(x), mezcla(y0 - 10, y1 - 5, cayendo), 4.5, cola[4](x, e.obs) ? C.magenta : C.tinta2, 'stroke="#fff"'));
       }
       s += capa(p(0), camino(curva(f, sx, sy, DESDE, HASTA, 400), C.tinta2, 2));
-      s += ejeX(sx, y1, "Apoyo en encuestas simuladas con H\u2080 cierta (50\u00a0%)", { fmt: (v) => pct(v, 0) });
+      s += ejeX(sx, y1, W < 340 ? "Apoyo si H\u2080 es cierta (50\u00a0%)" : "Apoyo en encuestas simuladas con H\u2080 cierta (50\u00a0%)", { fmt: (v) => pct(v, 0) });
       const xo = sx(e.obs), izq = xo > W * 0.6;
       s += capa(p(2), (e.cola === "distinta" ? linea(sx(otro), y1, sx(otro), y0 - 12, C.tinta, 1.2, 'stroke-dasharray="3 4"') : "") +
         linea(xo, y1, xo, y0 - 22, C.tinta, 2) + tirador(xo, y1, C.tinta) + texto(xo + (izq ? -8 : 8), y0 - 22, `Encuesta: ${pct(e.obs)}`, izq ? "end" : "start", 'font-weight="600"'));
@@ -365,7 +365,7 @@
       let s = capa(p(0), area(f, sx, sy, ...INDICE, C.gris, 0.35)) + capa(p(1), area(f, sx, sy, INDICE[0], a, C.magenta, 0.8) + area(f, sx, sy, b, INDICE[1], C.magenta, 0.8) +
         barra(sx(INDICE[0]), y1, sx(a) - sx(INDICE[0]), 5, C.magenta) + barra(sx(b), y1, sx(INDICE[1]) - sx(b), 5, C.magenta));
       s += capa(p(0), camino(curva(f, sx, sy, ...INDICE, 500), C.tinta2, 2) + linea(x0, y1, x1, y1, C.tinta2, 1));
-      s += ejeX(sx, ye, "Índice de confianza (1 = ninguna, 4 = mucha)", { fmt: (v) => num(v, 1) });
+      s += ejeX(sx, ye, "Índice de confianza (1 = ninguna, 4 = mucha)", { fmt: (v) => num(v, 1), lista: chico ? [1.5, 2, 2.5] : [1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6] });
       s += capa(p(0), linea(xh, ye, xh, 24, C.tinta, 1.4, 'stroke-dasharray="4 4"') + texto(xh, 16, `H\u2080: ${num(e.h0, 2)}`, "middle", 'font-weight="600"'));
       const izq = xm < xh || (xm === xh && e.h0 > 2);
       s += capa(p(2), linea(xm, yi, xm, 38, color, 2) + texto(xm + (izq ? -8 : 8), 46, `Muestra: ${num(e.media, 2)}`, izq ? "end" : "start", 'font-weight="600"'));

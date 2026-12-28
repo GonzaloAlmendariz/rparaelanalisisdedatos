@@ -1036,7 +1036,7 @@
       const solo = guiado && av <= 4;
       s += serie(d.dentro, C.azul, 1, false) + capa(verFuera, solo ? punto(px(d.g), alto(d.fuera[d.g]), 6, C.magenta, 'stroke="#fff" stroke-width="1.5"') : serie(d.fuera, C.magenta, 1, true));
       s += linea(x0, a1, x1, a1, C.gris, 1) + ks.map((k) => texto(px(k), a1 + 18, k, "middle", k === d.g ? 'font-weight="700"' : "")).join("") + texto((x0 + x1) / 2, a1 + 38, "Grado del polinomio", "middle", 'class="df-eje"');
-      if (!guiado && !chico && d.g !== 3 && d.g !== 4 && d.fuera[7] - d.fuera[2] > 0.4 && Math.max(...d.fuera.slice(3, 7)) < 1.75) s += apunte("con casos nuevos\nel error vuelve a subir", [px(2.62), py(2.5)], [px(7) - 9, alto(d.fuera[7]) - 2], { curva: -0.12 });
+      if (!guiado && W > 600 && d.g !== 3 && d.g !== 4 && d.fuera[7] - d.fuera[2] > 0.4 && Math.max(...d.fuera.slice(3, 7)) < 1.75) s += apunte("con casos nuevos\nel error vuelve a subir", [px(2.62), py(2.5)], [px(7) - 9, alto(d.fuera[7]) - 2], { curva: -0.12 });
       return { alto: a1 + 46, svg: s };
     },
     leyenda: [[C.azul, "Muestra"], [C.magenta, "Casos nuevos"], [C.petroleo, "Modelo", "solid"], [C.tinta, "Relación real", "dashed"]],
