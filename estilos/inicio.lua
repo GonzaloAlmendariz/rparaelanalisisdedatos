@@ -5,7 +5,6 @@
 if not quarto.doc.is_format("html") or quarto.doc.is_format("epub") then return {} end
 
 local PDF = "R-para-el-análisis-de-datos.pdf"
-local EPUB = "R-para-el-análisis-de-datos.epub"
 local PAGINAS = dofile(pandoc.path.join({ quarto.project.directory, "estilos", "capitulos.lua" }))
 
 local function leer(ruta)
@@ -56,12 +55,11 @@ local function portada(primero)
     <p class="portada-tema">Libro de acceso libre sobre estadística y programación en R para ciencias sociales, desde los fundamentos hasta la regresión.</p>
     <div class="portada-acciones">
       <a class="boton boton-principal" href="%s">Leer el capítulo 1</a>
-      <a class="boton" href="%s">Descargar PDF</a>
-      <a class="boton" href="%s">Descargar EPUB</a>
+      <a class="boton" href="%s">Descargar el libro</a>
     </div>
   </div>
   <img src="images/web/portada.webp" width="900" height="1275" alt="Portada del libro: Flor, con lentes, trabaja en una computadora portátil rodeada de dados, un gráfico circular y letras griegas">
-</header>]], primero, PDF, EPUB))
+</header>]], primero, PDF))
 end
 
 local function lista()

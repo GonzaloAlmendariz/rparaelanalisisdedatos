@@ -333,6 +333,51 @@ body .nombres p { margin: 0; }
 /* La ilustración se desvanece a la izquierda, donde el recorte corta el dibujo */
 #title-block-header:has(.chapter-number)::after { position: absolute; right: 0; bottom: 0; height: 100%; max-width: 44%; aspect-ratio: 1; background: right bottom / 100% auto no-repeat; mask-image: linear-gradient(to right, transparent, #000 9%); content: ""; }
 
+/* ---------- Ventana de descarga ---------- */
+.descarga { width: min(660px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 20px; background: #fff; color: $tinta; box-shadow: 0 1px 3px rgba($tinta, .1), 0 24px 64px rgba($tinta, .26); font-size: 16px; line-height: 1.5; overflow: auto; }
+.descarga[open] { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: center; padding: 28px; }
+.descarga::backdrop { background: rgba($tinta, .5); }
+.descarga > img { display: block; width: 100%; height: auto; border-radius: 6px; }
+body .descarga h2 { margin: 0 40px 8px 0; padding: 0; border: 0; font-size: 26px; line-height: 1.2; }
+.descarga p { margin: 0 0 14px; color: $tinta-2; }
+.descarga ul { margin: 0; padding: 0; list-style: none; }
+.descarga li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid $linea; }
+.descarga li b, .descarga li span { display: block; }
+.descarga li span { font-size: 14px; line-height: 1.4; color: $tinta-2; }
+.descarga small { display: block; font-size: 13px; }
+.descarga .boton { flex: none; justify-content: center; min-width: 148px; font-size: 15px; }
+.descarga-cerrar { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: $tinta; }
+.descarga-cerrar:hover { background: $magenta-fondo; color: $magenta; }
+@media (max-width: 560px) {
+  .descarga[open] { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 24px 20px 12px; }
+  .descarga > img { display: none; }
+}
+
+/* ---------- Página de la Datáfora: encabezado propio y todo el ancho ---------- */
+#quarto-header .navbar-container:has(.df-cabecera) > :not(.df-cabecera) { display: none !important; }
+#quarto-header .navbar-container:has(.df-cabecera) { padding-inline: var(--borde-df); }
+body:has(.datafora-panel) { --borde-df: clamp(12px, 2.4vw, 56px); }
+.df-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+.df-marca, .df-marca:hover { display: flex; align-items: center; gap: 12px; min-width: 0; color: $tinta; text-decoration: none; }
+.df-marca img { flex: none; border-radius: 8px; }
+.df-marca b, .df-marca small { display: block; line-height: 1.25; }
+.df-marca b { font-family: $headings-font-family; font-size: 18px; font-weight: 600; }
+.df-marca small { font-size: 13px; color: $tinta-2; }
+.df-cabecera nav { display: flex; flex: none; align-items: center; gap: 6px; margin-right: -14px; }
+.df-cabecera nav a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: $tinta; font-size: 15px; text-decoration: none; }
+.df-cabecera nav a:hover { background: $magenta-fondo; color: $magenta; }
+@media (max-width: 640px) {
+  .df-cabecera nav a[href$=".pdf"], .df-marca small { display: none; }
+  .df-marca b { font-size: 16px; }
+  .df-cabecera nav a { padding: 0 8px; }
+}
+body:has(.datafora-panel) #quarto-content.page-columns { display: block; padding: 0; }
+body:has(.datafora-panel) #quarto-content.page-columns > :is(main.content, .page-navigation) { width: auto; max-width: none; margin: 0 var(--borde-df) !important; padding-top: 20px; }
+body:has(.datafora-panel) #quarto-content .page-navigation { display: none !important; }
+/* El título y la presentación ya están en el encabezado y en la portada */
+body:has(.df-portada) :is(#title-block-header, main.content > p:has(+ .datafora-panel), main.content > .content-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body:has(.datafora-panel) .datafora-panel { margin-top: 0; }
+
 /* ---------- Pantallas anchas ---------- */
 @media (min-width: 1200px) {
   /* Menú, texto e índice ocupan toda la ventana. La letra crece con ella, para
