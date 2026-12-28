@@ -284,6 +284,7 @@ Los efectos marginales tienen otra ventaja. **Las razones de odds de dos modelos
 #| fig-cap: "Probabilidad estimada de votar Sí según la edad, el sexo y la educación"
 #| fig-alt: 'Tres paneles según la educación, con una línea para mujeres y otra para hombres. Las líneas suben con la edad, la de las mujeres queda por encima y las dos bajan al aumentar el nivel educativo.'
 #| fig-asp: 0.6
+# Todas las combinaciones de edad, sexo y educación
 casos = expand_grid(edad = 18:70, 
                     sexo = levels(voto$sexo),
                     educacion = levels(voto$educacion))
@@ -322,6 +323,8 @@ Un buen modelo debería cumplir algo sencillo: si asigna una probabilidad de 60%
 
 ```{r}
 voto %>% 
+  # fitted() da la probabilidad de cada persona según el modelo.
+  # ntile() las ordena y las divide en cinco grupos
   mutate(p = fitted(modelo_voto),
          grupo = ntile(p, 5)) %>% 
   group_by(grupo) %>% 
@@ -543,7 +546,7 @@ La distribución de Poisson impone una condición muy exigente: **entre personas
 
 Cuando la varianza es mucho mayor que la media hay **sobredispersión**. Es lo habitual con personas, porque algunas se ausentan mucho y otras casi nunca por razones que no están en la base. El modelo de Poisson no lo sabe, cree que los datos varían poco y calcula errores estándar demasiado pequeños.
 
-La tabla solo separa a los estudiantes por sexo. Para tomar en cuenta todas las variables del modelo se usan sus residuos: se suman los residuos de Pearson al cuadrado y se dividen entre los grados de libertad. **Si la condición se cumple, el resultado es cercano a 1.**
+La tabla solo separa a los estudiantes por sexo. Para tomar en cuenta todas las variables del modelo se usan sus residuos. El **residuo de Pearson** es la diferencia entre el conteo observado y el esperado, dividida entre la desviación estándar que supone el modelo. Se elevan al cuadrado, se suman y se dividen entre los grados de libertad. **Si la condición se cumple, el resultado es cercano a 1.**
 
 ```{r}
 sum(residuals(modelo_poisson, type = "pearson")^2) / 

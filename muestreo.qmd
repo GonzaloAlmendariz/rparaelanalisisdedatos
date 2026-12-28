@@ -133,7 +133,7 @@ set.seed(123)
 muestra_estratos = colegios %>% 
   left_join(reparto, by = "nivel") %>% 
   group_by(nivel) %>% 
-  # Conserva las filas con un número de orden menor o igual a la cuota
+  # Da a cada colegio un número al azar y conserva los primeros
   filter(sample(n()) <= first(muestra)) %>% 
   ungroup()
 
