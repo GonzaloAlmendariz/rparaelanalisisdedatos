@@ -1071,7 +1071,7 @@ Lo mismo ocurre cuando se revisan los resultados mientras el estudio sigue en ma
 
 {{< datafora revision-repetida >}}
 
-En este caso el estudio se detiene con 120 participantes y un valor p de 0.032. Con los 200 previstos habría sido de 0.117. Si repitiéramos el estudio muchas veces, el 19.5% concluiría que el programa tiene efecto, aunque el nivel de significancia sea del 5%. **El número de participantes y el momento de hacer la prueba se deciden antes de recoger los datos.** Cuando es necesario revisar los resultados antes del final, el plan del estudio fija cuántas revisiones habrá y exige en cada una un valor p más pequeño que 0.05.
+En este caso el estudio se detiene con 120 participantes y un valor p de 0.032. Con los 200 previstos habría sido de 0.117. Si repitiéramos el estudio muchas veces, el 19.5% concluiría que el programa tiene efecto, aunque el nivel de significancia sea del 5%. **El número de participantes y el momento de hacer la prueba se deciden antes de recoger los datos.** Cuando es necesario revisar los resultados antes del final, el plan del estudio fija cuántas revisiones habrá y exige en cada una un valor p más pequeño que 0.05 [@armitage1969repeated; @pocock1977group].
 
 ```{r}
 #| label: fig-ic-dos-muestras
