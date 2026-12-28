@@ -69,7 +69,7 @@ fig_diferencia_muestral(ocio$horas_ocio, ocio$genero)
 
 ## Comparación entre dos medias
 
-El archivo `horas_ocio.csv` contiene las horas de ocio semanales de un grupo de hombres y mujeres. Queremos comparar las medias de ambos grupos.
+El archivo `horas_ocio.csv` contiene las horas de ocio semanales de un grupo de hombres y mujeres. Como las demás bases de ejemplo del capítulo, son datos simulados. Queremos comparar las medias de ambos grupos.
 
 ```{r}
 ocio = read_csv('datos/horas_ocio.csv')
@@ -182,7 +182,7 @@ $$
 \text{Error estándar} = \sqrt{(se_1)^2 + (se_2)^2}.
 $$
 
-Cada estimación tiene un error de muestreo, y las variabilidades se suman para determinar el error estándar de la diferencia entre las estimaciones [@agresti2023, sec. 10.2].
+Cada estimación tiene un error de muestreo, y las variabilidades se suman para determinar el error estándar de la diferencia entre las estimaciones [@agresti2018, sec. 7.1; @agresti2023, sec. 10.2].
 
 Recuerda que el error estándar estimado de una media muestral está dado por:
 
@@ -431,7 +431,7 @@ El gráfico muestra la **distribución nula** y la región de rechazo para el co
 
 Felizmente R puede hacer todo el cálculo por nosotros con la función `t.test()`, en este caso para la diferencia de muestras. Vamos a utilizar `~` para indicar la relación (se puede leer como `horas_ocio` es explicada por `genero`).
 
-Nota: A partir de ahora usaremos uso del paquete `broom` y su función `tidy()`, el cual ordena los resultados de las pruebas estadísticas en tibble de forma ordenada.
+Nota: A partir de ahora usaremos uso del paquete `broom` [@broom] y su función `tidy()`, el cual ordena los resultados de las pruebas estadísticas en tibble de forma ordenada.
 
 ```{r}
 library(broom)
@@ -745,7 +745,7 @@ Para evaluar si la diferencia observada $\Delta \hat{p} = 0.238$ es significativ
 
 Cálculo de la Estimación Combinada $(\hat{\pi})$
 
-Para la realización de la prueba debemos estimar el valor común de las proporciones poblacionales utilizando la proporción combinada para toda la muestra. Esta proporción $(\hat{\pi})$ se calcula como:
+Para la realización de la prueba debemos estimar el valor común de las proporciones poblacionales utilizando la proporción combinada para toda la muestra [@agresti2018, sec. 7.2]. Esta proporción $(\hat{\pi})$ se calcula como:
 
 $$
 \hat{\pi} = \frac{\text{Éxitos totales}}{\text{Tamaño total de la muestra}}.
@@ -1214,7 +1214,7 @@ El **valor p de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir,
 
 Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
-Para profundizar en estos resultados, necesitamos una **prueba posterior** (*post hoc*), como la **prueba de Tukey**, que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
+Para profundizar en estos resultados, necesitamos una **prueba posterior** (*post hoc*), como la **prueba de Tukey** [@tukey1949comparing], que compara todas las combinaciones posibles de sectores y ajusta los valores p para evitar aumentar el error tipo I. Esto es clave porque, en algunos casos, una diferencia extrema en un grupo puede estar impulsando el resultado global del ANOVA y, al mismo tiempo, influir en las diferencias entre otros sectores.
 
 ¿Por qué hace falta ajustar los valores p? En la siguiente simulación hay cinco sectores que tienen la misma satisfacción media en la población, así que cualquier diferencia significativa es un error tipo I. Mira cuántos de los 100 estudios encuentran al menos una y después cambia el ajuste a *Tukey*.
 
@@ -1284,7 +1284,7 @@ Y el tipo de empleo en dos:
 
 El objetivo es determinar si **la distribución de empleo formal e informal varía según el nivel educativo**.
 
-Si la educación **no está relacionada** con el tipo de empleo, esperaríamos que las proporciones de empleados formales e informales sean **similares en todos los niveles educativos**. Sin embargo, si hay una relación, podríamos ver que, por ejemplo, las personas con educación superior tienen más empleo formal que aquellas con educación básica. La prueba de **Chi-cuadrado de independencia** nos ayuda a responder la pregunta:
+Si la educación **no está relacionada** con el tipo de empleo, esperaríamos que las proporciones de empleados formales e informales sean **similares en todos los niveles educativos**. Sin embargo, si hay una relación, podríamos ver que, por ejemplo, las personas con educación superior tienen más empleo formal que aquellas con educación básica. La prueba de **Chi-cuadrado de independencia**, basada en el estadístico que propuso @pearson1900criterion, nos ayuda a responder la pregunta:
 
 > ¿Existe una relación entre el nivel educativo y el tipo de empleo, o las diferencias observadas podrían explicarse solo por azar?
 
@@ -1563,7 +1563,7 @@ Adicionalmente, tenemos un supuesto específico de la comparación de grupo. La 
 fig_varianzas()
 ```
 
-Para evaluarlo podemos usar la **prueba de Levene**, cuya hipótesis nula es que las varianzas de los grupos son iguales. La función `leveneTest()` del paquete `car` usa la mediana de cada grupo, una versión más robusta que propusieron @brown1974robust. Veamos qué ocurre con la satisfacción laboral por sector que analizamos con ANOVA:
+Para evaluarlo podemos usar la **prueba de Levene**, cuya hipótesis nula es que las varianzas de los grupos son iguales. La función `leveneTest()` del paquete `car` [@fox2019car] usa la mediana de cada grupo, una versión más robusta que propusieron @brown1974robust. Veamos qué ocurre con la satisfacción laboral por sector que analizamos con ANOVA:
 
 ```{r, message=FALSE, warning=FALSE}
 library(car)
@@ -1602,7 +1602,7 @@ Las pruebas no paramétricas **no requieren que los datos sigan una distribució
 fig_rangos()
 ```
 
-Aquí las principales **alternativas no paramétricas** para el análisis de **medias y proporciones**, incluyendo una alternativa para **ANOVA**, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos. Ten en cuenta que estas pruebas no comparan las medias directamente. Al trabajar con rangos, lo que evalúan es si los valores de un grupo tienden a ser mayores que los de otro.
+Aquí las principales **alternativas no paramétricas** para el análisis de **medias y proporciones**, incluyendo una alternativa para **ANOVA**, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos. Ten en cuenta que estas pruebas no comparan las medias directamente. Al trabajar con rangos, lo que evalúan es si los valores de un grupo tienden a ser mayores que los de otro. Por eso un resultado significativo de la prueba de Mann-Whitney tampoco demuestra, por sí solo, que las medianas sean distintas [@divine2018medians].
 
 **1. Una muestra: prueba de Wilcoxon de rangos con signo** (*signed-rank*)\
 Esta prueba [@wilcoxon1945ranking] se usa como alternativa a la prueba t para una muestra cuando no se cumple la normalidad.
@@ -1713,7 +1713,7 @@ En lugar de suponer una forma específica para la distribución de los datos, es
 
 El ***bootstrap***, o remuestreo con reemplazo [@efron1979bootstrap], nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas **con reemplazo** de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.
 
-El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
+El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población [@hesterberg2015bootstrap]. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
 
 ```{r}
 #| label: fig-esquema-bootstrap

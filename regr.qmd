@@ -55,7 +55,7 @@ Podemos apreciar visualmente cómo, a medida que avanzamos por el eje $x$ (mayor
 
 Otro ejemplo clásico de análisis de regresión lo encontramos cuando queremos entender la relación entre el precio de una vivienda (variable cuantitativa) en función de determinados factores. Toma por ejemplo este conjunto de datos sobre precios de viviendas. Este conjunto contiene información sobre el precio de 414 viviendas del distrito de Sindian, en Nueva Taipéi, Taiwán, y su relación con otras variables como la distancia a la estación de METRO más cercana (`dist_to_mrt_m`, medida en metros) y el precio promedio por metro cuadrado (`price_twd_msq`, medido en decenas de miles de dólares taiwaneses). Los datos provienen de @yeh2018data y se publicaron con un estudio sobre valoración de viviendas [@yeh2018building].[^ref-casas]
 
-[^ref-casas]: Los datos originales tienen licencia CC BY 4.0. En la versión que usamos, el precio por *ping* (unos 3.3 metros cuadrados) se convirtió a precio por metro cuadrado y la antigüedad se agrupó en tres categorías.
+[^ref-casas]: Los datos originales tienen licencia CC BY 4.0. En la versión que usamos, el precio por *ping* (unos 3.3 metros cuadrados) se convirtió a precio por metro cuadrado y la antigüedad se agrupó en tres categorías. Es la versión del curso *Introduction to Regression in R* de DataCamp [@cotton2024regression].
 
 Aquí también podemos utilizar un gráfico de dispersión para explorar cómo el precio de las viviendas podría variar según la proximidad al transporte público.
 
@@ -254,11 +254,11 @@ Un metro es una distancia muy corta, así que quizás te resulte más claro pens
 
 Aunque esta **representación matemática** puede parecer un poco abstracta al principio, es simplemente una manera formal de expresar algo que podemos ver intuitivamente en el gráfico. La línea recta nos ayuda a simplificar y entender mejor los patrones en nuestros datos. Sin embargo, como toda **simplificación**, debemos ser conscientes de sus **limitaciones**: no todos los puntos se alinean perfectamente con la línea, por lo que la relación que estamos estableciendo es una **aproximación**. Todos los modelos son aproximaciones simples de la realidad. **Un modelo es, en esencia, una representación simplificada de la relación entre variables en una población**. Nos ayuda a interpretar patrones observados en los datos.
 
-Sin embargo, es fundamental destacar que este tipo de modelos **no pretende capturar toda la complejidad de la realidad**. Más bien, funcionan como una **herramienta para aproximarnos a las relaciones observadas en los datos**. Es crucial recordar que **correlación no implica causalidad**, y que la relación entre variables dentro de un modelo estadístico no siempre refleja un vínculo de causa y efecto.
+Sin embargo, es fundamental destacar que este tipo de modelos **no pretende capturar toda la complejidad de la realidad**. Más bien, funcionan como una **herramienta para aproximarnos a las relaciones observadas en los datos**. Es crucial recordar que **correlación no implica causalidad**, y que la relación entre variables dentro de un modelo estadístico no siempre refleja un vínculo de causa y efecto [@holland1986causal].
 
-Por ejemplo, si un modelo muestra que un mayor **PIB per cápita** se asocia con una mayor **esperanza de vida**, esto no significa que un país pueda simplemente aumentar su PIB per cápita y, como resultado directo, su población vivirá más tiempo. Lo que el modelo realmente indica es que, según los datos disponibles, al comparar dos países, aquel con un PIB per cápita más alto **tiende** a presentar una mayor esperanza de vida. Sin embargo, esto **no implica que el PIB sea el único elemento asociado** a esta diferencia, sino que señala una relación observada en los datos, la cual puede estar influenciada por múltiples factores adicionales (debemos ser muy cautos e interpretar estos modelos como asociaciones, no como causas).
+Por ejemplo, si un modelo muestra que un mayor **PIB per cápita** se asocia con una mayor **esperanza de vida**, esto no significa que un país pueda simplemente aumentar su PIB per cápita y, como resultado directo, su población vivirá más tiempo. Lo que el modelo realmente indica es que, según los datos disponibles, al comparar dos países, aquel con un PIB per cápita más alto **tiende** a presentar una mayor esperanza de vida. Sin embargo, esto **no implica que el PIB sea el único elemento asociado** a esta diferencia, sino que señala una relación observada en los datos, la cual puede estar influenciada por múltiples factores adicionales. @preston1975mortality comparó esta misma relación en las décadas de 1900, 1930 y 1960, y estimó que entre 75% y 90% del aumento de la esperanza de vida mundial desde la década de 1930 se debió a factores distintos del ingreso de cada país (debemos ser muy cautos e interpretar estos modelos como asociaciones, no como causas).
 
-Otro elemento importante a considerar es que **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
+Otro elemento importante a considerar es que **no todas las relaciones entre variables son lineales**, por lo que antes de ajustar un modelo de regresión, es **fundamental visualizar los datos** mediante un gráfico de dispersión. @anscombe1973graphs lo mostró con cuatro conjuntos de datos que tienen prácticamente la misma recta de regresión y la misma correlación, pero gráficos muy distintos. Esto permite identificar si la relación observada puede representarse adecuadamente con una línea recta o si, por el contrario, sería más apropiado considerar otro tipo de modelado.
 
 ```{r}
 #| label: fig-no-lineales
@@ -420,7 +420,7 @@ Para poder evaluar la calidad del ajuste del modelo podemos utilizar una métric
 
 Sabemos que la pendiente ($\beta$) de la línea de regresión nos dice en qué dirección va la relación (positiva o negativa) y cuánto cambia la variable dependiente ($y$) por cada unidad de cambio en la variable independiente ($x$). Sin embargo, debemos ser cuidadosos al interpretar la pendiente como una medida de la fuerza de la relación. La razón de esto es que el valor numérico de la pendiente depende de las unidades en las que estén medidas las variables.
 
-@agresti2018, en *Statistical Methods for the Social Sciences*, ilustra claramente cómo $\beta$ depende de las unidades de medición. Supongamos que $y$ representa la tasa de homicidios por cada 100,000 habitantes y $x$ es el porcentaje de personas que viven bajo la línea de pobreza. En este caso, una ecuación de regresión podría ser:
+@agresti2018 [sec. 9.4], en *Statistical Methods for the Social Sciences*, ilustra claramente cómo $\beta$ depende de las unidades de medición. Supongamos que $y$ representa la tasa de homicidios por cada 100,000 habitantes y $x$ es el porcentaje de personas que viven bajo la línea de pobreza. En este caso, una ecuación de regresión podría ser:
 
 $$
 \hat{y} = -0.86 + 0.58x
@@ -458,7 +458,7 @@ La pendiente pasa de -0.0022 a -21 972, diez millones de veces más, y la correl
 
 Una vez que ajustamos el modelo, es natural preguntarse qué tan bien está funcionando. Para eso usamos el **coeficiente de determinación**, representado como $r^2$. Esta medida nos dice qué proporción de la variabilidad de la variable dependiente ($y$) puede ser explicada por la variable independiente ($x$).
 
-Para entenderlo, se comparan dos enfoques para predecir $y$. El primero consiste en usar únicamente el promedio de $y$ ($\bar{y}$) como predicción constante, sin tomar en cuenta $x$. Esto genera una predicción básica pero no considera ninguna relación entre $x$ e $y$. El segundo enfoque utiliza la ecuación de regresión:
+Para entenderlo, se comparan dos enfoques para predecir $y$ [@agresti2018, sec. 9.4]. El primero consiste en usar únicamente el promedio de $y$ ($\bar{y}$) como predicción constante, sin tomar en cuenta $x$. Esto genera una predicción básica pero no considera ninguna relación entre $x$ e $y$. El segundo enfoque utiliza la ecuación de regresión:
 
 $$
 y = \alpha + \beta X
@@ -1290,7 +1290,7 @@ casas %>%
   correlate() 
 ```
 
-Aunque esta herramienta no capta relaciones multivariadas, sí ofrece un primer vistazo útil. Si la correlación es moderada o alta (en valor absoluto, alrededor de 0.6 o más), conviene prestarle atención. En nuestro caso obtenemos un coeficiente de **–0.60 entre la distancia al metro y el número de tiendas cercanas**. Este valor nos dice dos cosas importantes. Primero, que **la relación es inversa**: a medida que una vivienda se ubica más lejos del metro, **tiende a tener menos tiendas en sus alrededores**. Segundo, que **esa relación no es débil**: un valor de –0.60 en términos de correlación lineal ya indica una conexión estructural relativamente fuerte entre ambas variables.
+Aunque esta herramienta no capta relaciones multivariadas, sí ofrece un primer vistazo útil. Si la correlación es moderada o alta (en valor absoluto, alrededor de 0.6 o más), conviene prestarle atención. Una referencia frecuente es 0.7, valor a partir del cual la colinealidad empieza a distorsionar seriamente las estimaciones [@dormann2013collinearity]. En nuestro caso obtenemos un coeficiente de **–0.60 entre la distancia al metro y el número de tiendas cercanas**. Este valor nos dice dos cosas importantes. Primero, que **la relación es inversa**: a medida que una vivienda se ubica más lejos del metro, **tiende a tener menos tiendas en sus alrededores**. Segundo, que **esa relación no es débil**: un valor de –0.60 en términos de correlación lineal ya indica una conexión estructural relativamente fuerte entre ambas variables.
 
 Podemos visualizarlo en un mapa de calor con `dlookr`:
 
@@ -1450,7 +1450,7 @@ ggplot() +
         panel.spacing = unit(0.5, "cm"), plot.margin = margin(4, 4, 4, 4))
 ```
 
--   **Variable confusora.** Influye en las otras dos. Las personas mayores suelen tener menos años de educación, porque en su juventud era más difícil estudiar, y suelen votar más. Si no incluimos la edad, su relación con el voto se mezcla con la de la educación. Conviene controlar por ella.
+-   **Variable confusora.** Influye en las otras dos. Las personas mayores suelen tener menos años de educación, porque en su juventud era más difícil estudiar, y suelen votar más. En América Latina, la participación aumenta tanto con la edad como con la educación [@carreras2014votes]. Si no incluimos la edad, su relación con el voto se mezcla con la de la educación. Conviene controlar por ella.
 -   **Variable intermedia.** Está en el camino entre las otras dos. La educación puede despertar el interés por la política, y ese interés lleva a votar. Si controlamos por el interés, quitamos una parte de lo que queríamos medir.
 -   **Consecuencia de ambas.** Las personas con más educación suelen conocer mejor los resultados de una elección, y quienes votaron también. Si controlamos por ese conocimiento, la relación entre la educación y el voto se distorsiona [@elwert2014collider]. No conviene incluirlo.
 
@@ -1619,7 +1619,7 @@ El modelo tampoco advierte si le pedimos algo que está fuera de los datos. En l
 
 Hasta ahora, hemos trabajado con modelos múltiples que combinan varias variables explicativas para entender cómo se relacionan con una variable respuesta. En todos estos casos, el supuesto de fondo era claro: **cada variable tiene un efecto independiente, que se suma a los efectos de las demás**. Es lo que se conoce como **modelo aditivo**. Y si bien este tipo de modelos es útil y muchas veces suficiente, no siempre representa bien la complejidad de los fenómenos reales.
 
-En el mundo social (y en muchos otros contextos también) **los efectos rara vez son puros y aislados**. Lo que una variable hace, muchas veces **depende del entorno**. O dicho con más precisión: **el efecto de una variable puede cambiar según el valor que tome otra**. Este tipo de situación es lo que en estadística se llama una **interacción**.
+En el mundo social (y en muchos otros contextos también) **los efectos rara vez son puros y aislados**. Lo que una variable hace, muchas veces **depende del entorno**. O dicho con más precisión: **el efecto de una variable puede cambiar según el valor que tome otra**. Este tipo de situación es lo que en estadística se llama una **interacción** [@brambor2006interaction].
 
 Entonces, ¿cómo sabemos si necesitamos modelar una interacción? A veces es una hipótesis teórica, pero muchas veces podemos verlo **explorando visualmente los datos**. Si trazamos una relación entre dos variables, y esa relación **no tiene la misma forma o pendiente para distintos grupos**, estamos frente a un caso donde **el efecto de una variable cambia según otra**.
 
@@ -1948,7 +1948,7 @@ Hay veces en que la variable respuesta **no es continua ni categórica**, sino u
 
 **Regresión ordinal (cuando hay orden, pero no distancia)**
 
-En ciencias sociales abundan las escalas de tipo Likert: de 1 a 5, de “muy en desacuerdo” a “muy de acuerdo”. Aquí las categorías tienen orden, pero no hay una distancia clara entre ellas. Una regresión lineal forzaría un supuesto que no es real (que la diferencia entre 2 y 3 es igual a la de 4 y 5). En estos casos usamos modelos **logísticos ordinales**, que asumen que hay un continuo subyacente (una “satisfacción latente”), y que cada categoría representa un corte en ese continuo. Así modelamos la **probabilidad acumulada** de estar en una categoría o inferior.
+En ciencias sociales abundan las escalas de tipo Likert [@likert1932attitudes]: de 1 a 5, de “muy en desacuerdo” a “muy de acuerdo”. Aquí las categorías tienen orden, pero no hay una distancia clara entre ellas. Una regresión lineal forzaría un supuesto que no es real (que la diferencia entre 2 y 3 es igual a la de 4 y 5). En estos casos usamos modelos **logísticos ordinales**, que asumen que hay un continuo subyacente (una “satisfacción latente”), y que cada categoría representa un corte en ese continuo. Así modelamos la **probabilidad acumulada** de estar en una categoría o inferior.
 
 **Regresión multinomial (cuando las categorías no tienen orden)**
 
@@ -1960,7 +1960,7 @@ En muchos casos, los datos no vienen en observaciones individuales sueltas, sino
 
 ### Modelos lineales generalizados
 
-En principio, todos estos modelos (logística, Poisson, ordinal, multinomial) pueden parecer distintas herramientas. Pero en realidad, forman parte de una misma familia: **los modelos lineales generalizados**, o **GLM** por sus siglas en inglés (*Generalized Linear Models*). Los modelos ordinal y multinomial son extensiones de la misma idea. Todos siguen una misma lógica: parten de la misma idea básica de la regresión lineal, pero **relajan o adaptan dos cosas** fundamentales:
+En principio, todos estos modelos (logística, Poisson, ordinal, multinomial) pueden parecer distintas herramientas. Pero en realidad, forman parte de una misma familia: **los modelos lineales generalizados**, o **GLM** por sus siglas en inglés (*Generalized Linear Models*) [@nelder1972glm]. Los modelos ordinal y multinomial son extensiones de la misma idea. Todos siguen una misma lógica: parten de la misma idea básica de la regresión lineal, pero **relajan o adaptan dos cosas** fundamentales:
 
 1.  El tipo de **distribución** que tiene la variable respuesta.
 2.  La **función** que conecta esa variable respuesta con la combinación lineal de predictores.
