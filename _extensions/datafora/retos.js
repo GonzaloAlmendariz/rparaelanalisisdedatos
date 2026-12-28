@@ -21,6 +21,14 @@
     { texto: "Llega a una tabla final con solo tres continentes.", cumple: (e, d) => e.av === 6 && d.grupos.length === 3,
       porque: "Un continente sin filas después de <code>filter()</code> ya no forma un grupo." },
   ];
+  R.medicion = [
+    { texto: "La pregunta por el trabajo principal deja fuera 500 soles. Si se repite 200 veces en vez de 8, ¿a qué valor se acerca el promedio?", ops: ["A 1800 soles", "A 1300 soles", "A un valor imposible de anticipar"], correcta: 1,
+      porque: "Repetir la pregunta reduce la variación, pero cada respuesta sigue dejando fuera el mismo ingreso." },
+    { texto: "Con respuestas que varían 400 soles o más, consigue que el promedio quede a menos de 40 soles del ingreso real.", cumple: (e, d) => e.varia >= 400 && Math.abs(d.error) < 40,
+      porque: "Si la pregunta recoge todo el concepto, los errores hacia arriba y hacia abajo se compensan al reunir muchas respuestas." },
+    { texto: "Consigue respuestas muy parecidas entre sí, con una desviación estándar menor que 30, y un promedio que se aleje 600 soles o más del real.", cumple: (e, d) => d.de < 30 && Math.abs(d.error) >= 600,
+      porque: "La medición es confiable y no es válida. Que las respuestas coincidan no indica que midan lo que interesa." },
+  ];
   R["no-respuesta"] = [
     { texto: "Responde solo el 30\u00a0% de cada grupo. ¿Qué efecto tienen los ponderadores en la estimación?", ops: ["La acercan al valor de la población", "Ninguno", "La alejan del valor de la población"], correcta: 1,
       porque: "Si los dos grupos responden en la misma proporción, las respuestas ya tienen la composición de la población y todos los ponderadores son iguales a 1." },
@@ -406,6 +414,10 @@
     "Con esta tabla se informa que la esperanza de vida media de los países africanos de la base es de 54.1 años.",
     ["El filtro quitó a un país africano antes de calcular la media", "La media solo se puede calcular después de ordenar los países", VALIDA], 0,
     "Nigeria tiene 46.9 años y no pasa el filtro <code>lifeExp &gt; 50</code>. La cifra describe solo a Kenia. Conviene revisar qué casos quedan fuera antes de resumir.");
+  revision("medicion", { n: 200 },
+    "Una pregunta se repitió 200 veces y las respuestas casi no cambiaron: su promedio es 1300 soles. El informe concluye que la pregunta mide bien el ingreso total.",
+    ["Que las respuestas coincidan muestra que es confiable, no que sea válida", VALIDA, "Hacían falta más de 200 respuestas"], 0,
+    "La pregunta solo recoge el trabajo principal. Para evaluar su validez hay que revisar qué parte del concepto deja fuera.", (e, d) => Math.abs(d.media - 1300) < 5 && d.de < 30);
   revision("no-respuesta", { ponderar: true },
     "Respondió el 34\u00a0% de las personas elegidas. El informe afirma que los ponderadores por nivel educativo eliminaron todo el error por no respuesta.",
     ["Con menos de la mitad de respuestas, los resultados no se pueden analizar", VALIDA, "Eso solo ocurre si, en cada nivel educativo, quienes no respondieron opinan igual que quienes sí"], 2,
@@ -588,6 +600,9 @@
   pistas("verbos-dplyr",
     ["Ocurriría sin <code>group_by()</code>: toda la tabla sería un solo grupo.", "<code>summarise()</code> no conserva las filas originales. Las reemplaza por el resumen de cada grupo.", null],
     [null, "<code>arrange()</code> solo cambia el orden de las filas. La media es la misma antes y después.", "Cuenta cuántos países africanos había en la tabla inicial y cuántos quedan después de <code>filter()</code>."]);
+  pistas("medicion",
+    ["Para eso, la pregunta tendría que incluir el otro trabajo. Sube la cantidad de respuestas y mira el gráfico inferior.", null, "Mira alrededor de qué valor se concentran las respuestas."],
+    [null, "Compara el promedio con el ingreso real.", "Mira el gráfico inferior: el promedio casi no cambia desde las primeras respuestas."]);
   pistas("no-respuesta",
     ["Pon las dos tasas de respuesta en 30\u00a0% y activa los ponderadores.", null, "Pon las dos tasas de respuesta en 30\u00a0% y compara la estimación con y sin ponderadores."],
     ["Se pueden analizar. Una tasa de respuesta baja no indica por sí sola cuánto error hay.", "Cambia la opinión de quienes no responden y mira la estimación ponderada.", null]);

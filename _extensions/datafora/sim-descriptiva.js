@@ -6,6 +6,69 @@
 
   const D = window.DataforaDatos;
 
+  // Medición confiable y válida ------------------------------------------------------------------------------------
+  // La persona del capítulo 1, con un ingreso de 1800 soles, y las tres preguntas que se le hacen
+  const INGRESO_REAL = 1800, MAX_RESPUESTAS = 200;
+  SIMS.medicion = {
+    estado: { fuera: 500, varia: 20, n: 40, semilla: 8 },
+    controles: [
+      { tipo: "acciones", nombre: "Pregunta", ops: [
+        ["Todos los trabajos", (e, a) => a.llevar({ fuera: 0, varia: 20 }), "¿Cuánto ganó el mes pasado en todos sus trabajos?"],
+        ["Trabajo principal", (e, a) => a.llevar({ fuera: 500, varia: 20 }), "¿Cuánto gana en su trabajo principal?"],
+        ["Ingreso aproximado", (e, a) => a.llevar({ fuera: 0, varia: 450 }), "Aproximadamente, ¿cuánto suele ganar?"]] },
+      { tipo: "rango", k: "fuera", grupo: "Características de la pregunta", nombre: "Ingreso que deja fuera (soles)", min: 0, max: 900, paso: 50, fmt: (v) => num(v) },
+      { tipo: "rango", k: "varia", nombre: "Variación entre respuestas (soles)", min: 10, max: 500, paso: 10, fmt: (v) => num(v) },
+      { tipo: "rango", k: "n", grupo: "Respuestas", nombre: "Veces que se pregunta", min: 8, max: MAX_RESPUESTAS, paso: 4 },
+      { tipo: "acciones", ops: [["Generar otras respuestas", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      if (!this.memoria || this.memoria.semilla !== e.semilla) {
+        const u = E.azar(e.semilla * 20996011 + 17);
+        // Sin valores a más de 2.4 desviaciones, para que ningún ingreso declarado sea negativo
+        this.memoria = { semilla: e.semilla, z: Array.from({ length: MAX_RESPUESTAS }, () => { let z = E.rnorm(u); while (Math.abs(z) > 2.4) z = E.rnorm(u); return z; }) };
+      }
+      const v = this.memoria.z.slice(0, e.n).map((z) => INGRESO_REAL - e.fuera + e.varia * z);
+      let suma = 0;
+      const acumulado = v.map((x, i) => (suma += x) / (i + 1)), media = acumulado[e.n - 1];
+      return { v, acumulado, media, error: media - INGRESO_REAL, de: E.desviacion(v) };
+    },
+    preparar: (e, av) => ({ ...e, semilla: 8, ...(av <= 2 ? { fuera: 0, varia: 20, n: av <= 1 ? 8 : Math.round(mezcla(8, 200, tramo(av, 1, 1.9)) / 4) * 4 } : av <= 3 ? { fuera: 500, varia: 20, n: 200 } : { fuera: 0, varia: 450, n: av <= 4 ? 8 : Math.round(mezcla(8, 200, tramo(av, 4, 4.9)) / 4) * 4 }) }),
+    pasos: [
+      { titulo: "Ocho respuestas", texto: "A una persona que gana 1800 soles se le pregunta ocho veces cuánto ganó el mes pasado en todos sus trabajos. Cada punto es una respuesta." },
+      { titulo: "Una medición confiable y válida", texto: "Las respuestas se parecen entre sí y se concentran en el ingreso real. El promedio, en el gráfico inferior, casi no cambia al agregar respuestas." },
+      { titulo: "Confiable, pero no válida", texto: (e, d) => `Ahora se pregunta solo por el trabajo principal. Las respuestas también se parecen, pero el promedio es ${num(d.media)} soles. La pregunta deja fuera el otro trabajo.` },
+      { titulo: "Poco confiable", texto: (e, d) => `Con un "aproximado" de lo que suele ganar, las respuestas varían mucho. El promedio de las primeras ocho es ${num(d.acumulado[7])} soles.` },
+      { titulo: "El efecto de repetir", texto: (e, d) => `Con 200 respuestas, el promedio es ${num(d.media)} soles, cerca del valor real. Repetir compensa la variación, pero no agrega lo que una pregunta deja fuera.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, x0 = 14, x1 = W - 14, sx = escala(600, 3000, x0, x1), y1 = chico ? 128 : 166, r0 = chico ? 3.6 : 4.8;
+      // La altura de cada punto no tiene significado: solo separa las respuestas parecidas
+      const alturaDe = (i) => mezcla(y1 - 12, 52, (0.5 + i * 0.618034) % 1);
+      const xr = sx(INGRESO_REAL), xm = sx(d.media), izq = d.media <= INGRESO_REAL;
+      let s = capa(1, d.v.map((v, i) => punto(sx(v), alturaDe(i), r0, C.azul, 'fill-opacity="0.6"')).join("")) + ejeX(sx, y1, "Ingreso declarado (soles)", { lista: Object.assign([1000, 1500, 2000, 2500], { decimales: 0 }) });
+      s += linea(xr, 24, xr, y1, C.tinta, 2) + texto(xr + (izq ? 8 : -8), 32, "Ingreso real: 1800", izq ? "start" : "end", 'font-weight="600"');
+      // En el teléfono, el promedio va en su propia línea para no tocar el otro rótulo
+      const lado = izq && xm > 112;
+      s += linea(xm, chico ? 18 : 24, xm, y1 + 5, C.magenta, 2.4, 'stroke-dasharray="6 4"') + texto(xm + (chico ? (lado ? 4 : -4) : izq ? -8 : 8), chico ? 13 : 32, `Promedio: ${num(d.media)}`, chico ? (lado ? "end" : "start") : izq ? "end" : "start", 'font-weight="600"');
+      // Promedio acumulado
+      const a = y1 + (chico ? 80 : 88), b = a + (chico ? 76 : 112), sn = escala(1, MAX_RESPUESTAS, 44, x1), sy = escala(800, 2400, b, a);
+      s += ejeY(sy, 44, x1, "Promedio de las respuestas (soles)", { lista: Object.assign([1000, 1400, 1800, 2200], { decimales: 0 }) }) + ejeX(sn, b, "Cantidad de respuestas", { lista: Object.assign([1, 50, 100, 150, 200], { decimales: 0 }) });
+      s += linea(44, sy(INGRESO_REAL), x1, sy(INGRESO_REAL), C.tinta, 1.8) + capa(1, camino(d.acumulado.map((v, i) => [sn(i + 1), sy(Math.max(800, Math.min(2400, v)))]), C.magenta, 2.6) + punto(sn(e.n), sy(Math.max(800, Math.min(2400, d.media))), 5, C.magenta, 'stroke="#fff" stroke-width="1.5"'));
+      if (av === undefined && !chico && e.fuera >= 300 && e.fuera <= 500 && e.varia <= 200 && e.n <= 100) s += apunte("no se acerca al ingreso\nreal aunque se repita", [sn(e.n) + 70, sy(Math.max(900, d.media)) + 6], [sn(e.n) + 8, sy(d.media)], { curva: 0.1 });
+      return { alto: b + 46, svg: s };
+    },
+    leyenda: [[C.azul, "Respuesta"], [C.tinta, "Ingreso real", "solid"], [C.magenta, "Promedio", "dashed"]],
+    cifras: (e, d) => [["Promedio", num(d.media), C.magenta], ["Diferencia con el real", num(d.error)], ["Desviación estándar", num(d.de)]],
+    lectura(e, d) {
+      const pocas = d.de > 100, lejos = e.fuera >= 100;
+      const varia = pocas ? "Las respuestas varían mucho entre sí: la medición es poco confiable." : "Las respuestas se parecen entre sí: la medición es confiable.";
+      if (lejos) return `${varia} ${pocas ? "Además, no" : "Sin embargo, no"} es válida para el ingreso total, porque la pregunta deja fuera ${num(e.fuera)} soles. Repetirla no corrige esa diferencia.`;
+      return `${varia} ${pocas ? `Una sola respuesta puede alejarse cientos de soles del ingreso real. El promedio de ${num(e.n)} respuestas difiere en ${num(Math.abs(d.error))}.` : "También es válida, porque recoge casi todo el ingreso que se quiere medir."}`;
+    },
+    codigo: (e) => `ingreso_real = ${INGRESO_REAL}\n\n# La pregunta deja fuera ${e.fuera} soles y las respuestas varían ${e.varia}\nrespuestas = rnorm(${e.n}, mean = ingreso_real - ${e.fuera}, sd = ${e.varia})\n\nmean(respuestas)\nmean(respuestas) - ingreso_real\nsd(respuestas)\n\n# Promedio a medida que se agregan respuestas\ncumsum(respuestas) / seq_along(respuestas)`,
+    pie: "Los datos son simulados. En una encuesta real no se conoce el valor verdadero de cada persona.",
+  };
+
   // Métodos de muestreo ------------------------------------------------------------------
   // Un distrito inventado de 600 personas: 6 barrios de 100, cada uno con 10 manzanas de 10
   const BARRIOS = ["A", "B", "C", "D", "E", "F"], APOYO = [0.12, 0.25, 0.4, 0.6, 0.75, 0.88];

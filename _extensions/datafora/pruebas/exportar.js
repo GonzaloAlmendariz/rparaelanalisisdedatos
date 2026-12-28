@@ -215,6 +215,11 @@ for (const caso of [{}, { n: 80, efecto: 2, lectura: 1.5, semilla: 5 }]) {
   }
   probar(`as.numeric(abs(${d.mil.medias.voluntaria} - (${e.efecto} + ${e.lectura} * (2 * round(${e.inscribe * e.n / 2}) / ${e.n / 2} - 1))) < 0.1)`, 1); probar(`as.numeric(abs(${d.mil.medias.azar} - ${e.efecto}) < 0.15)`, 1);
 }
+// Medición: promedio, promedio acumulado y desviación estándar de las respuestas
+for (const caso of [{}, { fuera: 0, varia: 450, n: 200 }]) {
+  const d = calcular("medicion", caso), t = `v = c(${d.v}); `;
+  probar(`${t}mean(v)`, d.media); probar(`${t}sd(v)`, d.de); probar(`${t}(cumsum(v) / seq_along(v))[8]`, d.acumulado[7]);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;

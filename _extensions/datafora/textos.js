@@ -4,6 +4,7 @@
   // Los mismos fondos de los encabezados de capítulo (estilos/capitulos.lua). Sus tonos están en datafora.css
   const CAPITULOS = [
     ["arena", {
+      medicion: "Una pregunta puede dar siempre la misma respuesta y no medir lo que se quiere estudiar.",
       muestreo: "La forma de elegir a las personas determina cuánto se parece la muestra a la población.",
       "no-respuesta": "Si un grupo responde menos que otro, la estimación se aleja de la población. Los ponderadores corrigen una parte de ese error.",
       "asignacion-azar": "La diferencia entre dos grupos puede deberse a un programa o a quiénes se inscribieron en él.",
