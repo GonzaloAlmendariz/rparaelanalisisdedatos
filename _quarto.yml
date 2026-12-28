@@ -104,6 +104,7 @@ format:
     css: estilos/styles.css
     include-after-body:
       - estilos/navegacion.html
+      - estilos/continuar.html
       - estilos/tablas-celular.html
       - estilos/desplazables.html
       - estilos/formulas.html

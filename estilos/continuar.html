@@ -1,0 +1,32 @@
+<!-- Lectura pendiente: el navegador recuerda el último apartado leído y la página
+     de inicio ofrece volver a él. El dato queda en el equipo del lector. -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const CLAVE = "lectura-pendiente";
+  const guardado = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } };
+
+  const acciones = document.querySelector(".portada-acciones");
+  if (acciones) {
+    const lectura = guardado();
+    if (!/^[^/:#]+\.html(#[^#]*)?$/.test(lectura?.destino ?? "") || !Number(lectura.capitulo)) return;
+    const boton = document.createElement("a");
+    boton.className = "boton boton-principal";
+    boton.href = lectura.destino;
+    boton.textContent = `Continuar en el capítulo ${Number(lectura.capitulo)}`;
+    acciones.querySelector(".boton-principal")?.classList.remove("boton-principal");
+    acciones.prepend(boton);
+    return;
+  }
+
+  const capitulo = document.querySelector("#title-block-header .chapter-number")?.textContent.match(/\d+/)?.[0];
+  if (!capitulo) return;
+  const apartados = [...document.querySelectorAll("main section[id]")];
+  addEventListener("pagehide", () => {
+    // Una visita que no pasa del inicio del capítulo no reemplaza la lectura anterior
+    if (scrollY < innerHeight) return;
+    const actual = apartados.findLast((apartado) => apartado.getBoundingClientRect().top < innerHeight / 3);
+    const pagina = location.pathname.split("/").pop();
+    try { localStorage.setItem(CLAVE, JSON.stringify({ capitulo, destino: pagina + (actual ? `#${actual.id}` : "") })); } catch {}
+  });
+});
+</script>
