@@ -363,6 +363,16 @@ for (const [n, dif] of [[20, 1], [100, 1], [50, 1.5], [150, 0]]) {
   probar(`qt(0.975, ${2 * n - 2})`, d.t);
   probar(`abs(${d.cuantos / 1000} - ${dif ? `power.t.test(n = ${n}, delta = ${dif}, sd = 3)$power` : 0.05}) < 0.04`, true);
 }
+// Regresión a la media: los cambios se calculan en R con los mismos puntajes, y se comparan con lo que predice la teoría
+for (const c of [{}, { quien: "altos", r: 0.3 }, { efecto: 5, compara: true }, { quien: "azar", efecto: 4 }]) {
+  const e = { ...SIMS["regresion-media"].estado, ...c }, d = calcular("regresion-media", c), v = (q) => `c(${q.join(",")})`, base = `x = ${v(d.x)}; y = ${v(d.y)}; g = ${v(d.estado)}; `;
+  probar(`${base}mean(y[g == 2] - x[g == 2])`, d.programa.cambio); probar(`${base}mean(x[g == 2])`, d.programa.antes);
+  if (e.compara) probar(`${base}mean((y - x)[g == 2]) - mean((y - x)[g == 1])`, d.diferencia);
+  else if (e.quien !== "azar") {
+    probar(`${base}setequal(which(g == 2), order(x${e.quien === "altos" ? ", decreasing = TRUE" : ""})[1:100])`, true);
+    probar(`abs(${d.programa.cambio} - ${e.quien === "altos" ? "-1" : "1"} * (1 - ${e.r}) * 12 * dnorm(qnorm(0.2)) / 0.2) < 3`, true);
+  }
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);

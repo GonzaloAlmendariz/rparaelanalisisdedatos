@@ -57,6 +57,7 @@
       "comparar-medias": "La prueba t evalúa si la diferencia entre dos grupos es mayor que la que produciría el azar del muestreo.",
       "comparar-proporciones": "La diferencia entre dos porcentajes de una encuesta también tiene un margen de error.",
       "muestras-relacionadas": "Al medir dos veces a las mismas personas, cada una se compara consigo misma.",
+      "regresion-media": "Un grupo elegido por sus puntajes extremos se acerca a la media al medirlo otra vez, aunque nadie intervenga.",
       anova: "El ANOVA compara cuánto difieren los grupos entre sí con cuánto varían las personas dentro de cada grupo.",
       "comparaciones-multiples": "Cuantos más pares de grupos se comparan, más probable es hallar una diferencia solo por azar.",
       "chi-cuadrado": "La prueba compara los conteos observados con los que se esperarían si las dos variables no tuvieran relación.",

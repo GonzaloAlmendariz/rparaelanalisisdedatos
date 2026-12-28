@@ -358,6 +358,14 @@
     { texto: "Encuentra un caso en que el promedio de los estudios significativos sea más de 4 veces la diferencia real.", cumple: (e, d) => e.dif > 0 && d.cuantos > 0 && d.veces > 4,
       porque: "Ocurre cuando la diferencia real es pequeña y el estudio también. En ese caso, algunos resultados significativos tienen incluso el signo contrario." },
   ];
+  R["regresion-media"] = [
+    { texto: "Se eligen los 100 puntajes más bajos de un examen y se les toma otro equivalente, sin ningún programa. ¿Qué ocurre con su promedio?", ops: ["Baja", "Se mantiene", "Sube"], correcta: 2,
+      porque: "Parte de esos puntajes fue baja por circunstancias de ese día que no se repiten. El grupo se acerca a la media de todos." },
+    { texto: "Sin ningún programa y con los puntajes más bajos, consigue que el promedio cambie menos de 2 puntos.", cumple: (e, d) => e.quien === "bajos" && e.efecto === 0 && !e.compara && Math.abs(d.programa.cambio) < 2,
+      porque: "Cuanto mayor es la correlación entre los dos exámenes, menos pesan las circunstancias de cada día y menor es la regresión a la media." },
+    { texto: "Encuentra un caso en que el programa funciona, pero el promedio de quienes lo reciben baja.", cumple: (e, d) => e.efecto > 0 && d.programa.cambio < 0,
+      porque: "Si se eligen los puntajes más altos, la regresión a la media reduce el promedio y puede ocultar el efecto. Con un grupo de comparación se vuelve a ver." },
+  ];
   R.varianzas = [
     { texto: "La prueba t clásica supone varianzas iguales. Si no lo son, ¿cuándo comete más errores tipo I que el 5\u00a0% elegido?", ops: ["Cuando los dos grupos tienen el mismo tamaño", "Cuando el grupo más disperso es el más grande", "Cuando el grupo más disperso es el más pequeño"], correcta: 2,
       porque: "La varianza combinada se parece a la del grupo grande, que aquí es la menor. El error estándar queda subestimado y se rechaza de más." },
@@ -741,6 +749,10 @@
     "Un estudio con 20 personas por grupo obtuvo una diferencia significativa de 2.3 horas. Otro equipo quiere repetirlo y calcula cuántas personas necesita suponiendo que la diferencia real es de 2.3 horas.",
     [VALIDA, "La diferencia real puede ser menor, y le faltarían personas", "Un estudio con 20 personas por grupo no permite hacer una prueba t"], 1,
     "Con 20 personas por grupo, los resultados significativos suelen exagerar la diferencia. Aquí la real es de 1 hora, y para detectarla hacen falta unas 142 personas por grupo.", (e, d) => d.promedioSig.toFixed(1) === "2.3");
+  revision("regresion-media", { quien: "bajos", r: 0.6, efecto: 0, compara: false, semilla: 508 },
+    "Los 100 estudiantes con las notas más bajas recibieron tutorías y su promedio subió en el segundo examen. Un informe concluye que las tutorías funcionaron.",
+    ["El grupo es demasiado pequeño para comparar promedios", "Un grupo elegido por sus notas bajas suele subir aunque no reciba tutorías", VALIDA], 1,
+    "En esta simulación el programa no tiene ningún efecto y el promedio sube de todos modos. Hace falta comparar con otros estudiantes de notas bajas que no hayan recibido las tutorías.", (e, d) => d.programa.cambio > 5);
   revision("varianzas", { da: 6, db: 18, na: 45, nb: 10, prueba: "clasica", semilla: 3 },
     "Con la prueba t clásica, el valor p es 0.022. Un informe concluye que los dos grupos tienen medias distintas en la población.",
     ["La prueba supone varianzas iguales, y el grupo pequeño es mucho más disperso", "Los grupos tienen tamaños distintos y no se pueden comparar con una prueba t", VALIDA], 0,
@@ -972,6 +984,9 @@
   pistas("efecto-estudios",
     [null, "Eso ocurre con el promedio de todos los estudios. Elige que se informen solo los significativos.", "Elige que se informen solo los significativos y compara las dos líneas verticales."],
     ["Compara el promedio de los estudios significativos con la diferencia real.", null, "Con 20 personas también se puede hacer la prueba t. Mira qué diferencias llegan a ser significativas."]);
+  pistas("regresion-media",
+    ["Eso ocurre con los puntajes más altos. Mira los más bajos con un efecto de 0.", "Se mantendría si cada estudiante repitiera su puntaje, es decir, con una correlación de 1.", null],
+    ["Son 100 estudiantes, suficientes para comparar promedios. Piensa en cómo fueron elegidos.", null, "Revisa el valor del efecto real en los controles y compáralo con el cambio del promedio."]);
   pistas("varianzas",
     ["Con 25 personas en cada grupo y desviaciones de 6 y 18, el error tipo I sigue cerca de 5\u00a0%.", "En ese caso la varianza combinada resulta demasiado grande, y la prueba rechaza menos de lo debido.", null],
     [null, "Las dos pruebas t admiten grupos de distinto tamaño. Compara también las desviaciones estándar.", "Compara las desviaciones estándar y los tamaños de los dos grupos, y luego elige la prueba de Welch."]);
