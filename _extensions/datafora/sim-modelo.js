@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control, variables categóricas e interacción)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, valorP, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, valorP, escala, linea, punto, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, apunte } = window.Datafora;
 
   // Residuos y supuestos -------------------------------------------------------------------------------------------
   const CASAS = window.DataforaDatos.casas;
@@ -126,6 +126,10 @@
         linea(rx(d.estimado), y1 + by, rx(d.estimado), y0 + by, C.magenta, 1.4, 'stroke-dasharray="4 4"') + tirador(px, y1, C.magenta);
       s += capa(guiado ? 0 : 1, marca);
       this.g = { sx, y1, valor: d.valor, k };
+      if (!guiado && !chico && esCasas(e) && e.escala !== "log") {
+        const [a, b] = d.linea[Math.floor(d.linea.length * 0.45)];
+        s += apunte("forman una curva: la\nrecta no es adecuada", [bx0 + 28, y0 + 44], [rx(a), ry(b) - 4], { curva: -0.12 });
+      }
       return { alto: alto + (chico ? alto + 2 : 0), svg: s };
     },
     arrastre: {
@@ -228,6 +232,11 @@
       s += linea(px, y1, px, y0, C.tinta, 1.2, 'stroke-dasharray="3 4"') + capa(t(2.4, 3), barraV(v.una, 3, C.ocre)) + capa(t(1.4, 2), barraV(v.media, 9, C.magenta)) + punto(px, sy(v.centro), 4.5, C.magenta, 'stroke="#fff" stroke-width="2"');
       s += texto(px + lado * 9, y0 + 6, `Estimado: ${f1(v.centro)}`, ancla, 'font-weight="600"') + tirador(px, y1, C.magenta);
       this.g = { sx, y1, metros: e.metros };
+      if (!guiado && e.metros < 2300) {
+        const u = valor(3000), m = valor(5000);
+        s += apunte("franja clara: dónde caería\nel precio de una vivienda", [sx(chico ? 2350 : 2100), sy(chico ? 29 : 31)], [sx(3000), sy(u.una[1]) + 5], { curva: -0.15 });
+        if (!chico) s += apunte("franja oscura: el\nprecio promedio", [sx(4900), sy(23)], [sx(5150), sy(m.media[1]) + 2], { curva: 0.12 });
+      }
       return { alto, svg: s };
     },
     arrastre: {
@@ -304,6 +313,10 @@
       }
       q += capa(1, nube(d.puntos.slice(0, -1).map(([h, r]) => [ax(h), ay(r)]), d.x.length > 100 ? 2.6 : 3.2)) + punto(ax(d.h), ay(d.res), 6.5, C.magenta, 'stroke="#fff" stroke-width="2"');
       s += capa(dos, q);
+      if (!guiado && !chico) {
+        const abajo = e.y < 45, lejosX = sx(e.x);
+        if (lejosX - x0 > 215) s += apunte("sin este caso, la recta\nsería la punteada", [x0 + 40, abajo ? sy(20) : sy(92)], [lejosX - 13, sy(e.y)], { curva: abajo ? 0.15 : 0.12 });
+      }
       return { alto: b1 + 48, svg: s };
     },
     arrastre: {
@@ -432,6 +445,10 @@
       });
       if (!chico) q += ejeX(se, yf(1) + 14, `Valor real: ${num(REAL, 2)} (línea punteada)`, { lista: [-0.4, -0.2, 0, 0.2, 0.4, 0.6], fmt: (v) => num(v, 1) });
       s += capa(1, q);
+      if (!guiado) {
+        const x = e.controla ? d.mx + 3.6 : 20, v = e.controla ? d.my + b * 3.6 : y(d.simple, 20);
+        s += apunte(e.controla ? "cada recta compara\ndentro de un grupo" : "esta recta mezcla\na los tres grupos", [x1 - 126, Math.min(sy(1.6), sy(0) - 29)], [sx(x), sy(v) + 5], { curva: 0.12 });
+      }
       return { alto, svg: s };
     },
     leyenda: (e) => TERCERA[e.tercera].grupos.map((g, i) => [COLOR_G[i], g]),
@@ -516,6 +533,7 @@
       });
       f += ejeX(sp, py + 2 * cada + 13, "", { lista: [-4, 0, 4, 8] });
       s += capa(t(3.2, 3.7), f);
+      if (!guiado && !chico && d.vif > 2.5) s += apunte("si uno sube,\nel otro baja", [bx(4), by(6.6)], [bx(3.4), by(1.2)], { curva: -0.15 });
       return { alto: py + 2 * cada + 38, svg: s };
     },
     leyenda: [[C.gris, "Otras muestras"], [C.magenta, "Muestra actual"], [C.verde, "Efecto real", "dashed"]],
@@ -596,6 +614,10 @@
       d.filas.forEach((f, i) => { const y = py + i * cada; q += texto(2, y + 4, EDADES[f.g]) + linea(sp(lim(f.desde)), y, sp(lim(f.hasta)), y, C.magenta, 3, 'stroke-linecap="round"') + punto(sp(lim(f.v)), y, 5.5, C.magenta) + texto(W - 2, y + 4, num(f.v, 2), "end", 'font-weight="600"'); });
       q += ejeX(sp, py + cada + 13, chico ? "" : "Coeficiente e intervalo de confianza de 95\u00a0%", { lista: [-4, -2, 0, 2, 4] });
       s += capa(t(2.6, 3), q);
+      if (!guiado && !chico) {
+        const g = [0, 1, 2].find((i) => i !== d.r), yy = y0 + g * fila + alto / 2 + 4;
+        s += apunte("diferencia con el\ngrupo de referencia", [sx(23.5), yy - 2], [sx(Math.max(nivel(g), desde)) + 4, yy], { curva: 0.1 });
+      }
       return { alto: py + cada + (chico ? 36 : 62), svg: s };
     },
     leyenda: [[C.tinta, "Precio esperado"], [C.magenta, "Diferencia con la referencia"]],
@@ -705,6 +727,10 @@
       q += fila(0, "Rural", d.R[0].b, A.t * A.ee[0], C.azul, true) + fila(1, "Urbana", d.R[1].b, A.t * A.ee[1], "#8A5A06", true) + fila(2, "Interacción", d.inter, A.t * d.eeInter, C.magenta, e.modelo === "interaccion");
       q += ejeX(sp, py + 2 * cada + 14, chico ? "" : "Pendiente e intervalo", { lista: [-2, -1, 0, 1, 2] });
       s += capa(1, q);
+      if (!guiado && !chico && e.modelo !== "una") {
+        const k = valor(0, 5) > valor(1, 5) ? 0 : 1;
+        s += apunte(e.modelo === "aditivo" ? "la misma pendiente\nen las dos zonas" : "la pendiente cambia\nsegún la zona", [x1 + 30, y1 - 12], [sx(5) + 5, sy(Math.min(10, valor(k, 5)))], { curva: 0.04 });
+      }
       return { alto: chico ? py + 2 * cada + 36 : y1 + 50, svg: s };
     },
     leyenda: [[C.azul, "Zona rural"], [C.ocre, "Zona urbana"], [C.magenta, "Diferencia entre zonas"]],

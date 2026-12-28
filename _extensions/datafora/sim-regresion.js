@@ -154,6 +154,7 @@
       s += capa(av === undefined ? 0 : tramo(av, 1, 1.1) * (1 - medias), linea(sx(a), sy(y(a)), mezcla(sx(a), sx(b), lleva), sy(y(a)), C.tinta, 2) + linea(sx(b), sy(y(a)), sx(b), mezcla(sy(y(a)), sy(y(b)), baja), C.tinta, 2) +
         capa(lleva * cambio, texto((sx(a) + sx(b)) / 2, sy(y(a)) - 8, e.x === "km" ? "1 km" : "1000 m", "middle", 'font-weight="600"')) +
         capa(baja, texto(sx(b) + 7, (sy(y(a)) + sy(y(b))) / 2 + 4, `\u2212${num(-d.pendiente * d.fx, decimalesPendiente({ pendiente: d.pendiente * d.fx }))}`, "start", 'font-weight="600"')));
+      if (av === undefined) s += apunte(`la pendiente: cuánto baja\nel precio por cada ${this.compacto && e.x === "km" ? "km" : DIST_U[e.x][4]}`, [sx((this.compacto ? 1.95 : 2.7) * d.fx), y0 + 34], [sx(3.4 * d.fx), sy(y(3.4 * d.fx)) - 3], { curva: -0.12 });
       return { alto, svg: s };
     },
     cifras(e, d) { return [["Pendiente (\u03b2)", num(d.pendiente, decimalesPendiente(d)), C.magenta], ["Correlación (<i>r</i>)", num(d.r, 2), C.azul]]; },
@@ -299,6 +300,11 @@
       }
       q += capa(verPlano, plano) + viviendas.filter((x) => x.delante).map((x) => x.svg).join("") + rotulos.join("");
       this.g = { s };
+      if (av === undefined && !this.compacto && !fija) {
+        // La esquina del plano más cercana a la nota
+        const esquina = [[0, 0], [KM_MAX, 0], [KM_MAX, TIENDAS_MAX], [0, TIENDAS_MAX]].map(([km, t]) => sobre(mezcla(2.2, km, 0.85), mezcla(5, t, 0.85))).sort((a, b) => (b[0] - 0.6 * b[1]) - (a[0] - 0.6 * a[1]))[0];
+        q += apunte("el plano da el precio\nesperado de cada vivienda", [W - 172, 24], esquina, { curva: 0.12 });
+      }
       return { alto, svg: q };
     },
     arrastre: {

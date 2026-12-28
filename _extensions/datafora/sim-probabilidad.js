@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, trazos, tinte, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, trazos, tinte, intervalos, apunte } = window.Datafora;
 
   // Ley de los grandes números ------------------------------------------------------
   const DADO = { justo: [1, 1, 1, 1, 1, 1].map((v) => v / 6), trucado: [0.15, 0.15, 0.25, 0.15, 0.15, 0.15] };
@@ -112,6 +112,10 @@
       agregar(e.total - 1);
       const vistos = pts.slice(0, Math.max(1, Math.ceil(verLinea * pts.length)));
       s += capa(verLinea > 0 ? 1 : 0, camino(vistos, C.magenta, 2) + punto(...vistos[vistos.length - 1], 5, C.magenta));
+      if (av === undefined && !chico) {
+        const [ux, uy] = pts[pts.length - 1], mucho = e.total >= 1000;
+        s += apunte(mucho ? "con tantos lanzamientos\nya casi no varía" : "con más lanzamientos\nse acerca a esta línea", [x1 - 2, y0 + 18], mucho ? [ux - 4, uy - 8] : [mezcla(x0, x1, 0.86), sy(teorica) - 3], { ancla: "end", curva: 0.12 });
+      }
       return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${capa(1, barras)}${capa(mezcla(0.35, 1, tramo(av ?? 9, 1, 1.3)), s)}</g>` };
     },
     leyenda: [[C.tinta, "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
@@ -213,6 +217,10 @@
       } else {
         const parte = (titulo, v, color, op) => { const f = texto(4, y, titulo, "start", 'font-weight="600"') + barra(4, y + 9, W - 8, 13, PALIDO.no) + barra(4, y + 9, (W - 8) * v / HOGARES, 13, color) + texto(4, y + 40, `${num(v)} de ${num(HOGARES)} (${pct(v / HOGARES)})`); y += chico ? 66 : 68; return capa(op, f); };
         s += parte("Hogares en pobreza extrema", d.pobres, C.magenta, ver) + parte("Hogares identificados", d.identificados, C.tinta2, av === undefined ? 1 : 0);
+      }
+      if (av === undefined && !chico && modo === "resultado") {
+        const fin = 4 + (W - 8) * d.inversa;
+        if (d.vp < d.fp && fin > 176) s += apunte("solo esta parte está en pobreza extrema", [fin + 44, y0 + celda * filas + 27], [fin - 14, y0 + celda * filas + 34], { curva: 0.1 });
       }
       return { alto: Math.ceil(y - 20), svg: s };
     },
@@ -359,6 +367,12 @@
       if (def.discreta) this.g = null;
       const xm = medida ? dentro(d.media) : x0, der = xm > (x0 + x1) / 2;
       s += capa(medida, linea(xm, y0 - 8, xm, y1, C.tinta, 1.8, 'stroke-dasharray="4 3"') + texto(xm + (der ? -6 : 6), y0 - 2, `Media: ${num(d.media, 2)}`, der ? "end" : "start", 'font-weight="600"'));
+      if (!guiado && !this.compacto) {
+        // La nota va al lado que la distribución deja libre
+        const medio = (mn + mx) / 2, centro = Number.isFinite(d.media) ? d.media : medio, der = centro < medio + 0.001 * (mx - mn) && !(def.discreta && e.dist === "binomial" && centro > 0.4 * mx), a = def.discreta ? Math.ceil(e.a) : mezcla(e.a, e.b, 0.12), b = def.discreta ? Math.floor(e.b) : mezcla(e.b, e.a, 0.12), v = Math.max(mn, Math.min(mx, der ? b : a));
+        const hy = sy(Math.min(sy.dominio[1], f(v))), t = "la zona resaltada es la\nprobabilidad del rango";
+        if (e.b > e.a && e.dist !== "uniforme" && y1 - hy > 12) s += der ? apunte(t, [x1 - 4, y0 + (def.referencia ? 44 : 22)], [sx(v) + 2, hy + 6], { ancla: "end", curva: -0.18 }) : apunte(t, [x0 + 14, y0 + 22], [sx(v) - 2, hy + 6], { curva: 0.18 });
+      }
       return { alto, svg: s };
     },
     arrastre: {
@@ -464,6 +478,11 @@
           texto(Math.max(34, Math.min(W - 34, sx(e.x))), y0 - 12, `z = ${num(d.z, 2)}`, "middle", 'font-weight="600"'));
       }
       this.g = { sx, y1 };
+      if (!guiado && !this.compacto) {
+        const enX = e.zona === "x", izq = sx(e.m - 0.9 * e.s) > 206, z = izq ? -0.75 : 0.75, t = enX ? "z: cuántas desviaciones\nse aleja de la media" : "la mayoría de los valores\nestá cerca de la media";
+        const hacia = enX ? [sx(e.x) + (izq ? -28 : 28), y0 - 14] : [sx(e.m + z * e.s), sv(f(e.m + z * e.s))];
+        if (!enX || (izq ? sx(e.x) > 250 : sx(e.x) < W - 250)) s += apunte(t, [izq ? x0 + 2 : x1 - 2, y0 + (enX ? 24 : 34)], hacia, { ancla: izq ? "start" : "end", curva: izq ? 0.15 : -0.15 });
+      }
       return { alto, svg: s };
     },
     arrastre: {

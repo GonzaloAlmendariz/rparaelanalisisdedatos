@@ -209,7 +209,7 @@
     function abrirModo(nuevo, enfocar) {
       if (nuevo === modo) return;
       cortar();
-      modo = nuevo;
+      caja.dataset.modo = modo = nuevo;
       paso = -1;
       pestanas.querySelectorAll("button").forEach((b) => {
         const si = b.dataset.modo === modo;
