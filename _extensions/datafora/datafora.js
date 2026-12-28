@@ -158,7 +158,13 @@
     const pre = crear("pre"), copiar = crear("button", "df-boton", "Copiar");
     copiar.type = "button";
     const archivo = crear("div", "df-archivo");
-    codigo.append(pre, copiar, archivo);
+    // Cuando el código no cabe en su columna, un botón lo muestra entero
+    const ampliar = crear("button", "df-boton df-ampliar", "Ver todo el código");
+    let entero = false;
+    ampliar.type = "button";
+    ampliar.hidden = true;
+    ampliar.addEventListener("click", () => { entero = !entero; acomodar(); ampliar.focus({ preventScroll: true }); });
+    codigo.append(pre, copiar, ampliar, archivo);
     codigo.dataset.ayuda = "codigo";
     caja.append(cabeza, cuerpo, aviso);
     const filaFinal = crear("div", "df-base");
@@ -190,7 +196,11 @@
       // Un código algo más largo que el espacio se muestra entero. Uno mucho más largo se desplaza dentro de su hoja
       pre.style.maxHeight = "";
       pre.classList.remove("df-corrido");
-      if (cabe && codigo.open && codigo.offsetHeight > espacio + (lugar === 3 ? 60 : 110)) {
+      ampliar.hidden = true;
+      const largo = cabe && codigo.open && codigo.offsetHeight > espacio + (lugar === 3 ? 60 : 110);
+      ampliar.hidden = !largo;
+      ampliar.textContent = entero ? "Ver menos código" : "Ver todo el código";
+      if (largo && !entero) {
         pre.classList.add("df-corrido");
         pre.style.maxHeight = `${Math.max(120, Math.round(espacio - (codigo.offsetHeight - pre.offsetHeight)))}px`;
       }

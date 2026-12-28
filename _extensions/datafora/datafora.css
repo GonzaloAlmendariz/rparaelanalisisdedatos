@@ -339,6 +339,7 @@ main.content .datafora .df-reto-tipo, .datafora .df-reto-tipo { margin-bottom: 4
 .datafora .df-archivo .df-boton { background: var(--df-fondo); }
 .df-archivo .df-boton { display: inline-flex; align-items: center; text-decoration: none; }
 .df-codigo:not([open]) > .df-boton { display: none; }
+.datafora .df-codigo > .df-ampliar { position: static; margin: 4px 14px 14px; }
 
 .datafora :focus-visible, .datafora-panel :focus-visible, .df-opciones input:focus-visible + span { outline: 2px solid #3d4eb0; outline-offset: 2px; }
 .df-opciones input:focus-visible + span { outline-offset: 1px; }
