@@ -696,7 +696,7 @@
     "intervalos-confianza": "IC margen de error nivel de confianza cobertura",
     "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba",
     "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
-    "comparar-medias": "prueba t Student Welch t.test dos grupos independientes",
+    "comparar-medias": "prueba t Student Welch t.test dos grupos independientes tamaño del efecto d de Cohen",
     varianzas: "homogeneidad homocedasticidad Levene leveneTest var.equal t.test supuestos error tipo I Student",
     "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia",
     "muestras-relacionadas": "pareadas apareadas dependientes prueba t antes después t.test paired",

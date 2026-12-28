@@ -172,6 +172,11 @@ for (const [baja, alta] of [[50, 70], [45, 80], [60, 65], [55, 75]]) {
   d.tabla.forEach((f, i) => f.forEach((n, j) => probar(`${t}t[${i + 1}, ${j + 1}]`, n)));
   probar(`${t}prop.table(t)[3, 2]`, d.n / d.entre.total); probar(`${t}prop.table(t, 1)[3, 2]`, d.n / d.entre.fila); probar(`${t}prop.table(t, 2)[3, 2]`, d.n / d.entre.columna);
 }
+// Tamaño del efecto en la comparación de medias
+for (const caso of [{}, { dif: 0.5, n: 500 }, { dif: 5, de: 1.4, n: 5 }]) {
+  const d = calcular("comparar-medias", { ...caso, ver: "efecto" }), t = `h = c(${d.hombres}); m = c(${d.mujeres}); `;
+  probar(`${t}(mean(h) - mean(m)) / sqrt((var(h) + var(m)) / 2)`, d.cohen); probar(`${t}pnorm((mean(h) - mean(m)) / sqrt(var(h) + var(m)))`, d.supera); probar(`${t}t.test(h, m)$p.value`, d.p);
+}
 // Prueba t clásica y de Welch en el estudio a la vista
 for (const caso of [{}, { na: 45, nb: 10, semilla: 3 }, { na: 5, nb: 60, da: 4, db: 20 }]) {
   const d = calcular("varianzas", caso), datos = `c(${d.a}), c(${d.b})`;

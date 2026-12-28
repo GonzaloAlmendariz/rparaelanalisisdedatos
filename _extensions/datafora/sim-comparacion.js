@@ -2,33 +2,44 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, quieta, tinte, intervalos } = window.Datafora;
 
   const D = window.DataforaDatos;
 
   // Comparación de dos medias ------------------------------------------------------------------------
-  const RUIDO = (() => { const u = E.azar(77); return [0, 1].map(() => Array.from({ length: 100 }, () => E.rnorm(u))); })();
-  const DISPERSO = (() => { const u = E.azar(5); return Array.from({ length: 200 }, () => u() - 0.5); })();
+  // Las primeras 100 personas de cada grupo son siempre las mismas, sin importar cuántas se agreguen después
+  const TOPE_GRUPO = 500;
+  const RUIDO = (() => {
+    const u = E.azar(77), base = [0, 1].map(() => Array.from({ length: 100 }, () => E.rnorm(u)));
+    return base.map((z) => z.concat(Array.from({ length: TOPE_GRUPO - 100 }, () => E.rnorm(u))));
+  })();
+  const DISPERSO = (() => { const u = E.azar(5); return Array.from({ length: 2 * TOPE_GRUPO }, () => u() - 0.5); })();
+  const EFECTO = (e) => e.ver === "efecto";
   SIMS["comparar-medias"] = {
-    estado: { dif: 1.5, de: 3, n: 20 },
+    estado: { dif: 1.5, de: 3, n: 20, ver: "azar" },
     controles: [
       { tipo: "rango", k: "dif", nombre: "Diferencia entre las medias (horas)", min: 0, max: 5, paso: 0.1, fmt: (v) => num(v, 1) },
       { tipo: "rango", k: "de", nombre: "Desviación estándar de cada grupo", min: 1, max: 5, paso: 0.1, fmt: (v) => num(v, 1) },
-      { tipo: "rango", k: "n", nombre: "Personas por grupo (<i>n</i>)", min: 5, max: 100, paso: 5 },
+      { tipo: "rango", k: "n", nombre: "Personas por grupo (<i>n</i>)", min: 5, max: TOPE_GRUPO, paso: 5 },
+      { tipo: "opciones", k: "ver", nombre: "Gráfico inferior", ops: [["azar", "Prueba\u00a0<i>t</i>"], ["efecto", "Tamaño del efecto"]] },
       { tipo: "acciones", ops: [["Usar datos del capítulo", (e, a) => a.llevar({ dif: 3.6, de: 2.4, n: 100 })]] },
     ],
     calcular(e) {
       // Las muestras tienen exactamente la media y la desviación elegidas
       const n = Math.round(e.n), [zm, zh] = RUIDO.map((r) => E.estandarizar(r.slice(0, n)));
       const mujeres = zm.map((z) => 12 + e.de * z), hombres = zh.map((z) => 12 + e.dif + e.de * z);
-      return { n, mujeres, hombres, ...E.pruebaT(hombres, mujeres), critico: E.qt(0.975, 2 * n - 2) };
+      return { n, mujeres, hombres, ...E.pruebaT(hombres, mujeres), critico: E.qt(0.975, 2 * n - 2),
+        // Diferencia en desviaciones estándar, y probabilidad de que un hombre al azar supere a una mujer al azar
+        cohen: e.dif / e.de, supera: E.pnorm(e.dif / e.de / Math.SQRT2) };
     },
+    preparar: (e, av) => ({ ...e, ver: av > 5 ? "efecto" : "azar" }),
     pasos: [
       { titulo: "Los dos grupos", texto: (e, d) => `Cada punto es una persona y su posición indica las horas de ocio por semana. Hay ${d.n} mujeres y ${d.n} hombres.` },
       { titulo: "La diferencia observada", texto: (e) => `La media de los hombres supera a la de las mujeres en ${num(e.dif, 1)} horas. Falta saber si una diferencia así podría deberse solo al azar del muestreo.` },
       { titulo: "La hipótesis nula", texto: (e, d) => `Si en la población no hubiera diferencia, muestras como estas darían diferencias alrededor de 0. El ancho de la curva es el error estándar (${num(d.ee, 2)} horas): crece con la dispersión y disminuye con más personas.` },
       { titulo: "La comparación", texto: (e, d) => `La diferencia observada está a ${num(d.t, 2)} errores estándar de 0. Ese es el estadístico <i>t</i>.` },
       { titulo: "La decisión", texto: (e, d) => `Con un \u03b1 de 5\u00a0%, se rechaza H\u2080 si <i>t</i> pasa de ${num(d.critico, 2)} en cualquier sentido. Aquí ${d.p <= 0.05 ? "se rechaza" : "no se rechaza"}.` },
+      { titulo: "El tamaño del efecto", texto: (e, d) => `El valor p depende también de cuántas personas hay. Para juzgar el tamaño, la diferencia se compara con la dispersión de los grupos: ${num(e.dif, 1)} horas son ${num(d.cohen, 2)} desviaciones estándar.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
@@ -37,7 +48,10 @@
       [["Mujeres", d.mujeres, 12, C.azul], ["Hombres", d.hombres, 12 + e.dif, C.petroleo]].forEach(([nombre, v, m, color], g) => {
         const y = (chico ? 40 : 48) + g * (alto + (chico ? 18 : 22));
         s += texto(2, y - alto / 2 - 2, `${nombre}<tspan font-weight="400" dx="8" opacity="${P(p(1))}">Media: ${num(m, 1)}</tspan>`, "start", 'font-weight="600"') + linea(x0, y + alto / 2 - 6, x1, y + alto / 2 - 6, C.suave);
-        s += capa(p(0), v.map((x, i) => (x > 0 && x < 28 ? punto(sx(x), y + DISPERSO[i + 100 * g] * (alto - 22), 3.8, color, 'fill-opacity="0.55" stroke="#fff" stroke-width="0.6"') : "")).join(""));
+        // Con más de 100 personas, los puntos se dibujan juntos en pocas piezas
+        const lugar = (i) => y + DISPERSO[i < 100 ? i + 100 * g : i + 100 + (TOPE_GRUPO - 100) * g] * (alto - 22), dentro = (x) => x > 0 && x < 28;
+        s += capa(p(0), d.n <= 100 ? v.map((x, i) => (dentro(x) ? punto(sx(x), lugar(i), 3.8, color, 'fill-opacity="0.55" stroke="#fff" stroke-width="0.6"') : "")).join("")
+          : [0, 1, 2, 3, 4, 5].map((k) => trazos(v.map((x, i) => (i % 6 === k && dentro(x) ? `M${P(sx(x))} ${P(lugar(i))}h0.01` : "")).join(""), color, 5.2, 0.5)).join(""));
         s += capa(p(1), linea(sx(m), y - riel, sx(m), y + riel, C.tinta, 3.5, 'stroke-linecap="round"'));
       });
       const yd = chico ? 130 : 165;
@@ -46,6 +60,16 @@
       // Diferencias que daría el azar, con la misma escala de horas
       const y0 = yd + (chico ? 80 : 82), y1 = y0 + (chico ? 80 : 116), mitad = 14, s2 = escala(-mitad, mitad, x0, x1), gl = 2 * d.n - 2;
       const f = (x) => E.dt(x / d.ee, gl), sy = escala(0, f(0) * 1.05, y1, y0), c = d.critico * d.ee;
+      if (EFECTO(e)) {
+        // Las dos distribuciones estimadas, en la misma escala de horas que los puntos
+        const ver = av === undefined ? 1 : tramo(av, 5, 5.6), g = (m) => (x) => E.dnorm(x, m, e.de), sg = escala(0, E.dnorm(0, 0, e.de) * 1.3, y1, y0), m = 12, h = 12 + e.dif, techo = sg(E.dnorm(0, 0, e.de)), fin = av === undefined ? 1 : tramo(av, 5.6, 6);
+        s += texto(2, y0 - 10, "Distribución de las horas en cada grupo", "start", 'class="df-eje"');
+        s += capa(ver, area(g(m), sx, sg, 0, 28, C.azul, 0.28) + area(g(h), sx, sg, 0, 28, C.petroleo, 0.28) + camino(curva(g(m), sx, sg, 0, 28, 300), C.azul, 2.2) + camino(curva(g(h), sx, sg, 0, 28, 300), C.petroleo, 2.2) +
+          linea(sx(m), y1, sx(m), techo, C.azul, 1.6, 'stroke-dasharray="4 4"') + linea(sx(h), y1, sx(h), techo, C.petroleo, 1.6, 'stroke-dasharray="4 4"'));
+        s += ejeX(sx, y1, "Horas de ocio por semana");
+        s += capa(fin, linea(sx(m), techo - 8, sx(h), techo - 8, C.magenta, 4) + texto(chico ? sx(m) - 8 : sx(h) + 10, techo - 3, `${num(d.cohen, 2)} ${chico ? "desv. estándar" : "desviaciones estándar"}`, chico ? "end" : "start", 'font-weight="600"'));
+        return { alto: y1 + 46, svg: s };
+      }
       s += texto(2, y0 - 10, "Diferencias si H\u2080 es cierta", "start", 'class="df-eje"');
       s += capa(p(2), area(f, s2, sy, -mitad, mitad, C.gris, 0.45) + camino(curva(f, s2, sy, -mitad, mitad, 500), C.tinta2, 2));
       s += capa(p(4), area(f, s2, sy, c, mitad, C.magenta, 0.75) + area(f, s2, sy, -mitad, -c, C.magenta, 0.75) +
@@ -55,16 +79,21 @@
         texto(s2(e.dif) + 8, y0 + 6, `Observada: ${num(e.dif, 1)}`, "start", 'font-weight="600"'));
       return { alto: y1 + 46, svg: s };
     },
-    leyenda: [[C.gris, "Diferencias que daría el azar"], [C.magenta, "Zona de rechazo (\u03b1 = 5\u00a0%)"]],
-    cifras: (e, d) => [["Diferencia", num(e.dif, 1)], ["Error estándar", num(d.ee, 2)], ["Estadístico <i>t</i>", num(d.t, 2)],
-      ["Valor p", valorP(d.p), C.magenta]],
+    leyenda: (e) => (EFECTO(e) ? [[C.azul, "Mujeres"], [C.petroleo, "Hombres"], [C.magenta, "Diferencia entre las medias"]] : [[C.gris, "Diferencias que daría el azar"], [C.magenta, "Zona de rechazo (\u03b1 = 5\u00a0%)"]]),
+    cifras: (e, d) => (EFECTO(e) ? [["Diferencia", num(e.dif, 1)], ["Desviación estándar", num(e.de, 1)], ["<i>d</i> de Cohen", num(d.cohen, 2), C.magenta], ["Valor p", valorP(d.p)]]
+      : [["Diferencia", num(e.dif, 1)], ["Error estándar", num(d.ee, 2)], ["Estadístico <i>t</i>", num(d.t, 2)], ["Valor p", valorP(d.p), C.magenta]]),
     lectura(e, d) {
+      if (EFECTO(e)) {
+        if (e.dif === 0) return "Las dos muestras tienen la misma media: la diferencia es de 0 desviaciones estándar.";
+        const casos = Math.round(100 * d.supera);
+        return `La diferencia equivale a ${num(d.cohen, 2)} desviaciones estándar, una medida que se llama <i>d</i> de Cohen y no depende de cuántas personas hay. Si se eligen al azar un hombre y una mujer, él tiene más horas de ocio en ${casos} de cada 100 casos. Sin diferencia serían 50.${d.p <= 0.05 && d.cohen < 0.3 ? " Es una diferencia pequeña, aunque el valor p la señale como significativa." : ""}`;
+      }
       const ic = `El intervalo de confianza de 95\u00a0% para la diferencia va de ${num(d.desde, 1)} a ${num(d.hasta, 1)} horas`;
       if (e.dif === 0) return `Las dos muestras tienen la misma media, así que el valor p es 1. ${ic} e incluye el 0.`;
       return d.p <= 0.05 ? `Se rechaza H\u2080: una diferencia así sería poco frecuente si en la población no hubiera ninguna. ${ic} y no incluye el 0.`
         : `No se rechaza H\u2080: el azar del muestreo basta para explicar una diferencia como esta. ${ic} e incluye el 0.`;
     },
-    codigo: (e, d) => `# Dos muestras con la media y la desviación elegidas\nz1 = scale(rnorm(${d.n}))[, 1]\nz2 = scale(rnorm(${d.n}))[, 1]\nmujeres = 12 + ${num(e.de, 1)} * z1\nhombres = ${num(12 + e.dif, 1)} + ${num(e.de, 1)} * z2\n\nt.test(hombres, mujeres)`,
+    codigo: (e, d) => `# Dos muestras con la media y la desviación elegidas\nz1 = scale(rnorm(${d.n}))[, 1]\nz2 = scale(rnorm(${d.n}))[, 1]\nmujeres = 12 + ${num(e.de, 1)} * z1\nhombres = ${num(12 + e.dif, 1)} + ${num(e.de, 1)} * z2\n\n${EFECTO(e) ? "# d de Cohen: la diferencia dividida entre la desviación estándar combinada\nde = sqrt((var(hombres) + var(mujeres)) / 2)\nd = (mean(hombres) - mean(mujeres)) / de\nd\n\n# Probabilidad de que un hombre elegido al azar tenga más horas que una mujer\npnorm(d / sqrt(2))" : "t.test(hombres, mujeres)"}`,
     pie: "Los datos son simulados. El botón Usar datos del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
   };
 
