@@ -1808,7 +1808,7 @@ Veámoslo con una encuesta real. *High School and Beyond* evaluó en 1982 a estu
 
 ```{r}
 colegios = nlme::MathAchSchool %>% 
-  # transmute() crea columnas como mutate(), pero conserva solo las que nombramos
+  # transmute() crea columnas y conserva solo esas
   transmute(colegio = as.character(School),
             tipo = factor(Sector, labels = c("Público", "Católico")))
 

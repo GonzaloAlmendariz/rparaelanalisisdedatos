@@ -340,7 +340,7 @@ La esperanza de vida y la mortalidad infantil tienen una correlación de 0.94. E
 
 ```{r}
 pesos = indices %>% 
-  # transmute() crea columnas como mutate(), pero conserva solo las que nombramos
+  # transmute() crea columnas y conserva solo esas
   transmute(
     pais,
     iguales = rank(-indice),
