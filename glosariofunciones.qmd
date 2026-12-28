@@ -840,15 +840,15 @@ resumen_educacion
 
 Puedes realizar varias operaciones en una sola secuencia. Por ejemplo:
 
-**Filtrar adultos, calcular satisfacción promedio por rango de edad y ordenar resultados.**
+**Clasificar por rango de edad, calcular la satisfacción promedio y ordenar los resultados.**
 
 ```{r}
-# Filtrar, agrupar y ordenar
+# Clasificar, agrupar y ordenar
 encuesta %>%
 # Personas menores o iguales a 30 como "Jovenes"
   mutate(RangoEdad = 
            ifelse(Edad <= 30, "Joven", "Adulto")) %>%
-# Agrupar por género
+# Agrupar por rango de edad
       group_by(RangoEdad) %>%   
 # Calcular métricas resumidas
       summarise(             
@@ -954,7 +954,7 @@ Hay algunos argumentos generales que pueden usarse en la mayoría de gráficos
 
 | **Argumento** | **Descripción** |
 |---------------|---------------------------------------------------|
-| `color`       | Color del borde de elementos gráficos             |
+| `color`       | Color de puntos, líneas y bordes                  |
 | `fill`        | Color de relleno en elementos como barras o áreas |
 | `alpha`       | Nivel de transparencia (0 a 1)                    |
 | `size`        | Tamaño de puntos o texto                          |
@@ -1246,7 +1246,7 @@ ggplot(gm_07, aes(x = continent,
 library(viridis)
 ```
 
-Tema 'plasma':
+Paleta 'plasma':
 
 ```{r}
 #| label: fig-viridis-plasma
@@ -1263,7 +1263,7 @@ ggplot(gm_07, aes(x = lifeExp,
        y = "Número de países")
 ```
 
-Tema 'cividis':
+Paleta 'cividis':
 
 ```{r}
 #| label: fig-viridis-cividis
