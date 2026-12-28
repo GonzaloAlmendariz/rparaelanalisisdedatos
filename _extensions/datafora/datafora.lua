@@ -410,7 +410,7 @@ local function panel_web()
   local lista = {}
   for _, s in ipairs(SIMULACIONES) do
     lista[#lista + 1] = { id = s.id, titulo = s.titulo, capitulo = s.capitulo,
-      resumen = s.resumen, imagen = s.imagen, enlace = s.pagina .. ".html" .. (colocada(s) and "#datafora-" .. s.id or ""), ejemplos = ejemplos(s) }
+      resumen = s.resumen, imagen = s.imagen, enlace = colocada(s) and s.pagina .. ".html#datafora-" .. s.id or nil, ejemplos = ejemplos(s) }
   end
   return pandoc.RawBlock("html",
     '<div class="datafora-panel"><script type="application/json">' .. quarto.json.encode(lista) ..
