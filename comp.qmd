@@ -1056,7 +1056,7 @@ Hay que considerar otra explicación cuando los participantes se eligen por sus 
 
 {{< datafora regresion-media >}}
 
-Su promedio sube de 33.8 a 39.8 puntos. Una parte de esos puntajes fue baja por circunstancias de ese día, como el cansancio, que no se repiten en el segundo examen. Este cambio se llama **regresión a la media**, y con los puntajes más altos ocurre en sentido contrario. Para separarlo del efecto de un programa, la mitad de los elegidos, tomada al azar, puede quedar sin participar. Si el programa sube la nota 5 puntos, el grupo que participa mejora 11.2 puntos y el otro, 5.8. **La diferencia entre los dos cambios, 5.4 puntos, es la que estima el efecto del programa.**
+Su promedio sube de 33.8 a 39.8 puntos. Una parte de esos puntajes fue baja por circunstancias de ese día, como el cansancio, que no se repiten en el segundo examen. Este cambio se llama **regresión a la media** [@barnett2005regression], y con los puntajes más altos ocurre en sentido contrario. Para separarlo del efecto de un programa, la mitad de los elegidos, tomada al azar, puede quedar sin participar. Si el programa sube la nota 5 puntos, el grupo que participa mejora 11.2 puntos y el otro, 5.8. **La diferencia entre los dos cambios, 5.4 puntos, es la que estima el efecto del programa.**
 
 ¿Qué pasaría si olvidamos que son los mismos estudiantes? En la siguiente simulación están sus puntajes. Cambia la prueba de *Relacionadas* a *Independientes* y compara el error estándar.
 
@@ -1555,7 +1555,7 @@ El tamaño del efecto que informa un estudio también depende de cuántas person
 
 {{< datafora efecto-estudios >}}
 
-El promedio de los mil estudios es de 1.0 hora, como en la población. Solo 161 obtienen un valor p menor que 0.05, y el promedio de esos es de 2.3 horas. Ocurre porque, con tan pocas personas, una diferencia de 1 hora no alcanza para que el resultado sea significativo. Con 150 personas por grupo, el promedio de los significativos baja a 1.1 horas. **Un resultado significativo de un estudio pequeño suele exagerar el tamaño del efecto**, y conviene tenerlo en cuenta al leer un estudio o al planificar otro a partir de él.
+El promedio de los mil estudios es de 1.0 hora, como en la población. Solo 161 obtienen un valor p menor que 0.05, y el promedio de esos es de 2.3 horas. Ocurre porque, con tan pocas personas, una diferencia de 1 hora no alcanza para que el resultado sea significativo. Con 150 personas por grupo, el promedio de los significativos baja a 1.1 horas. **Un resultado significativo de un estudio pequeño suele exagerar el tamaño del efecto** [@gelman2014beyond], y conviene tenerlo en cuenta al leer un estudio o al planificar otro a partir de él.
 
 La @tbl-tamano-efecto reúne las medidas de esta sección.
 
