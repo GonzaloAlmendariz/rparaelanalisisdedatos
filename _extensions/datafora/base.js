@@ -131,10 +131,24 @@
     return partes.map((d) => trazos(d, C.azul, 2 * r, 0.62)).join("");
   }
 
+  // Nota escrita a mano con una flecha hacia lo que señala. "en" es el lugar de la primera línea y "hacia", el punto señalado.
+  // No sale en el PDF, donde la explicación está en el texto (.df-apunte en pruebas/vistas.js)
+  const LETRA_NOTA = 6.7, LINEA_NOTA = 20;
+  function apunte(t, en, hacia, { ancla = "start", curva = 0.22 } = {}) {
+    const lineas = t.split("\n"), ancho = LETRA_NOTA * Math.max(...lineas.map((l) => l.length)), [x, y] = en;
+    const izq = ancla === "end" ? x - ancho : ancla === "middle" ? x - ancho / 2 : x, der = izq + ancho, arriba = y - 15, abajo = y + LINEA_NOTA * (lineas.length - 1) + 5;
+    // La flecha sale del borde del texto más cercano a lo que señala
+    const [qx, qy] = hacia, dentro = qx > izq && qx < der, px = dentro ? mezcla(qx, (izq + der) / 2, 0.55) : qx < izq ? izq - 5 : der + 5, py = !dentro ? (arriba + abajo) / 2 : qy > y ? abajo + 3 : arriba - 3;
+    const dx = qx - px, dy = qy - py, largo = Math.hypot(dx, dy) || 1, cx = px + dx / 2 - dy * curva, cy = py + dy / 2 + dx * curva;
+    const giro = Math.atan2(qy - cy, qx - cx), fx = qx - 6 * Math.cos(giro), fy = qy - 6 * Math.sin(giro);
+    const punta = (a) => `M${P(fx - 8 * Math.cos(giro + a))} ${P(fy - 8 * Math.sin(giro + a))}L${P(fx)} ${P(fy)}`;
+    return `<g class="df-apunte">${largo < 16 ? "" : `<path d="M${P(px)} ${P(py)}Q${P(cx)} ${P(cy)} ${P(fx)} ${P(fy)}${punta(0.5)}${punta(-0.5)}" fill="none" stroke="${C.tinta}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`}<text x="${P(x)}" y="${P(y)}" text-anchor="${ancla}">${lineas.map((l, i) => (i ? `<tspan x="${P(x)}" dy="${LINEA_NOTA}">${l}</tspan>` : l)).join("")}</text></g>`;
+  }
+
   // Cada archivo de simulaciones agrega las suyas a SIMS
   // El código se puede copiar y ejecutar solo: incluye los paquetes que necesita
   const conPaquetes = (codigo) => (/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
 
   window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
-    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos };
+    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos, apunte };
 })();
