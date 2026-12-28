@@ -1885,6 +1885,63 @@
     pie: "Los datos son los de datos/gapminder.csv: 142 países en 2007 y, para la serie, el promedio de los países en cada año.",
   };
 
+  // División entre n - 1 -------------------------------------------------------------------------------------------
+  // Alturas de una población normal con media 170 y desviación estándar 10, como en el capítulo 5: su varianza es 100
+  const VARIAS = 20000, sumaDe = (v, c) => v.reduce((s, x) => s + (x - c) ** 2, 0);
+  SIMS["division-n-1"] = {
+    estado: { n: 4, semilla: 1 },
+    controles: [
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas (<i>n</i>)", min: 2, max: 40, paso: 1, fmt: (v) => num(v) },
+      { tipo: "acciones", ops: [["Tomar otra muestra", (e) => { e.semilla++; }]] },
+    ],
+    promedio(n) {
+      this.memoria = this.memoria || new Map();
+      if (!this.memoria.has(n)) {
+        const u = E.azar(n * 15485863 + 11); let total = 0;
+        for (let i = 0; i < VARIAS; i++) { let s = 0, c = 0; for (let j = 0; j < n; j++) { const x = 10 * E.rnorm(u); s += x; c += x * x; } total += c - s * s / n; }
+        this.memoria.set(n, total / VARIAS);
+      }
+      return this.memoria.get(n);
+    },
+    calcular(e) {
+      const u = E.azar(e.semilla * 86028121 + 17), v = Array.from({ length: e.n }, () => Math.max(141, Math.min(199, 170 + 10 * E.rnorm(u)))), m = E.media(v), propia = sumaDe(v, m), real = sumaDe(v, 170), media = this.promedio(e.n);
+      return { v, m, propia, real, conN: propia / e.n, conN1: propia / (e.n - 1), promN: media / e.n, promN1: media / (e.n - 1) };
+    },
+    preparar: (e, av) => ({ ...e, n: av <= 4 ? 4 : Math.round(mezcla(4, 30, tramo(av, 4, 4.9))) }),
+    pasos: [
+      { titulo: "La media de la muestra", texto: (e, d) => `La media de la población es 170 cm. Estas ${e.n} personas tienen una media de ${num(d.m, 1)}, y las distancias se miden desde ella.` },
+      { titulo: "Las distancias", texto: (e, d) => `La media de la muestra es el punto más cercano a sus propios datos. La suma de las distancias al cuadrado es ${num(d.propia)}. Medida desde 170, sería ${num(d.real)}.` },
+      { titulo: "División entre <i>n</i>", texto: (e, d) => `En la población, la varianza es 100. Con muchas muestras de ${e.n} personas, el promedio de las varianzas divididas entre <i>n</i> es ${num(d.promN, 1)}. Queda por debajo.` },
+      { titulo: "División entre <i>n</i> \u2212 1", texto: (e, d) => `Al dividir entre ${e.n - 1} en lugar de ${e.n}, el promedio es ${num(d.promN1, 1)}. La diferencia con la varianza de la población casi desaparece.` },
+      { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas, los dos promedios son parecidos: ${num(d.promN, 1)} y ${num(d.promN1, 1)}. La división importa sobre todo en muestras pequeñas.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = 10, x1 = W - 10, sx = escala(140, 200, x0, x1);
+      const y0 = chico ? 44 : 50, alto = chico ? 96 : 130, y1 = y0 + alto, r = Math.max(2.6, Math.min(chico ? 5 : 6.5, alto / e.n / 1.6)), xm = sx(d.m), xp = sx(170);
+      let s = "";
+      d.v.forEach((v, i) => { const y = y0 + (i + 0.5) * alto / e.n; s += capa(p(0.5, 1), linea(xm, y, mezcla(xm, sx(v), p(0.5, 1)), y, C.verde, Math.max(1.2, Math.min(3, r / 2)))); });
+      d.v.forEach((v, i) => { s += punto(sx(v), y0 + (i + 0.5) * alto / e.n, r, C.azul); });
+      const izq = d.m <= 170;
+      s += linea(xp, y0 - 14, xp, y1, C.tinta, 1.6, 'stroke-dasharray="5 4"') + linea(xm, y0 - 14, xm, y1, C.verde, 2.6);
+      s += texto(xp + (izq ? 4 : -4), y0 - 21, "Población: 170", izq ? "start" : "end", 'font-weight="600"') + texto(xm + (izq ? -4 : 4), y0 - 21, `Muestra: ${num(d.m, 1)}`, izq ? "end" : "start", 'font-weight="600"');
+      s += ejeX(sx, y1, "Altura (cm)", { lista: chico ? [150, 170, 190] : [150, 160, 170, 180, 190] });
+      // Promedio de las varianzas de muchas muestras
+      const by = y1 + (chico ? 78 : 88), cada = chico ? 42 : 46, sb = escala(0, 125, x0, x1), h = chico ? 14 : 17, yb = by + 2 * cada - 8;
+      s += capa(p(2, 2.4), texto(0, by - (chico ? 18 : 20), chico ? "Promedio de 20\u00a0000 varianzas" : "Promedio de las varianzas de 20\u00a0000 muestras", "start", 'class="df-eje"'));
+      [["Entre <tspan font-style=\"italic\">n</tspan>", d.promN, C.gris, p(2, 2.9)], ["Entre <tspan font-style=\"italic\">n</tspan> \u2212 1", d.promN1, C.magenta, p(3, 3.9)]].forEach(([n, v, c, t], i) => {
+        const y = by + i * cada; s += capa(t, texto(0, y + 4, `${n}: ${num(v, 1)}`, "start", 'font-weight="600"') + barra(x0, y + 11, (sb(v) - x0) * t, h, c, 'rx="3"'));
+      });
+      s += capa(p(2, 2.4), linea(sb(100), by, sb(100), yb, C.tinta, 1.6, 'stroke-dasharray="5 4"') + texto(sb(100), yb + 17, chico ? "Población: 100" : "Varianza de la población: 100", "middle", 'font-weight="600"'));
+      if (av === undefined && W > 600 && e.n < 7) s += apunte("falta esta parte", [sb(103), by + 8], [sb((d.promN + 100) / 2), by + 11 + h / 2], { curva: 0.2 });
+      return { alto: yb + 26, svg: s };
+    },
+    leyenda: () => [[C.verde, "Distancia a la media de la muestra", "solid"], [C.tinta, "Población", "dashed"]],
+    cifras: (e, d) => [["Varianza con <i>n</i>", num(d.conN, 1), C.gris], ["Varianza con <i>n</i>\u00a0\u2212\u00a01", num(d.conN1, 1), C.magenta], ["Desviación estándar", num(Math.sqrt(d.conN1), 1)]],
+    lectura: (e, d) => `En esta muestra, la suma de las distancias al cuadrado es ${num(d.propia)} desde su propia media y ${num(d.real)} desde la media de la población. La primera nunca es mayor, y por eso dividir entre <i>n</i> da en promedio una varianza menor que la real: ${num(d.promN, 1)} en lugar de 100.`,
+    codigo: (e) => `# Muchas muestras de una población con varianza 100\nn = ${e.n}\nvarianzas = replicate(20000, {\n  alturas = rnorm(n, mean = 170, sd = 10)\n  suma = sum((alturas - mean(alturas))^2)\n  c(con_n = suma / n, con_n_menos_1 = suma / (n - 1))\n})\nrowMeans(varianzas)\n\n# var() y sd() dividen entre n - 1\nalturas = rnorm(n, mean = 170, sd = 10)\nvar(alturas)\nsum((alturas - mean(alturas))^2) / (n - 1)`,
+    pie: "Las alturas son simuladas, de una población con media de 170 cm y desviación estándar de 10 cm.",
+  };
+
   // Puntos porcentuales y cambio relativo -------------------------------------------------------------------------
   const MIL = 1000, pctCorto = (v) => pct(v / 100, Math.abs(v - Math.round(v)) < 1e-6 ? 0 : 1), relativoCorto = (v) => pctCorto(Math.round(1000 * v) / 10), corto = (v) => num(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1);
   SIMS["cambio-porcentual"] = {

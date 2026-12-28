@@ -102,6 +102,14 @@
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
       porque: "Un valor muy bajo reduce la media y apenas cambia la mediana." },
   ];
+  R["division-n-1"] = [
+    { texto: "Se toman muchas muestras de 4 personas y en cada una la varianza se divide entre n. ¿Cómo es el promedio de esas varianzas?", ops: ["Menor que la varianza de la población", "Igual a la varianza de la población", "Mayor que la varianza de la población"], correcta: 0,
+      porque: "Las distancias se miden desde la media de la propia muestra, que siempre está cerca de sus datos. Con 4 personas, el promedio es unas tres cuartas partes de la varianza real." },
+    { texto: "Con 4 personas, encuentra una muestra cuya varianza con n \u2212 1 sea mayor que 200.", cumple: (e, d) => e.n === 4 && d.conN1 > 200,
+      porque: "Con tan pocas personas la varianza cambia mucho de una muestra a otra. Dividir entre n \u2212 1 corrige el promedio de muchas muestras, y cada una puede quedar lejos de 100." },
+    { texto: "Encuentra un número de personas con el que dividir entre n dé un promedio a menos de 5 puntos de la varianza de la población.", cumple: (e, d) => Math.abs(d.promN - 100) < 5,
+      porque: "Desde unas 20 personas, la diferencia entre dividir entre n y entre n \u2212 1 es menor que 5\u00a0%." },
+  ];
   R.percentiles = [
     { texto: "Una estudiante obtuvo un puntaje en el percentil 90 de su promoción. ¿Qué significa?", ops: ["Respondió bien el 90\u00a0% de las preguntas", "Superó a cerca del 90\u00a0% de la promoción", "Su puntaje fue 90"], correcta: 1,
       porque: "Un percentil indica la posición frente a los demás casos. Con el mismo percentil, el puntaje podría ser alto o bajo." },
@@ -585,6 +593,10 @@
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
     "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("division-n-1", { n: 4, semilla: 1 },
+    "Una muestra de 4 personas tiene una varianza de 37.1, calculada con n \u2212 1. La de la población es 100. Se concluye que dividir entre n \u2212 1 no corrige nada.",
+    ["La corrección se refiere al promedio de muchas muestras", VALIDA, "Había que dividir entre n"], 0,
+    "El promedio de 20\u00a0000 muestras de 4 personas es 99.6 con n \u2212 1 y 74.7 con n. Una sola muestra puede estar por encima o por debajo.", (e, d) => d.conN1.toFixed(1) === "37.1" && d.promN1.toFixed(1) === "99.6" && d.promN.toFixed(1) === "74.7");
   revision("percentiles", { datos: "veinte", max: 28, p: 50 },
     "Los 20 datos van de 1 a 28. Un informe usa el rango, de 27, para afirmar que los datos están muy dispersos.",
     ["El rango debería calcularse sin el dato más bajo", VALIDA, "El rango depende de un solo dato que está lejos de los demás"], 2,
@@ -825,6 +837,9 @@
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("division-n-1",
+    [null, "Compara la barra que divide entre n con la línea de la población.", "La media de la muestra es el punto más cercano a sus datos. Piensa si eso aumenta o reduce las distancias."],
+    [null, "Mira el promedio de las 20\u00a0000 muestras con cada división.", "Al dividir entre n, la varianza de esta muestra sería 27.9, más lejos de 100."]);
   pistas("percentiles",
     ["El percentil no cuenta respuestas correctas. Mira qué cambia en el gráfico al mover la línea.", null, "El percentil y el valor son dos números distintos. Compara las dos primeras cifras."],
     ["El dato más bajo está cerca de los demás. Mira el otro extremo.", "Mira dónde se concentran casi todos los puntos.", null]);

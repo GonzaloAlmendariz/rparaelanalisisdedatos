@@ -11,6 +11,7 @@
   "capas-ggplot": [["Datos, estética y geometría", {}], ["Con escala, color y etiquetas", {"log": true, "color": "continente", "etiquetas": true, "tema": "minimal"}]],
   "eleccion-grafico": [["Barras con la suma de cada continente", {"ver": "grupos"}], ["Cajas por continente", {"ver": "grupos", "grafico": "cajas"}]],
   "centro-dispersion": [["Ingreso de la persona 7: 2200", {}], ["Ingreso de la persona 7: 9000", {"x7": 9000}]],
+  "division-n-1": [["Muestras de 4 personas", {}], ["Muestras de 30 personas", {"n": 30}]],
   "percentiles": [["Percentil 90", {}], ["Un dato atípico", {"datos": "veinte", "max": 22, "p": 50}]],
   "histograma": [["Intervalos de 1 año", {"ancho": 1}], ["Intervalos de 20 años", {"ancho": 20}]],
   "correlacion": [["Sin el caso atípico", {}], ["Con el caso atípico", {"atipico": true}]],

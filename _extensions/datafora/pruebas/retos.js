@@ -21,6 +21,7 @@ const S = {"no-respuesta": [, { superior: 0.3, resto: 0.3 }, { ponderar: true, m
   "centro-dispersion": [,{x7:9000},{x1:0}],
   "asignacion-azar": [, { ver: "mil", efecto: 0, lectura: 4 }, { ver: "mil", lectura: 0 }],
   medicion: [, { fuera: 0, varia: 400, n: 200 }, { fuera: 700 }],
+  "division-n-1": [, { semilla: 3 }, { n: 30 }],
   percentiles: [, { p: 47 }, { datos: "veinte", max: 26 }],
   desigualdad: [, { h1: 1100, h2: 1100, h5: 2600 }, { h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }],
   "forma-distribucion": [, { datos: "dos" }, { extra: 8 }],

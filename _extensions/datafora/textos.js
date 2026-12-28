@@ -22,6 +22,7 @@
       "capas-ggplot": "Un gráfico de ggplot2 se construye sumando componentes, y cada uno tiene su función.",
       "eleccion-grafico": "El tipo y la cantidad de variables indican qué gráfico conviene usar.",
       "centro-dispersion": "Una sola persona con un ingreso muy alto mueve la media y casi no cambia la mediana.",
+      "division-n-1": "Los datos de una muestra están más cerca de su propia media que de la media de la población.",
       percentiles: "El percentil 90 es el valor que deja por debajo a nueve de cada diez casos.",
       desigualdad: "La curva de Lorenz muestra qué parte del ingreso recibe cada parte de la población. El coeficiente de Gini la resume en un número.",
       "forma-distribucion": "La asimetría indica hacia qué lado se alargan los datos. La curtosis, cuánto pesan los valores alejados.",

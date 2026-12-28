@@ -323,6 +323,12 @@ for (const n of [4, 5, 8, 20, 60]) for (const conf of [0.9, 0.95, 0.99]) {
   const d = calcular("distribucion-t", { n, conf }), q = 1 - (1 - conf) / 2;
   probar(`qt(${q}, ${n - 1})`, d.t); probar(`qnorm(${q})`, d.z); probar(`2 * pt(qnorm(${q}), ${n - 1}) - 1`, d.cubre);
 }
+// División entre n - 1: las dos varianzas de cada muestra. El promedio de muchas se compara con el valor exacto, con margen por el azar.
+for (const n of [2, 4, 10, 40]) for (const semilla of [1, 7]) {
+  const d = calcular("division-n-1", { n, semilla }), x = `x = c(${d.v}); `;
+  probar(`${x}var(x)`, d.conN1); probar(`${x}mean((x - mean(x))^2)`, d.conN); probar(`${x}sum((x - 170)^2)`, d.real);
+  if (Math.abs(d.promN1 - 100) > 2.5) throw new Error(`división entre n - 1: promedio ${d.promN1} con ${n} personas`);
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);
