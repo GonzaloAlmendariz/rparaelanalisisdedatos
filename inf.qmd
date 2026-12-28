@@ -76,7 +76,7 @@ Entre los métodos inferenciales que utilizamos están:
 fig_estimacion_contraste()
 ```
 
-Ambos métodos aprovechan la idea de la distribución muestral. Gracias al Teorema del Límite Central, sabemos que al recolectar los estadísticos de múltiples muestras estos siguen una distribución aproximadamente normal, bajo ciertas condiciones [@casella2024inference]. En este capítulo, exploraremos cómo aplicar estas técnicas para extraer conclusiones sobre una población basándonos en una muestra aleatoria representativa.
+Ambos métodos aprovechan la idea de la distribución muestral. Gracias al Teorema del Límite Central, sabemos que al recolectar los estadísticos de múltiples muestras estos siguen una distribución aproximadamente normal, bajo ciertas condiciones [@casella2024inference, sec. 5.5.3]. En este capítulo, exploraremos cómo aplicar estas técnicas para extraer conclusiones sobre una población basándonos en una muestra aleatoria representativa.
 
 ## Estimación
 
@@ -1347,7 +1347,7 @@ Las encuestas nacionales suelen seleccionar a las personas por etapas, por ejemp
 
 **Tamaño suficiente de la muestra**
 
-Recordarás que una muestra pequeña puede introducir una alta variabilidad en las estimaciones, lo que dificulta obtener resultados confiables. El Teorema del Límite Central (TLC) permite que la distribución muestral sea aproximadamente normal, pero esto solo es válido cuando el tamaño de la muestra es suficientemente grande. En general, se recomienda que ($n > 30$) para confiabilidad en análisis basados en el TLC. Ese número es una referencia y no un límite exacto: con datos casi simétricos puede bastar una muestra menor, y con datos muy asimétricos puede hacer falta una bastante mayor. Para proporciones, cada categoría debe tener al menos cinco observaciones para asegurar una buena aproximación, y algunos manuales piden diez [@cetinkaya2021modern]. Si el tamaño de la muestra es insuficiente, los resultados pueden ser demasiado inestables.
+Recordarás que una muestra pequeña puede introducir una alta variabilidad en las estimaciones, lo que dificulta obtener resultados confiables. El Teorema del Límite Central (TLC) permite que la distribución muestral sea aproximadamente normal, pero esto solo es válido cuando el tamaño de la muestra es suficientemente grande. En general, se recomienda que ($n > 30$) para confiabilidad en análisis basados en el TLC. Ese número es una referencia y no un límite exacto: con datos casi simétricos puede bastar una muestra menor, y con datos muy asimétricos puede hacer falta una bastante mayor. Para proporciones, cada categoría debe tener al menos cinco observaciones para asegurar una buena aproximación, y algunos manuales piden diez [@cetinkaya2021modern, cap. 16]. Si el tamaño de la muestra es insuficiente, los resultados pueden ser demasiado inestables.
 
 **Normalidad de la Distribución**
 
