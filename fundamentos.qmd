@@ -366,6 +366,12 @@ En la @fig-errores-encuesta, la muestra se eligió al azar y aun así las person
 
 Una tasa de respuesta alta ayuda, pero tampoco basta para confiar en una encuesta. En una revisión de 59 estudios, el porcentaje de personas que no respondió predijo mal el tamaño del sesgo [@groves2008impact]. Importa más saber quiénes no respondieron y si eso se relaciona con el tema. Por eso, al leer una encuesta conviene buscar en su ficha técnica cuatro datos: a qué población representa, cómo se eligió a las personas, cuántas de las elegidas respondieron y cómo se formularon las preguntas.
 
+La siguiente simulación muestra el error por no respuesta. En una muestra de 1000 personas elegidas al azar, el 59.5% aprueba la gestión de su municipalidad, pero quienes no tienen educación superior responden menos. Observa la estimación que se obtiene solo con las respuestas y después activa los **ponderadores**, que dan más peso a las respuestas del grupo que quedó con menos personas.
+
+{{< datafora no-respuesta >}}
+
+Sin ponderar, la estimación es de 51.5%, unos 8 puntos por debajo del valor de la población. Con los ponderadores vuelve a 59.5%, porque dentro de cada nivel educativo quienes no respondieron opinan igual que quienes sí. Si en cada grupo responden menos las personas que aprueban la gestión, la estimación ponderada queda en 47.9%. En una encuesta real no podríamos saber cuál de los dos casos ocurre, porque no conocemos la opinión de quienes no respondieron.
+
 ## Asociación y causalidad
 
 Buena parte de las preguntas de las ciencias sociales son sobre causas. ¿Un programa de tutorías mejora las notas? ¿Una campaña aumenta la participación electoral? Lo que observamos en los datos, en cambio, son **asociaciones**: dos variables que cambian juntas. Pasar de una asociación a una causa depende sobre todo de cómo se recogieron los datos, así que conviene pensarlo desde el diseño.

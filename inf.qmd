@@ -1273,11 +1273,17 @@ Hacen falta 388 personas en cada zona, 776 en total. ¿Y si la diferencia que in
 power.prop.test(p1 = 0.50, p2 = 0.55, power = 0.80)$n
 ```
 
-Ahora son 1565 por zona. **Detectar una diferencia de la mitad del tamaño requiere unas cuatro veces más personas.** Para comparar medias existe `power.t.test()`, que pide la diferencia (`delta`) y la desviación estándar (`sd`).
+Ahora son 1565 por zona. **Detectar una diferencia de la mitad del tamaño requiere unas cuatro veces más personas.** Para comparar medias existe `power.t.test()`, que pide la diferencia (`delta`) y la desviación estándar (`sd`). En la simulación {{< datafora ref comparar-medias n=65 ver=repetir >}} puedes ver qué obtendrían 1000 estudios iguales cuando la diferencia en la población es de 1.5 horas y la desviación estándar, de 3. Con 65 personas por grupo la detectan 801 estudios, y con 20, solo 321.
 
 ¿De dónde sale la diferencia que interesa detectar? No la decide la estadística. Es la menor diferencia que cambiaría una decisión o que tendría importancia para el tema que se estudia, y se apoya en estudios anteriores. Este cálculo se hace **antes** de recoger los datos. Calcular el poder después, con la diferencia que se obtuvo en la muestra, no aporta información nueva, porque ese resultado depende directamente del valor p [@hoenig2001abuse].
 
 Por último, la fórmula supone un muestreo aleatorio simple en el que todas las personas responden. En la práctica se añaden casos para compensar a quienes no contestan, y más todavía cuando se entrevista por conglomerados, porque las personas de un mismo barrio se parecen entre sí. Y ninguna fórmula corrige una muestra mal seleccionada, como vimos en el capítulo 1.
+
+La siguiente simulación reúne estos cálculos. Empieza con un margen de error de 3 puntos y una tasa de respuesta del 80%. Después sube a 1.5 el **efecto de diseño**, que indica por cuánto se multiplica la muestra cuando las personas se eligen por conglomerados.
+
+{{< datafora tamano-muestra >}}
+
+Para completar 1068 entrevistas hay que contactar a 1335 personas. Con un efecto de diseño de 1.5 se necesitan 1602 entrevistas y 2003 contactos, casi el doble de lo que indica la fórmula. La tasa de respuesta y el efecto de diseño suelen estimarse a partir de encuestas anteriores sobre la misma población.
 
 ## Supuestos en la inferencia
 
