@@ -24,6 +24,7 @@
   "chi-cuadrado": [["500 personas", {}], ["200 personas", {"n": 200}]],
   "bootstrap": [["12 personas, 1000 remuestras", {"total": 1000}], ["50 personas, 1000 remuestras", {"n": 50, "total": 1000}]],
   "permutacion": [["10 personas por grupo", {}], ["20 personas por grupo", {"n": 20}]],
+  "determinacion": [["Promedio y recta", {}], ["20 variables al azar", {"ver": "variables", "k": 20}]],
   "recta-regresion": [["Recta horizontal", {"ver": "cuadrados"}], ["Recta de mínimos cuadrados", {"ver": "cuadrados", "a": 13.902, "b": -2.1994}]],
   "correlacion-pendiente": [["Metros y 10 000 TWD", {}], ["Kilómetros y TWD", {"x": "km", "y": "uno"}]],
   "plano-regresion": [["Con 1 tienda cercana", {"fija": "tiendas", "tiendas": 1, "residuos": false}], ["Con 9 tiendas cercanas", {"fija": "tiendas", "tiendas": 9, "residuos": false}]],

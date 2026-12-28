@@ -220,6 +220,15 @@ for (const caso of [{}, { fuera: 0, varia: 450, n: 200 }]) {
   const d = calcular("medicion", caso), t = `v = c(${d.v}); `;
   probar(`${t}mean(v)`, d.media); probar(`${t}sd(v)`, d.de); probar(`${t}(cumsum(v) / seq_along(v))[8]`, d.acumulado[7]);
 }
+// Coeficiente de determinación: sumas de cuadrados, y R² con variables al azar
+for (const caso of [{}, { queda: 60 }, { max: 2.5 }, { queda: 25, max: 1.5 }]) {
+  const d = calcular("determinacion", caso), t = `x = c(${d.x}); y = c(${d.y}); m = lm(y ~ x); `;
+  probar(`${t}sum((y - mean(y))^2)`, d.sct); probar(`${t}sum(resid(m)^2)`, d.recta.sce); probar(`${t}summary(m)$r.squared`, d.r2); probar(`${t}coef(m)[[2]]`, d.recta.pendiente);
+}
+for (const [k, semilla] of [[1, 13], [20, 13], [25, 9]]) {
+  const d = calcular("determinacion", { ver: "variables", k, semilla }), t = `x = c(${d.x}); y = c(${d.y}); m = lm(y ~ x + matrix(c(${d.azar.slice(0, k).flat()}), nrow = 40)); `;
+  probar(`${t}summary(m)$r.squared`, d.total); probar(`${t}summary(m)$adj.r.squared`, d.ajustado);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
