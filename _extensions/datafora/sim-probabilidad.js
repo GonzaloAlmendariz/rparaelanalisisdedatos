@@ -523,7 +523,7 @@
   SIMS["funciones-probabilidad"] = {
     estado: { fn: "p", x: 180, p: 0.9, m: 175, s: 10, n: 50, semilla: 4 },
     controles: [
-      { tipo: "opciones", k: "fn", grupo: "Función de R", nombre: "Resultado", ops: [["d", "Densidad"], ["p", "Probabilidad"], ["q", "Cuantil"], ["r", "Al azar"]] },
+      { tipo: "opciones", k: "fn", grupo: "Función de R", nombre: "Resultado", ops: [["d", "Densidad"], ["p", "Probabilidad"], ["q", "Cuantil"], ["r", "Azar"]] },
       { tipo: "rango", k: "x", si: (e) => e.fn !== "q", nombre: "Altura", min: 140, max: 210, paso: 0.5, fmt: (v) => cm(v, Number.isInteger(v) ? 0 : 1) },
       { tipo: "rango", k: "p", si: (e) => e.fn === "q", nombre: "Probabilidad acumulada", min: 0.01, max: 0.99, paso: 0.01, fmt: (v) => pct(v, 0) },
       { tipo: "opciones", k: "n", si: (e) => e.fn === "r", nombre: "Número de valores", ops: [[5, "5"], [50, "50"], [500, "500"]] },
