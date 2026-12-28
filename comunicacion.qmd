@@ -91,6 +91,7 @@ Cada bloque de código puede tener sus propias opciones, que se escriben al inic
 | `warning: false` | Oculta las advertencias. |
 | `label: fig-voto` | Le pone un nombre al bloque para citarlo en el texto. |
 | `fig-cap: "..."` | Agrega un título al gráfico. |
+| `fig-alt: "..."` | Describe el gráfico para quienes usan un lector de pantalla. |
 
 : Opciones frecuentes de los bloques de código {#tbl-opciones-bloque tbl-colwidths="[28,72]"}
 
@@ -144,6 +145,45 @@ por_educacion %>%
 ```
 
 Fíjate en que la tabla incluye cuántas personas hay en cada grupo. Sin esa columna, el lector no puede saber si un porcentaje se calculó con mil personas o con veinte.
+
+### Gráficos
+
+¿Tabla o gráfico? Depende de lo que el lector necesite hacer. **La tabla sirve para consultar un valor exacto y el gráfico, para comparar.** Andrew Gelman y sus colegas revisaron las tablas de un número de una revista de estadística y mostraron cómo presentar mejor esos resultados con gráficos, que además ocupaban menos espacio [@gelman2002practice].
+
+Con los mismos datos de la tabla, un gráfico permite además mostrar la incertidumbre de cada grupo. Primero agregamos el intervalo de confianza:
+
+```{r}
+por_educacion = por_educacion %>% 
+  # rowwise() calcula un intervalo para cada fila
+  rowwise() %>% 
+  mutate(bajo = prop.test(si, casos, 
+                          correct = FALSE)$conf.int[1] * 100,
+         alto = prop.test(si, casos, 
+                          correct = FALSE)$conf.int[2] * 100) %>% 
+  ungroup()
+```
+
+Luego dibujamos un punto con su intervalo por cada nivel. En un informe, el título indica qué se mide, en quiénes y cuándo.
+
+```{r}
+#| label: fig-voto-educacion
+#| fig-cap: "Personas que votarían por el Sí según su nivel educativo, con intervalos de confianza del 95 %. Chile, abril y mayo de 1988"
+#| fig-alt: 'Porcentaje que votaría por el Sí en tres niveles educativos. En primaria es 41 % y su intervalo no se cruza con los de secundaria y superior, que son 30 % en los dos casos.'
+#| fig-asp: 0.42
+ggplot(por_educacion, aes(x = porcentaje, y = fct_rev(educacion))) +
+  geom_pointrange(aes(xmin = bajo, xmax = alto), color = azul) +
+  geom_text(aes(label = round(porcentaje, 1)), nudge_y = 0.28, size = 3) +
+  scale_x_continuous(limits = c(0, 50)) +
+  labs(x = "Porcentaje que votaría por el Sí", y = NULL)
+```
+
+En la @fig-voto-educacion se ve de inmediato lo que la tabla obligaba a buscar: secundaria y superior tienen el mismo porcentaje, y primaria está por encima. También se ve algo que la tabla no mostraba. El intervalo de superior es el más ancho, porque en ese grupo hay menos personas.
+
+Antes de incluir un gráfico en el informe, comprueba tres cosas:
+
+-   **Se entiende sin leer el texto.** Quien hojea un informe mira primero los gráficos.
+-   **La base está a la vista.** Puede ir en el título o, como aquí, en una tabla cercana.
+-   **Tiene una descripción.** La opción `fig-alt` la agrega al documento web, y la leen los programas que usan las personas ciegas. Escribe en ella el resultado y no solo el tipo de gráfico.
 
 ## Redacción de los resultados
 
@@ -301,7 +341,7 @@ Por último, reinicia R y genera el documento desde el inicio. Funciona. Se lo e
 
 ## Resumen del capítulo
 
-Un documento Quarto reúne el texto, el código y los resultados. El encabezado define el título, el idioma y el formato, y las opciones de los bloques controlan qué se muestra. Las cifras se insertan en las oraciones con código entre acentos graves, y las tablas se preparan con `kable()`. Así, cuando se corrige un dato, todo el documento se actualiza.
+Un documento Quarto reúne el texto, el código y los resultados. El encabezado define el título, el idioma y el formato, y las opciones de los bloques controlan qué se muestra. Las cifras se insertan en las oraciones con código entre acentos graves, y las tablas se preparan con `kable()`. La tabla sirve para consultar valores exactos y el gráfico, para comparar y para mostrar los intervalos. Así, cuando se corrige un dato, todo el documento se actualiza.
 
 Un párrafo de resultados responde primero a la pregunta y luego da la cifra, su base, su incertidumbre, una comparación y sus límites. Los decimales deben corresponder a la precisión de los datos. El intervalo de confianza se escribe con sus dos números.
 
