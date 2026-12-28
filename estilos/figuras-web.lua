@@ -40,6 +40,12 @@ local function figura(etiqueta)
       nuevos = nuevos .. ' alt="' .. texto:gsub("&", "&amp;"):gsub('"', "&quot;"):gsub("<", "&lt;") .. '"'
     end
   end
+  -- Las ilustraciones originales pesan de 3 a 6 MB: el PDF las usa y la web, su copia liviana
+  local ilustracion = direccion:match("^images/flor/([^/]+)%.png$")
+  local liviana = ilustracion and "images/web/flor/" .. ilustracion .. ".webp"
+  if liviana and leer(liviana, 1) then
+    etiqueta = etiqueta:gsub('(%ssrc=")[^"]+', function(inicio) return inicio .. liviana end, 1)
+  end
   return "<img" .. nuevos .. etiqueta:sub(5)
 end
 

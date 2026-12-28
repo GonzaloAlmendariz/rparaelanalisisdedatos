@@ -19,6 +19,7 @@ Rplot*.png
 /*.tex
 /*.pdf
 /*.html
+!/404.html
 tmp-pdfcrop-*
 
 # Microdatos de Latinobarómetro (capítulo 4): cada persona los descarga y los guarda aquí

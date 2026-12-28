@@ -4,7 +4,7 @@
    Literata: Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
    Source Code Pro: © 2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' */
 @font-face { font-family: "Inter"; src: url("letras/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Literata"; src: url("letras/literata-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("letras/literata-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: "Source Code Pro"; src: url("letras/source-code-pro-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
 
 /* Tablas, ejercicios y solucionario. El resto del aspecto está en tema.scss */

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Página no encontrada, R para el análisis de datos</title>
+    <!-- La página se muestra en cualquier dirección que no exista, por eso las rutas parten de la raíz -->
+    <base href="/rparaelanalisisdedatos/" />
+    <link rel="icon" href="images/web/icono.png" />
+    <style>
+      @font-face { font-family: Literata; src: url("estilos/letras/literata-latin-opsz-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+      @font-face { font-family: Inter; src: url("estilos/letras/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: #2b1420; background: #fff; font: 18px/1.65 Inter, system-ui, sans-serif; }
+      main { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: 2rem clamp(2rem, 6vw, 7rem); min-height: 60svh; padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 6vw, 7.5rem); background: #fbecd0; }
+      h1 { font-variation-settings: "opsz" 48; margin: 0 0 .75rem; font: 600 clamp(2.1rem, 5vw, 3.6rem)/1.1 Literata, Georgia, serif; text-wrap: balance; }
+      p { margin: 0 0 1.75rem; }
+      img { display: block; width: 100%; max-width: 420px; height: auto; justify-self: center; border-radius: 16px; }
+      .boton { display: inline-block; padding: .7rem 1.25rem; border-radius: 9px; background: #a0134f; color: #fff; font-weight: 600; text-decoration: none; }
+      .boton:hover { background: #7d0d3d; }
+      nav { padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 6vw, 7.5rem); }
+      h2 { margin: 0 0 1rem; font: 600 1.5rem/1.2 Literata, Georgia, serif; }
+      ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0 2rem; margin: 0; padding: 0; list-style: none; }
+      li a { display: flex; height: 100%; gap: .75rem; align-items: center; min-height: 48px; padding: .5rem 0; border-bottom: 1px solid #e4d9de; color: inherit; line-height: 1.35; text-decoration: none; }
+      li a:hover { color: #a0134f; }
+      li b { min-width: 1.1rem; color: #a0134f; }
+      a:focus-visible { outline: 2px solid #a0134f; outline-offset: 3px; }
+      @media (max-width: 600px) {
+        main { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+        img { max-width: 220px; grid-row: 1; justify-self: start; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <h1>Página no encontrada</h1>
+        <p>La dirección no existe o cambió de lugar.</p>
+        <a class="boton" href="index.html">Página de inicio</a>
+      </div>
+      <img src="images/web/capitulo-1.webp" width="420" height="420" alt="" />
+    </main>
+    <nav aria-labelledby="capitulos">
+      <h2 id="capitulos">Capítulos</h2>
+      <ul>
+        <li><a href="fundamentos.html"><b>1</b>Fundamentos de la estadística</a></li>
+        <li><a href="fundamentosR.html"><b>2</b>Fundamentos de R</a></li>
+        <li><a href="integraci%C3%B3n.html"><b>3</b>Integración</a></li>
+        <li><a href="statdesc.html"><b>4</b>Estadística descriptiva</a></li>
+        <li><a href="prob.html"><b>5</b>Probabilidad</a></li>
+        <li><a href="inf.html"><b>6</b>Estadística inferencial</a></li>
+        <li><a href="comp.html"><b>7</b>Comparación de grupos</a></li>
+        <li><a href="regr.html"><b>8</b>Regresión</a></li>
+        <li><a href="glosariofunciones.html"><b>9</b>Glosario de funciones y operaciones útiles en R</a></li>
+        <li><a href="solucionario.html">Solucionario</a></li>
+        <li><a href="datafora.html">Datáfora interactiva</a></li>
+        <li><a href="references.html">Bibliografía</a></li>
+      </ul>
+    </nav>
+  </body>
+</html>

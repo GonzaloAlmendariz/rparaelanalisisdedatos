@@ -3,6 +3,8 @@ project:
   output-dir: docs
   resources:
     - images/web/compartir.jpg
+    - images/web/flor/*.webp
+    - 404.html
   # Figuras de la web (carga al acercarse, medidas y descripción) y vista previa
   # al compartir un enlace
   post-render:
