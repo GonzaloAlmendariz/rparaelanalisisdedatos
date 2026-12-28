@@ -109,8 +109,8 @@
         ["Todos los trabajos", (e, a) => a.llevar({ fuera: 0, varia: 20 }), "¿Cuánto ganó el mes pasado en todos sus trabajos?"],
         ["Trabajo principal", (e, a) => a.llevar({ fuera: 500, varia: 20 }), "¿Cuánto gana en su trabajo principal?"],
         ["Ingreso aproximado", (e, a) => a.llevar({ fuera: 0, varia: 450 }), "Aproximadamente, ¿cuánto suele ganar?"]] },
-      { tipo: "rango", k: "fuera", grupo: "Características de la pregunta", nombre: "Ingreso que deja fuera (soles)", min: 0, max: 900, paso: 50, fmt: (v) => num(v) },
-      { tipo: "rango", k: "varia", nombre: "Variación entre respuestas (soles)", min: 10, max: 500, paso: 10, fmt: (v) => num(v) },
+      { tipo: "rango", k: "fuera", grupo: "Características de la pregunta", nombre: "Ingreso que deja fuera (soles)", min: 0, max: 700, paso: 50, fmt: (v) => num(v) },
+      { tipo: "rango", k: "varia", nombre: "Variación entre respuestas (soles)", min: 10, max: 450, paso: 10, fmt: (v) => num(v) },
       { tipo: "rango", k: "n", grupo: "Respuestas", nombre: "Veces que se pregunta", min: 8, max: MAX_RESPUESTAS, paso: 4 },
       { tipo: "acciones", ops: [["Generar otras respuestas", (e) => { e.semilla++; }]] },
     ],
@@ -134,20 +134,21 @@
       { titulo: "Repetición de la medición", texto: (e, d) => `Con 200 respuestas, el promedio es ${num(d.media)} soles, cerca del valor real. Repetir la pregunta compensa la variación entre respuestas, pero no corrige lo que la pregunta deja fuera.` },
     ],
     dibujar(e, d, W, av) {
-      const chico = this.compacto, x0 = 14, x1 = W - 14, sx = escala(600, 3000, x0, x1), y1 = chico ? 128 : 166, r0 = chico ? 3.6 : 4.8;
+      const chico = this.compacto, x0 = 14, x1 = W - 22, sx = escala(0, 3000, x0, x1), y1 = chico ? 128 : 166, r0 = chico ? 3.6 : 4.8;
       // La altura de cada punto no tiene significado: solo separa las respuestas parecidas
       const alturaDe = (i) => mezcla(y1 - 12, 52, (0.5 + i * 0.618034) % 1);
       const xr = sx(INGRESO_REAL), xm = sx(d.media), izq = d.media <= INGRESO_REAL;
-      let s = capa(1, d.v.map((v, i) => punto(sx(v), alturaDe(i), r0, C.azul, 'fill-opacity="0.6"')).join("")) + ejeX(sx, y1, "Ingreso declarado (soles)", { lista: Object.assign([1000, 1500, 2000, 2500], { decimales: 0 }) });
+      let s = capa(1, d.v.map((v, i) => punto(sx(v), alturaDe(i), r0, C.azul, 'fill-opacity="0.6"')).join("")) + ejeX(sx, y1, "Ingreso declarado (soles)", { lista: Object.assign([0, 1000, 2000, 3000], { decimales: 0 }) });
       s += linea(xr, 24, xr, y1, C.tinta, 2) + texto(xr + (izq ? 8 : -8), 32, "Ingreso real: 1800", izq ? "start" : "end", 'font-weight="600"');
       // En el teléfono, el promedio va en su propia línea para no tocar el otro rótulo
       const lado = izq && xm > 112;
       s += linea(xm, chico ? 18 : 24, xm, y1 + 5, C.magenta, 2.4, 'stroke-dasharray="6 4"') + texto(xm + (chico ? (lado ? 4 : -4) : lado ? -8 : 8), chico ? 13 : 32, `Promedio: ${num(d.media)}`, lado ? "end" : "start", 'font-weight="600"');
       // Promedio acumulado
-      const a = y1 + (chico ? 80 : 88), b = a + (chico ? 76 : 112), sn = escala(1, MAX_RESPUESTAS, 44, x1), sy = escala(800, 2400, b, a);
-      s += ejeY(sy, 44, x1, "Promedio de las respuestas (soles)", { lista: Object.assign([1000, 1400, 1800, 2200], { decimales: 0 }) }) + ejeX(sn, b, "Cantidad de respuestas", { lista: Object.assign([1, 50, 100, 150, 200], { decimales: 0 }) });
-      s += linea(44, sy(INGRESO_REAL), x1, sy(INGRESO_REAL), C.tinta, 1.8) + capa(1, camino(d.acumulado.map((v, i) => [sn(i + 1), sy(Math.max(800, Math.min(2400, v)))]), C.magenta, 2.6) + punto(sn(e.n), sy(Math.max(800, Math.min(2400, d.media))), 5, C.magenta, 'stroke="#fff" stroke-width="1.5"'));
-      if (av === undefined && !chico && e.fuera >= 300 && e.fuera <= 500 && e.varia <= 200 && e.n <= 100) s += apunte("no se acerca al ingreso\nreal aunque se repita", [sn(e.n) + 70, sy(Math.max(900, d.media)) + 6], [sn(e.n) + 8, sy(d.media)], { curva: 0.1 });
+      const a = y1 + (chico ? 80 : 88), b = a + (chico ? 76 : 112), sn = escala(1, MAX_RESPUESTAS, 44, x1), // El eje incluye todos los promedios, también los de las primeras respuestas
+        bajo = Math.min(800, Math.floor(Math.min(...d.acumulado) / 200) * 200), sy = escala(bajo, Math.max(2400, Math.ceil(Math.max(...d.acumulado) / 200) * 200), b, a);
+      s += ejeY(sy, 44, x1, "Promedio de las respuestas (soles)", { lista: Object.assign(bajo < 600 ? [600, 1200, 1800, 2400] : [1000, 1400, 1800, 2200], { decimales: 0 }) }) + ejeX(sn, b, "Cantidad de respuestas", { lista: Object.assign([1, 50, 100, 150, 200], { decimales: 0 }) });
+      s += linea(44, sy(INGRESO_REAL), x1, sy(INGRESO_REAL), C.tinta, 1.8) + capa(1, camino(d.acumulado.map((v, i) => [sn(i + 1), sy(v)]), C.magenta, 2.6) + punto(sn(e.n), sy(d.media), 5, C.magenta, 'stroke="#fff" stroke-width="1.5"'));
+      if (av === undefined && !chico && e.fuera >= 300 && e.fuera <= 500 && e.varia <= 200 && e.n <= 100) s += apunte("no se acerca al ingreso\nreal aunque se repita", [sn(e.n) + 70, sy(d.media) + 6], [sn(e.n) + 8, sy(d.media)], { curva: 0.1 });
       return { alto: b + 46, svg: s };
     },
     leyenda: [[C.azul, "Respuesta"], [C.tinta, "Ingreso real", "solid"], [C.magenta, "Promedio", "dashed"]],
@@ -1006,12 +1007,14 @@
         while (niveles.some((q) => q.n === n && Math.abs(q.x - sx(v)) < 17)) n++;
         niveles.push({ x: sx(v), n, i });
       });
+      // Con muchos ingresos parecidos, la pila se comprime para no pasar del título
+      const alza = Math.min(17, (y - 38) / Math.max(1, ...niveles.map((q) => q.n)));
       // El rótulo de la mediana se corre si la pila de personas llega a su altura
-      const libre = Math.max(xd + 6, ...niveles.filter((q) => y - 26 - 17 * q.n < 42 && Math.abs(q.x - xd) < 60).map((q) => q.x + 13));
+      const libre = Math.max(xd + 6, ...niveles.filter((q) => y - 26 - alza * q.n < 42 && Math.abs(q.x - xd) < 60).map((q) => q.x + 13));
       s += linea(xd, 40, xd, y, C.verde, 2, 'stroke-dasharray="4 3"') + texto(xd > W - 130 ? xd - 6 : libre, 38, `Mediana: ${num(d.mediana)}`, xd > W - 130 ? "end" : "start");
       const punta = {};
       for (const q of niveles) {
-        const cy = y - 9 - 17 * q.n, elegido = String(q.i + 1) === e.caso;
+        const cy = y - 9 - alza * q.n, elegido = String(q.i + 1) === e.caso;
         punta[q.i] = [q.x, cy];
         s += punto(q.x, cy, 8.5, elegido ? C.magenta : C.azul, 'stroke="#fff" stroke-width="1.5" class="df-tirador"');
         s += `<text x="${P(q.x)}" y="${P(cy + 4)}" text-anchor="middle" class="df-claro df-chico" pointer-events="none">${q.i + 1}</text>`;
@@ -1059,7 +1062,7 @@
     },
     nota: () => "Cada persona se puede arrastrar.",
     pasos: [
-      { titulo: "Media", texto: (e, d) => `Los ingresos suman lo mismo por encima y por debajo de la media (${num(d.media)}), aunque haya más personas de un lado. La mediana (${num(d.mediana)}) es el ingreso de la persona del centro, con tres a cada lado.` },
+      { titulo: "Media", texto: (e, d) => `La media, ${num(d.media)} soles, es la suma de los ingresos dividida entre las siete personas. La mediana, ${num(d.mediana)} soles, es el ingreso de la persona del centro, con tres a cada lado.` },
       { titulo: "Distancias", texto: "Cada línea es la distancia entre una persona y la media. Las distancias hacia la izquierda y hacia la derecha suman lo mismo, así que promediarlas con su signo daría siempre 0 y no serviría para medir la dispersión." },
       { titulo: "Cuadrados", texto: "Elevar cada distancia al cuadrado resuelve ese problema, porque todas quedan positivas. También da más peso a las personas que están más lejos de la media." },
       { titulo: "Desviación estándar", texto: (e, d) => `La varianza es la suma de los cuadrados dividida entre <i>n</i> \u2212 1, que aquí es 6. Su raíz es la desviación estándar, ${num(d.de)} soles. Está en la misma unidad que los ingresos y por eso es la que se suele informar.` },
@@ -1099,7 +1102,7 @@
       { titulo: "Percentil 50", texto: (e, d) => `La línea deja por debajo a la mitad de los países. Ese valor, ${num(d.valor, 1)} años, es el percentil 50 o mediana.` },
       { titulo: "Cuartiles", texto: (e, d) => `Los percentiles 25, 50 y 75 forman cuatro grupos con la misma cantidad de países. El primer grupo abarca de ${num(d.v[0], 1)} a ${num(d.q[0], 1)} años y el último, de ${num(d.q[2], 1)} a ${num(d.v[d.v.length - 1], 1)}. Los grupos más cortos corresponden a las zonas donde los países tienen valores más parecidos.` },
       { titulo: "Caja", texto: (e, d) => `La caja va del primer al tercer cuartil y contiene a la mitad central de los países. Su largo es el rango intercuartílico, ${num(d.iqr, 1)} años. La línea interior es la mediana.` },
-      { titulo: "Bigotes", texto: (e, d) => `Cada bigote llega hasta el último país que está a menos de 1.5 veces el largo de la caja. ${d.atipicos.length ? "Los que quedan más lejos se dibujan como puntos." : "Aquí llegan a los dos extremos, porque ningún país queda más lejos."}` },
+      { titulo: "Bigotes", texto: (e, d) => `Cada bigote llega hasta el último país que no se aleja de la caja más de 1.5 veces su largo. ${d.atipicos.length ? "Los que quedan más lejos se dibujan como puntos." : "Aquí llegan a los dos extremos, porque ningún país queda más lejos."}` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, S = POSICION[e.datos], x0 = 14, x1 = W - 14, sx = escala(...S.dominio, x0, x1);
@@ -2099,7 +2102,7 @@
     preparar: (e, av) => ({ ...e, n: av <= 4 ? 4 : Math.round(mezcla(4, 30, tramo(av, 4, 4.9))) }),
     pasos: [
       { titulo: "Media de la muestra", texto: (e, d) => `La media de la población es 170 cm. Estas ${e.n} personas tienen una media de ${num(d.m, 1)}, y las distancias se miden desde ella.` },
-      { titulo: "Distancias", texto: (e, d) => `La media de la muestra es el punto más cercano a sus propios datos. La suma de las distancias al cuadrado es ${num(d.propia)}. Medida desde 170, sería ${num(d.real)}.` },
+      { titulo: "Distancias", texto: (e, d) => `La suma de las distancias al cuadrado es ${num(d.propia)}. Medida desde 170, sería ${num(d.real)}. La suma es siempre menor desde la media de la propia muestra que desde cualquier otro valor.` },
       { titulo: "División entre <i>n</i>", texto: (e, d) => `En la población, la varianza es 100. Con muchas muestras de ${e.n} personas, el promedio de las varianzas divididas entre <i>n</i> es ${num(d.promN, 1)}. Es menor que la varianza real.` },
       { titulo: "División entre <i>n</i> \u2212 1", texto: (e, d) => `Al dividir entre ${e.n - 1} en lugar de ${e.n}, el promedio es ${num(d.promN1, 1)}. La diferencia con la varianza de la población casi desaparece.` },
       { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas, los dos promedios son parecidos: ${num(d.promN, 1)} y ${num(d.promN1, 1)}. Dividir entre <i>n</i> \u2212 1 cambia el resultado sobre todo en las muestras pequeñas.` },

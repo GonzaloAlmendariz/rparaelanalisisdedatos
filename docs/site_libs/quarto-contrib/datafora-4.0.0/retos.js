@@ -199,14 +199,14 @@
       porque: "Debe estar lejos de la recta que siguen los demás. La relación existe en casi todos los casos y el coeficiente no la refleja, algo que solo se advierte al revisar el gráfico." },
   ];
   R["grandes-numeros"] = [
-    { texto: "Un dado equilibrado no ha mostrado el 3 en los últimos diez lanzamientos. ¿Cuál es la probabilidad de obtenerlo en el siguiente?", ops: ["Es mayor, porque el 3 no ha salido", "Es 1 de 6, como en todos", "Es menor, porque la racha continúa"], correcta: 1,
+    { texto: "Un dado justo no ha mostrado el 3 en los últimos diez lanzamientos. ¿Cuál es la probabilidad de obtenerlo en el siguiente?", ops: ["Es mayor, porque el 3 no ha salido", "Es 1 de 6, como en todos", "Es menor, porque la racha continúa"], correcta: 1,
       porque: "Cada lanzamiento es independiente de los anteriores. La proporción se acerca a su probabilidad porque una racha pesa cada vez menos entre muchos lanzamientos." },
-    { texto: "¿Con cuántos lanzamientos se distingue el dado trucado del equilibrado?", cumple: (e) => e.dado === "trucado" && e.total >= 1000,
+    { texto: "¿Con cuántos lanzamientos se distingue el dado trucado del justo?", cumple: (e) => e.dado === "trucado" && e.total >= 1000,
       porque: "Con 1000 o más. Con pocos lanzamientos los dos dados dan resultados parecidos, y con muchos el 3 se acerca a 25\u00a0% en el trucado." },
-    { texto: "Se lanza un dado equilibrado 10\u00a0000 veces. ¿Cuántas veces saldrá el 3?", ops: ["Exactamente 1667, porque son muchos lanzamientos", "Cerca de 1667, con una diferencia de decenas", "Cualquier cantidad entre 1000 y 2500 es posible"], correcta: 1,
+    { texto: "Se lanza un dado justo 10\u00a0000 veces. ¿Cuántas veces saldrá el 3?", ops: ["Exactamente 1667, porque son muchos lanzamientos", "Cerca de 1667, con una diferencia de decenas", "Cualquier cantidad entre 1000 y 2500 es posible"], correcta: 1,
       pistas: ["La proporción se acerca a 16.7\u00a0%, pero siempre queda una parte de azar. Al repetir los 10\u00a0000 lanzamientos se obtiene otra cantidad.", null, "Sería una proporción de 10 a 25\u00a0%, demasiado amplia para tantos lanzamientos. En el gráfico, la línea varía mucho menos después de los primeros 1000."],
       porque: "La cantidad suele diferir de 1667 en unas 37 unidades. Entre 10\u00a0000 lanzamientos, eso modifica la proporción en menos de medio punto." },
-    { texto: "Un dado equilibrado pasa de 100 a 10\u00a0000 lanzamientos. ¿Qué suele ocurrir con la diferencia entre las veces que salió el 3 y las esperadas?", ops: ["Se acerca a 0, porque los resultados se compensan", "Crece en número de veces y se reduce como proporción", "Se mantiene igual, porque el dado no cambia"], correcta: 1,
+    { texto: "Un dado justo pasa de 100 a 10\u00a0000 lanzamientos. ¿Qué suele ocurrir con la diferencia entre las veces que salió el 3 y las esperadas?", ops: ["Se acerca a 0, porque los resultados se compensan", "Crece en número de veces y se reduce como proporción", "Se mantiene igual, porque el dado no cambia"], correcta: 1,
       pistas: ["La que se acerca a su valor es la proporción. En el gráfico de la secuencia, la opción Diferencia muestra el número de veces.", null, "El dado no cambia, pero las diferencias por azar se acumulan. La opción Diferencia del gráfico de la secuencia lo muestra al agregar lanzamientos."],
       porque: "Con 100 lanzamientos suele ser de unas 4 veces y con 10\u00a0000, de unas 37. Como proporción, baja de 4 puntos a 0.4." },
   ];
@@ -305,7 +305,7 @@
     { texto: "Un intervalo de confianza de 95\u00a0% va de 1.73 a 2.01. Con un \u03b1 de 5\u00a0%, ¿qué hipótesis nula se rechaza?", ops: ["Que la media es 1.80", "Que la media es 2.00", "Que la media es 2.10"], correcta: 2,
       porque: "El intervalo reúne los valores que la prueba no rechaza. De los tres, solo 2.10 queda fuera." },
     { texto: "La media es 1.87 y la desviación estándar, 0.55. Con 95\u00a0% de confianza, ¿con cuántas personas se rechaza que la media de la población sea 2.00?", cumple: (e, d) => e.media === 1.87 && e.s === 0.55 && e.h0 === 2 && e.conf === 0.95 && d.rechaza,
-      porque: "El error estándar disminuye al aumentar la muestra. La misma diferencia de 0.13 puntos equivale entonces a más errores estándar y deja de ser compatible con el azar." },
+      porque: "El error estándar disminuye al aumentar la muestra. La misma diferencia de 0.13 puntos equivale entonces a más errores estándar y deja de ser compatible con H\u2080." },
     { texto: "¿En qué caso H\u2080 se rechaza con un \u03b1 de 5\u00a0% y no con uno de 1\u00a0%?", cumple: (e, d) => d.p < 0.05 && d.p >= 0.01,
       porque: "Cuando el valor p está entre 1\u00a0% y 5\u00a0%. El intervalo de 99\u00a0% es más ancho que el de 95\u00a0% y sí contiene el valor de H\u2080. Por eso el \u03b1 se fija antes de ver los datos." },
   ];
@@ -320,7 +320,7 @@
       pistas: ["Puede ocurrir sin que haya un error. Al simular varias encuestas de una en una, con los mismos valores, algunas rechazan H\u2080 y otras no.", "Es posible, pero no es necesario suponerlo. Al simular varias encuestas con el mismo apoyo real, las decisiones también difieren.", null],
       porque: "Con un poder de 66\u00a0%, cerca de 34 de cada 100 encuestas bien hechas no rechazan H\u2080. Para saber si dos estudios difieren se comparan sus estimaciones, no sus decisiones." },
     { texto: "Si H\u2080 es cierta, ¿cuántas encuestas hay que simular para reunir 20 errores tipo I?", cumple: (e, d) => d.nula && d.rechazan >= 20,
-      porque: "Con un \u03b1 de 5\u00a0%, entre 400 y 500. El error tipo I solo puede ocurrir cuando H\u2080 es cierta." },
+      porque: "Con un \u03b1 de 5\u00a0%, unas 400 en promedio. La cantidad exacta varía de una simulación a otra. El error tipo I solo puede ocurrir cuando H\u2080 es cierta." },
   ];
   R["tamano-muestra"] = [
     { texto: "En un distrito de 20\u00a0000 habitantes hacen falta 1014 personas para un margen de error de 3 puntos. ¿Cuántas se necesitan en un país de 34 millones?", ops: ["Casi las mismas", "Unas 10 veces más", "El mismo porcentaje de la población"], correcta: 0,
@@ -344,7 +344,7 @@
     { texto: "La diferencia observada es la misma y aumenta la desviación estándar de cada grupo. ¿Qué ocurre con <i>t</i>?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 1,
       porque: "El error estándar aumenta, y la misma diferencia equivale a menos errores estándar." },
     { texto: "¿Con cuántas personas y qué dispersión una diferencia de 1 hora o menos lleva a rechazar H\u2080?", cumple: (e, d) => e.dif <= 1.001 && d.p <= 0.05,
-      porque: "Con muestras grandes o con poca dispersión. Un resultado significativo indica que la diferencia no se explica por el azar. Si es importante depende de su tamaño y del tema que se estudia." },
+      porque: "Con muestras grandes o con poca dispersión. Un resultado significativo indica que una diferencia así sería poco frecuente si en la población no hubiera ninguna. Si es importante depende de su tamaño y del tema que se estudia." },
     { texto: "¿En qué caso no se rechaza H\u2080 con una diferencia de 3 horas o más?", cumple: (e, d) => e.dif >= 2.999 && d.p > 0.05,
       porque: "Con pocas personas y mucha dispersión. Un resultado no significativo puede indicar que la muestra era pequeña, no que los grupos sean iguales." },
     { texto: "Se observa la misma diferencia con 20 y con 500 personas por grupo, y todo lo demás es igual. ¿En qué se distinguen el valor p y la <i>d</i> de Cohen?", ops: ["Los dos disminuyen", "El valor p no cambia y la <i>d</i> aumenta", "El valor p disminuye y la <i>d</i> no cambia"], correcta: 2,
@@ -511,7 +511,7 @@
     { texto: "Si cada muestra pasa de 50 a 200 viviendas, ¿qué ocurre con la desviación estándar de las pendientes?", ops: ["Se reduce a cerca de la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
       porque: "La variación entre muestras disminuye con la raíz cuadrada del tamaño. Al multiplicar por cuatro el número de viviendas se reduce a la mitad, aproximadamente." },
     { texto: "Con los datos reales, ¿con qué tamaño alguna de 50 muestras o más no detecta la relación?", cumple: (e, d) => e.rel === "si" && d.lista.length >= 50 && d.rechazan < d.lista.length,
-      porque: "Con pocas viviendas. La relación existe en la población y, aun así, una muestra pequeña puede dar un valor p de 0.05 o más. Es un error tipo II." },
+      porque: "Con pocas viviendas. La relación existe en la población, pero una muestra pequeña puede dar un valor p de 0.05 o más. Es un error tipo II." },
     { texto: "En la población no hay relación. ¿Puede una muestra dar un valor p menor que 0.05?", cumple: (e, d) => e.rel === "no" && d.ultima.p < 0.05,
       porque: "Sí, y es un error tipo I. Ocurre en unas 5 de cada 100 muestras, y con una sola no se puede saber si es una de ellas." },
   ];
@@ -652,7 +652,7 @@
   revision("eleccion-grafico", { ver: "dos", grafico: "lineas" },
     "La línea une los 142 países según su PIB per cápita de 2007. Se concluye que, cuando la economía de un país crece, su esperanza de vida sube y baja varias veces.",
     ["La línea une países distintos en un mismo año", VALIDA, "La esperanza de vida es una categoría y necesita barras"], 0,
-    "Cada subida o bajada compara un país con el siguiente de la lista. Para ver qué ocurre en un país hacen falta sus datos de varios años.");
+    "Cada subida o bajada compara un país con el siguiente de la lista. Para conocer la evolución de un país hacen falta sus datos de varios años.");
   revision("centro-dispersion", { caso: "7", x7: 9000 },
     "El ingreso medio de siete personas es de 2571 soles. El informe concluye que una persona típica de este grupo gana cerca de esa cantidad.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
@@ -699,8 +699,8 @@
     "Sin el caso atípico, la correlación es 0. El coeficiente no permite saber de cuántos casos depende, y por eso se presenta junto con el gráfico.", (e, d, c) => c.includes("0.62"));
   revision("grandes-numeros", { dado: "justo", total: 10 },
     "El 3 salió en 30\u00a0% de los lanzamientos, casi el doble de lo esperado. El informe concluye que el dado está trucado.",
-    ["Son muy pocos lanzamientos para distinguirlo de un dado equilibrado", "Lo esperado para el 3 es 50\u00a0% de los lanzamientos y no 16.7\u00a0%", VALIDA], 0,
-    "Con 10 lanzamientos de un dado equilibrado, el 3 sale tres veces o más en 22 de cada 100 intentos. Es un resultado frecuente y no permite concluir nada sobre el dado.", (e, d, c) => c.includes("30.0"));
+    ["Son muy pocos lanzamientos para distinguirlo de un dado justo", "Lo esperado para el 3 es 50\u00a0% de los lanzamientos y no 16.7\u00a0%", VALIDA], 0,
+    "Con 10 lanzamientos de un dado justo, el 3 sale tres veces o más en 22 de cada 100 intentos. Es un resultado frecuente y no permite concluir nada sobre el dado.", (e, d, c) => c.includes("30.0"));
   revision("probabilidad-condicional", { grupo: "situacion" },
     "El cuestionario identificó a un hogar. Como identifica a 90\u00a0% de los hogares en pobreza extrema, el informe concluye que ese hogar tiene 90\u00a0% de probabilidad de estarlo.",
     [VALIDA, "El 90\u00a0% se calculó entre los hogares en pobreza extrema, no entre los identificados", "El cuestionario tendría que identificar a todos para llegar a una conclusión"], 1,
@@ -724,7 +724,7 @@
   revision("limite-central", { pob: "asimetrica", n: 60, total: 1000 },
     "La población es asimétrica y cada muestra tiene 60 casos. El informe concluye que las medias de las muestras siguen una distribución cercana a la normal.",
     ["La población no es normal, así que las medias tampoco pueden serlo", "Los que siguen una distribución normal son los valores de la población", VALIDA], 2,
-    "Es lo que describe el teorema del límite central. La población sigue siendo asimétrica, y el tamaño de la muestra solo influye en la forma de la distribución de las medias.");
+    "Es lo que describe el teorema del límite central. La población sigue siendo asimétrica. El tamaño de la muestra influye en la distribución de las medias, no en la de la población.");
   revision("intervalos-confianza", { nivel: 0.95, p: 0.4, n: 200, total: 1 },
     "El intervalo de 95\u00a0% va de 38.6 a 52.4\u00a0%. El informe concluye que un apoyo de 50\u00a0% en la población es compatible con estos datos.",
     [VALIDA, "El 50\u00a0% queda lejos del centro del intervalo y por eso se descarta", "El intervalo indica entre qué valores está la opinión de 95\u00a0% de las personas"], 0,
@@ -922,7 +922,7 @@
     [null, "Las barras agrupadas comparan cantidades, y los tres niveles no tienen el mismo total de países.", "En las barras apiladas la altura depende del total de países de cada nivel."],
     ["Las barras agrupadas muestran cuántos países africanos hay en cada nivel, algo que las de proporción no indican.", "Los niveles sí se pueden comparar por su composición. Lo que importa es qué mide el eje vertical.", null]);
   pistas("eleccion-grafico",
-    ["El gráfico de cajas muestra que la mediana de África es la más baja.", "Todos los valores están entre 39 y 83 años. Para llegar a 2850 hay que combinar los de muchos países.", null],
+    ["El diagrama de caja muestra que la mediana de África es la más baja.", "Todos los valores están entre 39 y 83 años. Para llegar a 2850 hay que combinar los de muchos países.", null],
     [null, "Los datos son de un solo año, y el crecimiento de una economía ocurre a lo largo del tiempo.", "La esperanza de vida se mide en años y es numérica."]);
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si otra persona pasa a ocupar el centro.", "Una de las dos se calcula con todos los montos y la otra depende solo del orden."],
@@ -953,13 +953,13 @@
     ["El 2\u00a0% de 4 es 0.08, muy poco para explicar el cambio.", "El aumento se calcula al dividir la diferencia entre el valor inicial, y eso es posible con cualquier porcentaje mayor que 0.", null]);
   pistas("grupos-personas",
     ["Eso describe a los distritos. Al mostrar a las personas, la relación dentro de cada uno puede ser otra.", "Ocurre con los valores iniciales, pero los promedios serían los mismos con otra pendiente dentro de cada distrito.", null],
-    ["Al mostrar a las personas, la recta de cada distrito tiene otra dirección.", "El problema no es el tamaño de la pendiente, sino que cada punto representa a un distrito.", null]);
+    ["Al mostrar a las personas, la recta de cada distrito tiene otra dirección.", "Cada punto representa a un distrito, y eso no cambia con el tamaño de la pendiente.", null]);
   pistas("correlacion",
     ["Para eso, los casos tendrían que subir a lo largo de una recta. En una U, la mitad desciende.", null, "Para eso, los casos tendrían que bajar a lo largo de una recta. En una U, la mitad asciende."],
     ["Al quitar el caso atípico se puede ver cuánto vale la correlación entre los demás.", null, "Una correlación de 0.62 suele considerarse alta en ciencias sociales. Lo que conviene revisar es de qué casos proviene."]);
   pistas("grandes-numeros",
     ["Esa idea supone que el dado compensa los resultados anteriores, y cada lanzamiento es independiente.", null, "Esa idea supone que la racha continúa, y cada lanzamiento es independiente."],
-    [null, "Con un dado equilibrado, cada una de las seis caras tiene la misma probabilidad: 1 de 6.", "Al repetir los 10 lanzamientos con el dado equilibrado, el porcentaje cambia mucho de una vez a otra."]);
+    [null, "Con un dado justo, cada una de las seis caras tiene la misma probabilidad: 1 de 6.", "Al repetir los 10 lanzamientos con el dado justo, el porcentaje cambia mucho de una vez a otra."]);
   pistas("probabilidad-condicional",
     ["Ese porcentaje se calcula entre los hogares en pobreza extrema, y la pregunta se refiere a los hogares identificados.", "Esa es la parte de los hogares en pobreza extrema que no identifica, y responde a otra pregunta.", null],
     ["Al agrupar los hogares por resultado se ve qué parte de los identificados está en pobreza extrema.", null, "Eso no sería suficiente, porque los demás hogares también pueden ser identificados por error."]);
