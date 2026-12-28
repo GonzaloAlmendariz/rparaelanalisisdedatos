@@ -671,13 +671,14 @@
       d.filas.forEach((f, i) => {
         const y = y0 + i * cada + (chico ? 21 : 24), v = f.v * va[i], a = f.desde * va[i], b = f.hasta * va[i], c = i < 2 ? C.magenta : C.azul;
         const halo = "paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px";
-        s += texto(x0 - 6, y - (chico ? 12 : 14), `${nombres[i][0]}<tspan style="font-weight:400">, ${nombres[i][1]}</tspan>`, "start", `font-weight="600" style="${halo}"`);
-        s += capa(t(1, 1.7), linea(mezcla(sx(v), sx(a), t(1, 1.7)), y + 4, mezcla(sx(v), sx(b), t(1, 1.7)), y + 4, c, 3.4, 'stroke-linecap="round"'));
-        s += punto(sx(v), y + 4, chico ? 5.5 : 6.5, c, 'stroke="#fff" stroke-width="1.8"');
+        // El fondo del rótulo va en otra pieza: en la misma, el borde de la segunda parte taparía el final de la primera
+        for (const estilo of [halo, ""]) s += texto(x0 - 6, y - (chico ? 12 : 14), `${nombres[i][0]}<tspan style="font-weight:400">, ${nombres[i][1]}</tspan>`, "start", `font-weight="600" style="${estilo}"${estilo ? ' aria-hidden="true"' : ""}`);
+        s += capa(t(1, 1.7), linea(mezcla(sx(v), sx(a), t(1, 1.7)), y + 4, mezcla(sx(v), sx(b), t(1, 1.7)), y + 4, c, 2.6, 'stroke-linecap="round"'));
+        s += punto(sx(v), y + 4, chico ? 4 : 5.5, c);
         s += texto(chico ? W - 2 : W - 62, y + 8, coef(v), "end", 'font-weight="600"') + capa(chico ? 0 : 1, texto(W - 2, y + 8, num(f.t, 1), "end"));
       });
       s += ejeX(sx, y1, chico ? "Cambio en el precio (10\u00a0000 TWD/m²)" : "Cambio en el precio estimado (10\u00a0000 TWD/m²)", { lista: [-2, 0, 2] });
-      if (!guiado && !chico && e.dist === "m") s += apunte("parece 0, pero es el cambio\npor un solo metro", [sx(0.75), y0 + 20], [sx(0) + 8, y0 + 28], { curva: 0.12 });
+      if (!guiado && W > 620 && e.dist === "m") s += apunte("parece 0, pero es el cambio\npor un solo metro", [sx(0.75), y0 + 20], [sx(0) + 8, y0 + 28], { curva: 0.12 });
       return { alto: y1 + 48, svg: s };
     },
     leyenda: [[C.magenta, "Variable numérica"], [C.azul, "Categoría frente a la referencia"]],
