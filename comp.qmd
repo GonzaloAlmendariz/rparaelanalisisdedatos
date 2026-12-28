@@ -889,7 +889,7 @@ Este análisis nos permite afirmar que la diferencia observada es estadísticame
 
 A veces comparamos dos mediciones de las mismas personas. Por ejemplo, podemos registrar los puntajes de un grupo de estudiantes **antes y después** de un programa educativo para analizar si cambiaron.
 
-Este es un caso de **muestras relacionadas** o pareadas, ya que cada observación en la primera condición (antes de la intervención) tiene una **relación directa** con una observación en la segunda condición (después de la intervención). A diferencia de la comparación entre grupos independientes, aquí no estamos viendo si dos poblaciones son distintas, sino si **hay un cambio dentro de la misma población en dos momentos distintos**.
+Este es un caso de **muestras relacionadas** o pareadas [@agresti2018, sec. 7.4], ya que cada observación en la primera condición (antes de la intervención) tiene una **relación directa** con una observación en la segunda condición (después de la intervención). A diferencia de la comparación entre grupos independientes, aquí no estamos viendo si dos poblaciones son distintas, sino si **hay un cambio dentro de la misma población en dos momentos distintos**.
 
 En nuestro ejemplo, los estudiantes reciben un **programa de refuerzo educativo** y rinden una **prueba estandarizada** con una escala de **0 a 100 puntos**. El diseño del estudio es de **muestras pareadas** porque cada estudiante tiene **dos mediciones**:\
 - **antes:** Puntaje en la prueba antes de recibir el programa de refuerzo.\
@@ -1070,7 +1070,7 @@ Para medir la satisfacción, cada empleado calificó su experiencia laboral en u
 
 : Escala de satisfacción laboral {#tbl-escala}
 
-ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar varias pruebas t (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo**, lo que indicaría que las diferencias observadas **no se deben al azar**.
+ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar varias pruebas t (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo** [@agresti2018, sec. 12.3], lo que indicaría que las diferencias observadas **no se deben al azar**.
 
 El riesgo crece con cada prueba. Para comparar cinco sectores económicos de dos en dos hacen falta diez pruebas. Si fueran independientes y no existiera ninguna diferencia real, la probabilidad de cometer al menos un error tipo I llegaría al 40 %.
 
@@ -1287,7 +1287,7 @@ Si la educación **no está relacionada** con el tipo de empleo, esperaríamos q
 
 > ¿Existe una relación entre el nivel educativo y el tipo de empleo, o las diferencias observadas podrían explicarse solo por azar?
 
-Para hacerlo, la prueba compara las **frecuencias observadas** con las **frecuencias esperadas**. Las **frecuencias observadas** son simplemente los datos de nuestra muestra, es decir, cuántas personas en cada nivel educativo tienen empleo formal o informal. Pero, ¿qué pasaría si el nivel educativo no tuviera ninguna relación con el tipo de empleo? En ese caso, las proporciones de empleo formal e informal deberían ser **aproximadamente las mismas en todos los niveles educativos**. Estas son las **frecuencias esperadas**, es decir, cuántas personas en cada categoría deberíamos ver si no existiera ninguna relación entre las variables. Si las frecuencias observadas son muy diferentes de las esperadas, significa que el tipo de empleo varía según el nivel educativo y que existe una asociación entre ambas variables. La prueba de **Chi-cuadrado** compara estas diferencias y nos dice si son lo suficientemente grandes como para descartar que se deban al azar.
+Para hacerlo, la prueba compara las **frecuencias observadas** con las **frecuencias esperadas** [@agresti2018, sec. 8.2]. Las **frecuencias observadas** son simplemente los datos de nuestra muestra, es decir, cuántas personas en cada nivel educativo tienen empleo formal o informal. Pero, ¿qué pasaría si el nivel educativo no tuviera ninguna relación con el tipo de empleo? En ese caso, las proporciones de empleo formal e informal deberían ser **aproximadamente las mismas en todos los niveles educativos**. Estas son las **frecuencias esperadas**, es decir, cuántas personas en cada categoría deberíamos ver si no existiera ninguna relación entre las variables. Si las frecuencias observadas son muy diferentes de las esperadas, significa que el tipo de empleo varía según el nivel educativo y que existe una asociación entre ambas variables. La prueba de **Chi-cuadrado** compara estas diferencias y nos dice si son lo suficientemente grandes como para descartar que se deban al azar.
 
 La hipótesis nula $(H_0)$ plantea que **no hay relación** entre el nivel educativo y el tipo de empleo:
 
