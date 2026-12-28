@@ -770,7 +770,7 @@ probabilidad = 0.90
 qnorm(probabilidad, mean = media, sd = desviacion)
 ```
 
-El percentil 90 corresponde a una altura, por ejemplo, de 187.81 cm. Esto significa que el 90% de los hombres en esta muestra mide menos de 187.81 cm, y solo el 10% mide más.
+El percentil 90 corresponde a una altura, por ejemplo, de 187.82 cm. Esto significa que el 90% de los hombres en esta muestra mide menos de 187.82 cm, y solo el 10% mide más.
 
 ```{r}
 #| label: fig-qnorm
