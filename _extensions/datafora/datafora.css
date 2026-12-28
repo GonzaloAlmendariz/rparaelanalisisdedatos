@@ -463,13 +463,14 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 .df-tarjeta-retos { margin-top: auto; padding: 0 20px 18px; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
 @container (max-width: 519px) {
   /* En el teléfono, los resultados aparecen justo debajo del campo */
-  .df-buscar, .df-capitulos { order: -1; }
   .df-capitulos .df-boton { min-height: 44px; }
   .df-buscando .df-bienvenida { display: none; }
-  .df-bienvenida { gap: 6px; padding: 20px 0 0 20px; }
-  .df-bienvenida div { padding-bottom: 20px; }
+  .df-bienvenida { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0 6px; padding: 20px 8px 0 20px; }
+  .df-bienvenida div { display: contents; }
+  .df-bienvenida :is(.df-presenta, p:not(.df-avance)) { grid-column: 1 / -1; padding-right: 12px; }
+  .df-bienvenida .df-seguir { grid-column: 1; justify-self: start; margin-bottom: 20px; }
   main.content .datafora-panel .df-bienvenida .df-presenta { font-size: 20px; }
-  .df-bienvenida img { height: 150px; }
+  .df-bienvenida img { grid-area: 3 / 2 / span 2; align-self: end; height: 128px; }
   .df-tarjetas { gap: 10px; }
   .df-tarjeta { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-content: center; }
   .df-mini { grid-row: 1 / span 3; aspect-ratio: auto; height: 100%; min-height: 104px; }
