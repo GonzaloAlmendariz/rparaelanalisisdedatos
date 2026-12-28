@@ -1718,13 +1718,15 @@
       // El código, con una fila por componente
       const angosto = W < 660, filas = filasR(e, angosto), alto = chico ? 14 : 18, letra = W < 316 ? 9 : chico ? 10 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
       let s = "", y = 12;
-      filas.forEach(([nombre, si, codigo], i) => {
+      // En papel van solo los nombres, en dos columnas: el código está en el capítulo
+      if (this.impresa) filas.forEach(([nombre, si], i) => { s += texto(i > 3 ? 120 : 0, 12 + (i % 4) * 19, nombre, "start", `style="font-size:13px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.5}"`); });
+      else filas.forEach(([nombre, si, codigo], i) => {
         s += texto(0, y, nombre, "start", `style="font-size:${chico ? 11.5 : 13}px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.55}"`);
         s += capa(si ? (guiado ? sale[i] : 1) : 0, codigo.map((q, j) => `<text x="${xc}" y="${P(y + j * alto)}" class="df-mono" style="font-size:${letra}px;white-space:pre">${sinSignos(q)}${i < ultima && j === codigo.length - 1 ? " +" : ""}</text>`).join(""));
         y += alto * (si ? codigo.length : 1);
       });
       // El gráfico
-      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = 12 + alto * (angosto ? 10 : 8) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
+      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = (this.impresa ? 88 : 12 + alto * (angosto ? 10 : 8)) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
       const caja = (g) => { const c = g % 3, f = Math.floor(g / 3), b = y0 + franja + f * (h + franja + aire); return [x0 + c * (w + aire), x0 + c * (w + aire) + w, b, b + h]; };
       const VIDA = [35, 95], lineal = (v) => (v + 1500) / 53000, loga = (v) => (Math.log10(v) - Math.log10(200)) / (Math.log10(75000) - Math.log10(200)), parte = (v) => mezcla(lineal(v), loga(v), kLog);
       const enCaja = (b, x, v) => [b[0] + parte(x) * (b[1] - b[0]), b[3] - (v - VIDA[0]) / (VIDA[1] - VIDA[0]) * (b[3] - b[2])], todo = [x0, x1, y0, y1];
