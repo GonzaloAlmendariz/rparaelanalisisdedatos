@@ -50,12 +50,14 @@ local function portada(primero)
   return html(string.format([[
 <header class="portada">
   <div class="portada-texto">
-    <h1>R para el análisis de datos</h1>
+    <h1>R para el análisis de&nbsp;datos</h1>
     <p class="portada-autor">Gonzalo Almendariz Villanueva</p>
+    <p class="portada-arte">Ilustraciones de Rafaela Prado</p>
     <p class="portada-tema">Libro de acceso libre sobre estadística y programación en R para ciencias sociales, desde los fundamentos hasta la regresión.</p>
     <div class="portada-acciones">
       <a class="boton boton-principal" href="%s">Leer el capítulo 1</a>
       <a class="boton" href="%s">Descargar el libro</a>
+      <a class="boton" href="https://gonzaloalmendariz.github.io/ladatafora/">Web del autor</a>
     </div>
   </div>
   <img src="images/web/portada.webp" width="900" height="1275" alt="Portada del libro: Flor, con lentes, trabaja en una computadora portátil rodeada de dados, un gráfico circular y letras griegas">
@@ -91,32 +93,11 @@ local function lista()
     .. table.concat(capitulos, "\n") .. '</ol><h2>Recursos</h2><ul>' .. table.concat(recursos, "\n") .. '</ul></section>')
 end
 
--- Los nombres de la lista de agradecimientos: párrafos cortos y sin punto final
-local function es_nombre(bloque)
-  local texto = bloque.t == "Para" and pandoc.utils.stringify(bloque) or ""
-  return texto ~= "" and #texto < 60 and not texto:match("[%.:]$")
-end
-
 return { {
   Pandoc = function(doc)
     local primero, indice = lista()
-    local texto, nombres = pandoc.List(), nil
-    for _, b in ipairs(doc.blocks) do
-      -- El título de los agradecimientos queda debajo del título del libro
-      if b.t == "Header" and b.level == 1 then b.level = 2 end
-      if es_nombre(b) then
-        if not nombres then
-          nombres = pandoc.Div({}, pandoc.Attr("", { "nombres" }))
-          texto:insert(nombres)
-        end
-        texto[#texto].content:insert(b)
-      else
-        nombres = nil
-        texto:insert(b)
-      end
-    end
-    doc.blocks = pandoc.List({ html('<main id="contenido">'), portada(primero), indice,
-      pandoc.Div(texto, pandoc.Attr("", { "agradecimientos" })), html("</main>") })
+    -- Los agradecimientos (index.qmd) van solo en el PDF y el EPUB
+    doc.blocks = pandoc.List({ html('<main id="contenido">'), portada(primero), indice, html("</main>") })
     return doc
   end
 } }

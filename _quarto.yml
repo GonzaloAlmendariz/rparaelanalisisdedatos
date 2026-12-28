@@ -58,6 +58,8 @@ book:
       # Abre una ventana con el PDF y el EPUB (estilos/descarga.html)
       - text: "Descargar el libro"
         href: R-para-el-análisis-de-datos.pdf
+      - text: "Web del autor"
+        href: https://gonzaloalmendariz.github.io/ladatafora/
 
 bibliography: references.bib
 

@@ -14,7 +14,7 @@
     llega: 450,
     estado: { dado: "justo", ver: "prop", total: 10, semilla: 3 },
     controles: [
-      { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Justo"], ["trucado", "Trucado"]] },
+      { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Equilibrado"], ["trucado", "Trucado"]] },
       { tipo: "opciones", k: "ver", nombre: "Gráfico de la secuencia", ops: [["prop", "Proporción"], ["dif", "Diferencia"]] },
       { tipo: "acciones", nombre: "Lanzamientos", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_DADO), "Lanzar 1 vez"],
@@ -125,13 +125,13 @@
       }
       return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${capa(1, barras)}${capa(mezcla(0.35, 1, tramo(av ?? 9, 1, 1.3)), s)}</g>` };
     },
-    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado justo" : "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
+    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado equilibrado" : "Probabilidad con un dado equilibrado: 16.7\u00a0%", "dashed"]],
     cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió\u00a03", num(d.conteo[2])],
       ["Proporción de\u00a03", pct(d.prop), C.magenta], ...(e.ver === "dif" ? [["Veces esperadas", num(e.total / 6, 0)]] : [])],
     lectura(e, d) {
       if (e.ver === "dif") {
         const v = Math.round(d.dif);
-        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado justo` : "casi las veces esperadas con un dado justo"}. ${e.dado === "trucado"
+        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado equilibrado` : "casi las veces esperadas con un dado equilibrado"}. ${e.dado === "trucado"
           ? "Con este dado, la diferencia crece a medida que hay más lanzamientos."
           : "Los lanzamientos siguientes no tienden a compensarla. Con más lanzamientos suele ser mayor, pero influye menos en la proporción."}`;
       }

@@ -12,17 +12,17 @@
       @font-face { font-family: Literata; src: url("estilos/letras/literata-latin-opsz-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
       @font-face { font-family: Inter; src: url("estilos/letras/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
       * { box-sizing: border-box; }
-      body { margin: 0; color: #2b1420; background: #fff; font: 18px/1.65 Inter, system-ui, sans-serif; }
+      body { margin: 0; color: #2b1420; background: #edebf0; font: 18px/1.65 Inter, system-ui, sans-serif; }
       main { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: 2rem clamp(2rem, 6vw, 7rem); min-height: 60svh; padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 6vw, 7.5rem); background: #fbecd0; }
       h1 { font-variation-settings: "opsz" 48; margin: 0 0 .75rem; font: 600 clamp(2.1rem, 5vw, 3.6rem)/1.1 Literata, Georgia, serif; text-wrap: balance; }
-      p { margin: 0 0 1.75rem; }
-      img { display: block; width: 100%; max-width: 420px; height: auto; justify-self: center; border-radius: 16px; }
+      p { margin: 0 0 1.75rem; font-family: Literata, Georgia, serif; }
+      img { display: block; width: 100%; max-width: 420px; height: auto; justify-self: center; }
       .boton { display: inline-block; padding: .7rem 1.25rem; border-radius: 9px; background: #a0134f; color: #fff; font-weight: 600; text-decoration: none; }
       .boton:hover { background: #7d0d3d; }
       nav { padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 6vw, 7.5rem); }
-      h2 { margin: 0 0 1rem; font: 600 1.5rem/1.2 Literata, Georgia, serif; }
+      h2 { margin: 0; padding-bottom: .6rem; border-bottom: 2px solid; font: 600 1.5rem/1.2 Literata, Georgia, serif; }
       ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0 2rem; margin: 0; padding: 0; list-style: none; }
-      li a { display: flex; height: 100%; gap: .75rem; align-items: center; min-height: 48px; padding: .5rem 0; border-bottom: 1px solid #e4d9de; color: inherit; line-height: 1.35; text-decoration: none; }
+      li a { display: flex; height: 100%; gap: .75rem; align-items: center; min-height: 48px; padding: .5rem 0; border-bottom: 1px solid #c4bfcc; color: inherit; line-height: 1.35; text-decoration: none; }
       li a:hover { color: #a0134f; }
       li b { min-width: 1.1rem; color: #a0134f; }
       a:focus-visible { outline: 2px solid #a0134f; outline-offset: 3px; }

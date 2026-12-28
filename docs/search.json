@@ -4,18 +4,7 @@
     "href": "index.html",
     "title": "R para el análisis de datos",
     "section": "",
-    "text": "Capítulos",
-    "crumbs": [
-      "Datáfora interactiva",
-      "Agradecimientos"
-    ]
-  },
-  {
-    "objectID": "index.html#agradecimientos",
-    "href": "index.html#agradecimientos",
-    "title": "R para el análisis de datos",
-    "section": "Agradecimientos",
-    "text": "Agradecimientos\nDeseo expresar, en primer lugar, mi más profundo agradecimiento a mi abuela Nonoy, quien ha sido un pilar fundamental de apoyo emocional durante los momentos más difíciles de mi vida personal, en paralelo al proceso de elaboración de este libro. Su compañía constante, su fortaleza y su amor incondicional han sostenido este proyecto desde sus cimientos. Sin ella, nada de esto habría sido posible.\nExtiendo también mi gratitud a mis hermanas, Ale y Francesca; a mi padre, José Luis; a mi mejor amigo, Diego; y a mi gata Antonia, por brindarme su respaldo emocional y compartir reflexiones sinceras justo cuando más las necesitaba. Asimismo, deseo honrar la memoria de mi madre Sandra, quien, aunque ya no me acompaña físicamente, permanece como la piedra angular de mis convicciones. De ella heredé el amor por la divulgación del conocimiento, la compasión hacia los demás y una profunda valoración por la educación. Ha sido, y sigue siendo, la mayor fuente de inspiración en mi vida.\nQuiero dedicar un agradecimiento especial a un grupo de estudiantes sanmarquinos que, con generosidad y paciencia, leyeron el desarrollo de los capítulos y me ofrecieron valiosas observaciones. Gracias a sus comentarios, fue posible enriquecer los contenidos y acercar aún más esta obra a su público objetivo. Ellos son:\n\nGabriel Stefano Ancajima Raymundo\nNicole Melody Acosta Cuya\nLuis Buleje Aguirre\nMatías Abel Brito La Madrid\nXiomara Alessandra Esquia Vásquez\nSandra Isabel Ramos Castillo\nGénesis Lorena Paredes Prado\nJhassury Nallel Viera Noriega\n\nA cada uno de ellos, les extiendo mi más sincero y sentido agradecimiento.\nFinalmente, agradezco a la artista y amiga Rafaela Prado (IG: lapizela) por el diseño de la portada, así como por dar vida a Flor a lo largo de estas páginas.",
+    "text": "R para el análisis de datos\n    Gonzalo Almendariz Villanueva\n    Ilustraciones de Rafaela Prado\n    Libro de acceso libre sobre estadística y programación en R para ciencias sociales, desde los fundamentos hasta la regresión.\n    \n      Leer el capítulo 1\n      Descargar el libro\n      Web del autor\n    \n  \n  \n\nCapítulosCapítulo 1Fundamentos de la estadísticaDefinición de datos, tipos de variables, variabilidad y técnicas de muestreo.\nCapítulo 2Fundamentos de RInstalación, entorno de trabajo, objetos, vectores, funciones y paquetes.\nCapítulo 3IntegraciónImportación, limpieza y transformación de datos, y gráficos con ggplot2.\nCapítulo 4Estadística descriptivaTendencia central, dispersión, posición, forma y análisis exploratorio.\nCapítulo 5ProbabilidadDistribuciones discretas y continuas, valores z y teorema del límite central.\nCapítulo 6Estadística inferencialIntervalos de confianza, contraste de hipótesis, valor p y errores tipo I y II.\nCapítulo 7Comparación de gruposPruebas t, ANOVA, chi-cuadrado y métodos no paramétricos.\nCapítulo 8RegresiónRegresión lineal simple y múltiple, interacción y modelos lineales generalizados.RecursosCapítulo 9Glosario de funciones y operaciones útiles en RFunciones y operaciones de R por tema, con ejemplos.\nSolucionarioRespuestas a los ejercicios de los capítulos 1 a 8.\nDatáfora interactivaGráficos interactivos que acompañan a los capítulos, con el código para repetirlos en R.\nIntroducciónOrigen y propósito del libro.\nEstructura del libroContenido de cada capítulo.\nBibliografíaFuentes citadas en el libro.",
     "crumbs": [
       "Datáfora interactiva",
       "Agradecimientos"
@@ -1082,7 +1071,7 @@
     "href": "datafora.html",
     "title": "Datáfora interactiva",
     "section": "",
-    "text": "Gráficos interactivos de los conceptos que se explican en el libro. Cada uno incluye el código para repetirlo en R.\nLos gráficos interactivos necesitan JavaScript.\nLos gráficos con viviendas usan datos de I-Cheng Yeh (2018), Real Estate Valuation, UCI Machine Learning Repository, con licencia CC BY 4.0 y cambios en las unidades y en los nombres de las variables. Los datos de los países son de Gapminder y provienen del paquete gapminder, de Jennifer Bryan.",
+    "text": "La Datáfora interactiva acompaña al libro R para el análisis de datos. Cada gráfico corresponde a un concepto que se explica en uno de sus capítulos: permite cambiar los valores, ver el resultado y copiar el código en R.\nLos gráficos interactivos necesitan JavaScript.\nLos gráficos con viviendas usan datos de I-Cheng Yeh (2018), Real Estate Valuation, UCI Machine Learning Repository, con licencia CC BY 4.0 y cambios en las unidades y en los nombres de las variables. Los datos de los países son de Gapminder y provienen del paquete gapminder, de Jennifer Bryan.",
     "crumbs": [
       "Datáfora interactiva"
     ]
