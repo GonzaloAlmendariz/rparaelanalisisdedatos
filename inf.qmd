@@ -476,7 +476,7 @@ $$\text{IC} = 1.872 \pm 1.96 \times 0.016 = 1.872 \pm 0.031 = [1.84, 1.90]$$
 
 **Interpretación del resultado**
 
-Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población, como en la simulación {{< datafora ref intervalos-confianza >}}. Es uno de los errores más frecuentes al interpretar un intervalo [@greenland2016tests].
+Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población, como en la simulación {{< datafora ref intervalos-confianza >}}. Es uno de los errores más frecuentes al interpretar un intervalo [@greenland2016statistical].
 
 Flor corrige su borrador: "Con un nivel de confianza del 95%, estimamos que el índice medio de confianza de la población está entre **1.84 y 1.90**". En la escala, ese rango queda por debajo de 2, el valor que corresponde a "poca" confianza.
 
