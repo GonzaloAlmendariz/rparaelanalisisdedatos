@@ -528,6 +528,7 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
   .df-tarjeta { grid-column: span 2; }
   .df-grupo:is([data-cantidad="2"], [data-cantidad="4"]) .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2), .df-grupo[data-cantidad="7"] .df-tarjeta:nth-child(n + 4), .df-grupo:is([data-cantidad="11"], [data-cantidad="13"]) .df-tarjeta:nth-child(n + 10), .df-grupo:is([data-cantidad="14"], [data-cantidad="16"]) .df-tarjeta:nth-child(n + 13), .df-grupo:is([data-cantidad="8"], [data-cantidad="10"]) .df-tarjeta:nth-child(n + 7) { grid-column: span 3; }
   .df-grupo[data-cantidad="1"] .df-tarjeta { grid-column: 1 / -1; }
+  .df-bienvenida img { height: clamp(260px, 46cqi, 400px); }
 }
 @container (min-width: 520px) {
   .df-portada { grid-template-columns: repeat(6, minmax(0, 1fr)); }
