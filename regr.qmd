@@ -1840,7 +1840,7 @@ A veces, lo que falla no es el tipo de variable, sino su forma de relacionarse c
 
 **Regresión de Poisson (cuando contamos eventos)**
 
-Hay veces en que la variable respuesta **no es continua ni categórica**, sino un **conteo**: número de asistencias, número de reuniones comunitarias, cantidad de conflictos, etc. Estos datos suelen tener una distribución asimétrica, con muchos ceros, y su varianza suele crecer con la media. La regresión de Poisson está pensada para conteos. Supone que la varianza es igual a la media, así que cuando es bastante mayor se suele usar la regresión binomial negativa. Modela el logaritmo del valor esperado de los conteos en función de los predictores. Es ampliamente usada en estudios de criminalidad, participación, salud pública y movimientos sociales.
+Hay veces en que la variable respuesta **no es continua ni categórica**, sino un **conteo**: número de asistencias, número de reuniones comunitarias, cantidad de conflictos, etc. Estos datos suelen tener una distribución asimétrica, con muchos ceros, y su varianza suele crecer con la media. La regresión de Poisson está pensada para conteos. Supone que la varianza es igual a la media, así que cuando es bastante mayor se suele usar la regresión binomial negativa [@gardner1995regression]. Modela el logaritmo del valor esperado de los conteos en función de los predictores. Es ampliamente usada en estudios de criminalidad, participación, salud pública y movimientos sociales.
 
 **Regresión ordinal (cuando hay orden, pero no distancia)**
 

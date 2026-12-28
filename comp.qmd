@@ -322,7 +322,7 @@ $$
 
 Aquí, estamos evaluando si **el grupo 1 dedica significativamente menos horas al ocio que el grupo 2**. Se rechaza $H_0$ solo si la diferencia observada es suficientemente **negativa**.
 
-**Lo recomendable es usar la prueba bilateral**, especialmente en estudios exploratorios, donde no hay certeza sobre la dirección del efecto. Esto nos asegura que cualquier diferencia significativa, sea positiva o negativa, será detectada correctamente.
+**Lo recomendable es usar la prueba bilateral**, especialmente en estudios exploratorios, donde no hay certeza sobre la dirección del efecto. Esto nos asegura que cualquier diferencia significativa, sea positiva o negativa, será detectada correctamente. Si usas una prueba unilateral, elige la dirección antes de ver los datos [@bland1994sided].
 
 **2. Estadísticas Descriptivas**
 
