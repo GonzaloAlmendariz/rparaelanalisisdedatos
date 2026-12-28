@@ -265,7 +265,7 @@ end
 
 local function direccion(s, valores) return DIRECCION .. "#" .. s.id .. consulta(valores) end
 local function vistas(s) return "images/datafora/" .. s.id .. ".png" end
-local INDICACION = "Dos resultados de la simulación. Para probar otros valores, ábrela en el navegador."
+local INDICACION = "Dos resultados del gráfico interactivo. Para probar otros valores, ábrelo en el navegador."
 local function qr(s) return "images/qr/" .. s.id .. ".png" end
 
 -- Los dos resultados de la imagen, cada uno con su rótulo y sus valores (vistas.json)
@@ -281,7 +281,7 @@ end
 
 local function descripcion(s)
   local v = resultados(s)
-  return string.format("Dos resultados de la simulación %s. A la izquierda: %s. A la derecha: %s.",
+  return string.format("Dos resultados del gráfico interactivo %s. A la izquierda: %s. A la derecha: %s.",
     s.titulo, v[1][1], v[2][1])
 end
 
@@ -297,7 +297,7 @@ local function web(s)
   local v = ejemplos(s)
   return pandoc.RawBlock("html", string.format(
     '<section class="datafora" id="datafora-%s" data-sim="%s" data-titulo="%s" data-resultados="%s">' ..
-    '<p>Datáfora interactiva: %s. Esta simulación necesita JavaScript.</p></section>',
+    '<p>Datáfora interactiva: %s. Este gráfico interactivo necesita JavaScript.</p></section>',
     s.id, s.id, s.titulo, (quarto.json.encode(v):gsub("&", "&amp;"):gsub('"', "&quot;")), s.titulo))
 end
 
@@ -306,7 +306,7 @@ end
 -- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
 -- en su lugar. La caja vacía permite pasar de página cuando no cabe bajo esas figuras.
 -- Con {{< datafora id breve >}} se imprime solo el QR con el nombre, sin los dos resultados.
-local INDICACION_BREVE = "Simulación para explorar en el navegador."
+local INDICACION_BREVE = "Gráfico interactivo para explorar en el navegador."
 local function impreso_latex(s, en_capitulo, forma)
   local fijo, breve = forma == "fijo", forma == "breve"
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
@@ -347,7 +347,7 @@ local function impreso_general(s, en_capitulo, forma)
     pandoc.Para({ pandoc.Str(en_capitulo and "Datáfora interactiva: " or ""), pandoc.Strong(s.titulo),
       pandoc.LineBreak(), pandoc.Str(en_capitulo and "" or "Capítulo: " .. s.capitulo),
       en_capitulo and pandoc.Str("") or pandoc.LineBreak(), enlace }),
-    pandoc.Para({ pandoc.Image("Código QR de la simulación " .. s.titulo, qr(s), "",
+    pandoc.Para({ pandoc.Image("Código QR del gráfico interactivo " .. s.titulo, qr(s), "",
       pandoc.Attr("", {}, { width = "110" })) }),
   })
   if en_capitulo and forma ~= "breve" then
@@ -384,7 +384,7 @@ local function lista(pagina)
   end
   assert(#menciones > 0, "No hay simulaciones en " .. pagina)
   local texto = pandoc.List({ pandoc.Strong(pandoc.Inlines(
-    #menciones > 1 and "Simulaciones del capítulo:" or "Simulación del capítulo:")), pandoc.Space() })
+    #menciones > 1 and "Gráficos interactivos del capítulo:" or "Gráfico interactivo del capítulo:")), pandoc.Space() })
   for i, m in ipairs(menciones) do
     if i > 1 then texto:extend(i == #menciones and { pandoc.Space(), pandoc.Str("y"), pandoc.Space() }
       or { pandoc.Str(","), pandoc.Space() }) end
@@ -402,7 +402,7 @@ local function panel_web()
   end
   return pandoc.RawBlock("html",
     '<div class="datafora-panel"><script type="application/json">' .. quarto.json.encode(lista) ..
-    '</script></div><noscript><p>Las simulaciones necesitan JavaScript.</p></noscript>')
+    '</script></div><noscript><p>Los gráficos interactivos necesitan JavaScript.</p></noscript>')
 end
 
 return {

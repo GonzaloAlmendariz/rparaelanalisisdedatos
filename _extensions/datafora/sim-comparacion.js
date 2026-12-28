@@ -259,7 +259,7 @@
     lectura(e, d) {
       const c = d.programa.cambio, real = e.efecto === 1 ? "1 punto" : `${e.efecto} puntos`;
       if (d.sin) return `La mitad de los elegidos, tomada al azar, no recibió el programa. Los dos grupos se eligieron de la misma forma, así que la diferencia, ${puntos(d.diferencia)}${d.diferencia < 0 ? " en contra" : ""}, estima solo el efecto del programa. El real es de ${real}.`;
-      if (Math.abs(c) < 0.05) return e.r > 0.99 ? "El promedio de los elegidos no cambia. Con una correlación de 1, cada estudiante repite su puntaje y no hay regresión a la media." : "El promedio de los elegidos casi no cambia en esta simulación.";
+      if (Math.abs(c) < 0.05) return e.r > 0.99 ? "El promedio de los elegidos no cambia. Con una correlación de 1, cada estudiante repite su puntaje y no hay regresión a la media." : "El promedio de los elegidos casi no cambia en este caso.";
       const sube = `El promedio de los elegidos ${c > 0 ? "sube" : "baja"} ${puntos(c)}`;
       if (e.quien === "azar") return `${sube}. Como se eligieron al azar, su primer puntaje es parecido al de todos y ${e.efecto ? `el cambio se acerca al efecto real, ${real}` : "no hay una regresión a la media que esperar"}.`;
       if (e.r > 0.99) return `${sube}. Con una correlación de 1, cada estudiante repite su puntaje y no hay regresión a la media.`;
@@ -586,7 +586,7 @@
       { tipo: "rango", k: "k", nombre: "Sectores", min: 3, max: 6, paso: 1 },
       { tipo: "rango", k: "n", nombre: "Personas por sector", min: 10, max: 60, paso: 5 },
       { tipo: "opciones", k: "ajuste", grupo: "Prueba", nombre: "Ajuste por comparaciones", ops: Object.entries(AJUSTES) },
-      { tipo: "rango", k: "estudio", grupo: "Simulación", nombre: "Estudio a la vista", min: 1, max: 100, paso: 1 },
+      { tipo: "rango", k: "estudio", grupo: "Estudios simulados", nombre: "Estudio a la vista", min: 1, max: 100, paso: 1 },
       { tipo: "acciones", ops: [["Generar otros 100 estudios", (e) => { e.semilla++; }]] },
     ],
     calcular(e) {

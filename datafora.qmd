@@ -6,13 +6,13 @@ page-layout: full
 # Datáfora interactiva {.unnumbered}
 
 ::: {.content-visible when-format="html"}
-Simulaciones de los conceptos que se explican en el libro. Cada una incluye el código para repetirla en R.
+Gráficos interactivos de los conceptos que se explican en el libro. Cada uno incluye el código para repetirlo en R.
 :::
 
 ::: {.content-visible unless-format="html"}
-Estas simulaciones acompañan a los capítulos 1 y 3 a 8. Funcionan en el navegador de la computadora o del celular, y cada una incluye el código para repetirla en R. Para abrir una, escanea su código QR o escribe su dirección.
+Estos gráficos interactivos acompañan a los capítulos 1 a 8. Funcionan en el navegador de la computadora o del celular, y cada uno incluye el código para repetirlo en R. Para abrir uno, escanea su código QR o escribe su dirección.
 :::
 
 {{< datafora panel >}}
 
-Las simulaciones con viviendas usan datos de I-Cheng Yeh (2018), [Real Estate Valuation](https://doi.org/10.24432/C5J30W), UCI Machine Learning Repository, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) y cambios en las unidades y en los nombres de las variables. Los datos de los países son de Gapminder y provienen del paquete [gapminder](https://CRAN.R-project.org/package=gapminder), de Jennifer Bryan.
+Los gráficos con viviendas usan datos de I-Cheng Yeh (2018), [Real Estate Valuation](https://doi.org/10.24432/C5J30W), UCI Machine Learning Repository, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) y cambios en las unidades y en los nombres de las variables. Los datos de los países son de Gapminder y provienen del paquete [gapminder](https://CRAN.R-project.org/package=gapminder), de Jennifer Bryan.

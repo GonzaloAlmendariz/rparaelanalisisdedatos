@@ -237,11 +237,11 @@
       { tipo: "rango", k: "n", nombre: "Personas encuestadas (<i>n</i>)", min: 50, max: 1000, paso: 50, fmt: (v) => num(v) },
       { tipo: "opciones", k: "cola", grupo: "Prueba de hipótesis", nombre: "Hipótesis alternativa", ops: Object.entries(COLAS).map(([k, v]) => [k, v[0]]) },
       { tipo: "opciones", k: "alfa", nombre: "Nivel de significancia (\u03b1)", ops: [[0.01, "1\u00a0%"], [0.05, "5\u00a0%"], [0.1, "10\u00a0%"]] },
-      { tipo: "acciones", grupo: "Simulación", nombre: "Encuestas si H\u2080 es cierta", ops: [
+      { tipo: "acciones", grupo: "Encuestas simuladas", nombre: "Encuestas si H\u2080 es cierta", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_ENCUESTAS), "Simular 1 encuesta"],
         ["100", (e, a) => a.sumar("total", 100, TOPE_ENCUESTAS), "Simular 100 encuestas"],
         ["1000", (e, a) => a.sumar("total", 1000, TOPE_ENCUESTAS), "Simular 1000 encuestas"]],
-        reiniciar: ["Borrar simulaciones", (e) => { e.total = 0; e.semilla++; }] },
+        reiniciar: ["Borrar encuestas", (e) => { e.total = 0; e.semilla++; }] },
     ],
     calcular(e) {
       if (!this.memoria || this.memoria.semilla !== e.semilla || this.memoria.u.length > e.total) {
