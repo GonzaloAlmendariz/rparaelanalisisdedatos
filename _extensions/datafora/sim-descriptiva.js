@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones de los capítulos 1, 3 y 4 (muestreo, integración, datos faltantes y estadística descriptiva)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, trazo, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos, apunte } = window.Datafora;
 
   const D = window.DataforaDatos;
@@ -542,6 +542,101 @@
       return `La media está ${num(Math.abs(dif))} soles por ${dif > 0 ? "encima" : "debajo"} de la mediana. Los ingresos ${dif > 0 ? "altos" : "bajos"} cambian mucho la media, mientras que la mediana solo depende del orden.`;
     },
     codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\nmean(ingresos)\nmedian(ingresos)\nsd(ingresos)`,
+  };
+
+  // Curva de Lorenz y coeficiente de Gini --------------------------------------------------------------
+  // Los repartos del capítulo 4: cinco hogares con el mismo ingreso total
+  const HOGARES5 = ["A", "B", "C", "D", "E"], REPARTOS = { uno: [600, 600, 600, 600, 3600], dos: [0, 0, 2000, 2000, 2000], iguales: [1200, 1200, 1200, 1200, 1200], extremo: [0, 0, 0, 0, 6000] };
+  const enHogares = (v) => Object.fromEntries(v.map((x, i) => [`h${i + 1}`, x]));
+  function lorenz(v) {
+    const orden = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), total = v.reduce((a, b) => a + b, 0), puntos = [[0, 0]];
+    let s = 0;
+    orden.forEach(([x], i) => { s += x; puntos.push([(i + 1) / v.length, total ? s / total : 0]); });
+    // Promedio de las diferencias entre todas las parejas, dividido entre el doble de la media
+    let dif = 0;
+    for (const a of v) for (const b of v) dif += Math.abs(a - b);
+    return { orden: orden.map((o) => o[1]), total, puntos, gini: total ? dif / v.length ** 2 / (2 * total / v.length) : 0 };
+  }
+  SIMS.desigualdad = {
+    miniatura: { compara: false },
+    estado: { hogar: "5", ...enHogares(REPARTOS.uno), compara: false },
+    controles: [
+      { tipo: "acciones", grupo: "Reparto del ingreso", ops: [["Hogares iguales", (e, a) => a.llevar(enHogares(REPARTOS.iguales))], ["Grupo B", (e, a) => a.llevar(enHogares(REPARTOS.dos))], ["Un solo hogar", (e, a) => a.llevar(enHogares(REPARTOS.extremo))]] },
+      { tipo: "opciones", k: "hogar", grupo: "Ingreso de un hogar", nombre: "Hogar", ops: HOGARES5.map((h, i) => [String(i + 1), h]) },
+      ...HOGARES5.map((h, i) => ({ tipo: "rango", k: `h${i + 1}`, nombre: "Ingreso mensual (soles)", min: 0, max: 6000, paso: 100, si: (e) => e.hogar === String(i + 1) })),
+      { tipo: "acciones", ops: [["Pasar 200 soles del mayor al menor", (e, a) => {
+        const v = HOGARES5.map((_, i) => e[`h${i + 1}`]), alto = v.indexOf(Math.max(...v)), bajo = v.indexOf(Math.min(...v)), monto = Math.min(200, 50 * Math.floor((v[alto] - v[bajo]) / 100));
+        if (monto > 0) a.llevar({ [`h${alto + 1}`]: v[alto] - monto, [`h${bajo + 1}`]: v[bajo] + monto });
+      }]] },
+      { tipo: "interruptor", k: "compara", grupo: "Comparación", nombre: "Mostrar la curva del grupo A" },
+    ],
+    calcular(e) {
+      const v = HOGARES5.map((_, i) => e[`h${i + 1}`]), l = lorenz(v);
+      return { v, ...l, bajo: l.puntos[2][1], alto: l.total ? 1 - l.puntos[4][1] : 0 };
+    },
+    preparar(e, av) { const t = tramo(av, 4.1, 4.8); return { hogar: "5", compara: av > 4, ...enHogares(REPARTOS.uno.map((x, i) => mezcla(x, REPARTOS.dos[i], t))) }; },
+    pasos: [
+      { titulo: "Los ingresos", texto: "Estos son los ingresos mensuales de cinco hogares. En total suman 6000 soles." },
+      { titulo: "La curva de Lorenz", texto: "Los hogares se ordenan del ingreso más bajo al más alto y se suma lo que reciben. El primero, que es el 20\u00a0% de los hogares, recibe el 10\u00a0% del total. Los cuatro primeros reúnen el 40\u00a0%." },
+      { titulo: "La línea de igualdad", texto: "Si todos los hogares ganaran lo mismo, el 20\u00a0% recibiría el 20\u00a0% del ingreso, el 40\u00a0% recibiría el 40\u00a0% y la curva coincidiría con la diagonal." },
+      { titulo: "El coeficiente de Gini", texto: "Es la parte del triángulo bajo la diagonal que ocupa el área sombreada. Aquí es 0.40." },
+      { titulo: "El mismo coeficiente", texto: "En este otro grupo, dos hogares no tienen ingresos y tres ganan 2000 soles. El coeficiente también es 0.40, pero las dos curvas se cruzan: el reparto es distinto." },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 560;
+      // Ingresos de los hogares. En el teléfono van encima de la curva
+      const anchoB = chico ? W - 8 : Math.min(250, W * 0.4), b0 = 4, altoB = chico ? 58 : 230, yb = 42 + altoB, sy = escala(0, 6000, yb, 42), paso = anchoB / 5, ancho = Math.min(38, paso * 0.68);
+      let s = texto(2, 14, "Ingreso de cada hogar (soles)", "start", 'class="df-eje"');
+      const cimas = d.v.map((v, i) => {
+        const x = b0 + paso * (i + 0.5), y = sy(v), elegido = !guiado && String(i + 1) === e.hogar;
+        s += barra(x - ancho / 2, y, ancho, yb - y, elegido ? C.magenta : C.azul, 'rx="3"') + texto(x, y - 7, num(Math.round(v)), "middle", elegido ? 'font-weight="600"' : "") + texto(x, yb + 18, HOGARES5[i], "middle");
+        return [x, y];
+      });
+      s += linea(b0, yb, b0 + anchoB, yb, C.tinta);
+      // Curva de Lorenz
+      const lado = chico ? Math.min(146, W - 150) : Math.min(262, W - anchoB - 96), x0 = chico ? 50 : anchoB + 74, y1 = chico ? yb + 58 + lado : 42 + lado, sx = escala(0, 1, x0, x0 + lado), sl = escala(0, 1, y1, y1 - lado), pc = { fmt: (v) => pct(v, 0) };
+      let g = texto(chico ? 2 : x0 - 44, y1 - lado - (chico ? 14 : 28), "Ingreso acumulado", "start", 'class="df-eje"') + ejeY(sl, x0, x0 + lado, "", { ...pc, lista: chico ? [0, 0.5, 1] : [0, 0.2, 0.4, 0.6, 0.8, 1] });
+      g += ejeX(sx, y1, chico ? "" : "Hogares, del menor al mayor ingreso", { ...pc, lista: chico ? [0, 0.4, 0.8] : [0, 0.2, 0.4, 0.6, 0.8, 1] });
+      if (chico) g += texto(x0 + lado / 2, y1 + 36, "Hogares, del menor al mayor ingreso", "middle", 'class="df-eje"');
+      const pts = d.puntos.map(([a, b]) => [sx(a), sl(b)]);
+      g += capa(t(3, 3.7), `<path d="${trazo([...pts, pts[0]])}Z" fill="${C.azul}" fill-opacity="0.24"/>`);
+      g += capa(t(2, 2.6), linea(sx(0), sl(0), sx(1), sl(1), C.tinta, 1.4, 'stroke-dasharray="4 4"'));
+      const otra = lorenz(REPARTOS.uno);
+      g += capa(e.compara ? t(4, 4.3) : 0, camino(otra.puntos.map(([a, b]) => [sx(a), sl(b)]), C.ocre, 2.2, 'stroke-dasharray="6 4"'));
+      // En la explicación, la curva se arma hogar por hogar
+      for (let i = 0; i < 5; i++) {
+        const q = t(1 + 0.16 * i, 1.16 + 0.16 * i), [a, b] = [pts[i], pts[i + 1]], elegido = !guiado && String(d.orden[i] + 1) === e.hogar;
+        g += linea(a[0], a[1], mezcla(a[0], b[0], q), mezcla(a[1], b[1], q), elegido ? C.magenta : C.azul, q ? 3 : 0, 'stroke-linecap="round"') + punto(b[0], b[1], q > 0.95 ? 4.2 : 0, elegido ? C.magenta : C.azul, 'stroke="#fff" stroke-width="1.5"');
+      }
+      g += capa(t(3.5, 3.9), texto(chico ? x0 + lado + 14 : sx(0.03), chico ? y1 - lado / 2 : sl(0.92), `Gini: ${num(d.gini, 2)}`, "start", 'font-weight="600"'));
+      s += capa(t(1, 1.3), g);
+      if (!guiado && !chico && d.gini > 0.25 && !e.compara && W > 600) {
+        const q = [0.6, (0.6 + d.puntos[3][1]) / 2];
+        s += apunte("más área,\nmás desigualdad", [sx(0.1), sl(0.66)], [sx(q[0]) - 6, sl(q[1]) - 2], { curva: 0.2 });
+      }
+      this.g = { cimas, sy, paso, b0, yb };
+      return { alto: y1 + (chico ? 44 : 50), svg: s };
+    },
+    arrastre: {
+      empieza(e, g, x, y) {
+        const i = Math.floor((x - g.b0) / g.paso);
+        if (i < 0 || i > 4 || y > g.yb + 6 || Math.abs(y - g.cimas[i][1]) > 26) return false;
+        g.cual = String(i + 1);
+        return true;
+      },
+      mueve(e, g, x, y) { e.hogar = g.cual; e[`h${g.cual}`] = 100 * Math.round(Math.max(0, Math.min(6000, g.sy.inversa(y))) / 100); },
+    },
+    nota: () => "El borde superior de cada barra se puede arrastrar.",
+    leyenda: (e) => [[C.azul, "Reparto actual"], [C.magenta, "Hogar elegido"], ...(e.compara ? [[C.ocre, "Curva del grupo A"]] : [])],
+    cifras: (e, d) => [["Coeficiente de Gini", num(d.gini, 2), C.azul], ["40\u00a0% más pobre", d.total ? pct(d.bajo) : "Sin calcular"], ["20\u00a0% más rico", d.total ? pct(d.alto) : "Sin calcular"]],
+    lectura(e, d) {
+      if (!d.total) return "Ningún hogar tiene ingresos, así que no hay nada que repartir y el coeficiente no se puede calcular.";
+      if (d.gini < 0.005) return "Todos los hogares ganan lo mismo. La curva coincide con la diagonal y el coeficiente es 0.";
+      const cruza = e.compara && (() => { const o = lorenz(REPARTOS.uno).puntos.map((q, i) => d.puntos[i][1] - q[1]); return Math.min(...o) < -0.001 && Math.max(...o) > 0.001; })();
+      return `Los dos hogares con menos ingresos ${d.bajo ? `reciben el ${pct(d.bajo)} del total` : "no reciben nada"} y el de mayor ingreso${d.bajo ? "," : " recibe"} el ${pct(d.alto)}${d.bajo ? "" : " del total"}.${d.alto > 0.9999 ? " Con cinco hogares el coeficiente llega como máximo a 0.80. Con más hogares se acerca a 1." : ""}${cruza ? " Las dos curvas se cruzan, así que decidir cuál reparto es más desigual depende de la parte de la población que se mire." : ""}`;
+    },
+    codigo: (e, d) => `ingresos = c(${d.v.map(Math.round).join(", ")})\n\n# Promedio de las diferencias entre todas las parejas\ngini = function(x) {\n  diferencias = abs(outer(x, x, "-"))\n  mean(diferencias) / (2 * mean(x))\n}\ngini(ingresos)\n\n# Puntos de la curva de Lorenz\ntibble(ingreso = sort(ingresos)) %>%\n  mutate(hogares = row_number() / n() * 100,\n         acumulado = cumsum(ingreso) / sum(ingreso) * 100)`,
+    pie: "El coeficiente de Gini va de 0, cuando todos reciben lo mismo, a valores cercanos a 1, cuando casi todo lo recibe una persona. Los datos son inventados.",
   };
 
   // Histograma y diagrama de caja ---------------------------------------------------------------------------

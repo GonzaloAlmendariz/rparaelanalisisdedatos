@@ -12,6 +12,7 @@ const S = {"no-respuesta": [, { superior: 0.3, resto: 0.3 }, { ponderar: true, m
   "verbos-dplyr": [,{av:6,orden:"asc"},{av:6,filtro:"africa"}],
   "datos-faltantes": [, { motivo: "educacion", trato: "estimar", falta: 0.4 }, { trato: "media", falta: 0.6 }],
   "centro-dispersion": [,{x7:9000},{x1:0}],
+  desigualdad: [, { h1: 1100, h2: 1100, h5: 2600 }, { h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }],
   "forma-distribucion": [, { datos: "dos" }, { extra: 8 }],
   histograma: [,{serie:"pib",ancho:5000},{ancho:20}],
   "graficos-escalas": [, { inicio: 45 }, { variable: "paises", forma: "torta" }],

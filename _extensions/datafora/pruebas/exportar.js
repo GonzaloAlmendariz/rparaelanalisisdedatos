@@ -180,6 +180,11 @@ for (const caso of [{}, { metros: 50, n: 20 }, { metros: 6450, n: 100, semilla: 
   d.una.forEach((q, i) => probar(`${t}predict(m, ${v}, interval = "prediction")[1, ${i + 2}]`, q));
   probar(`${t}n = ${base(d.m.nuevas)}; l = predict(m, n, interval = "prediction"); sum(n$y >= l[, 2] & n$y <= l[, 3])`, d.m.enUna);
 }
+// Desigualdad: coeficiente de Gini, como en el capítulo, y puntos de la curva de Lorenz
+for (const v of [[600, 600, 600, 600, 3600], [0, 0, 2000, 2000, 2000], [0, 0, 0, 0, 6000], [1500, 300, 2700, 100, 900]]) {
+  const d = calcular("desigualdad", Object.fromEntries(v.map((x, i) => [`h${i + 1}`, x]))), t = `x = c(${v}); a = cumsum(sort(x)) / sum(x); `;
+  probar(`${t}mean(abs(outer(x, x, "-"))) / (2 * mean(x))`, d.gini); probar(`${t}1 - sum((a + c(0, a[-5])) / 5)`, d.gini); probar(`${t}a[2]`, d.bajo); probar(`${t}1 - a[4]`, d.alto);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;

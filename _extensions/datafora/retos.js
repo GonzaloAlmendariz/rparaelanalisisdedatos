@@ -45,6 +45,14 @@
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
       porque: "Un valor muy bajo reduce la media y apenas cambia la mediana." },
   ];
+  R.desigualdad = [
+    { texto: "Si el ingreso de todos los hogares se duplica, ¿qué ocurre con el coeficiente de Gini?", ops: ["Se duplica", "Se reduce a la mitad", "No cambia"], correcta: 2,
+      porque: "Cada hogar sigue recibiendo la misma parte del total. El coeficiente mide cómo se reparte el ingreso y no cuánto ingreso hay." },
+    { texto: "A partir del grupo A, consigue un coeficiente de Gini de 0.30 o menos sin cambiar el ingreso total de 6000 soles.", cumple: (e, d) => d.total === 6000 && d.gini <= 0.3001 && d.gini > 0.01,
+      porque: "Al pasar ingreso del hogar que más tiene al que menos tiene, la curva se acerca a la diagonal y el coeficiente baja." },
+    { texto: "Encuentra otro reparto con un coeficiente de Gini de 0.40 en el que los dos hogares con menos ingresos reciban menos del 5\u00a0% del total.", cumple: (e, d) => Math.abs(d.gini - 0.4) < 0.005 && d.bajo < 0.05,
+      porque: "El grupo B es un ejemplo: el coeficiente es el mismo que el del grupo A, pero los dos hogares más pobres no reciben nada. Por eso conviene acompañarlo con lo que reciben los más pobres y los más ricos." },
+  ];
   R["forma-distribucion"] = [
     { texto: "La asimetría de los ingresos de una ciudad es 2.5. ¿Qué indica?", ops: ["La mayoría gana más que la media", "Unos pocos ingresos son mucho más altos que los demás", "El ingreso medio es 2.5 veces la mediana"], correcta: 1,
       porque: "Los casos más alejados están por encima de la media. Llevan la media hacia arriba, así que la mayoría suele quedar por debajo de ella." },
@@ -378,6 +386,10 @@
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
     "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("desigualdad", { ...{ h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }, compara: true },
+    "Dos distritos tienen un coeficiente de Gini de 0.40. El informe concluye que el ingreso se reparte de la misma forma en los dos.",
+    ["Repartos distintos pueden tener el mismo coeficiente", VALIDA, "Un coeficiente de 0.40 solo se puede comparar con el de un país"], 0,
+    "Las dos curvas tienen la misma área y son distintas. En una, los dos hogares con menos ingresos reciben el 20\u00a0% del total. En la otra no reciben nada.", (e, d, c) => c.includes("0.40") && d.bajo === 0);
   revision("forma-distribucion", { datos: "vida", medida: "asimetria", extra: 0 },
     "La asimetría de la esperanza de vida es \u22120.68. Se concluye que los países más alejados de la media tienen una esperanza de vida baja.",
     ["Una asimetría negativa indica que la esperanza de vida está bajando", "Una asimetría negativa indica que la mayoría está debajo de la media", VALIDA], 2,
@@ -537,6 +549,9 @@
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("desigualdad",
+    ["Lleva los hogares a 300, 300, 300, 300 y 1800, la mitad del grupo A, y compara el coeficiente.", "Lleva los hogares a 300, 300, 300, 300 y 1800, la mitad del grupo A, y compara el coeficiente.", null],
+    [null, "Compara la curva actual con la del grupo A, que tiene el mismo coeficiente.", "Se puede calcular para cualquier grupo de hogares. Mira la forma de las dos curvas."]);
   pistas("forma-distribucion",
     ["Elige la distribución exponencial, que también tiene asimetría positiva, y compara la media con la mediana.", null, "La asimetría no compara la media con la mediana en esos términos. Resume qué lado tiene los casos más alejados."],
     ["Los datos son de un solo año, así que no muestran un cambio en el tiempo.", "Compara la media con la mediana: la mitad de los países supera la mediana, que es mayor que la media.", null]);
