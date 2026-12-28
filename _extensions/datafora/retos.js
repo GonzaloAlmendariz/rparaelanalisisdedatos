@@ -160,6 +160,11 @@
     { texto: "Una diferencia pasa de 20 a 500 personas por grupo y todo lo demás queda igual. ¿Qué ocurre con el valor p y con la <i>d</i> de Cohen?", ops: ["Los dos disminuyen", "El valor p disminuye y la <i>d</i> no cambia", "El valor p no cambia y la <i>d</i> aumenta"], correcta: 1,
       pistas: ["La <i>d</i> compara la diferencia con la desviación estándar de los grupos. Ninguna de las dos cambió.", null, "Con más personas el error estándar es menor, y la diferencia queda a más errores estándar de 0."],
       porque: "El valor p mezcla el tamaño de la diferencia con el número de personas. La <i>d</i> de Cohen describe solo el tamaño." },
+    { texto: "Si en la población no hay ninguna diferencia y el estudio se repite 1000 veces, ¿qué valores p son los más frecuentes?", ops: ["Los cercanos a 1", "Los cercanos a 0.5", "Todos son igual de frecuentes"], correcta: 2,
+      pistas: ["Pon la diferencia en 0, elige los estudios repetidos y compara la altura de las barras.", "Pon la diferencia en 0, elige los estudios repetidos y compara la altura de las barras.", null],
+      porque: "Cuando H\u2080 es cierta, un valor p de 0.02 es tan probable como uno de 0.52 o de 0.92. Por eso cerca de 5 de cada 100 estudios quedan por debajo de 0.05 solo por azar." },
+    { texto: "Con una diferencia de 1.5 horas y una desviación estándar de 3, consigue que 800 o más de los 1000 estudios repetidos rechacen H\u2080.", cumple: (e, d) => Math.abs(e.dif - 1.5) < 0.001 && Math.abs(e.de - 3) < 0.001 && d.rechazan >= 800,
+      porque: "Hacen falta cerca de 65 personas por grupo. En R se calcula con power.t.test() antes de recoger los datos." },
     { texto: "Consigue una diferencia significativa que sea menor que 0.2 desviaciones estándar.", cumple: (e, d) => e.dif > 0 && d.cohen < 0.1999 && d.p <= 0.05,
       porque: "Con cientos de personas, una diferencia muy pequeña también resulta significativa. Por eso el valor p se informa junto con el tamaño del efecto." },
   ];
