@@ -408,7 +408,7 @@ Ninguna de ellas se resuelve con un modelo más complejo. **Un modelo ajustado c
 
 Hasta aquí la respuesta tenía dos valores. En las encuestas es frecuente que tenga más, y que sigan un orden: poca, alguna o mucha confianza, o en desacuerdo, indiferente y de acuerdo. ¿Qué modelo corresponde entonces?
 
-La Encuesta Mundial de Valores preguntó entre 1995 y 1997 si lo que hacía el gobierno por las personas en situación de pobreza era muy poco, lo adecuado o demasiado. El paquete `carData` incluye las respuestas de cuatro países:
+La Encuesta Mundial de Valores preguntó entre 1995 y 1997 si lo que hacía el gobierno por las personas en situación de pobreza era muy poco, lo adecuado o demasiado. El paquete `carData` incluye las respuestas de cuatro países [@fox2016applied]:
 
 ```{r}
 pobreza = carData::WVS %>% 
@@ -504,7 +504,7 @@ Con muestras grandes, una prueba estadística puede rechazar el supuesto por dif
 
 Otras veces la respuesta es un número de ocurrencias: hijos por hogar, protestas por mes, días de ausencia en un año escolar. Son números, pero la regresión lineal tampoco es la mejor opción. Un conteo no puede ser negativo, y suele tener muchos valores pequeños y unos pocos muy grandes.
 
-La base `quine`, del paquete `MASS`, registra los días de ausencia de 146 estudiantes de Walgett, un pueblo de Australia, durante un año escolar [@venables2002modern]. Queremos saber si se ausentaban más los hombres o las mujeres:
+La base `quine`, del paquete `MASS`, registra los días de ausencia de 146 estudiantes de Walgett, un pueblo de Australia, durante un año escolar [@aitkin1978analysis; @venables2002modern]. Queremos saber si se ausentaban más los hombres o las mujeres:
 
 ```{r}
 ausencias = MASS::quine %>% 
@@ -741,7 +741,7 @@ ii) Calcula el cociente de probabilidades y la diferencia en puntos porcentuales
 iii) ¿Qué tendrías que saber sobre la asignación de los estudiantes a las tutorías antes de atribuirles la diferencia?
 iv) Escribe una versión corregida del informe.
 
-**12.** El paquete `MASS` incluye `housing`, una encuesta a inquilinos de Copenhague. La variable `Sat` es la satisfacción con la vivienda (baja, media o alta) e `Infl`, la influencia que sienten tener en la administración del edificio. Cada fila es una combinación de respuestas, y `Freq` indica cuántas personas la dieron.
+**12.** El paquete `MASS` incluye `housing`, una encuesta a inquilinos de Copenhague [@madsen1976statistical]. La variable `Sat` es la satisfacción con la vivienda (baja, media o alta) e `Infl`, la influencia que sienten tener en la administración del edificio. Cada fila es una combinación de respuestas, y `Freq` indica cuántas personas la dieron.
 
 i)  Calcula el porcentaje de cada nivel de satisfacción según la influencia.
 ii) Ajusta un modelo ordinal con `Sat ~ Infl + Type + Cont` y el argumento `weights = Freq`. Interpreta la razón de odds de la influencia alta.

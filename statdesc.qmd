@@ -96,6 +96,7 @@ Esto puede observarse en el siguiente gráfico, que muestra la distribución de 
 ```{r}
 #| label: fig-media
 #| fig-cap: "La media como punto de equilibrio de la esperanza de vida, 2007"
+#| fig-alt: 'Histograma de la esperanza de vida con una línea en la media, 67.0 años. Los 57 países que están por debajo suman 742 años de distancia y los 85 que están por encima suman otros 742.'
 #| fig-asp: 0.52
 #| echo: false
 media_vida <- mean(gapminder_2007$lifeExp)
@@ -126,6 +127,7 @@ El siguiente gráfico muestra la distribución de la esperanza de vida en 2007, 
 ```{r}
 #| label: fig-mediana
 #| fig-cap: "La mediana como división de los países en dos mitades, 2007"
+#| fig-alt: 'El mismo histograma con una línea en la mediana, 71.9 años. A cada lado quedan 71 países, la mitad de los datos.'
 #| fig-asp: 0.48
 #| echo: false
 fig_mitades(gapminder_2007)
@@ -142,6 +144,7 @@ La **mediana**, al dividir los datos en dos mitades iguales, es una medida **rob
 ```{r}
 #| label: fig-media-mediana
 #| fig-cap: "Posición de la media y de la mediana en una distribución asimétrica"
+#| fig-alt: 'Histograma con más países a la derecha. La media, 67.0, está a la izquierda de la mediana, 71.9, porque los países con menor esperanza de vida la llevan hacia ese lado.'
 #| fig-asp: 0.48
 #| echo: false
 histo_vida +
@@ -160,6 +163,7 @@ El siguiente ejemplo lo muestra con siete personas. Cuando el ingreso más alto 
 ```{r}
 #| label: fig-atipico
 #| fig-cap: "Efecto de un valor atípico en la media y la mediana del ingreso de siete personas (datos de ejemplo)"
+#| fig-alt: 'Ingresos de siete personas. Sin valor atípico, la media y la mediana son 1600 soles. Cuando una de ellas gana cerca de 9000, la media sube a 2571 y la mediana sigue en 1600.'
 #| fig-asp: 0.62
 #| echo: false
 sin <- c(1000, 1200, 1400, 1600, 1800, 2000, 2200)
@@ -194,6 +198,7 @@ Sin embargo, la **mediana** también tiene sus propias limitaciones. Su cálcul
 ```{r}
 #| label: fig-escala
 #| fig-cap: "Media y mediana de 1000 respuestas. Cada figura representa a 50 personas"
+#| fig-alt: 'Respuestas en una escala de 1, muy insatisfecho, a 4, muy satisfecho. Doce de las veinte figuras están en 1. La mediana es 1 y la media, 1.65.'
 #| fig-asp: 0.485
 #| echo: false
 fig_escala()
@@ -246,6 +251,7 @@ Para cada país en nuestro conjunto de datos, calculamos qué tan lejos está su
 ```{r}
 #| label: fig-distancia-media
 #| fig-cap: "Distancia de cada país a la media mundial, 2007"
+#| fig-alt: 'Cada país es un punto unido por una línea a la media mundial, 67 años. Las distancias más largas corresponden a los países con menor esperanza de vida.'
 #| fig-asp: 0.75
 media_mundial = mean(gapminder_2007$lifeExp)
 
@@ -270,6 +276,7 @@ Sin embargo, si simplemente sumáramos estas diferencias, las positivas y las ne
 ```{r}
 #| label: fig-desviaciones-cuadrado
 #| fig-cap: "Desviación respecto a la media y su cuadrado en cuatro países, 2007"
+#| fig-alt: 'Distancia a la media de cuatro países, dibujada como el lado de un cuadrado. En Chile la distancia es 11.5 y su cuadrado, 133.3. En Bolivia son -1.5 y 2.1. Las distancias grandes aumentan mucho más al elevarse al cuadrado.'
 #| fig-asp: 0.86
 #| echo: false
 paises <- data.frame(en = c("Chile", "Haiti", "Peru", "Bolivia"),
@@ -337,6 +344,7 @@ sd(gapminder_2007$lifeExp)
 ```{r}
 #| label: fig-desviacion-estandar
 #| fig-cap: "Países a menos de una desviación estándar de la media, 2007"
+#| fig-alt: 'Histograma con una franja de 12.1 años a cada lado de la media, 67.0. Dentro de ella están 90 de los 142 países, el 63 %.'
 #| fig-asp: 0.55
 #| echo: false
 fig_desviacion(gapminder_2007)
@@ -361,6 +369,7 @@ Los cuartiles dividen el conjunto de datos en cuatro grupos iguales. Los tres cu
 ```{r}
 #| label: fig-cuartiles
 #| fig-cap: "División de 20 datos ordenados en cuatro grupos iguales"
+#| fig-alt: 'Veinte puntos ordenados y separados por tres líneas, Q1, Q2 y Q3, en cuatro grupos con el 25 % de los datos cada uno. Entre Q1 y Q3 está el 50 % central.'
 #| fig-asp: 0.36
 #| echo: false
 valores <- c(1, 2.2, 3, 3.6, 4.1, 4.6, 4.9, 5.2, 5.5, 5.7,
@@ -413,6 +422,7 @@ quantile(gapminder_2007$lifeExp, 0.90)
 ```{r}
 #| label: fig-percentil
 #| fig-cap: "Percentil 90 de la esperanza de vida, 2007. Cada punto es un país"
+#| fig-alt: 'Un punto por país según su esperanza de vida. Una línea cerca de los 80 años deja el 90 % de los países a la izquierda y el 10 % a la derecha.'
 #| fig-asp: 0.41
 #| echo: false
 fig_percentil(gapminder_2007$lifeExp, 0.90)
@@ -433,6 +443,7 @@ El rango intercuartílico es especialmente útil cuando los datos contienen valo
 ```{r}
 #| label: fig-rango-iqr
 #| fig-cap: "Rango y rango intercuartílico (IQR) sin y con un valor atípico (datos de ejemplo)"
+#| fig-alt: 'Los mismos datos sin y con un valor atípico. El rango pasa de 14 a 36 y el rango intercuartílico se mantiene en 7.'
 #| fig-asp: 0.415
 #| echo: false
 fig_rango_iqr()
@@ -533,6 +544,7 @@ La asimetría mide la simetría de la distribución de los datos. Pero, ¿a qué
 ```{r}
 #| label: fig-colas
 #| fig-cap: "Colas de una distribución simétrica"
+#| fig-alt: 'Curva simétrica con la media en el centro. Los dos extremos sombreados son la cola izquierda y la cola derecha.'
 #| fig-asp: 0.42
 #| echo: false
 curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, -1.8), "#A0134F" = c(1.8, Inf))) +
@@ -551,6 +563,7 @@ La asimetría describe si la cola de la distribución se inclina más hacia la d
 ```{r}
 #| label: fig-asimetria
 #| fig-cap: "Posición de la media, la mediana y la moda según la asimetría"
+#| fig-alt: 'Tres curvas. Con asimetría negativa la cola está a la izquierda y la media es menor que la mediana y la moda. Con asimetría nula las tres coinciden. Con asimetría positiva la cola está a la derecha y la media es la mayor.'
 #| fig-asp: 0.46
 #| echo: false
 # Una distribución gamma, su reflejo y una normal
@@ -605,6 +618,7 @@ Lo podemos representar con un gráfico de densidad:
 ```{r}
 #| label: fig-densidad
 #| fig-cap: "Densidad de la esperanza de vida, 2007"
+#| fig-alt: 'Curva de densidad de la esperanza de vida, casi plana entre 45 y 65 años y con un máximo cerca de los 75.'
 #| fig-asp: 0.45
 gapminder_2007 %>% 
   ggplot(aes(x = lifeExp)) +
@@ -620,6 +634,7 @@ La **curtosis** mide el apuntamiento de la distribución, es decir, qué tan con
 ```{r}
 #| label: fig-curtosis
 #| fig-cap: "Tres distribuciones con la misma media y desviación estándar, y distinta curtosis"
+#| fig-alt: 'Tres curvas centradas en la media. La de curtosis alta tiene un pico agudo y colas largas. La de curtosis baja es más achatada y sin colas. La normal está entre las dos.'
 #| fig-asp: 0.55
 #| echo: false
 # Laplace (6), normal (3) y beta(2, 2) (2.14), todas con desviación estándar 1
@@ -724,6 +739,7 @@ La **moda** de la variable `nivel_esp` es **medio**, ya que es la categorí
 ```{r}
 #| label: fig-frecuencias
 #| fig-cap: "Frecuencia, proporción y moda del nivel de esperanza de vida, 2007. Cada punto es un país"
+#| fig-alt: 'Países según su nivel de esperanza de vida: 52 en el bajo, el 37 %, 77 en el medio, el 54 %, y 13 en el alto, el 9 %. La moda es el nivel medio.'
 #| fig-asp: 0.455
 #| echo: false
 fig_frecuencias(table(gapminder_mod$nivel_esp))
@@ -744,6 +760,7 @@ El histograma es una representación gráfica de la distribución de los datos n
 ```{r}
 #| label: fig-histograma-5
 #| fig-cap: "Distribución de la esperanza de vida en intervalos de 5 años, 2007"
+#| fig-alt: 'Histograma con barras de 5 años. Las más altas están entre 72.5 y 82.5 años, con 32 países cada una.'
 #| fig-asp: 0.48
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp)) +  
@@ -765,6 +782,9 @@ Con `binwidth` de 10 y con `binwidth` de 2:
 ```{r}
 #| label: fig-histograma-binwidth
 #| fig-cap: "La misma distribución con dos anchos de intervalo"
+#| fig-alt:
+#|   - 'Histograma con cinco barras anchas. Las dos últimas, alrededor de los 70 y los 80 años, reúnen a la mayoría de los países.'
+#|   - 'Histograma de los mismos países con muchas barras estrechas y de altura irregular.'
 #| fig-subcap:
 #|   - "Intervalos de 10 años"
 #|   - "Intervalos de 2 años"
@@ -792,6 +812,7 @@ El diagrama de caja es útil para resumir la distribución de los datos mostrand
 ```{r}
 #| label: fig-partes-caja
 #| fig-cap: "Diagrama de caja de 20 datos y sus partes"
+#| fig-alt: 'Veinte datos y, debajo, su diagrama de caja. La caja va de Q1 a Q3 y contiene el 50 % central, con una línea en la mediana. Los bigotes llegan al dato más lejano dentro de 1.5 veces el rango intercuartílico. Un punto aislado a la derecha es un valor atípico.'
 #| fig-asp: 0.5
 #| echo: false
 # Los mismos 20 datos de la figura de los cuartiles
@@ -815,6 +836,7 @@ Podemos realizarlo para la variable a nivel mundial:
 ```{r}
 #| label: fig-caja-mundo
 #| fig-cap: "Distribución de la esperanza de vida en el mundo, 2007"
+#| fig-alt: 'Diagrama de caja horizontal. La caja va de unos 57 a 76 años, con la mediana en 72, y los bigotes llegan de 40 a 83. No hay valores atípicos.'
 #| fig-asp: 0.3
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp, y = '')) +  
@@ -832,6 +854,7 @@ O por cada continente definiendo el otro eje del gráfico:
 ```{r}
 #| label: fig-caja-continentes
 #| fig-cap: "Distribución de la esperanza de vida por continente, 2007"
+#| fig-alt: 'Un diagrama de caja por continente. África tiene los valores más bajos, con una mediana cerca de 53 años, y Oceanía los más altos, cerca de 81. Asia y América tienen un valor atípico por debajo.'
 #| fig-asp: 0.5
 gapminder_2007 %>%
   ggplot(aes(x = lifeExp, 
@@ -855,6 +878,7 @@ Los gráficos de dispersión son ideales para visualizar la relación entre dos 
 ```{r}
 #| label: fig-pib-vida
 #| fig-cap: "PIB per cápita y esperanza de vida, 2007"
+#| fig-alt: 'Un punto por país. La esperanza de vida aumenta con el PIB per cápita, que está en escala logarítmica, y hay más dispersión entre los países con menos ingresos.'
 # Guardamos la base del gráfico para no repetirla
 g_pib = gapminder_2007 %>%
   ggplot(aes(x = gdpPercap, 
@@ -873,6 +897,11 @@ Agregando `size` modificamos el tamaño, con `alpha` la transparencia y con `sha
 ```{r}
 #| label: fig-puntos-argumentos
 #| fig-cap: "Efecto de cada argumento de `geom_point()` sobre los puntos"
+#| fig-alt:
+#|   - 'Gráfico de dispersión con puntos grandes y opacos, que se tapan entre sí.'
+#|   - 'El mismo gráfico con puntos transparentes. Las zonas donde se superponen se ven más oscuras.'
+#|   - 'El mismo gráfico con triángulos.'
+#|   - 'El mismo gráfico con diamantes.'
 #| fig-subcap:
 #|   - "size = 3"
 #|   - "alpha = 0.4"
@@ -906,6 +935,7 @@ Puedes usar `color` para asignar colores a los puntos según una variable como c
 ```{r}
 #| label: fig-aes-color
 #| fig-cap: "Color según el continente"
+#| fig-alt: 'Gráfico de dispersión con un color para cada continente. África está sobre todo abajo a la izquierda y Europa, arriba a la derecha.'
 # Asigna un color diferente a cada continente
 g_pib + 
   geom_point(aes(color = continent)) +
@@ -917,6 +947,7 @@ El tamaño de los puntos (`size`) puede reflejar una variable numérica, como la
 ```{r}
 #| label: fig-aes-size
 #| fig-cap: "Tamaño según la población"
+#| fig-alt: 'Gráfico de dispersión con puntos más grandes cuanto mayor es la población. Dos destacan por su tamaño, con ingresos intermedios.'
 # El tamaño de los puntos se asigna según la población
 g_pib + 
   geom_point(aes(size = pop), color = '#A0134F', alpha = 0.5) +
@@ -930,6 +961,7 @@ g_pib +
 ```{r}
 #| label: fig-aes-alpha
 #| fig-cap: "Transparencia según la población"
+#| fig-alt: 'Gráfico de dispersión con puntos más oscuros cuanto mayor es la población del país.'
 # Se asigna la transparencia según el logaritmo de la población
 g_pib + 
   geom_point(aes(alpha = log(pop)), color = '#A0134F', size = 2) +
@@ -943,6 +975,7 @@ En este caso, los puntos con mayor transparencia representan países con menor p
 ```{r}
 #| label: fig-aes-shape
 #| fig-cap: "Forma según el continente"
+#| fig-alt: 'Gráfico de dispersión con una forma para cada continente: círculo, triángulo, cuadrado y dos tipos de cruces. En las zonas con muchos puntos cuesta distinguirlas.'
 g_pib + 
   geom_point(aes(shape = continent), color = '#A0134F', size = 1.8) +
   labs(shape = 'Continente')
@@ -955,6 +988,7 @@ Ahora podemos integrar todo ello en una sola gráfica. Recuerda: los argumentos 
 ```{r}
 #| label: fig-aes-todo
 #| fig-cap: "Continente y población en un mismo gráfico"
+#| fig-alt: 'Gráfico de dispersión con el color según el continente y el tamaño según la población. Los dos puntos más grandes son de Asia.'
 #| fig-asp: 0.75
 g_pib +
   # Asigna el color según el continente y el tamaño según la población
@@ -987,6 +1021,7 @@ Como tercera variable podemos resaltar el continente
 ```{r}
 #| label: fig-resaltar-continente
 #| fig-cap: "PIB per cápita y esperanza de vida por continente, 2007"
+#| fig-alt: 'Gráfico de dispersión con un color para cada continente. Los países de África tienen en su mayoría menor PIB y menor esperanza de vida.'
 g_pib +
   # Mantener el tamaño fijo y más pequeño
   geom_point(aes(color = continent), alpha = 0.8, size = 2) +
@@ -998,6 +1033,7 @@ O podemos resaltar la población
 ```{r}
 #| label: fig-resaltar-poblacion
 #| fig-cap: "PIB per cápita, esperanza de vida y población, 2007"
+#| fig-alt: 'Gráfico de dispersión con un solo color y puntos de tamaño según la población, de 1 millón a más de 1000 millones.'
 g_pib +
   geom_point(aes(size = pop), alpha = 0.5, color = '#A0134F') +
   scale_size_continuous(range = c(1, 12),
@@ -1028,6 +1064,7 @@ Un gráfico de barras es ideal para visualizar la distribución de categorías d
 ```{r}
 #| label: fig-barras-nivel
 #| fig-cap: "Número de países según su nivel de esperanza de vida, 2007"
+#| fig-alt: 'Barras con el número de países según su esperanza de vida: 19 baja, 40 media y 83 alta.'
 #| fig-asp: 0.45
 gapminder_2007 %>%
   ggplot(aes(x = nivel)) +
@@ -1041,6 +1078,7 @@ En este gráfico, el eje x representa las categorías de expectativa de vida, y 
 ```{r}
 #| label: fig-barras-nivel-color
 #| fig-cap: "Un color para cada nivel de esperanza de vida, 2007"
+#| fig-alt: 'Las mismas tres barras, con un tono más oscuro cuanto más alto es el nivel.'
 #| fig-asp: 0.45
 # De claro a oscuro, porque los niveles tienen un orden
 colores_nivel = c("Baja" = "#E3B9CA", "Media" = "#C4608A", "Alta" = "#A0134F")
@@ -1060,6 +1098,7 @@ Incluso con `facet_wrap()` podemos crear un gráfico de barras para cada contine
 ```{r}
 #| label: fig-barras-facet
 #| fig-cap: "Nivel de esperanza de vida en cada continente, 2007"
+#| fig-alt: 'Un panel por continente. En África la barra más alta es la del nivel medio y hay 18 países en el bajo. En Europa y Oceanía todos los países están en el nivel alto.'
 #| fig-asp: 0.65
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = nivel)) +
@@ -1078,6 +1117,7 @@ Una variación del gráfico de barras tradicional pero introducimos la relación
 ```{r}
 #| label: fig-barras-apiladas
 #| fig-cap: "Número de países por nivel de esperanza de vida y continente, 2007"
+#| fig-alt: 'Tres barras divididas por continente. La de esperanza de vida baja está formada casi solo por países de África. En la alta predominan Europa, América y Asia.'
 #| fig-asp: 0.52
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = continent)) +
@@ -1094,6 +1134,7 @@ Normalmente, si queremos facilitar la comparación entre subcategorías, podemos
 ```{r}
 #| label: fig-barras-proporcion
 #| fig-cap: "Proporción de cada continente por nivel de esperanza de vida, 2007"
+#| fig-alt: 'Las mismas barras con igual altura, para comparar proporciones. África representa casi toda la barra de esperanza de vida baja, dos tercios de la media y menos de una décima parte de la alta.'
 #| fig-asp: 0.52
 gapminder_2007 %>%
   ggplot(aes(x = nivel, fill = continent)) +
@@ -1110,6 +1151,7 @@ El diagrama de torta es otra forma común de representar variables categóricas.
 ```{r}
 #| label: fig-torta
 #| fig-cap: "Proporción de países por nivel de esperanza de vida, 2007"
+#| fig-alt: 'Gráfico circular con tres partes: esperanza de vida alta 58.5 %, media 28.2 % y baja 13.4 %.'
 #| fig-asp: 0.55
 gapminder_2007 %>%
   # Calculamos la proporción de cada nivel
@@ -1137,6 +1179,7 @@ library(ggalluvial)
 ```{r}
 #| label: fig-aluvial
 #| fig-cap: "Continente y nivel de esperanza de vida, 2007. La franja sin nombre es Oceanía"
+#| fig-alt: 'Franjas que unen cada continente con el nivel de esperanza de vida de sus países. Las de África se reparten entre los tres niveles. Las de Europa y Oceanía llegan solo al nivel alto.'
 #| fig-asp: 0.8
 df = gapminder_2007 %>%
   count(continent, nivel) %>%
@@ -1170,6 +1213,7 @@ Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo d
 ```{r}
 #| label: fig-evitar-3d
 #| fig-cap: "Esperanza de vida promedio por continente en un gráfico 3D (evitar) y en uno plano"
+#| fig-alt: 'Los mismos datos de cuatro continentes en 1967, 1987 y 2007. En tres dimensiones, unas barras tapan a otras y es difícil leer su altura. En dos dimensiones se comparan directamente.'
 #| fig-asp: 1.12
 #| echo: false
 vida <- aggregate(lifeExp ~ continent + year, data = gapminder,
@@ -1219,6 +1263,7 @@ Los colores similares o brillantes pueden dificultar la lectura, donde se necesi
 ```{r}
 #| label: fig-evitar-colores
 #| fig-cap: "Efecto de los colores al distinguir tres categorías"
+#| fig-alt: 'El mismo gráfico de dispersión dos veces. Con tres tonos parecidos de rojo no se distinguen los grupos. Con azul, ocre y magenta se identifican sin dificultad.'
 #| fig-asp: 0.52
 #| echo: false
 g_autos <- ggplot(mtcars, aes(mpg, hp, colour = factor(cyl))) +
@@ -1237,6 +1282,7 @@ Los gráficos sin títulos, etiquetas o leyendas son difíciles de interpretar. 
 ```{r}
 #| label: fig-evitar-etiquetas
 #| fig-cap: "Ejes con nombres de variables y con etiquetas"
+#| fig-alt: 'El mismo gráfico dos veces. A la izquierda los ejes dicen mpg y hp. A la derecha dicen rendimiento en millas por galón y potencia en caballos.'
 #| fig-asp: 0.46
 #| echo: false
 g_autos <- ggplot(mtcars, aes(mpg, hp)) + geom_point(colour = tinta, size = 1.4)
@@ -1374,6 +1420,7 @@ En los análisis multivariados, el objetivo principal es estudiar las relaciones
 ```{r}
 #| label: fig-explicativa-respuesta
 #| fig-cap: "Variable explicativa y variable de respuesta"
+#| fig-alt: 'Una flecha con el texto asociación va de la variable explicativa, el PIB per cápita, a la variable de respuesta, la esperanza de vida.'
 #| fig-asp: 0.2
 #| echo: false
 lienzo(2) +
@@ -1394,6 +1441,7 @@ El coeficiente de correlación de Pearson es el más comúnmente utilizado y su 
 ```{r}
 #| label: fig-niveles-correlacion
 #| fig-cap: "Nubes de puntos según el coeficiente de correlación (datos simulados)"
+#| fig-alt: 'Siete nubes de puntos. Con 1 y -1 los puntos forman una recta. Con 0.9 y -0.9 quedan cerca de ella. Con 0.5 y -0.5 están más dispersos. Con 0 no siguen ninguna dirección.'
 #| fig-asp: 0.62
 #| echo: false
 niveles <- c(1, 0.9, 0.5, 0, -1, -0.9, -0.5)
@@ -1422,6 +1470,7 @@ Debes ser consciente de que la correlación solo captura relaciones lineales. Si
 ```{r}
 #| label: fig-no-lineal
 #| fig-cap: "Coeficiente de correlación en una relación lineal y en una curva (datos simulados)"
+#| fig-alt: 'Dos nubes de puntos. La primera sigue una recta ascendente y su r es 0.93. La segunda forma una curva en U y su r es 0.00, aunque las variables están relacionadas.'
 #| fig-asp: 0.43
 #| echo: false
 fig_no_lineal()
@@ -1455,6 +1504,7 @@ Para interpretar mejor los resultados, puedes utilizar la función `plot_correla
 ```{r}
 #| label: fig-correlaciones
 #| fig-cap: "Correlaciones entre las variables numéricas de `gapminder`, 2007"
+#| fig-alt: 'Tabla de correlaciones con color. Entre la esperanza de vida y el PIB per cápita es 0.68. La población casi no se relaciona con ninguna de las dos: 0.05 y -0.06.'
 #| fig-asp: 0.65
 #| fig-width: 7
 plot_correlate(gapminder_2007)
@@ -1467,6 +1517,7 @@ La mejor forma de poder visualizar la correlación es con un gráfico de dispers
 ```{r}
 #| label: fig-correlacion-puntos
 #| fig-cap: "PIB per cápita y esperanza de vida, 2007"
+#| fig-alt: 'Nube de puntos ascendente: los países con mayor PIB per cápita tienen en general mayor esperanza de vida.'
 g_correlacion = gapminder_2007 %>%
   ggplot(aes(x = gdpPercap, y = lifeExp)) +
   geom_point(color = '#A0134F', size = 2, alpha = 0.6) +
@@ -1482,6 +1533,7 @@ Con la función `geom_smooth`, podemos agregar una línea de tendencia que resum
 ```{r}
 #| label: fig-correlacion-recta
 #| fig-cap: "Línea de tendencia entre el PIB per cápita y la esperanza de vida, 2007"
+#| fig-alt: 'La misma nube de puntos con una recta ascendente. Varios países de ingresos medios quedan muy por debajo de ella.'
 g_correlacion +
   geom_smooth(method = "lm", 
               color = "#331723", 
@@ -1494,6 +1546,7 @@ Es común encontrar estudios o titulares que afirman que "X causa Y", cuando en 
 ```{r}
 #| label: fig-variable-oculta
 #| fig-cap: "Una variable oculta detrás de una correlación"
+#| fig-alt: 'El verano, la variable oculta, causa el aumento de la venta de helado y el de los accidentes en la playa. Entre estas dos hay correlación sin causalidad.'
 #| fig-asp: 0.39
 #| echo: false
 fig_variable_oculta()
@@ -1546,6 +1599,7 @@ prop.table(tabla_contingencia, margin = 1)
 ```{r}
 #| label: fig-proporciones
 #| fig-cap: "Proporciones de una misma tabla sobre el total y por fila, 2007"
+#| fig-alt: 'Dos tablas de continente por nivel de esperanza de vida. En la primera, todas las celdas suman 1. En la segunda, cada fila suma 1: por ejemplo, África tiene 0.35 en el nivel bajo, 0.52 en el medio y 0.13 en el alto.'
 #| fig-asp: 0.46
 #| echo: false
 fig_proporciones(tabla_contingencia)
@@ -1683,6 +1737,7 @@ promedios
 ```{r}
 #| label: fig-flor-promedios
 #| fig-cap: "Promedio de la escala original de confianza (1 = mucha, 4 = ninguna)"
+#| fig-alt: 'Barras con el promedio de la escala original para nueve instituciones. La del Congreso es la más larga y la de la Iglesia, la más corta. En esta escala, un número alto indica menos confianza.'
 #| fig-asp: 0.55
 ggplot(promedios, 
        aes(x = mean, y = reorder(described_variables, mean))) +
@@ -1734,6 +1789,7 @@ porcentajes
 ```{r}
 #| label: fig-flor-instituciones
 #| fig-cap: "Personas que confían algo o mucho en cada institución (%). Bases: entre 1189 y 1196 personas"
+#| fig-alt: 'Barras con el porcentaje que confía en cada institución. La Iglesia tiene 59.9, el Ejército 45.0 y la Policía 32.3. En el último lugar está el Congreso, con 5.0.'
 #| fig-asp: 0.55
 # Nombres para mostrar en el gráfico
 nombres = c(confianza_iglesia = "Iglesia", 
@@ -1781,6 +1837,7 @@ congreso_democracia
 ```{r}
 #| label: fig-flor-democracia
 #| fig-cap: "Personas que confían algo o mucho en el Congreso (%), según su satisfacción con la democracia"
+#| fig-alt: 'Porcentaje que confía en el Congreso según la satisfacción con la democracia: 26.1 entre los muy satisfechos, 16.3, 4.2 y 2.9 entre los nada satisfechos.'
 #| fig-asp: 0.5
 ggplot(congreso_democracia, 
        aes(x = factor(satisfaccion_democracia), y = porcentaje)) +

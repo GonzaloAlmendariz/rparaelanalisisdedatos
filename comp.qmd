@@ -34,6 +34,7 @@ La relación entre estas dos variables es lo que define el análisis. Queremos v
 ```{r}
 #| label: fig-elegir-prueba
 #| fig-cap: "Pruebas del capítulo según la variable respuesta y los grupos que se comparan"
+#| fig-alt: 'Árbol según la variable respuesta. Si es numérica: prueba t para dos grupos, prueba t pareada para las mismas personas en dos momentos y ANOVA para tres grupos o más. Si es categórica: prueba z para dos grupos y chi-cuadrado para varias categorías.'
 #| fig-asp: 0.615
 #| echo: false
 fig_elegir_prueba()
@@ -61,6 +62,7 @@ En cada muestra cambian las dos medias, y con ellas la diferencia. Por eso el er
 ```{r}
 #| label: fig-diferencia-muestral
 #| fig-cap: "Media de horas de ocio de mujeres y hombres en cinco muestras de 20 personas por grupo, y diferencia entre ambas (simulación)"
+#| fig-alt: 'Cinco muestras con la media de ocio de mujeres y de hombres. En todas es mayor la de los hombres, pero la diferencia cambia: 2.9, 3.7, 2.8, 2.9 y 1.6 horas.'
 #| fig-asp: 0.555
 #| echo: false
 ocio <- read.csv("datos/horas_ocio.csv")
@@ -94,6 +96,7 @@ Esto nos permite comparar cómo varían las horas de ocio entre ambos grupos, pe
 ```{r}
 #| label: fig-ocio-caja
 #| fig-cap: "Horas de ocio semanales por género"
+#| fig-alt: 'Dos diagramas de caja. La mediana de las mujeres es 12 horas y la de los hombres, 15. Las cajas casi no se superponen y hay un valor atípico en cada grupo.'
 #| fig-asp: 0.36
 ocio %>% 
   ggplot(aes(x = horas_ocio, y = genero)) +
@@ -133,6 +136,7 @@ $$ La distribución de ambos grupos es la siguiente
 ```{r}
 #| label: fig-ocio-diferencia
 #| fig-cap: "Distribución de las horas de ocio y diferencia entre las medias"
+#| fig-alt: 'Dos curvas que se superponen en parte. La media de las mujeres es 12.1 horas y la de los hombres, 15.7, con una diferencia de 3.6.'
 #| fig-asp: 0.5
 #| echo: false
 medias <- ocio %>%
@@ -257,6 +261,7 @@ Representado gráficamente tenemos lo siguiente:
 ```{r}
 #| label: fig-ic-ocio
 #| fig-cap: "Intervalo de confianza del 95 % para la diferencia de medias"
+#| fig-alt: 'Curva centrada en la diferencia de medias, 3.6 horas. El intervalo del 95 % va de 2.93 a 4.27.'
 #| fig-asp: 0.45
 #| echo: false
 fig_intervalo(function(x) dt((x - diferencia) / ee, gl), 
@@ -419,6 +424,7 @@ El valor $t = 10.66$ indica que la diferencia observada ($3.6$) está a 10.66 $E
 ```{r}
 #| label: fig-nula-ocio
 #| fig-cap: 'Distribución nula de la diferencia de medias ($H_0$: no hay diferencia)'
+#| fig-alt: 'Curva centrada en cero. Se rechaza la hipótesis nula por debajo de -0.67 y por encima de 0.67. La diferencia observada, 3.6, está muy lejos, en la zona de rechazo.'
 #| fig-asp: 0.5
 #| echo: false
 fig_nula(function(x) dt(x / ee, gl), 
@@ -502,6 +508,7 @@ Visualizamos las proporciones de cada grupo, al ser variables categóricas utili
 ```{r}
 #| label: fig-apoyo-zona
 #| fig-cap: "Proporción de apoyo por zona"
+#| fig-alt: 'Dos barras de proporciones. En la zona rural apoya el 46.7 % y en la urbana, el 70.5 %.'
 #| fig-asp: 0.5
 votantes %>%
   group_by(zona, apoyo) %>%
@@ -678,6 +685,7 @@ El intervalo de confianza indica que, con un 95% de confianza, la diferencia en 
 ```{r}
 #| label: fig-ic-apoyo
 #| fig-cap: "Intervalo de confianza del 95 % para la diferencia de proporciones"
+#| fig-alt: 'Curva centrada en la diferencia de proporciones, 0.238. El intervalo del 95 % va de 0.137 a 0.340 y no incluye el cero.'
 #| fig-asp: 0.45
 #| echo: false
 fig_intervalo(function(x) dnorm(x, 0.238, 0.05195), 
@@ -874,6 +882,7 @@ La interpretación gráfica es la siguiente:
 ```{r}
 #| label: fig-nula-apoyo
 #| fig-cap: 'Distribución nula de la diferencia de proporciones ($H_0$: no hay diferencia)'
+#| fig-alt: 'Curva centrada en cero. Se rechaza la hipótesis nula más allá de -0.103 y 0.103. La diferencia observada, 0.238, está en la zona de rechazo.'
 #| fig-asp: 0.5
 #| echo: false
 ee_nulo <- 0.0528   # Error estándar bajo la hipótesis nula
@@ -923,6 +932,7 @@ Podemos visualizar la diferencia de manera más intuitiva con un **diagrama de c
 ```{r}
 #| label: fig-puntajes
 #| fig-cap: "Puntajes antes y después del programa"
+#| fig-alt: 'Dos diagramas de caja. La mediana del puntaje sube de 47 antes del programa a 60 después, y la dispersión aumenta un poco.'
 #| fig-asp: 0.45
 rendimiento %>%
   pivot_longer(cols = c(antes, después), names_to = "momento", values_to = "puntaje") %>%
@@ -934,6 +944,7 @@ rendimiento %>%
 ```{r}
 #| label: fig-puntajes-pares
 #| fig-cap: "Cambio de cada estudiante y distribución de las diferencias. La línea magenta une los promedios"
+#| fig-alt: 'A la izquierda, una línea por estudiante. La mayoría sube y unos pocos bajan, y el promedio pasa de 48.4 a 57.7. A la derecha, histograma de las diferencias, con una media de 9.3 puntos.'
 #| fig-asp: 0.6
 #| echo: false
 fig_pares(rendimiento$antes, rendimiento$después, "Puntaje")
@@ -1078,6 +1089,7 @@ El riesgo crece con cada prueba. Para comparar cinco sectores económicos de dos
 ```{r}
 #| label: fig-pruebas-multiples
 #| fig-cap: 'Comparaciones de dos en dos entre dos, tres y cinco sectores, y probabilidad de cometer al menos un error tipo I si las pruebas fueran independientes, con $\alpha = 0.05$'
+#| fig-alt: 'Sectores unidos por líneas, una por cada comparación. Con dos sectores hay 1 prueba y una probabilidad de error de 5 %. Con tres hay 3 pruebas y 14 %. Con cinco hay 10 pruebas y 40 %.'
 #| fig-asp: 0.505
 #| echo: false
 fig_pruebas_multiples()
@@ -1098,6 +1110,7 @@ La distancia entre una persona y la media general se separa en dos partes. La pr
 ```{r}
 #| label: fig-descomposicion
 #| fig-cap: "Satisfacción de los empleados de cinco sectores. Las líneas magenta marcan la media de cada sector"
+#| fig-alt: 'Un punto por empleado en cinco sectores. En una persona del sector salud se señalan dos distancias: de la media general a la media de su sector, y de la media de su sector a su propio valor.'
 #| fig-asp: 0.545
 #| echo: false
 empleados <- read.csv("datos/base_satisfaccion.csv")
@@ -1107,6 +1120,7 @@ fig_descomposicion(empleados$nivel_satisfaccion, empleados$sector)
 ```{r}
 #| label: fig-anova-variabilidad
 #| fig-cap: "Tres grupos con las mismas medias y distinta variabilidad dentro de ellos (datos simulados). La línea discontinua marca la media general"
+#| fig-alt: 'Dos paneles con tres grupos y las mismas medias. Cuando los puntos están cerca de la media de su grupo, F es 48.0. Cuando están muy dispersos, F es 1.6.'
 #| fig-asp: 0.6
 #| echo: false
 fig_variabilidad()
@@ -1125,6 +1139,7 @@ Otra propiedad importante es que la forma de la distribución F **cambia según 
 ```{r}
 #| label: fig-distribucion-f
 #| fig-cap: "Distribución F según los grados de libertad entre grupos y dentro de los grupos"
+#| fig-alt: 'Cuatro curvas con cola a la derecha. Con 2 y 20 grados de libertad la curva es decreciente. Al aumentar los grados de libertad se concentra alrededor de 1.'
 #| fig-asp: 0.58
 #| echo: false
 fig_familia(list("2 y 20" = function(x) df(x, 2, 20), "5 y 20" = function(x) df(x, 5, 20),
@@ -1178,6 +1193,7 @@ Para visualizar las diferencias en satisfacción laboral entre sectores, podemos
 ```{r}
 #| label: fig-satisfaccion-sector
 #| fig-cap: "Satisfacción laboral por sector económico"
+#| fig-alt: 'Un diagrama de caja por sector. Salud tiene la mediana más alta, 6.5, y Manufactura la más baja, 2. Las de Educación y Tecnología son 5 y la de Finanzas, 4.'
 #| fig-asp: 0.42
 ggplot(satisfaccion, aes(x = nivel_satisfaccion, 
                          y = sector)) +
@@ -1233,6 +1249,7 @@ tidy(tukey)
 ```{r}
 #| label: fig-tukey
 #| fig-cap: "Diferencia entre las medias de cada par de sectores, con el intervalo de confianza del 95 % de la prueba de Tukey"
+#| fig-alt: 'Diez comparaciones entre sectores con su intervalo y una línea en cero. Cuatro intervalos no incluyen el cero: Salud, Tecnología y Educación frente a Manufactura, y Salud frente a Finanzas.'
 #| fig-asp: 0.62
 #| echo: false
 fig_tukey(tukey, "Diferencia en el nivel de satisfacción")
@@ -1319,6 +1336,7 @@ Para visualizar mejor la distribución, utilizamos un **gráfico de barras apila
 ```{r}
 #| label: fig-empleo-educacion
 #| fig-cap: "Tipo de empleo según el nivel educativo"
+#| fig-alt: 'Tres barras de proporciones. El empleo formal aumenta con el nivel educativo: cerca del 41 % en el básico, 52 % en el medio y 59 % en el superior.'
 #| fig-asp: 0.5
 edu_emp %>%
   ggplot(aes(x = nivel_educativo, fill = tipo_empleo)) +
@@ -1348,6 +1366,7 @@ En la prueba de Chi-cuadrado para tablas de contingencia, el estadístico $\chi^
 ```{r}
 #| label: fig-observados-esperados
 #| fig-cap: "Personas observadas y esperadas en cada combinación. En magenta, la diferencia entre ambas"
+#| fig-alt: 'Barras de personas observadas y esperadas. En el nivel básico hay 15 personas menos de las esperadas con empleo formal y en el superior, 12 más. En el empleo informal ocurre lo contrario. En el nivel medio la diferencia es de 3.'
 #| fig-asp: 0.58
 #| echo: false
 fig_observados_esperados(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo), "Nivel educativo")
@@ -1358,6 +1377,7 @@ En cada combinación hay más o menos personas que las esperadas si no hubiera r
 ```{r}
 #| label: fig-aporte-chi
 #| fig-cap: 'Diferencia entre las personas observadas y las esperadas en cada combinación, y su aporte a $\chi^2$. Cada figura equivale a unas cinco personas'
+#| fig-alt: 'Seis recuadros, uno por combinación, con figuras de personas de más y de menos. Los mayores aportes son los del nivel básico, 2.87 y 2.97, y los del superior, 2.10 y 2.17. La suma es 10.28.'
 #| fig-asp: 0.675
 #| echo: false
 fig_aporte_chi(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo))
@@ -1366,6 +1386,7 @@ fig_aporte_chi(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo))
 ```{r}
 #| label: fig-chi-cuadrado
 #| fig-cap: "Distribución chi-cuadrado según los grados de libertad"
+#| fig-alt: 'Cuatro curvas que empiezan en cero. Con 1 grado de libertad la curva es decreciente. Con 3, 6 y 10, el máximo se desplaza a la derecha y la curva es más baja y extendida.'
 #| fig-asp: 0.58
 #| echo: false
 fig_familia(list("1" = function(x) dchisq(x, 1), "3" = function(x) dchisq(x, 3),
@@ -1558,6 +1579,7 @@ Adicionalmente, tenemos un supuesto específico de la comparación de grupo. La 
 ```{r}
 #| label: fig-varianzas
 #| fig-cap: "Grupos con varianzas similares y distintas (datos simulados). Cada banda abarca una desviación estándar (DE) a cada lado de la media"
+#| fig-alt: 'Dos paneles con tres grupos. A la izquierda las desviaciones estándar son parecidas, de 0.9 a 1.1. A la derecha van de 0.4 a 2.4, y el último grupo está mucho más disperso.'
 #| fig-asp: 0.5
 #| echo: false
 fig_varianzas()
@@ -1597,6 +1619,7 @@ Las pruebas no paramétricas **no requieren que los datos sigan una distribució
 ```{r}
 #| label: fig-rangos
 #| fig-cap: "Valores y rangos de dos grupos. El valor extremo cambia la media, pero no los rangos"
+#| fig-alt: 'Seis valores de dos grupos con sus rangos del 1 al 6. Al cambiar el valor 24 por 90, la media del grupo B pasa de 20.3 a 42.3, pero la suma de sus rangos sigue en 14.'
 #| fig-asp: 0.51
 #| echo: false
 fig_rangos()
@@ -1718,6 +1741,7 @@ El bootstrap es particularmente útil para construir **intervalos de confianza**
 ```{r}
 #| label: fig-esquema-bootstrap
 #| fig-cap: "Remuestreo con reemplazo de una muestra de cinco estaturas. Algunas se repiten y otras no aparecen"
+#| fig-alt: 'De una muestra de cinco estaturas con media de 168.0 se extraen remuestras con reemplazo. Sus medias son distintas: 166.4, 170.6 y 169.0.'
 #| fig-asp: 0.435
 #| echo: false
 fig_esquema_bootstrap()
@@ -1738,6 +1762,7 @@ Si la diferencia observada en nuestros datos es mucho mayor que las diferencias 
 ```{r}
 #| label: fig-esquema-permutacion
 #| fig-cap: "Permutación de las etiquetas de dos grupos. Los valores no cambian de lugar"
+#| fig-alt: 'Seis valores fijos con etiquetas de grupo A y B. La diferencia observada es 5.7. Al repartir las etiquetas al azar, las diferencias son -3.0, 1.0 y -1.0.'
 #| fig-asp: 0.435
 #| echo: false
 fig_esquema_permutacion()
@@ -1756,6 +1781,7 @@ Cuando queremos evaluar hipótesis sobre una proporción, el método **draw** no
 ```{r}
 #| label: fig-esquema-draw
 #| fig-cap: "Simulación de muestras de diez personas con la proporción de la hipótesis nula"
+#| fig-alt: 'Muestras simuladas de diez personas en las que cada una apoya con probabilidad 0.5. Las proporciones obtenidas son 0.4, 0.6 y 0.6.'
 #| fig-asp: 0.435
 #| echo: false
 fig_esquema_draw()
@@ -1774,6 +1800,7 @@ Para poder realizar todo esto haremos uso del paquete **`infer`**. `infer` nos d
 ```{r}
 #| label: fig-flujo-infer
 #| fig-cap: "Funciones de infer y resultado de cada paso"
+#| fig-alt: 'Cuatro pasos: specify() elige la variable, hypothesize() declara la hipótesis nula y solo se usa en el contraste, generate() crea las muestras y calculate() obtiene el estadístico de cada una.'
 #| fig-asp: 0.4
 #| echo: false
 fig_flujo_infer()
@@ -1833,6 +1860,7 @@ Lo podemos ver gráficamente:
 ```{r}
 #| label: fig-boot-media
 #| fig-cap: "Distribución bootstrap de la media de alturas. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: media observada"
+#| fig-alt: 'Histograma en forma de campana centrado en 170.3 cm. Los límites del intervalo están en 169.3 y 171.3.'
 #| fig-asp: 0.45
 g_bootstrap_ic = dist_bootstrap_media %>%
   ggplot(aes(x = stat)) +
@@ -1864,6 +1892,7 @@ Lo podemos ver gráficamente
 ```{r}
 #| label: fig-nula-media-sim
 #| fig-cap: "Distribución nula de la media de alturas en 10 000 simulaciones"
+#| fig-alt: 'Histograma en forma de campana centrado en 170 cm, con casi todas las medias entre 169 y 171.'
 #| fig-asp: 0.45
 g_dist_nula = dist_nula_media %>% 
   ggplot(aes(x = stat)) +
@@ -1898,6 +1927,7 @@ Visualmente
 ```{r}
 #| label: fig-nula-media-observada
 #| fig-cap: "Distribución nula y media observada. Línea discontinua: media bajo la hipótesis nula (170 cm). Línea azul: media observada"
+#| fig-alt: 'El mismo histograma con una línea en 170 cm y otra en la media observada, 170.3, muy cerca del centro.'
 #| fig-asp: 0.45
 # Graficar la distribución nula con el valor observado
 g_dist_nula = dist_nula_media %>% 
@@ -1934,6 +1964,7 @@ $$
 ```{r}
 #| label: fig-rechazo-media
 #| fig-cap: "Distribución nula de la media de alturas. Líneas discontinuas: límites de la zona de rechazo. Línea azul: media observada"
+#| fig-alt: 'Histograma centrado en 170 cm con los límites de rechazo en 169 y 171. La media observada, 170.3, está entre ellos y no se rechaza la hipótesis nula.'
 #| fig-asp: 0.45
 g_dist_nula_rechazo = dist_nula_media %>% 
   ggplot(aes(x = stat)) +
@@ -1990,6 +2021,7 @@ $$ Visualmente
 ```{r}
 #| label: fig-boot-proporcion
 #| fig-cap: "Distribución bootstrap de la proporción de votantes del partido A. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: proporción observada"
+#| fig-alt: 'Histograma en forma de campana centrado en 0.60. Los límites del intervalo están cerca de 0.55 y 0.65.'
 #| fig-asp: 0.45
 g_bootstrap_ic_prop = dist_bootstrap_prop %>%
   ggplot(aes(x = stat)) +
@@ -2028,6 +2060,7 @@ Visualizamos la distribución nula:
 ```{r}
 #| label: fig-nula-prop-sim
 #| fig-cap: "Distribución nula de la proporción de votantes del partido A en 10 000 simulaciones"
+#| fig-alt: 'Histograma en forma de campana centrado en 0.50, con casi todas las proporciones entre 0.45 y 0.55.'
 #| fig-asp: 0.45
 g_dist_nula_prop = dist_nula_prop %>% 
   ggplot(aes(x = stat)) +
@@ -2078,6 +2111,7 @@ $$
 ```{r}
 #| label: fig-rechazo-proporcion
 #| fig-cap: "Distribución nula de la proporción de votantes del partido A. Líneas discontinuas: límites de la zona de rechazo. Línea azul: proporción observada"
+#| fig-alt: 'Histograma centrado en 0.50 con los límites de rechazo cerca de 0.45 y 0.55. La proporción observada, 0.60, está fuera, a la derecha.'
 #| fig-asp: 0.45
 g_dist_nula_rechazo_prop = dist_nula_prop %>% 
   ggplot(aes(x = stat)) +
@@ -2135,6 +2169,7 @@ Visualizamos la distribución bootstrap con el intervalo de confianza:
 ```{r}
 #| label: fig-boot-dif-media
 #| fig-cap: "Distribución bootstrap de la diferencia de medias. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada"
+#| fig-alt: 'Histograma en forma de campana centrado en 3.6 horas. Los límites del intervalo están cerca de 2.9 y 4.3.'
 #| fig-asp: 0.45
 g_bootstrap_ic_dif_media = dist_bootstrap_dif_media %>%
   ggplot(aes(x = stat)) +
@@ -2167,6 +2202,7 @@ Visualizamos la distribución nula:
 ```{r}
 #| label: fig-nula-dif-media-sim
 #| fig-cap: "Distribución nula de la diferencia de medias en 10 000 simulaciones"
+#| fig-alt: 'Histograma en forma de campana centrado en cero, con casi todas las diferencias entre -1 y 1 hora.'
 #| fig-asp: 0.45
 g_dist_nula_dif_media = dist_nula_dif_media %>% 
   ggplot(aes(x = stat)) +
@@ -2220,6 +2256,7 @@ Finalmente, graficamos la distribución nula con la **zona de rechazo** y la **d
 ```{r}
 #| label: fig-rechazo-dif-media
 #| fig-cap: "Distribución nula de la diferencia de medias. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada"
+#| fig-alt: 'Histograma centrado en cero con los límites de rechazo cerca de -0.8 y 0.8. La diferencia observada, 3.6 horas, está muy lejos, a la derecha.'
 #| fig-asp: 0.45
 g_dist_nula_rechazo_dif_media = dist_nula_dif_media %>% 
   ggplot(aes(x = stat)) +
@@ -2277,6 +2314,7 @@ Visualizamos la distribución bootstrap con el intervalo de confianza:
 ```{r}
 #| label: fig-boot-dif-prop
 #| fig-cap: "Distribución bootstrap de la diferencia de proporciones. Líneas discontinuas: límites del intervalo de confianza del 95 %. Línea continua: diferencia observada"
+#| fig-alt: 'Histograma en forma de campana centrado en 0.24. Los límites del intervalo están cerca de 0.14 y 0.34.'
 #| fig-asp: 0.45
 g_bootstrap_ic_dif_prop = dist_bootstrap_dif_prop %>%
   ggplot(aes(x = stat)) +
@@ -2309,6 +2347,7 @@ Visualizamos la distribución nula:
 ```{r}
 #| label: fig-nula-dif-prop-sim
 #| fig-cap: "Distribución nula de la diferencia de proporciones en 10 000 simulaciones"
+#| fig-alt: 'Histograma en forma de campana centrado en cero, con casi todas las diferencias entre -0.1 y 0.1.'
 #| fig-asp: 0.45
 g_dist_nula_dif_prop = dist_nula_dif_prop %>% 
   ggplot(aes(x = stat)) +
@@ -2363,6 +2402,7 @@ Finalmente, graficamos la distribución nula con la **zona de rechazo** y la **d
 ```{r}
 #| label: fig-rechazo-dif-prop
 #| fig-cap: "Distribución nula de la diferencia de proporciones. Líneas discontinuas: límites de la zona de rechazo. Línea azul: diferencia observada"
+#| fig-alt: 'Histograma centrado en cero con los límites de rechazo cerca de -0.1 y 0.1. La diferencia observada, 0.24, está fuera, a la derecha.'
 #| fig-asp: 0.45
 g_dist_nula_rechazo_dif_prop = dist_nula_dif_prop %>% 
   ggplot(aes(x = stat)) +
@@ -2429,6 +2469,7 @@ También importa la forma de presentar el resultado. Decir que el porcentaje de 
 ```{r}
 #| label: fig-flor-sexo
 #| fig-cap: "Confianza en el Congreso según el sexo, Perú, 2023"
+#| fig-alt: 'Dos barras horizontales. Confía algo o mucho en el Congreso el 3.7 % de las 596 mujeres y el 6.4 % de los 598 hombres.'
 #| fig-asp: 0.36
 sexo_congreso = data.frame(
   sexo = rep(c("Hombres\n(n = 598)", "Mujeres\n(n = 596)"), times = 2),

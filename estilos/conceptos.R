@@ -947,7 +947,7 @@ fig_patrones_qq <- function(n = 160, semilla = 11) {
 # Efecto de un punto sobre la recta según su posición
 fig_influencia <- function(n = 22, semilla = 6) {
   paneles <- c("Lejos solo en y", "Lejos solo en x", "Lejos en x y en y")
-  nota <- c("Residuo grande", "Leverage alto", "Residuo grande\ny leverage alto")
+  nota <- c("Residuo grande", "Apalancamiento alto", "Residuo grande y\napalancamiento alto")
   extra <- data.frame(panel = factor(paneles, paneles), x = c(3, 11, 11), y = c(9.6, 9.6, 1.2), nota = nota)
   base <- withr::with_seed(semilla, { x <- runif(n, 0.5, 5.5); data.frame(x = x, y = 1.9 + 0.7 * x + rnorm(n, 0, 0.5)) })
   recta <- function(d) { b <- coef(lm(y ~ x, d)); data.frame(x = c(0, 11.8), y = b[1] + b[2] * c(0, 11.8)) }

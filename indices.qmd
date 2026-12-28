@@ -247,7 +247,7 @@ Cuando hay muchas preguntas y los grupos no se distinguen a simple vista, se usa
 
 ## Índices con unidades distintas
 
-Hasta aquí todas las preguntas tenían la misma escala. Muchos índices, en cambio, reúnen datos que no se pueden sumar: años de vida, dólares, porcentajes. La base `UN` del paquete `carData` tiene indicadores de países de alrededor de 2010. Construyamos con ella un índice de condiciones de vida para América Latina:
+Hasta aquí todas las preguntas tenían la misma escala. Muchos índices, en cambio, reúnen datos que no se pueden sumar: años de vida, dólares, porcentajes. La base `UN` del paquete `carData` tiene indicadores de países de alrededor de 2010, tomados de las tablas de las Naciones Unidas [@fox2016applied]. Construyamos con ella un índice de condiciones de vida para América Latina:
 
 ```{r}
 paises = carData::UN %>% 

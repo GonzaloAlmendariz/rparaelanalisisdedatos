@@ -25,6 +25,7 @@ Si bien en el capítulo anterior utilizamos la **media muestral** como ejemplo, 
 ```{r}
 #| label: fig-tres-estadisticos
 #| fig-cap: "Distribución muestral de tres estadísticos en 5000 muestras de 30 casos"
+#| fig-alt: 'Tres curvas con los valores de la media, la proporción y la varianza en muchas muestras. Cada una se concentra alrededor del valor de la población: 50, 0.4 y 100. La de la varianza es algo asimétrica.'
 #| fig-asp: 0.42
 #| echo: false
 set.seed(123)
@@ -69,6 +70,7 @@ Entre los métodos inferenciales que utilizamos están:
 ```{r}
 #| label: fig-estimacion-contraste
 #| fig-cap: "Estimación y contraste de hipótesis con una misma encuesta de 350 personas"
+#| fig-alt: 'Dos curvas. En la estimación, la curva está centrada en el valor observado, 60 %, y el intervalo va de 55 a 65 %. En el contraste está centrada en la hipótesis nula, 50 %, y el valor observado queda en la zona de rechazo.'
 #| fig-asp: 0.72
 #| echo: false
 fig_estimacion_contraste()
@@ -93,6 +95,7 @@ El 95 % de las medias muestrales está a menos de 1.96 errores estándar de la m
 ```{r}
 #| label: fig-misma-distancia
 #| fig-cap: "Distribución de las medias muestrales e intervalo de confianza del 95 % de una muestra, con una altura media poblacional de 170 cm"
+#| fig-alt: 'Dos curvas con el mismo ancho, de 1 cm a cada lado. Una está centrada en la población, 170 cm, y la otra en la muestra, 170.3 cm. Como la muestra está a menos de 1 cm de la población, su intervalo incluye los 170 cm.'
 #| fig-asp: 0.63
 #| echo: false
 fig_misma_distancia()
@@ -129,6 +132,7 @@ En ambos casos, el error estándar nos indica cuánto esperaríamos que varíe e
 ```{r}
 #| label: fig-ee-muestra
 #| fig-cap: "El error estándar de la media según el tamaño de la muestra, con una desviación estándar de 10"
+#| fig-alt: 'Tres curvas de las medias. Con 25 personas el error estándar es 2.0, con 100 es 1.0 y con 400 es 0.5. Al cuadruplicar la muestra, el error estándar se reduce a la mitad.'
 #| fig-asp: 0.75
 #| echo: false
 fig_error_por_muestra(50, 10, c(25, 100, 400), "Media de cada muestra")
@@ -155,6 +159,7 @@ Para obtener un intervalo más angosto con la misma confianza hace falta una mue
 ```{r}
 #| label: fig-ancho-intervalo
 #| fig-cap: "Intervalo de confianza del 95 % para la altura media con muestras de distinto tamaño. Cada punto es una persona"
+#| fig-alt: 'Tres intervalos centrados en 170 cm. Con 25 personas va de 166 a 174 cm, con 100, de 168 a 172, y con 400, de 169 a 171.'
 #| fig-asp: 0.59
 #| echo: false
 fig_ancho_intervalo()
@@ -177,6 +182,7 @@ En el caso de un intervalo de confianza del 95%, $\alpha = 0.05$, lo que signifi
 ```{r}
 #| label: fig-cien-intervalos
 #| fig-cap: "Intervalos de confianza del 95 % de cien muestras de la misma población (simulación). La línea marca la media de la población"
+#| fig-alt: 'Cien intervalos verticales y una línea horizontal en 170 cm. Noventa y cinco cruzan la línea. Los otros cinco, destacados, quedan por encima o por debajo.'
 #| fig-asp: 0.62
 #| echo: false
 fig_cien_intervalos(170, 10, 50, semilla = 12, "Altura media (cm)")
@@ -193,6 +199,7 @@ El intervalo describe la media de la población, no a las personas. Con una mues
 ```{r}
 #| label: fig-intervalo-personas
 #| fig-cap: "Alturas de 12 personas e intervalo de confianza del 95 % para la media, con una muestra de 350 personas (datos simulados)"
+#| fig-alt: 'Doce personas de distinta altura y una franja que marca el intervalo de la media, de 169 a 171 cm. Solo la altura de una de ellas está dentro.'
 #| fig-asp: 0.53
 #| echo: false
 fig_ic_personas()
@@ -223,6 +230,7 @@ Tomemos cuatro personas con una altura media de 170 cm. Tres de ellas pueden ten
 ```{r}
 #| label: fig-grados-libertad
 #| fig-cap: "Grados de libertad en dos muestras de cuatro personas con la misma altura media"
+#| fig-alt: 'Dos muestras de cuatro personas con media de 170 cm. En cada una, tres alturas pueden ser cualesquiera y la cuarta queda fija: 177 cm en la primera y 169 cm en la segunda.'
 #| fig-asp: 0.455
 #| echo: false
 fig_grados_libertad()
@@ -233,6 +241,7 @@ Cuando el número de grados de libertad es bajo, la distribución t tiene colas 
 ```{r}
 #| label: fig-t-normal
 #| fig-cap: "Distribución t según los grados de libertad, comparada con la normal"
+#| fig-alt: 'Curvas t con 1, 3 y 30 grados de libertad junto a la normal. Con pocos grados de libertad la curva es más baja y sus colas, más altas. Con 30 casi coincide con la normal.'
 #| fig-asp: 0.58
 #| echo: false
 fig_familia(list("1" = function(x) dt(x, 1), "3" = function(x) dt(x, 3),
@@ -266,6 +275,7 @@ donde:
 ```{r}
 #| label: fig-partes-intervalo
 #| fig-cap: "Partes de un intervalo de confianza del 95 % para una media"
+#| fig-alt: 'Curva centrada en la media de la muestra con el 95 % sombreado. Los límites están a 1.96 errores estándar a cada lado. Esa distancia es el margen de error.'
 #| fig-asp: 0.46
 #| echo: false
 fig_partes_intervalo()
@@ -276,6 +286,7 @@ Este intervalo nos da un rango dentro del cual esperamos que se encuentre la ver
 ```{r}
 #| label: fig-niveles-confianza
 #| fig-cap: "Intervalos de confianza del 90, 95 y 99 % en una distribución normal"
+#| fig-alt: 'Tres curvas normales con su zona central. Con 90 % de confianza llega hasta 1.645, con 95 % hasta 1.96 y con 99 % hasta 2.576 a cada lado. A mayor confianza, más ancho el intervalo.'
 #| fig-asp: 0.8
 #| echo: false
 # Curvas con la zona central sombreada, una por panel
@@ -308,6 +319,7 @@ En el caso de la **distribución t**, recuerda que su forma cambia en función d
 ```{r}
 #| label: fig-distribucion-t
 #| fig-cap: "Zona central del 95 % en la distribución t según los grados de libertad (df)"
+#| fig-alt: 'Tres curvas t con el 95 % central. Con 3 grados de libertad los límites están en 3.18, con 15 en 2.13 y con 100 en 1.98, a cada lado del cero.'
 #| fig-asp: 0.8
 #| echo: false
 grados <- c(3, 15, 100)
@@ -333,6 +345,7 @@ Como el intervalo es **simétrico**, la cola izquierda contiene $\alpha/2 = 0.00
 ```{r}
 #| label: fig-confianza-99
 #| fig-cap: "Nivel de confianza del 99 % y reparto de α en las dos colas"
+#| fig-alt: 'Curva normal con el 99 % sombreado entre -2.58 y 2.58. En cada cola queda el 0.5 %.'
 #| fig-asp: 0.45
 #| echo: false
 z <- qnorm(0.995)
@@ -391,6 +404,7 @@ glimpse(confianza)
 ```{r}
 #| label: fig-indice-muestra
 #| fig-cap: "Índice de confianza en nueve instituciones. Base: 1163 personas"
+#| fig-alt: 'Histograma del índice de confianza, de 1, ninguna, a 4, mucha. La mayoría de las personas está entre 1 y 2.5 y muy pocas pasan de 3.'
 #| fig-asp: 0.45
 confianza %>% 
   ggplot(aes(x = indice)) +
@@ -502,6 +516,7 @@ Gráficamente podemos visualizarlo así:
 ```{r}
 #| label: fig-ic-media
 #| fig-cap: "Intervalo de confianza del 95 % para la media del índice de confianza"
+#| fig-alt: 'Curva centrada en la media del índice, 1.87. El intervalo del 95 % va de 1.84 a 1.90.'
 #| fig-asp: 0.45
 #| echo: false
 ic <- as.numeric(prueba_t$conf.int)
@@ -535,6 +550,7 @@ glimpse(congreso)
 ```{r}
 #| label: fig-congreso
 #| fig-cap: "Confianza en el Congreso en la muestra. Base: 1194 personas"
+#| fig-alt: 'Barras con el número de personas según su confianza en el Congreso. La respuesta "Ninguna" supera las 800, "Poca" está cerca de 300 y las barras de "Algo" y "Mucha" son muy bajas.'
 #| fig-asp: 0.42
 congreso %>% 
   ggplot(aes(x = respuesta)) +
@@ -609,6 +625,7 @@ Gráficamente:
 ```{r}
 #| label: fig-ic-proporcion
 #| fig-cap: "Intervalo de confianza del 95 % para la proporción que confía en el Congreso"
+#| fig-alt: 'Curva centrada en la proporción de la muestra, 0.050. El intervalo del 95 % va de 0.038 a 0.063.'
 #| fig-asp: 0.45
 #| echo: false
 p_observada <- 60 / 1194
@@ -641,6 +658,7 @@ Aunque existen diversas pruebas, todas siguen un **proceso estructurado y sistem
 ```{r}
 #| label: fig-pasos-contraste
 #| fig-cap: "Los cinco pasos del contraste, con una encuesta en la que el 60 % apoya a un partido"
+#| fig-alt: 'Cinco recuadros en orden: hipótesis, distribución nula, zona de rechazo, valor observado y decisión. El 60 % observado cae en la zona de rechazo y se rechaza la hipótesis nula de 50 %.'
 #| fig-asp: 0.41
 #| echo: false
 fig_pasos_contraste()
@@ -672,6 +690,7 @@ Partamos de una población donde el apoyo es exactamente del 50 %, como plantea 
 ```{r}
 #| label: fig-mundo-nulo
 #| fig-cap: "Formación de la distribución nula con cien encuestas simuladas de diez personas. En magenta, quienes apoyan. Cada punto es una encuesta"
+#| fig-alt: 'De una población con 50 % de apoyo se toman encuestas de 10 personas, con resultados como 40, 60 y 50 %. Los de cien encuestas forman una pila de puntos con la mayoría cerca del 50 %.'
 #| fig-asp: 0.475
 #| echo: false
 fig_mundo_nulo()
@@ -680,6 +699,7 @@ fig_mundo_nulo()
 ```{r}
 #| label: fig-distribucion-nula
 #| fig-cap: 'Distribución de los resultados si $H_0$ es cierta'
+#| fig-alt: 'Curva en forma de campana centrada en cero. Los resultados cercanos a cero son los más comunes si no hay efecto o diferencia y los alejados son poco probables.'
 #| fig-asp: 0.45
 #| echo: false
 curva(dnorm, c(-4, 4)) +
@@ -714,6 +734,7 @@ Si realizamos una **prueba bilateral (de dos colas)**, el nivel de significancia
 ```{r}
 #| label: fig-prueba-bilateral
 #| fig-cap: 'Zonas de rechazo en una prueba bilateral según $\alpha$'
+#| fig-alt: 'Tres curvas con zonas de rechazo en las dos colas. Con alfa de 0.10 empiezan en 1.64, con 0.05 en 1.96 y con 0.01 en 2.58, a cada lado.'
 #| fig-asp: 0.8
 #| echo: false
 # Zonas de rechazo para tres niveles de significancia
@@ -753,6 +774,7 @@ Si realizamos una **prueba unilateral (de una cola)**, todo el nivel de signific
 ```{r}
 #| label: fig-prueba-unilateral
 #| fig-cap: 'Zona de rechazo en una prueba unilateral a la izquierda según $\alpha$'
+#| fig-alt: 'Tres curvas con una zona de rechazo solo en la cola izquierda. Con alfa de 0.10 empieza en -1.28, con 0.05 en -1.64 y con 0.01 en -2.33.'
 #| fig-asp: 0.8
 #| echo: false
 fig_rechazo(bilateral = FALSE)
@@ -770,6 +792,7 @@ qnorm(0.025)
 ```{r}
 #| label: fig-valores-criticos
 #| fig-cap: 'Valores críticos de una prueba bilateral con $\alpha = 0.05$'
+#| fig-alt: 'Curva normal dividida en tres zonas. Se rechaza la hipótesis nula si z es menor que -1.96 o mayor que 1.96, con 2.5 % en cada cola. En el 95 % central no se rechaza.'
 #| fig-asp: 0.45
 #| echo: false
 critico <- qnorm(0.975)
@@ -814,6 +837,7 @@ El valor $z$ indica cuántos errores estándar hay entre la hipótesis nula y el
 ```{r}
 #| label: fig-distancia-ee
 #| fig-cap: "Distancia entre la hipótesis nula y el resultado de una encuesta de 350 personas, medida en errores estándar (EE)"
+#| fig-alt: 'Curva centrada en la hipótesis nula, 50 %. El resultado de la encuesta, 60 %, está a 3.74 errores estándar, dentro de la zona de rechazo.'
 #| fig-asp: 0.475
 #| echo: false
 fig_distancia_ee()
@@ -824,6 +848,7 @@ El valor $t$ o $z$ observado puede estar tanto a la izquierda como a la derecha,
 ```{r}
 #| label: fig-valor-p
 #| fig-cap: 'Valor p de tres resultados en una prueba bilateral: área de la distribución nula igual de alejada que el resultado observado o más. Decisión con $\alpha = 0.05$'
+#| fig-alt: 'Tres curvas con el área tan alejada como el resultado observado o más. Con z de 0.5 el valor p es 0.617, con 1.5 es 0.134 y con 2.5 es 0.012. Solo en el último caso se rechaza la hipótesis nula.'
 #| fig-asp: 0.85
 #| echo: false
 fig_valor_p()
@@ -834,6 +859,7 @@ El valor p también se puede contar. Simulamos 200 encuestas de 100 personas con
 ```{r}
 #| label: fig-valor-p-conteo
 #| fig-cap: "Valor p como proporción de encuestas simuladas igual de alejadas del 50 % que la observada, o más. Cada punto es una encuesta de 100 personas"
+#| fig-alt: 'Doscientas encuestas simuladas alrededor del 50 %. Siete están tan alejadas como el 61 % observado o más, cuatro por debajo y tres por encima. El valor p es 7 de 200, 0.035.'
 #| fig-asp: 0.53
 #| echo: false
 fig_valor_p_conteo()
@@ -901,6 +927,7 @@ Gráficamente:
 ```{r}
 #| label: fig-nula-media
 #| fig-cap: 'Distribución nula de la media del índice de confianza ($H_0$: $\mu$ = 2)'
+#| fig-alt: 'Curva centrada en 2, el valor de la hipótesis nula. Se rechaza por debajo de 1.97 y por encima de 2.03. La media observada, 1.87, está muy lejos, en la zona de rechazo.'
 #| fig-asp: 0.5
 #| echo: false
 media_nula      <- 2
@@ -962,6 +989,7 @@ Gráficamente:
 ```{r}
 #| label: fig-nula-proporcion
 #| fig-cap: 'Distribución nula de la proporción ($H_0$: $p$ = 0.07)'
+#| fig-alt: 'Curva centrada en 0.070, el valor de la hipótesis nula. Se rechaza por debajo de 0.056 y por encima de 0.084. La proporción observada, 0.050, está en la zona de rechazo.'
 #| fig-asp: 0.5
 #| echo: false
 p_nula         <- 0.07
@@ -988,6 +1016,7 @@ El intervalo de confianza del 95 % y el contraste bilateral con $\alpha = 0.05$ 
 ```{r}
 #| label: fig-ic-contraste
 #| fig-cap: "Intervalo de confianza del 95 % y valor de la hipótesis nula en las dos pruebas sobre la confianza en el Congreso"
+#| fig-alt: 'El mismo intervalo, de 3.8 a 6.3 %, frente a dos hipótesis nulas. El 5 % está dentro y no se rechaza. El 7 % está fuera y se rechaza.'
 #| fig-asp: 0.57
 #| echo: false
 fig_ic_contraste()
@@ -998,6 +1027,7 @@ Un resultado significativo no siempre es importante. Un apoyo del 52 % no permit
 ```{r}
 #| label: fig-significancia-tamano
 #| fig-cap: "Un apoyo del 52 % frente a una hipótesis nula de 50 %, con tres tamaños de muestra"
+#| fig-alt: 'La misma proporción, 52 de cada 100 personas a favor, en tres tamaños de muestra. Con 100 y con 1000 personas no se rechaza la hipótesis nula de 50 %. Con 10 000 se rechaza.'
 #| fig-asp: 0.58
 #| echo: false
 fig_significancia_tamano()
@@ -1069,6 +1099,7 @@ Para desglosar la tabla. En el veredicto pueden suceder **cuatro situaciones dis
 ```{r}
 #| label: fig-juicio
 #| fig-cap: 'Resultados esperados de 200 juicios con $\alpha = 0.05$ y un poder del 80 %. En magenta, el error tipo I, y en ocre, el error tipo II'
+#| fig-alt: 'Doscientas personas acusadas. De las 100 inocentes, 5 son condenadas y 95 absueltas. De las 100 culpables, 20 son absueltas y 80 condenadas.'
 #| fig-asp: 0.63
 #| echo: false
 fig_juicio()
@@ -1103,6 +1134,7 @@ Por tanto, cuanto menor sea $\alpha$, menor será la zona de rechazo, lo que nos
 ```{r}
 #| label: fig-alfa-error-1
 #| fig-cap: 'Probabilidad de cometer el error tipo I según $\alpha$, si el apoyo real es 60 %'
+#| fig-alt: 'Tres curvas centradas en 60 %. Con alfa de 0.10 se rechaza desde 66.4 %, con 0.05 desde 68.2 % y con 0.01 desde 71.6 %. El área del error tipo I es cada vez menor.'
 #| fig-asp: 0.8
 #| echo: false
 apoyo_nulo <- 0.60
@@ -1138,6 +1170,7 @@ Supongamos que, en realidad, la hipótesis alternativa $H_1$ es verdadera, es de
 ```{r}
 #| label: fig-alfa-beta
 #| fig-cap: 'Error tipo I ($\alpha$) y error tipo II ($\beta$)'
+#| fig-alt: 'Dos curvas que se superponen, una para la hipótesis nula, en 60 %, y otra para la alternativa, en 72 %. Una línea separa la decisión. A su derecha, la cola de la primera es el error tipo I. A su izquierda, la parte de la segunda es el error tipo II.'
 #| fig-asp: 0.52
 #| echo: false
 base <- data.frame(panel = "", h0 = 0.60, h1 = 0.72, ee = 0.05)
@@ -1166,6 +1199,7 @@ Por tanto, el **poder de la prueba (**$1 - \beta$) es la fracción de la distrib
 ```{r}
 #| label: fig-poder
 #| fig-cap: 'Poder de la prueba ($1 - \beta$)'
+#| fig-alt: 'Las dos curvas de la hipótesis nula y la alternativa con el poder sombreado: la parte de la curva alternativa que está a la derecha de la línea de decisión.'
 #| fig-asp: 0.52
 #| echo: false
 fig_errores(base, lim = c(0.40, 0.92))
@@ -1180,6 +1214,7 @@ Recuerda que, para inferir sobre una media, la **desviación estándar** ($s$) r
 ```{r}
 #| label: fig-poder-desviacion
 #| fig-cap: "Poder de la prueba según la desviación estándar"
+#| fig-alt: 'Dos casos. Con una desviación estándar alta las curvas se superponen mucho y el poder es 44 %. Con una baja casi no se superponen y el poder es 99 %.'
 #| fig-asp: 0.85
 #| echo: false
 fig_errores(data.frame(panel = c("Desviación estándar alta", "Desviación estándar baja"),
@@ -1191,6 +1226,7 @@ De la misma forma, el **tamaño de la muestra (**$n$) afecta la precisión de nu
 ```{r}
 #| label: fig-poder-muestra
 #| fig-cap: "Poder de la prueba según el tamaño de la muestra"
+#| fig-alt: 'Dos casos. Con 40 personas las curvas se superponen mucho y el poder es 46 %. Con 160 personas son más estrechas y el poder es 93 %.'
 #| fig-asp: 0.85
 #| echo: false
 # Error estándar de una proporción de 60 % con cada tamaño de muestra
@@ -1203,6 +1239,7 @@ La diferencia real que suponemos entre la media bajo la hipótesis alternativa (
 ```{r}
 #| label: fig-poder-distancia
 #| fig-cap: 'Poder de la prueba según la distancia entre $H_0$ y $H_1$'
+#| fig-alt: 'Dos casos. Si las hipótesis están a 3 puntos de distancia, las curvas casi coinciden y el poder es 15 %. Si están a 12 puntos, el poder es 77 %.'
 #| fig-asp: 0.85
 #| echo: false
 fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 puntos"),
@@ -1288,6 +1325,7 @@ Todo esto suena muy bien, pero cuidado: **Hacer inferencia estadística implica 
 ```{r}
 #| label: fig-supuestos
 #| fig-cap: "Supuestos de la inferencia, con un ejemplo en el que se cumplen y otro en el que no"
+#| fig-alt: 'Tabla con tres supuestos. Independencia: personas sin relación entre sí frente a personas de un mismo hogar. Tamaño de la muestra: 40 personas frente a 8. Normalidad: forma de campana frente a asimetría y valores extremos.'
 #| fig-asp: 0.5
 #| echo: false
 fig_supuestos()

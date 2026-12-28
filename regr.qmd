@@ -41,6 +41,7 @@ En el eje X colocamos la **variable explicativa**, el PIB per cápita (`gdpPerca
 ```{r}
 #| label: fig-regr-pib
 #| fig-cap: "PIB per cápita y esperanza de vida, 2007"
+#| fig-alt: 'Nube de puntos ascendente entre el logaritmo del PIB per cápita y la esperanza de vida. Hay más dispersión en los países con menor PIB.'
 g_gp2007 = gp2007 %>% 
   ggplot(aes(x = log10(gdpPercap), 
              y = lifeExp)) +
@@ -70,6 +71,7 @@ Utilizamos `geom_point`. Dado que hay una gran superposición entre los puntos, 
 ```{r}
 #| label: fig-regr-casas
 #| fig-cap: "Distancia al metro y precio de la vivienda"
+#| fig-alt: 'Nube de puntos descendente. Las viviendas cercanas al metro son en general más caras, y una de ellas supera los 35 en precio. Pocas viviendas están a más de 4000 metros.'
 g_casa = casas %>%
   ggplot(aes(x = dist_to_mrt_m, y = price_twd_msq)) +
   geom_point(alpha = 0.5, # Útil para distinguir mejor la aglomeración
@@ -91,6 +93,7 @@ De hecho, podemos representar la línea recta que mejor represente esta relació
 ```{r}
 #| label: fig-regr-pib-lm
 #| fig-cap: "Recta de regresión entre el PIB per cápita y la esperanza de vida"
+#| fig-alt: 'La misma nube con una recta ascendente, de unos 45 años con el menor PIB a 83 con el mayor.'
 g_gp2007 +
   geom_smooth(method = 'lm',
               color = '#331723',
@@ -102,6 +105,7 @@ g_gp2007 +
 ```{r}
 #| label: fig-regr-casas-lm
 #| fig-cap: "Recta de regresión entre la distancia al metro y el precio de la vivienda"
+#| fig-alt: 'La nube de las viviendas con una recta descendente. En las distancias más largas la recta llega a cero, aunque los precios observados son mayores.'
 g_casa +
   geom_smooth(method = 'lm', 
               color = '#A0134F',
@@ -127,6 +131,7 @@ Esto permite verla de forma analítica explorando cómo $y$ responde a diferente
 ```{r}
 #| label: fig-relacion-lineal
 #| fig-cap: "Relación lineal con su ecuación de regresión (datos simulados)"
+#| fig-alt: 'Puntos dispersos alrededor de una recta ascendente con la ecuación y = 4.53 + 1.53x.'
 #| fig-asp: 0.6
 #| echo: false
 simulados <- withr::with_seed(123, data.frame(x = 1:100, y = 5 + 1.5 * (1:100) + rnorm(100, 0, 13)))
@@ -156,6 +161,7 @@ El **intercepto**, representado como ($\alpha$) en la ecuación de la línea rec
 ```{r}
 #| label: fig-interceptos
 #| fig-cap: "Cuatro rectas con distinto intercepto"
+#| fig-alt: 'Cuatro rectas. El intercepto es el valor de cada una cuando x es 0: 1756, 800, 210 y 26.'
 #| fig-asp: 0.6
 #| echo: false
 rectas <- data.frame(a = c(1756, 800, 210, 26), b = c(-16, 0, 25, 8),
@@ -178,6 +184,7 @@ La **pendiente**, representada como ($\beta$) en la misma ecuación, describe c�
 ```{r}
 #| label: fig-pendientes
 #| fig-cap: "Las mismas rectas según el signo de su pendiente"
+#| fig-alt: 'Las mismas cuatro rectas con su ecuación. Dos suben porque su pendiente es positiva, una baja porque es negativa y otra es horizontal porque es cero.'
 #| fig-asp: 0.6
 #| echo: false
 rectas$texto <- c("y = 1756 \u2212 16x (\u03b2 < 0)", "y = 800 (\u03b2 = 0)",
@@ -203,6 +210,7 @@ Para el caso de las viviendas:
 ```{r}
 #| label: fig-regr-casas-ecuacion
 #| fig-cap: "Intercepto y pendiente en el caso de las viviendas"
+#| fig-alt: 'Recta descendente sobre los puntos de las viviendas. El intercepto es el precio esperado cuando la distancia es 0. La pendiente se muestra con un ejemplo: con 2000 metros más, el precio esperado baja 4.4.'
 #| fig-asp: 0.6
 #| echo: false
 recta <- coef(lm(price_twd_msq ~ dist_to_mrt_m, data = casas))
@@ -261,6 +269,7 @@ Otro elemento importante a considerar es que **no todas las relaciones entre var
 ```{r}
 #| label: fig-no-lineales
 #| fig-cap: "Recta de regresión en dos relaciones no lineales (datos simulados)"
+#| fig-alt: 'Dos nubes con su recta. En la relación cuadrática los puntos forman una U y la recta es casi horizontal. En la exponencial los puntos suben cada vez más rápido y la recta no los sigue.'
 #| fig-asp: 0.52
 #| echo: false
 curvos <- withr::with_seed(7, rbind(
@@ -285,6 +294,7 @@ De hecho, podemos recurrir a otros métodos para construir modelos (aproximacion
 ```{r}
 #| label: fig-loess-pib
 #| fig-cap: "Curva LOESS entre el PIB per cápita y la esperanza de vida"
+#| fig-alt: 'Nube de puntos con una curva ascendente que se aplana un poco en los países con PIB intermedio.'
 g_gp2007 +
   geom_smooth(method = 'loess', # Método loess en vez de lm
               color = '#331723',
@@ -295,6 +305,7 @@ g_gp2007 +
 ```{r}
 #| label: fig-loess-casas
 #| fig-cap: "Curva LOESS entre la distancia al metro y el precio de la vivienda"
+#| fig-alt: 'Nube de las viviendas con una curva que baja con rapidez hasta unos 1500 metros y después casi se mantiene.'
 g_casa +
   geom_smooth(method = 'loess', 
               color = '#A0134F', 
@@ -314,6 +325,7 @@ Pero, ¿qué significa "mejor ajuste"? Intuitivamente, queremos que la línea es
 ```{r}
 #| label: fig-minimos-cuadrados
 #| fig-cap: "Errores entre los valores observados y la recta (datos de ejemplo)"
+#| fig-alt: 'Diez puntos y una recta ascendente. Un segmento vertical une cada punto con la recta: es el error, la distancia entre el valor observado y el predicho.'
 #| fig-asp: 0.62
 #| echo: false
 puntos <- data.frame(x = 1:10, y = c(2.2, 2.9, 4.3, 4.05, 4.6, 5.9, 5.75, 5.4, 6.2, 6.8))
@@ -334,6 +346,7 @@ ggplot(puntos, aes(x, y)) +
 ```{r}
 #| label: fig-cuadrados
 #| fig-cap: "El cuadrado de cada error en dos rectas. La de mínimos cuadrados tiene la menor suma posible (datos de ejemplo)"
+#| fig-alt: 'Los mismos puntos con dos rectas y un cuadrado sobre cada error. Con otra recta los cuadrados suman 4.9. Con la de mínimos cuadrados suman 2.0.'
 #| fig-asp: 0.5
 #| echo: false
 fig_cuadrados(puntos, otra = c(1.7, 0.62))
@@ -379,6 +392,7 @@ Para capturar esta dispersión, el modelo introduce un parámetro adicional, ($\
 ```{r}
 #| label: fig-sigma-condicional
 #| fig-cap: "Distribución de y alrededor de la recta para tres valores de x"
+#| fig-alt: 'Recta ascendente con tres curvas en forma de campana del mismo ancho, centradas en la recta para tres valores de x. Sigma es la desviación estándar de esas curvas.'
 #| fig-asp: 0.62
 #| echo: false
 recta <- function(x) 5000 * x
@@ -439,6 +453,7 @@ Aquí es donde el *coeficiente de correlación* ($r$) se vuelve especialmente ú
 ```{r}
 #| label: fig-unidades
 #| fig-cap: "Las mismas viviendas con la distancia en metros y en kilómetros"
+#| fig-alt: 'Dos gráficos iguales, uno con la distancia en metros y otro en kilómetros. La pendiente cambia de -0.0022 a -2.20 y la correlación es -0.67 en ambos.'
 #| fig-asp: 0.5
 #| echo: false
 fig_unidades(casas$dist_to_mrt_m, casas$price_twd_msq, 1 / 1000, 
@@ -479,6 +494,7 @@ $$
 ```{r}
 #| label: fig-tss-sse
 #| fig-cap: "Errores al predecir con la media y con la recta de regresión"
+#| fig-alt: 'Los mismos puntos con sus errores. Respecto a la media, la suma de cuadrados es 3488. Respecto a la recta los errores son menores y la suma es 1558.'
 #| fig-asp: 0.55
 #| echo: false
 set.seed(42)
@@ -529,6 +545,7 @@ summary(modelo)
 ```{r}
 #| label: fig-resumen-modelo
 #| fig-cap: "Partes del resumen de un modelo de regresión y su lugar en el gráfico"
+#| fig-alt: 'Resumen de R con cuatro valores señalados y su lugar en el gráfico: intercepto 13.87, pendiente -0.0022 por metro, desviación condicional 3.05 y r cuadrado de 45.4 %.'
 #| fig-asp: 1.12
 #| echo: false
 resumen <- capture.output(summary(modelo))
@@ -652,6 +669,7 @@ Para ver qué mide el error estándar, tomamos 100 muestras de 50 viviendas de n
 ```{r}
 #| label: fig-pendientes-muestras
 #| fig-cap: "Rectas de 100 muestras de 50 viviendas (simulación). La pendiente $b$ es el cambio del precio por cada 1000 metros. En magenta, abajo, la recta con todas las viviendas"
+#| fig-alt: 'Cuatro muestras de viviendas con pendientes de -3.0, -2.4, -2.1 y -1.7. Abajo, las rectas de cien muestras forman un haz de líneas descendentes de distinta inclinación.'
 #| fig-asp: 0.62
 #| echo: false
 fig_pendientes_muestras(casas$dist_to_mrt_m, casas$price_twd_msq)
@@ -660,6 +678,7 @@ fig_pendientes_muestras(casas$dist_to_mrt_m, casas$price_twd_msq)
 ```{r}
 #| label: fig-resumen-ee
 #| fig-cap: "Error estándar de la pendiente en el resumen y en la distribución muestral de la pendiente"
+#| fig-alt: 'En el resumen está señalado el error estándar de la pendiente, 0.0001188. Debajo, una curva centrada en la pendiente de la muestra muestra esa distancia.'
 #| fig-asp: 0.62
 #| echo: false
 coefs <- resumen[seq(fila("^Coefficients"), fila("^dist_to"))]
@@ -763,6 +782,7 @@ Este valor nos indica **a cuántos errores estándar se encuentra** $b$ por enci
 ```{r}
 #| label: fig-resumen-t
 #| fig-cap: "Valor t de la pendiente en el resumen y su distancia respecto a la hipótesis nula"
+#| fig-alt: 'En el resumen está señalado el valor t de la pendiente, -18.5. Debajo, ese valor queda muy lejos de la curva centrada en cero y de la zona de rechazo, que empieza en -1.97.'
 #| fig-asp: 0.6
 #| echo: false
 valor_t <- as.numeric(valores[4])
@@ -802,6 +822,7 @@ La función `summary()` en R indica visualmente el nivel de significancia con as
 ```{r}
 #| label: fig-resumen-p
 #| fig-cap: 'Valor p de la pendiente en el resumen y como área bajo la distribución nula, comparado con un ejemplo de $t = -1.2$'
+#| fig-alt: 'En el resumen está señalado el valor p. Debajo, dos curvas: con t de -1.2 el área de las colas es 0.23. Con t de -18.5 es casi 0.'
 #| fig-asp: 0.6
 #| echo: false
 panel_p <- function(t, titulo, texto, eje) {
@@ -855,6 +876,7 @@ Por eso, **el análisis de residuos es una herramienta clave de diagnóstico**, 
 ```{r}
 #| label: fig-patrones-residuos
 #| fig-cap: "Tres patrones de residuos: uno adecuado y dos que indican un problema (datos simulados)"
+#| fig-alt: 'Tres gráficos de residuos. Sin patrón, los puntos se reparten alrededor de cero. En curva, la relación no es lineal. Cuando se abren hacia la derecha, la varianza no es constante.'
 #| fig-asp: 0.42
 #| echo: false
 fig_patrones_residuos()
@@ -863,6 +885,7 @@ fig_patrones_residuos()
 ```{r}
 #| label: fig-diagnostico-1
 #| fig-cap: "Residuos frente a valores ajustados"
+#| fig-alt: 'Residuos del modelo de las viviendas. La línea de tendencia forma una curva: está por encima de cero en los extremos y por debajo en el centro. La observación 271 tiene un residuo mayor que 20.'
 #| fig-asp: 0.65
 #| r_base: true
 plot(modelo, which = 1)
@@ -876,6 +899,7 @@ Podemos ver que, en el caso de nuestro modelo para las viviendas, aunque la nube
 ```{r}
 #| label: fig-patrones-qq
 #| fig-cap: "Distribución de los residuos y su gráfico Q-Q en tres casos (datos simulados)"
+#| fig-alt: 'Tres casos con su histograma y su gráfico Q-Q. Con residuos normales los puntos siguen la recta. Con asimetría o con colas pesadas se separan de ella en los extremos.'
 #| fig-asp: 0.75
 #| echo: false
 fig_patrones_qq()
@@ -884,6 +908,7 @@ fig_patrones_qq()
 ```{r}
 #| label: fig-diagnostico-2
 #| fig-cap: "Gráfico Q-Q de los residuos"
+#| fig-alt: 'Gráfico Q-Q del modelo. La mayoría de los puntos sigue la recta y los de la derecha se alejan hacia arriba. El más distante es la observación 271.'
 #| fig-asp: 0.65
 #| r_base: true
 plot(modelo, which = 2)
@@ -897,6 +922,7 @@ Para nuestro modelo, la mayor parte de los puntos siguen bien la línea diagonal
 ```{r}
 #| label: fig-diagnostico-3
 #| fig-cap: "Dispersión de los residuos según los valores ajustados"
+#| fig-alt: 'Raíz de los residuos estandarizados según los valores ajustados. La línea es casi horizontal, con pequeñas ondulaciones, y la observación 271 está muy por encima.'
 #| fig-asp: 0.65
 #| r_base: true
 plot(modelo, which = 3)
@@ -910,6 +936,7 @@ Para nuestro modelo, la dispersión de los puntos aumenta ligeramente con los va
 ```{r}
 #| label: fig-influencia
 #| fig-cap: "Efecto de un punto sobre la recta según su posición (datos simulados)"
+#| fig-alt: 'Tres casos de un punto alejado. Si está lejos solo en y, o solo en x pero sobre la recta, la recta casi no cambia. Si está lejos en las dos, la recta se inclina hacia él.'
 #| fig-asp: 0.5
 #| echo: false
 fig_influencia()
@@ -918,6 +945,7 @@ fig_influencia()
 ```{r}
 #| label: fig-diagnostico-5
 #| fig-cap: "Residuos frente a apalancamiento"
+#| fig-alt: 'Residuos según el apalancamiento. Ningún punto pasa las líneas de la distancia de Cook de 0.5. La observación 271 tiene un residuo grande y poco apalancamiento, y la 250, lo contrario.'
 #| fig-asp: 0.65
 #| r_base: true
 plot(modelo, which = 5)
@@ -943,6 +971,7 @@ Podemos verlo visualmente:
 ```{r}
 #| label: fig-cook
 #| fig-cap: "Las cinco viviendas con mayor distancia de Cook"
+#| fig-alt: 'Nube de las viviendas con cinco destacadas: la 271, muy cara y cercana al metro, la 149, y la 250, la 117 y la 348, las más alejadas.'
 #| echo: false
 casas_cook <- casas %>%
   mutate(cooks_distance = cooks.distance(modelo),
@@ -970,6 +999,7 @@ Normalmente vemos las cuatro en conjunto para poder hacernos una idea general de
 ```{r}
 #| label: fig-diagnostico-todos
 #| fig-cap: "Los cuatro gráficos de diagnóstico del modelo"
+#| fig-alt: 'Los cuatro gráficos de diagnóstico juntos: residuos y valores ajustados, Q-Q, dispersión de los residuos y apalancamiento.'
 #| fig-width: 7
 #| fig-asp: 0.9
 #| r_base: true
@@ -1027,6 +1057,7 @@ Comparemos los dos modelos sobre los datos:
 ```{r}
 #| label: fig-casas-log
 #| fig-cap: "Precio estimado con la distancia en metros (gris) y con su logaritmo (magenta)"
+#| fig-alt: 'Dos modelos sobre las viviendas. La recta en metros llega a cero en las distancias largas. La curva del logaritmo baja rápido al inicio, luego despacio, y se ajusta mejor a los puntos.'
 ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
   geom_point(alpha = 0.4, color = "#7486EE") +
   geom_smooth(method = "lm", formula = y ~ x, se = FALSE, 
@@ -1053,6 +1084,7 @@ Falta revisar los residuos del nuevo modelo:
 ```{r}
 #| label: fig-diagnostico-log
 #| fig-cap: "Residuos frente a valores ajustados del modelo con logaritmo"
+#| fig-alt: 'Residuos del modelo con logaritmo. La línea de tendencia está cerca de cero en casi todo el rango y baja un poco al final.'
 #| fig-asp: 0.65
 #| r_base: true
 plot(modelo_log, which = 1)
@@ -1091,6 +1123,7 @@ La representación gráfica del modelo múltiple no es tan directa. Más allá d
 ```{r}
 #| label: fig-plano
 #| fig-cap: "Plano de regresión con dos variables explicativas"
+#| fig-alt: 'Plano inclinado en un espacio de tres ejes, con dos variables explicativas y la respuesta. Diez puntos están por encima o por debajo del plano, unidos a él por un segmento que representa el error.'
 #| fig-asp: 0.75
 #| r_base: true
 #| echo: false
@@ -1221,6 +1254,7 @@ Para ilustrar esto gráficamente, regresemos a lo más básico: el ajuste de una
 ```{r}
 #| label: fig-casas-simple
 #| fig-cap: "Modelo simple: precio según la distancia al metro"
+#| fig-alt: 'Nube de las viviendas con la recta descendente del modelo simple.'
 casas %>%
   ggplot(aes(x = dist_to_mrt_m, y = price_twd_msq)) +
   geom_point(alpha = 0.5, color = '#7486EE') +
@@ -1238,6 +1272,7 @@ Para comenzar a **visualizar el efecto conjunto de ambas variables**, podemos ma
 ```{r}
 #| label: fig-casas-tiendas
 #| fig-cap: "Precio según la distancia al metro y el número de tiendas cercanas"
+#| fig-alt: 'La misma nube con un color más oscuro cuantas más tiendas hay cerca. Las viviendas con más tiendas están casi todas cerca del metro.'
 #| fig-asp: 0.65
 casas %>% 
   ggplot(aes(x = dist_to_mrt_m, y = price_twd_msq, 
@@ -1254,6 +1289,7 @@ casas %>%
 ```{r}
 #| label: fig-rectas-control
 #| fig-cap: "Precio esperado con 0, 5 y 10 tiendas cercanas según el modelo múltiple, junto a la recta del modelo simple"
+#| fig-alt: 'Tres rectas paralelas para 0, 5 y 10 tiendas. A igual distancia, el precio esperado es mayor con más tiendas. La recta del modelo simple es más inclinada que las tres.'
 #| fig-asp: 0.72
 #| echo: false
 fig_rectas_control(casas, modelo_multiple, modelo)
@@ -1261,6 +1297,7 @@ fig_rectas_control(casas, modelo_multiple, modelo)
 ```{r}
 #| label: fig-simpson
 #| fig-cap: "Paradoja de Simpson: la relación entre baños y precio cambia de signo al controlar por el tamaño (datos simulados)"
+#| fig-alt: 'Precio según el número de baños. Con todas las viviendas juntas la recta sube. Al separarlas en pequeñas, medianas y grandes, las tres rectas bajan.'
 #| fig-asp: 0.52
 #| echo: false
 fig_simpson()
@@ -1295,6 +1332,7 @@ Podemos visualizarlo en un mapa de calor con `dlookr`:
 ```{r}
 #| label: fig-casas-correlacion
 #| fig-cap: "Correlación entre la distancia al metro y las tiendas cercanas"
+#| fig-alt: 'Tabla de correlación con un solo valor: -0.6 entre la distancia al metro y el número de tiendas.'
 #| fig-asp: 0.62
 #| fig-width: 7
 library(dlookr)
@@ -1306,6 +1344,7 @@ casas %>%
 ```{r}
 #| label: fig-colinealidad
 #| fig-cap: "Información propia y compartida de dos variables explicativas"
+#| fig-alt: 'Dos pares de círculos que representan el aporte de cada variable. Con correlación baja la parte compartida es pequeña y los efectos son fáciles de separar. Con correlación alta la parte compartida es grande y es difícil separarlos.'
 #| fig-asp: 0.5
 #| echo: false
 fig_colinealidad()
@@ -1390,6 +1429,7 @@ summary(modelo_completo)$adj.r.squared
 ```{r}
 #| label: fig-r2-modelos
 #| fig-cap: 'Porcentaje de la variación del precio que explica cada modelo ($R^2$)'
+#| fig-alt: 'Tres barras con el porcentaje explicado: 45.4 con la distancia, 49.7 al agregar las tiendas y 53.7 al agregar la antigüedad.'
 #| fig-asp: 0.38
 #| echo: false
 fig_r2(list("Distancia" = modelo, "Distancia y tiendas" = modelo_multiple,
@@ -1415,6 +1455,7 @@ Supongamos que estudiamos si las personas con más años de educación participa
 ```{r}
 #| label: fig-variables-control
 #| fig-cap: "Lugar de una tercera variable en la relación entre la educación y la participación electoral. Cada flecha va de una variable a otra en la que influye"
+#| fig-alt: 'Tres esquemas con flechas. La edad, confusora, influye en la educación y en la participación. El interés político es intermedio, porque la educación influye en él y él en la participación. El conocimiento de los resultados es consecuencia de ambas.'
 #| fig-asp: 0.36
 #| fig-width: 7
 #| echo: false
@@ -1633,6 +1674,7 @@ Primero la relación global:
 ```{r}
 #| label: fig-ingreso-satisfaccion
 #| fig-cap: "Ingreso y satisfacción con el gobierno local"
+#| fig-alt: 'Nube de puntos con una tendencia ascendente leve y mucha dispersión entre el ingreso y la satisfacción.'
 stf %>% 
 ggplot(aes(x = ingreso, y = satisfaccion)) +
   geom_point(alpha = 0.6, color = "#7486EE") +
@@ -1648,6 +1690,7 @@ Ahora podemos añadir la variable `zona` diferenciando por color:
 ```{r}
 #| label: fig-ingreso-satisfaccion-zona
 #| fig-cap: "Ingreso y satisfacción con el gobierno local por zona"
+#| fig-alt: 'La misma nube con un color para cada zona. A igual ingreso, las personas de la zona rural suelen tener mayor satisfacción que las de la urbana.'
 #| fig-asp: 0.62
 stf %>% 
 ggplot(aes(x = ingreso, y = satisfaccion, color = zona)) +
@@ -1682,6 +1725,7 @@ Aquí le estamos diciendo a R: "ajusta una recta que relacione ingreso y satisfa
 ```{r}
 #| label: fig-modelo-aditivo
 #| fig-cap: "Modelo aditivo: misma pendiente, distinto intercepto"
+#| fig-alt: 'Dos rectas ascendentes y paralelas. La de la zona rural está por encima de la urbana, siempre a la misma distancia.'
 #| fig-asp: 0.62
 # Generamos los valores ajustados del modelo aditivo
 stf = stf %>%
@@ -1735,6 +1779,7 @@ Aquí **permitimos que cada grupo tenga su propia recta**, es decir, su propia r
 ```{r}
 #| label: fig-modelo-interaccion
 #| fig-cap: "Modelo con interacción: pendiente distinta en cada zona"
+#| fig-alt: 'Dos rectas ascendentes con distinta inclinación. La de la zona rural sube más que la urbana, así que la diferencia entre las zonas aumenta con el ingreso.'
 #| fig-asp: 0.62
 ggplot(stf, aes(x = ingreso, y = satisfaccion, color = zona)) +
   geom_point(alpha = 0.3) +
@@ -1935,6 +1980,7 @@ De las 1200 personas, 1150 respondieron todas las preguntas que necesita. Empiez
 ```{r}
 #| label: fig-flor-economia
 #| fig-cap: "Índice de confianza según la evaluación de la economía. Base: 1150 personas"
+#| fig-alt: 'Índice de confianza según la situación económica del país, de muy mala a muy buena. La recta sube de 1.6 a 2.4, con mucha dispersión en cada categoría y pocas personas en la última.'
 #| fig-asp: 0.58
 ggplot(estudio, aes(x = economia, y = indice)) +
   # Separa un poco los puntos que se superponen
@@ -1984,6 +2030,7 @@ Antes de sacar conclusiones, Flor revisa los **SUPUESTOS** con los **RESIDUOS** 
 ```{r}
 #| label: fig-flor-diagnostico
 #| fig-cap: "Gráficos de diagnóstico del modelo de Flor"
+#| fig-alt: 'Cuatro gráficos de diagnóstico. La línea de los residuos está cerca de cero, el gráfico Q-Q se separa de la recta en el extremo superior, la dispersión aumenta un poco y ningún punto tiene una influencia excesiva.'
 #| fig-width: 7
 #| fig-asp: 0.9
 #| r_base: true
@@ -2084,6 +2131,7 @@ nnet::multinom(partido ~ edad + educacion, data = encuesta)
 ```{r}
 #| label: fig-otros-modelos
 #| fig-cap: "Una recta y el modelo adecuado para una respuesta binaria y para un conteo (datos simulados)"
+#| fig-alt: 'Dos casos. Para votar o no votar, la recta sale de los límites de 0 y 1 y la curva logística no. Para el número de reuniones, la recta da valores negativos al inicio y la curva de Poisson no.'
 #| fig-asp: 0.55
 #| echo: false
 fig_otros_modelos()
