@@ -239,14 +239,14 @@ params:
 ---
 ```
 
-En el código, ese valor se obtiene con `params$region`:
+El valor inicial, `N`, corresponde a la zona norte. En el código se obtiene con `params$region`:
 
 ``` r
 datos_region = respondieron %>% 
   filter(region == params$region)
 ```
 
-Para generar el informe de otra región, escribe en la **terminal** (una pestaña junto a la consola) el nombre del archivo y el valor que quieres:
+Para generar el informe de otra región, por ejemplo el sur (`S`), escribe en la **terminal** (una pestaña junto a la consola) el nombre del archivo y el valor que quieres:
 
 ``` bash
 quarto render informe.qmd -P region:S
@@ -295,7 +295,7 @@ tibble(
   knitr::kable(digits = 1)
 ```
 
-Después revisa la **FICHA TÉCNICA**. Puede completar la población, el número de entrevistas, las fechas y la institución que hizo la encuesta, porque los fue anotando desde el capítulo 1. Le falta el texto exacto de la pregunta sobre el Congreso. Vuelve al cuestionario del Latinobarómetro y lo copia palabra por palabra, porque es un dato que ella misma buscaría en el informe de otra persona.
+Después revisa la **FICHA TÉCNICA**. Puede completar la población, el número de entrevistas, las fechas y la institución que hizo la encuesta, porque los fue anotando desde el capítulo 1. Le falta el texto exacto de la pregunta sobre el Congreso. Vuelve al cuestionario del Latinobarómetro y lo copia palabra por palabra, porque es un dato que ella misma buscaría en el informe de otra persona. Sobre la forma en que se seleccionó a las personas, escribe lo que pudo comprobar y lo que no: la base identifica la localidad de cada entrevista, pero no las etapas de la muestra, así que su intervalo se calculó como si fuera aleatoria simple.
 
 Por último, reinicia R y genera el documento desde el inicio. Funciona. Se lo envía a su profesora junto con el archivo de código y las instrucciones para descargar la base. **Cualquiera que tenga esos tres elementos puede llegar a los mismos resultados, o encontrar un error que Flor no vio.**
 

@@ -354,6 +354,7 @@ voto %>%
          respuesta = ifelse(voto_si == 1, "Votaría Sí", 
                             "Votaría No")) %>% 
   count(clasificado, respuesta) %>% 
+  # Una columna para cada respuesta
   pivot_wider(names_from = respuesta, values_from = n)
 ```
 
@@ -568,6 +569,7 @@ La **regresión binomial negativa** añade un parámetro para esa variación adi
 modelo_bn = MASS::glm.nb(Days ~ sexo + grupo_edad + poblacion + aprendizaje,
                          data = ausencias)
 
+# Las dos tablas de coeficientes, una debajo de la otra
 bind_rows("Poisson" = tidy(modelo_poisson, exponentiate = TRUE, 
                            conf.int = TRUE),
           "Binomial negativa" = tidy(modelo_bn, exponentiate = TRUE, 
