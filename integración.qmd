@@ -8,6 +8,7 @@ execute:
 #| include: false
 source("estilos/configurar.R")
 source("estilos/figuras.R")
+source("estilos/ampliacion.R")
 
 # Hasta la sección de themes se muestran los valores predeterminados de ggplot2
 theme_set(theme_gray(base_size = 9.5, base_family = letra))
@@ -876,6 +877,78 @@ gapminder %>%
 
 Y listo! El nuevo `data.frame` ahora muestra los datos para cada año en que se tomaron los datos.
 
+### Unión de tablas
+
+Hasta ahora toda la información estaba en una sola tabla. En la práctica suele venir repartida: las respuestas de una encuesta están en un archivo y las características de cada distrito, en otro. Para analizarlas juntas hay que unirlas a partir de una columna que ambas compartan, llamada **llave**.
+
+Creemos dos tablas pequeñas. La primera tiene a cinco personas encuestadas y la segunda, la zona de Lima en la que está cada distrito:
+
+```{r}
+personas_encuestadas = data.frame(
+  persona = 1:5,
+  distrito = c("Ate", "Comas", "Ate", "Lince", "Rímac"),
+  satisfaccion = c(3, 4, 2, 5, 3)
+)
+
+distritos = data.frame(
+  distrito = c("Ate", "Comas", "Lince"),
+  zona = c("Este", "Norte", "Centro")
+)
+```
+
+La función `left_join()` conserva todas las filas de la primera tabla y les agrega las columnas de la segunda. Su nombre en inglés se refiere a la tabla de la izquierda, la primera que se escribe:
+
+```{r}
+personas_encuestadas %>%
+  left_join(distritos, by = "distrito")
+```
+
+Cada persona recibe la zona de su distrito. Ate aparece dos veces en la primera tabla, y en ambas filas se copia "Este". Rímac no está en la segunda tabla, así que su zona queda como `NA`.
+
+```{r}
+#| label: fig-left-join
+#| fig-cap: "Unión con left_join(): cada fila de la primera tabla busca su distrito en la segunda"
+#| fig-asp: 0.46
+#| echo: false
+fig_left_join()
+```
+
+Existen otras funciones de la misma familia, y se diferencian en las filas que conservan:
+
+| Función | Filas que conserva |
+|----------------|-------------------------------------------------------|
+| `left_join()` | Todas las de la primera tabla |
+| `inner_join()` | Solo las que tienen pareja en ambas tablas |
+| `full_join()` | Todas las de ambas tablas |
+| `anti_join()` | Las de la primera tabla que no tienen pareja en la segunda |
+
+: Funciones de `dplyr` para unir tablas {#tbl-uniones}
+
+`anti_join()` no agrega columnas. Sirve para revisar qué filas se quedarán sin datos, y conviene usarla antes de cualquier unión:
+
+```{r}
+personas_encuestadas %>%
+  anti_join(distritos, by = "distrito")
+```
+
+A veces la pareja existe, pero está escrita de otra manera. Para R, "Rimac", "rímac" y "Rímac " (con un espacio al final) son textos distintos de "Rímac". Por eso, cuando existe un código oficial, como el `ubigeo` de los distritos peruanos, es preferible usarlo como llave.
+
+El otro problema frecuente es que la llave se repita en la segunda tabla. Agreguemos a Ate por segunda vez, con otra zona:
+
+```{r}
+distritos_repetidos = data.frame(
+  distrito = c("Ate", "Ate", "Comas", "Lince"),
+  zona = c("Este", "Lima Este", "Norte", "Centro")
+)
+
+personas_encuestadas %>%
+  left_join(distritos_repetidos, by = "distrito",
+            relationship = "many-to-many") %>%
+  nrow()
+```
+
+Ahora hay siete filas y eran cinco personas: quienes viven en Ate se duplicaron, y cualquier promedio que calculemos los contará dos veces. Escribimos `relationship = "many-to-many"` para que R haga la unión sin avisar. Si no lo pones, `dplyr` muestra una advertencia que no debes pasar por alto. **Después de una unión, comprueba que el número de filas sea el que esperabas.**
+
 ### Ejemplo integrado con dplyr
 
 Ahora que hemos aprendido las funciones básicas de `dplyr`, vamos a ponerlas en práctica con ejemplos concretos.
@@ -1612,7 +1685,7 @@ Los datos se trabajan sobre estructuras tabulares, como `data.frame` y `tibble`,
 
 La limpieza de datos es crítica. Se identifican y eliminan valores faltantes con `is.na()` y `drop_na()`, se estandarizan nombres con `clean_names()` del paquete `janitor`, se eliminan duplicados con `distinct()` y se corrigen los tipos de datos con funciones como `as.numeric()`. La inspección estructural se apoya en funciones como `str()`, `glimpse()`, `summary()`, `head()` y `dim()`.
 
-La transformación y manipulación se organiza mediante `dplyr`. Con `filter()` se filtran filas, `select()` permite aislar columnas, `mutate()` crea o modifica variables, `arrange()` ordena observaciones, `group_by()` agrupa por categorías, y `summarise()` extrae estadísticas resumidas. El uso del operador `%>%` permite encadenar acciones una tras otra.
+La transformación y manipulación se organiza mediante `dplyr`. Con `filter()` se filtran filas, `select()` permite aislar columnas, `mutate()` crea o modifica variables, `arrange()` ordena observaciones, `group_by()` agrupa por categorías, y `summarise()` extrae estadísticas resumidas. Con `left_join()` se unen dos tablas a partir de una columna común, y con `anti_join()` se revisa qué filas no encontraron pareja. El uso del operador `%>%` permite encadenar acciones una tras otra.
 
 Para visualizar se emplea `ggplot2`, que construye gráficos en capas a partir de una gramática declarativa. Se definen las estéticas con `aes()`, se elige la geometría adecuada (`geom_point()`, `geom_col()`, `geom_histogram()`, `geom_boxplot()`...), se pueden usar facetas con `facet_wrap()`, transformar escalas como con `scale_x_log10()` y ajustar diseño con `theme_minimal()` u otros temas prediseñados. Las visualizaciones se optimizan añadiendo títulos y etiquetas con `labs()` y organizando el gráfico en objetos que pueden modificarse sucesivamente.
 
@@ -1760,3 +1833,26 @@ i)  Para cada motivo, anota la media obtenida con *Eliminar* y con *Regresión*,
 ii) ¿En cuál de las encuestas basta con eliminar las filas? ¿En cuál ayuda más la regresión?
 iii) ¿Por qué la regresión corrige casi todo el problema en la segunda encuesta y solo una parte en la tercera?
 iv) En una encuesta real no conoces la media real. ¿Qué compararías en tus datos para saber cuál de los tres casos es más probable?
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Estas tablas contienen seis hogares encuestados en Lima y el número de habitantes de tres distritos (cifras de ejemplo):
+
+```{r}
+#| eval: false
+hogares = data.frame(
+  hogar = 1:6,
+  distrito = c("Breña", "Surco", "Breña", "Comas", "surco", "Lince"),
+  ingreso = c(2100, 5200, 1800, 1500, 4900, 3100)
+)
+
+poblacion = data.frame(
+  distrito = c("Breña", "Surco", "Comas"),
+  habitantes = c(93400, 409900, 575800)
+)
+```
+
+i)  Antes de ejecutar nada, anticipa qué filas quedarán con `NA` después de `left_join()`.
+ii) Compruébalo con `anti_join()`. Uno de los casos es un error de escritura y el otro no. ¿Qué harías con cada uno?
+iii) Corrige el error de escritura con `mutate()` e `ifelse()`, une las tablas y calcula el ingreso promedio por distrito.
+iv) Si hubieras usado `inner_join()`, ¿te habrías dado cuenta del problema?

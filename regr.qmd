@@ -8,6 +8,7 @@ execute:
 #| include: false
 source("estilos/configurar.R")
 source("estilos/conceptos.R")
+source("estilos/ampliacion.R")
 ```
 
 # Regresión
@@ -1569,6 +1570,43 @@ summary(modelo_completo_log)$adj.r.squared
 
 Los signos son los mismos y el $R^2$ ajustado sube de 53.2% a 57.0%. El coeficiente de las tiendas, sin embargo, baja de 0.398 a 0.229. Una explicación posible es que la recta estimaba precios demasiado bajos cerca del metro, donde hay más tiendas, y el modelo atribuía a las tiendas una parte de lo que correspondía a la distancia. La forma en que incluimos una variable también afecta a los coeficientes de las demás. En un informe sobre estos precios presentaríamos el modelo con el logaritmo.
 
+### Predicción de casos nuevos
+
+Ya usamos `predict()` para comparar la recta con el logaritmo. Con el modelo completo podemos hacer algo más útil: estimar el precio de una vivienda que no está en la base. Supongamos que está a 500 metros del metro, tiene cinco tiendas cerca y menos de 15 años de antigüedad.
+
+```{r}
+vivienda = data.frame(dist_to_mrt_m = 500, n_convenience = 5,
+                      house_age_years = "0 to 15")
+
+predict(modelo_completo_log, vivienda)
+```
+
+El modelo estima un precio de 12.8, unos 128 mil dólares taiwaneses por metro cuadrado. ¿Con cuánta seguridad? Depende de cuál de estas dos preguntas queremos responder:
+
+-   ¿Cuál es el precio **promedio** de todas las viviendas con esas características?
+-   ¿Cuál será el precio de **una vivienda** con esas características?
+
+Para la primera se usa un **intervalo de confianza** y para la segunda, un **intervalo de predicción**. En R se piden con el argumento `interval`:
+
+```{r}
+predict(modelo_completo_log, vivienda, interval = "confidence")
+predict(modelo_completo_log, vivienda, interval = "prediction")
+```
+
+Los dos intervalos tienen el mismo centro (`fit`) y un ancho muy distinto. El precio promedio está entre 12.4 y 13.2. El de una vivienda en particular, entre 7.5 y 18.1, porque aunque conociéramos el promedio con exactitud, cada vivienda se aparta de él por razones que el modelo no incluye, como su estado o el piso en el que se encuentra.
+
+```{r}
+#| label: fig-prediccion
+#| fig-cap: "Intervalos del 95 % para viviendas de menos de 15 años con cinco tiendas cerca. La franja oscura es la del precio promedio y la clara, la del precio de una vivienda"
+#| fig-asp: 0.58
+#| echo: false
+fig_prediccion(casas, modelo_completo_log)
+```
+
+Con más datos, el intervalo del promedio se hace cada vez más angosto. El de una vivienda casi no cambia, porque depende de la desviación estándar condicional. **Un modelo puede describir bien un promedio y ser poco preciso para un caso individual.** Conviene recordarlo cuando un modelo se usa para decidir sobre personas, por ejemplo, a quién se le otorga un crédito o una beca.
+
+El modelo tampoco advierte si le pedimos algo que está fuera de los datos. En la base, ninguna vivienda tiene más de diez tiendas cerca. Si escribimos `n_convenience = 40`, R devolverá un precio sin ningún aviso, aunque no exista ningún caso que lo respalde. A esto se le llama **extrapolar**, y antes de predecir hay que revisar el rango de cada variable explicativa.
+
 ### Modelos múltiples con interacción
 
 Hasta ahora, hemos trabajado con modelos múltiples que combinan varias variables explicativas para entender cómo se relacionan con una variable respuesta. En todos estos casos, el supuesto de fondo era claro: **cada variable tiene un efecto independiente, que se suma a los efectos de las demás**. Es lo que se conoce como **modelo aditivo**. Y si bien este tipo de modelos es útil y muchas veces suficiente, no siempre representa bien la complejidad de los fenómenos reales.
@@ -1715,6 +1753,66 @@ La siguiente simulación usa las mismas 200 personas. Elige el modelo aditivo, m
 {{< datafora interaccion >}}
 
 En el modelo aditivo la diferencia es de 1.73 puntos con cualquier ingreso. En el modelo con interacción es de 0.38 puntos entre quienes ganan 1000 soles y de 3.13 entre quienes ganan 5000. Por eso, **cuando hay una interacción, la diferencia entre los grupos se informa para valores concretos de la otra variable**. Elige valores que existan en los datos, porque con un ingreso de 0 soles el modelo también da un resultado y no describe a nadie.
+
+## Presentación de los resultados
+
+Lo que muestra `summary()` sirve para trabajar, no para un informe. Contiene más decimales de los necesarios, nombres de variables como `dist_to_mrt_m` y asteriscos que resumen en tres categorías una información que el valor p ya da completa. Una tabla de regresión para otras personas necesita cinco elementos:
+
+1.  La variable respuesta y su unidad.
+2.  El nombre comprensible de cada variable, con su unidad o su categoría de referencia.
+3.  El coeficiente con su intervalo de confianza.
+4.  El número de casos.
+5.  El $R^2$ o el $R^2$ ajustado.
+
+La función `tidy()` del paquete `broom` convierte el modelo en un data frame, y desde ahí usamos las funciones de `dplyr` que ya conoces:
+
+```{r}
+library(broom)
+
+tidy(modelo_completo_log, conf.int = TRUE) %>%
+  mutate(
+    Variable = c("Intercepto", 
+                 "Distancia al metro (logaritmo)",
+                 "Tiendas cercanas", 
+                 "Antigüedad: 15 a 30 años",
+                 "Antigüedad: 30 a 45 años"),
+    Coeficiente = round(estimate, 2),
+    `IC del 95%` = paste(round(conf.low, 2), "a", 
+                         round(conf.high, 2)),
+    `Valor p` = ifelse(p.value < 0.001, "< 0.001", 
+                       round(p.value, 3))
+  ) %>%
+  select(Variable, Coeficiente, `IC del 95%`, `Valor p`)
+```
+
+Debajo de la tabla se añade una nota: "Variable respuesta: precio en 10 000 dólares taiwaneses por metro cuadrado. Categoría de referencia de la antigüedad: 0 a 15 años. $n = 414$. $R^2$ ajustado = 57.0%".
+
+Cuando hay varias variables, un gráfico permite comparar los coeficientes con más rapidez que una tabla. Cada punto es un coeficiente y cada línea, su intervalo de confianza. Si la línea cruza el cero, los datos son compatibles con que no haya relación.
+
+```{r}
+#| label: fig-coeficientes
+#| fig-cap: "Coeficientes del modelo de precios con su intervalo de confianza del 95 %"
+#| fig-asp: 0.45
+tidy(modelo_completo_log, conf.int = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  mutate(variable = c("Distancia al metro\n(logaritmo)",
+                      "Tiendas cercanas",
+                      "Antigüedad:\n15 a 30 años", 
+                      "Antigüedad:\n30 a 45 años")) %>%
+  ggplot(aes(x = estimate, y = reorder(variable, estimate))) +
+  geom_vline(xintercept = 0, color = "#958B90") +
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high),
+                  color = "#A0134F") +
+  labs(x = "Coeficiente (10 000 TWD/m²)", y = NULL)
+```
+
+Este gráfico tiene una trampa: los coeficientes están en unidades distintas. Una tienda más, una unidad más en el logaritmo de la distancia y pertenecer a otro grupo de antigüedad no son cambios equivalentes, así que **el punto más alejado del cero no es necesariamente la variable más importante**. Lo que sí se puede comparar es la dirección de cada relación y su precisión.
+
+El texto que acompaña a la tabla describe los resultados que responden a la pregunta del estudio. No hace falta repetir todos los números:
+
+> Analizamos el precio de 414 viviendas según su distancia al metro, el número de tiendas cercanas y su antigüedad. Entre viviendas con la misma cantidad de tiendas y la misma antigüedad, el precio es menor cuanto más lejos están del metro: cada vez que la distancia se duplica, la diferencia es de unos 15 400 dólares taiwaneses por metro cuadrado. Las viviendas de menos de 15 años son más caras que las demás. El modelo explica el 57.0% de la variabilidad del precio. Los datos son observacionales y no permiten afirmar que la cercanía al metro sea la causa de la diferencia.
+
+Fíjate en lo que incluye el párrafo: de dónde salen los datos, qué se mantiene constante, el tamaño de la diferencia en unidades que se entienden, cuánto explica el modelo y qué no se puede concluir.
 
 ## Flor y los factores asociados con la confianza
 
@@ -1913,6 +2011,8 @@ La inferencia sobre los coeficientes se realiza mediante pruebas $t$, intervalos
 
 La regresión múltiple extiende el modelo lineal para incluir varias variables explicativas. Cada coeficiente estimado representa el efecto de una variable, manteniendo constante el resto. Para interpretar un coeficiente conviene controlar por las variables confusoras. Incluir una variable intermedia o una consecuencia de las otras dos cambia lo que mide el coeficiente, y $R^2$ no lo advierte. El VIF permite evaluar la multicolinealidad, y el $R^2$ ajustado compara modelos con distinto número de variables. Las variables categóricas se interpretan en comparación con una categoría de referencia. En los modelos con interacción, la relación de una variable con la respuesta puede depender del valor de otra. Estos modelos incluyen un término multiplicativo que modifica la pendiente, permitiendo estimar relaciones diferenciadas según grupos.
 
+Un modelo también permite estimar la respuesta de casos nuevos. El **intervalo de confianza** se refiere al promedio de los casos con ciertas características y el **intervalo de predicción**, a un caso individual, por lo que es más ancho. Al presentar los resultados se incluyen los coeficientes con su intervalo, la unidad de cada variable, el número de casos, $R^2$ y lo que no se puede concluir.
+
 Existen otros modelos de regresión para otros tipos de datos: regresión logística para variables binarias, ordinal para escalas tipo Likert, multinomial para respuestas sin orden, Poisson para conteos, polinómica para relaciones curvas, y modelos multinivel para datos jerárquicos. Varios de ellos se agrupan dentro de la familia de los Modelos Lineales Generalizados (GLM), que permiten adaptar la regresión a diferentes tipos de distribución y estructura de datos. La elección del modelo debe hacerse en función del tipo de variable respuesta y de los supuestos que se puedan sostener en el análisis.
 
 {{< datafora lista regr >}}
@@ -2050,3 +2150,18 @@ i)  Antes de mover el control, anticipa qué cambiará entre las dos ciudades: l
 ii) Anota la pendiente y la correlación de cada ciudad.
 iii) ¿En qué ciudad baja más el precio esperado por cada kilómetro? ¿En cuál se puede predecir mejor el precio de una vivienda si solo conoces su distancia al metro?
 iv) Un informe concluye: "En la ciudad B la distancia al metro reduce más el precio, porque la correlación es más fuerte". Corrígelo.
+
+### Aplicación {.unnumbered .unlisted}
+
+**14.** Usa el modelo que incluye el logaritmo de la distancia, el número de tiendas y la antigüedad:
+
+```{r}
+#| eval: false
+modelo = lm(price_twd_msq ~ log(dist_to_mrt_m) + n_convenience + 
+              house_age_years, data = casas)
+```
+
+i)  Estima el precio de una vivienda de 30 a 45 años, a 1500 metros del metro y con dos tiendas cercanas. Calcula el intervalo de confianza y el de predicción.
+ii) El propietario de esa vivienda pide un precio de 12. Un comprador dice: "El modelo calcula como máximo 8.8, así que el precio es abusivo". ¿Qué intervalo usó? ¿Tiene razón?
+iii) Repite la predicción con 40 tiendas cercanas. ¿Qué problema tiene el resultado?
+iv) Redacta un párrafo que presente el modelo a una persona que no conoce la regresión. Incluye el coeficiente de las tiendas con su intervalo y una limitación.

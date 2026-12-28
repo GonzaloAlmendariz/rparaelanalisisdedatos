@@ -52,7 +52,7 @@ book:
           - text: "EPUB"
             href: R-para-el-análisis-de-datos.epub
 
-bibliography: references.bib
+bibliography: [references.bib, references-ampliacion.bib]
 
 # Encabezado de los capítulos en la web, composición de las páginas del PDF, y
 # diseño de los ejercicios y del solucionario

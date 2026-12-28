@@ -106,6 +106,22 @@ iv) Sí. Al incluir la misma cantidad de personas de cada barrio, ningún barrio
 
 El muestreo por conglomerados sigue siendo una buena opción cuando no existe una lista de personas o cuando el ahorro permite visitar muchas más manzanas.
 
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Ninguno de los cuatro errores se resuelve con más entrevistas, porque el motivo del error seguiría presente:
+
+i)  Cobertura. Quienes no tienen internet no pueden responder, y son precisamente las personas que interesa contar.
+ii) Medición. La pregunta pide admitir una falta, así que muchas personas prefieren negarlo.
+iii) No respuesta. Los hogares en los que nadie está por la mañana son sobre todo aquellos donde todos los adultos trabajan o estudian fuera. Una solución es volver a otra hora o en fin de semana.
+iv) Procesamiento. Los datos se recogieron bien y el error apareció al registrarlos. Se corrige reemplazando el 99 por un valor perdido, como veremos en el capítulo 3.
+
+**14.** El problema está en cómo se formaron los grupos:
+
+i)  Es un estudio observacional, porque cada persona decidió si asistía.
+ii) Una posible confusora es la motivación para buscar trabajo. Quien está más motivado se inscribe con mayor probabilidad y también busca empleo con más insistencia, asista o no al taller. El nivel educativo y el tiempo disponible son otras respuestas razonables.
+iii) Se pueden sortear las 100 vacantes entre los 200 interesados y comparar después a los dos grupos. Todos querían asistir, por lo que la motivación sería parecida en ambos. La conclusión valdría para personas interesadas en los talleres, y no para todos los vecinos.
+iv) Una opción es: "¿Trabajó al menos una hora la semana pasada a cambio de un pago?". Clasificaría como persona sin trabajo a quien estuvo de vacaciones o con licencia esa semana, y como persona con trabajo a quien solo tuvo un encargo de una hora. Lo importante es que la definición se escriba en el informe y sea la misma para los dos grupos.
+
 ## Capítulo 2: Fundamentos de R {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -334,6 +350,37 @@ i)  Al eliminar las filas, la diferencia es de 4, 281 y 353 soles. Con la regres
 ii) Basta con eliminar las filas cuando los datos se pierden al azar. La regresión ayuda más en la segunda encuesta, como puedes ver en la simulación {{< datafora ref datos-faltantes motivo=educacion trato=estimar >}}.
 iii) En la segunda, la educación explica por qué faltan los datos y se conoce para todas las personas. En la tercera, entre personas con la misma educación también faltan los ingresos más altos, y la regresión no puede saberlo.
 iv) Conviene comparar a quienes respondieron con quienes no lo hicieron en las variables que sí están completas, como la educación, la edad o el distrito. Si los grupos se parecen, la pérdida al azar es más creíble. Aun así, los datos no permiten descartar el tercer caso, porque depende justamente del ingreso que falta.
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** La unión solo encuentra pareja cuando el texto es idéntico:
+
+i)  Quedan con `NA` el hogar 5, porque "surco" está en minúscula, y el hogar 6, porque Lince no aparece en la segunda tabla.
+ii) `anti_join()` muestra esas dos filas. El primer caso se corrige. En el segundo hay que buscar la población de Lince: la fila es válida y el dato que falta está en la otra tabla.
+iii) Una solución es la siguiente:
+
+```{r}
+hogares = data.frame(
+  hogar = 1:6,
+  distrito = c("Breña", "Surco", "Breña", "Comas", "surco", "Lince"),
+  ingreso = c(2100, 5200, 1800, 1500, 4900, 3100)
+)
+
+poblacion = data.frame(
+  distrito = c("Breña", "Surco", "Comas"),
+  habitantes = c(93400, 409900, 575800)
+)
+
+hogares %>%
+  mutate(distrito = ifelse(distrito == "surco", "Surco", distrito)) %>%
+  left_join(poblacion, by = "distrito") %>%
+  group_by(distrito) %>%
+  summarise(hogares = n(),
+            ingreso_promedio = mean(ingreso),
+            habitantes = first(habitantes))
+```
+
+iv) Probablemente no. `inner_join()` elimina las filas sin pareja y no avisa. El resultado tendría cuatro hogares y ningún `NA`, así que parecería correcto.
 
 ## Capítulo 4: Estadística descriptiva {.unnumbered}
 
@@ -598,6 +645,23 @@ iv) Esta es una versión posible:
 
 > En el centro hay dos grupos de edad muy distintos, jóvenes y adultos mayores. La edad media es de 50 años, con un error estándar de 3.9, pero casi nadie tiene esa edad. Por eso conviene presentar por separado la edad media de cada grupo.
 
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Las dos probabilidades usan los mismos 48 estudiantes y cambian el total con el que se comparan:
+
+i)  $P(\text{pensó} \mid \text{trabaja}) = 48/120 = 0.40$: el 40% de los estudiantes que trabajan ha pensado en dejar los estudios. $P(\text{trabaja} \mid \text{pensó}) = 48/104 \approx 0.46$: el 46.2% de quienes lo han pensado trabaja.
+ii) No. La probabilidad de haberlo pensado es de $104/400 = 0.26$ en el conjunto y de 0.40 entre quienes trabajan. Si fueran independientes, serían iguales.
+iii) No. Es el 46.2%, menos de la mitad. Lo que sí muestran los datos es que pensar en dejar los estudios es más frecuente entre quienes trabajan (40%) que entre quienes no trabajan ($56/280$, 20%).
+iv) Serían $\frac{120}{400} \times \frac{104}{400} \times 400 = 31.2$. En la muestra hay 48.
+
+**14.** De los 2000 estudiantes, 200 abandonan y el modelo detecta a 160. De los 1800 restantes señala por error a 270. La lista tiene 430 estudiantes, y abandonará el 37.2%:
+
+```{r}
+160 / (160 + 270)
+```
+
+La respuesta sobre su uso depende de lo que cuesta equivocarse. Ofrecer tutorías a 270 estudiantes que no iban a abandonar cuesta dinero, pero no los perjudica. Retirarles la beca sí los perjudica, y ocurriría con casi dos de cada tres personas de la lista.
+
 ## Capítulo 6: Estadística inferencial {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -698,6 +762,35 @@ iii) Con 300 personas el poder es de 55.0%. Aunque el apoyo real fuera de 65%, c
 iv) No rechazar $H_0$ no demuestra que sea cierta, y menos con un poder tan bajo. Esta es una versión posible:
 
 > Con 300 encuestas no hallamos evidencia suficiente de que el apoyo supere el 60%. La encuesta tenía un poder de 55% para detectar un apoyo real de 65%, por lo que este resultado no permite descartarlo.
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** El cálculo muestra que la encuesta era pequeña para la diferencia que interesaba:
+
+```{r}
+# Hogares necesarios en cada encuesta
+power.prop.test(p1 = 0.40, p2 = 0.48, power = 0.80)$n
+
+# Poder con 150 hogares por encuesta
+power.prop.test(n = 150, p1 = 0.40, p2 = 0.48)$power
+
+# Margen de error con 150 hogares
+1.96 * sqrt(0.5 * 0.5 / 150)
+```
+
+i)  Se necesitan 604 hogares en cada encuesta.
+ii) El poder es de 28.6%. Aunque el acceso hubiera aumentado 8 puntos, siete de cada diez encuestas como esta no lo detectarían.
+iii) Es de 8 puntos porcentuales, tan grande como el cambio que se quiere medir.
+iv) Esta es una versión posible:
+
+> Con 150 hogares por encuesta no encontramos evidencia suficiente de un cambio en el acceso a internet. La muestra tenía pocas posibilidades de detectar un aumento de 8 puntos, por lo que este resultado no permite descartarlo.
+
+**14.** Solo la segunda es correcta:
+
+i)  Incorrecta. El valor p se calcula suponiendo que la hipótesis nula es cierta, así que no puede medir la probabilidad de que lo sea.
+ii) Correcta. Es la definición del valor p.
+iii) Incorrecta. El valor p no informa el tamaño de la diferencia. Hay que mirar la diferencia y su intervalo de confianza.
+iv) Incorrecta. La probabilidad de obtener otro resultado significativo es el poder del nuevo estudio, que depende de la diferencia real y del tamaño de la muestra.
 
 ## Capítulo 7: Comparación de grupos {.unnumbered}
 
@@ -852,6 +945,24 @@ iii) El valor p baja a 0.005 y el intervalo va de 0.6 a 3.4 horas. La diferencia
 iv) Esta es una versión posible:
 
 > El estudio A estima con precisión una diferencia pequeña, de 0.2 a 0.8 horas por semana. El estudio B es compatible con que no haya diferencia y también con una de más de 5 horas, así que se necesita una muestra más grande antes de sacar una conclusión.
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Las dos variables se comparan en desviaciones estándar:
+
+```{r}
+library(effectsize)
+
+cohens_d(satisfaccion ~ zona, data = satisfaccion)
+cohens_d(ingreso ~ zona, data = satisfaccion)
+```
+
+i)  La *d* de la satisfacción es 1.23 y la del ingreso, 0.14.
+ii) La de la satisfacción es mucho más grande. No tiene sentido comparar 1.8 puntos de satisfacción con 160 soles, porque son unidades distintas. La *d* permite hacer esa comparación.
+iii) Van de -0.14 a 0.41. Los datos son compatibles con que no haya diferencia, con un ingreso algo menor en la zona rural y con uno moderadamente mayor.
+iv) Esta es una versión posible:
+
+> La satisfacción con el gobierno local es mayor en la zona rural (5.5 puntos) que en la urbana (3.7). La diferencia es de 1.8 puntos (IC del 95%: 1.4 a 2.3) y equivale a 1.2 desviaciones estándar. En el ingreso no encontramos evidencia de una diferencia. La que hay en la muestra es pequeña (0.14 desviaciones estándar) y su intervalo incluye el cero.
 
 ## Capítulo 8: Regresión {.unnumbered}
 
@@ -1015,3 +1126,30 @@ iii) El precio esperado baja lo mismo en ambas: 2.2 unidades, es decir, 22 000 T
 iv) Esta es una versión posible:
 
 > En las dos ciudades, cada kilómetro adicional se asocia con una reducción de 22 000 TWD por metro cuadrado en el precio esperado. En la ciudad B la relación es más fuerte: la distancia explica casi toda la variación del precio. En la A explica menos de la mitad, y el resto depende de otras características.
+
+### Aplicación {.unnumbered .unlisted}
+
+**14.** El mismo modelo da un intervalo para el promedio y otro para una vivienda:
+
+```{r}
+modelo = lm(price_twd_msq ~ log(dist_to_mrt_m) + n_convenience + 
+              house_age_years, data = casas)
+
+vivienda = data.frame(dist_to_mrt_m = 1500, n_convenience = 2,
+                      house_age_years = "30 to 45")
+
+predict(modelo, vivienda, interval = "confidence")
+predict(modelo, vivienda, interval = "prediction")
+
+# Con 40 tiendas
+vivienda$n_convenience = 40
+predict(modelo, vivienda)
+range(casas$n_convenience)
+```
+
+i)  El precio estimado es de 8.2. El promedio de las viviendas con esas características está entre 7.5 y 8.8, y el precio de una de ellas, entre 2.8 y 13.5.
+ii) Usó el intervalo de confianza, que se refiere al promedio. Para una vivienda corresponde el de predicción, y 12 está dentro. El precio es más alto que el promedio, pero el modelo no permite decir que sea inusual.
+iii) El modelo estima 16.8. Ninguna vivienda de la base tiene más de diez tiendas cerca, así que es una extrapolación: ningún dato respalda ese precio.
+iv) Esta es una versión posible:
+
+> Comparamos el precio de 414 viviendas. Entre viviendas a la misma distancia del metro y de antigüedad similar, las que tienen una tienda más cerca cuestan en promedio unos 2300 dólares taiwaneses más por metro cuadrado (IC del 95%: 1100 a 3500). El modelo explica poco más de la mitad de la variabilidad del precio. No incluye otras características, como el tamaño o el estado de la vivienda, y no demuestra que abrir una tienda aumente los precios.
