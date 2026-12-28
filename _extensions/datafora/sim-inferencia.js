@@ -46,8 +46,8 @@
     preparar: (e, av) => ({ ...e, semilla: 5, total: Math.round(1 + 199 * tramo(av, 3, 4) ** 2) }),
     pasos: [
       { titulo: "Una muestra", texto: (e) => `${e.n === 1 ? "Se elige" : "Se eligen"} al azar ${plural(e.n, "caso", "casos")} de la población. Salen con más frecuencia los valores donde la curva es más alta.` },
-      { titulo: "Media de la muestra", texto: "Los casos de la muestra se resumen en un solo número: su media." },
-      { titulo: "Distribución muestral", texto: "Esa media se anota en el gráfico de abajo. Los casos se descartan y solo queda la media." },
+      { titulo: "Media de la muestra", texto: "Los casos de la muestra se resumen en un número, su media." },
+      { titulo: "Distribución muestral", texto: "La media se agrega al gráfico inferior. A partir de aquí se trabaja con la media y no con los casos que la formaron." },
       { titulo: "Muchas muestras", texto: "El procedimiento se repite 200 veces. Las medias se acumulan alrededor de la media de la población y forman la distribución muestral." },
     ],
     dibujar(e, d, W, av) {
@@ -110,7 +110,7 @@
       s += capa(av === undefined ? 1 : tramo(av, 3.7, 4), camino(curva(normal, sx, sy, 0, 100, 500), C.tinta, 1.8, 'stroke-dasharray="5 4"'));
       s += ejeX(sx, y1, W < 440 ? "Valores" : "Valores (línea punteada: normal que predice el teorema)");
       if (av === undefined && !chico && e.total >= 30 && e.n >= 5) {
-        const der = sx(pob.media + 3 * d.ee) < W - 200, x = pob.media + (der ? 1 : -1) * 0.95 * d.ee, t = "las medias se reúnen cerca\nde la media de la población";
+        const der = sx(pob.media + 3 * d.ee) < W - 200, x = pob.media + (der ? 1 : -1) * 0.95 * d.ee, t = "las medias se concentran cerca\nde la media de la población";
         if (der || sx(pob.media - 3 * d.ee) > 200) s += apunte(t, [der ? x1 : x0, y0 + 24], [sx(x), sy(normal(x))], { ancla: der ? "end" : "start", curva: der ? 0.15 : -0.15 });
       }
       return { alto: y1 + (chico ? 44 : 50), svg: s };
@@ -119,11 +119,11 @@
       ["Error estándar (\u03c3/\u2060\u221an)", num(d.ee, 1)], ["Desviación de las medias", Number.isFinite(d.de) ? num(d.de, 1) : "Sin calcular", C.verde]],
     lectura(e) {
       if (e.n === 1) return "Con muestras de un solo caso, las medias se reparten igual que la población.";
-      if (e.total < 30) return `Cada punto es la media de una muestra de ${e.n} casos. Con más muestras aparece la forma de la distribución muestral.`;
+      if (e.total < 30) return `Cada punto es la media de una muestra de ${e.n} casos. Al reunir muchas muestras se distingue la forma de la distribución muestral.`;
       if (e.pob === "normal") return "Si la población es normal, las medias siguen una distribución normal con cualquier tamaño de muestra.";
       return e.n < 30
         ? "La población no es normal, pero las medias se concentran alrededor de la media de la población. Al aumentar el tamaño de la muestra, su forma se acerca a la normal."
-        : "Aunque la población no es normal, la distribución de las medias se parece mucho a una normal y es más angosta cuanto mayor es la muestra.";
+        : "Aunque la población no es normal, la distribución de las medias se parece mucho a una normal, y su dispersión disminuye al aumentar el tamaño de la muestra.";
     },
     codigo: (e) => `medias = replicate(${e.total}, {\n  muestra = ${POBLACION[e.pob].r(e.n)}\n  mean(muestra)\n})\n\nhist(medias)\nmean(medias)\nsd(medias)`,
   };
@@ -167,10 +167,10 @@
     },
     preparar: (e, av) => ({ ...e, total: Math.round(1 + 99 * tramo(av, 3.3, 4)) }),
     pasos: [
-      { titulo: "Estimación", texto: (e, d) => `Se encuesta a ${num(e.n)} personas. En esta muestra la proporción es ${pct(d.lista[0].est)}.` },
-      { titulo: "Margen de error", texto: (e, d) => `A cada lado se suma el margen de error: ${num(d.z, 2)} errores estándar para un nivel de confianza de ${pct(e.nivel, 0)}. El resultado es el intervalo.` },
-      { titulo: "Población", texto: (e, d) => `La línea marca la proporción de la población, que en una investigación real no se conoce. Este intervalo ${d.lista[0].contiene ? "la contiene" : "no la contiene"}.` },
-      { titulo: "Cien muestras", texto: (e, d) => `Cada muestra da un intervalo distinto. De 100, ${d.aciertos} contienen la proporción de la población.` },
+      { titulo: "Estimación", texto: (e, d) => `Se encuesta a ${num(e.n)} personas elegidas al azar y se obtiene una proporción de ${pct(d.lista[0].est)}. Es la mejor estimación disponible, aunque otra muestra habría dado un porcentaje distinto.` },
+      { titulo: "Margen de error", texto: (e, d) => `A cada lado de la estimación se suma el margen de error, que es de ${num(d.z, 2)} errores estándar para un nivel de confianza de ${pct(e.nivel, 0)}. El resultado es el intervalo de confianza.` },
+      { titulo: "Población", texto: (e, d) => `La línea vertical marca la proporción de la población. Este intervalo ${d.lista[0].contiene ? "la contiene" : "no la contiene"}. En una investigación real esa proporción no se conoce, así que no se puede hacer la comprobación.` },
+      { titulo: "Cien muestras", texto: (e, d) => `Si el muestreo se repite, cada muestra da un intervalo distinto. De los 100 que se ven aquí, ${d.aciertos} contienen la proporción de la población. A esa frecuencia se refiere el nivel de confianza.` },
     ],
     dibujar(e, d, W, av) {
       const alto = this.compacto ? 310 : 420, cae = this.cae ?? 1, x0 = 20, x1 = W - 20, y0 = 34, y1 = alto - 50;
@@ -212,10 +212,10 @@
       ["Porcentaje", pct(d.aciertos / e.total)], ["Margen de error", `±${num(100 * d.margen, 1)} puntos`]],
     lectura(e, d) {
       const fuera = e.total - d.aciertos;
-      if (e.total === 1) return `Este intervalo va de ${pct(d.lista[0].a)} a ${pct(d.lista[0].b)} y ${fuera ? "no contiene" : "contiene"} la proporción de la población. En una investigación real solo se obtiene uno y no se sabe si la contiene.`;
-      const parte = e.N === PAIS ? "" : ` Cada muestra reúne a ${pct(e.n / e.N, e.n / e.N < 0.1 ? 1 : 0)} de la población. ${e.n / e.N < 0.1 ? `Aun así, el margen de error es casi el mismo que con 34 millones de personas (±${num(100 * d.sin, 1)} puntos).` : `Por eso el margen de error es menor que con 34 millones de personas (±${num(100 * d.sin, 1)} puntos).`}`;
+      if (e.total === 1) return `Este intervalo va de ${pct(d.lista[0].a)} a ${pct(d.lista[0].b)} y ${fuera ? "no contiene" : "contiene"} la proporción de la población. En una investigación real se obtiene un solo intervalo y no hay forma de saber si la contiene.`;
+      const parte = e.N === PAIS ? "" : ` Cada muestra reúne a ${pct(e.n / e.N, e.n / e.N < 0.1 ? 1 : 0)} de la población. ${e.n / e.N < 0.1 ? `El margen de error es casi el mismo que con una población de 34 millones (±${num(100 * d.sin, 1)} puntos).` : `Es una parte importante, y por eso el margen de error es menor que con una población de 34 millones (±${num(100 * d.sin, 1)} puntos).`}`;
       const vistos = e.total > FILAS ? ` El gráfico muestra los últimos ${FILAS}.` : "";
-      return `${num(d.aciertos)} de ${num(e.total)} intervalos (${pct(d.aciertos / e.total)}) contienen la proporción de la población. El nivel de confianza de ${pct(e.nivel, 0)} es el porcentaje que se espera al repetir el muestreo muchas veces.${parte}${vistos}`;
+      return `${num(d.aciertos)} de ${num(e.total)} intervalos (${pct(d.aciertos / e.total)}) contienen la proporción de la población. El nivel de confianza de ${pct(e.nivel, 0)} indica cuántos se espera que la contengan al repetir el muestreo muchas veces.${parte}${vistos}`;
     },
     codigo: (e) => `p = ${Number(e.p.toFixed(2))}     # proporción en la población\nn = ${e.n}     # tamaño de cada muestra\nz = qnorm(${Number((1 - (1 - e.nivel) / 2).toFixed(4))})\n\n${e.N === PAIS ? `estimada = rbinom(${e.total}, size = n, prob = p) / n\nee = sqrt(estimada * (1 - estimada) / n)` : `N = ${e.N}   # personas en la población\n\n# Muestras sin repetir personas\nestimada = rhyper(${e.total}, m = N * p, n = N * (1 - p), k = n) / n\n\n# El error estándar se reduce porque la población es finita\nee = sqrt(estimada * (1 - estimada) / n) * sqrt((N - n) / (N - 1))`}\n\n# Proporción de intervalos que contienen p\nmean(estimada - z * ee <= p & p <= estimada + z * ee)`,
   };
@@ -255,11 +255,11 @@
     },
     preparar: (e, av) => ({ ...e, total: Math.round(1000 * tramo(av, 1, 2) ** 2) }),
     pasos: [
-      { titulo: "Supuesto", texto: "Se parte de que H\u2080 es cierta: el apoyo en la población es de 50\u00a0%. La curva muestra qué resultados darían las encuestas en ese caso." },
-      { titulo: "Encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas con un apoyo de 50\u00a0%. Ninguna da exactamente lo mismo, y casi todas quedan cerca de 50\u00a0%.` },
-      { titulo: "Resultado observado", texto: (e) => `La encuesta real dio ${pct(e.obs)}.` },
-      { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción: ${pct(d.p)} según la curva.` },
-      { titulo: "Decisión", texto: (e, d) => `El valor p (${pctLimite(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
+      { titulo: "Supuesto", texto: "Se parte de que la hipótesis nula es cierta y el apoyo en la población es de 50\u00a0%. La curva muestra con qué frecuencia se obtendría cada resultado en ese caso." },
+      { titulo: "Encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas en una población con un apoyo de 50\u00a0%. Los resultados varían por azar, y la mayoría queda cerca de 50\u00a0%.` },
+      { titulo: "Resultado observado", texto: (e) => `La encuesta que se analiza obtuvo ${pct(e.obs)}. Interesa saber qué tan frecuente sería un resultado así si el apoyo fuera de 50\u00a0%.` },
+      { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción, que con la curva se calcula en ${pct(d.p)}.` },
+      { titulo: "Decisión", texto: (e, d) => `El valor p (${pctLimite(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}). Con ese criterio, ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
@@ -309,10 +309,10 @@
         texto(x1, yb - 14, si ? "Se rechaza H\u2080" : "No se rechaza H\u2080", "end", 'font-weight="600"'));
       if (av === undefined && !chico) {
         const arriba = e.obs >= H0, fuera = (arriba ? x1 - xo : xo - x0) > 106, dosAreas = e.cola === "distinta", vacia = (e.cola === "mayor") !== arriba && !dosAreas;
-        if (Math.abs(xo - sx(H0 - 0.9 * d.ee)) > 60 && (arriba || xo < sx(H0 - 2 * d.ee))) s += apunte("lo usual si\nla hipótesis\nnula es cierta", [x0, y0 + 6], [sx(H0 - 0.62 * d.ee), sy(f(H0 - 0.62 * d.ee))], { curva: -0.2 });
+        if (Math.abs(xo - sx(H0 - 0.9 * d.ee)) > 60 && (arriba || xo < sx(H0 - 2 * d.ee))) s += apunte("resultados más\nfrecuentes si\nH0 es cierta", [x0, y0 + 6], [sx(H0 - 0.62 * d.ee), sy(f(H0 - 0.62 * d.ee))], { curva: -0.2 });
         // El área que mide el valor p, si se distingue
         if (!vacia && Math.abs(d.z) > 1.4) {
-          const hacia = [xo + (arriba ? 9 : -9), y1 - Math.min(6, 0.5 * (y1 - sy(f(e.obs))))], t = dosAreas ? "el valor p\nsuma las\ndos áreas" : "esta área es\nel valor p";
+          const hacia = [xo + (arriba ? 9 : -9), y1 - Math.min(6, 0.5 * (y1 - sy(f(e.obs))))], t = dosAreas ? "el valor p es\nla suma de\nlas dos áreas" : "esta área es\nel valor p";
           if (fuera) s += apunte(t, [arriba ? xo + 22 : xo - 22, y1 - 108], hacia, { ancla: arriba ? "start" : "end", curva: arriba ? 0.2 : -0.2 });
         }
       }
@@ -328,9 +328,9 @@
     cifras: (e, d) => [["Valor p", valorP(d.p), C.magenta], ["Estadístico <i>z</i>", num(d.z, 2)],
       ...(e.total ? [["Simuladas más extremas", `${num(d.extremas)} de ${num(e.total)}`]] : [])],
     lectura(e, d) {
-      if (e.cola === "distinta" && Math.abs(e.obs - H0) < 1e-9) return "La encuesta dio 50\u00a0%, el mismo valor de la hipótesis nula. Cualquier otro resultado estaría igual o más lejos, y por eso el valor p es 1. No hay evidencia para rechazar H\u2080, lo que no demuestra que sea cierta.";
+      if (e.cola === "distinta" && Math.abs(e.obs - H0) < 1e-9) return "La encuesta obtuvo 50\u00a0%, el mismo valor de la hipótesis nula. Cualquier otro resultado estaría igual o más lejos, y por eso el valor p es 1. Los datos son compatibles con H\u2080, aunque también lo son con otros porcentajes cercanos.";
       const raro = d.p < 0.001 ? "menos de 1 de cada 1000 encuestas daría" : d.p > 0.9995 ? "casi todas las encuestas darían" : `${num(100 * d.p, 1)} de cada 100 encuestas darían`;
-      return `Si el apoyo en la población fuera de 50\u00a0%, ${raro} ${{ mayor: `${pct(e.obs)} o más`, menor: `${pct(e.obs)} o menos`, distinta: `un resultado a ${num(100 * Math.abs(e.obs - H0), e.obs * 100 % 1 > 0.01 && e.obs * 100 % 1 < 0.99 ? 1 : 0)} ${Math.abs(Math.abs(e.obs - H0) - 0.01) < 1e-9 ? "punto" : "puntos"} o más de 50\u00a0%, hacia cualquier lado` }[e.cola]}. ${d.p <= e.alfa ? `Con un \u03b1 de ${pct(e.alfa, 0)}, se rechaza H\u2080.` : `Con un \u03b1 de ${pct(e.alfa, 0)}, no hay evidencia suficiente para rechazar H\u2080, lo que no demuestra que sea cierta.`}`;
+      return `Si el apoyo en la población fuera de 50\u00a0%, ${raro} ${{ mayor: `${pct(e.obs)} o más`, menor: `${pct(e.obs)} o menos`, distinta: `un resultado a ${num(100 * Math.abs(e.obs - H0), e.obs * 100 % 1 > 0.01 && e.obs * 100 % 1 < 0.99 ? 1 : 0)} ${Math.abs(Math.abs(e.obs - H0) - 0.01) < 1e-9 ? "punto" : "puntos"} o más de 50\u00a0%, hacia cualquier lado` }[e.cola]}. ${d.p <= e.alfa ? `Con un \u03b1 de ${pct(e.alfa, 0)}, el resultado se considera poco compatible con H\u2080 y se rechaza.` : `Con un \u03b1 de ${pct(e.alfa, 0)}, no hay evidencia suficiente para rechazar H\u2080. Esto no demuestra que sea cierta, porque los datos también son compatibles con otros porcentajes.`}`;
     },
     codigo: (e) => `# H1: el apoyo es ${COLAS[e.cola][1]} 50 %\nn = ${e.n}\nobservado = ${Number(e.obs.toFixed(3))}\n\nprop.test(x = observado * n, n = n, p = 0.50,\n          alternative = "${COLAS[e.cola][2]}", correct = FALSE)${e.total ? `\n\n# Encuestas simuladas si H0 es cierta\nsimuladas = rbinom(${e.total}, size = n, prob = 0.50) / n\nmean(${{ mayor: "simuladas >= observado", menor: "simuladas <= observado", distinta: "abs(simuladas - 0.50) >= abs(observado - 0.50)" }[e.cola]})` : ""}`,
   };
@@ -350,9 +350,9 @@
     preparar: (e, av) => ({ ...e, n: av <= 4 ? 5 : Math.round(mezcla(5, 40, tramo(av, 4, 4.9))) }),
     pasos: [
       { titulo: "Distribución normal", texto: (e, d) => `Si se conociera la desviación estándar de la población, el ${pct(e.conf, 0)} de las medias quedaría a menos de ${num(d.z, 2)} errores estándar de la media de la población.` },
-      { titulo: "Distribución <i>t</i>", texto: (e, d) => `Casi siempre hay que estimarla con la muestra. Con ${e.n} personas esa estimación varía mucho, y los valores alejados son más frecuentes. La curva <i>t</i> con ${d.gl} grados de libertad tiene colas más gruesas.` },
+      { titulo: "Distribución <i>t</i>", texto: (e, d) => `En la práctica se estima con la muestra. Con ${e.n} personas esa estimación varía mucho, y las medias alejadas son más frecuentes. La curva <i>t</i> con ${d.gl} grados de libertad tiene colas más gruesas.` },
       { titulo: "Valor crítico", texto: (e, d) => `En la curva <i>t</i>, el ${pct(e.conf, 0)} central llega hasta ${num(d.t, 2)} errores estándar. Ese es el número que se usa para construir el intervalo.` },
-      { titulo: "Intervalo con <i>z</i>", texto: (e, d) => `Con ${num(d.z, 2)} el intervalo sería más corto. Incluiría la media de la población solo en ${pct(d.cubre)} de las muestras. La zona ocre corresponde a las muestras en las que solo fallaría este intervalo.` },
+      { titulo: "Intervalo con <i>z</i>", texto: (e, d) => `Con ${num(d.z, 2)} el intervalo sería más corto. Incluiría la media de la población en ${pct(d.cubre)} de las muestras, menos de lo previsto. La zona ocre corresponde a las muestras cuya media quedaría fuera de este intervalo y dentro del que usa <i>t</i>.` },
       { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas hay ${d.gl} grados de libertad. El valor crítico baja a ${num(d.t, 2)} y las dos curvas casi coinciden.` },
     ],
     dibujar(e, d, W, av) {
@@ -367,15 +367,15 @@
         linea(sx(-v), y, sx(v), y, color, 5, 'stroke-linecap="round"') + texto(sx(0), y - 10, `Con <tspan font-style="italic">${nombre}</tspan>: \u00b1${num(v, 2)}`, "middle", 'font-weight="600"') + (sx(v) > W - 58 ? texto(sx(v) - 6, y - 10, cubre, "end", halo) : texto(sx(v) + 10, y + 5, cubre, "start", halo)));
       s += fila(yb, d.t, C.azul, p(2, 2.6), "t", pct(e.conf, 0)) + fila(ya, d.z, C.ocre, av === undefined ? 1 : av < 1 ? tramo(av, 0.3, 0.9) : 1, "z", av !== undefined && av < 3 ? "" : pct(d.cubre));
       s += ejeX(sx, yb + 20, chico ? "Distancia en errores estándar" : "Distancia a la media de la población, en errores estándar", { lista: chico ? [-6, -3, 0, 3, 6] : [-6, -4, -2, 0, 2, 4, 6] });
-      if (av === undefined && !chico && d.t - d.z > 0.35) s += apunte("en esta zona falla\nel intervalo con z", [sx(3.1), sy(0.27)], [sx((d.z + d.t) / 2), sy(f((d.z + d.t) / 2)) - 5], { curva: 0.2 });
+      if (av === undefined && !chico && d.t - d.z > 0.35) s += apunte("el intervalo con z\nno incluye la media", [sx(3.1), sy(0.27)], [sx((d.z + d.t) / 2), sy(f((d.z + d.t) / 2)) - 5], { curva: 0.2 });
       return { alto: yb + (chico ? 62 : 66), svg: s };
     },
     leyenda: () => [[C.tinta2, "Normal", "dashed"], [C.azul, "Distribución <i>t</i>", "solid"], [C.magenta, "Fuera de los dos intervalos"], [C.ocre, "Fuera solo del intervalo con <i>z</i>"]],
-    cifras: (e, d) => [["Grados de libertad", num(d.gl)], ["Valor <i>t</i>", num(d.t, 2), C.azul], ["Valor <i>z</i>", num(d.z, 2), C.ocre], ["Muestras con acierto si se usa <i>z</i>", pct(d.cubre)]],
+    cifras: (e, d) => [["Grados de libertad", num(d.gl)], ["Valor <i>t</i>", num(d.t, 2), C.azul], ["Valor <i>z</i>", num(d.z, 2), C.ocre], ["Muestras que incluyen la media si se usa <i>z</i>", pct(d.cubre)]],
     lectura(e, d) {
       const base = `Con ${e.n} personas hay ${d.gl} grados de libertad, y el intervalo de ${pct(e.conf, 0)} suma y resta ${num(d.t, 2)} errores estándar.`;
-      return e.conf - d.cubre < 0.01 ? `${base} Si se usara ${num(d.z, 2)}, el valor de la normal, el intervalo incluiría la media de la población en ${pct(d.cubre)} de las muestras. La diferencia es pequeña.`
-        : `${base} Si se usara ${num(d.z, 2)}, el valor de la normal, el intervalo incluiría la media de la población solo en ${pct(d.cubre)} de las muestras.`;
+      return e.conf - d.cubre < 0.01 ? `${base} Si se usara ${num(d.z, 2)}, el valor de la normal, el intervalo incluiría la media de la población en ${pct(d.cubre)} de las muestras. Con este tamaño de muestra, la diferencia es pequeña.`
+        : `${base} Si se usara ${num(d.z, 2)}, el valor de la normal, el intervalo incluiría la media de la población en ${pct(d.cubre)} de las muestras. La confianza real sería menor que la que se informa.`;
     },
     codigo: (e, d) => `n = ${e.n}\nconfianza = ${e.conf}\n\n# Valores críticos\nt = qt(1 - (1 - confianza) / 2, df = n - 1)\nz = qnorm(1 - (1 - confianza) / 2)\nc(t = t, z = z)\n\n# Muestras cuyo intervalo incluye la media si se usa z\npt(z, df = n - 1) - pt(-z, df = n - 1)\n\n# Lo mismo con 10 000 muestras simuladas\nacierta = replicate(10000, {\n  x = rnorm(n, mean = 170, sd = 10)\n  ee = sd(x) / sqrt(n)\n  abs(mean(x) - 170) < z * ee\n})\nmean(acierta)`,
     pie: "Los porcentajes suponen una muestra aleatoria de una población con distribución normal.",
@@ -411,8 +411,8 @@
       { titulo: "Proporción de la muestra", texto: (e, d) => `De ${num(e.n)} personas encuestadas, ${num(d.x)} confía en el Congreso: ${pct(d.p)}. Con ese dato se estima la proporción en la población.` },
       { titulo: "Intervalo con la normal", texto: (e, d) => `Al sumar y restar 1.96 errores estándar, el intervalo va de \u2212${pct(-d.normal[0])} a ${pct(d.normal[1])}. Incluye valores menores que 0\u00a0%, que una proporción no puede tener.` },
       { titulo: "Intervalo de Wilson", texto: (e, d) => `Este intervalo reúne las proporciones de la población que no se rechazarían con esta muestra. Va de ${pct(d.wilson[0])} a ${pct(d.wilson[1])} y nunca sale de 0\u00a0% a 100\u00a0%.` },
-      { titulo: "Muchas muestras", texto: (e, d) => `Si en la población confía ${pct(e.pob, 0)}, el intervalo con la normal incluye ese valor en ${pct(d.cubre.normal)} de las muestras de ${num(e.n)} personas, y el de Wilson, en ${pct(d.cubre.wilson)}. Los dos deberían acertar en 95\u00a0%.` },
-      { titulo: "Otras proporciones", texto: () => `Las líneas repiten el cálculo con cada proporción de la población. El intervalo con la normal falla sobre todo cuando la proporción está cerca de 0\u00a0%. Las líneas tienen saltos porque el número de personas que confían es un entero.` },
+      { titulo: "Muchas muestras", texto: (e, d) => `Si en la población confía ${pct(e.pob, 0)}, el intervalo con la normal incluye ese valor en ${pct(d.cubre.normal)} de las muestras de ${num(e.n)} personas, y el de Wilson, en ${pct(d.cubre.wilson)}. Lo previsto para los dos es 95\u00a0%.` },
+      { titulo: "Otras proporciones", texto: () => `Las líneas repiten el cálculo con cada proporción de la población. El intervalo con la normal se aleja más de 95\u00a0% cuando la proporción está cerca de 0\u00a0%. Las líneas tienen saltos porque el número de personas que confían es un entero.` },
     ],
     dibujar(e, d, W, av) {
       const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = 6, x1 = W - 16;
@@ -428,7 +428,7 @@
       s += capa(av <= 1 ? 1 : 0, punto(sx(d.p), ya, 6, C.tinta2) + texto(sx(d.p) + 12, ya + 5, `${pct(d.p)} en la muestra`, "start", 'font-weight="600"'));
       // Aciertos en muchas muestras, según la proporción de la población
       const t0 = yc + (chico ? 74 : 78), g0 = t0 + 18, g1 = g0 + (chico ? 120 : 150), hx0 = chico ? 42 : 46, hx = escala(0, 0.5, hx0, x1), hy = escala(0.5, 1, g1, g0);
-      let q = texto(0, t0 - 4, chico ? "Muestras con acierto" : "Muestras cuyo intervalo incluye la proporción de la población", "start", 'class="df-eje" data-eje="vertical"');
+      let q = texto(0, t0 - 4, chico ? "Muestras que la incluyen" : "Muestras cuyo intervalo incluye la proporción de la población", "start", 'class="df-eje" data-eje="vertical"');
       q += [0.5, 0.75, 0.95].map((v) => linea(hx0, hy(v), x1, hy(v), v === 0.95 ? C.tinta : C.suave, v === 0.95 ? 1.2 : 1, v === 0.95 ? 'stroke-dasharray="5 4"' : "") + texto(hx0 - 6, hy(v) + 4, pct(v, 0), "end")).join("");
       q += ejeX(hx, g1, "Proporción en la población", { lista: [0, 0.1, 0.2, 0.3, 0.4, 0.5], fmt: (v) => pct(v, 0) });
       const recta = (k, color) => camino(d.linea.filter(([, c]) => c[k] >= 0.5).map(([v, c]) => [hx(v), hy(c[k])]), color, 2.2);
@@ -438,14 +438,14 @@
       return { alto: g1 + 46, svg: s };
     },
     leyenda: () => [[C.ocre, "Intervalo con la normal", "solid"], [C.azul, "Intervalo de Wilson", "solid"], [tinte("#ffffff", C.azul, 0.3), "Valores imposibles"]],
-    cifras: (e, d) => [["Proporción en la muestra", pct(d.p)], ["Aciertos con la normal", pct(d.cubre.normal), C.ocre], ["Aciertos con Wilson", pct(d.cubre.wilson), C.azul]],
+    cifras: (e, d) => [["Proporción en la muestra", pct(d.p)], ["Incluyen la proporción, con la normal", pct(d.cubre.normal), C.ocre], ["Incluyen la proporción, con Wilson", pct(d.cubre.wilson), C.azul]],
     lectura(e, d) {
-      const fuera = d.normal[0] < 0 ? `El intervalo con la normal incluye valores menores que 0\u00a0%. ` : d.x === 0 ? `Con ningún caso, el intervalo con la normal mide cero, como si no hubiera incertidumbre. ` : "";
+      const fuera = d.normal[0] < 0 ? `El intervalo con la normal incluye valores menores que 0\u00a0%. ` : d.x === 0 ? `Con ningún caso, el intervalo con la normal tiene una amplitud de 0, que no refleja la incertidumbre de la muestra. ` : "";
       const cerca = Math.abs(d.cubre.normal - d.cubre.wilson) < 0.015;
-      return `${fuera}Si en la población confía ${pct(e.pob, 0)}, ${cerca ? `los dos intervalos aciertan casi en la misma parte de las muestras de ${num(e.n)} personas: ${pct(d.cubre.normal)} con la normal y ${pct(d.cubre.wilson)} con Wilson.` : `el intervalo con la normal acierta en ${pct(d.cubre.normal)} de las muestras de ${num(e.n)} personas y el de Wilson, en ${pct(d.cubre.wilson)}.`}`;
+      return `${fuera}Si en la población confía ${pct(e.pob, 0)}, ${cerca ? `los dos intervalos incluyen ese valor casi en la misma parte de las muestras de ${num(e.n)} personas: ${pct(d.cubre.normal)} con la normal y ${pct(d.cubre.wilson)} con Wilson.` : `el intervalo con la normal incluye ese valor en ${pct(d.cubre.normal)} de las muestras de ${num(e.n)} personas y el de Wilson, en ${pct(d.cubre.wilson)}.`}`;
     },
     codigo: (e, d) => `casos = ${d.x}\nn = ${e.n}\np = casos / n\n\n# Intervalo con la distribución normal\np + c(-1, 1) * qnorm(0.975) * sqrt(p * (1 - p) / n)\n\n# Intervalo de Wilson, sin la corrección por continuidad\nprop.test(casos, n, correct = FALSE)$conf.int\n\n# Aciertos en 10 000 muestras de una población con ${pct(e.pob, 0).replace(/\u00a0/g, " ")}\nx = rbinom(10000, size = n, prob = ${e.pob})\npm = x / n\nee = sqrt(pm * (1 - pm) / n)\nmean(abs(pm - ${e.pob}) <= qnorm(0.975) * ee)`,
-    pie: "Los porcentajes de acierto se calculan con la distribución binomial y suponen una muestra aleatoria simple. La función <code>prop.test()</code> añade una corrección por continuidad, que aquí no se aplica.",
+    pie: "Los porcentajes se calculan con la distribución binomial y suponen una muestra aleatoria simple. La función <code>prop.test()</code> añade una corrección por continuidad, que aquí no se aplica.",
   };
 
   // Intervalo de confianza y prueba t -----------------------------------------------------------------------
@@ -542,7 +542,7 @@
     preparar: (e, av) => ({ ...e, cada: av <= 1 ? 0 : 20, max: 200, semilla: 6 }),
     pasos: [
       { titulo: "Un programa sin efecto", texto: (e, d) => `Un equipo mide el cambio en el puntaje de ${e.max} participantes. El programa no tiene efecto. Si calcula el valor p solo al final, obtiene ${valorP(d.final)}.` },
-      { titulo: "Resultados parciales", texto: (e, d) => `La línea muestra el valor p que habría obtenido con cada número de participantes. Sube y baja por azar, y a veces pasa por debajo de 0.05.` },
+      { titulo: "Resultados parciales", texto: (e, d) => `La línea muestra el valor p que habría obtenido con cada número de participantes. Varía por azar y en algunos momentos queda por debajo de 0.05.` },
       { titulo: "Detención del estudio", texto: (e, d) => d.corte ? `El equipo revisa cada ${e.cada} participantes y se detiene en cuanto el valor p es menor que 0.05. En este estudio ocurre con ${d.corte} participantes: ${valorP(d.en(d.corte))}.` : "" },
       { titulo: "Muchos estudios iguales", texto: (e, d) => `De cada 1000 estudios de un programa sin efecto, ${num(1000 * d.error)} obtienen un resultado significativo en alguna de las revisiones. Con una sola prueba al final serían ${num(1000 * d.unaVez)}.` },
     ],
@@ -575,7 +575,7 @@
     cifras: (e, d) => [["Revisiones previstas", num(d.miradas.length)], ["Valor p al final", valorP(d.final)], ["Error tipo I", pct(d.error), C.magenta]],
     lectura(e, d) {
       const uno = !e.cada ? `El valor p se calcula una sola vez, con ${num(e.max)} participantes: ${valorP(d.final)}.` : d.corte ? `El estudio se detiene con ${num(d.corte)} participantes, porque el valor p es ${valorP(d.en(d.corte))}.${d.corte < e.max ? ` Con los ${num(e.max)} previstos habría sido ${valorP(d.final)}.` : ""}` : `Ninguna de las ${num(d.miradas.length)} revisiones da un valor p menor que 0.05, y el estudio llega a ${num(e.max)} participantes.`;
-      return `${uno} El programa no tiene efecto, y con este plan ${pct(d.error)} de los estudios concluye que sí lo tiene.`;
+      return `${uno} Con este plan, ${pct(d.error)} de los estudios de un programa sin efecto concluye que sí lo tiene.`;
     },
     codigo: (e) => `revisiones = ${e.cada ? `seq(${e.cada}, ${e.max}, by = ${e.cada})` : e.max}\n\n# Un estudio de un programa sin efecto\ncambio = rnorm(${e.max}, mean = 0, sd = 8)\nsapply(revisiones, function(n) t.test(cambio[1:n])$p.value)\n\n# Estudios con un valor p menor que 0.05 en alguna revisión\nsignificativo = replicate(1000, {\n  cambio = rnorm(${e.max}, mean = 0, sd = 8)\n  p = sapply(revisiones, function(n) t.test(cambio[1:n])$p.value)\n  any(p < 0.05)\n})\nmean(significativo)`,
     pie: "Los datos son simulados. En cada revisión se hace una prueba t con los participantes que hay hasta ese momento.",
@@ -612,10 +612,10 @@
     pasos: [
       { titulo: "Hipótesis nula", texto: (e) => `Si el apoyo en la población fuera de 60\u00a0%, las encuestas de ${num(e.n)} personas darían resultados como los de esta curva, que se concentra alrededor de 60\u00a0%.` },
       { titulo: "Error tipo I", texto: (e, d) => `Se rechaza H\u2080 cuando la encuesta supera ${pct(d.critico)}. Si H\u2080 es cierta, eso ocurre en ${pct(d.alfa)} de las encuestas y es un error.` },
-      { titulo: "Situación real", texto: (e) => `Supón que el apoyo real es de ${pct(e.h1, 0)}. Las encuestas se concentran alrededor de ese valor y H\u2080 es falsa.` },
-      { titulo: "Error tipo II", texto: (e, d) => `Aun así, ${pct(d.beta)} de las encuestas quedan por debajo del valor crítico. En ellas no se rechaza H\u2080 y también es un error.` },
-      { titulo: "Poder", texto: (e, d) => `El resto, ${pct(d.poder)}, supera el valor crítico y detecta que H\u2080 es falsa.` },
-      { titulo: "Cien encuestas", texto: (e, d) => `Cada punto es una encuesta a ${num(e.n)} personas de la misma población. En ${num(d.rechazan)} de las 100 se rechaza H\u2080 y en ${num(100 - d.rechazan)} no. La población no cambió: la diferencia se debe a quiénes salieron elegidos.` },
+      { titulo: "Situación real", texto: (e) => `Se supone ahora que el apoyo real es de ${pct(e.h1, 0)}. Las encuestas se concentran alrededor de ese valor y H\u2080 es falsa.` },
+      { titulo: "Error tipo II", texto: (e, d) => `De esas encuestas, ${pct(d.beta)} quedan por debajo del valor crítico. En ellas no se rechaza H\u2080 aunque es falsa, y eso también es un error.` },
+      { titulo: "Poder", texto: (e, d) => `El resto, ${pct(d.poder)}, supera el valor crítico y permite rechazar H\u2080. Ese porcentaje es el poder de la prueba.` },
+      { titulo: "Cien encuestas", texto: (e, d) => `Cada punto es una encuesta a ${num(e.n)} personas de la misma población. En ${num(d.rechazan)} de las 100 se rechaza H\u2080 y en ${num(100 - d.rechazan)} no. La población es la misma en todas, y la diferencia se debe a las personas elegidas en cada muestra.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1)), cae = this.cae ?? 1;
@@ -684,10 +684,10 @@
       const cien = Math.round(100 * d.poder), quedan = e.total - d.rechazan;
       if (e.total === 1) return `Esta encuesta estimó un apoyo de ${pct(d.sims[0])} y ${d.rechazan ? "se rechaza" : "no se rechaza"} H\u2080. ${d.nula === Boolean(d.rechazan) ? `Es un error tipo\u00a0${d.nula ? "I" : "II"}` : "Es la decisión correcta"}, porque el apoyo real es de ${pct(e.h1, 0)}. En una investigación real ese valor no se conoce.`;
       if (e.total) {
-        return d.nula ? `H\u2080 es cierta y ${d.rechazan === 1 ? "1 encuesta la rechaza" : `${num(d.rechazan)} encuestas la rechazan`} (${pct(d.rechazan / e.total)}). Son errores tipo\u00a0I, que aparecen aunque cada encuesta esté bien hecha.`
+        return d.nula ? `H\u2080 es cierta y ${d.rechazan === 1 ? "1 encuesta la rechaza" : `${num(d.rechazan)} encuestas la rechazan`} (${pct(d.rechazan / e.total)}). Son errores tipo\u00a0I, y pueden ocurrir aunque la encuesta esté bien hecha.`
           : `Todas las encuestas son de la misma población, donde H\u2080 es falsa. ${num(d.rechazan)} lo detectan (${pct(d.rechazan / e.total)})${quedan ? ` y ${num(quedan)} no: son errores tipo\u00a0II` : ""}.`;
       }
-      if (d.nula) return `El apoyo real es de 60\u00a0%, así que H\u2080 es cierta. Aun así, ${pct(d.alfa)} de las encuestas la rechazarían por azar.`;
+      if (d.nula) return `El apoyo real es de 60\u00a0%, así que H\u2080 es cierta. Por azar, ${pct(d.alfa)} de las encuestas la rechazarían.`;
       return `La hipótesis nula dice que el apoyo es de 60\u00a0% o menos. Si en realidad es de ${pct(e.h1, 0)}, ${cien === 0 ? "menos de 1 de cada 100" : cien === 100 ? "casi todas las" : `${cien} de cada 100`} encuestas de ${num(e.n)} personas lo detectarían.`;
     },
     codigo: (e, d) => `h0 = 0.60\nh1 = ${Number(e.h1.toFixed(2))}\nn = ${e.n}\nalfa = ${Number(e.alfa.toFixed(3))}\n\n# Valor crítico, si H0 es cierta\ncritico = qnorm(1 - alfa, mean = h0, sd = sqrt(h0 * (1 - h0) / n))\n${d.nula ? "critico" : "\n# Error tipo II y poder, si el apoyo real es h1\nbeta = pnorm(critico, mean = h1, sd = sqrt(h1 * (1 - h1) / n))\nc(critico = critico, beta = beta, poder = 1 - beta)"}${e.total ? `\n\n# Encuestas simuladas con el apoyo real y proporción que rechaza H0\nencuestas = rbinom(${e.total}, size = n, prob = h1) / n\nmean(encuestas > critico)` : ""}`,
@@ -728,7 +728,7 @@
     pasos: [
       { titulo: "Margen de error", texto: "Primero se decide la precisión que se necesita. Con un margen de 3 puntos, a un resultado de 50\u00a0% le corresponde un intervalo de 47\u00a0% a 53\u00a0%." },
       { titulo: "Personas necesarias", texto: "La curva indica cuántas personas requiere cada margen de error, con 95\u00a0% de confianza. Para 3 puntos hacen falta 1068." },
-      { titulo: "Un margen más pequeño", texto: "Para bajar de 3 a 2 puntos se necesitan 2401 personas, más del doble. Con 1 punto serían 9604, y el gráfico no alcanza a mostrarlas." },
+      { titulo: "Un margen más pequeño", texto: "Para bajar de 3 a 2 puntos se necesitan 2401 personas, más del doble. Con 1 punto serían 9604, una cantidad que supera la escala del gráfico." },
       { titulo: "Diseño de la muestra", texto: "Muchas encuestas eligen primero manzanas y luego hogares. Como los vecinos suelen parecerse, cada entrevista aporta menos información. Con un efecto de diseño de 1.5 se necesitan 1602." },
       { titulo: "No respuesta", texto: "No todas las personas elegidas responden. Si responde el 80\u00a0%, hay que contactar a 2003 para completar 1602 entrevistas." },
     ],
@@ -758,7 +758,7 @@
       if (!guiado && !chico && de(desde) > tope * 0.5) {
         // La nota señala la parte empinada. Si el punto está ahí, señala el tramo que sigue
         const cerca = v < desde + (hasta - desde) * 0.24, x = cerca ? v + (hasta - desde) * 0.07 : eje.find((q) => de(q) < tope * 0.62), xs = sx(100 * x), ys = sy(de(x));
-        s += apunte("cada punto menos\nexige más personas", cerca ? [xs + 84, Math.min(y1 - 40, ys - 4)] : [xs + 62, ys - 12], [xs + 5, ys], { curva: -0.15 });
+        s += apunte("con márgenes pequeños,\nla muestra aumenta mucho", cerca ? [xs + 84, Math.min(y1 - 40, ys - 4)] : [xs + 62, ys - 12], [xs + 5, ys], { curva: -0.15 });
       }
       this.g = { sx, px, py, compara };
       return { alto: y + 20 + celda * Math.ceil(PUNTOS / columnas), svg: s };
@@ -846,7 +846,7 @@
         return camino(CASOS.map((_, i) => { const j = Math.min(i, Math.max(0, Math.floor(hasta))); return [px(j), py(d.tabla[j][k])]; }), color, 2.4) + CASOS.map((_, i) => punto(px(i), py(d.tabla[i][k]), i === d.i ? 6 : 3.6, color, `stroke="#fff" stroke-width="1.5" fill-opacity="${lleno.includes(i) ? 1 : 0}" stroke-opacity="${lleno.includes(i) ? 1 : 0}"`)).join(""); };
       s += capa(abre, serie(0, C.magenta) + serie(1, C.petroleo));
       s += linea(x0, a1, x1, a1, C.gris, 1) + CASOS.map((n, i) => (W < 310 && (d.i === 6 ? i === 5 || i === 7 : i === 6) ? "" : texto(px(i), a1 + 18, num(n), "middle", i === d.i ? 'font-weight="700"' : ""))).join("") + texto((x0 + x1) / 2, a1 + 38, "Casos en cada muestra", "middle", 'class="df-eje" data-eje="horizontal"');
-      if (!guiado && !chico && e.forma === "mucha" && d.i <= 1) s += apunte("con pocos casos el intervalo\nfalla más de lo previsto", [px(2.2), py(0.42)], [px(d.i) + 8, py(d.incluye) + 5], { curva: -0.2 });
+      if (!guiado && !chico && e.forma === "mucha" && d.i <= 1) s += apunte("con pocos casos, menos intervalos\nincluyen la media", [px(2.2), py(0.42)], [px(d.i) + 8, py(d.incluye) + 5], { curva: -0.2 });
       return { alto: a1 + 46, svg: s };
     },
     leyenda: [[C.tinta, "Población", "dashed"], [C.petroleo, "Intervalo de 95\u00a0% que incluye la media", "solid"], [C.magenta, "Shapiro-Wilk rechaza la normalidad", "solid"], [C.tinta, "95\u00a0% previsto", "dotted"]],

@@ -88,7 +88,7 @@ local SIMULACIONES = {
     resumen = "Lo que ocultan los datos por distrito",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "grandes-numeros", titulo = "Ley de los grandes números",
-    resumen = "Un dado justo y uno trucado",
+    resumen = "Un dado equilibrado y uno trucado",
     capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "probabilidad-condicional", titulo = "Probabilidad condicional",
     resumen = "Los mismos hogares divididos entre dos grupos",

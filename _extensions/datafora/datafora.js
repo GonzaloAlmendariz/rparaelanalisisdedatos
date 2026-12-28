@@ -121,7 +121,7 @@
     if (sim.leyenda) apoyo.append(leyenda);
     apoyo.append(nota);
     const lista = RETOS[caja.dataset.sim] || [], SIM = caja.dataset.sim;
-    const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Retos <span></span>"]] : [])];
+    const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Preguntas <span></span>"]] : [])];
     pestanas.setAttribute("role", "tablist");
     pestanas.setAttribute("aria-label", "Formas de usar el gráfico");
     pestanas.innerHTML = modos.map(([k, t]) => `<button type="button" role="tab" id="${id}-${k}" data-modo="${k}" aria-controls="${id}-hoja">${t}</button>`).join("");
@@ -318,17 +318,17 @@
     function ponerRetos() {
       const hechos = logrados[SIM] || [], reto = lista[actual], hecho = hechos.includes(actual), resp = respuestas[actual];
       pestanas.querySelector('[data-modo="retos"] span').textContent = `${lista.filter((_, i) => hechos.includes(i)).length}/${lista.length}`;
-      const lugares = lista.map((_, i) => `<button type="button" data-ver="${i}" aria-label="Reto ${i + 1}${hechos.includes(i) ? ", resuelto" : ""}"${i === actual ? ' aria-current="true"' : ""}>${hechos.includes(i) ? marcaLogro : i + 1}</button>`).join("");
+      const lugares = lista.map((_, i) => `<button type="button" data-ver="${i}" aria-label="Pregunta ${i + 1}${hechos.includes(i) ? ", resuelta" : ""}"${i === actual ? ' aria-current="true"' : ""}>${hechos.includes(i) ? marcaLogro : i + 1}</button>`).join("");
       const alternativas = reto.ops ? `<div class="df-alternativas" role="group" aria-label="Respuestas">${reto.ops.map((t, j) => {
         const vista = hecho && j === reto.correcta ? "df-correcta" : resp === j ? "df-incorrecta" : "";
         return `<button type="button" class="df-boton ${vista}" data-opcion="${j}" ${hecho ? `disabled aria-describedby="${id}-porque"` : ""}>${t}</button>`;
       }).join("")}</div>` : "";
-      const estadoReto = hecho ? `<p class="df-reto-nota" id="${id}-porque"><b class="df-hecho">Resuelto.</b> ${reto.porque}</p>`
+      const estadoReto = hecho ? `<p class="df-reto-nota" id="${id}-porque"><b class="df-hecho">Correcto.</b> ${reto.porque}</p>`
         : resp !== undefined ? `<p class="df-reto-nota"><b>No es correcto.</b> ${reto.pistas[resp]}</p>`
-          : reto.ops ? "" : '<p class="df-reto-nota">Se resuelve con los controles.</p>';
+          : reto.ops ? "" : '<p class="df-reto-nota">Se responde al ajustar los controles.</p>';
       const sigue = hecho ? lista.findIndex((_, i) => !hechos.includes(i)) : -1;
       const proxima = hecho && enPagina && sigue < 0 ? conRetosPendientes(enOrden, SIM) : undefined;
-      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Retos">${lugares}</div>${reto.caso ? '<p class="df-reto-tipo">Revisión de una conclusión</p>' : ""}<p class="df-reto-texto">${reto.texto}</p>${reto.caso ? `<button type="button" class="df-boton df-ver-caso" data-caso>${verCaso === actual ? "Volver a mis valores" : "Ver el caso en el gráfico"}</button><p class="df-sobre df-que-responder">Evaluación de la conclusión</p>` : ""}${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente reto</button>` : hecho && proxima ? `<a class="df-boton df-principal df-otra" href="#${proxima.id}/retos"><span>Más retos</span>${proxima.titulo}</a>` : ""}`);
+      retos.innerHTML = juntar(`<div class="df-lugares" role="group" aria-label="Preguntas">${lugares}</div>${reto.caso ? '<p class="df-reto-tipo">Revisión de una conclusión</p>' : ""}<p class="df-reto-texto">${reto.texto}</p>${reto.caso ? `<button type="button" class="df-boton df-ver-caso" data-caso>${verCaso === actual ? "Volver a mis valores" : "Ver el caso en el gráfico"}</button><p class="df-sobre df-que-responder">Evaluación de la conclusión</p>` : ""}${alternativas}${estadoReto}${sigue >= 0 ? `<button type="button" class="df-boton df-principal" data-ver="${sigue}">Siguiente pregunta</button>` : hecho && proxima ? `<a class="df-boton df-principal df-otra" href="#${proxima.id}/retos"><span>Más preguntas</span>${proxima.titulo}</a>` : ""}`);
       ponerLectura();
     }
     if (lista.length) {
@@ -371,7 +371,7 @@
       });
       if (!nuevo) return;
       clearTimeout(voz);
-      aviso.textContent = "Reto resuelto.";
+      aviso.textContent = "Pregunta resuelta.";
       // La explicación mueve los controles hacia abajo: espera a que se suelte el que se está usando
       if (modo === "retos" && pulsado) porMostrar = true; else { ponerRetos(); mostrarNota(); }
     }
@@ -516,7 +516,7 @@
     });
     const guardarEste = crear("button", "df-discreto", "Guardar para comparar");
     guardarEste.type = "button";
-    guardarEste.title = "El resultado queda debajo mientras pruebas otros valores";
+    guardarEste.title = "El resultado queda debajo y se compara con los valores que se elijan después";
     guardarEste.addEventListener("click", () => {
       cortar();
       guardadoAntes = { estado: { ...estado } };
@@ -733,7 +733,7 @@
     const guia = caja.querySelector(".df-guia");
     if (guia && !guia.hidden) return `<b>${guia.querySelector(".df-guia-titulo").innerHTML}.</b> ${guia.querySelector(".df-guia-detalle").innerHTML}`;
     const retos = caja.querySelector(".df-retos");
-    const reto = retos && !retos.hidden ? `<div><b>Reto ${retos.querySelector("[aria-current]").textContent}.</b> ${retos.querySelector(".df-reto-texto").innerHTML}</div>` +
+    const reto = retos && !retos.hidden ? `<div><b>Pregunta ${retos.querySelector("[aria-current]").textContent}.</b> ${retos.querySelector(".df-reto-texto").innerHTML}</div>` +
       [...retos.querySelectorAll("[data-opcion]")].map((b, i) => `<div>${"abcd"[i]}) ${b.innerHTML}</div>`).join("") : "";
     const campos = (seccion) => [...seccion.querySelectorAll(".df-campo")].filter((c) => !c.closest("[hidden]")).map((c) => {
       const casilla = c.querySelector("input[type=checkbox]");
@@ -855,7 +855,7 @@
     const cantidad = (g) => lista.filter((s) => s.capitulo === g).length;
     const mitad = (g) => { const i = grupos.indexOf(g); return cantidad(g) === 2 && [i - 1, i + 1].some((k) => grupos[k] && cantidad(grupos[k]) === 2); };
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
-      <p class="df-presenta">Datáfora interactiva</p><p>Gráficos interactivos que acompañan al libro <a href="index.html">R para el análisis de datos</a>. Muestran cómo cambia un resultado cuando cambian los datos o los supuestos, e incluyen el código para repetirlo en R. Cada uno tiene una explicación paso a paso y retos.</p>
+      <p class="df-presenta">Datáfora interactiva</p><p>Gráficos interactivos que acompañan al libro <a href="index.html">R para el análisis de datos</a>. Muestran cómo cambia un resultado cuando cambian los datos o los supuestos, e incluyen el código para repetirlo en R. Cada uno tiene una explicación paso a paso y preguntas para comprobar lo aprendido.</p>
       <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
       <div class="df-buscar" role="search"><label for="df-buscar">Buscar un gráfico</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
       <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton df-${tonoDe(g)}" data-ir="${i}">${g}</button>`).join("")}</nav>` +
@@ -884,7 +884,7 @@
       for (const [tarjeta, t] of indice) { const si = palabras.every((x) => (x.length < 3 ? ` ${t} `.includes(` ${x} `) : t.includes(x))); tarjeta.hidden = !si; n += si; }
       portada.classList.toggle("df-buscando", hay);
       quitar.hidden = !hay;
-      estado.textContent = !hay ? "" : n ? (n === 1 ? "1 gráfico" : `${n} gráficos`) : "Ningún gráfico coincide. Prueba con el nombre de un concepto o de una función de R.";
+      estado.textContent = !hay ? "" : n ? (n === 1 ? "1 gráfico" : `${n} gráficos`) : "Ningún gráfico coincide. Se puede buscar por concepto, por ejemplo varianza, o por función de R.";
     };
     campo.addEventListener("input", filtrar);
     campo.addEventListener("keydown", (ev) => {
@@ -901,18 +901,18 @@
         hechos += h; total += t;
         const [a, b] = partes.get(s.capitulo) || [0, 0];
         partes.set(s.capitulo, [a + h, b + t]);
-        portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : "";
+        portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Preguntas resueltas: ${h} de ${t}` : "";
       }
       // El avance de un capítulo aparece desde su primer reto resuelto
-      portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.firstChild.textContent = `Retos resueltos: ${h} de ${t}`;
+      portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.firstChild.textContent = `Preguntas resueltas: ${h} de ${t}`;
         const s = conRetosPendientes(lista.filter((x) => x.capitulo === grupos[i])), a = p.lastChild;
         a.hidden = !s;
-        if (s) { a.href = `#${s.id}/retos`; a.setAttribute("aria-label", `Continuar con los retos de ${s.titulo}`); }
+        if (s) { a.href = `#${s.id}/retos`; a.setAttribute("aria-label", `Continuar con las preguntas de ${s.titulo}`); }
       });
       const s = conRetosPendientes(lista), seguir = portada.querySelector(".df-seguir");
       seguir.hidden = !s;
-      if (s) { seguir.href = `#${s.id}/retos`; seguir.textContent = hechos ? `Continuar con los retos: ${s.titulo}` : "Empezar con los retos"; }
-      portada.querySelector(".df-avance").textContent = `${lista.length} gráficos interactivos. Retos resueltos: ${hechos} de ${total}.`;
+      if (s) { seguir.href = `#${s.id}/retos`; seguir.textContent = hechos ? `Continuar con las preguntas: ${s.titulo}` : "Empezar con las preguntas"; }
+      portada.querySelector(".df-avance").textContent = `${lista.length} gráficos interactivos. Preguntas resueltas: ${hechos} de ${total}.`;
     };
     return portada;
   }
@@ -939,7 +939,7 @@
       if (!si) return;
       lista.forEach((s, i) => {
         const h = Math.min(retosDe(s), cuantos(s.id)), t = opciones[i].querySelector("small");
-        t.innerHTML = h ? `<span class="df-oculto">Retos resueltos: </span>${h}/${retosDe(s)}` : "";
+        t.innerHTML = h ? `<span class="df-oculto">Preguntas resueltas: </span>${h}/${retosDe(s)}` : "";
       });
       // La simulación abierta queda a la vista dentro de la lista
       const actual = menu.querySelector("[aria-current]");
