@@ -436,8 +436,71 @@
       enlazar.textContent = "Enlace con estos valores copiado";
       setTimeout(() => { enlazar.textContent = "Copiar enlace"; }, 2000);
     });
-    final.append(inicial, enlazar);
+    const guardarEste = crear("button", "df-discreto", "Guardar para comparar");
+    guardarEste.type = "button";
+    guardarEste.title = "El resultado queda debajo mientras pruebas otros valores";
+    guardarEste.addEventListener("click", () => {
+      cortar();
+      guardadoAntes = { estado: { ...estado } };
+      pintar();
+      aviso.textContent = "Resultado guardado. Al cambiar un valor se compara con el nuevo.";
+      if (comparar.getBoundingClientRect().top > window.innerHeight - 60) {
+        guardarEste.textContent = "Guardado debajo";
+        setTimeout(() => { guardarEste.textContent = "Guardar para comparar"; }, 2000);
+      }
+    });
+    final.append(guardarEste, enlazar, inicial);
     mandos.append(final);
+
+    // Un resultado guardado se compara con el actual: los controles que cambiaron, las cifras y el gráfico a la misma escala
+    let guardadoAntes = null;
+    const comparar = crear("section", "df-comparar");
+    comparar.hidden = true;
+    comparar.setAttribute("aria-label", "Comparación con el resultado guardado");
+    cuerpo.after(comparar);
+    comparar.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-comparar]");
+      if (!b) return;
+      cortar();
+      olvidar();
+      if (b.dataset.comparar === "quitar") { guardadoAntes = null; pintar(); (guardarEste.offsetParent ? guardarEste : pestanas.querySelector("[aria-selected=true]")).focus({ preventScroll: true }); return; }
+      // Intercambia los dos resultados
+      const actual = { ...estado };
+      Object.assign(estado, guardadoAntes.estado);
+      guardadoAntes = { estado: actual };
+      pintar(AL_ELEGIR);
+      comparar.querySelector('[data-comparar="cambiar"]').focus({ preventScroll: true });
+    });
+    // El valor de un control como se lee en pantalla
+    function leido(c, e) {
+      if (c.si && !c.si(e)) return "No aplica";
+      if (c.tipo === "interruptor") return e[c.k] ? "Sí" : "No";
+      const ops = c.tipo === "lista" ? c.grupos.flatMap(([, o]) => o) : c.ops;
+      return ops ? (ops.find(([v]) => v === e[c.k]) || ["", ""])[1] : c.fmt ? c.fmt(e[c.k], e) : num(e[c.k]);
+    }
+    function ponerComparacion(actuales) {
+      const g = guardadoAntes, libre = modo === "explorar" || (modo === "retos" && !enRevision() && !porResponder());
+      comparar.hidden = !g || !libre;
+      if (comparar.hidden) return;
+      // Se calcula con una copia para no perder los casos que la simulación tiene en memoria
+      if (g.ancho !== ancho) {
+        const otra = Object.create(base);
+        otra.compacto = ancho < 480;
+        const d = otra.calcular(g.estado), { alto, svg } = otra.dibujar(g.estado, d, ancho);
+        g.ancho = ancho;
+        g.cifras = otra.cifras(g.estado, d);
+        g.dibujo = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${svg.replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
+      }
+      const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.nombre, leido(c, g.estado), leido(c, estado)]);
+      const antes = new Map(g.cifras.map(([n, v]) => [n, v])), ahora = new Map(actuales.map(([n, v]) => [n, v]));
+      const resultados = [...new Set([...antes.keys(), ...ahora.keys()])].map((n) => [n, antes.get(n) ?? "\u2013", ahora.get(n) ?? "\u2013"]);
+      const filas = (titulo, lista) => (lista.length ? `<tbody><tr><th colspan="3" scope="colgroup">${titulo}</th></tr>${lista.map(([n, a, b]) => `<tr${a === b ? "" : ' class="df-distinto"'}><th scope="row">${n}</th>${[a, b].map((v) => `<td${sinEtiquetas(v).length < 14 ? ' class="df-corto"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody>` : "");
+      const foco = document.activeElement?.dataset?.comparar;
+      comparar.innerHTML = `<div class="df-comparar-cabeza"><p class="df-guia-titulo">Comparación</p><button type="button" class="df-discreto" data-comparar="cambiar">Intercambiar</button><button type="button" class="df-discreto" data-comparar="quitar">Quitar</button></div>
+        <div class="df-comparar-cuerpo"><div class="df-comparar-grafico"><p class="df-sobre">Gráfico guardado</p><div class="df-vista">${g.dibujo}</div></div>
+        <table><thead><tr><td></td><th scope="col">Guardado</th><th scope="col">Actual</th></tr></thead>${filas("Valores que cambiaron", cambios)}${filas("Resultados", resultados)}</table></div>`;
+      if (foco) comparar.querySelector(`[data-comparar="${foco}"]`)?.focus({ preventScroll: true });
+    }
 
     // Dibujo
     // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
@@ -521,6 +584,7 @@
           (alAzar ? "<span>El código usa valores al azar y su resultado cambia en cada ejecución. Con <code>set.seed(123)</code> en la primera línea, se repite.</span>" : "");
       }
       comprobarRetos(d);
+      ponerComparacion(sim.cifras(e, d));
       svg.setAttribute("aria-label", lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : `Gráfico. ${lectura.textContent}`);
       if (enPagina && !guiado) {
         clearTimeout(guardar);
