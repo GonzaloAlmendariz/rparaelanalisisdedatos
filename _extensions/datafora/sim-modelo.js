@@ -802,7 +802,7 @@
       { titulo: "Otro punto de partida", texto: (e, d) => `Al pasar de 8.5 a 9.5, las odds también se multiplican por ${num(d.or, 2)}, pero la probabilidad aumenta solo ${puntosPP(d.p1 - d.p0)}. Ya estaba cerca de 100\u00a0%.` },
     ],
     dibujar(e, d, W, av) {
-      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 48, x1 = W - 12, y0 = 40, y1 = chico ? 232 : 302;
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 52, x1 = W - 12, y0 = 40, y1 = chico ? 232 : 302;
       const sx = escala(0, 10, x0, x1), sy = escala(-0.25, 1.25, y1, y0), logit = e.ver === "curva" || e.ver === "ambas", lineal = e.ver === "recta" || e.ver === "ambas";
       // Franjas fuera de los valores posibles de una probabilidad
       let s = capa(lineal ? 1 : 0, barra(x0, y0, x1 - x0, sy(1) - y0, C.ocre, 'fill-opacity="0.13"') + barra(x0, sy(0), x1 - x0, y1 - sy(0), C.ocre, 'fill-opacity="0.13"') + texto(x0 + 8, y0 + 16, "Más de 100\u00a0%") + texto(x1 - 8, y1 - 9, "Menos de 0\u00a0%", "end"));
