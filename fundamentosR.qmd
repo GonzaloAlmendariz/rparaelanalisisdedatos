@@ -68,6 +68,7 @@ Para trabajar con R necesitamos dos programas: R y un entorno de desarrollo desd
 ```{r}
 #| label: fig-r-entorno
 #| fig-cap: "Código que se escribe en el entorno de desarrollo y se ejecuta en R"
+#| fig-alt: 'Dentro de RStudio o Positron se escribe el código mean(c(2, 4, 6)), R lo ejecuta y muestra el resultado, 4.'
 #| fig-asp: 0.29
 #| echo: false
 fig_r_entorno()
@@ -107,6 +108,7 @@ La @fig-rstudio-paneles muestra la distribución inicial de RStudio.
 ```{r}
 #| label: fig-rstudio-paneles
 #| fig-cap: "Paneles de RStudio"
+#| fig-alt: 'Cuatro paneles de RStudio. A la izquierda, el código arriba y la consola abajo. A la derecha, el entorno arriba y los archivos, gráficos y ayuda abajo.'
 #| fig-asp: 0.68
 #| fig-pos: "H"
 #| echo: false
@@ -162,6 +164,7 @@ La @fig-positron-paneles muestra la distribución inicial de Positron, llamada *
 ```{r}
 #| label: fig-positron-paneles
 #| fig-cap: "Paneles de Positron"
+#| fig-alt: 'Cinco paneles de Positron. A la izquierda, los archivos. En el centro, el código arriba y la consola abajo. A la derecha, las variables arriba y los gráficos y la ayuda abajo.'
 #| fig-asp: 0.68
 #| echo: false
 lienzo(6.8) +
@@ -225,6 +228,7 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
     ```{r}
     #| label: fig-panel-files
     #| fig-cap: "Panel Archivos (Files) de RStudio, con la carpeta del proyecto y sus botones"
+    #| fig-alt: 'Panel Archivos con los botones New Folder, New Blank File, Delete, Rename y More. Debajo está la carpeta MiProyectoR con sus archivos.'
     #| fig-asp: 0.28
     #| fig-pos: "H"
     #| echo: false
@@ -238,6 +242,7 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
     ```{r}
     #| label: fig-directorio
     #| fig-cap: "Menú Más (More) de RStudio, con la opción que fija el directorio de trabajo"
+    #| fig-alt: 'En el panel Archivos está abierto el menú More, con la opción Set As Working Directory señalada: fijar como directorio de trabajo.'
     #| fig-asp: 0.4
     #| fig-pos: "H"
     #| echo: false
@@ -254,6 +259,7 @@ Cuando trabajamos en proyectos de análisis de datos, es común manejar varios a
     ```{r}
     #| label: fig-positron-carpeta
     #| fig-cap: "Menú Archivo (File) de Positron, con la opción para abrir una carpeta, y panel Archivos (Explorer)"
+    #| fig-alt: 'En el menú Archivo de Positron está señalada la opción Open Folder. Al abrir la carpeta MiProyectoR, su contenido aparece en el panel de archivos.'
     #| fig-asp: 0.24
     #| fig-pos: "H"
     #| echo: false
@@ -293,6 +299,7 @@ En cambio, un **documento Quarto** va más allá al permitir combinar texto expl
     ```{r}
     #| label: fig-nuevo-quarto
     #| fig-cap: "Menú Archivo nuevo (New Blank File) de RStudio, con la opción para crear un documento Quarto"
+    #| fig-alt: 'En el panel Archivos está abierto el menú New Blank File, con la opción Quarto Doc señalada.'
     #| fig-asp: 0.36
     #| fig-pos: "H"
     #| echo: false
@@ -311,6 +318,7 @@ En cambio, un **documento Quarto** va más allá al permitir combinar texto expl
     ```{r}
     #| label: fig-positron-nuevo-quarto
     #| fig-cap: "Menú Archivo (File) de Positron, con la opción para crear un documento Quarto"
+    #| fig-alt: 'En el menú Archivo de Positron está señalada la opción New File y, en la lista que se abre, Quarto Document.'
     #| fig-asp: 0.2
     #| fig-pos: "H"
     #| echo: false
@@ -351,6 +359,7 @@ Aunque puedes escribir directamente en la consola, las instrucciones que ingresa
 ```{r}
 #| label: fig-consola
 #| fig-cap: "Una suma escrita directamente en la consola"
+#| fig-alt: 'Consola con la operación 5 + 5 y, en la línea siguiente, el resultado: 10.'
 #| fig-asp: 0.2
 #| fig-pos: "H"
 #| echo: false
@@ -364,6 +373,7 @@ lienzo(2) +
 ```{r}
 #| label: fig-documento-quarto
 #| fig-cap: "Partes de un documento Quarto"
+#| fig-alt: 'Documento Quarto con sus partes señaladas de arriba abajo: datos del documento, texto, bloque de código y resultado.'
 #| fig-asp: 0.43
 #| fig-pos: "H"
 #| echo: false
@@ -393,6 +403,7 @@ Al ejecutar el bloque, R procesará todas las líneas que contiene. RStudio mue
 ```{r}
 #| label: fig-boton-run
 #| fig-cap: "Bloque de código con su botón de ejecución"
+#| fig-alt: 'Bloque de código con la operación 5 + 5. El botón de ejecutar, un triángulo, está en la esquina superior derecha y el resultado aparece debajo del bloque.'
 #| fig-asp: 0.16
 #| fig-pos: "H"
 #| echo: false
@@ -410,6 +421,7 @@ Estos bloques permiten escribir instrucciones que la consola ejecutará, pero al
 ```{r}
 #| label: fig-recorrido-codigo
 #| fig-cap: "Recorrido del código entre los paneles. Cuando el nombre cambia, primero va el de RStudio y después el de Positron"
+#| fig-alt: 'El código pasa del panel donde se escribe a la consola, que lo ejecuta. Desde allí, los objetos se guardan en el entorno y los gráficos aparecen en su propio panel.'
 #| fig-asp: 0.6
 #| fig-pos: "H"
 #| echo: false
@@ -452,6 +464,7 @@ Esta lógica nos permite:
     ```{r}
     #| label: fig-documento-generado
     #| fig-cap: "Documento Quarto y el archivo HTML que se genera"
+    #| fig-alt: 'El archivo analisis.qmd, con texto y un bloque de código, junto al documento analisis.html que produce, donde también aparece el resultado de la suma.'
     #| fig-asp: 0.3
     #| fig-pos: "H"
     #| echo: false
@@ -480,6 +493,7 @@ Cuando completes tu análisis, genera el documento final con el botón que está
 ```{r}
 #| label: fig-boton-render
 #| fig-cap: "Botón que genera el documento en RStudio (arriba) y en Positron (abajo)"
+#| fig-alt: 'Barras de botones de los dos programas. En RStudio está señalado el botón Render y en Positron, el botón Preview.'
 #| fig-asp: 0.26
 #| fig-pos: "H"
 #| echo: false
@@ -524,6 +538,7 @@ Los objetos se almacenan en el entorno (Environment) de R y los puedes ver en el
 ```{r}
 #| label: fig-objetos-entorno
 #| fig-cap: "Objetos creados en el código y guardados en el entorno"
+#| fig-alt: 'Tres líneas de código crean los objetos a, b y suma. En el entorno aparecen con sus valores: 10, 11 y 21.'
 #| fig-asp: 0.21
 #| fig-pos: "H"
 #| echo: false
@@ -542,6 +557,7 @@ Anteriormente mencionamos que R es un lenguaje de programación que nos permite 
 ```{r}
 #| label: fig-funcion
 #| fig-cap: "Partes del uso de una función"
+#| fig-alt: 'Los números 10, 20 y 30 entran en la función sum() y el resultado es 60.'
 #| fig-asp: 0.2
 #| fig-pos: "H"
 #| echo: false
@@ -657,6 +673,7 @@ Proporciona un resumen estadístico de los datos: media, desviación estándar, 
 ```{r}
 #| label: fig-instalar-cargar
 #| fig-cap: "Instalar y cargar un paquete"
+#| fig-alt: 'El paquete psych pasa de internet a la computadora con install.packages(), una sola vez, y de la computadora a la sesión de R con library(), en cada sesión.'
 #| fig-asp: 0.31
 #| echo: false
 fig_instalar_cargar()
@@ -830,6 +847,7 @@ Una vez establecido que un **elemento** se refiere al tipo de dato en sí mismo 
 ```{r}
 #| label: fig-tipos-objetos
 #| fig-cap: "Forma de los cinco tipos de objetos. El color indica el tipo de elemento"
+#| fig-alt: 'Cinco tipos de objetos. El vector es una fila de elementos del mismo tipo. El factor contiene categorías con niveles. La matriz tiene filas y columnas de un mismo tipo. El data frame tiene columnas de tipos distintos. La lista reúne objetos de cualquier tipo y tamaño.'
 #| fig-asp: 0.65
 #| fig-pos: "H"
 #| echo: false
@@ -856,6 +874,7 @@ letras
 ```{r}
 #| label: fig-entorno-vectores
 #| fig-cap: "Vectores en el entorno, con el tipo de sus elementos"
+#| fig-alt: 'Entorno con dos vectores de cinco elementos: letras, de tipo chr, y numeros, de tipo num.'
 #| fig-asp: 0.195
 #| fig-pos: "H"
 #| echo: false
@@ -881,6 +900,7 @@ matriz_caracteres
 ```{r}
 #| label: fig-entorno-matrices
 #| fig-cap: "Matrices en el entorno, con el tipo de sus elementos"
+#| fig-alt: 'Entorno con dos matrices de tres filas y tres columnas: matriz_caracteres, de tipo chr, y matriz_numerica, de tipo int.'
 #| fig-asp: 0.195
 #| fig-pos: "H"
 #| echo: false
@@ -902,6 +922,7 @@ mi_lista
 ```{r}
 #| label: fig-entorno-lista
 #| fig-cap: "Lista en el entorno, con un vector numérico, uno de texto y una matriz"
+#| fig-alt: 'Entorno con el objeto mi_lista, una lista de tres elementos: un vector numérico, uno de texto y una matriz de números enteros.'
 #| fig-asp: 0.275
 #| fig-pos: "H"
 #| echo: false
@@ -930,6 +951,7 @@ temperaturas = factor(temperaturas,
 ```{r}
 #| label: fig-entorno-factores
 #| fig-cap: "Factores en el entorno, con sus niveles"
+#| fig-alt: 'Entorno con dos factores de tres niveles. El de preferencias políticas no tiene orden. El de temperaturas sí: Baja es menor que Media.'
 #| fig-asp: 0.195
 #| fig-pos: "H"
 #| echo: false
@@ -954,6 +976,7 @@ Este libro muestra los data frames como tablas. Debajo del nombre de cada column
 ```{r}
 #| label: fig-entorno-dataframe
 #| fig-cap: "Data frame en el entorno, con el tipo de cada columna"
+#| fig-alt: 'Entorno con el data frame datos, de 5 observaciones y 3 variables: numeros, de tipo num, letras, de tipo chr, y temperaturas, un factor ordenado.'
 #| fig-asp: 0.275
 #| fig-pos: "H"
 #| echo: false
@@ -1032,6 +1055,7 @@ mi_vector * otro_vector
 ```{r}
 #| label: fig-suma-vectores
 #| fig-cap: "Suma de un vector con un número y con otro vector"
+#| fig-alt: 'Dos sumas con el vector 2, 4, 6, 3, 9, 12. Al sumar 1, el número se repite en cada posición. Al sumar otro vector, cada elemento se suma con el que ocupa su misma posición.'
 #| fig-asp: 0.49
 #| echo: false
 fig_suma_vectores(mi_vector, otro_vector)
@@ -1086,6 +1110,7 @@ sum(mi_vector > 3)
 ```{r}
 #| label: fig-contar-condicion
 #| fig-cap: "Conteo de los elementos mayores que 3"
+#| fig-alt: 'Cada elemento del vector 2, 4, 6, 3, 9, 12 se compara con 3. Los mayores dan TRUE, que vale 1, y los demás FALSE, que vale 0. La suma es 4.'
 #| fig-asp: 0.27
 #| echo: false
 fig_contar(mi_vector, 3)
@@ -1136,6 +1161,7 @@ mi_vector[2:5]
 ```{r}
 #| label: fig-seleccion-posicion
 #| fig-cap: "Selección de elementos por su posición"
+#| fig-alt: 'Tres selecciones del vector 2, 4, 6, 3, 9, 12. La posición 3 da 6. Las posiciones 1 y 4 dan 2 y 3. Las posiciones de la 2 a la 5 dan 4, 6, 3 y 9.'
 #| fig-asp: 0.38
 #| echo: false
 fig_seleccion(mi_vector, list("mi_vector[3]" = 3, "mi_vector[c(1, 4)]" = c(1, 4),
@@ -1161,6 +1187,7 @@ mi_vector[mi_vector > 10]
 ```{r}
 #| label: fig-seleccion-condicion
 #| fig-cap: "Selección de elementos con una condición: quedan los que tienen TRUE"
+#| fig-alt: 'El vector 2, 4, 6, 3, 9, 12 se compara con 10. Solo el último elemento da TRUE, y la selección devuelve 12.'
 #| fig-asp: 0.33
 #| echo: false
 fig_condicion(mi_vector, 10)
@@ -1210,6 +1237,7 @@ mi_vector[mi_vector < 5 | mi_vector > 10]
 ```{r}
 #| label: fig-condiciones-y-o
 #| fig-cap: "Elementos que cumplen las condiciones con `&` y con `|`"
+#| fig-alt: 'Los elementos del vector sobre dos rectas numéricas. Mayor que 5 y menor que 10 selecciona 6 y 9, que están entre los dos límites. Menor que 5 o mayor que 10 selecciona 2, 3, 4 y 12, que están fuera.'
 #| fig-asp: 0.46
 #| echo: false
 fig_y_o(mi_vector)
