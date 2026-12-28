@@ -332,6 +332,77 @@
     codigo: (e) => `# H1: el apoyo es ${COLAS[e.cola][1]} 50 %\nn = ${e.n}\nobservado = ${Number(e.obs.toFixed(3))}\n\nprop.test(x = observado * n, n = n, p = 0.50,\n          alternative = "${COLAS[e.cola][2]}", correct = FALSE)${e.total ? `\n\n# Encuestas simuladas si H0 es cierta\nsimuladas = rbinom(${e.total}, size = n, prob = 0.50) / n\nmean(${{ mayor: "simuladas >= observado", menor: "simuladas <= observado", distinta: "abs(simuladas - 0.50) >= abs(observado - 0.50)" }[e.cola]})` : ""}`,
   };
 
+  // Intervalo de confianza y prueba t -----------------------------------------------------------------------
+  const CONFIANZAS = [0.9, 0.95, 0.99], INDICE = [1.3, 2.7];
+  SIMS["intervalo-prueba"] = {
+    estado: { media: 1.87, s: 0.55, n: 60, h0: 2, conf: 0.95 },
+    controles: [
+      { tipo: "rango", k: "media", grupo: "Muestra", nombre: "Media de la muestra", min: 1.7, max: 2.3, paso: 0.01, fmt: (v) => num(v, 2) },
+      { tipo: "rango", k: "s", nombre: "Desviación estándar", min: 0.3, max: 0.8, paso: 0.05, fmt: (v) => num(v, 2) },
+      { tipo: "rango", k: "n", nombre: "Personas (<i>n</i>)", min: 30, max: 1200, paso: 10, fmt: (v) => num(v) },
+      { tipo: "rango", k: "h0", grupo: "Prueba de hipótesis", nombre: "Media según H\u2080", min: 1.7, max: 2.3, paso: 0.01, fmt: (v) => num(v, 2) },
+      { tipo: "opciones", k: "conf", nombre: "Nivel de confianza", ops: CONFIANZAS.map((v) => [v, pct(v, 0)]) },
+    ],
+    calcular(e) {
+      const gl = e.n - 1, ee = e.s / Math.sqrt(e.n), alfa = 1 - e.conf, dif = e.media - e.h0, t = Math.abs(dif) < 1e-9 ? 0 : dif / ee;
+      const critico = E.qt(1 - alfa / 2, gl), p = 2 * (1 - E.pt(Math.abs(t), gl)), margen = critico * ee;
+      return { gl, ee, alfa, dif, t, critico, p, margen, li: e.media - margen, ls: e.media + margen, rechaza: Math.abs(t) > critico };
+    },
+    preparar: (e, av) => ({ ...e, h0: Math.round(100 * (2 + 0.05 * tramo(av, 4, 4.8) - 0.05 * tramo(av, 5, 5.3))) / 100, n: Math.round((60 + 1140 * tramo(av, 5.3, 6) ** 2) / 10) * 10 }),
+    pasos: [
+      { titulo: "La hipótesis nula", texto: (e, d) => `Se parte de que la media de la población es ${num(e.h0, 2)}. La curva muestra qué medias darían las muestras de ${num(e.n)} personas en ese caso. Su error estándar es ${num(d.ee, 3)}.` },
+      { titulo: "La zona de rechazo", texto: (e, d) => `Con un \u03b1 de 5\u00a0%, se rechaza H\u2080 si la media de la muestra se aleja más de ${num(d.critico, 2)} errores estándar, es decir, ${num(d.margen, 2)} puntos.` },
+      { titulo: "La media de la muestra", texto: (e, d) => `La muestra dio ${num(e.media, 2)}. Está a ${num(Math.abs(d.t), 2)} errores estándar de ${num(e.h0, 2)}, fuera de la zona de rechazo. El valor p es ${valorP(d.p)}.` },
+      { titulo: "El intervalo de confianza", texto: (e, d) => `El intervalo usa la misma distancia, ${num(d.margen, 2)} puntos, a cada lado de la media de la muestra. Va de ${num(d.li, 2)} a ${num(d.ls, 2)} y contiene el valor ${num(e.h0, 2)}.` },
+      { titulo: "Otra hipótesis nula", texto: (e, d) => `Con H\u2080 en ${num(e.h0, 2)}, la media de la muestra cae en la zona de rechazo. Ese valor también queda fuera del intervalo. Los dos procedimientos siempre coinciden si \u03b1 es 5\u00a0% y la confianza, 95\u00a0%.` },
+      { titulo: "Una muestra mayor", texto: (e, d) => `Con ${num(e.n)} personas y la misma media, el error estándar baja a ${num(d.ee, 3)}. El intervalo es más corto y ya no contiene el valor ${num(e.h0, 2)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1)), chico = this.compacto;
+      const x0 = 12, x1 = W - 12, y0 = chico ? 58 : 66, y1 = chico ? 158 : 214, yi = y1 + (chico ? 34 : 40), ye = yi + (chico ? 30 : 34), sx = escala(...INDICE, x0, x1);
+      const f = (x) => E.dt((x - e.h0) / d.ee, d.gl), sy = escala(0, f(e.h0) * 1.02, y1, y0), xh = sx(e.h0), xm = sx(e.media), color = C.azul;
+      const [a, b] = [e.h0 - d.margen, e.h0 + d.margen];
+      let s = capa(p(0), area(f, sx, sy, ...INDICE, C.gris, 0.35)) + capa(p(1), area(f, sx, sy, INDICE[0], a, C.magenta, 0.8) + area(f, sx, sy, b, INDICE[1], C.magenta, 0.8) +
+        barra(sx(INDICE[0]), y1, sx(a) - sx(INDICE[0]), 5, C.magenta) + barra(sx(b), y1, sx(INDICE[1]) - sx(b), 5, C.magenta));
+      s += capa(p(0), camino(curva(f, sx, sy, ...INDICE, 500), C.tinta2, 2) + linea(x0, y1, x1, y1, C.tinta2, 1));
+      s += ejeX(sx, ye, "Índice de confianza (1 = ninguna, 4 = mucha)", { fmt: (v) => num(v, 1) });
+      s += capa(p(0), linea(xh, ye, xh, 24, C.tinta, 1.4, 'stroke-dasharray="4 4"') + texto(xh, 16, `H\u2080: ${num(e.h0, 2)}`, "middle", 'font-weight="600"'));
+      const izq = xm < xh || (xm === xh && e.h0 > 2);
+      s += capa(p(2), linea(xm, yi, xm, 38, color, 2) + texto(xm + (izq ? -8 : 8), 46, `Muestra: ${num(e.media, 2)}`, izq ? "end" : "start", 'font-weight="600"'));
+      const largo = p(3), halo = 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
+      s += capa(largo, linea(xm - (xm - sx(d.li)) * largo, yi, xm + (sx(d.ls) - xm) * largo, yi, color, 5, 'stroke-linecap="round"') +
+        (sx(d.li) < 42 ? texto(sx(d.li), yi - 10, num(d.li, 2), "start") : texto(sx(d.li) - 9, yi + 5, num(d.li, 2), "end", halo)) +
+        (sx(d.ls) > W - 42 ? texto(sx(d.ls), yi - 10, num(d.ls, 2), "end") : texto(sx(d.ls) + 9, yi + 5, num(d.ls, 2), "start", halo)));
+      s += capa(p(2), punto(xm, yi, 7, color, 'stroke="#fff" stroke-width="2"'));
+      if (av === undefined && !chico) {
+        // La nota va del lado de la muestra, donde la curva ya bajó
+        const lado = izq ? -1 : 1, borde = izq ? x0 : x1, curvaFin = sx(e.h0 + lado * 3.4 * d.ee);
+        if (Math.abs(borde - curvaFin) > 178) s += apunte(d.rechaza ? "el intervalo no contiene\nel valor de la hipótesis" : "el intervalo contiene\nel valor de la hipótesis",
+          [borde - lado * 2, y0 + 44], [sx(izq ? d.li : d.ls) + lado * 4, yi - 9], { ancla: izq ? "start" : "end", curva: izq ? 0.2 : -0.2 });
+      }
+      this.g = { sx };
+      return { alto: ye + 47, svg: s };
+    },
+    arrastre: {
+      empieza(e, g, x) {
+        const [m, h] = [Math.abs(x - g.sx(e.media)), Math.abs(x - g.sx(e.h0))];
+        g.cual = h < m ? "h0" : "media";
+        return Math.min(m, h) < 24;
+      },
+      mueve(e, g, x) { e[this.g?.cual ?? g.cual] = Math.round(100 * Math.max(1.7, Math.min(2.3, g.sx.inversa(x)))) / 100; },
+    },
+    nota: () => "La media de la muestra y el valor de H\u2080 se pueden arrastrar.",
+    leyenda: (e) => [[C.gris, "Medias posibles si H\u2080 es cierta"], [C.magenta, "Zona de rechazo"], [C.azul, `Intervalo de confianza de ${pct(e.conf, 0)}`, "solid"]],
+    cifras: (e, d) => [["Estadístico <i>t</i>", num(d.t, 2)], ["Valor p", valorP(d.p), d.rechaza ? C.magenta : undefined], ["Intervalo", `${num(d.li, 2)} a ${num(d.ls, 2)}`]],
+    lectura(e, d) {
+      const base = `Con ${pct(e.conf, 0)} de confianza, el intervalo va de ${num(d.li, 2)} a ${num(d.ls, 2)}`;
+      return d.rechaza
+        ? `${base} y no contiene el valor ${num(e.h0, 2)}. Por eso, con un \u03b1 de ${pct(d.alfa, 0)}, la prueba rechaza que la media de la población sea ${num(e.h0, 2)}.`
+        : `${base} y contiene el valor ${num(e.h0, 2)}. Por eso, con un \u03b1 de ${pct(d.alfa, 0)}, la prueba no rechaza H\u2080. Tampoco rechazaría ningún otro valor del intervalo.`;
+    },
+    codigo: (e) => `# Datos de la muestra\nmedia = ${e.media}\ns = ${e.s}\nn = ${e.n}\n\n# Error estándar y estadístico t\nee = s / sqrt(n)\nt = (media - ${e.h0}) / ee\nt\n\n# Valor p, a ambos lados\n2 * pt(-abs(t), df = n - 1)\n\n# Intervalo de confianza de ${Math.round(100 * e.conf)} %\nmedia + c(-1, 1) * qt(${num(1 - (1 - e.conf) / 2, 3)}, df = n - 1) * ee`,
+  };
+
   // Tipos de error -----------------------------------------------------------------------------------------
   const APOYO0 = 0.6, TOPE_ERRORES = 10000;
   SIMS["tipos-error"] = {

@@ -196,7 +196,7 @@
   ];
   R["limite-central"] = [
     { texto: "Si cada muestra pasa de 5 a 20 casos, ¿qué ocurre con el error estándar?", ops: ["Se reduce a la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
-      porque: "El error estándar se divide entre la raíz de <i>n</i>. Para reducirlo a la mitad hacen falta cuatro veces más casos." },
+      porque: "El error estándar se divide entre la raíz de <i>n</i>. Para reducirlo a la mitad hay que multiplicar por cuatro el número de casos." },
     { texto: "Con la población asimétrica, consigue un error estándar de 2 o menos.", cumple: (e, d) => e.pob === "asimetrica" && d.ee <= 2,
       porque: "Con muestras más grandes, las medias quedan más cerca de la media de la población." },
     { texto: "Reúne 1000 medias de una población bimodal con muestras de 30 casos o más.", cumple: (e) => e.pob === "bimodal" && e.n >= 30 && e.total >= 1000,
@@ -221,6 +221,14 @@
     { texto: "Reúne 1000 encuestas simuladas y compara su proporción de casos extremos con el valor p.", cumple: (e) => e.total >= 1000,
       porque: "Las dos cifras se parecen porque la curva describe lo que ocurre al repetir la encuesta muchas veces." },
   ];
+  R["intervalo-prueba"] = [
+    { texto: "Un intervalo de confianza de 95\u00a0% va de 1.73 a 2.01. Con un \u03b1 de 5\u00a0%, ¿qué hipótesis nula se rechaza?", ops: ["Que la media es 1.80", "Que la media es 2.00", "Que la media es 2.10"], correcta: 2,
+      porque: "El intervalo reúne los valores que la prueba no rechaza. De los tres, solo 2.10 queda fuera." },
+    { texto: "Con una media de 1.87, una desviación estándar de 0.55 y 95\u00a0% de confianza, consigue que se rechace que la media es 2.00.", cumple: (e, d) => e.media === 1.87 && e.s === 0.55 && e.h0 === 2 && e.conf === 0.95 && d.rechaza,
+      porque: "Con más personas, el error estándar baja. La misma diferencia de 0.13 puntos equivale entonces a más errores estándar." },
+    { texto: "Encuentra un caso en que H\u2080 se rechace con un \u03b1 de 5\u00a0% y no con un \u03b1 de 1\u00a0%.", cumple: (e, d) => d.p < 0.05 && d.p >= 0.01,
+      porque: "El valor p está entre 1\u00a0% y 5\u00a0%. El intervalo de 99\u00a0% es más ancho que el de 95\u00a0% y sí contiene el valor de H\u2080." },
+  ];
   R["tipos-error"] = [
     { texto: "Si reduces \u03b1 sin cambiar nada más, ¿qué ocurre con el error tipo II?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 0,
       porque: "Al exigir más evidencia para rechazar H\u2080, se dejan pasar más diferencias reales." },
@@ -242,7 +250,7 @@
       porque: "Con un margen de 3.5 puntos se contacta a 980 personas y se completan 784 entrevistas. Con 3 puntos habría que contactar a 1335." },
     { texto: "Se sospecha que el apoyo a una política es de 50\u00a0% en una zona y de 55\u00a0% en otra. Encuentra cuántas personas hacen falta en cada una para detectar esa diferencia con un poder de 80\u00a0%.",
       cumple: (e) => e.objetivo === "comparar" && igual(e.p, 0.5) && igual(e.dif, 0.05) && igual(e.poder, 0.8),
-      porque: "Hacen falta 1565 en cada zona. Para una diferencia de 10 puntos bastan 388: con la mitad de la diferencia se necesitan unas cuatro veces más personas." },
+      porque: "Hacen falta 1565 en cada zona. Para una diferencia de 10 puntos bastan 388: con la mitad de la diferencia, el número de personas se multiplica por cuatro, aproximadamente." },
   ];
   R.normalidad = [
     { texto: "Si la población es asimétrica y la muestra pasa de 10 a 100 casos, ¿qué ocurre con la prueba de Shapiro-Wilk?", ops: ["Rechaza la normalidad en más muestras", "Rechaza la normalidad en menos muestras", "Rechaza la normalidad en las mismas muestras"], correcta: 0,
@@ -312,7 +320,7 @@
   ];
   R.rangos = [
     { texto: "El valor más alto del grupo B aumenta 60 horas y la diferencia de medias crece. ¿Qué ocurre con el valor p de la prueba t?", ops: ["Baja, porque la diferencia es mayor", "No cambia, porque solo cambió una persona", "Sube, porque también crece la dispersión"], correcta: 2,
-      porque: "El error estándar crece más que la diferencia de medias. El estadístico t se acerca a 0 y el valor p sube." },
+      porque: "El error estándar crece en mayor proporción que la diferencia de medias. El estadístico t disminuye y el valor p sube." },
     { texto: "Consigue que la prueba de Mann-Whitney rechace la igualdad y la prueba t no, con un α de 5 %.", cumple: (e, d) => d.u.p <= 0.05 && d.t.p > 0.05,
       porque: "Las dos pruebas usan los mismos datos, pero responden preguntas distintas. Una compara medias y la otra, el orden de los valores." },
     { texto: "Con 3 personas por grupo, todos los valores de B son mayores que los de A. ¿Cuál es el valor p de Mann-Whitney?", ops: ["0.10", "0.01", "Menos de 0.001"], correcta: 0,
@@ -405,7 +413,7 @@
   ];
   R["pendiente-muestras"] = [
     { texto: "Si cada muestra pasa de 50 a 200 viviendas, ¿qué ocurre con la desviación estándar de las pendientes?", ops: ["Se reduce a cerca de la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
-      porque: "La variación entre muestras disminuye con la raíz cuadrada del tamaño. Con cuatro veces más viviendas se reduce a la mitad, aproximadamente." },
+      porque: "La variación entre muestras disminuye con la raíz cuadrada del tamaño. Al multiplicar por cuatro el número de viviendas, se reduce a la mitad, aproximadamente." },
     { texto: "Con los datos reales, encuentra un tamaño de muestra con el que alguna de 50 muestras o más no detecte la relación.", cumple: (e, d) => e.rel === "si" && d.lista.length >= 50 && d.rechazan < d.lista.length,
       porque: "La relación existe en la población, pero con pocas viviendas una muestra puede dar un valor p de 0.05 o más. Es un error tipo II." },
     { texto: "En la población sin relación, obtén una última muestra con un valor p menor que 0.05.", cumple: (e, d) => e.rel === "no" && d.ultima.p < 0.05,
@@ -585,6 +593,10 @@
     "El valor p es 0.317. Se concluye que los datos son compatibles con un apoyo de 50\u00a0% en la población.",
     ["El valor p es alto, así que se debe rechazar H\u2080", VALIDA, "Se debe concluir que el apoyo es exactamente de 50\u00a0%"], 1,
     "Los datos también son compatibles con 55 o 60\u00a0%, así que no rechazar H\u2080 no demuestra que sea cierta. Con más personas se podría distinguir entre esos valores.", (e, d, c) => c.includes("0.317"));
+  revision("intervalo-prueba", { n: 1200 },
+    "En una encuesta a 1200 personas, el índice medio de confianza fue 1.87. Como el valor p es menor que 0.001, el informe concluye que la confianza está muy por debajo de 2.",
+    [VALIDA, "El intervalo de confianza contiene el valor 2", "Un valor p pequeño no indica que la diferencia sea grande"], 2,
+    "La prueba muestra que la media es distinta de 2. La diferencia es de 0.13 puntos en una escala de 1 a 4, y el intervalo de confianza permite ver su tamaño.", (e, d) => d.rechaza && Math.abs(d.dif) < 0.2);
   revision("tipos-error", { n: 50, h1: 0.65, alfa: 0.05 },
     "Con 50 personas, un estudio no encontró evidencia de que el apoyo supere 60\u00a0%. Se concluye que no lo supera.",
     ["El estudio tenía poca capacidad para detectarlo", "El nivel de significancia debía ser menor", VALIDA], 0,
@@ -783,6 +795,9 @@
   pistas("valor-p",
     ["El valor p se calcula suponiendo que H\u2080 es cierta, así que no puede medir su probabilidad.", null, "El cálculo no se refiere a estudios futuros, sino a lo que ocurriría si H\u2080 fuera cierta."],
     ["Se rechaza H\u2080 cuando el valor p es bajo, no cuando es alto.", null, "Un resultado de 55\u00a0% también es compatible con otros porcentajes, como 52 o 58\u00a0%."]);
+  pistas("intervalo-prueba",
+    ["El valor 1.80 está entre 1.73 y 2.01. Un valor dentro del intervalo no se rechaza.", "El valor 2.00 está dentro del intervalo, aunque cerca de su límite.", null],
+    ["El valor p dice qué tan compatible es la muestra con H\u2080. Compara además 1.87 con 2.00 en la escala de 1 a 4.", "Mira los límites del intervalo en el gráfico.", null]);
   pistas("tipos-error",
     [null, "Con un \u03b1 menor, la línea del valor crítico se aleja. Mira qué parte de la otra curva queda detrás.", "Los dos errores comparten la línea del valor crítico. Al moverla cambian ambos."],
     [null, "Un \u03b1 menor haría todavía más difícil encontrar evidencia.", "Mira el poder: cuántas veces lo detectaría un estudio como este si el apoyo fuera de 65\u00a0%."]);

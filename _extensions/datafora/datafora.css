@@ -133,6 +133,10 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
   .datafora .df-cifras { flex-wrap: nowrap; gap: 6px 18px; }
   .df-cifras > div { display: flex; flex-direction: column; justify-content: flex-end; }
   .df-cifras dd { font-size: var(--df-t-titulo); white-space: nowrap; }
+  .df-cuerpo { grid-template-columns: minmax(0, 1fr) 330px; }
+  .df-panel { padding-inline: 16px 24px; }
+  .df-opciones span { padding: 0 4px; }
+  .df-opciones:has(> :nth-child(4)) span { padding: 0 1px; }
 }
 @container (min-width: 900px) { .df-cuerpo { grid-template-columns: minmax(0, 1fr) 366px; } }
 /* Teléfono en horizontal: el panel va al lado del gráfico para que los dos se vean a la vez */

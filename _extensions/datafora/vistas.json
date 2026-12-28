@@ -19,6 +19,7 @@
   "limite-central": [["Muestras de 1 caso", {"n": 1}], ["Muestras de 30 casos", {"n": 30}]],
   "intervalos-confianza": [["Nivel de confianza de 95 %", {}], ["Nivel de confianza de 80 %", {"nivel": 0.8}]],
   "valor-p": [["Encuesta de 100 personas", {}], ["Encuesta de 50 personas", {"n": 50}]],
+  "intervalo-prueba": [["60 personas", {}], ["1200 personas y la misma media", {"n": 1200}]],
   "tipos-error": [["Nivel de significancia de 5 %", {}], ["Nivel de significancia de 1 %", {"alfa": 0.01}]],
   "tamano-muestra": [["Margen de error de 5 puntos", {"margen": 0.05}], ["Margen de error de 3 puntos", {}]],
   "funciones-probabilidad": [["Hombres de 180 cm o menos", {}], ["Percentil 90", {"fn": "q"}]],
