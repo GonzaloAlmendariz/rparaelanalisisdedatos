@@ -964,6 +964,12 @@ personas_encuestadas %>%
 
 Ahora hay siete filas y eran cinco personas: quienes viven en Ate se duplicaron, y cualquier promedio que calculemos los contará dos veces. Escribimos `relationship = "many-to-many"` para que R haga la unión sin avisar. Si no lo pones, `dplyr` muestra una advertencia que no debes pasar por alto. **Después de una unión, comprueba que el número de filas sea el que esperabas.**
 
+La siguiente simulación une las mismas personas con una tabla de distritos que incluye también a Surco, donde no vive ninguna de ellas. Cambia la función y observa qué filas quedan. Después prueba con Ate dos veces y con Rímac escrito sin tilde.
+
+{{< datafora union-tablas >}}
+
+Con `left_join()`, la persona de Rímac se conserva y el promedio de satisfacción es 3.40. Con `inner_join()` desaparece y el promedio sube a 3.50, y con Ate repetido baja a 3.14. En ninguno de los casos cambió lo que respondieron las personas, solo las filas que entraron en el cálculo.
+
 ### Datos personales
 
 La unión de tablas tiene una consecuencia que debes conocer antes de compartir una base. Una organización encuesta a cinco vecinos sobre su salud y, para proteger su identidad, borra los nombres:
