@@ -290,7 +290,7 @@ tibble(
   knitr::kable(digits = 1)
 ```
 
-Después revisa la **FICHA TÉCNICA**. Puede completar la población, el número de entrevistas y la institución que hizo la encuesta. Se da cuenta de que nunca anotó cómo se entrevistó a las personas, en qué fechas ni si había que usar ponderadores. Vuelve a la documentación del Latinobarómetro y lo agrega, porque son datos que ella misma buscaría en el informe de otra persona.
+Después revisa la **FICHA TÉCNICA**. Puede completar la población, el número de entrevistas, las fechas y la institución que hizo la encuesta, porque los fue anotando desde el capítulo 1. Le falta el texto exacto de la pregunta sobre el Congreso. Vuelve al cuestionario del Latinobarómetro y lo copia palabra por palabra, porque es un dato que ella misma buscaría en el informe de otra persona.
 
 Por último, reinicia R y genera el documento desde el inicio. Funciona. Se lo envía a su profesora junto con el archivo de código y las instrucciones para descargar la base. **Cualquiera que tenga esos tres elementos puede llegar a los mismos resultados, o encontrar un error que Flor no vio.**
 
