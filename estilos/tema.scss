@@ -119,6 +119,7 @@ main.content pre.sourceCode {
   line-height: 1.6;
   overflow-x: auto;
 }
+main.content pre > code { padding: 0; } // el margen de los bloques es el de pre
 main.content pre.sourceCode > code { font-size: inherit; }
 main.content pre.sourceCode > code > span > a:first-child::before { text-decoration: none; }
 
@@ -164,7 +165,8 @@ code span:is(.er, .al) { color: #b42318; }
   transition: opacity 120ms;
 }
 .code-copy-outer-scaffold:hover .code-copy-button, div.sourceCode:hover .code-copy-button, .code-copy-button:focus-visible { opacity: 1; }
-.code-copy-button > .bi::before { display: block; width: 16px; height: 16px; margin: auto; }
+.code-copy-button > .bi::before { display: block; width: 16px; height: 16px; margin: auto; background-size: 16px 16px !important; }
+.tooltip[data-popper-placement="left"] { translate: -12px 0; } // el aviso "Copiado" no tapa el botón
 
 /* ---------- Barra superior ---------- */
 #quarto-header { border-bottom: 1px solid $linea; background: #fff; }
@@ -252,7 +254,9 @@ code span:is(.er, .al) { color: #b42318; }
 .page-navigation .nav-page-next { grid-column: 2; }
 .page-navigation .nav-page-next .pagination-link { text-align: right; }
 .page-navigation .bi { display: none; }
-.page-navigation .nav-page-text { display: flex; }
+.page-navigation .nav-page-text { display: flex; margin: 0; padding: 0; }
+.page-navigation .chapter-title { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 480px) { .page-navigation { gap: 10px; } .page-navigation .pagination-link { padding: 12px 14px; } .page-navigation .nav-page-text { font-size: .95rem; } }
 .page-navigation .nav-page-next .nav-page-text { justify-content: flex-end; }
 
 /* ---------- Botones y página de inicio ---------- */
@@ -495,7 +499,11 @@ body .nombres p { margin: 0; }
   #title-block-header { margin: 1.6rem 0 1.5rem !important; }
   main.content h2 { margin-top: 2.8rem; font-size: 1.5rem; }
   main.content h3 { font-size: 1.22rem; }
-  main.content pre.sourceCode { padding-top: 2.5rem; font-size: .78rem; } /* lugar del botón de copiar */
+  main.content pre.sourceCode { padding: 2.5rem .85rem .9rem; font-size: .73rem; } /* lugar del botón de copiar */
+  main.content .cell-output > pre { padding-inline: .85rem; font-size: .73rem; }
+  main.content .resultado { margin-left: 0; }
+  main.content .resultado table { font-size: .8rem; }
+  main.content .resultado table :is(th, td) { padding-right: .65rem; }
   .portada { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
   .portada img { grid-row: 1; width: min(62%, 260px); }
   .portada-acciones .boton { flex: 1; justify-content: center; }
