@@ -148,6 +148,8 @@ const CASOS = [
   ["regr", "grafico-coeficientes", {}, "El coeficiente por metro es -0.0016", ["−0.0016", "−11.2"]],
   ["regr", "grafico-coeficientes", { dist: "km" }, "Por kilómetro, el coeficiente es -1.57", ["−1.57", "−11.2"]],
   ["integración", "eleccion-grafico", { ver: "grupos" }, "La barra de África llega a 2850", ["2850", "52 países"]],
+  ["inf", "distribucion-t", {}, "el intervalo del 95% suma y resta 2.78 errores estándar", ["2.78", "1.96", "87.8"]],
+  ["inf", "distribucion-t", { n: 30 }, "el valor $t$ baja a 2.05 y ese porcentaje sube a 94.0%", ["2.05", "94.0"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],

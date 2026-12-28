@@ -332,6 +332,12 @@ fig_centrales(paste("df =", grados),
 
 Cuando el número de **grados de libertad** ($df$) es pequeño, la estimación de la **desviación estándar poblacional** a partir de la muestra es menos precisa, lo que introduce una mayor variabilidad en la distribución de la media muestral. Para compensar esta incertidumbre, la distribución t tiene **colas más gruesas** y valores críticos ($t$) más grandes, lo que significa que, para un mismo nivel de confianza, los intervalos de confianza deben ser más amplios. A medida que el tamaño de la muestra aumenta, la estimación de la desviación estándar poblacional se vuelve más precisa, reduciendo la variabilidad en la distribución muestral y haciendo que la distribución t se asemeje cada vez más a la normal estándar. Esto a la larga hace que los valores críticos $t$ se acerquen a los valores $z$ de la distribución normal al punto en el que la diferencia es mínima.
 
+¿Qué ocurriría si usáramos $z$ con una muestra pequeña? La siguiente simulación compara los dos intervalos. Empieza con 5 personas y aumenta la muestra poco a poco:
+
+{{< datafora distribucion-t >}}
+
+Con 5 personas, el intervalo del 95% suma y resta 2.78 errores estándar. Si usáramos 1.96, el intervalo sería más corto y solo incluiría la media de la población en el 87.8% de las muestras. Con 30 personas, el valor $t$ baja a 2.05 y ese porcentaje sube a 94.0%. **La distribución t corrige el intervalo por no conocer la desviación estándar de la población.**
+
 Por ejemplo, calculemos los valores críticos $z$ y $t$ para un **nivel de confianza del 99%**, comparando la distribución normal con la distribución t cuando los **grados de libertad** son $df = 300$.
 
 Cuando calculamos los valores críticos para un **nivel de confianza del 99%**, normalmente dividimos la probabilidad restante ($\alpha$) entre dos, ya que los intervalos de confianza **van a ambos lados**. Dado que el nivel de confianza es del **99%**, la probabilidad total en las colas de la distribución es:
