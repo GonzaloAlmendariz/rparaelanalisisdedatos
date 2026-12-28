@@ -47,6 +47,9 @@
   }
   gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
   observador.observe(document.body);
-  window.addEventListener("load", () => setTimeout(terminar, 5000));
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
 })();
 </script>

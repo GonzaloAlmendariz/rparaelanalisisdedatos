@@ -168,6 +168,9 @@ code span:is(.er, .al) { color: #b42318; }
 .code-copy-button > .bi::before { display: block; width: 16px; height: 16px; margin: auto; background-size: 16px 16px !important; }
 .tooltip[data-popper-placement="left"] { translate: -12px 0; } // el aviso "Copiado" no tapa el botón
 
+// Una fórmula dentro de una oración no separa las líneas del párrafo
+mjx-container:not([display="true"]) { line-height: 0; }
+
 /* ---------- Barra superior ---------- */
 #quarto-header { border-bottom: 1px solid $linea; background: #fff; }
 .navbar { min-height: var(--barra); padding: 0; font-size: .83rem; }
@@ -509,6 +512,7 @@ body .nombres p { margin: 0; }
   main.content pre.sourceCode { padding: 2.5rem .85rem .9rem; font-size: .73rem; } /* lugar del botón de copiar */
   main.content .cell-output > pre { padding-inline: .85rem; font-size: .73rem; }
   main.content .resultado { margin-left: 0; }
+  mjx-container[display="true"] > mjx-math { font-size: 91%; } /* fracciones que no se pueden partir */
   main.content .resultado table { font-size: .8rem; }
   main.content .resultado table :is(th, td) { padding-right: .65rem; }
   .portada { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
