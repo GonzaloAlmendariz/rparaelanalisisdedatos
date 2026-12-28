@@ -1,12 +1,15 @@
 ---
 toc: false
 page-layout: full
+format:
+  html:
+    sidebar: false
 ---
 
 # Datáfora interactiva {.unnumbered}
 
 ::: {.content-visible when-format="html"}
-Gráficos interactivos de los conceptos que se explican en el libro. Cada uno incluye el código para repetirlo en R.
+La Datáfora interactiva acompaña al libro [R para el análisis de datos](index.qmd). Cada gráfico corresponde a un concepto que se explica en uno de sus capítulos: permite cambiar los valores, ver el resultado y copiar el código en R.
 :::
 
 ::: {.content-visible unless-format="html"}

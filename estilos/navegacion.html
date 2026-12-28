@@ -88,6 +88,15 @@
   });
 
 
+  // La página de la Datáfora tiene su propio encabezado, con el camino de vuelta al libro
+  const contenedor = document.querySelector("#quarto-header .navbar-container");
+  if (document.querySelector(".datafora-panel") && contenedor) {
+    const logo = contenedor.querySelector(".navbar-logo")?.getAttribute("src"), pdf = contenedor.querySelector('a[href$=".pdf"]')?.getAttribute("href");
+    contenedor.insertAdjacentHTML("afterbegin", `<div class="df-cabecera">
+      <a class="df-marca" href="#inicio"><img src="${logo}" alt="" width="34" height="34"><span><b>Datáfora interactiva</b><small>Gráficos del libro R para el análisis de datos</small></span></a>
+      <nav aria-label="Libro"><a href="index.html">Ir al libro</a>${pdf ? `<a href="${pdf}">Descargar el libro</a>` : ""}</nav></div>`);
+  }
+
   // Grupos del menú lateral
   const enlaces = [...document.querySelectorAll("#quarto-sidebar .sidebar-item")];
   const inicio = enlaces.find((li) => li.querySelector('a[href$="index.html"]'));
