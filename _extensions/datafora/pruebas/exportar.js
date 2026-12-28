@@ -143,6 +143,12 @@ for (const [modelo, x] of [["simple", ""], ["control", "x + n_convenience + "]])
   d.filas.forEach((f, i) => { const k = `nrow(coef(summary(m))) - ${1 - i}`; probar(`${m}coef(summary(m))[${k}, 1]`, f.v); probar(`${m}coef(summary(m))[${k}, 2]`, f.ee); probar(`${m}coef(summary(m))[${k}, 4]`, f.p); probar(`${m}confint(m)[${k}, 1]`, f.desde); });
   probar(`${m}summary(m)$adj.r.squared`, d.m.r2);
 }
+// Gráfico de coeficientes: el mismo modelo con otras unidades
+for (const [dist, x] of [["m", "x"], ["hm", "I(x / 100)"], ["km", "I(x / 1000)"], ["de", "scale(x)"]]) for (const [tiendas, z] of [["una", "n_convenience"], ["cinco", "I(n_convenience / 5)"], ["de", "scale(n_convenience)"]]) {
+  const d = calcular("grafico-coeficientes", { dist, tiendas });
+  const m = `h = read.csv("datos/taiwan_casas.csv"); h$x = round(h$dist_to_mrt_m, 1); h$y = round(h$price_twd_msq, 2); m = lm(y ~ ${x} + ${z} + house_age_years, h); `;
+  d.filas.forEach((f, i) => { if (i > 1 && dist !== "m") return; probar(`${m}coef(m)[${i + 2}]`, f.v); probar(`${m}coef(summary(m))[${i + 2}, 3]`, f.t); probar(`${m}confint(m)[${i + 2}, 1]`, f.desde); probar(`${m}confint(m)[${i + 2}, 2]`, f.hasta); });
+}
 // Asimetría y curtosis, con y sin un caso agregado
 for (const [datos, x] of [["vida", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$lifeExp'], ["pib", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$gdpPercap'], ["exponencial", "qexp(ppoints(1000))"], ["colas", "qt(ppoints(1000), 5)"], ["dos", "c(qnorm(ppoints(500), -2), qnorm(ppoints(500), 2))"]]) for (const extra of [0, -5]) {
   const d = calcular("forma-distribucion", { datos, extra, medida: "asimetria" });

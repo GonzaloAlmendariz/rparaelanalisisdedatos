@@ -710,7 +710,7 @@
     rangos: [15, 32, 440, 145], "chi-cuadrado": [0, 16, 460, 190], "prueba-fisher": [40, 164, 370, 180], bootstrap: [15, 125, 430, 250], permutacion: [90, 238, 300, 132],
     determinacion: [0, 44, 460, 220], "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "regresion-logistica": [34, 34, 426, 236], "regresion-polinomica": [30, 28, 430, 210], "pendiente-muestras": [20, 28, 440, 196], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
     prediccion: [28, 100, 425, 228], "plano-regresion": [80, 40, 315, 262], multicolinealidad: [20, 22, 440, 190], "variables-control": [0, 0, 460, 272],
-    "variables-categoricas": [60, 18, 230, 176], interaccion: [20, 22, 440, 192], "observaciones-agrupadas": [28, 36, 432, 190],
+    "variables-categoricas": [60, 18, 230, 176], "grafico-coeficientes": [0, 14, 330, 246], interaccion: [20, 22, 440, 192], "observaciones-agrupadas": [28, 36, 432, 190],
   };
   function miniatura(id) {
     const sim = Object.create(SIMS[id]), e = { ...sim.estado, ...(sim.miniatura || {}) };
@@ -776,6 +776,7 @@
     "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",
     "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico lm",
     multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple lm",
+    "grafico-coeficientes": "tidy broom geom_pointrange forest plot coefplot unidades estandarizados beta scale desviación estándar comparar coeficientes importancia lm regresión múltiple",
     interaccion: "moderación moderadora efecto regresión múltiple lm",
     "regresion-polinomica": "sobreajuste overfitting poly cuadrática cúbica curva no lineal grado validación entrenamiento prueba RMSE error de predicción casos nuevos",
     "regresion-logistica": "logit odds ratio razón de odds momios binaria dicotómica probabilidad glm binomial plogis clasificación",

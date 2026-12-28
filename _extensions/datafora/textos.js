@@ -73,6 +73,7 @@
       multicolinealidad: "Cuando dos variables explicativas se parecen mucho, el modelo no puede separar con precisión el efecto de cada una.",
       "variables-control": "Al agregar una tercera variable, el efecto estimado puede reducirse, desaparecer o cambiar de signo.",
       "variables-categoricas": "Cada coeficiente es la diferencia entre una categoría y la que se toma como referencia.",
+      "grafico-coeficientes": "El tamaño de un coeficiente depende de la unidad en que se mide su variable.",
       interaccion: "Hay interacción cuando el efecto de una variable depende del valor de otra.",
       "regresion-polinomica": "Un modelo con más términos siempre se acerca más a la muestra, pero puede equivocarse más con casos nuevos.",
       "regresion-logistica": "Cuando la respuesta es sí o no, el modelo logístico estima una probabilidad que siempre está entre 0 y 100\u00a0%.",

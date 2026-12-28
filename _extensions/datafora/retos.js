@@ -476,6 +476,14 @@
     { texto: "Consigue que el intervalo de una de las diferencias incluya el 0.", cumple: (e, d) => d.filas.some((f) => f.desde <= 0 && f.hasta >= 0),
       porque: "Con la misma distancia y las mismas tiendas, los precios esperados de las viviendas de 15 a 30 y de 30 a 45 años son casi iguales." },
   ];
+  R["grafico-coeficientes"] = [
+    { texto: "La distancia pasa de medirse en kilómetros a medirse en metros. ¿Qué ocurre con su coeficiente y su valor p?", ops: ["Los dos se dividen entre 1000", "El coeficiente se divide entre 1000 y el valor p no cambia", "El coeficiente no cambia y el valor p aumenta"], correcta: 1,
+      porque: "El coeficiente y su error estándar se dividen entre el mismo número. El valor t es el cociente de los dos y queda igual." },
+    { texto: "Elige unidades con las que el coeficiente de las tiendas sea el más alejado del 0.", cumple: (e, d) => d.lejos === 1,
+      porque: "Con aumentos de cinco tiendas el coeficiente llega a 1.99. El modelo es el mismo que con una tienda, así que el orden del gráfico depende de las unidades." },
+    { texto: "Compara la distancia y las tiendas con aumentos equivalentes en esta base.", cumple: (e) => e.dist === "de" && e.tiendas === "de",
+      porque: "Con una desviación estándar más, el cambio es de \u22121.98 para la distancia y 1.17 para las tiendas. La comparación vale para estas viviendas: en otra base las desviaciones serían distintas." },
+  ];
   R.interaccion = [
     { texto: "En los datos del capítulo, la satisfacción aumenta más con el ingreso en la zona rural que en la urbana. ¿Qué muestra un modelo aditivo con el ingreso y la zona?", ops: ["Dos rectas con pendientes distintas", "Dos rectas paralelas", "Una sola recta"], correcta: 1,
       porque: "El modelo aditivo permite que cada zona tenga otra altura, pero les asigna la misma pendiente aunque los datos indiquen lo contrario." },
@@ -734,6 +742,10 @@
     "Los coeficientes son \u22121.59 para 15 a 30 años y \u22121.76 para 30 a 45, y los dos son significativos. Se concluye que las viviendas de 30 a 45 años son más baratas que las de 15 a 30.",
     ["Un coeficiente negativo indica que el modelo estima precios negativos", "Cada coeficiente se compara con la referencia, no con el otro grupo", VALIDA], 1,
     "La diferencia entre esos dos grupos es de 0.17, con un valor p de 0.66. Que dos coeficientes sean significativos no indica que difieran entre sí.", (e, d, c) => c.includes("\u22121.59") && c.includes("\u22121.76"));
+  revision("grafico-coeficientes", { dist: "m", tiendas: "una" },
+    "El coeficiente de la distancia es \u22120.0016 y el de 30 a 45 años de antigüedad es \u22121.76. Se concluye que la antigüedad se relaciona con el precio mucho más que la distancia.",
+    [VALIDA, "La distancia no es significativa, porque su coeficiente está cerca de 0", "Un metro más y otro grupo de antigüedad no son cambios equivalentes"], 2,
+    "Con la distancia por kilómetro, el coeficiente es \u22121.57, casi el mismo que el de 15 a 30 años. Lo que se puede comparar sin cambiar las unidades es la dirección de cada relación y su precisión.", (e, d, c) => c.includes("\u22120.0016") && d.filas[3].v.toFixed(2) === "-1.76");
   revision("interaccion", { datos: "libro", modelo: "interaccion", ref: 0 },
     "En el modelo con interacción, el coeficiente de la zona urbana es 0.31. Se concluye que, con el mismo ingreso, las personas de zonas urbanas están 0.31 puntos más satisfechas que las de zonas rurales.",
     [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente del ingreso en la zona urbana"], 1,
@@ -918,6 +930,9 @@
   pistas("variables-categoricas",
     ["El precio medio de ese grupo se obtiene al sumar el coeficiente al de la referencia.", null, "La comparación es con una sola categoría, la que se eligió como referencia."],
     ["Es una diferencia: el precio esperado de esos grupos es menor que el de la referencia, pero sigue siendo positivo.", null, "Cambia la referencia a 15 a 30 años y mira el intervalo de las viviendas de 30 a 45."]);
+  pistas("grafico-coeficientes",
+    ["El valor p depende del valor t. Cambia la unidad y mira la cifra del valor t.", null, "Cambia la distancia de 1 km a 1 m y compara el coeficiente."],
+    ["Cambia la distancia a 1 km y vuelve a comparar los dos coeficientes.", "Revisa en la lectura si su intervalo incluye el 0.", null]);
   pistas("interaccion",
     ["Para eso hace falta incluir la interacción entre el ingreso y la zona.", null, "Sería el resultado de un modelo que no incluye la zona."],
     ["Mueve el ingreso y mira si la diferencia se mantiene en 0.31.", null, "La pendiente urbana se obtiene al sumar el coeficiente del ingreso y el de la interacción: 0.40."]);

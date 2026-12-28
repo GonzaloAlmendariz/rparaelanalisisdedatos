@@ -51,6 +51,7 @@
   "varianzas": [["Prueba clásica con 45 y 10 personas", {"na": 45, "nb": 10}], ["Prueba de Welch con 45 y 10 personas", {"na": 45, "nb": 10, "prueba": "welch"}]],
   "probabilidad-condicional": [["Agrupados por su situación", {"grupo": "situacion"}], ["Agrupados por el resultado", {}]],
   "tablas-contingencia": [["Porcentajes por fila", {}], ["Porcentajes por columna", {"base": "columna"}]],
+  "grafico-coeficientes": [["Distancia por metro", {}], ["Aumentos de una desviación estándar", {"dist": "de", "tiendas": "de"}]],
   "variables-categoricas": [["Referencia: 0 a 15 años", {}], ["Referencia: 15 a 30 años", {"ref": "1"}]],
   "desigualdad": [["Grupo A", {}], ["Grupo B", {"h1": 0, "h2": 0, "h3": 2000, "h4": 2000, "h5": 2000}]],
   "forma-distribucion": [["Los 142 países", {}], ["Con un caso a 6 desviaciones estándar", {"extra": 6}]],

@@ -565,7 +565,7 @@
       const ajustado = y.map((v, j) => v - pend[0] * (X[0][j] - mX[0]) - pend[1] * (X[1][j] - mX[1]));
       const s2 = ajustado.reduce((s, v, j) => s + (v - nivel[EDAD[j]]) ** 2, 0) / gl;
       const ee = (g, h) => { const u = pend[0] || pend[1] ? [0, 1].map((k) => grupos[g].x[k] - grupos[h].x[k]) : [0, 0]; return Math.sqrt(s2 * (1 / grupos[g].n + 1 / grupos[h].n + u[0] * (inv[0][0] * u[0] + inv[0][1] * u[1]) + u[1] * (inv[1][0] * u[0] + inv[1][1] * u[1]))); };
-      return { pend, nivel, ajustado, ee, gl, t: E.qt(0.975, gl), r2: 1 - s2 / (sct / (n - 1)) };
+      return { pend, eePend: [0, 1].map((k) => Math.sqrt(s2 * inv[k][k])), nivel, ajustado, ee, gl, t: E.qt(0.975, gl), r2: 1 - s2 / (sct / (n - 1)) };
     };
     return { grupos, simple: armar([0, 0], n - 3), control: armar(b, n - 5) };
   })();
@@ -628,6 +628,73 @@
     },
     codigo: (e, d) => `casas = read_csv("datos/taiwan_casas.csv") %>%\n  mutate(antiguedad = relevel(as.factor(house_age_years),\n                              ref = "${NIVELES_R[d.r]}"))\n\nmodelo = lm(price_twd_msq ~ ${e.modelo === "control" ? "dist_to_mrt_m + n_convenience +\n              " : ""}antiguedad,\n            data = casas)\nsummary(modelo)\nconfint(modelo)`,
     pie: "Los precios están en decenas de miles de TWD por metro cuadrado. Con controles, el precio de la referencia corresponde a la distancia y las tiendas promedio. El intercepto de R (12.46 con la referencia de 0 a 15 años) corresponde a una vivienda a 0 metros del metro y sin tiendas.",
+  };
+
+  // Gráfico de coeficientes ------------------------------------------------------------------------------------------
+  // El modelo es siempre el mismo. Solo cambia a qué aumento de cada variable numérica corresponde su coeficiente.
+  const DESVIO = [CASAS.map((c) => c[0]), TIENDAS].map((v) => { const m = E.media(v); return Math.sqrt(v.reduce((s, q) => s + (q - m) ** 2, 0) / (v.length - 1)); });
+  const AUMENTOS = {
+    dist: { m: [1, "por metro", "un metro más"], hm: [100, "por cada 100 metros", "100 metros más"], km: [1000, "por kilómetro", "un kilómetro más"], de: [DESVIO[0], "por desviación estándar", "una desviación estándar más"] },
+    tiendas: { una: [1, "por tienda", "una tienda más"], cinco: [5, "por cada 5 tiendas", "cinco tiendas más"], de: [DESVIO[1], "por desviación estándar", "una desviación estándar más"] },
+  };
+  const coef = (v) => num(v, Math.abs(v) < 0.1 ? 4 : 2);
+  SIMS["grafico-coeficientes"] = {
+    estado: { dist: "m", tiendas: "una" },
+    controles: [
+      { tipo: "opciones", k: "dist", grupo: "Aumento que describe cada coeficiente", nombre: "Distancia al metro", ops: [["m", "1\u00a0m"], ["hm", "100\u00a0m"], ["km", "1\u00a0km"], ["de", "1 desv. est."]] },
+      { tipo: "opciones", k: "tiendas", nombre: "Tiendas cercanas", ops: [["una", "1 tienda"], ["cinco", "5 tiendas"], ["de", "1 desv. est."]] },
+    ],
+    calcular(e) {
+      const m = PRECIOS.control, fila = (v, ee) => ({ v, ee, t: v / ee, desde: v - m.t * ee, hasta: v + m.t * ee, p: 2 * E.pt(-Math.abs(v / ee), m.gl) });
+      const por = [AUMENTOS.dist[e.dist], AUMENTOS.tiendas[e.tiendas]], filas = [0, 1].map((k) => fila(m.pend[k] * por[k][0], m.eePend[k] * por[k][0]));
+      for (const g of [1, 2]) filas.push(fila(m.nivel[g] - m.nivel[0], m.ee(g, 0)));
+      const orden = [0, 1, 2, 3].sort((a, b) => Math.abs(filas[b].v) - Math.abs(filas[a].v));
+      return { m, por, filas, lejos: orden[0] };
+    },
+    preparar: (e, av) => ({ ...e, dist: av > 4 ? "de" : av > 3 ? "m" : "km", tiendas: av > 4 ? "de" : "una" }),
+    pasos: [
+      { titulo: "Los coeficientes", texto: (e, d) => `Cada punto es un coeficiente del modelo. Por cada kilómetro más de distancia al metro, el precio estimado cambia en ${coef(d.filas[0].v)}, con las demás variables constantes.` },
+      { titulo: "Los intervalos", texto: (e, d) => `Cada línea es el intervalo de confianza de 95\u00a0%. El de la distancia va de ${coef(d.filas[0].desde)} a ${coef(d.filas[0].hasta)}.` },
+      { titulo: "La línea del 0", texto: () => "Un coeficiente de 0 indicaría que la variable no se relaciona con el precio en este modelo. Ninguno de los cuatro intervalos incluye el 0." },
+      { titulo: "La distancia en metros", texto: (e, d) => `El coeficiente por metro es mil veces menor, ${coef(d.filas[0].v)}, y en el gráfico queda junto al 0. El valor <i>t</i> sigue en ${num(d.filas[0].t, 1)}: el modelo y su precisión son los mismos.` },
+      { titulo: "La desviación estándar", texto: (e, d) => `Una desviación estándar equivale a ${num(DESVIO[0])} metros o a ${num(DESVIO[1], 1)} tiendas, y es un aumento habitual en esta base. Así, el coeficiente de la distancia (${coef(d.filas[0].v)}) se puede comparar con el de las tiendas (${coef(d.filas[1].v)}).` },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 480;
+      // En los dos últimos pasos el coeficiente pasa de una unidad a la otra
+      const va = guiado && av > 3 ? [mezcla(av > 4 ? 1 : 1000, d.por[0][0], tramo(av, av > 4 ? 4 : 3, av > 4 ? 4.8 : 3.8)) / d.por[0][0], mezcla(1, d.por[1][0], tramo(av, 4, 4.8)) / d.por[1][0], 1, 1] : [1, 1, 1, 1];
+      const x0 = chico ? 8 : 14, x1 = W - (chico ? 56 : 128), sx = escala(-3, 3, x0, x1), y0 = chico ? 26 : 34, cada = chico ? 50 : 60, y1 = y0 + 4 * cada - (chico ? 10 : 14);
+      const nombres = [["Distancia al metro", d.por[0][1]], ["Tiendas cercanas", d.por[1][1]], ["De 15 a 30 años", "frente a 0 a 15 años"], ["De 30 a 45 años", "frente a 0 a 15 años"]];
+      let s = capa(1, [-2, 2].map((v) => linea(sx(v), y0 - 14, sx(v), y1, C.suave)).join(""));
+      s += capa(t(2, 2.6), linea(sx(0), y0 - 14, sx(0), y1, C.tinta, 1.6, 'stroke-dasharray="5 4"'));
+      s += texto(chico ? W - 2 : W - 62, y0 - 14, "Coef.", "end", 'class="df-eje"') + capa(chico ? 0 : 1, texto(W - 2, y0 - 14, "Valor t", "end", 'class="df-eje"'));
+      d.filas.forEach((f, i) => {
+        const y = y0 + i * cada + (chico ? 21 : 24), v = f.v * va[i], a = f.desde * va[i], b = f.hasta * va[i], c = i < 2 ? C.magenta : C.azul;
+        const halo = "paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px";
+        s += texto(x0 - 6, y - (chico ? 12 : 14), `${nombres[i][0]}<tspan style="font-weight:400">, ${nombres[i][1]}</tspan>`, "start", `font-weight="600" style="${halo}"`);
+        s += capa(t(1, 1.7), linea(mezcla(sx(v), sx(a), t(1, 1.7)), y + 4, mezcla(sx(v), sx(b), t(1, 1.7)), y + 4, c, 3.4, 'stroke-linecap="round"'));
+        s += punto(sx(v), y + 4, chico ? 5.5 : 6.5, c, 'stroke="#fff" stroke-width="1.8"');
+        s += texto(chico ? W - 2 : W - 62, y + 8, coef(v), "end", 'font-weight="600"') + capa(chico ? 0 : 1, texto(W - 2, y + 8, num(f.t, 1), "end"));
+      });
+      s += ejeX(sx, y1, chico ? "Cambio en el precio (10\u00a0000 TWD/m²)" : "Cambio en el precio estimado (10\u00a0000 TWD/m²)", { lista: [-2, 0, 2] });
+      if (!guiado && !chico && e.dist === "m") s += apunte("parece 0, pero es el cambio\npor un solo metro", [sx(0.75), y0 + 20], [sx(0) + 8, y0 + 28], { curva: 0.12 });
+      return { alto: y1 + 48, svg: s };
+    },
+    leyenda: [[C.magenta, "Variable numérica"], [C.azul, "Categoría frente a la referencia"]],
+    cifras: (e, d) => [["Distancia", coef(d.filas[0].v), C.magenta], ["Distancia, valor <i>t</i>", num(d.filas[0].t, 1)], ["Tiendas", coef(d.filas[1].v), C.magenta], ["Tiendas, valor <i>t</i>", num(d.filas[1].t, 1)], ["<i>R</i>² ajustado", pct(d.m.r2)]],
+    lectura(e, d) {
+      const [a, b] = d.filas, igual = e.dist === "de" && e.tiendas === "de";
+      const base = `Con ${d.por[0][2]} de distancia al metro, el precio estimado cambia en ${coef(a.v)}. Con ${d.por[1][2]}${e.tiendas === "de" ? " de tiendas" : ""}, en ${coef(b.v)}.`;
+      if (igual) return `${base} Los dos aumentos son habituales en estas viviendas, así que sus coeficientes se pueden comparar. La antigüedad no tiene desviación estándar, porque es una categoría.`;
+      if (e.dist === "m") return `${base} El intervalo de la distancia va de ${coef(a.desde)} a ${coef(a.hasta)} y no incluye el 0, aunque en el gráfico parezca tocarlo.`;
+      return `${base} El valor <i>t</i>, el valor p y el <i>R</i>² no cambian con la unidad.`;
+    },
+    codigo(e) {
+      const x = { m: "dist_to_mrt_m", hm: "I(dist_to_mrt_m / 100)", km: "I(dist_to_mrt_m / 1000)", de: "scale(dist_to_mrt_m)" }[e.dist], z = { una: "n_convenience", cinco: "I(n_convenience / 5)", de: "scale(n_convenience)" }[e.tiendas];
+      return `library(broom)\ncasas = read_csv("datos/taiwan_casas.csv")\n\nmodelo = lm(price_twd_msq ~ ${x} +\n              ${z} + house_age_years,\n            data = casas)\ncoeficientes = tidy(modelo, conf.int = TRUE) %>%\n  filter(term != "(Intercept)")\ncoeficientes\n\nggplot(coeficientes, aes(x = estimate, y = term)) +\n  geom_vline(xintercept = 0, linetype = "dashed") +\n  geom_pointrange(aes(xmin = conf.low, xmax = conf.high)) +\n  labs(x = "Coeficiente", y = NULL)`;
+    },
+    pie: "El modelo incluye la distancia en metros, las tiendas y la antigüedad de las 414 viviendas del capítulo 8. Los precios están en decenas de miles de TWD por metro cuadrado.",
+    miniatura: { dist: "km" },
   };
 
   // Interacción ------------------------------------------------------------------------------------------------------
