@@ -877,7 +877,10 @@
       if (s && !portada.hidden) altura = window.scrollY;
       panel.classList.toggle("df-en-portada", !s);
       portada.hidden = Boolean(s);
-      for (const k in cajas) cajas[k].hidden = !s || k !== s.id;
+      // Solo la simulación abierta está en la página. Las demás conservan sus valores fuera de ella:
+      // con muchas visitadas, la página tardaba el triple en responder a cada movimiento
+      for (const k in cajas) if (!s || k !== s.id) cajas[k].remove();
+      if (s && cajas[s.id] && !cajas[s.id].isConnected) lugar.append(cajas[s.id]);
       if (!s) {
         portada.actualizar();
         document.title = titulo;
