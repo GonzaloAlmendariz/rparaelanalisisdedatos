@@ -101,6 +101,7 @@ Una alternativa es calcular el promedio con las respuestas disponibles, siempre 
 ```{r}
 con_minimo = bfi %>% 
   mutate(A1 = 7 - A1) %>% 
+  # Cuántas de las cinco preguntas respondió cada persona y su promedio
   mutate(respondidas = rowSums(!is.na(pick(A1:A5))),
          indice = rowMeans(pick(A1:A5), na.rm = TRUE)) %>% 
   filter(respondidas >= 4)
@@ -251,6 +252,7 @@ Hasta aquí todas las preguntas tenían la misma escala. Muchos índices, en cam
 
 ```{r}
 paises = carData::UN %>% 
+  # El nombre del país está en las filas: lo pasamos a una columna
   rownames_to_column("pais") %>% 
   filter(region == "Latin Amer") %>% 
   # Esperanza de vida de las mujeres, PIB por persona en dólares y
@@ -338,6 +340,7 @@ La esperanza de vida y la mortalidad infantil tienen una correlación de 0.94. E
 
 ```{r}
 pesos = indices %>% 
+  # transmute() crea columnas como mutate(), pero conserva solo las que nombramos
   transmute(
     pais,
     iguales = rank(-indice),
@@ -417,6 +420,7 @@ por_sexo = encuestados %>%
   pivot_longer(-sexo, names_to = "institucion", values_to = "valor") %>% 
   group_by(institucion, sexo) %>% 
   summarise(media = mean(5 - valor, na.rm = TRUE)) %>% 
+  # Una columna para los hombres y otra para las mujeres
   pivot_wider(names_from = sexo, values_from = media)
 ```
 
@@ -450,6 +454,7 @@ estudio = encuestados %>%
 modelo_9 = lm(indice_9 ~ economia + satisfaccion + sexo + edad, data = estudio)
 modelo_8 = lm(indice_8 ~ economia + satisfaccion + sexo + edad, data = estudio)
 
+# Las dos tablas de coeficientes, una debajo de la otra
 bind_rows("nueve" = broom::tidy(modelo_9), 
           "ocho" = broom::tidy(modelo_8), 
           .id = "instituciones") %>% 
