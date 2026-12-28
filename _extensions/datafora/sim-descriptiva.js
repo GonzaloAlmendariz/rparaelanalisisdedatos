@@ -1059,7 +1059,7 @@
     },
     nota: () => "Cada persona se puede arrastrar.",
     pasos: [
-      { titulo: "Media", texto: (e, d) => `Los ingresos suman lo mismo por encima y por debajo de la media (${num(d.media)}), aunque haya más personas de un lado. La mediana (${num(d.mediana)}) es el ingreso de la persona del centro, con tres a cada lado.` },
+      { titulo: "Media", texto: (e, d) => `La media, ${num(d.media)} soles, es la suma de los ingresos dividida entre las siete personas. La mediana, ${num(d.mediana)} soles, es el ingreso de la persona del centro, con tres a cada lado.` },
       { titulo: "Distancias", texto: "Cada línea es la distancia entre una persona y la media. Las distancias hacia la izquierda y hacia la derecha suman lo mismo, así que promediarlas con su signo daría siempre 0 y no serviría para medir la dispersión." },
       { titulo: "Cuadrados", texto: "Elevar cada distancia al cuadrado resuelve ese problema, porque todas quedan positivas. También da más peso a las personas que están más lejos de la media." },
       { titulo: "Desviación estándar", texto: (e, d) => `La varianza es la suma de los cuadrados dividida entre <i>n</i> \u2212 1, que aquí es 6. Su raíz es la desviación estándar, ${num(d.de)} soles. Está en la misma unidad que los ingresos y por eso es la que se suele informar.` },
@@ -1099,7 +1099,7 @@
       { titulo: "Percentil 50", texto: (e, d) => `La línea deja por debajo a la mitad de los países. Ese valor, ${num(d.valor, 1)} años, es el percentil 50 o mediana.` },
       { titulo: "Cuartiles", texto: (e, d) => `Los percentiles 25, 50 y 75 forman cuatro grupos con la misma cantidad de países. El primer grupo abarca de ${num(d.v[0], 1)} a ${num(d.q[0], 1)} años y el último, de ${num(d.q[2], 1)} a ${num(d.v[d.v.length - 1], 1)}. Los grupos más cortos corresponden a las zonas donde los países tienen valores más parecidos.` },
       { titulo: "Caja", texto: (e, d) => `La caja va del primer al tercer cuartil y contiene a la mitad central de los países. Su largo es el rango intercuartílico, ${num(d.iqr, 1)} años. La línea interior es la mediana.` },
-      { titulo: "Bigotes", texto: (e, d) => `Cada bigote llega hasta el último país que está a menos de 1.5 veces el largo de la caja. ${d.atipicos.length ? "Los que quedan más lejos se dibujan como puntos." : "Aquí llegan a los dos extremos, porque ningún país queda más lejos."}` },
+      { titulo: "Bigotes", texto: (e, d) => `Cada bigote llega hasta el último país que no se aleja de la caja más de 1.5 veces su largo. ${d.atipicos.length ? "Los que quedan más lejos se dibujan como puntos." : "Aquí llegan a los dos extremos, porque ningún país queda más lejos."}` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, S = POSICION[e.datos], x0 = 14, x1 = W - 14, sx = escala(...S.dominio, x0, x1);
@@ -2099,7 +2099,7 @@
     preparar: (e, av) => ({ ...e, n: av <= 4 ? 4 : Math.round(mezcla(4, 30, tramo(av, 4, 4.9))) }),
     pasos: [
       { titulo: "Media de la muestra", texto: (e, d) => `La media de la población es 170 cm. Estas ${e.n} personas tienen una media de ${num(d.m, 1)}, y las distancias se miden desde ella.` },
-      { titulo: "Distancias", texto: (e, d) => `La media de la muestra es el punto más cercano a sus propios datos. La suma de las distancias al cuadrado es ${num(d.propia)}. Medida desde 170, sería ${num(d.real)}.` },
+      { titulo: "Distancias", texto: (e, d) => `La suma de las distancias al cuadrado es ${num(d.propia)}. Medida desde 170, sería ${num(d.real)}. La suma es siempre menor desde la media de la propia muestra que desde cualquier otro valor.` },
       { titulo: "División entre <i>n</i>", texto: (e, d) => `En la población, la varianza es 100. Con muchas muestras de ${e.n} personas, el promedio de las varianzas divididas entre <i>n</i> es ${num(d.promN, 1)}. Es menor que la varianza real.` },
       { titulo: "División entre <i>n</i> \u2212 1", texto: (e, d) => `Al dividir entre ${e.n - 1} en lugar de ${e.n}, el promedio es ${num(d.promN1, 1)}. La diferencia con la varianza de la población casi desaparece.` },
       { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas, los dos promedios son parecidos: ${num(d.promN, 1)} y ${num(d.promN1, 1)}. Dividir entre <i>n</i> \u2212 1 cambia el resultado sobre todo en las muestras pequeñas.` },
