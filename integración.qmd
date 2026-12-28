@@ -902,6 +902,8 @@ gapminder %>%
   arrange(desc(espvida_media))  
 ```
 
+Ten en cuenta que esta media da el mismo peso a cada país, tenga pocos o muchos habitantes. Es el promedio de los países de cada continente, no el de sus habitantes.
+
 **Crear una nueva columna con el PIB total (PIB per cápita \* población) y filtrar los países con un PIB total mayor a 1 billón en 2007**
 
 Vamos a crear una nueva columna para el PIB total, filtrar los datos para el año 2007, y luego seleccionar solo los países con un PIB total mayor a 1 billón.
