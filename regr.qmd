@@ -360,7 +360,7 @@ $$
 
 Pero ¿por qué minimizamos el cuadrado de los errores y no simplemente los errores? Elevarlos al cuadrado tiene dos ventajas importantes:
 
-1.  Penaliza más los errores grandes, lo que asegura que la línea no esté significativamente lejos de ningún punto.
+1.  Penaliza más los errores grandes, lo que acerca la línea a los puntos más alejados. Por eso también es sensible a los valores atípicos.
 2.  Convierte todos los errores en valores positivos, lo que evita que los errores positivos y negativos se anulen mutuamente.
 
 Este método asegura que la línea recta que obtenemos sea, en cierto sentido, la "mejor representación posible" de los datos según el criterio de los mínimos cuadrados. Al aplicar el OLS, establecemos la línea recta adecuada para nuestras observaciones y, en consecuencia, podemos determinar numéricamente los valores del intercepto ($\alpha$) y la pendiente ($\beta$) que la definen.
@@ -1536,7 +1536,7 @@ Lo importante aquí es entender que **no estamos midiendo una relación bruta**,
 
 Este coeficiente nos dice que, **por cada tienda de conveniencia adicional cercana**, el precio por metro cuadrado **aumenta en promedio 0.398 unidades**, siempre que la distancia al metro y la antigüedad de la vivienda se mantengan constantes. En otras palabras, el efecto de las tiendas ya no se confunde con el de la distancia al metro ni con el de la edad del inmueble. Sí podría confundirse con el de otras características que el modelo no incluye, como el tamaño de la vivienda.
 
-El valor positivo confirma la idea de que **los servicios de cercanía tienen un efecto valorizador**, algo ya conocido en economía urbana. Pero lo que el modelo nos permite ver es que este efecto persiste **independientemente del acceso al transporte**.
+El valor positivo va en línea con la idea de que **los servicios de cercanía tienen un efecto valorizador**, aunque no en todos los mercados ocurre lo mismo. En la ciudad vecina de Taipéi, un estudio encontró esa relación en las viviendas de menor precio y la contraria en las más caras [@chiang2015convenience]. Lo que el modelo nos permite ver es que este efecto persiste **independientemente del acceso al transporte**.
 
 `house_age_years15 to 30 = –1.59`
 
@@ -1832,7 +1832,7 @@ Una de las primeras cosas que suele fallar en la regresión clásica es la **sup
 
 **Regresión logística (cuando la respuesta es binaria)**
 
-Cuando la variable que queremos explicar **no es continua, sino dicotómica** (sí/no, participa/no participa, vota/no vota), la regresión lineal no es útil. Usamos la **regresión logística**, que modela la **probabilidad** de que ocurra el evento de interés a partir de una función que representa los cambios de la probabilidad. Aquí ya no hablamos de cambios en la media, sino de **efectos sobre las *odds***, el cociente entre la probabilidad de que el evento ocurra y la de que no ocurra. El coeficiente de una variable está en escala logarítmica, así que primero le aplicamos `exp()`. El resultado nos dice cuánto se multiplican las odds de que ocurra el evento cuando esa variable aumenta una unidad, manteniendo constantes las demás. Un ejemplo clásico en ciencias sociales podría ser: ¿cuáles son las características que aumentan la probabilidad de votar en elecciones municipales?
+Cuando la variable que queremos explicar **no es continua, sino dicotómica** (sí/no, participa/no participa, vota/no vota), la regresión lineal no suele ser adecuada, porque puede predecir probabilidades menores que 0 o mayores que 1. Usamos la **regresión logística**, que modela la **probabilidad** de que ocurra el evento de interés a partir de una función que representa los cambios de la probabilidad. Aquí ya no hablamos de cambios en la media, sino de **efectos sobre las *odds***, el cociente entre la probabilidad de que el evento ocurra y la de que no ocurra. El coeficiente de una variable está en escala logarítmica, así que primero le aplicamos `exp()`. El resultado nos dice cuánto se multiplican las odds de que ocurra el evento cuando esa variable aumenta una unidad, manteniendo constantes las demás. Un ejemplo clásico en ciencias sociales podría ser: ¿cuáles son las características que aumentan la probabilidad de votar en elecciones municipales?
 
 **Regresión polinómica (cuando la relación es curva)**
 
@@ -1840,7 +1840,7 @@ A veces, lo que falla no es el tipo de variable, sino su forma de relacionarse c
 
 **Regresión de Poisson (cuando contamos eventos)**
 
-Hay veces en que la variable respuesta **no es continua ni categórica**, sino un **conteo**: número de asistencias, número de reuniones comunitarias, cantidad de conflictos, etc. Estos datos suelen tener una distribución asimétrica, con muchos ceros, y su varianza suele crecer con la media. La regresión de Poisson está pensada para eso. Modela el logaritmo del valor esperado de los conteos en función de los predictores. Es ampliamente usada en estudios de criminalidad, participación, salud pública y movimientos sociales.
+Hay veces en que la variable respuesta **no es continua ni categórica**, sino un **conteo**: número de asistencias, número de reuniones comunitarias, cantidad de conflictos, etc. Estos datos suelen tener una distribución asimétrica, con muchos ceros, y su varianza suele crecer con la media. La regresión de Poisson está pensada para conteos. Supone que la varianza es igual a la media, así que cuando es bastante mayor se suele usar la regresión binomial negativa. Modela el logaritmo del valor esperado de los conteos en función de los predictores. Es ampliamente usada en estudios de criminalidad, participación, salud pública y movimientos sociales.
 
 **Regresión ordinal (cuando hay orden, pero no distancia)**
 
@@ -1848,7 +1848,7 @@ En ciencias sociales abundan las escalas de tipo Likert [@likert1932attitudes]: 
 
 **Regresión multinomial (cuando las categorías no tienen orden)**
 
-Hay veces en que las categorías de la variable respuesta no tienen un orden inherente: tipos de afiliación política (izquierda, centro, derecha), tipos de ocupación, regiones del país, etc. En esos casos, usamos modelos **multinomiales**, que comparan cada categoría con una de referencia y estiman la probabilidad relativa de estar en cada grupo.
+Hay veces en que las categorías de la variable respuesta no tienen un orden inherente: el partido por el que se vota, tipos de ocupación, regiones del país, etc. En esos casos, usamos modelos **multinomiales**, que comparan cada categoría con una de referencia y estiman la probabilidad relativa de estar en cada grupo.
 
 **Modelos multinivel**
 
