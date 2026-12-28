@@ -263,7 +263,7 @@ La región `M`, el área metropolitana sin la ciudad de Santiago, tiene 81 respu
 
 ## Flor y su informe
 
-Flor ya tiene la respuesta a la pregunta que se hizo en el capítulo 1. Ahora quiere entregarla a su profesora en un documento que ella pueda revisar.
+Flor ya tiene la respuesta a la pregunta que se hizo en el capítulo 1. Ahora quiere entregarla a una compañera en un documento que pueda revisar.
 
 Empieza por las cifras. En un bloque con `include: false` guarda los **CONTEOS** que obtuvo en los capítulos anteriores:
 
@@ -297,7 +297,7 @@ tibble(
 
 Después revisa la **FICHA TÉCNICA**. Puede completar la población, el número de entrevistas, las fechas y la institución que hizo la encuesta, porque los fue anotando desde el capítulo 1. Le falta el texto exacto de la pregunta sobre el Congreso. Vuelve al cuestionario del Latinobarómetro y lo copia palabra por palabra, porque es un dato que ella misma buscaría en el informe de otra persona. Sobre la forma en que se seleccionó a las personas, escribe lo que pudo comprobar y lo que no: la base identifica la localidad de cada entrevista, pero no las etapas de la muestra, así que su intervalo se calculó como si fuera aleatoria simple.
 
-Por último, reinicia R y genera el documento desde el inicio. Funciona. Se lo envía a su profesora junto con el archivo de código y las instrucciones para descargar la base. **Cualquiera que tenga esos tres elementos puede llegar a los mismos resultados, o encontrar un error que Flor no vio.**
+Por último, reinicia R y genera el documento desde el inicio. Funciona. Se lo envía a su compañera junto con el archivo de código y las instrucciones para descargar la base. **Cualquiera que tenga esos tres elementos puede llegar a los mismos resultados, o encontrar un error que Flor no vio.**
 
 ## Resumen del capítulo
 

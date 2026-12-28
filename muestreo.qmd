@@ -200,7 +200,7 @@ simulacion <- simular_disenos(colegios)
 
 ```{r}
 #| label: fig-disenos
-#| fig-cap: "Medias de 300 muestras de 200 colegios con cada diseño. La línea magenta es el valor de la población"
+#| fig-cap: "Medias de 300 de las 1000 muestras de cada diseño. La línea magenta es el valor de la población"
 #| fig-alt: 'Medias de las muestras de cuatro diseños para dos variables. Todas se centran en el valor de la población. La muestra estratificada varía menos en el número de estudiantes y las 20 zonas completas son las que más varían.'
 #| fig-asp: 0.75
 #| echo: false
@@ -385,6 +385,8 @@ El objeto `diseno` contiene los datos y las instrucciones para analizarlos. A pa
 
 ```{r}
 diseno %>% 
+  # vartype pide el error estándar (se) y el intervalo (ci), y deff,
+  # el efecto de diseño
   summarise(alto = survey_mean(colesterol, na.rm = TRUE,
                                vartype = c("se", "ci"), 
                                deff = TRUE)) %>% 
