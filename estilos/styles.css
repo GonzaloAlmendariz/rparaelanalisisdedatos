@@ -203,3 +203,6 @@ main.content .ejercicio table:not(.resultado table) thead { background: var(--ni
 
 /* Direcciones largas de la bibliografía en pantallas angostas */
 #refs a { overflow-wrap: anywhere; }
+
+/* Una ruta o una función larga dentro de una oración pasa a la línea siguiente en el teléfono */
+:is(p, li, td, figcaption) > code { overflow-wrap: anywhere; }
