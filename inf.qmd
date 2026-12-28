@@ -1061,6 +1061,12 @@ El valor p aparece en casi todos los estudios cuantitativos y con frecuencia se 
 
 Queda un punto que no se ve en ningún resultado de R. El valor p solo tiene el significado que hemos descrito si la hipótesis y el análisis se decidieron antes de mirar los datos. Si alguien prueba veinte comparaciones e informa solo la que resultó significativa, ese valor p ya no mide lo que parece. **Por eso un informe debe decir cuántas pruebas se hicieron, y no solo cuáles dieron resultado.**
 
+Lo mismo ocurre cuando se revisan los resultados mientras el estudio sigue en marcha. En la siguiente simulación, un programa no tiene ningún efecto. El equipo calcula el valor p cada 20 participantes y se detiene en cuanto es menor que 0.05:
+
+{{< datafora revision-repetida >}}
+
+En este caso el estudio se detiene con 120 participantes y un valor p de 0.032. Con los 200 previstos habría sido de 0.117. Si repitiéramos el estudio muchas veces, el 19.5% concluiría que el programa tiene efecto, aunque el nivel de significancia sea del 5%. **El número de participantes y el momento de hacer la prueba se deciden antes de recoger los datos.** Cuando es necesario revisar los resultados antes del final, el plan del estudio fija cuántas revisiones habrá y exige en cada una un valor p más pequeño que 0.05.
+
 ```{r}
 #| label: fig-ic-dos-muestras
 #| fig-cap: "Intervalo de confianza del 95 % de un apoyo de 61 % con 100 y con 50 personas. La línea marca la hipótesis nula"
