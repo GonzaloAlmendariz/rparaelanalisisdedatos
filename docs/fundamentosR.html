@@ -8,6 +8,18 @@
 
 
 <title>2&nbsp; Fundamentos de R – R para el análisis de datos</title>
+<meta name="description" content="Instalación, entorno de trabajo, objetos, vectores, funciones y paquetes.">
+<link rel="canonical" href="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/fundamentosR.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="R para el análisis de datos">
+<meta property="og:title" content="Fundamentos de R, R para el análisis de datos">
+<meta property="og:description" content="Instalación, entorno de trabajo, objetos, vectores, funciones y paquetes.">
+<meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/fundamentosR.html">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -102,7 +114,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -406,7 +418,7 @@ div.csl-indent {
 <div id="fig-r-entorno" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-r-entorno-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-r-entorno-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="650" alt="Dentro de RStudio o Positron, el código mean(c(2, 4, 6)) pasa por R, que devuelve el resultado 4." src="fundamentosR_files/figure-html/fig-r-entorno-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-r-entorno-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.1: Código que se escribe en el entorno de desarrollo y se ejecuta en R
@@ -447,7 +459,7 @@ Figura&nbsp;2.1: Código que se escribe en el entorno de desarrollo y se ejecuta
 <div id="fig-rstudio-paneles" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rstudio-paneles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-rstudio-paneles-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="1525" alt="Cuatro paneles numerados. A la izquierda están el código, arriba, y la consola, abajo. A la derecha están el entorno con los objetos creados, arriba, y los archivos, gráficos y ayuda, abajo." src="fundamentosR_files/figure-html/fig-rstudio-paneles-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rstudio-paneles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.2: Paneles de RStudio
@@ -478,7 +490,7 @@ Figura&nbsp;2.2: Paneles de RStudio
 <div id="fig-positron-paneles" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-positron-paneles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-positron-paneles-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1525" alt="Cinco paneles numerados. A la izquierda están los archivos. En el centro están el código, arriba, y la consola, abajo. A la derecha están las variables, arriba, y los gráficos y la ayuda, abajo." src="fundamentosR_files/figure-html/fig-positron-paneles-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-positron-paneles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.3: Paneles de Positron
@@ -587,7 +599,7 @@ Tabla&nbsp;2.1: Equivalencias entre RStudio y Positron
 <div id="fig-panel-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-panel-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-panel-files-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="628" alt="Panel con los botones New Folder, New Blank File, Delete, Rename y More. Debajo se ve la carpeta MiProyectoR, que contiene la carpeta datos y los archivos MiProyectoR.Rproj y analisis.qmd." src="fundamentosR_files/figure-html/fig-panel-files-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-panel-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.4: Panel Archivos (Files) de RStudio, con la carpeta del proyecto y sus botones
@@ -603,7 +615,7 @@ Figura&nbsp;2.4: Panel Archivos (Files) de RStudio, con la carpeta del proyecto 
 <div id="fig-directorio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-directorio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-directorio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="897" alt="Botón More del panel Files con su menú abierto. Está resaltada la opción Set As Working Directory, que fija el directorio de trabajo." src="fundamentosR_files/figure-html/fig-directorio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-directorio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.5: Menú Más (More) de RStudio, con la opción que fija el directorio de trabajo
@@ -622,7 +634,7 @@ Figura&nbsp;2.5: Menú Más (More) de RStudio, con la opción que fija el direct
 <div id="fig-positron-carpeta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-positron-carpeta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-positron-carpeta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="538" alt="En el menú File está resaltada la opción Open Folder, que abre una carpeta. Una flecha lleva al panel Explorer, donde aparecen los archivos de MiProyectoR." src="fundamentosR_files/figure-html/fig-positron-carpeta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-positron-carpeta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.6: Menú Archivo (File) de Positron, con la opción para abrir una carpeta, y panel Archivos (Explorer)
@@ -654,7 +666,7 @@ Figura&nbsp;2.6: Menú Archivo (File) de Positron, con la opción para abrir una
 <div id="fig-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nuevo-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-nuevo-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="807" alt="Botón New Blank File del panel Files con su menú abierto. Está resaltada la opción Quarto Doc." src="fundamentosR_files/figure-html/fig-nuevo-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nuevo-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.7: Menú Archivo nuevo (New Blank File) de RStudio, con la opción para crear un documento Quarto
@@ -674,7 +686,7 @@ Figura&nbsp;2.7: Menú Archivo nuevo (New Blank File) de RStudio, con la opción
 <div id="fig-positron-nuevo-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-positron-nuevo-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-positron-nuevo-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="448" alt="En el menú File está resaltada la opción New File. Una flecha lleva a la lista de archivos nuevos, donde está resaltada la opción Quarto Document." src="fundamentosR_files/figure-html/fig-positron-nuevo-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-positron-nuevo-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.8: Menú Archivo (File) de Positron, con la opción para crear un documento Quarto
@@ -708,7 +720,7 @@ Figura&nbsp;2.8: Menú Archivo (File) de Positron, con la opción para crear un 
 <div id="fig-consola" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-consola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-consola-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="448" alt="Consola en la que se escribió 5 + 5. En la línea siguiente aparece el resultado, 10." src="fundamentosR_files/figure-html/fig-consola-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-consola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.9: Una suma escrita directamente en la consola
@@ -723,7 +735,7 @@ Figura&nbsp;2.9: Una suma escrita directamente en la consola
 <div id="fig-documento-quarto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-documento-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-documento-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="964" alt="Documento analisis.qmd con sus partes señaladas: los datos del documento, entre dos líneas de guiones, el texto, el bloque de código con la suma 5 + 5 y su resultado, 10." src="fundamentosR_files/figure-html/fig-documento-quarto-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-documento-quarto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.10: Partes de un documento Quarto
@@ -747,7 +759,7 @@ Figura&nbsp;2.10: Partes de un documento Quarto
 <div id="fig-boton-run" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boton-run-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-boton-run-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="359" alt="Bloque con la suma 5 + 5. En su esquina superior derecha está el botón Run, con forma de triángulo, y debajo del bloque, el resultado, 10." src="fundamentosR_files/figure-html/fig-boton-run-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boton-run-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.11: Bloque de código con su botón de ejecución
@@ -762,7 +774,7 @@ Figura&nbsp;2.11: Bloque de código con su botón de ejecución
 <div id="fig-recorrido-codigo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-recorrido-codigo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-recorrido-codigo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="1346" alt="El código se escribe en el panel de código y pasa a la consola, donde R lo ejecuta. De la consola salen dos flechas: una al entorno, que guarda los objetos, y otra al panel de gráficos." src="fundamentosR_files/figure-html/fig-recorrido-codigo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-recorrido-codigo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.12: Recorrido del código entre los paneles. Cuando el nombre cambia, primero va el de RStudio y después el de Positron
@@ -795,7 +807,7 @@ Figura&nbsp;2.12: Recorrido del código entre los paneles. Cuando el nombre camb
 <div id="fig-documento-generado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-documento-generado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-documento-generado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="673" alt="A la izquierda, el archivo analisis.qmd con texto y un bloque de código. A la derecha, el archivo analisis.html con el mismo texto, el código y su resultado, 10." src="fundamentosR_files/figure-html/fig-documento-generado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-documento-generado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.13: Documento Quarto y el archivo HTML que se genera
@@ -816,7 +828,7 @@ Figura&nbsp;2.13: Documento Quarto y el archivo HTML que se genera
 <div id="fig-boton-render" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-boton-render-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-boton-render-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="583" alt="Barra de herramientas de los dos programas. En RStudio está resaltado el botón Render y en Positron, el botón Preview." src="fundamentosR_files/figure-html/fig-boton-render-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boton-render-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.14: Botón que genera el documento en RStudio (arriba) y en Positron (abajo)
@@ -855,7 +867,7 @@ Figura&nbsp;2.14: Botón que genera el documento en RStudio (arriba) y en Positr
 <div id="fig-objetos-entorno" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-objetos-entorno-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-objetos-entorno-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="471" alt="El código asigna 10 al objeto a, 4 + 7 al objeto b y a + b al objeto suma. En el entorno aparecen los tres con su valor: 10, 11 y 21." src="fundamentosR_files/figure-html/fig-objetos-entorno-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-objetos-entorno-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.15: Objetos creados en el código y guardados en el entorno
@@ -874,7 +886,7 @@ Figura&nbsp;2.15: Objetos creados en el código y guardados en el entorno
 <div id="fig-funcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-funcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-funcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="448" alt="Los datos de entrada 10, 20 y 30 pasan por la función sum() y se obtiene el resultado, 60." src="fundamentosR_files/figure-html/fig-funcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-funcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.16: Partes del uso de una función
@@ -1128,7 +1140,7 @@ Tabla&nbsp;2.2: Funciones de R según su uso
 <div id="fig-instalar-cargar" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-instalar-cargar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-instalar-cargar-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="695" alt="El paquete psych pasa de internet a la computadora con install.packages(&quot;psych&quot;), que se ejecuta una vez. De la computadora pasa a la sesión de R con library(psych), que se ejecuta en cada sesión." src="fundamentosR_files/figure-html/fig-instalar-cargar-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-instalar-cargar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.17: Instalar y cargar un paquete
@@ -1369,7 +1381,7 @@ Tabla&nbsp;2.3: Tipos de variables y su equivalente en R
 <div id="fig-tipos-objetos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-tipos-objetos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-tipos-objetos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="1458" alt="Un vector es una fila de elementos del mismo tipo. Una matriz tiene filas y columnas del mismo tipo. Un factor contiene categorías con niveles definidos. Un data frame es una tabla cuyas columnas pueden ser de tipos distintos. Una lista reúne objetos de cualquier tipo y tamaño." src="fundamentosR_files/figure-html/fig-tipos-objetos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tipos-objetos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.18: Forma de los cinco tipos de objetos. El color indica el tipo de elemento
@@ -1407,7 +1419,7 @@ Figura&nbsp;2.18: Forma de los cinco tipos de objetos. El color indica el tipo d
 <div id="fig-entorno-vectores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-vectores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-entorno-vectores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="437" alt="Panel de entorno con dos vectores de cinco elementos: letras, de tipo chr, y numeros, de tipo num." src="fundamentosR_files/figure-html/fig-entorno-vectores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-entorno-vectores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.19: Vectores en el entorno, con el tipo de sus elementos
@@ -1450,7 +1462,7 @@ Figura&nbsp;2.19: Vectores en el entorno, con el tipo de sus elementos
 <div id="fig-entorno-matrices" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-matrices-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-entorno-matrices-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="437" alt="Panel de entorno con dos matrices de tres filas y tres columnas: matriz_caracteres, de tipo chr, y matriz_numerica, de tipo int." src="fundamentosR_files/figure-html/fig-entorno-matrices-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-entorno-matrices-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.20: Matrices en el entorno, con el tipo de sus elementos
@@ -1490,7 +1502,7 @@ Figura&nbsp;2.20: Matrices en el entorno, con el tipo de sus elementos
 <div id="fig-entorno-lista" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-lista-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-entorno-lista-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="617" alt="Panel de entorno con el objeto mi_lista y sus tres elementos: un vector numérico de cinco números, un vector de cinco letras y una matriz de tres filas y tres columnas." src="fundamentosR_files/figure-html/fig-entorno-lista-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-entorno-lista-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.21: Lista en el entorno, con un vector numérico, uno de texto y una matriz
@@ -1524,7 +1536,7 @@ Figura&nbsp;2.21: Lista en el entorno, con un vector numérico, uno de texto y u
 <div id="fig-entorno-factores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-factores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-entorno-factores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="437" alt="Panel de entorno con dos factores de tres niveles: preferencias_politicas, sin orden, y temperaturas, con los niveles ordenados desde baja." src="fundamentosR_files/figure-html/fig-entorno-factores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-entorno-factores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.22: Factores en el entorno, con sus niveles
@@ -1565,7 +1577,7 @@ Figura&nbsp;2.22: Factores en el entorno, con sus niveles
 <div id="fig-entorno-dataframe" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entorno-dataframe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-entorno-dataframe-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
+<img loading="lazy" width="2244" height="617" alt="Panel de entorno con el objeto datos, de 5 observaciones y 3 variables: numeros, de tipo num, letras, de tipo chr, y temperaturas, un factor ordenado." src="fundamentosR_files/figure-html/fig-entorno-dataframe-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-fig-pos="H">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-entorno-dataframe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.23: Data frame en el entorno, con el tipo de cada columna
@@ -1652,7 +1664,7 @@ Figura&nbsp;2.23: Data frame en el entorno, con el tipo de cada columna
 <div id="fig-suma-vectores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-suma-vectores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-suma-vectores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1099" alt="Dos sumas con el vector 2, 4, 6, 3, 9, 12. Al sumarle 1, el número se repite en cada posición. Al sumarle otro vector de seis números, se suman las posiciones iguales." src="fundamentosR_files/figure-html/fig-suma-vectores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-suma-vectores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.24: Suma de un vector con un número y con otro vector
@@ -1729,7 +1741,7 @@ Figura&nbsp;2.24: Suma de un vector con un número y con otro vector
 <div id="fig-contar-condicion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-contar-condicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-contar-condicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="605" alt="Cada elemento del vector 2, 4, 6, 3, 9, 12 se compara con 3. Los que son mayores dan TRUE, que vale 1, y los demás dan FALSE, que vale 0. La suma es 4 elementos." src="fundamentosR_files/figure-html/fig-contar-condicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-contar-condicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.25: Conteo de los elementos mayores que 3
@@ -1792,7 +1804,7 @@ Figura&nbsp;2.25: Conteo de los elementos mayores que 3
 <div id="fig-seleccion-posicion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-seleccion-posicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-seleccion-posicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="852" alt="Tres selecciones del vector 2, 4, 6, 3, 9, 12. La posición 3 devuelve 6. Las posiciones 1 y 4 devuelven 2 y 3. Las posiciones de la 2 a la 5 devuelven 4, 6, 3 y 9." src="fundamentosR_files/figure-html/fig-seleccion-posicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-seleccion-posicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.26: Selección de elementos por su posición
@@ -1823,7 +1835,7 @@ Figura&nbsp;2.26: Selección de elementos por su posición
 <div id="fig-seleccion-condicion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-seleccion-condicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-seleccion-condicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="740" alt="Los elementos del vector 2, 4, 6, 3, 9, 12 se comparan con la condición mayor que 10. Solo el 12 da TRUE, y es el único que se selecciona." src="fundamentosR_files/figure-html/fig-seleccion-condicion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-seleccion-condicion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.27: Selección de elementos con una condición: quedan los que tienen TRUE
@@ -1880,7 +1892,7 @@ Figura&nbsp;2.27: Selección de elementos con una condición: quedan los que tie
 <div id="fig-condiciones-y-o" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-condiciones-y-o-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentosR_files/figure-html/fig-condiciones-y-o-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1032" alt="Dos rectas con los números 2, 3, 4, 6, 9 y 12. Con &amp;, mayor que 5 y menor que 10, se seleccionan 6 y 9, que están entre los dos límites. Con |, menor que 5 o mayor que 10, se seleccionan 2, 3, 4 y 12, que están fuera de ellos." src="fundamentosR_files/figure-html/fig-condiciones-y-o-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-condiciones-y-o-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2.28: Elementos que cumplen las condiciones con <code>&amp;</code> y con <code>|</code>
@@ -2052,7 +2064,7 @@ Figura&nbsp;2.28: Elementos que cumplen las condiciones con <code>&amp;</code> y
 <p>En el capítulo 4 veremos cómo interpretar este resumen. Por ahora, Flor escribe en su cuaderno: “De las 1194 personas que respondieron, 60 (5.0%) confían algo o mucho en el Congreso y 842 (70.5%) no confían nada”.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/flor/flor-poder-de-r.png" class="img-fluid figure-img" style="width:80.0%"></p>
+<p><img loading="lazy" width="1200" height="1200" alt="Flor camina con lentes oscuros y un abrigo largo, entre letras griegas que pasan a su alrededor." src="images/web/flor/flor-poder-de-r.webp" class="img-fluid figure-img" style="width:80.0%"></p>
 <figcaption>Saber R te da poder</figcaption>
 </figure>
 </div>
@@ -2067,7 +2079,7 @@ Figura&nbsp;2.28: Elementos que cumplen las condiciones con <code>&amp;</code> y
 </section>
 <section id="ejercicios" class="level2" data-number="2.11">
 <h2 data-number="2.11" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">2.11</span> Ejercicios</h2>
-<p>Las respuestas explicadas están en el solucionario, al final del libro. En los ejercicios de código, piensa primero el resultado y después ejecútalo en RStudio o Positron.</p>
+<p>Las respuestas explicadas están en el <a href="solucionario.html#capítulo-2-fundamentos-de-r">solucionario</a>, al final del libro. En los ejercicios de código, piensa primero el resultado y después ejecútalo en RStudio o Positron.</p>
 <div class="nivel nivel-comprension">
 <span>Comprensión</span><span class="nivel-rango">Ejercicios 1 a 5</span>
 </div>
@@ -2278,11 +2290,44 @@ DataCamp. 2023. <em>All About R: A Popular Language for Data Science</em>. <a hr
       add(doc) {
         if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
         // El texto de una sección empieza con su título, que el resultado ya muestra
-        const { section, text } = doc;
+        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+        // está al inicio del texto anterior
+        let { section, text } = doc;
+        if (!doc.href.includes("#")) {
+          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+          section = this.primero;
+          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+        } else if (!section && this.primero) {
+          section = this.primero;
+          doc = { ...doc, section };
+        }
+        text = doc.text;
         super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
-        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+        if (typeof consulta !== "string") return super.search(consulta, opciones);
+        // Primero, el apartado que explica el término: lo lleva en el título o lo
+        // menciona varias veces, en el orden del libro. Al final, resúmenes,
+        // ejercicios y respuestas
+        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+        const termino = simple(consulta).trim();
+        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+        const puntaje = ({ item }) => {
+          const { title = "", section = "", text = "" } = item;
+          const menciones = simple(text).match(palabra)?.length ?? 0;
+          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+        };
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+          .map((resultado) => [puntaje(resultado), resultado])
+          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+          .slice(0, opciones?.limit)
+          .map(([, resultado]) => resultado);
       }
     };
   }
@@ -2489,6 +2534,158 @@ DataCamp. 2023. <em>All About R: A Popular Language for Data Science</em>. <a hr
     window.MathJax?.startup?.promise?.then(ajustar);
   });
   celular.addEventListener("change", ajustar);
+})();
+</script>
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">

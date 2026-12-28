@@ -8,6 +8,18 @@
 
 
 <title>1&nbsp; Fundamentos de la estadística – R para el análisis de datos</title>
+<meta name="description" content="Definición de datos, tipos de variables, variabilidad y técnicas de muestreo.">
+<link rel="canonical" href="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/fundamentos.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="R para el análisis de datos">
+<meta property="og:title" content="Fundamentos de la estadística, R para el análisis de datos">
+<meta property="og:description" content="Definición de datos, tipos de variables, variabilidad y técnicas de muestreo.">
+<meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/fundamentos.html">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -67,23 +79,24 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-4.0.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-4.0.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -333,7 +346,7 @@ div.csl-indent {
 <p>Ella y su investigación nos acompañarán a lo largo del libro. Flor irá incorporando los contenidos que vayamos abordando en cada capítulo. Como todos nosotros, puede que cometa errores, pero esos errores le servirán para entender mejor sus datos y llegar, al final del libro, a una respuesta para su pregunta. En sus casos verás algunos conceptos en <strong>MAYÚSCULAS</strong>: son los más importantes del capítulo, para que los recuerdes.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/flor/flor-bienvenida.png" class="img-fluid figure-img" style="width:80.0%"></p>
+<p><img loading="lazy" width="1200" height="1200" alt="Flor saluda con la mano, apoyada en un escritorio con una computadora y una pila de libros." src="images/web/flor/flor-bienvenida.webp" class="img-fluid figure-img" style="width:80.0%"></p>
 <figcaption>Flor te da la bienvenida</figcaption>
 </figure>
 </div>
@@ -348,7 +361,7 @@ div.csl-indent {
 <div id="fig-etapas-estudio" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-etapas-estudio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-etapas-estudio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Tres etapas unidas por flechas. En el diseño se seleccionan 5 personas de 20. En la descripción, un gráfico de barras muestra que el 60% está a favor y el 40% en contra. En la inferencia se estima que cerca del 60% de las 20 personas está a favor." src="fundamentos_files/figure-html/fig-etapas-estudio-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-etapas-estudio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.1: Diseño, descripción e inferencia en una encuesta (datos de ejemplo)
@@ -384,7 +397,7 @@ Figura&nbsp;1.1: Diseño, descripción e inferencia en una encuesta (datos de ej
 <div id="fig-observacion-lima" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-observacion-lima-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-observacion-lima-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1032" alt="Tabla de seis personas con su edad, su distrito y sus horas en transporte público. La primera fila está marcada como observación y la columna de horas en transporte público, como variable." src="fundamentos_files/figure-html/fig-observacion-lima-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-observacion-lima-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.2: Observación y variable en un conjunto de datos de Lima
@@ -440,7 +453,7 @@ Figura&nbsp;1.2: Observación y variable en un conjunto de datos de Lima
 <div id="fig-tipos-variables" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-tipos-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-tipos-variables-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1346" alt="Esquema que divide las variables en numéricas y categóricas. Las numéricas son continuas, como el ingreso de un hogar, o discretas, como los delitos en una ciudad. Las categóricas son nominales, como la nacionalidad, binarias, como una respuesta de sí o no, u ordinales, como el nivel educativo." src="fundamentos_files/figure-html/fig-tipos-variables-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tipos-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.3: Tipos de variables, con un ejemplo de cada uno
@@ -462,7 +475,7 @@ Figura&nbsp;1.3: Tipos de variables, con un ejemplo de cada uno
 <div id="fig-sesgo-seleccion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-sesgo-seleccion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-sesgo-seleccion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="964" alt="Las nueve personas de la muestra rodean la estación. Las personas de la periferia, que son más, quedan sin encuestar." src="fundamentos_files/figure-html/fig-sesgo-seleccion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sesgo-seleccion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.4: Muestra sesgada: solo personas que viven cerca de la estación
@@ -477,7 +490,7 @@ Figura&nbsp;1.4: Muestra sesgada: solo personas que viven cerca de la estación
 <div id="fig-poblacion-muestra" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-poblacion-muestra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-poblacion-muestra-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1032" alt="De una población con 60% de adultos jóvenes y 40% de adultos mayores se seleccionan 10 personas al azar. La muestra tiene los mismos porcentajes, y su resultado se generaliza a la población." src="fundamentos_files/figure-html/fig-poblacion-muestra-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-poblacion-muestra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.5: Una muestra al azar que conserva la composición de la población
@@ -498,7 +511,7 @@ Figura&nbsp;1.5: Una muestra al azar que conserva la composición de la poblaci�
 <div id="fig-muestreo-simple" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestreo-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-muestreo-simple-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="740" alt="32 personas en cuatro filas. Las 8 seleccionadas están repartidas sin ningún orden." src="fundamentos_files/figure-html/fig-muestreo-simple-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.6: Muestreo aleatorio simple: 8 personas elegidas al azar entre 32
@@ -513,7 +526,7 @@ Figura&nbsp;1.6: Muestreo aleatorio simple: 8 personas elegidas al azar entre 32
 <div id="fig-muestreo-estratificado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestreo-estratificado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-muestreo-estratificado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="987" alt="Tres estratos según el nivel educativo. Se seleccionan 3 de 9 personas con primaria, 5 de 15 con secundaria y 4 de 12 con educación superior." src="fundamentos_files/figure-html/fig-muestreo-estratificado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-estratificado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.7: Muestreo estratificado: selección al azar de un tercio de cada estrato
@@ -524,15 +537,11 @@ Figura&nbsp;1.7: Muestreo estratificado: selección al azar de un tercio de cada
 </div></li>
 <li><p><strong>Sistemático:</strong> Se selecciona cada “k-ésimo” individuo de una lista organizada. Por ejemplo, en una encuesta sobre hábitos de consumo en mercados locales, se obtiene una lista de 1,000 comerciantes registrados. Se decide seleccionar a cada décimo comerciante de la lista (k=10), comenzando por un número inicial que se elige al azar. Este método es práctico, especialmente cuando se trabaja con grandes poblaciones.</p>
 <div class="cell" data-layout-align="center">
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in geom_label(data = tramos, aes(x = x + 0.81 * 2, y = y + 0.42,
-: Ignoring unknown parameters: `linewidth`</code></pre>
-</div>
 <div class="cell-output-display">
 <div id="fig-muestreo-sistematico" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestreo-sistematico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-muestreo-sistematico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Lista de 24 personas numeradas. El inicio al azar es la persona 2, y desde ella se selecciona una cada cuatro: 6, 10, 14, 18 y 22." src="fundamentos_files/figure-html/fig-muestreo-sistematico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-sistematico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.8: Muestreo sistemático: una de cada cuatro personas de la lista (k = 4), desde un inicio al azar
@@ -547,7 +556,7 @@ Figura&nbsp;1.8: Muestreo sistemático: una de cada cuatro personas de la lista 
 <div id="fig-muestreo-conglomerados" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestreo-conglomerados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-muestreo-conglomerados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Seis distritos con ocho habitantes cada uno. En los distritos 1, 5 y 6 están seleccionadas todas las personas, y en los distritos 2, 3 y 4, ninguna." src="fundamentos_files/figure-html/fig-muestreo-conglomerados-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-conglomerados-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.9: Muestreo por conglomerados: tres distritos elegidos al azar, con todos sus habitantes
@@ -566,7 +575,7 @@ Figura&nbsp;1.9: Muestreo por conglomerados: tres distritos elegidos al azar, co
 <div id="fig-muestreo-conveniencia" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestreo-conveniencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-muestreo-conveniencia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="897" alt="Un distrito con el mercado en el centro. Las seis personas seleccionadas están en el mercado, y no hay ninguna del resto del distrito." src="fundamentos_files/figure-html/fig-muestreo-conveniencia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-conveniencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.10: Muestreo por conveniencia: solo participan personas que están en el mercado
@@ -581,7 +590,7 @@ Figura&nbsp;1.10: Muestreo por conveniencia: solo participan personas que están
 <div id="fig-muestreo-intencional" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-muestreo-intencional-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-muestreo-intencional-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="875" alt="32 personas en cuatro filas. Las seis que tienen el rótulo de líder están seleccionadas." src="fundamentos_files/figure-html/fig-muestreo-intencional-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-muestreo-intencional-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.11: Muestreo intencional: seis líderes comunitarios
@@ -592,7 +601,7 @@ Figura&nbsp;1.11: Muestreo intencional: seis líderes comunitarios
 </div></li>
 </ul>
 <p>En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real. Empieza con el muestreo aleatorio simple y 60 personas. Luego cambia al muestreo por conveniencia y sube la muestra a 120. ¿Crees que con el doble de personas se corrige el error?</p>
-<section class="datafora" id="datafora-muestreo" data-sim="muestreo" data-titulo="Métodos de muestreo" data-resultados="[[&quot;Aleatorio simple, 60 personas&quot;,&quot;&quot;],[&quot;Por conveniencia, 120 personas&quot;,&quot;?metodo=conveniencia&amp;n=120&quot;]]"><p>Datáfora interactiva: Métodos de muestreo. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-muestreo" data-sim="muestreo" data-titulo="Métodos de muestreo" data-resultados="[[&quot;Aleatorio simple, 60 personas&quot;,&quot;&quot;],[&quot;Por conveniencia, 120 personas&quot;,&quot;?metodo=conveniencia&amp;n=120&quot;]]"><p>Datáfora interactiva: Métodos de muestreo. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con 60 personas, el muestreo aleatorio simple se aleja en promedio unos 5 puntos porcentuales del valor real. El muestreo por conveniencia se aleja más de 20, incluso con 120 personas, porque todas viven cerca de la misma plaza. <strong>Una muestra más grande no corrige una mala selección</strong>, y al final del capítulo Flor tendrá que decidir justamente sobre esto.</p>
 </section>
 <section id="comparación-de-métodos-de-muestreo" class="level3" data-number="1.4.2">
@@ -687,7 +696,7 @@ Tabla&nbsp;1.1: Métodos de muestreo, ventajas y limitaciones
 <div id="fig-descriptiva-inferencial" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-descriptiva-inferencial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="fundamentos_files/figure-html/fig-descriptiva-inferencial-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1054" alt="Dos paneles. La estadística descriptiva resume la muestra: el 60% de las personas encuestadas apoya la política. La estadística inferencial estima la población: entre el 57% y el 63% apoyaría la política." src="fundamentos_files/figure-html/fig-descriptiva-inferencial-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-descriptiva-inferencial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1.12: La misma encuesta, descrita y generalizada a la población
@@ -807,11 +816,11 @@ Tabla&nbsp;1.3: Variables del estudio de Flor
 <p>Luego tenemos <strong>datos y variables</strong>. Los datos se agrupan en unidades de observación y cada registro de observación tiene valores de variables. Estas variables pueden ser numéricas o categóricas, y su clasificación afecta la manera en que se analizan.</p>
 <p>La <strong>Estadística Descriptiva</strong> ayuda a describir las características básicas de los datos, resaltando el patrón y las tendencias en los datos mediante las tablas, gráficos y medidas que resumen los datos.</p>
 <p>La <strong>Estadística Inferencial</strong> generaliza los hallazgos de la muestra a la población utilizando principios de probabilidad y haciendo uso de intervalos de confianza, pruebas de hipótesis y modelos de relación entre las variables.</p>
-<p><strong>Simulación del capítulo:</strong> <a href="fundamentos.html#datafora-muestreo"><em>Métodos de muestreo</em></a>.</p>
+<p><strong>Gráfico interactivo del capítulo:</strong> <a href="fundamentos.html#datafora-muestreo"><em>Métodos de muestreo</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="1.8">
 <h2 data-number="1.8" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">1.8</span> Ejercicios</h2>
-<p>Las respuestas explicadas están en el solucionario, al final del libro.</p>
+<p>Las respuestas explicadas están en el <a href="solucionario.html#capítulo-1-fundamentos-de-la-estadística">solucionario</a>, al final del libro.</p>
 <div class="nivel nivel-comprension">
 <span>Comprensión</span><span class="nivel-rango">Ejercicios 1 a 5</span>
 </div>
@@ -1090,11 +1099,44 @@ Ragin, Charles C. 2007. <em>Construcción de la investigación social: Introducc
       add(doc) {
         if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
         // El texto de una sección empieza con su título, que el resultado ya muestra
-        const { section, text } = doc;
+        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+        // está al inicio del texto anterior
+        let { section, text } = doc;
+        if (!doc.href.includes("#")) {
+          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+          section = this.primero;
+          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+        } else if (!section && this.primero) {
+          section = this.primero;
+          doc = { ...doc, section };
+        }
+        text = doc.text;
         super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
-        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+        if (typeof consulta !== "string") return super.search(consulta, opciones);
+        // Primero, el apartado que explica el término: lo lleva en el título o lo
+        // menciona varias veces, en el orden del libro. Al final, resúmenes,
+        // ejercicios y respuestas
+        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+        const termino = simple(consulta).trim();
+        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+        const puntaje = ({ item }) => {
+          const { title = "", section = "", text = "" } = item;
+          const menciones = simple(text).match(palabra)?.length ?? 0;
+          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+        };
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+          .map((resultado) => [puntaje(resultado), resultado])
+          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+          .slice(0, opciones?.limit)
+          .map(([, resultado]) => resultado);
       }
     };
   }
@@ -1301,6 +1343,158 @@ Ragin, Charles C. 2007. <em>Construcción de la investigación social: Introducc
     window.MathJax?.startup?.promise?.then(ajustar);
   });
   celular.addEventListener("change", ajustar);
+})();
+</script>
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">

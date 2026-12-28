@@ -8,6 +8,18 @@
 
 
 <title>4&nbsp; Estadística descriptiva – R para el análisis de datos</title>
+<meta name="description" content="Tendencia central, dispersión, posición, forma y análisis exploratorio.">
+<link rel="canonical" href="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/statdesc.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="R para el análisis de datos">
+<meta property="og:title" content="Estadística descriptiva, R para el análisis de datos">
+<meta property="og:description" content="Tendencia central, dispersión, posición, forma y análisis exploratorio.">
+<meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/statdesc.html">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -102,23 +114,24 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7c016338c5d01e3f39a788bb09f27e00.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-3.5.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/sim-modelo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/datafora.js"></script>
-<script src="site_libs/quarto-contrib/datafora-3.5.0/resultados.js"></script>
-<link href="site_libs/quarto-contrib/datafora-3.5.0/datafora.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/datafora-3.5.0/resultados.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
+<script src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
+<link href="site_libs/quarto-contrib/datafora-4.0.0/datafora.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-4.0.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -395,7 +408,7 @@ window.Quarto = {
 <p>Flor ya preparó su base y sabe que 60 de las 1194 personas que respondieron (5.0%) confían algo o mucho en el Congreso. El número por sí solo no le dice si es un caso particular o si los peruanos desconfían de todas sus instituciones. Tampoco le dice en qué se diferencian esas 60 personas de las demás. En este capítulo aprenderemos a resumir, representar y relacionar variables, y al final Flor responderá las dos preguntas para su muestra.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/flor/flor-estadistica-descriptiva.png" class="img-fluid figure-img" style="width:95.0%"></p>
+<p><img loading="lazy" width="1200" height="506" alt="Flor está sentada sobre una máquina. Por la izquierda entran líneas enredadas de varios colores y por la derecha salen convertidas en curvas ordenadas." src="images/web/flor/flor-estadistica-descriptiva.webp" class="img-fluid figure-img" style="width:95.0%"></p>
 <figcaption>La estadística descriptiva nos permite encontrar orden en nuestros datos</figcaption>
 </figure>
 </div>
@@ -461,7 +474,7 @@ window.Quarto = {
 <div id="fig-media" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1166" alt="Histograma apoyado en un punto de equilibrio, en la media de 67.0 años. A la izquierda quedan 57 países, que suman 742 años de distancia. A la derecha quedan 85 países, que suman la misma distancia." src="statdesc_files/figure-html/fig-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.1: La media como punto de equilibrio de la esperanza de vida, 2007
@@ -486,7 +499,7 @@ Figura&nbsp;4.1: La media como punto de equilibrio de la esperanza de vida, 2007
 <div id="fig-mediana" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mediana-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-mediana-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1077" alt="El mismo histograma dividido en la mediana, 71.9 años. A cada lado quedan 71 países, el 50% de los datos." src="statdesc_files/figure-html/fig-mediana-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mediana-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.2: La mediana como división de los países en dos mitades, 2007
@@ -504,7 +517,7 @@ Figura&nbsp;4.2: La mediana como división de los países en dos mitades, 2007
 <div id="fig-media-mediana" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-media-mediana-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-media-mediana-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1077" alt="Histograma con más países en los valores altos. La media, 67.0, está a la izquierda de la mediana, 71.9, porque los países con menor esperanza de vida la llevan hacia ese lado." src="statdesc_files/figure-html/fig-media-mediana-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-media-mediana-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.3: Posición de la media y de la mediana en una distribución asimétrica
@@ -519,7 +532,7 @@ Figura&nbsp;4.3: Posición de la media y de la mediana en una distribución asim
 <div id="fig-atipico" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-atipico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-atipico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Dos gráficos de barras con siete ingresos. Sin valor atípico, la media y la mediana son 1600. Cuando el ingreso más alto pasa a cerca de 9000, la media sube a 2571 y la mediana sigue en 1600." src="statdesc_files/figure-html/fig-atipico-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-atipico-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.4: Efecto de un valor atípico en la media y la mediana del ingreso de siete personas (datos de ejemplo)
@@ -536,7 +549,7 @@ Figura&nbsp;4.4: Efecto de un valor atípico en la media y la mediana del ingres
 <div id="fig-escala" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-escala-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-escala-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1088" alt="Respuestas en una escala de 1, muy insatisfecho, a 4, muy satisfecho. La mayoría de las figuras está en 1. La mediana es 1 y la media, 1.65." src="statdesc_files/figure-html/fig-escala-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-escala-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.5: Media y mediana de 1000 respuestas. Cada figura representa a 50 personas
@@ -603,7 +616,7 @@ Figura&nbsp;4.5: Media y mediana de 1000 respuestas. Cada figura representa a 50
 <div id="fig-distancia-media" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-distancia-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-distancia-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1682" alt="Los países están ordenados de menor a mayor esperanza de vida. Una línea horizontal une a cada uno con la media, de 67 años. Las líneas más largas son las de los países con menor esperanza de vida." src="statdesc_files/figure-html/fig-distancia-media-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-distancia-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.6: Distancia de cada país a la media mundial, 2007
@@ -619,7 +632,7 @@ Figura&nbsp;4.6: Distancia de cada país a la media mundial, 2007
 <div id="fig-desviaciones-cuadrado" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-desviaciones-cuadrado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-desviaciones-cuadrado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1929" alt="Cuatro países con su distancia a la media de 67.0 y un cuadrado con ese lado. Chile: 11.5 y 133.3. Haití: menos 6.1 y 37.1. Perú: 4.4 y 19.5. Bolivia: menos 1.5 y 2.1." src="statdesc_files/figure-html/fig-desviaciones-cuadrado-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-desviaciones-cuadrado-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.7: Desviación respecto a la media y su cuadrado en cuatro países, 2007
@@ -664,7 +677,7 @@ Figura&nbsp;4.7: Desviación respecto a la media y su cuadrado en cuatro países
 <div id="fig-desviacion-estandar" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-desviacion-estandar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-desviacion-estandar-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1234" alt="Histograma con una franja que va de 12.1 años por debajo de la media, 67.0, a 12.1 años por encima. Dentro de la franja están 90 de los 142 países, el 63%." src="statdesc_files/figure-html/fig-desviacion-estandar-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-desviacion-estandar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.8: Países a menos de una desviación estándar de la media, 2007
@@ -675,7 +688,7 @@ Figura&nbsp;4.8: Países a menos de una desviación estándar de la media, 2007
 </div>
 <p>La desviación estándar junto con la media y la mediana son las medidas más útiles y utilizadas para variables numéricas en el análisis estadístico. Seguiremos viéndolas en contextos más complejos en el transcurso del libro.</p>
 <p>En la siguiente simulación puedes cambiar el ingreso de cada persona y ver cómo se mueven la media, la mediana y la desviación estándar. Son las siete personas de la <a href="#fig-atipico" class="quarto-xref">Figura&nbsp;<span>4.4</span></a>. Lleva el ingreso de la persona 7 de 2200 a 9000 soles y fíjate en cuál de las tres medidas se queda en su lugar.</p>
-<section class="datafora" id="datafora-centro-dispersion" data-sim="centro-dispersion" data-titulo="Media, mediana y desviación estándar" data-resultados="[[&quot;Ingreso de la persona 7: 2200&quot;,&quot;&quot;],[&quot;Ingreso de la persona 7: 9000&quot;,&quot;?x7=9000&quot;]]"><p>Datáfora interactiva: Media, mediana y desviación estándar. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-centro-dispersion" data-sim="centro-dispersion" data-titulo="Media, mediana y desviación estándar" data-resultados="[[&quot;Ingreso de la persona 7: 2200&quot;,&quot;&quot;],[&quot;Ingreso de la persona 7: 9000&quot;,&quot;?x7=9000&quot;]]"><p>Datáfora interactiva: Media, mediana y desviación estándar. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>La mediana sigue en 1600 soles. La media sube a 2571 y la desviación estándar pasa de 432 a 2855 soles, más que la propia media. Una sola persona basta para cambiar las dos, porque ambas usan el valor de todas. Cuando hay valores atípicos necesitamos medidas de dispersión que, como la mediana, dependan del orden de los datos. Las veremos a continuación.</p>
 </section>
 <section id="medidas-de-posición" class="level3" data-number="4.1.3">
@@ -688,7 +701,7 @@ Figura&nbsp;4.8: Países a menos de una desviación estándar de la media, 2007
 <div id="fig-cuartiles" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cuartiles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-cuartiles-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="807" alt="20 puntos en una recta. Los cuartiles Q1, Q2 y Q3 los separan en cuatro grupos con el 25% de los datos cada uno. Entre Q1 y Q3 está el 50% central." src="statdesc_files/figure-html/fig-cuartiles-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cuartiles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.9: División de 20 datos ordenados en cuatro grupos iguales
@@ -726,7 +739,7 @@ Figura&nbsp;4.9: División de 20 datos ordenados en cuatro grupos iguales
 <div id="fig-percentil" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-percentil-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-percentil-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="920" alt="Puntos apilados según la esperanza de vida de cada país. Una línea cerca de los 80 años separa el 90% de los países, a la izquierda, del 10% con los valores más altos." src="statdesc_files/figure-html/fig-percentil-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-percentil-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.10: Percentil 90 de la esperanza de vida, 2007. Cada punto es un país
@@ -750,7 +763,7 @@ Figura&nbsp;4.10: Percentil 90 de la esperanza de vida, 2007. Cada punto es un p
 <div id="fig-rango-iqr" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rango-iqr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-rango-iqr-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="931" alt="Dos rectas con diez datos. Sin valor atípico, el rango es 14 y el rango intercuartílico, 7. Con un valor atípico, el rango sube a 36 y el rango intercuartílico sigue en 7." src="statdesc_files/figure-html/fig-rango-iqr-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rango-iqr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.11: Rango y rango intercuartílico (IQR) sin y con un valor atípico (datos de ejemplo)
@@ -770,7 +783,7 @@ Figura&nbsp;4.11: Rango y rango intercuartílico (IQR) sin y con un valor atípi
 <div id="fig-colas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-colas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-colas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="942" alt="Curva en forma de campana con la media en el centro. Los extremos izquierdo y derecho están sombreados y rotulados como cola izquierda y cola derecha." src="statdesc_files/figure-html/fig-colas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-colas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.12: Colas de una distribución simétrica
@@ -785,7 +798,7 @@ Figura&nbsp;4.12: Colas de una distribución simétrica
 <div id="fig-asimetria" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-asimetria-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-asimetria-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1032" alt="Tres curvas. Con asimetría negativa, la cola va hacia la izquierda y el orden es media, mediana y moda. Con asimetría nula, las tres coinciden en el centro. Con asimetría positiva, la cola va hacia la derecha y el orden es moda, mediana y media." src="statdesc_files/figure-html/fig-asimetria-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-asimetria-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.13: Posición de la media, la mediana y la moda según la asimetría
@@ -818,7 +831,7 @@ Figura&nbsp;4.13: Posición de la media, la mediana y la moda según la asimetr�
 <div id="fig-densidad" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-densidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-densidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Curva de densidad casi plana entre los 45 y los 65 años, que luego sube hasta un máximo cerca de los 75." src="statdesc_files/figure-html/fig-densidad-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-densidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.14: Densidad de la esperanza de vida, 2007
@@ -834,7 +847,7 @@ Figura&nbsp;4.14: Densidad de la esperanza de vida, 2007
 <div id="fig-curtosis" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-curtosis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-curtosis-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1234" alt="Tres curvas centradas en el mismo valor. La de curtosis alta tiene un pico agudo y colas más largas. La de curtosis baja es más achatada y termina antes. La normal está entre ambas." src="statdesc_files/figure-html/fig-curtosis-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-curtosis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.15: Tres distribuciones con la misma media y desviación estándar, y distinta curtosis
@@ -858,7 +871,7 @@ Figura&nbsp;4.15: Tres distribuciones con la misma media y desviación estándar
 <p>El valor de <strong>curtosis</strong> de <code>lifeExp</code> es <strong>2.16</strong> lo que indica que es <strong>platicúrtica</strong>, es decir, más <strong>plana</strong> que una distribución normal, con colas más cortas y menos valores extremos.</p>
 <p>Ambas medidas de forma, asimetría y curtosis, nos ayudan a entender mejor la forma de la distribución y a identificar posibles anomalías o valores extremos que no serían evidentes solo con las medidas de tendencia central y dispersión.</p>
 <p>En la siguiente simulación está la esperanza de vida de los 142 países. Mueve el <em>Caso agregado</em> hasta 6, es decir, a 6 desviaciones estándar por encima de la media, como ocurriría con un error de registro. Observa la asimetría y la curtosis. Después regrésalo a 0 y elige los datos de <em>Dos grupos separados</em>.</p>
-<section class="datafora" id="datafora-forma-distribucion" data-sim="forma-distribucion" data-titulo="Asimetría y curtosis" data-resultados="[[&quot;Los 142 países&quot;,&quot;&quot;],[&quot;Con un caso a 6 desviaciones estándar&quot;,&quot;?extra=6&quot;]]"><p>Datáfora interactiva: Asimetría y curtosis. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-forma-distribucion" data-sim="forma-distribucion" data-titulo="Asimetría y curtosis" data-resultados="[[&quot;Los 142 países&quot;,&quot;&quot;],[&quot;Con un caso a 6 desviaciones estándar&quot;,&quot;?extra=6&quot;]]"><p>Datáfora interactiva: Asimetría y curtosis. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Un solo caso entre 143 cambia la asimetría de -0.68 a 0.49 y la curtosis de 2.16 a 7.17. <strong>La curtosis depende sobre todo de los casos más alejados de la media</strong>, y por eso un valor alto es un motivo para revisar los valores atípicos. En los dos grupos separados la asimetría es 0, igual que en una distribución normal, aunque la forma es muy distinta. Un número no reemplaza al gráfico: conviene mirar ambos.</p>
 </section>
 </section>
@@ -935,7 +948,7 @@ Figura&nbsp;4.15: Tres distribuciones con la misma media y desviación estándar
 <div id="fig-frecuencias" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-frecuencias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-frecuencias-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1021" alt="Tres grupos de puntos. El nivel bajo tiene 52 países, el 37%. El nivel medio tiene 77, el 54%, y es la moda. El nivel alto tiene 13, el 9%." src="statdesc_files/figure-html/fig-frecuencias-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-frecuencias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.16: Frecuencia, proporción y moda del nivel de esperanza de vida, 2007. Cada punto es un país
@@ -969,7 +982,7 @@ Figura&nbsp;4.16: Frecuencia, proporción y moda del nivel de esperanza de vida,
 <div id="fig-histograma-5" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-histograma-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-histograma-5-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1077" alt="Histograma con barras de cerca de 11 países entre los 45 y los 65 años, y las más altas, de 32, entre los 72.5 y los 82.5." src="statdesc_files/figure-html/fig-histograma-5-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-histograma-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.17: Distribución de la esperanza de vida en intervalos de 5 años, 2007
@@ -999,7 +1012,7 @@ Figura&nbsp;4.17: Distribución de la esperanza de vida en intervalos de 5 años
 <div id="fig-histograma-binwidth-1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-histograma-binwidth-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-histograma-binwidth-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-histograma-binwidth">
+<img loading="lazy" width="1320" height="990" alt="Histograma de cinco barras anchas. Se ve la forma general, con las dos más altas a la derecha." src="statdesc_files/figure-html/fig-histograma-binwidth-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-histograma-binwidth">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-histograma-binwidth-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (a) Intervalos de 10 años
@@ -1011,7 +1024,7 @@ Figura&nbsp;4.17: Distribución de la esperanza de vida en intervalos de 5 años
 <div id="fig-histograma-binwidth-2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-histograma-binwidth-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-histograma-binwidth-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-histograma-binwidth">
+<img loading="lazy" width="1320" height="990" alt="Histograma de barras delgadas y de altura irregular, con dos picos cerca de los 72 y los 80 años." src="statdesc_files/figure-html/fig-histograma-binwidth-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-histograma-binwidth">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-histograma-binwidth-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (b) Intervalos de 2 años
@@ -1033,7 +1046,7 @@ Figura&nbsp;4.18: La misma distribución con dos anchos de intervalo
 <div id="fig-partes-caja" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-partes-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-partes-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Arriba, 20 datos en una recta. Abajo, su diagrama de caja. Los bordes de la caja son Q1 y Q3, y la línea interior, la mediana. Cada bigote llega al dato más lejano dentro de 1.5 veces el rango intercuartílico. Un punto separado marca el valor atípico." src="statdesc_files/figure-html/fig-partes-caja-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-partes-caja-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.19: Diagrama de caja de 20 datos y sus partes
@@ -1065,7 +1078,7 @@ Figura&nbsp;4.19: Diagrama de caja de 20 datos y sus partes
 <div id="fig-caja-mundo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-caja-mundo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-caja-mundo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="673" alt="Diagrama de caja horizontal. La caja va de 57 a 76 años aproximadamente, con la mediana cerca de 72. Los bigotes llegan hasta 40 y 83 años." src="statdesc_files/figure-html/fig-caja-mundo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-caja-mundo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.20: Distribución de la esperanza de vida en el mundo, 2007
@@ -1087,7 +1100,7 @@ Figura&nbsp;4.20: Distribución de la esperanza de vida en el mundo, 2007
 <div id="fig-caja-continentes" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-caja-continentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-caja-continentes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Cinco diagramas de caja horizontales. África tiene la mediana más baja, cerca de 53 años, y una caja amplia. En Asia y América la mediana está cerca de 72, con un valor atípico bajo en cada una. Europa y Oceanía tienen las más altas y cajas más angostas." src="statdesc_files/figure-html/fig-caja-continentes-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-caja-continentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.21: Distribución de la esperanza de vida por continente, 2007
@@ -1097,7 +1110,7 @@ Figura&nbsp;4.21: Distribución de la esperanza de vida por continente, 2007
 </div>
 </div>
 <p>En la siguiente simulación puedes cambiar el ancho de los intervalos y comparar el histograma con el diagrama de caja de los mismos datos. Empieza con los intervalos de 5 años de la <a href="#fig-histograma-5" class="quarto-xref">Figura&nbsp;<span>4.17</span></a>, prueba con 1 y con 20, y observa qué pasa con la caja.</p>
-<section class="datafora" id="datafora-histograma" data-sim="histograma" data-titulo="Histograma y diagrama de caja" data-resultados="[[&quot;Intervalos de 1 año&quot;,&quot;?ancho=1&quot;],[&quot;Intervalos de 20 años&quot;,&quot;?ancho=20&quot;]]"><p>Datáfora interactiva: Histograma y diagrama de caja. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-histograma" data-sim="histograma" data-titulo="Histograma y diagrama de caja" data-resultados="[[&quot;Intervalos de 1 año&quot;,&quot;?ancho=1&quot;],[&quot;Intervalos de 20 años&quot;,&quot;?ancho=20&quot;]]"><p>Datáfora interactiva: Histograma y diagrama de caja. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Con intervalos de un año aparecen subidas y bajadas que dependen de unos pocos países, y con intervalos de 20 se pierde la forma de la distribución. La caja no cambia, porque se construye con los cuartiles. Tampoco nos dice que hay un grupo de países con una esperanza de vida mucho menor, algo que el histograma sí muestra. Por eso conviene mirar los dos gráficos.</p>
 <p><strong>Gráficos de dispersión (Scatterplots):</strong></p>
 <p>Los gráficos de dispersión son ideales para visualizar la relación entre dos variables numéricas. Los argumentos como <code>color</code>, <code>size</code> y <code>alpha</code> y <code>shape</code> pueden ajustarse directamente dentro de <code>geom_point()</code> para aplicar efectos visuales fijos a todos los puntos, o bien dentro de <code>aes()</code> para mapear nuevas variables:</p>
@@ -1117,7 +1130,7 @@ Figura&nbsp;4.21: Distribución de la esperanza de vida por continente, 2007
 <div id="fig-pib-vida" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pib-vida-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-pib-vida-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión con una nube de puntos que sube de izquierda a derecha: a mayor PIB per cápita, mayor esperanza de vida. Algunos países con PIB medio quedan por debajo de la nube." src="statdesc_files/figure-html/fig-pib-vida-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pib-vida-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.22: PIB per cápita y esperanza de vida, 2007
@@ -1150,7 +1163,7 @@ Figura&nbsp;4.22: PIB per cápita y esperanza de vida, 2007
 <div id="fig-puntos-argumentos-1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-puntos-argumentos-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-puntos-argumentos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-puntos-argumentos">
+<img loading="lazy" width="1320" height="990" alt="Puntos grandes y opacos. Donde hay muchos países, se tapan entre sí." src="statdesc_files/figure-html/fig-puntos-argumentos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-puntos-argumentos">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-puntos-argumentos-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (a) size = 3
@@ -1162,7 +1175,7 @@ Figura&nbsp;4.22: PIB per cápita y esperanza de vida, 2007
 <div id="fig-puntos-argumentos-2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-puntos-argumentos-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-puntos-argumentos-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-puntos-argumentos">
+<img loading="lazy" width="1320" height="990" alt="Puntos grandes y transparentes. Donde se superponen, el color es más intenso." src="statdesc_files/figure-html/fig-puntos-argumentos-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-puntos-argumentos">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-puntos-argumentos-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (b) alpha = 0.4
@@ -1176,7 +1189,7 @@ Figura&nbsp;4.22: PIB per cápita y esperanza de vida, 2007
 <div id="fig-puntos-argumentos-3" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-puntos-argumentos-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-puntos-argumentos-3.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-puntos-argumentos">
+<img loading="lazy" width="1320" height="990" alt="Los mismos datos con triángulos transparentes en lugar de círculos." src="statdesc_files/figure-html/fig-puntos-argumentos-3.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-puntos-argumentos">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-puntos-argumentos-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (c) shape = 17
@@ -1188,7 +1201,7 @@ Figura&nbsp;4.22: PIB per cápita y esperanza de vida, 2007
 <div id="fig-puntos-argumentos-4" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-puntos-argumentos-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-puntos-argumentos-4.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-puntos-argumentos">
+<img loading="lazy" width="1320" height="990" alt="Los mismos datos con rombos transparentes en lugar de círculos." src="statdesc_files/figure-html/fig-puntos-argumentos-4.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" data-ref-parent="fig-puntos-argumentos">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-puntos-argumentos-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (d) shape = 18
@@ -1214,7 +1227,7 @@ Figura&nbsp;4.23: Efecto de cada argumento de <code>geom_point()</code> sobre lo
 <div id="fig-aes-color" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aes-color-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-aes-color-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión con un color por continente. Los países de África se concentran abajo a la izquierda y los de Europa, arriba a la derecha." src="statdesc_files/figure-html/fig-aes-color-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aes-color-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.24: Color según el continente
@@ -1235,7 +1248,7 @@ Figura&nbsp;4.24: Color según el continente
 <div id="fig-aes-size" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aes-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-aes-size-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión en el que los puntos más grandes son los países con más población. Dos sobresalen por su tamaño." src="statdesc_files/figure-html/fig-aes-size-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aes-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.25: Tamaño según la población
@@ -1254,7 +1267,7 @@ Figura&nbsp;4.25: Tamaño según la población
 <div id="fig-aes-alpha" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aes-alpha-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-aes-alpha-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión en el que los puntos más oscuros son los países con más población, y los más claros, los que tienen menos." src="statdesc_files/figure-html/fig-aes-alpha-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aes-alpha-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.26: Transparencia según la población
@@ -1273,7 +1286,7 @@ Figura&nbsp;4.26: Transparencia según la población
 <div id="fig-aes-shape" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aes-shape-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-aes-shape-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión con una forma por continente: círculos para África, triángulos para América, cuadrados para Asia, cruces para Europa y un cuadrado con aspa para Oceanía." src="statdesc_files/figure-html/fig-aes-shape-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aes-shape-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.27: Forma según el continente
@@ -1313,7 +1326,7 @@ Figura&nbsp;4.27: Forma según el continente
 <div id="fig-aes-todo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aes-todo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-aes-todo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1682" alt="Gráfico de dispersión con el color según el continente y el tamaño según la población. Los dos puntos más grandes son de Asia." src="statdesc_files/figure-html/fig-aes-todo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aes-todo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.28: Continente y población en un mismo gráfico
@@ -1332,7 +1345,7 @@ Figura&nbsp;4.28: Continente y población en un mismo gráfico
 <div id="fig-resaltar-continente" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-resaltar-continente-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-resaltar-continente-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión con un color por continente. África ocupa la parte baja y Europa, la parte alta. América y Asia están entre ambas." src="statdesc_files/figure-html/fig-resaltar-continente-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-resaltar-continente-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.29: PIB per cápita y esperanza de vida por continente, 2007
@@ -1353,7 +1366,7 @@ Figura&nbsp;4.29: PIB per cápita y esperanza de vida por continente, 2007
 <div id="fig-resaltar-poblacion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-resaltar-poblacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-resaltar-poblacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión con el tamaño según la población. Los dos países más poblados tienen un PIB per cápita entre 2000 y 5000 dólares, y una esperanza de vida de 65 y 73 años." src="statdesc_files/figure-html/fig-resaltar-poblacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-resaltar-poblacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.30: PIB per cápita, esperanza de vida y población, 2007
@@ -1386,7 +1399,7 @@ Figura&nbsp;4.30: PIB per cápita, esperanza de vida y población, 2007
 <div id="fig-barras-nivel" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-barras-nivel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-barras-nivel-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Tres barras del mismo color: 19 países en el nivel bajo, 40 en el medio y 83 en el alto." src="statdesc_files/figure-html/fig-barras-nivel-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-barras-nivel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.31: Número de países según su nivel de esperanza de vida, 2007
@@ -1412,7 +1425,7 @@ Figura&nbsp;4.31: Número de países según su nivel de esperanza de vida, 2007
 <div id="fig-barras-nivel-color" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-barras-nivel-color-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-barras-nivel-color-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1009" alt="Las mismas tres barras, con un tono más oscuro cuanto mayor es el nivel." src="statdesc_files/figure-html/fig-barras-nivel-color-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-barras-nivel-color-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.32: Un color para cada nivel de esperanza de vida, 2007
@@ -1435,7 +1448,7 @@ Figura&nbsp;4.32: Un color para cada nivel de esperanza de vida, 2007
 <div id="fig-barras-facet" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-barras-facet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-barras-facet-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1458" alt="Cinco paneles de barras, uno por continente. En África predominan los niveles medio y bajo. En América y Asia predomina el alto. En Europa y Oceanía todos los países están en el nivel alto." src="statdesc_files/figure-html/fig-barras-facet-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-barras-facet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.33: Nivel de esperanza de vida en cada continente, 2007
@@ -1457,7 +1470,7 @@ Figura&nbsp;4.33: Nivel de esperanza de vida en cada continente, 2007
 <div id="fig-barras-apiladas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-barras-apiladas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-barras-apiladas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1166" alt="Tres barras divididas por continente. La del nivel bajo es casi toda de África. En la del nivel medio, África ocupa la mayor parte. En la del nivel alto, la parte mayor es de Europa, seguida de América y Asia." src="statdesc_files/figure-html/fig-barras-apiladas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-barras-apiladas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.34: Número de países por nivel de esperanza de vida y continente, 2007
@@ -1479,7 +1492,7 @@ Figura&nbsp;4.34: Número de países por nivel de esperanza de vida y continente
 <div id="fig-barras-proporcion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-barras-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-barras-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1166" alt="Tres barras de la misma altura, divididas por continente. África ocupa casi toda la del nivel bajo, cerca de dos tercios de la del medio y menos de una décima parte de la del alto." src="statdesc_files/figure-html/fig-barras-proporcion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-barras-proporcion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.35: Proporción de cada continente por nivel de esperanza de vida, 2007
@@ -1508,7 +1521,7 @@ Figura&nbsp;4.35: Proporción de cada continente por nivel de esperanza de vida,
 <div id="fig-torta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-torta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-torta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1234" alt="Gráfico circular. El nivel alto ocupa el 58.5%, el medio, el 28.2%, y el bajo, el 13.4%." src="statdesc_files/figure-html/fig-torta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-torta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.36: Proporción de países por nivel de esperanza de vida, 2007
@@ -1542,7 +1555,7 @@ Figura&nbsp;4.36: Proporción de países por nivel de esperanza de vida, 2007
 <div id="fig-aluvial" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aluvial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-aluvial-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1795" alt="Franjas que unen cada continente con su nivel de esperanza de vida. Las que llegan al nivel bajo salen casi todas de África. Las de Europa van completas al nivel alto." src="statdesc_files/figure-html/fig-aluvial-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aluvial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.37: Continente y nivel de esperanza de vida, 2007. La franja sin nombre es Oceanía
@@ -1564,7 +1577,7 @@ Figura&nbsp;4.37: Continente y nivel de esperanza de vida, 2007. La franja sin n
 <div id="fig-evitar-3d" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-evitar-3d-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-evitar-3d-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="2513" alt="Los mismos promedios de 1967, 1987 y 2007 en dos gráficos de barras. En tres dimensiones, unas barras tapan a otras y es difícil leer su altura. En dos dimensiones, las barras están una al lado de la otra y se comparan con facilidad." src="statdesc_files/figure-html/fig-evitar-3d-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-evitar-3d-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.38: Esperanza de vida promedio por continente en un gráfico 3D (evitar) y en uno plano
@@ -1579,7 +1592,7 @@ Figura&nbsp;4.38: Esperanza de vida promedio por continente en un gráfico 3D (e
 <div id="fig-evitar-colores" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-evitar-colores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-evitar-colores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1166" alt="Dos gráficos de dispersión con los mismos autos de 4, 6 y 8 cilindros. Con tres tonos de rojo, los grupos se confunden. Con azul, ocre y magenta, se distinguen." src="statdesc_files/figure-html/fig-evitar-colores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-evitar-colores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.39: Efecto de los colores al distinguir tres categorías
@@ -1594,7 +1607,7 @@ Figura&nbsp;4.39: Efecto de los colores al distinguir tres categorías
 <div id="fig-evitar-etiquetas" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-evitar-etiquetas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-evitar-etiquetas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1032" alt="Dos gráficos de dispersión iguales. En el primero, los ejes dicen mpg y hp. En el segundo, dicen rendimiento en millas por galón y potencia en caballos." src="statdesc_files/figure-html/fig-evitar-etiquetas-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-evitar-etiquetas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.40: Ejes con nombres de variables y con etiquetas
@@ -1604,7 +1617,7 @@ Figura&nbsp;4.40: Ejes con nombres de variables y con etiquetas
 </div>
 </div>
 <p>Un eje que no empieza en 0 también puede confundir. En la siguiente simulación están los promedios de esperanza de vida de 2007. Lleva el <em>Inicio del eje vertical</em> hasta 50 y compara las barras de Oceanía y África. Después cambia el gráfico a <em>Puntos</em>.</p>
-<section class="datafora" id="datafora-graficos-escalas" data-sim="graficos-escalas" data-titulo="Gráficos y escalas" data-resultados="[[&quot;Eje desde 0&quot;,&quot;&quot;],[&quot;Eje desde 50&quot;,&quot;?inicio=50&quot;]]"><p>Datáfora interactiva: Gráficos y escalas. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-graficos-escalas" data-sim="graficos-escalas" data-titulo="Gráficos y escalas" data-resultados="[[&quot;Eje desde 0&quot;,&quot;&quot;],[&quot;Eje desde 50&quot;,&quot;?inicio=50&quot;]]"><p>Datáfora interactiva: Gráficos y escalas. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>La esperanza de vida en Oceanía es 1.5 veces la de África (80.7 y 54.8 años), pero con el eje desde 50 su barra mide 6.4 veces la otra. <strong>En un gráfico de barras comparamos alturas, y por eso el eje debe empezar en 0</strong>. Los puntos se comparan por su posición, así que su eje puede empezar en otro valor siempre que los números se lean con claridad.</p>
 </section>
 </section>
@@ -1837,7 +1850,7 @@ Figura&nbsp;4.40: Ejes con nombres de variables y con etiquetas
 <div id="fig-explicativa-respuesta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-explicativa-respuesta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-explicativa-respuesta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="448" alt="Una flecha con el rótulo asociación va de la variable explicativa, el PIB per cápita, a la variable de respuesta, la esperanza de vida." src="statdesc_files/figure-html/fig-explicativa-respuesta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-explicativa-respuesta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.41: Variable explicativa y variable de respuesta
@@ -1855,7 +1868,7 @@ Figura&nbsp;4.41: Variable explicativa y variable de respuesta
 <div id="fig-niveles-correlacion" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-niveles-correlacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-niveles-correlacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1391" alt="Siete nubes de puntos. Con 1 y con -1, los puntos forman una recta. Con 0.9 y -0.9, forman una franja angosta. Con 0.5 y -0.5, una nube ancha con inclinación. Con 0, una nube sin dirección." src="statdesc_files/figure-html/fig-niveles-correlacion-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-niveles-correlacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.42: Nubes de puntos según el coeficiente de correlación (datos simulados)
@@ -1870,7 +1883,7 @@ Figura&nbsp;4.42: Nubes de puntos según el coeficiente de correlación (datos s
 <div id="fig-no-lineal" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-no-lineal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-no-lineal-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="964" alt="Dos nubes de puntos con su recta. En la relación lineal, los puntos siguen la recta y r es 0.93. En la curva en forma de U, la recta es horizontal y r es 0.00, aunque las variables están relacionadas." src="statdesc_files/figure-html/fig-no-lineal-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-no-lineal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.43: Coeficiente de correlación en una relación lineal y en una curva (datos simulados)
@@ -1880,7 +1893,7 @@ Figura&nbsp;4.43: Coeficiente de correlación en una relación lineal y en una c
 </div>
 </div>
 <p>Algo parecido ocurre con los valores atípicos. En la siguiente simulación, activa el caso atípico y arrástralo por el gráfico. ¿Cuánto puede cambiar la correlación por un solo caso?</p>
-<section class="datafora" id="datafora-correlacion" data-sim="correlacion" data-titulo="Correlación" data-resultados="[[&quot;Sin el caso atípico&quot;,&quot;&quot;],[&quot;Con el caso atípico&quot;,&quot;?atipico=true&quot;]]"><p>Datáfora interactiva: Correlación. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-correlacion" data-sim="correlacion" data-titulo="Correlación" data-resultados="[[&quot;Sin el caso atípico&quot;,&quot;&quot;],[&quot;Con el caso atípico&quot;,&quot;?atipico=true&quot;]]"><p>Datáfora interactiva: Correlación. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Hay 60 casos con una correlación de 0.70, y agregar uno solo la baja a 0.53. Con menos casos el cambio es todavía mayor: si hay 20, baja a 0.27. El coeficiente resume la relación en un número, pero <strong>antes de reportarlo hay que mirar el gráfico de dispersión</strong>.</p>
 <p>El paquete <code>dlookr</code> también puede ayudarnos a realizar este análisis bivariado de manera sencilla y visual.</p>
 <p>Seleccionamos las variables de interés y eliminamos cualquier columna innecesaria (en este caso, el año).</p>
@@ -1913,7 +1926,7 @@ Figura&nbsp;4.43: Coeficiente de correlación en una relación lineal y en una c
 <div id="fig-correlaciones" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-correlaciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-correlaciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="3080" height="2002" alt="Matriz de correlaciones con un color por coeficiente. Esperanza de vida y PIB per cápita: 0.68. Esperanza de vida y población: 0.05. Población y PIB per cápita: -0.06." src="statdesc_files/figure-html/fig-correlaciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlaciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.44: Correlaciones entre las variables numéricas de <code>gapminder</code>, 2007
@@ -1937,7 +1950,7 @@ Figura&nbsp;4.44: Correlaciones entre las variables numéricas de <code>gapminde
 <div id="fig-correlacion-puntos" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-correlacion-puntos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-correlacion-puntos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="Gráfico de dispersión con el PIB per cápita en escala logarítmica. La nube de puntos sube de izquierda a derecha." src="statdesc_files/figure-html/fig-correlacion-puntos-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlacion-puntos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.45: PIB per cápita y esperanza de vida, 2007
@@ -1957,7 +1970,7 @@ Figura&nbsp;4.45: PIB per cápita y esperanza de vida, 2007
 <div id="fig-correlacion-recta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-correlacion-recta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-correlacion-recta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1256" alt="El mismo gráfico de dispersión con una recta ascendente que pasa por el centro de la nube. Unos pocos países con PIB medio quedan muy por debajo de ella." src="statdesc_files/figure-html/fig-correlacion-recta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlacion-recta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.46: Línea de tendencia entre el PIB per cápita y la esperanza de vida, 2007
@@ -1972,7 +1985,7 @@ Figura&nbsp;4.46: Línea de tendencia entre el PIB per cápita y la esperanza de
 <div id="fig-variable-oculta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-variable-oculta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-variable-oculta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="875" alt="El verano, la variable oculta, causa que aumenten la venta de helado y los accidentes en la playa. Entre estas dos hay una línea punteada: correlación sin causalidad." src="statdesc_files/figure-html/fig-variable-oculta-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-variable-oculta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.47: Una variable oculta detrás de una correlación
@@ -2059,7 +2072,7 @@ Figura&nbsp;4.47: Una variable oculta detrás de una correlación
 <div id="fig-proporciones" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-proporciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-proporciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1032" alt="Dos tablas con los niveles de esperanza de vida de cada continente. Sobre el total, el valor de África y nivel medio es 0.19. Por fila, el mismo valor es 0.52, porque se calcula solo entre los países de África." src="statdesc_files/figure-html/fig-proporciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-proporciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.48: Proporciones de una misma tabla sobre el total y por fila, 2007
@@ -2070,7 +2083,7 @@ Figura&nbsp;4.48: Proporciones de una misma tabla sobre el total y por fila, 200
 </div>
 <p>Ahora cada fila suma 1 y podemos leer, por ejemplo, qué parte de los países de África tiene una esperanza de vida baja.</p>
 <p>En la siguiente simulación está la misma tabla. Elige la celda de África con esperanza de vida baja y cambia el contenido de <em>% fila</em> a <em>% columna</em>. Antes de hacerlo, piensa qué pregunta responde cada porcentaje.</p>
-<section class="datafora" id="datafora-tablas-contingencia" data-sim="tablas-contingencia" data-titulo="Tablas de contingencia" data-resultados="[[&quot;Porcentajes por fila&quot;,&quot;&quot;],[&quot;Porcentajes por columna&quot;,&quot;?base=columna&quot;]]"><p>Datáfora interactiva: Tablas de contingencia. Esta simulación necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-tablas-contingencia" data-sim="tablas-contingencia" data-titulo="Tablas de contingencia" data-resultados="[[&quot;Porcentajes por fila&quot;,&quot;&quot;],[&quot;Porcentajes por columna&quot;,&quot;?base=columna&quot;]]"><p>Datáfora interactiva: Tablas de contingencia. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7% de los países con esperanza de vida baja. Los dos porcentajes son correctos y responden preguntas distintas. <strong>Cuando leas un porcentaje, busca primero sobre qué total se calculó</strong>. También importa dónde se corta la variable: si el nivel bajo llega hasta los 60 años en vez de los 50, los países de África en ese nivel pasan de 34.6% a 76.9%.</p>
 </section>
 </section>
@@ -2145,7 +2158,7 @@ Figura&nbsp;4.48: Proporciones de una misma tabla sobre el total y por fila, 200
 <div id="fig-flor-promedios" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flor-promedios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-flor-promedios-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1234" alt="Nueve barras horizontales. El promedio más alto, que indica menos confianza, es el del Congreso, cerca de 3.6. Le siguen los partidos y el gobierno. El más bajo es el de la Iglesia, cerca de 2.2." src="statdesc_files/figure-html/fig-flor-promedios-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-promedios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.49: Promedio de la escala original de confianza (1 = mucha, 4 = ninguna)
@@ -2246,7 +2259,7 @@ Figura&nbsp;4.49: Promedio de la escala original de confianza (1 = mucha, 4 = ni
 <div id="fig-flor-instituciones" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flor-instituciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-flor-instituciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1234" alt="Nueve barras horizontales: Iglesia 59.9, Ejército 45.0, Policía 32.3, institución electoral 30.5, Poder Judicial 17.8, Presidencia 12.2, Gobierno 9.3, partidos políticos 7.8 y Congreso 5.0." src="statdesc_files/figure-html/fig-flor-instituciones-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-instituciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.50: Personas que confían algo o mucho en cada institución (%). Bases: entre 1189 y 1196 personas
@@ -2298,7 +2311,7 @@ Figura&nbsp;4.50: Personas que confían algo o mucho en cada institución (%). B
 <div id="fig-flor-democracia" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flor-democracia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="statdesc_files/figure-html/fig-flor-democracia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img loading="lazy" width="2244" height="1122" alt="Cuatro barras: 26.1 entre las personas muy satisfechas con la democracia, 16.3 entre las más bien satisfechas, 4.2 entre las no muy satisfechas y 2.9 entre las nada satisfechas. Los dos primeros grupos tienen menos de 50 personas." src="statdesc_files/figure-html/fig-flor-democracia-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flor-democracia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4.51: Personas que confían algo o mucho en el Congreso (%), según su satisfacción con la democracia
@@ -2318,11 +2331,11 @@ Figura&nbsp;4.51: Personas que confían algo o mucho en el Congreso (%), según 
 <p>Las variables categóricas se resumen a través de <strong>frecuencias absolutas</strong> (<code>table()</code>) y <strong>proporciones relativas</strong> (<code>prop.table()</code>), identificando la <strong>moda</strong> como la categoría más frecuente. La visualización se apoya en gráficos de barras, torta y mosaico para reflejar la distribución y la asociación entre categorías.</p>
 <p>En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del conjunto de datos. La función <code>describe()</code> del paquete <code>dlookr</code> permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con <code>skim()</code> para descripciones simultáneas de variables numéricas y categóricas.</p>
 <p>En el análisis <strong>univariado</strong>, se describe cada variable por separado. En el <strong>bivariado</strong>, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la <strong>correlación de Pearson</strong>, reportada con <code>correlate()</code> y visualizada mediante <code>plot_correlate()</code> o gráficos de dispersión con línea de tendencia (<code>geom_smooth(method = "lm")</code>). Es sumamente importante recordar que la correlación no implica causalidad. Para variables categóricas, se construyen <strong>tablas de contingencia</strong> que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.</p>
-<p><strong>Simulaciones del capítulo:</strong> <a href="statdesc.html#datafora-centro-dispersion"><em>Media, mediana y desviación estándar</em></a>, <a href="statdesc.html#datafora-forma-distribucion"><em>Asimetría y curtosis</em></a>, <a href="statdesc.html#datafora-histograma"><em>Histograma y diagrama de caja</em></a>, <a href="statdesc.html#datafora-graficos-escalas"><em>Gráficos y escalas</em></a>, <a href="statdesc.html#datafora-correlacion"><em>Correlación</em></a> y <a href="statdesc.html#datafora-tablas-contingencia"><em>Tablas de contingencia</em></a>.</p>
+<p><strong>Gráficos interactivos del capítulo:</strong> <a href="statdesc.html#datafora-centro-dispersion"><em>Media, mediana y desviación estándar</em></a>, <a href="statdesc.html#datafora-forma-distribucion"><em>Asimetría y curtosis</em></a>, <a href="statdesc.html#datafora-histograma"><em>Histograma y diagrama de caja</em></a>, <a href="statdesc.html#datafora-graficos-escalas"><em>Gráficos y escalas</em></a>, <a href="statdesc.html#datafora-correlacion"><em>Correlación</em></a> y <a href="statdesc.html#datafora-tablas-contingencia"><em>Tablas de contingencia</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="4.7">
 <h2 data-number="4.7" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">4.7</span> Ejercicios</h2>
-<p>Las respuestas explicadas están en el solucionario, al final del libro. Los ejercicios de código usan <code>gapminder.csv</code> y <code>educacion_emp.csv</code>.</p>
+<p>Las respuestas explicadas están en el <a href="solucionario.html#capítulo-4-estadística-descriptiva">solucionario</a>, al final del libro. Los ejercicios de código usan <code>gapminder.csv</code> y <code>educacion_emp.csv</code>.</p>
 <div class="nivel nivel-comprension">
 <span>Comprensión</span><span class="nivel-rango">Ejercicios 1 a 5</span>
 </div>
@@ -2582,11 +2595,44 @@ Ryu, Choonghyun. 2024. <em><span></span>dlookr<span></span>: Tools for Data Diag
       add(doc) {
         if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
         // El texto de una sección empieza con su título, que el resultado ya muestra
-        const { section, text } = doc;
+        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+        // está al inicio del texto anterior
+        let { section, text } = doc;
+        if (!doc.href.includes("#")) {
+          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+          section = this.primero;
+          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+        } else if (!section && this.primero) {
+          section = this.primero;
+          doc = { ...doc, section };
+        }
+        text = doc.text;
         super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
       }
       search(consulta, opciones) {
-        return super.search(typeof consulta === "string" ? sinTildes(consulta) : consulta, opciones);
+        if (typeof consulta !== "string") return super.search(consulta, opciones);
+        // Primero, el apartado que explica el término: lo lleva en el título o lo
+        // menciona varias veces, en el orden del libro. Al final, resúmenes,
+        // ejercicios y respuestas
+        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+        const termino = simple(consulta).trim();
+        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+        const puntaje = ({ item }) => {
+          const { title = "", section = "", text = "" } = item;
+          const menciones = simple(text).match(palabra)?.length ?? 0;
+          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+        };
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+          .map((resultado) => [puntaje(resultado), resultado])
+          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+          .slice(0, opciones?.limit)
+          .map(([, resultado]) => resultado);
       }
     };
   }
@@ -2793,6 +2839,158 @@ Ryu, Choonghyun. 2024. <em><span></span>dlookr<span></span>: Tools for Data Diag
     window.MathJax?.startup?.promise?.then(ajustar);
   });
   celular.addEventListener("change", ajustar);
+})();
+</script>
+<!-- El código, las salidas y las tablas que no caben se desplazan de lado. Con
+     esto también se alcanzan con el teclado. -->
+<script>
+(function () {
+  const cajas = [...document.querySelectorAll("main.content :is(pre, table, .cell-output-display, .resultado)")];
+  function ajustar() {
+    cajas.forEach((caja) => {
+      const sobra = caja.scrollWidth > caja.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(caja).overflowX);
+      if (sobra && !caja.hasAttribute("tabindex")) {
+        caja.tabIndex = 0;
+        caja.dataset.desplazable = "";
+      } else if (!sobra && "desplazable" in caja.dataset) {
+        caja.removeAttribute("tabindex");
+        delete caja.dataset.desplazable;
+      }
+    });
+  }
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
+    document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
+      // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
+      if (/\/(index\.html)?$/.test(enlace.pathname)) enlace.querySelector(".nav-page-text").textContent = "Inicio";
+      const lugar = enlace.closest(".nav-page-previous") ? "Página anterior" : "Página siguiente";
+      enlace.setAttribute("aria-label", `${lugar}: ${enlace.textContent.trim().replace(/\s+/g, " ")}`);
+    });
+  });
+  window.addEventListener("resize", ajustar);
+})();
+</script>
+
+<!-- Al llegar por un enlace a un apartado, las letras y las fórmulas terminan de
+     cargar después y mueven el texto. La página vuelve al apartado hasta que se
+     asienta o hasta que la persona empieza a desplazarse. -->
+<script>
+(function () {
+  let destino = null;
+  try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { /* dirección mal escrita */ }
+  if (!destino || !("ResizeObserver" in window)) return;
+  const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const observador = new ResizeObserver(() => destino.scrollIntoView({ behavior: "instant", block: "start" }));
+  function terminar() {
+    observador.disconnect();
+    gestos.forEach((gesto) => window.removeEventListener(gesto, terminar));
+  }
+  gestos.forEach((gesto) => window.addEventListener(gesto, terminar, { passive: true }));
+  observador.observe(document.body);
+  window.addEventListener("load", () => setTimeout(async () => {
+    await window.MathJax?.startup?.promise;
+    setTimeout(terminar, 500);
+  }, 4500));
+})();
+</script>
+<!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
+<script>
+window.MathJax = {
+  output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
+  options: { sre: { locale: "es" } }
+};
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
+});
+</script>
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
