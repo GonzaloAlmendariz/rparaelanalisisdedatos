@@ -301,6 +301,18 @@ local function web(s)
     s.id, s.id, s.titulo, (quarto.json.encode(v):gsub("&", "&amp;"):gsub('"', "&quot;")), s.titulo))
 end
 
+-- Una simulación puede estar solo en la página de la Datáfora, sin colocarse en su capítulo
+local COLOCADAS = {}
+local function colocada(s)
+  if COLOCADAS[s.id] == nil then
+    local archivo = io.open((quarto.project.directory or ".") .. "/" .. s.pagina .. ".qmd", "r")
+    local texto = archivo and archivo:read("a") or ""
+    if archivo then archivo:close() end
+    COLOCADAS[s.id] = texto:find("{{< datafora " .. s.id .. " ", 1, true) ~= nil
+  end
+  return COLOCADAS[s.id]
+end
+
 -- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
 -- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
 -- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
@@ -318,8 +330,8 @@ local function impreso_latex(s, en_capitulo, forma)
 %s\textbf{%s}\par\smallskip
 %s{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
 \end{minipage}]], latex(direccion(s)), qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
-    "{\\footnotesize " .. (en_capitulo and (breve and INDICACION_BREVE or INDICACION) or string.format(
-      "%s, página~\\pageref{datafora-%s}", s.capitulo, s.id)) .. "\\par}\\smallskip\n",
+    "{\\footnotesize " .. (en_capitulo and (breve and INDICACION_BREVE or INDICACION) or s.capitulo .. (colocada(s) and
+      string.format(", página~\\pageref{datafora-%s}", s.id) or "")) .. "\\par}\\smallskip\n",
     latex(direccion(s)), base, latex(pagina))
   if not en_capitulo then
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
@@ -380,7 +392,7 @@ end
 local function lista(pagina)
   local menciones = pandoc.List()
   for _, s in ipairs(SIMULACIONES) do
-    if s.pagina == pagina then menciones:insert(mencion(s)) end
+    if s.pagina == pagina and colocada(s) then menciones:insert(mencion(s)) end
   end
   assert(#menciones > 0, "No hay simulaciones en " .. pagina)
   local texto = pandoc.List({ pandoc.Strong(pandoc.Inlines(
@@ -398,7 +410,7 @@ local function panel_web()
   local lista = {}
   for _, s in ipairs(SIMULACIONES) do
     lista[#lista + 1] = { id = s.id, titulo = s.titulo, capitulo = s.capitulo,
-      resumen = s.resumen, imagen = s.imagen, enlace = s.pagina .. ".html#datafora-" .. s.id, ejemplos = ejemplos(s) }
+      resumen = s.resumen, imagen = s.imagen, enlace = colocada(s) and s.pagina .. ".html#datafora-" .. s.id or nil, ejemplos = ejemplos(s) }
   end
   return pandoc.RawBlock("html",
     '<div class="datafora-panel"><script type="application/json">' .. quarto.json.encode(lista) ..
