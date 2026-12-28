@@ -857,6 +857,6 @@
       const n = CASOS[Math.round(e.i)], r = MUESTREO[e.forma].r(n);
       return `minutos = ${r}\n\nhist(minutos)\nshapiro.test(minutos)\nt.test(minutos)$conf.int\n\n# Muchas muestras: rechazo de la normalidad e intervalos que incluyen la media\nresultado = replicate(1000, {\n  minutos = ${r}\n  intervalo = t.test(minutos)$conf.int\n  c(rechaza = shapiro.test(minutos)$p.value < 0.05,\n    incluye = intervalo[1] < 45 & intervalo[2] > 45)\n})\nrowMeans(resultado)`;
     },
-    pie: "Datos simulados. Los porcentajes del gráfico inferior provienen de 20\u00a0000 muestras de cada tamaño, calculadas en R.",
+    pie: "Los datos son simulados. Los porcentajes del gráfico inferior provienen de 20\u00a0000 muestras de cada tamaño, calculadas en R.",
   };
 })();

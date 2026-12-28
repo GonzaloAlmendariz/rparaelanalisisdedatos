@@ -1218,6 +1218,6 @@
       return `${una} La diferencia con el grado ${d.mejor}, el de menor error en los casos nuevos, es muy pequeña. Conviene el modelo con menos términos.`;
     },
     codigo: (e) => `# Una muestra de la población\ngenerar = function(n) {\n  edad = round(runif(n, min = 18, max = 80))\n  satisfaccion = ${e.rel === "curva" ? "6.2 - 0.0036 * (edad - 48)^2" : "7.4 - 0.055 * edad"} + rnorm(n, sd = 1.2)\n  data.frame(edad, satisfaccion = pmin(10, pmax(0, satisfaccion)))\n}\nmuestra = generar(${e.n})\nnuevos = generar(1000)\n\nmodelo = lm(satisfaccion ~ poly(edad, ${Math.round(e.grado)}), data = muestra)\nsummary(modelo)$r.squared\n\n# Error en la muestra y en los casos nuevos\nsqrt(mean(residuals(modelo)^2))\nsqrt(mean((nuevos$satisfaccion - predict(modelo, nuevos))^2))`,
-    pie: "Datos simulados. El error es la raíz del promedio de los errores al cuadrado, en puntos de satisfacción.",
+    pie: "Los datos son simulados. El error es la raíz del promedio de los errores al cuadrado, en puntos de satisfacción.",
   };
 })();
