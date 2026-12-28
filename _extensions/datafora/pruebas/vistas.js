@@ -1,5 +1,6 @@
 // Dibuja las dos vistas de cada simulación que aparecen en el PDF y el EPUB (images/datafora/).
 // Los estados y sus rótulos están en vistas.json. Repetir si cambia el dibujo de una simulación.
+// El fondo es blanco en todas, para que se lean bien en papel.
 // Uso, desde la carpeta del libro: node _extensions/datafora/pruebas/vistas.js [identificador...]
 // Necesita Playwright con Chromium.
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
@@ -14,7 +15,7 @@ const PANEL = 326;
   await pagina.setContent('<body><div id="todo" class="datafora"></div></body>');
   await pagina.addStyleTag({ path: path.join(EXT, "datafora.css") });
   await pagina.addStyleTag({ content: `body { margin: 0; background: #fff; }
-    #todo { min-height: 0; width: ${2 * PANEL + 28}px; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-family: Inter, sans-serif; }
+    #todo { --df-fondo: #fff; --df-malla: #ece7e9; --df-hondo: #e2dade; min-height: 0; width: ${2 * PANEL + 28}px; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-family: Inter, sans-serif; }
     .dos { display: grid; grid-template-columns: ${PANEL}px ${PANEL}px; column-gap: 28px; }
     .dos .df-vista { padding: 0; } .dos svg { overflow: hidden; } .df-halo, .df-apunte { display: none; } .df-tirador { r: 5px; }
     .rotulo { margin: 0 0 9px; padding-bottom: 6px; border-bottom: 2px solid #a0134f; font: 600 14.5px Inter, sans-serif; }
