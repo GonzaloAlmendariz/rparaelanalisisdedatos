@@ -17,8 +17,13 @@
   }
   window.addEventListener("load", () => {
     ajustar();
-    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
-    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // El enlace que acompaña a cada título es para el ratón. Con el teclado y el
+    // lector de pantalla se llega a los apartados desde el índice
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => {
+      enlace.removeAttribute("aria-label");
+      enlace.setAttribute("aria-hidden", "true");
+      enlace.tabIndex = -1;
+    });
     // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
     document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
       // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título
