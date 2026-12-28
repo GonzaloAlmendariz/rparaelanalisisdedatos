@@ -20,16 +20,16 @@ local SIMULACIONES = {
     capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida" },
   { id = "medicion", titulo = "Medición confiable y válida",
     resumen = "Tres formas de preguntar por el ingreso de una persona",
-    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida" },
+    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida", pendiente = true },
   { id = "muestreo", titulo = "Métodos de muestreo",
     resumen = "Cinco formas de elegir a quién encuestar",
     capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida" },
   { id = "no-respuesta", titulo = "No respuesta y ponderadores",
     resumen = "Corrección de una encuesta en la que un grupo responde menos",
-    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida" },
+    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida", pendiente = true },
   { id = "asignacion-azar", titulo = "Asignación al azar y causalidad",
     resumen = "Participación voluntaria o al azar en un programa de tutorías",
-    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida" },
+    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "bienvenida", pendiente = true },
   { id = "operaciones-vectores", titulo = "Operaciones con vectores",
     resumen = "Cálculos que se aplican a cada elemento de un vector",
     capitulo = "Fundamentos de R", pagina = "fundamentosR", imagen = "poder-de-r" },
@@ -62,7 +62,7 @@ local SIMULACIONES = {
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "desigualdad", titulo = "Curva de Lorenz y coeficiente de Gini",
     resumen = "Cinco hogares que se reparten un ingreso",
-    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos", pendiente = true },
   { id = "forma-distribucion", titulo = "Asimetría y curtosis",
     resumen = "La forma de una distribución y el peso de los casos alejados",
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
@@ -83,16 +83,16 @@ local SIMULACIONES = {
     capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
   { id = "cambio-porcentual", titulo = "Puntos porcentuales y cambio relativo",
     resumen = "Dos formas de expresar un aumento del desempleo",
-    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos", pendiente = true },
   { id = "grupos-personas", titulo = "Relaciones entre grupos y entre personas",
     resumen = "Una relación que se invierte al pasar de distritos a personas",
-    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos" },
+    capitulo = "Estadística descriptiva", pagina = "statdesc", imagen = "pinta-graficos", pendiente = true },
   { id = "grandes-numeros", titulo = "Ley de los grandes números",
     resumen = "La proporción de un resultado al lanzar un dado muchas veces",
     capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "probabilidad-condicional", titulo = "Probabilidad condicional",
     resumen = "Los aciertos y errores de un cuestionario que identifica la pobreza extrema",
-    capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
+    capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad", pendiente = true },
   { id = "distribuciones", titulo = "Distribuciones de probabilidad",
     resumen = "Nueve distribuciones y sus áreas",
     capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
@@ -125,7 +125,7 @@ local SIMULACIONES = {
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
   { id = "revision-repetida", titulo = "Revisión repetida de los resultados",
     resumen = "El error tipo I al detener un estudio antes de tiempo",
-    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
+    capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error", pendiente = true },
   { id = "tipos-error", titulo = "Tipos de error",
     resumen = "Rechazar una hipótesis cierta o no rechazar una falsa",
     capitulo = "Estadística inferencial", pagina = "inf", imagen = "tipos-de-error" },
@@ -143,7 +143,7 @@ local SIMULACIONES = {
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
   { id = "regresion-media", titulo = "Regresión a la media",
     resumen = "El cambio de un grupo elegido por sus puntajes",
-    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
+    capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos", pendiente = true },
   { id = "muestras-relacionadas", titulo = "Muestras relacionadas",
     resumen = "Dos mediciones de las mismas personas",
     capitulo = "Comparación de grupos", pagina = "comp", imagen = "compara-grupos" },
@@ -215,7 +215,7 @@ local SIMULACIONES = {
     capitulo = "Regresión", pagina = "regr", imagen = "regresion" },
   { id = "grafico-coeficientes", titulo = "Gráfico de coeficientes",
     resumen = "Un mismo modelo con otras unidades",
-    capitulo = "Regresión", pagina = "regr", imagen = "regresion" },
+    capitulo = "Regresión", pagina = "regr", imagen = "regresion", pendiente = true },
   { id = "regresion-logistica", titulo = "Regresión logística",
     resumen = "La probabilidad de votar según el interés",
     capitulo = "Regresión", pagina = "regr", imagen = "regresion" },
@@ -313,6 +313,16 @@ local function colocada(s)
   return COLOCADAS[s.id]
 end
 
+-- Las que se muestran en la página de la Datáfora. Una marcada como pendiente trata un
+-- concepto que el libro todavía no explica: aparece cuando se coloca en su capítulo
+local function publicadas()
+  local lista = pandoc.List()
+  for _, s in ipairs(SIMULACIONES) do
+    if not s.pendiente or colocada(s) then lista:insert(s) end
+  end
+  return lista
+end
+
 -- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
 -- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
 -- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
@@ -408,7 +418,7 @@ end
 
 local function panel_web()
   local lista = {}
-  for _, s in ipairs(SIMULACIONES) do
+  for _, s in ipairs(publicadas()) do
     lista[#lista + 1] = { id = s.id, titulo = s.titulo, capitulo = s.capitulo,
       resumen = s.resumen, imagen = s.imagen, pagina = s.pagina .. ".html", enlace = colocada(s) and s.pagina .. ".html#datafora-" .. s.id or nil, ejemplos = ejemplos(s) }
   end
@@ -426,7 +436,7 @@ return {
     if id == "panel" then
       if es_web then return panel_web() end
       local bloques = pandoc.List()
-      for _, s in ipairs(SIMULACIONES) do
+      for _, s in ipairs(publicadas()) do
         bloques:insert(quarto.doc.is_format("latex") and impreso_latex(s) or impreso_general(s))
       end
       return bloques
