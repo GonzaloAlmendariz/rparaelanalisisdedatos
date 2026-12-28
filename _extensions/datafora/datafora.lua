@@ -139,7 +139,7 @@ local function buscar(id)
 end
 
 local function agregar_archivos()
-  local ilustraciones, vistas = {}, { bienvenida = true }
+  local ilustraciones, vistas = { { name = "letra-notas.woff2", path = "letra-notas.woff2" } }, { bienvenida = true }
   for _, s in ipairs(SIMULACIONES) do vistas[s.imagen] = true end
   for nombre in pairs(vistas) do
     local archivo = "flor/" .. nombre .. ".webp"
@@ -147,10 +147,10 @@ local function agregar_archivos()
   end
   quarto.doc.add_html_dependency({
     name = "datafora",
-    version = "3.6.0",
+    version = "4.0.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "lienzo.js", "sim-descriptiva.js", "sim-probabilidad.js",
       "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "sim-modelo.js",
-      "retos.js", "recorrido.js", "datafora.js", "resultados.js" },
+      "textos.js", "retos.js", "recorrido.js", "datafora.js", "resultados.js" },
     stylesheets = { "datafora.css", "resultados.css" },
     resources = ilustraciones,
   })

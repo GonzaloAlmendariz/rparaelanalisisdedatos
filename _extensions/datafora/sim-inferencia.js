@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, tinte, intervalos, apunte } = window.Datafora;
 
   // Teorema del límite central -------------------------------------------------------------------
   const POBLACION = {
@@ -191,6 +191,13 @@
       }
       s += capa(av === undefined ? 1 : tramo(av, 2, 2.5), linea(sx(e.p), y0 - 6, sx(e.p), y1, C.tinta, 1.8) +
         texto(sx(e.p), y0 - 14, `Población: ${pct(e.p, 0)}`, "middle", 'font-weight="600"'));
+      if (av === undefined && !this.compacto) {
+        const xp = sx(e.p), t = "en un estudio real no se conoce";
+        s += xp < W - 300 ? apunte(t, [xp + 88, 19], [xp + 56, 16], { curva: 0.3 }) : apunte(t, [xp - 88, 19], [xp - 56, 16], { ancla: "end", curva: -0.3 });
+        // El intervalo que no la contiene y deja más lugar al costado
+        const lugares = visibles.map((i, k) => ({ ...i, y: y0 + 4 + paso * (k + 0.5), libre: i.est > e.p ? x1 - sx(i.b) : sx(i.a) - x0 })).filter((i) => !i.contiene && i.y > y0 + 40 && i.y < y1 - 40).sort((a, b) => b.libre - a.libre), i = lugares[0];
+        if (i && i.libre > 128) s += i.est > e.p ? apunte("esta muestra\nno acertó", [x1 - 88, i.y - 26], [sx(i.b), i.y]) : apunte("esta muestra\nno acertó", [x0, i.y - 26], [sx(i.a), i.y], { curva: -0.22 });
+      }
       return { alto, svg: s };
     },
     leyenda: [[C.azul, "Contiene la proporción de la población"], [C.magenta, "No la contiene"]],
@@ -293,6 +300,15 @@
         barra(x0, yb, Math.max(4, sp(Math.min(0.25, d.p)) - x0), 12, si ? C.magenta : C.tinta2, 'rx="6"') +
         linea(sp(e.alfa), yb - 5, sp(e.alfa), yb + 18, C.tinta, 2) + texto(sp(e.alfa) - 3, yb + 34, `\u03b1 = ${pct(e.alfa, 0)}`, "start") +
         texto(x1, yb - 14, si ? "Se rechaza H\u2080" : "No se rechaza H\u2080", "end", 'font-weight="600"'));
+      if (av === undefined && !chico) {
+        const arriba = e.obs >= H0, fuera = (arriba ? x1 - xo : xo - x0) > 106, dosAreas = e.cola === "distinta", vacia = (e.cola === "mayor") !== arriba && !dosAreas;
+        if (Math.abs(xo - sx(H0 - 0.9 * d.ee)) > 60 && (arriba || xo < sx(H0 - 2 * d.ee))) s += apunte("lo usual si\nla hipótesis\nnula es cierta", [x0, y0 + 6], [sx(H0 - 0.62 * d.ee), sy(f(H0 - 0.62 * d.ee))], { curva: -0.2 });
+        // El área que mide el valor p, si se distingue
+        if (!vacia && Math.abs(d.z) > 1.4) {
+          const hacia = [xo + (arriba ? 9 : -9), y1 - Math.min(6, 0.5 * (y1 - sy(f(e.obs))))], t = dosAreas ? "el valor p\nsuma las\ndos áreas" : "esta área es\nel valor p";
+          if (fuera) s += apunte(t, [arriba ? xo + 22 : xo - 22, y1 - 108], hacia, { ancla: arriba ? "start" : "end", curva: arriba ? 0.2 : -0.2 });
+        }
+      }
       this.g = { sx };
       return { alto: yb + 42, svg: s };
     },

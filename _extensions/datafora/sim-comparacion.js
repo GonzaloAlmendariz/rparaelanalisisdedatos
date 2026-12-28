@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, quieta, tinte, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, quieta, tinte, intervalos, apunte } = window.Datafora;
 
   const D = window.DataforaDatos;
 
@@ -102,6 +102,8 @@
       s += ejeX(s2, y1, "Diferencia de medias (horas)");
       s += capa(p(3), linea(s2(e.dif), y1, s2(e.dif), y0 - 4, C.tinta, 2) + punto(s2(e.dif), y1, 5, C.tinta) +
         texto(s2(e.dif) + 8, y0 + 6, `Observada: ${num(e.dif, 1)}`, "start", 'font-weight="600"'));
+      const usual = chico ? "lo que daría\nel azar" : "lo que daría el azar\nsi no hubiera diferencia";
+      if (av === undefined && s2(-1.9 * d.ee) > (chico ? 112 : 206)) s += apunte(usual, [4, y0 + (chico ? 16 : 22)], [s2(-0.75 * d.ee), sy(f(0.75 * d.ee))], { curva: -0.2 });
       return { alto: y1 + 46, svg: s };
     },
     leyenda: (e) => (REPITE(e) ? [[C.magenta, "Se rechaza H\u2080 (\u03b1 = 5\u00a0%)"], [C.gris, "No se rechaza H\u2080"]] : EFECTO(e) ? [[C.azul, "Mujeres"], [C.petroleo, "Hombres"], [C.magenta, "Diferencia entre las medias"]] : [[C.gris, "Diferencias que daría el azar"], [C.magenta, "Zona de rechazo (\u03b1 = 5\u00a0%)"]]),

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, nube, quieta, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, nube, quieta, intervalos, apunte } = window.Datafora;
 
   const f1 = (v) => num(v, 1);
 
@@ -21,6 +21,7 @@
 
   // Recta de regresión -------------------------------------------------------------------------------------------
   const XR = 3.6; // lugar del segundo punto de apoyo de la recta, en kilómetros
+  const NOTA_RESIDUO = KM.reduce((m, x, i) => (x > 1.2 && x < 1.6 && PRECIO[i] > PRECIO[m] ? i : m), KM.findIndex((x) => x > 1.2 && x < 1.6)); // la vivienda más cara entre 1.2 y 1.6 km
   SIMS["recta-regresion"] = {
     estado: { a: 10, b: 0, ver: "residuos" },
     controles: [
@@ -64,6 +65,11 @@
       KM.forEach((x, i) => { s += punto(sx(x), sy(PRECIO[i]), 4.2, C.azul, 'fill-opacity="0.9" stroke="#fff" stroke-width="0.8"'); });
       const yb = Math.max(0, Math.min(21, e.a + XR * e.b));
       s += tirador(sx(0), sy(e.a), C.magenta) + tirador(sx(XR), sy(yb), C.magenta);
+      if (av === undefined && e.ver !== "nada") {
+        // Señala el residuo de una vivienda con espacio libre a su derecha
+        const i = NOTA_RESIDUO, py = sy(PRECIO[i]), pr = sy(e.a + e.b * KM[i]), libre = e.a + 2 * e.b < 14.5 && e.a + 4.4 * e.b < 14.5;
+        if (libre && Math.abs(py - pr) > 14) s += apunte(e.ver === "cuadrados" ? "el área es el\nresiduo al cuadrado" : "residuo: lo que la recta\nno alcanza a explicar", [sx(this.compacto ? 1.75 : 2), sy(18.6)], [sx(KM[i]) + 3, mezcla(py, pr, 0.4)]);
+      }
       this.g = { sx, sy, yb };
       return { alto, svg: s };
     },
