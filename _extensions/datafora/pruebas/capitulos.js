@@ -120,7 +120,7 @@ for (const [archivo, id, cambios, frase, cifras] of CASOS) {
 // Cada simulación se inserta una sola vez en los capítulos y tiene sus dos resultados para el PDF
 const todo = fs.readdirSync(".").filter((f) => f.endsWith(".qmd")).map((f) => fs.readFileSync(f, "utf8")).join("\n");
 for (const id in SIMS) {
-  const veces = [...todo.matchAll(new RegExp(`\\{\\{< datafora ${id}( fijo)? >\\}\\}`, "g"))].length;
+  const veces = [...todo.matchAll(new RegExp(`\\{\\{< datafora ${id}(?: fijo| breve)? >\\}\\}`, "g"))].length;
   if (veces !== 1) fallas.push(`${id} aparece ${veces} veces en los capítulos`);
   if (!fs.existsSync(`images/datafora/${id}.png`)) fallas.push(`${id} no tiene images/datafora/${id}.png`);
 }
@@ -128,7 +128,7 @@ for (const id in SIMS) {
 const paginas = {};
 for (const [, id, pagina] of fs.readFileSync("_extensions/datafora/datafora.lua", "utf8").matchAll(/\{ id = "([\w-]+)"[\s\S]*?pagina = "([^"]+)"/g)) (paginas[pagina] = paginas[pagina] || []).push(id);
 for (const [pagina, lista] of Object.entries(paginas)) {
-  const orden = [...fs.readFileSync(`${pagina}.qmd`, "utf8").matchAll(/^\{\{< datafora ([\w-]+)(?: fijo)? >\}\}/gm)].map((m) => m[1]).filter((id) => lista.includes(id));
+  const orden = [...fs.readFileSync(`${pagina}.qmd`, "utf8").matchAll(/^\{\{< datafora ([\w-]+)(?: fijo| breve)? >\}\}/gm)].map((m) => m[1]).filter((id) => lista.includes(id));
   if (orden.length === lista.length && orden.join() !== lista.join()) fallas.push(`${pagina}.qmd sigue otro orden que datafora.lua: ${orden.join(", ")}`);
 }
 if (fallas.length) { console.error(fallas.join("\n")); process.exit(1); }

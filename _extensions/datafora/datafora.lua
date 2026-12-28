@@ -305,7 +305,10 @@ end
 -- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
 -- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
 -- en su lugar. La caja vacía permite pasar de página cuando no cabe bajo esas figuras.
-local function impreso_latex(s, en_capitulo, fijo)
+-- Con {{< datafora id breve >}} se imprime solo el QR con el nombre, sin los dos resultados.
+local INDICACION_BREVE = "Simulación para explorar en el navegador."
+local function impreso_latex(s, en_capitulo, forma)
+  local fijo, breve = forma == "fijo", forma == "breve"
   -- La dirección va en dos líneas para que no se corte a mitad de una palabra
   local base, pagina = direccion(s):match("^https://(.*/)([^/]*)$")
   local function latex(t) return (t:gsub("[#&%%]", "\\%0")) end
@@ -315,11 +318,15 @@ local function impreso_latex(s, en_capitulo, fijo)
 %s\textbf{%s}\par\smallskip
 %s{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
 \end{minipage}]], latex(direccion(s)), qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
-    "{\\footnotesize " .. (en_capitulo and INDICACION or string.format(
+    "{\\footnotesize " .. (en_capitulo and (breve and INDICACION_BREVE or INDICACION) or string.format(
       "%s, página~\\pageref{datafora-%s}", s.capitulo, s.id)) .. "\\par}\\smallskip\n",
     latex(direccion(s)), base, latex(pagina))
   if not en_capitulo then
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
+  end
+  if breve then
+    return pandoc.RawBlock("latex", string.format(
+      "\\par\\medskip\\noindent\\phantomsection\\label{datafora-%s}%%\n%s\n\\par\\medskip\n", s.id, ficha))
   end
   -- Cada mitad de la imagen enlaza a la simulación con los valores de ese resultado
   local v = resultados(s)
@@ -334,7 +341,7 @@ local function impreso_latex(s, en_capitulo, fijo)
     latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2]))))
 end
 
-local function impreso_general(s, en_capitulo)
+local function impreso_general(s, en_capitulo, forma)
   local enlace = pandoc.Link(direccion(s), direccion(s))
   local bloques = pandoc.List({
     pandoc.Para({ pandoc.Str(en_capitulo and "Datáfora interactiva: " or ""), pandoc.Strong(s.titulo),
@@ -343,7 +350,7 @@ local function impreso_general(s, en_capitulo)
     pandoc.Para({ pandoc.Image("Código QR de la simulación " .. s.titulo, qr(s), "",
       pandoc.Attr("", {}, { width = "110" })) }),
   })
-  if en_capitulo then
+  if en_capitulo and forma ~= "breve" then
     bloques:insert(2, pandoc.Para({ pandoc.Image(descripcion(s), vistas(s)) }))
     bloques:insert(2, pandoc.Para({ pandoc.Str(INDICACION) }))
     local v = resultados(s)
@@ -418,7 +425,9 @@ return {
 
     local s = buscar(id)
     if es_web then return web(s) end
-    if quarto.doc.is_format("latex") then return impreso_latex(s, true, pandoc.utils.stringify(args[2] or "") == "fijo") end
-    return impreso_general(s, true)
+    local forma = pandoc.utils.stringify(args[2] or "")
+    assert(forma == "" or forma == "fijo" or forma == "breve", "La Datáfora no tiene el formato '" .. forma .. "'")
+    if quarto.doc.is_format("latex") then return impreso_latex(s, true, forma) end
+    return impreso_general(s, true, forma)
   end,
 }
