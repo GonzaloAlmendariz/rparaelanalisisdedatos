@@ -113,7 +113,7 @@
     lectura(e, d) {
       if (REPITE(e)) {
         if (e.dif === 0) return `Sin una diferencia en la población, todos los valores p son igual de frecuentes y cada barra reúne cerca de 50 estudios. Aun así, ${num(d.rechazan)} de los 1000 rechazan H\u2080. Son errores tipo\u00a0I.`;
-        return `Los 1000 estudios se hacen en la misma población, con ${d.n} personas por grupo, y ${num(d.rechazan)} detectan la diferencia. El valor p cambia según quiénes salen elegidos: en los tres primeros fue de ${d.primeros.map((p) => (p < 0.001 ? "menor que 0.001" : num(p, 3))).join(", ").replace(/, ([^,]*)$/, " y $1")}.`;
+        return `Los 1000 estudios se hacen en la misma población, con ${d.n} personas por grupo, y ${num(d.rechazan)} detectan la diferencia. El valor p cambia según quiénes salen elegidos: en los tres primeros es ${d.primeros.every((p) => p < 0.001) ? "menor que 0.001" : d.primeros.map((p) => (p < 0.001 ? "menor que 0.001" : num(p, 3))).join(", ").replace(/, ([^,]*)$/, " y $1")}.`;
       }
       if (EFECTO(e)) {
         if (e.dif === 0) return "Las dos muestras tienen la misma media: la diferencia es de 0 desviaciones estándar.";

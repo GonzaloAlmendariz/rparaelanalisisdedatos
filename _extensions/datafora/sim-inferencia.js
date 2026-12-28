@@ -326,7 +326,7 @@
       ...(e.total ? [["Simuladas más extremas", `${num(d.extremas)} de ${num(e.total)}`]] : [])],
     lectura(e, d) {
       if (e.cola === "distinta" && Math.abs(e.obs - H0) < 1e-9) return "La encuesta dio 50\u00a0%, el mismo valor de la hipótesis nula. Cualquier otro resultado estaría igual o más lejos, y por eso el valor p es 1. No hay evidencia para rechazar H\u2080, lo que no demuestra que sea cierta.";
-      const raro = d.p < 0.001 ? "menos de 1 de cada 1000 encuestas daría" : `${num(100 * d.p, 1)} de cada 100 encuestas darían`;
+      const raro = d.p < 0.001 ? "menos de 1 de cada 1000 encuestas daría" : d.p > 0.9995 ? "casi todas las encuestas darían" : `${num(100 * d.p, 1)} de cada 100 encuestas darían`;
       return `Si el apoyo en la población fuera de 50\u00a0%, ${raro} ${{ mayor: `${pct(e.obs)} o más`, menor: `${pct(e.obs)} o menos`, distinta: `un resultado a ${num(100 * Math.abs(e.obs - H0), e.obs * 100 % 1 > 0.01 && e.obs * 100 % 1 < 0.99 ? 1 : 0)} ${Math.abs(Math.abs(e.obs - H0) - 0.01) < 1e-9 ? "punto" : "puntos"} o más de 50\u00a0%, hacia cualquier lado` }[e.cola]}. ${d.p <= e.alfa ? `Con un \u03b1 de ${pct(e.alfa, 0)}, se rechaza H\u2080.` : `Con un \u03b1 de ${pct(e.alfa, 0)}, no hay evidencia suficiente para rechazar H\u2080, lo que no demuestra que sea cierta.`}`;
     },
     codigo: (e) => `# H1: el apoyo es ${COLAS[e.cola][1]} 50 %\nn = ${e.n}\nobservado = ${Number(e.obs.toFixed(3))}\n\nprop.test(x = observado * n, n = n, p = 0.50,\n          alternative = "${COLAS[e.cola][2]}", correct = FALSE)${e.total ? `\n\n# Encuestas simuladas si H0 es cierta\nsimuladas = rbinom(${e.total}, size = n, prob = 0.50) / n\nmean(${{ mayor: "simuladas >= observado", menor: "simuladas <= observado", distinta: "abs(simuladas - 0.50) >= abs(observado - 0.50)" }[e.cola]})` : ""}`,
@@ -685,7 +685,7 @@
           : `Todas las encuestas son de la misma población, donde H\u2080 es falsa. ${num(d.rechazan)} lo detectan (${pct(d.rechazan / e.total)})${quedan ? ` y ${num(quedan)} no: son errores tipo\u00a0II` : ""}.`;
       }
       if (d.nula) return `El apoyo real es de 60\u00a0%, así que H\u2080 es cierta. Aun así, ${pct(d.alfa)} de las encuestas la rechazarían por azar.`;
-      return `La hipótesis nula dice que el apoyo es de 60\u00a0% o menos. Si en realidad es de ${pct(e.h1, 0)}, ${cien === 0 ? "menos de 1" : cien === 100 && d.poder < 1 ? "casi 100" : cien} de cada 100 encuestas de ${num(e.n)} personas lo detectarían.`;
+      return `La hipótesis nula dice que el apoyo es de 60\u00a0% o menos. Si en realidad es de ${pct(e.h1, 0)}, ${cien === 0 ? "menos de 1 de cada 100" : cien === 100 ? "casi todas las" : `${cien} de cada 100`} encuestas de ${num(e.n)} personas lo detectarían.`;
     },
     codigo: (e, d) => `h0 = 0.60\nh1 = ${Number(e.h1.toFixed(2))}\nn = ${e.n}\nalfa = ${Number(e.alfa.toFixed(3))}\n\n# Valor crítico, si H0 es cierta\ncritico = qnorm(1 - alfa, mean = h0, sd = sqrt(h0 * (1 - h0) / n))\n${d.nula ? "critico" : "\n# Error tipo II y poder, si el apoyo real es h1\nbeta = pnorm(critico, mean = h1, sd = sqrt(h1 * (1 - h1) / n))\nc(critico = critico, beta = beta, poder = 1 - beta)"}${e.total ? `\n\n# Encuestas simuladas con el apoyo real y proporción que rechaza H0\nencuestas = rbinom(${e.total}, size = n, prob = h1) / n\nmean(encuestas > critico)` : ""}`,
   };

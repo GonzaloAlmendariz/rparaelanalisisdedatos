@@ -1393,7 +1393,8 @@
     leyenda: (e) => (e.medida === "curtosis" ? [[C.gris, "Hasta 2 desviaciones estándar"], [C.magenta, "Más de 2"]] : [[C.azul, "Debajo de la media"], [C.magenta, "Encima de la media"]]),
     cifras: (e, d) => [["Asimetría", num(d.f.A, 2)], ["Curtosis", num(d.f.K, 2)], ["Media", num(d.f.m, d.S.dec)], ["Mediana", num(d.mediana, d.S.dec)]],
     lectura(e, d) {
-      const { A, K } = d.f, k = e.medida === "curtosis", caso = e.extra ? ` Un solo caso agregado cambia la ${k ? "curtosis" : "asimetría"} de ${num(k ? d.base.K : d.base.A, 2)} a ${num(k ? K : A, 2)}.` : "";
+      const { A, K } = d.f, k = e.medida === "curtosis", antes = num(k ? d.base.K : d.base.A, 2), hoy = num(k ? K : A, 2);
+      const caso = !e.extra ? "" : antes === hoy ? ` El caso agregado casi no cambia la ${k ? "curtosis" : "asimetría"}.` : ` Un solo caso agregado cambia la ${k ? "curtosis" : "asimetría"} de ${antes} a ${hoy}.`;
       if (k) return `Los casos a más de 2 desviaciones estándar son el ${pct(d.lejos / d.n)} y aportan el ${pct(d.aporte)} de la curtosis. ${K > 3.3 ? "Es mayor que 3, el valor de una distribución normal: hay casos más alejados de la media." : K < 2.7 ? "Es menor que 3, el valor de una distribución normal: hay pocos casos muy alejados de la media." : "Es cercana a 3, el valor de una distribución normal."}${caso}`;
       if (Math.abs(A) < 0.1) return `La asimetría es casi 0 porque los dos lados se compensan. Esta medida no indica dónde se concentran los casos.${caso}`;
       const dif = d.f.m - d.mediana, clara = Math.abs(dif) > 0.02 * d.f.s;
@@ -1562,7 +1563,7 @@
       if (e.base === "conteo") return `${paises} ${DEL[d.i]} ${d.n === 1 ? "tiene" : "tienen"} una ${nivel}. Con los conteos es difícil comparar continentes, porque no tienen la misma cantidad de países: África tiene ${d.filas[0]} y Oceanía, ${d.filas[4]}.`;
       if (e.base === "total") return `De los ${TODO} países, ${parte} está en ${CONTINENTES[d.i]} y tiene una ${nivel}. Este porcentaje también depende de cuántos países tiene el continente.`;
       if (e.base === "fila") return `De los ${d.filas[d.i]} países ${DEL[d.i]}, ${parte} tiene una ${nivel}. Los porcentajes por fila permiten comparar los continentes entre sí.`;
-      return `De los ${d.columnas[d.j]} países con ${nivel}, ${parte} está en ${CONTINENTES[d.i]}. No es lo mismo que la parte de ${CONTINENTES[d.i]} con ese nivel, que es ${pct(d.n / d.filas[d.i])}.`;
+      return `De los ${d.columnas[d.j]} países con ${nivel}, ${parte} está en ${CONTINENTES[d.i]}.${d.n ? ` No es lo mismo que la parte de ${CONTINENTES[d.i]} con ese nivel, que es ${pct(d.n / d.filas[d.i])}.` : ""}`;
     },
     codigo: (e) => `paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007) %>%\n  mutate(nivel = cut(lifeExp,\n                     breaks = c(0, ${e.baja}, ${e.alta}, Inf),\n                     labels = c("Baja", "Media", "Alta")))\n\ntabla = table(paises$continent, paises$nivel)\n${{ conteo: "addmargins(tabla)", total: "round(100 * prop.table(tabla), 1)", fila: "round(100 * prop.table(tabla, margin = 1), 1)", columna: "round(100 * prop.table(tabla, margin = 2), 1)" }[e.base]}`,
     pie: "Los límites iniciales son los del capítulo 4. Los datos salen de datos/gapminder.csv.",
