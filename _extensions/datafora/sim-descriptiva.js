@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
-    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos } = window.Datafora;
+    ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, intervalos, apunte } = window.Datafora;
 
   const D = window.DataforaDatos;
 
@@ -117,6 +117,10 @@
       const yj = y0 + paso * (claves.indexOf(e.metodo) + 0.5), xe = mezcla(sx(REAL), sx(d.est), av === undefined ? 1 : tramo(av, 2.4, 3));
       s += capa(av === undefined ? 0 : p(2) * (1 - p(3)), linea(sx(REAL), yj, xe, yj, C.verde, 3));
       s += capa(av === undefined ? 1 : tramo(av, 2, 2.4), punto(xe, yj, 6, C.verde, 'stroke="#331723" stroke-width="1.6"'));
+      if (av === undefined && !chico) {
+        s += apunte("apoyo real en la población", [sx(REAL) + 40, y0 - 14], [sx(REAL) + 3, y0 - 3], { curva: 0.3 });
+        if (e.metodo === "conveniencia") s += apunte("alejadas por sesgo", [sx(0.67), y1 - paso / 2 + 5], [sx(0.71), y1 - paso / 2], { ancla: "end", curva: 0 });
+      }
       return { alto: y1 + (chico ? 24 : 48), svg: capa(1, grafico) + capa(av === undefined ? 1 : mezcla(0.35, 1, tramo(av, 2, 2.3)), s) };
     },
     leyenda: [[C.magenta, "Apoya la propuesta"], [C.petroleo, "No la apoya"], [C.verde, "Estimación de una muestra"]],
@@ -236,6 +240,10 @@
           s += capa(op, barra(x0, y, ancho, hf - 2, TONO[g.g], 'fill-opacity="0.22" rx="3"') + celda(1, y, g.g) + celda(5, y, num(g.valor, d.res[4]), 'font-weight="600"'));
         });
       }
+      if (av === undefined && !lado && !chico && !e.soloTabla) {
+        const arriba = hoy > 3, y = 18 + hoy * alto1;
+        s += apunte("la tabla muestra el resultado\nhasta esta línea", [W - 206, arriba ? 18 : 102], [W - 120, y + (arriba ? -14 : 7)], { curva: -0.15 });
+      }
       return { alto: Math.max(y0 + hf * 10 + 6, lado ? 170 : 0), svg: s };
     },
     cifras(e, d) {
@@ -313,6 +321,10 @@
       s += capa(medias, banda(c2, actual, deActual, C.magenta) + texto(c2, y1 + 18, "Obtenida", "middle"));
       s += capa(1, banda(c1, d.real, d.deReal, C.tinta) + texto(c1, y1 + 18, "Real", "middle")
         + texto((c1 + c2) / 2, y1 + 40, chico ? "Media ± DE" : "Media ± desv. estándar", "middle", 'class="df-eje"'));
+      if (!guiado && !chico) {
+        const faltan = d.x.map((v, i) => [v, d.y[i]]).filter(([v, y], i) => d.falta[i] && y < 4300 && v > 6).sort((a, b) => Math.hypot(a[0] - 8, (a[1] - 3700) / 250) - Math.hypot(b[0] - 8, (b[1] - 3700) / 250));
+        if (faltan.length) s += apunte("ingreso real que\nno se registró", [x0 + 14, sy(4600)], [sx(faltan[0][0]) - 3, sy(faltan[0][1]) - 3]);
+      }
       return { alto, svg: s };
     },
     leyenda: (e) => [[C.azul, "Respondió"], [C.gris, "No respondió"], ...(e.trato === "eliminar" ? [] : [[C.ocre, "Valor imputado"]]), [C.tinta, "Media real"], [C.magenta, "Media obtenida"]],
@@ -413,6 +425,11 @@
       cu += capa(p(3), barra(x, base - l, l, l, C.petroleo, 'fill-opacity="0.9" rx="2"') + linea(x, base + 6, x + l, base + 6, C.petroleo, 2.5) +
         texto(Math.min(x + l, W - 2), base + 24, `Lado del cuadrado promedio: ${num(d.de)}`, "end", 'font-weight="600"'));
       s += capa(p(2), cu);
+      if (av === undefined) {
+        const [x7, y7] = punta[6];
+        if (d.v[6] > 2050 && d.v[6] < 3500 && e.caso === "7" && (!chico || y7 > 62)) s += apunte(chico ? "arrastra a la 7" : "arrastra a la persona 7", [x7 + (chico ? 40 : 52), y7 + (chico ? 4 : -14)], [x7 + 9, y7 - (chico ? 1 : 4)], { curva: chico ? 0 : 0.2 });
+        if (!chico) s += xm < W - 330 ? apunte("es el punto de equilibrio", [xm + 146, ym + 11], [xm + 108, ym + 6], { curva: 0 }) : apunte("es el punto de equilibrio", [xm - 146, ym + 11], [xm - 112, ym + 6], { ancla: "end", curva: 0 });
+      }
       return { alto: base + 32, svg: s };
     },
     arrastre: {
@@ -488,6 +505,11 @@
       caja += capa(b, linea(sx(d.bajo), yc - 7, sx(d.bajo), yc + 7, C.magenta, 1.8) + linea(sx(d.alto), yc - 7, sx(d.alto), yc + 7, C.magenta, 1.8) + d.fuera.map((v) => punto(sx(v), yc, 3.4, C.tinta, 'fill-opacity="0.6"')).join(""));
       s += capa(p(2), caja) + capa(p(2), punto(sx(d.media), yc, 5, C.ocre, 'stroke="#fff" stroke-width="1.5"'));
       s += texto((x0 + x1) / 2, yc + h / 2 + 24, S.eje, "middle", 'class="df-eje"');
+      if (av === undefined && !chico) {
+        const t = "entre estas líneas está\nla mitad de los casos", y = y0 + 44;
+        if (sx(d.q1) - x0 > 186) s += apunte(t, [x0 + 12, y0 + 24], [sx(d.q1) - 1, y + 10], { curva: 0.2 });
+        else if (x1 - sx(d.q3) > 210) s += apunte(t, [sx(d.q3) + 50, y0 + 24], [sx(d.q3) + 1, y + 10], { curva: -0.2 });
+      }
       return { alto: yc + h / 2 + 34, svg: s };
     },
     leyenda: [[C.azul, "Histograma"], [C.magenta, "Diagrama de caja"], [C.ocre, "Media"]],
@@ -573,6 +595,11 @@
       s += capa(t(2, 2.6) * (1 - g), texto(x0 + 8, y2 + 12, `Izquierda: ${num(d.izq, 2)}`, "start", 'font-weight="600"') + texto(x1 - 2, y2 + 12, `Derecha: ${num(d.der, 2)}`, "end", 'font-weight="600"'));
       s += capa(g * (guiado ? tramo(av, 3.6, 3.95) : 1), [-2, 2].map((v) => linea(sx(v), y2 + 8, sx(v), y3, C.tinta, 1.2, 'stroke-dasharray="3 4"')).join("") + texto(x1 - 2, y2 + 4, `A más de 2 desviaciones: ${pct(d.aporte)}`, "end", 'font-weight="600"'));
       s += ejeX(sx, y3, chico ? "Desviaciones estándar desde la media" : "Distancia a la media, en desviaciones estándar", { lista: ticks });
+      if (!guiado && !chico) {
+        // El intervalo que más aporta
+        const c = d.barras.map((b) => (g ? b.c4 : b.c3)), i = c.reduce((m, v, k) => (Math.abs(v) > Math.abs(c[m]) ? k : m), 0), z = BORDES[i], izq = z < 0, borde = sx(izq ? z : z + 0.25), t = "los casos\nalejados\npesan más";
+        if (g === 0 && (izq ? sx(BORDES[c.findIndex((v) => v)]) - x0 : x1 - sx(BORDES[c.findLastIndex((v) => v)] + 0.25)) > 90) s += izq ? apunte(t, [x0 + 8, y3 - 54], [borde, mezcla(sc(0), sc(c[i]), 0.6)]) : apunte(t, [x1 - 4, y2 + 36], [borde, mezcla(sc(0), sc(c[i]), 0.6)], { ancla: "end", curva: -0.22 });
+      }
       return { alto: y3 + 48, svg: s };
     },
     leyenda: (e) => (e.medida === "curtosis" ? [[C.gris, "Hasta 2 desviaciones estándar"], [C.magenta, "Más de 2"]] : [[C.azul, "Debajo de la media"], [C.magenta, "Encima de la media"]]),
@@ -657,6 +684,10 @@
       const fila = (i, nombre, valor, c) => { const y = ry + i * alto1 + (chico ? 0 : 6); return texto(rx0, y + (chico ? 0 : -2), nombre) + barra(rx0, y + 6, largo(valor), 13, c, 'rx="3"') + texto(rx0 + largo(valor) + 7, y + 17, `${num(valor, 1)} veces`, "start", 'font-weight="600"'); };
       q += fila(0, "Según los valores", d.razon, C.petroleo) + capa(1 - barrasNo, fila(1, "Según las barras", vista, C.magenta));
       s += capa(1, q);
+      if (!guiado && !chico && e.forma === "barras") {
+        const y = ry + 2 * alto1 + 34, exagera = vista > 1.12 * d.razon;
+        s += apunte(exagera ? "las barras exageran\nla diferencia" : "con el eje desde 0,\nlas dos coinciden", [rx0 + 24, y], [rx0 + 16, ry + alto1 + 28], { curva: -0.3 });
+      }
       return { alto: chico ? ry + alto1 + 28 : y1 + 36, svg: s };
     },
     leyenda: [[C.magenta, "Valor más alto"], [C.ocre, "Valor más bajo"]],
@@ -733,6 +764,7 @@
         const y = yb + q * cada, activa = k === e.base;
         s += capa(ve, texto(2, y - 5, nombre, "start", activa ? 'font-weight="600"' : "") + barra(2, y, sx(n) - 2, grueso, C.gris, 'rx="3" fill-opacity="0.35"') + barra(2, y, Math.max(0.5, sx(d.n) - 2), grueso, C.magenta, `rx="3" fill-opacity="${activa || e.base === "conteo" ? 1 : 0.55}"`) + texto(sx(n) + 7, y + grueso - 2.5, parte(d.n / n), "start", activa ? 'font-weight="600"' : ""));
       });
+      if (!guiado && !chico && d.n && sx(d.columnas[d.j]) < 170) s += apunte("los mismos países, comparados\ncon tres grupos distintos", [272, yb + 2 * cada + 1], [Math.max(sx(d.columnas[d.j]) + 62, 80), yb + 2 * cada + grueso - 6], { curva: 0 });
       return { alto: yb + 3 * cada - (chico ? 16 : 18), svg: s };
     },
     leyenda: [[C.magenta, "Celda elegida"], [C.gris, "Resto del grupo"]],
@@ -815,6 +847,10 @@
       if (e.atipico) {
         s += tirador(sx(e.ax), sy(e.ay), C.magenta);
         this.g = { sx, sy };
+      }
+      if (av === undefined && !e.atipico && Math.abs(d.todo.pendiente) > 0.25) {
+        const sube = d.todo.pendiente > 0, t = this.compacto ? "más cerca de la recta,\nmás lejos de 0 está r" : "cuanto más cerca de la recta,\nmás lejos de 0 está r", v = sube ? -1.7 : 1.7;
+        s += apunte(t, [sube ? x0 + 14 : x1 - 8, y0 + (this.compacto ? 32 : 44)], [sx(v), sy(d.todo.intercepto + d.todo.pendiente * v) - 2], { ancla: sube ? "start" : "end", curva: sube ? -0.12 : 0.12 });
       }
       return { alto, svg: s };
     },

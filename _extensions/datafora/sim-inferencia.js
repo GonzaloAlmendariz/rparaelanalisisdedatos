@@ -109,6 +109,10 @@
       }
       s += capa(av === undefined ? 1 : tramo(av, 3.7, 4), camino(curva(normal, sx, sy, 0, 100, 500), C.tinta, 1.8, 'stroke-dasharray="5 4"'));
       s += ejeX(sx, y1, W < 440 ? "Valores" : "Valores (línea punteada: normal que predice el teorema)");
+      if (av === undefined && !chico && e.total >= 30) {
+        const der = sx(pob.media + 3 * d.ee) < W - 200, x = pob.media + (der ? 1 : -1) * 0.95 * d.ee, t = "las medias se reúnen cerca\nde la media de la población";
+        if (der || sx(pob.media - 3 * d.ee) > 200) s += apunte(t, [der ? x1 : x0, y0 + 24], [sx(x), sy(normal(x))], { ancla: der ? "end" : "start", curva: der ? 0.15 : -0.15 });
+      }
       return { alto: y1 + (chico ? 44 : 50), svg: s };
     },
     cifras: (e, d) => [["Media de la población", num(POBLACION[e.pob].media)], ["Media de las medias", num(d.centro, 1), C.verde],
@@ -196,7 +200,7 @@
         s += xp < W - 300 ? apunte(t, [xp + 88, 19], [xp + 56, 16], { curva: 0.3 }) : apunte(t, [xp - 88, 19], [xp - 56, 16], { ancla: "end", curva: -0.3 });
         // El intervalo que no la contiene y deja más lugar al costado
         const lugares = visibles.map((i, k) => ({ ...i, y: y0 + 4 + paso * (k + 0.5), libre: i.est > e.p ? x1 - sx(i.b) : sx(i.a) - x0 })).filter((i) => !i.contiene && i.y > y0 + 40 && i.y < y1 - 40).sort((a, b) => b.libre - a.libre), i = lugares[0];
-        if (i && i.libre > 128) s += i.est > e.p ? apunte("esta muestra\nno acertó", [x1 - 88, i.y - 26], [sx(i.b), i.y]) : apunte("esta muestra\nno acertó", [x0, i.y - 26], [sx(i.a), i.y], { curva: -0.22 });
+        if (i && i.libre > 128) s += i.est > e.p ? apunte("este intervalo\nno la contiene", [x1 - 88, i.y - 26], [sx(i.b), i.y]) : apunte("este intervalo\nno la contiene", [x0, i.y - 26], [sx(i.a), i.y], { curva: -0.22 });
       }
       return { alto, svg: s };
     },
@@ -409,6 +413,11 @@
       s += capa(p(1), linea(xc, y1, xc, y0 - 34, C.tinta, 2) + tirador(xc, y1, C.tinta) +
         texto(Math.min(xc, W - 102) - 8, 16, "No se rechaza H\u2080", "end") + texto(Math.min(xc, W - 102) + 8, 16, "Se rechaza H\u2080", "start", 'font-weight="600"'));
       this.g = { sx, d };
+      if (av === undefined && !this.compacto && !hay && !d.nula) {
+        const xa = sx(d.critico + 0.35 * d.ee0), xb = Math.max(sx(e.h1 + 2.3 * d.ee1) + 6, xa + 60);
+        if (xb < W - 160) s += apunte("error tipo I: rechazar\nuna hipótesis cierta", [xb, y1 - 92], [xa, y1 - Math.min(9, 0.4 * (y1 - sy(f0(d.critico))))], { curva: -0.15 });
+        if (d.beta > 0.04 && sx(APOYO0 - 1.2 * d.ee0) > 130) s += apunte("error tipo II:\nno rechazar una\nhipótesis falsa", [x0, y0 + 62], [sx(d.critico - 0.4 * d.ee1), y1 - Math.min(40, 0.45 * (y1 - sy(f1(d.critico - 0.4 * d.ee1))))], { curva: -0.12 });
+      }
       return { alto, svg: s };
     },
     arrastre: {

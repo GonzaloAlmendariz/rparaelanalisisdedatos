@@ -209,7 +209,7 @@
     function abrirModo(nuevo, enfocar) {
       if (nuevo === modo) return;
       cortar();
-      modo = nuevo;
+      caja.dataset.modo = modo = nuevo;
       paso = -1;
       pestanas.querySelectorAll("button").forEach((b) => {
         const si = b.dataset.modo === modo;
@@ -424,6 +424,20 @@
       }
       seccion.append(p.el);
     }
+    // En la página de la Datáfora, dos ejemplos llevan a resultados que conviene comparar. En los capítulos los ofrece resultados.js
+    const ejemplos = JSON.parse(caja.dataset.ejemplos || "[]").map(([nombre, consulta]) => {
+      const boton = crear("button", "df-ejemplo", nombre), valores = leerValores(base, consulta), claves = Object.keys(valores).filter((k) => k !== "semilla");
+      boton.type = "button";
+      boton.addEventListener("click", () => { olvidar(); tocado = true; cortar(); Object.assign(estado, valores); pintar(AL_ELEGIR); });
+      return { boton, poner() { boton.setAttribute("aria-pressed", String(claves.every((k) => estado[k] === valores[k]))); } };
+    });
+    if (ejemplos.length) {
+      const bloque = crear("div", "df-ejemplos", `<p class="df-sobre" id="${id}-ejemplos">Ejemplos</p>`);
+      bloque.setAttribute("role", "group");
+      bloque.setAttribute("aria-labelledby", `${id}-ejemplos`);
+      bloque.append(...ejemplos.map((x) => x.boton));
+      mandos.prepend(bloque);
+    }
     const inicial = crear("button", "df-discreto", "Restablecer valores");
     reversible(inicial, () => { tocado = false; Object.assign(estado, base.estado); });
     const enlazar = crear("button", "df-discreto", "Copiar enlace"), final = crear("div", "df-final");
@@ -570,6 +584,7 @@
       ponerCifras(sim.cifras(e, d));
       inicial.hidden = !(deshacer && deshacer.boton === inicial) && !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
       for (const p of piezas) { p.el.hidden = Boolean(p.c.si && !p.c.si(estado)); if (!p.el.hidden) p.poner(); }
+      ejemplos.forEach((x) => x.poner());
       clearTimeout(voz);
       // El texto y el código se escriben cuando el movimiento termina
       if (cuadro) return;
@@ -680,10 +695,25 @@
 
   // Página de la Datáfora: una portada y una simulación a la vez, cada una con su dirección -------------------
   // Miniatura: el mismo gráfico de la simulación, sin sus textos
+  // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
+  const RECORTES = {
+    muestreo: [30, 14, 400, 286], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
+    "centro-dispersion": [5, 30, 440, 245], histograma: [30, 40, 420, 305], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
+    "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
+    distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
+    "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
+    "comparar-proporciones": [5, 26, 445, 200], "muestras-relacionadas": [10, 30, 440, 305], anova: [85, 12, 300, 268], "comparaciones-multiples": [130, 10, 325, 208],
+    rangos: [15, 32, 440, 145], "chi-cuadrado": [0, 16, 460, 190], "prueba-fisher": [40, 164, 370, 180], bootstrap: [15, 125, 430, 250], permutacion: [90, 238, 300, 132],
+    "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
+    prediccion: [28, 100, 425, 228], "plano-regresion": [80, 40, 315, 262], multicolinealidad: [20, 22, 440, 190], "variables-control": [0, 0, 460, 272],
+    "variables-categoricas": [60, 18, 230, 176], interaccion: [20, 22, 440, 192],
+  };
   function miniatura(id) {
     const sim = Object.create(SIMS[id]), e = { ...sim.estado, ...(sim.miniatura || {}) };
     const { alto, svg } = sim.dibujar(e, sim.calcular(e), 460), clave = `dfm-${id}`;
-    return `<svg viewBox="0 0 460 ${Math.min(alto, 290)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${svg.replaceAll("df-recorte", clave)}</svg>`;
+    // El segundo <svg> corta lo que queda fuera del recorte cuando la tarjeta tiene otra proporción
+    const [x, y, w, h] = RECORTES[id] || [0, 0, 460, Math.min(alto, 290)], vista = `viewBox="${x} ${y} ${w} ${h}"`;
+    return `<svg ${vista} aria-hidden="true"><svg x="${x}" y="${y}" width="${w}" height="${h}" ${vista}>${svg.replaceAll("df-recorte", clave)}</svg></svg>`;
   }
   // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
   const ALIAS = {
@@ -853,7 +883,7 @@
       } else {
         if (!cajas[s.id]) {
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
-          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", imagen: `${imagenes}${s.imagen}.webp`, ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
+          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", imagen: `${imagenes}${s.imagen}.webp`, ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.ejemplos ? { ejemplos: JSON.stringify(s.ejemplos) } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
           bloque.append(caja, pie);
           cajas[s.id] = bloque;
