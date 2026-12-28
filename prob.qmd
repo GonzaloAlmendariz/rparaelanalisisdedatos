@@ -1192,6 +1192,12 @@ curva(alturas_170, c(130, 210), list("#A0134F" = c(160, 180))) +
   labs(x = "Altura (cm)")
 ```
 
+El valor $z$ también sirve para comparar resultados que vienen de grupos distintos. En la siguiente simulación, un estudiante obtuvo 15 en Matemática y 16 en Lectura. Cada curso tiene su propia media y su propia desviación estándar.
+
+{{< datafora valor-z >}}
+
+En Matemática, su nota está 1.50 desviaciones estándar por encima de la media, y en Lectura, 0.67. Aunque la nota de Lectura es más alta, su posición es mejor en Matemática, donde supera al 93.3% del curso.
+
 ## Distribución muestral
 
 Perfecto, ahora que ya entendemos las bases de la probabilidad y la distribución normal, es momento de ponernos manos a la obra y ver cómo podemos integrarlas en la inferencia.

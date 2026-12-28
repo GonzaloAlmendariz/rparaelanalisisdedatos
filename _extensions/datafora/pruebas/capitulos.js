@@ -144,6 +144,7 @@ const CASOS = [
   ["inf", "intervalo-prueba", { n: 1200 }, "el intervalo va de 1.84 a 1.90", ["1.84", "1.90"]],
   ["statdesc", "cambio-porcentual", { a: 97, b: 24.2 }, "Disminuyó **72.8 puntos porcentuales**", ["72.8", "75.1"]],
   ["statdesc", "cambio-porcentual", {}, "el aumento es de 2 puntos porcentuales y también es del 50%", ["2 puntos", "50"]],
+  ["prob", "valor-z", {}, "su nota está 1.50 desviaciones estándar por encima de la media, y en Lectura, 0.67", ["1.50", "0.67", "93.3"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],
