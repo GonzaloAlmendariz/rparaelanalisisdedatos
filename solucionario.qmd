@@ -1037,6 +1037,26 @@ iv) Esta es una versión posible:
 
 > La satisfacción con el gobierno local es mayor en la zona rural (5.5 puntos) que en la urbana (3.7). La diferencia es de 1.8 puntos (IC del 95%: 1.4 a 2.3) y equivale a 1.2 desviaciones estándar. En el ingreso no encontramos evidencia de una diferencia. La que hay en la muestra es pequeña (0.14 desviaciones estándar) y su intervalo incluye el cero.
 
+**14.** Una sola diferencia significativa entre 12 es lo que cabría esperar por azar:
+
+```{r}
+# Probabilidad de al menos una diferencia falsa en 12 pruebas
+1 - 0.95^12
+
+# Límite de Bonferroni
+0.05 / 12
+
+# Método de Holm
+p.adjust(c(0.001, 0.012, 0.020, 0.040, 0.300), method = "holm")
+```
+
+i)  Es de 46%, casi una de cada dos veces.
+ii) No. El valor p tendría que ser menor que 0.0042 y es 0.03.
+iii) Antes del ajuste son cuatro. Después son dos, las que tenían valores p de 0.001 y 0.012, que pasan a 0.005 y 0.048.
+iv) Esta es una versión posible:
+
+> Comparamos 12 aspectos entre estudiantes que desayunan y que no desayunan. Solo la nota de matemática mostró una diferencia con un valor p menor que 0.05 ($p = 0.03$), y deja de ser significativa al tomar en cuenta el número de comparaciones. Es un resultado exploratorio que habría que comprobar con otros estudiantes. Como el estudio es observacional, tampoco permitiría afirmar que desayunar mejora las notas.
+
 ## Capítulo 8: Regresión {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}

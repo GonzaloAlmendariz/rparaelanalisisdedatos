@@ -1556,6 +1556,82 @@ Con esto, el resultado de una comparación queda completo si incluye **los valor
 
 > Los hombres de la muestra tienen en promedio 15.7 horas de ocio a la semana y las mujeres, 12.1. La diferencia es de 3.6 horas (IC del 95%: 2.9 a 4.3, $p < 0.001$, $n = 200$) y equivale a 1.5 desviaciones estándar.
 
+## Varias pruebas sobre los mismos datos
+
+En la prueba de Tukey comparamos varios grupos en una sola variable. Hay otra situación, mucho más frecuente en las encuestas: dos grupos y muchas preguntas. Un cuestionario puede tener 20 preguntas de opinión, y es fácil comparar la zona rural y la urbana en todas. **¿Qué ocurre si solo contamos las diferencias que resultaron significativas?**
+
+Para averiguarlo simularemos una encuesta en la que las dos zonas opinan exactamente igual en la población. Las 200 personas, 100 de cada zona, responden 20 preguntas con un puntaje de 0 a 100. Usamos `replicate()`, que repite una operación el número de veces que le indiquemos:
+
+```{r}
+set.seed(8)
+
+zona = rep(c("Rural", "Urbana"), each = 100)
+
+# Repite 20 veces: crea las respuestas y compara las dos zonas
+valores_p = replicate(20, {
+  respuestas = rnorm(200, mean = 50, sd = 10)
+  t.test(respuestas ~ zona)$p.value
+})
+
+# ¿Cuántas diferencias son significativas?
+sum(valores_p < 0.05)
+```
+
+```{r}
+#| label: fig-varios-p
+#| fig-cap: "Valores p de 20 comparaciones entre zonas que no difieren en la población (datos simulados)"
+#| fig-alt: 'Veinte puntos, uno por pregunta, ordenados por su valor p entre 0 y 1. Solo uno, con un valor p de 0.022, queda en la franja por debajo de 0.05. Los otros 19 están repartidos hasta cerca de 1.'
+#| fig-asp: 0.5
+#| echo: false
+fig_varios_p(valores_p)
+```
+
+Hay una diferencia "significativa" y sabemos que es falsa, porque nosotros creamos los datos. No hubo ningún error en el código ni en la prueba. Con $\alpha = 0.05$ aceptamos un error tipo I en el 5% de las pruebas, y el 5% de 20 es una. Si cambias la semilla, unas veces no aparecerá ninguna y otras aparecerán dos o más.
+
+La probabilidad de encontrar al menos una se calcula a partir de la probabilidad de no encontrar ninguna. Si las pruebas son independientes, esta última es $0.95$ multiplicado por sí mismo tantas veces como pruebas hagamos:
+
+```{r}
+pruebas = c(1, 5, 10, 20)
+
+round(1 - 0.95^pruebas, 2)
+```
+
+Con 20 pruebas es de 64%. **Es más probable encontrar alguna diferencia falsa que no encontrar ninguna.** Ahora imagina que el informe solo dice: "Las zonas rural y urbana difieren en la pregunta 20 ($p = 0.022$)". El lector no tiene forma de saber que hubo otras 19.
+
+### Ajuste de los valores p
+
+Cuando hacemos varias pruebas a la vez podemos exigir más a cada una. La forma más simple es la **corrección de Bonferroni**, que divide $\alpha$ entre el número de pruebas. Con 20 pruebas, cada valor p tendría que ser menor que $0.05 / 20 = 0.0025$. El **método de Holm** [@holm1979simple] mantiene la misma protección contra el error tipo I y detecta igual o más diferencias reales, por lo que es preferible. Empieza por el valor p más pequeño, lo compara con $\alpha / 20$, y si es menor continúa con el siguiente, que compara con $\alpha / 19$. Se detiene en el primero que no cumple la condición.
+
+En R no hace falta calcular esos límites. La función `p.adjust()` devuelve los valores p ya ajustados, que se comparan con 0.05 como siempre:
+
+```{r}
+ajustados = p.adjust(valores_p, method = "holm")
+
+# El valor p más pequeño, antes y después del ajuste
+min(valores_p)
+min(ajustados)
+```
+
+Después del ajuste, la diferencia ya no es significativa. El ajuste también tiene un costo: al exigir más, disminuye el poder de cada prueba y aumenta el riesgo de no detectar una diferencia que sí existe. Por eso conviene hacer pocas pruebas, elegidas de antemano por su relación con la pregunta de investigación, en lugar de probarlo todo y ajustar después.
+
+### Pruebas que no aparecen en el informe
+
+Las pruebas adicionales no siempre son tan visibles como 20 preguntas de un cuestionario. A veces son decisiones razonables que se toman mientras se analizan los datos:
+
+-   Se mide el mismo concepto de dos formas y se informa la que dio un resultado significativo.
+-   Se busca la diferencia en toda la muestra, luego solo en las mujeres y luego solo en los jóvenes.
+-   Se excluyen algunos casos atípicos y se compara el resultado con y sin ellos.
+-   El valor p es 0.08, así que se entrevista a más personas y se vuelve a probar.
+
+Cada una aumenta las oportunidades de obtener un valor p menor que 0.05. Simmons, Nelson y Simonsohn [-@simmons2011false] simularon estudios sin ningún efecto real en los que se combinaban cuatro decisiones de este tipo. **En el 61% apareció un resultado significativo**, aunque el nivel de significancia era de 5%. No hace falta mala intención. Basta con probar varios caminos y contar solo el último.
+
+La Asociación Estadounidense de Estadística recomienda informar cuántas hipótesis se exploraron y todos los análisis que se hicieron, porque sin esa información un valor p no se puede interpretar [@wasserstein2016asa]. En la práctica, eso se traduce en cuatro hábitos:
+
+1.  **Escribe tu hipótesis y el análisis que harás antes de ver los datos.** Anota también a cuántas personas entrevistarás y qué casos excluirás.
+2.  **Informa todas las comparaciones que hiciste**, con su valor p, y no solo las significativas.
+3.  **Ajusta los valores p** cuando la conclusión depende de que alguna de varias pruebas sea significativa.
+4.  **Separa lo que planeaste de lo que encontraste.** Un análisis **confirmatorio** pone a prueba una hipótesis que ya existía. Un análisis **exploratorio** busca ideas en los datos, y es muy útil, pero lo que encuentra debe comprobarse con datos nuevos.
+
 ## Supuestos
 
 Los supuestos de estos tipos de pruebas guardan estrecha similitud con las pruebas para una muestra o proporción, con algunos ajustes necesarios:
@@ -2505,6 +2581,8 @@ Para **comparaciones entre múltiples grupos**, se aplica **ANOVA**, que analiza
 
 El **tamaño del efecto** indica qué tan grande es una diferencia o una asociación, algo que el valor p no informa. Se expresa en las unidades de la variable o con medidas como la ***d* de Cohen**, **eta cuadrado** y la ***V* de Cramér**.
 
+Cuando se hacen **varias pruebas** sobre los mismos datos aumenta la probabilidad de encontrar alguna diferencia falsa. Conviene elegir las comparaciones de antemano, informar todas y ajustar los valores p, por ejemplo con el **método de Holm**.
+
 Si los grupos son pequeños y sus datos se alejan de la normalidad, se aplican **pruebas no paramétricas** como **Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn**, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de **remuestreo**, como **bootstrap** y **permutación**, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete `infer`, permiten obtener resultados estadísticamente robustos en distintos contextos.
 
 {{< datafora lista comp >}}
@@ -2640,3 +2718,10 @@ i)  Calcula la *d* de Cohen de cada comparación con `cohens_d()`, del paquete `
 ii) ¿Cuál de las dos diferencias es más grande en desviaciones estándar? ¿Y en sus propias unidades? Explica por qué esta segunda pregunta no tiene sentido.
 iii) El intervalo de la *d* del ingreso incluye el cero. ¿Qué valores siguen siendo compatibles con los datos?
 iv) Alguien resume los resultados así: "La satisfacción difiere significativamente entre las zonas y el ingreso no". Escribe una versión que incluya el tamaño de ambas diferencias.
+
+**14.** Un estudio compara a estudiantes que desayunan y que no desayunan en 12 aspectos: notas de cuatro cursos, asistencia, horas de sueño, ánimo y otros cinco. El informe dice: "Desayunar mejora la nota de matemática ($p = 0.03$)". En un anexo se lee que las otras 11 diferencias no fueron significativas.
+
+i)  Si desayunar no se asociara con ninguno de los 12 aspectos, ¿cuál sería la probabilidad de encontrar al menos una diferencia significativa? Supón que las pruebas son independientes.
+ii) ¿Sería significativa la diferencia en matemática con la corrección de Bonferroni?
+iii) Otro equipo había elegido cinco comparaciones antes de recoger los datos y obtuvo estos valores p: 0.001, 0.012, 0.020, 0.040 y 0.300. Ajústalos con el método de Holm. ¿Cuántas diferencias son significativas antes y después?
+iv) Reescribe la oración del primer informe. Ten en cuenta también que nadie asignó a los estudiantes a desayunar o no.
