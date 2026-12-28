@@ -444,7 +444,7 @@
     pasos: [
       { titulo: "Inscripción voluntaria", texto: (e, d) => `Cada punto es un estudiante, ubicado según su nota. En ocre están quienes leen a diario: ${d.voluntaria.leen[0]} de ${e.n / 2} en el programa y ${d.voluntaria.leen[1]} de ${e.n / 2} fuera de él.` },
       { titulo: "Diferencia observada", texto: (e, d) => `Quienes recibieron tutorías tienen en promedio ${enP(d.voluntaria.dif)} más. Con estos datos no se puede saber cuánto se debe al programa.` },
-      { titulo: "Influencia del programa", texto: "En esta simulación sí se conoce: las tutorías suben la nota 1.0 punto." },
+      { titulo: "Influencia del programa", texto: "En estos datos simulados sí se conoce: las tutorías suben la nota 1.0 punto." },
       { titulo: "Influencia de la lectura", texto: (e, d) => `Leer a diario sube la nota 3.0 puntos. Como en el programa hay más lectores, su promedio sería ${enP(d.voluntaria.porLectura)} mayor aunque las tutorías no sirvieran. La lectura es la variable confusora.` },
       { titulo: "Asignación al azar", texto: (e, d) => `Los mismos ${e.n} estudiantes se reparten al azar. Ahora leen a diario ${d.azar.leen[0]} en un grupo y ${d.azar.leen[1]} en el otro. La diferencia, ${enP(d.azar.dif)}, está más cerca de la influencia del programa.` },
       { titulo: "Mil estudios", texto: (e, d) => `Al repetir el estudio, las diferencias con asignación al azar se reparten alrededor de 1.0. Con inscripción voluntaria se reparten alrededor de ${num(d.mil?.medias.voluntaria ?? 2.5, 1)}, y ninguna cantidad de estudios corrige ese error.` },

@@ -123,7 +123,7 @@
     const lista = RETOS[caja.dataset.sim] || [], SIM = caja.dataset.sim;
     const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Retos <span></span>"]] : [])];
     pestanas.setAttribute("role", "tablist");
-    pestanas.setAttribute("aria-label", "Formas de usar la simulación");
+    pestanas.setAttribute("aria-label", "Formas de usar el gráfico");
     pestanas.innerHTML = modos.map(([k, t]) => `<button type="button" role="tab" id="${id}-${k}" data-modo="${k}" aria-controls="${id}-hoja">${t}</button>`).join("");
     hoja.id = `${id}-hoja`;
     hoja.setAttribute("role", "tabpanel");
@@ -496,7 +496,7 @@
     reversible(inicial, () => { tocado = false; Object.assign(estado, base.estado); });
     const enlazar = crear("button", "df-discreto", "Copiar enlace"), final = crear("div", "df-final");
     enlazar.type = "button";
-    enlazar.title = "El enlace abre la simulación con los valores elegidos";
+    enlazar.title = "El enlace abre el gráfico con los valores elegidos";
     enlazar.addEventListener("click", async () => {
       const pagina = enPagina ? location.href.split("#")[0] : new URL("datafora.html", location.href).href, enlace = `${pagina}#${SIM}${escribirValores(base, estado)}`;
       try { await navigator.clipboard.writeText(enlace); } catch {
@@ -664,7 +664,7 @@
       }
       comprobarRetos(d);
       ponerComparacion(sim.cifras(e, d));
-      svg.setAttribute("aria-label", `${lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico de la simulación") : "Gráfico"}. ${ejesDe(piezasSvg)}${lectura.hidden && modo === "retos" ? "" : lectura.textContent}`.trim());
+      svg.setAttribute("aria-label", `${lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico interactivo") : "Gráfico"}. ${ejesDe(piezasSvg)}${lectura.hidden && modo === "retos" ? "" : lectura.textContent}`.trim());
       if (enPagina && !guiado) {
         clearTimeout(guardar);
         guardar = setTimeout(() => { try { sessionStorage.setItem(guardado, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } }, 250);
@@ -851,9 +851,9 @@
     const cantidad = (g) => lista.filter((s) => s.capitulo === g).length;
     const mitad = (g) => { const i = grupos.indexOf(g); return cantidad(g) === 2 && [i - 1, i + 1].some((k) => grupos[k] && cantidad(grupos[k]) === 2); };
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
-      <p class="df-presenta">Cambia un valor y observa qué ocurre</p><p>Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
+      <p class="df-presenta">Cambia un valor y observa qué ocurre</p><p>Todos los gráficos tienen una explicación paso a paso y retos. El último de cada uno propone revisar la conclusión de un análisis.</p>
       <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
-      <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
+      <div class="df-buscar" role="search"><label for="df-buscar">Buscar un gráfico</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
       <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton df-${tonoDe(g)}" data-ir="${i}">${g}</button>`).join("")}</nav>` +
       grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo df-${tonoDe(g)}${mitad(g) ? " df-mitad" : ""}" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
@@ -880,7 +880,7 @@
       for (const [tarjeta, t] of indice) { const si = palabras.every((x) => (x.length < 3 ? ` ${t} `.includes(` ${x} `) : t.includes(x))); tarjeta.hidden = !si; n += si; }
       portada.classList.toggle("df-buscando", hay);
       quitar.hidden = !hay;
-      estado.textContent = !hay ? "" : n ? (n === 1 ? "1 simulación" : `${n} simulaciones`) : "Ninguna simulación coincide. Prueba con el nombre de un concepto o de una función de R.";
+      estado.textContent = !hay ? "" : n ? (n === 1 ? "1 gráfico" : `${n} gráficos`) : "Ningún gráfico coincide. Prueba con el nombre de un concepto o de una función de R.";
     };
     campo.addEventListener("input", filtrar);
     campo.addEventListener("keydown", (ev) => {
@@ -908,7 +908,7 @@
       const s = conRetosPendientes(lista), seguir = portada.querySelector(".df-seguir");
       seguir.hidden = !s;
       if (s) { seguir.href = `#${s.id}/retos`; seguir.textContent = hechos ? `Continuar con los retos: ${s.titulo}` : "Empezar con los retos"; }
-      portada.querySelector(".df-avance").textContent = `${lista.length} simulaciones. Retos resueltos: ${hechos} de ${total}.`;
+      portada.querySelector(".df-avance").textContent = `${lista.length} gráficos interactivos. Retos resueltos: ${hechos} de ${total}.`;
     };
     return portada;
   }
@@ -918,10 +918,10 @@
     const imagenes = panel.dataset.imagenes || new URL("flor/", ORIGEN).href;
     panel.textContent = "";
     const barraPagina = crear("nav", "df-barra"), lugar = crear("div", "df-lugar");
-    barraPagina.setAttribute("aria-label", "Simulaciones");
+    barraPagina.setAttribute("aria-label", "Gráficos interactivos");
     const grupos = [...new Set(lista.map((s) => s.capitulo))];
     const retosDe = (s) => (RETOS[s.id] || []).length;
-    barraPagina.innerHTML = `<a class="df-volver" href="#inicio">Todas las simulaciones</a>
+    barraPagina.innerHTML = `<a class="df-volver" href="#inicio">Todos los gráficos</a>
       <button type="button" class="df-ayuda" data-recorrido="simulacion" data-pasos="${recorrido.pasos}"><b aria-hidden="true">?</b><span>Ver cómo funciona</span></button>
       <div class="df-elegir"><button type="button" class="df-elegir-boton" data-ayuda="lista" aria-expanded="false" aria-controls="df-menu"><span><small></small><b></b></span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="df-menu" id="df-menu" hidden><div>${grupos.map((g) => { const del = lista.filter((s) => s.capitulo === g); return `<section><p><img src="${imagenes}${del[0].imagen}.webp" alt="" loading="lazy">${g}</p><ul>${del.map((s) =>
@@ -984,7 +984,7 @@
           const cercanas = (window.Datafora.SIMS[s.id].relacionadas || []).map((id) => lista.find((x) => x.id === id)).filter(Boolean);
           bloque.append(caja);
           if (cercanas.length) {
-            const nav = crear("nav", "df-relacionadas", `<p id="df-relacionadas-${s.id}">Simulaciones relacionadas</p>${cercanas.map((x) => `<a class="df-boton" href="#${x.id}">${x.titulo}</a>`).join("")}`);
+            const nav = crear("nav", "df-relacionadas", `<p id="df-relacionadas-${s.id}">Gráficos relacionados</p>${cercanas.map((x) => `<a class="df-boton" href="#${x.id}">${x.titulo}</a>`).join("")}`);
             nav.setAttribute("aria-labelledby", `df-relacionadas-${s.id}`);
             bloque.append(nav);
           }
