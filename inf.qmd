@@ -332,7 +332,7 @@ fig_centrales(paste("df =", grados),
 
 Cuando el número de **grados de libertad** ($df$) es pequeño, la estimación de la **desviación estándar poblacional** a partir de la muestra es menos precisa, lo que introduce una mayor variabilidad en la distribución de la media muestral. Para compensar esta incertidumbre, la distribución t tiene **colas más gruesas** y valores críticos ($t$) más grandes, lo que significa que, para un mismo nivel de confianza, los intervalos de confianza deben ser más amplios. A medida que el tamaño de la muestra aumenta, la estimación de la desviación estándar poblacional se vuelve más precisa, reduciendo la variabilidad en la distribución muestral y haciendo que la distribución t se asemeje cada vez más a la normal estándar. Esto a la larga hace que los valores críticos $t$ se acerquen a los valores $z$ de la distribución normal al punto en el que la diferencia es mínima.
 
-¿Qué ocurriría si usáramos $z$ con una muestra pequeña? La siguiente simulación compara los dos intervalos. Empieza con 5 personas y aumenta la muestra poco a poco:
+Con una muestra pequeña, el intervalo calculado con $z$ es distinto del calculado con $t$. La siguiente simulación compara los dos. Empieza con 5 personas y aumenta la muestra poco a poco:
 
 {{< datafora distribucion-t >}}
 
