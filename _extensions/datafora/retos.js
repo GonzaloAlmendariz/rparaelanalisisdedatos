@@ -46,6 +46,14 @@
     { texto: "Llega a una tabla final con solo tres continentes.", cumple: (e, d) => e.av === 6 && d.grupos.length === 3,
       porque: "Un continente sin filas después de <code>filter()</code> ya no forma un grupo." },
   ];
+  R["tipos-variables"] = [
+    { texto: "En una base, el distrito se guardó con los códigos 1, 2, 3 y 4, y la media de esa columna es 2.55. ¿Qué indica?", ops: ["Que la mayoría vive en el distrito 3", "Que el distrito típico está entre el 2 y el 3", "Nada sobre las personas"], correcta: 2,
+      porque: "Los códigos solo identifican a los distritos. Con otra numeración la media sería distinta, aunque las personas fueran las mismas." },
+    { texto: "Consigue que la media de una variable categórica sea igual a una proporción.", cumple: (e) => e.variable === "voto" && e.resumen === "media" && e.codigos === "a",
+      porque: "Con los códigos 0 y 1, la suma cuenta a quienes respondieron que sí. Al dividirla entre el total se obtiene su proporción." },
+    { texto: "Con los otros códigos del nivel educativo, muestra un resumen que respete el orden de las categorías y no dependa de la distancia entre ellas.", cumple: (e) => e.variable === "educacion" && e.codigos === "b" && e.resumen === "mediana",
+      porque: "La mediana solo usa el orden de las personas. La moda tampoco cambia con los códigos, pero no toma en cuenta que las categorías están ordenadas." },
+  ];
   R.medicion = [
     { texto: "La pregunta por el trabajo principal deja fuera 500 soles. Si se repite 200 veces en vez de 8, ¿a qué valor se acerca el promedio?", ops: ["A 1800 soles", "A 1300 soles", "A un valor imposible de anticipar"], correcta: 1,
       porque: "Repetir la pregunta reduce la variación, pero cada respuesta sigue dejando fuera el mismo ingreso." },
@@ -613,6 +621,10 @@
     "Con esta tabla se informa que la esperanza de vida media de los países africanos de la base es de 54.1 años.",
     ["El filtro quitó a un país africano antes de calcular la media", "La media solo se puede calcular después de ordenar los países", VALIDA], 0,
     "Nigeria tiene 46.9 años y no pasa el filtro <code>lifeExp &gt; 50</code>. La cifra describe solo a Kenia. Conviene revisar qué casos quedan fuera antes de resumir.");
+  revision("tipos-variables", { variable: "hijos", resumen: "media", codigos: "a" },
+    "La media es de 1.6 hijos por persona. Un informe la descarta, porque el número de hijos es una variable discreta y nadie puede tener 1.6 hijos.",
+    ["La media describe al grupo y puede tener decimales aunque la variable sea discreta", VALIDA, "El número de hijos es una variable categórica y se debe resumir con la moda"], 0,
+    "Una media de 1.6 indica que 100 personas de este grupo tienen unos 160 hijos en total. Las diferencias entre números de hijos tienen sentido, así que se pueden sumar y promediar.", (e, d) => d.media.toFixed(1) === "1.6");
   revision("medicion", { n: 200 },
     "Una pregunta se repitió 200 veces y las respuestas casi no cambiaron: su promedio es 1300 soles. El informe concluye que la pregunta mide bien el ingreso total.",
     ["Que las respuestas coincidan muestra que es confiable, no que sea válida", VALIDA, "Hacían falta más de 200 respuestas"], 0,
@@ -888,6 +900,9 @@
   pistas("verbos-dplyr",
     ["Ocurriría sin <code>group_by()</code>: toda la tabla sería un solo grupo.", "<code>summarise()</code> no conserva las filas originales. Las reemplaza por el resumen de cada grupo.", null],
     [null, "<code>arrange()</code> solo cambia el orden de las filas. La media es la misma antes y después.", "Cuenta cuántos países africanos había en la tabla inicial y cuántos quedan después de <code>filter()</code>."]);
+  pistas("tipos-variables",
+    ["Cambia la medida a moda para ver cuál es el distrito más frecuente.", "Elige los otros códigos y mira entre qué distritos queda la media.", null],
+    [null, "Piensa si la media tiene que ser un valor que alguna persona pueda tener.", "Una variable es categórica si sus valores son nombres de grupos. Aquí son cantidades."]);
   pistas("medicion",
     ["Para eso, la pregunta tendría que incluir el otro trabajo. Sube la cantidad de respuestas y mira el gráfico inferior.", null, "Mira alrededor de qué valor se concentran las respuestas."],
     [null, "Compara el promedio con el ingreso real.", "Mira el gráfico inferior: el promedio casi no cambia desde las primeras respuestas."]);

@@ -4,6 +4,7 @@
   // Los mismos fondos de los encabezados de capítulo (estilos/capitulos.lua). Sus tonos están en datafora.css
   const CAPITULOS = [
     ["arena", {
+      "tipos-variables": "R puede calcular la media de cualquier columna de números, pero no siempre se puede interpretar.",
       medicion: "Una pregunta puede dar siempre la misma respuesta y no medir lo que se quiere estudiar.",
       muestreo: "La forma de elegir a las personas determina cuánto se parece la muestra a la población.",
       "no-respuesta": "Si un grupo responde menos que otro, la estimación puede alejarse de la población. Los ponderadores corrigen una parte de ese error.",

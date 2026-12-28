@@ -378,6 +378,12 @@ for (const c of [{}, { continente: "2" }, { eje: "continente", nivel: "1" }]) {
   const d = calcular("barras-dos-variables", c), h = 'h = subset(read.csv("datos/gapminder.csv"), year == 2007); m = table(h$continent, cut(h$lifeExp, c(0, 50, 70, Inf))); ', col = d.porNivel ? `m[${d.elegida + 1}, ]` : `m[, ${d.elegida + 1}]`, tot = d.porNivel ? "colSums(m)" : "rowSums(m)";
   d.cuenta.forEach((v, i) => { probar(`${h}${col}[[${i + 1}]]`, v); probar(`${h}(${col} / ${tot})[[${i + 1}]]`, d.parte[i]); });
 }
+// Tipos de variables: media, mediana y moda de cada columna con cada código
+for (const variable of ["ingreso", "hijos", "distrito", "educacion", "voto"]) for (const codigos of ["a", "b"]) {
+  const d = calcular("tipos-variables", { variable, codigos }), v = `c(${d.v.join(",")})`;
+  probar(`mean(${v})`, d.media); probar(`median(${v})`, d.mediana);
+  if (variable !== "ingreso") probar(`as.numeric(names(which.max(table(${v}))))`, d.moda);
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);
