@@ -86,6 +86,14 @@
     { texto: "Prepara el gráfico para otra persona: que los países con un PIB bajo se distingan y que los ejes tengan nombre y unidad.", cumple: (e) => e.ejes && e.puntos && e.log && e.etiquetas,
       porque: "La escala logarítmica separa los puntos y labs() reemplaza los nombres de las columnas por textos que se entienden sin ver la tabla." },
   ];
+  R["barras-dos-variables"] = [
+    { texto: "Se quiere saber en qué nivel de esperanza de vida es mayor la parte de países africanos, y cada nivel reúne una cantidad distinta de países. ¿Qué gráfico conviene?", ops: ["Barras de proporción", "Barras agrupadas", "Barras apiladas"], correcta: 0,
+      porque: "Al llevar todas las barras a 100\u00a0%, la parte de África se compara sin que influya cuántos países tiene cada nivel." },
+    { texto: "Consigue un gráfico en el que los segmentos de Asia partan de 0 en las tres barras y se vea el total de cada nivel.", cumple: (e) => e.eje === "nivel" && e.forma === "apiladas" && e.continente === "2" && e.base,
+      porque: "En las barras apiladas solo el segmento de la base parte de 0. Las agrupadas también parten de 0, pero no muestran el total." },
+    { texto: "Encuentra un gráfico que permita comparar qué parte de los países de cada continente tiene un nivel alto.", cumple: (e) => e.eje === "continente" && e.forma === "proporcion" && e.nivel === "2",
+      porque: "La variable del eje horizontal define los grupos que suman 100\u00a0%. Aquí cada barra es un continente." },
+  ];
   R["eleccion-grafico"] = [
     { texto: "En un gráfico de barras con la esperanza de vida de los países, la barra de África llega a 2850. ¿A qué se debe?", ops: ["África tiene la esperanza de vida más alta", "Hay un error en los datos de un país", "La barra suma los valores de sus 52 países"], correcta: 2,
       porque: "<code>geom_col()</code> suma las filas que comparten un mismo valor en el eje horizontal. Para comparar continentes conviene usar cajas o calcular antes un promedio." },
@@ -269,6 +277,14 @@
     { texto: "Con un nivel de 99\u00a0%, consigue que el intervalo con el valor z incluya la media en 98\u00a0% de las muestras o más.", cumple: (e, d) => e.conf === 0.99 && d.cubre >= 0.98,
       porque: "Hacen falta unas 18 personas. Con muestras más grandes, usar z o t cambia muy poco el resultado." },
   ];
+  R["intervalo-proporcion"] = [
+    { texto: "De 30 personas encuestadas, ninguna confía en el Congreso. ¿Qué intervalo de confianza da la fórmula con la normal?", ops: ["De 0\u00a0% a 0\u00a0%", "De 0\u00a0% a 11.4\u00a0%", "De \u22123.1\u00a0% a 3.1\u00a0%"], correcta: 0,
+      porque: "Con una proporción de 0, el error estándar también es 0 y el intervalo no expresa ninguna incertidumbre. El de Wilson va de 0\u00a0% a 11.4\u00a0%." },
+    { texto: "Con 30 personas, encuentra una proporción de la población con la que el intervalo con la normal acierte en 94\u00a0% de las muestras o más.", cumple: (e, d) => e.n === 30 && d.cubre.normal >= 0.94,
+      porque: "La normal describe mejor las proporciones que no están cerca de 0\u00a0% ni de 100\u00a0%. Con 30 personas, eso ocurre desde 20\u00a0%, aproximadamente." },
+    { texto: "Si en la población confía 1\u00a0%, consigue que el intervalo con la normal acierte en 94\u00a0% de las muestras o más.", cumple: (e, d) => e.pob === 0.01 && d.cubre.normal >= 0.94,
+      porque: "Con una proporción tan baja hacen falta más de mil personas. Con 300, este intervalo acierta solo en 79.9\u00a0% de las muestras." },
+  ];
   R["revision-repetida"] = [
     { texto: "Un programa no tiene efecto. El equipo calcula el valor p cada 20 participantes y se detiene en cuanto es menor que 0.05. ¿Cuál es la probabilidad de concluir que el programa sí tiene efecto?", ops: ["Menos de 5\u00a0%", "Exactamente 5\u00a0%", "Más de 5\u00a0%"], correcta: 2,
       porque: "Cada revisión es otra oportunidad de obtener por azar un valor p menor que 0.05. Con diez revisiones, ocurre en 19.5\u00a0% de los estudios." },
@@ -341,6 +357,22 @@
       porque: "El margen de la diferencia es menor que la suma de los márgenes de cada zona. Por eso la superposición no basta para decidir." },
     { texto: "Deja el apoyo en 55 % y 50 %. Consigue que esa diferencia sea estadísticamente significativa.", cumple: (e, d) => e.a === 55 && e.b === 50 && d.p <= 0.05,
       porque: "Hacen falta cerca de 770 personas por zona. Una muestra grande detecta diferencias pequeñas, y queda por decidir si 5 puntos importan en la práctica." },
+  ];
+  R["efecto-estudios"] = [
+    { texto: "La diferencia real es de 1 hora y se hacen mil estudios con 20 personas por grupo. ¿Cómo es la diferencia promedio de los estudios significativos?", ops: ["Mayor que 1 hora", "Cercana a 1 hora", "Menor que 1 hora"], correcta: 0,
+      porque: "Con 20 personas por grupo, solo las muestras con una diferencia de casi 2 horas o más llegan a ser significativas. Su promedio es de unas 2.3 horas." },
+    { texto: "Con una diferencia real de 1 hora, consigue que el promedio de los estudios significativos sea menor que 1.2 horas.", cumple: (e, d) => e.dif === 1 && d.promedioSig < 1.2,
+      porque: "Con más personas, casi todos los estudios detectan la diferencia y dejan de seleccionarse solo los resultados más altos." },
+    { texto: "Encuentra un caso en que el promedio de los estudios significativos sea más de 4 veces la diferencia real.", cumple: (e, d) => e.dif > 0 && d.cuantos > 0 && d.veces > 4,
+      porque: "Ocurre cuando la diferencia real es pequeña y el estudio también. En ese caso, algunos resultados significativos tienen incluso el signo contrario." },
+  ];
+  R["regresion-media"] = [
+    { texto: "Se eligen los 100 puntajes más bajos de un examen y se les toma otro equivalente, sin ningún programa. ¿Qué ocurre con su promedio?", ops: ["Baja", "Se mantiene", "Sube"], correcta: 2,
+      porque: "Parte de esos puntajes fue baja por circunstancias de ese día que no se repiten. El grupo se acerca a la media de todos." },
+    { texto: "Sin ningún programa y con los puntajes más bajos, consigue que el promedio cambie menos de 2 puntos.", cumple: (e, d) => e.quien === "bajos" && e.efecto === 0 && !e.compara && Math.abs(d.programa.cambio) < 2,
+      porque: "Cuanto mayor es la correlación entre los dos exámenes, menos pesan las circunstancias de cada día y menor es la regresión a la media." },
+    { texto: "Encuentra un caso en que el programa funciona, pero el promedio de quienes lo reciben baja.", cumple: (e, d) => e.efecto > 0 && d.programa.cambio < 0,
+      porque: "Si se eligen los puntajes más altos, la regresión a la media reduce el promedio y puede ocultar el efecto. Con un grupo de comparación se vuelve a ver." },
   ];
   R.varianzas = [
     { texto: "La prueba t clásica supone varianzas iguales. Si no lo son, ¿cuándo comete más errores tipo I que el 5\u00a0% elegido?", ops: ["Cuando los dos grupos tienen el mismo tamaño", "Cuando el grupo más disperso es el más grande", "Cuando el grupo más disperso es el más pequeño"], correcta: 2,
@@ -532,6 +564,14 @@
     { texto: "Con un modelo de grado 9, consigue que el error en los casos nuevos supere al de la muestra en menos de 0.2 puntos.", cumple: (e, d) => d.g === 9 && d.fuera[9] - d.dentro[9] < 0.2,
       porque: "Con más personas, cada término se estima con más precisión y el sobreajuste se reduce." },
   ];
+  R["regresion-poisson"] = [
+    { texto: "La razón de tasas es 1.29 por cada año en la organización. ¿Cuánto aumenta el promedio de reuniones con un año más?", ops: ["Siempre 1.29 reuniones", "El 29\u00a0% del promedio inicial", "Siempre 0.29 reuniones"], correcta: 1,
+      porque: "El modelo de Poisson multiplica. De 4 a 5 años el promedio aumenta 0.5 reuniones y de 8 a 9, 1.5, con la misma razón de tasas." },
+    { texto: "Encuentra un año desde el que el promedio aumente más de una reunión, con una razón de tasas de 1.25 en la población.", cumple: (e, d) => e.ver !== "varianza" && e.razon === 1.25 && d.m1 - d.m0 > 1,
+      porque: "El aumento es mayor cuando el promedio inicial también lo es, aunque la razón de tasas no cambie." },
+    { texto: "Consigue que más de 20 personas queden fuera de la franja que espera el modelo de Poisson.", cumple: (e, d) => e.ver === "varianza" && d.afuera > 20,
+      porque: "Con una varianza de 4 veces la media, los conteos muy bajos y muy altos son más frecuentes de lo que supone el modelo." },
+  ];
   R["regresion-logistica"] = [
     { texto: "Un punto más de interés multiplica las odds siempre por lo mismo. ¿Ocurre igual con el aumento de la probabilidad?", ops: ["Sí, la probabilidad aumenta siempre lo mismo", "No, aumenta más cuando está cerca de 50\u00a0%", "No, aumenta más cuando está cerca de 100\u00a0%"], correcta: 1,
       porque: "La curva tiene más pendiente en el centro. Cerca de 0\u00a0% y de 100\u00a0% queda poco espacio para cambiar." },
@@ -593,6 +633,10 @@
     "En el eje horizontal hay la misma distancia entre 1000 y 10\u00a0000 dólares que entre 3000 y 30\u00a0000. El informe concluye que ambas diferencias son de la misma cantidad de dólares.",
     [VALIDA, "En una escala logarítmica, distancias iguales indican que el valor se multiplica por el mismo número", "La escala logarítmica cambia el PIB per cápita de los países"], 1,
     "Las dos distancias equivalen a multiplicar el PIB por 10. La primera es de 9000 dólares y la segunda, de 27\u00a0000.", (e) => e.log);
+  revision("barras-dos-variables", { forma: "proporcion", eje: "nivel", continente: "0", base: true },
+    "En un gráfico de barras de proporción, el segmento de África es más alto en el nivel bajo que en el medio. Un informe concluye que hay más países africanos en el nivel bajo que en el medio.",
+    [VALIDA, "Las barras de proporción no sirven para variables con un orden", "El gráfico muestra la parte de cada nivel, no la cantidad de países"], 2,
+    "En el nivel bajo hay 18 países africanos de 19, y en el medio, 27 de 40. La proporción es mayor en el bajo y la cantidad, en el medio.", (e, d) => d.cuenta[0] === 18 && d.total[0] === 19 && d.cuenta[1] === 27 && d.total[1] === 40);
   revision("eleccion-grafico", { ver: "dos", grafico: "lineas" },
     "La línea une los 142 países según su PIB per cápita de 2007. Se concluye que, cuando la economía de un país crece, su esperanza de vida sube y baja varias veces.",
     ["La línea une países distintos en un mismo año", VALIDA, "La esperanza de vida es una categoría y necesita barras"], 0,
@@ -681,6 +725,10 @@
     "En un estudio con 8 personas, el intervalo se calcula como la media \u00b1 1.96 errores estándar. En el informe se escribe que es un intervalo de 95\u00a0% de confianza.",
     [VALIDA, "Con 8 personas no se puede calcular un intervalo", "El nivel de confianza real es menor que 95\u00a0%"], 2,
     "Con 7 grados de libertad corresponde 2.36. Con 1.96, el intervalo incluye la media de la población en 90.9\u00a0% de las muestras.", (e, d) => (100 * d.cubre).toFixed(1) === "90.9");
+  revision("intervalo-proporcion", { n: 100, casos: 1, pob: 0.01 },
+    "En una encuesta a 100 personas, 1 confía en el Congreso. El informe calcula el intervalo con la normal y escribe que, con 95\u00a0% de confianza, la proporción en la población está entre \u22121.0\u00a0% y 3.0\u00a0%.",
+    [VALIDA, "El intervalo incluye valores imposibles y convenía usar el de Wilson", "El intervalo debió calcularse con el valor crítico de la distribución t"], 1,
+    "Una proporción no puede ser negativa. Con 100 personas y una proporción de 1\u00a0%, este intervalo acierta en 63.3\u00a0% de las muestras. El de Wilson va de 0.2\u00a0% a 5.4\u00a0%.", (e, d) => (100 * d.cubre.normal).toFixed(1) === "63.3" && (100 * d.normal[0]).toFixed(1) === "-1.0" && (100 * d.normal[1]).toFixed(1) === "3.0" && (100 * d.wilson[1]).toFixed(1) === "5.4");
   revision("revision-repetida", { cada: 50, max: 200 },
     "Un equipo previó 200 participantes. Calculó el valor p cada 50 y terminó el estudio en cuanto fue menor que 0.05. En el informe escribe que la probabilidad de un error tipo I era de 5\u00a0%.",
     [VALIDA, "La probabilidad de un error tipo I era mayor que 5\u00a0%", "El error tipo I sería de 5\u00a0% solo con más de 200 participantes"], 1,
@@ -709,6 +757,14 @@
     "Un informe observa que los intervalos de confianza de las dos zonas se superponen y concluye que no hay una diferencia significativa.",
     ["La diferencia se evalúa con su propio intervalo, y ese no incluye el 0", VALIDA, "Las muestras tienen el mismo tamaño y sus intervalos no se pueden comparar"], 0,
     "El intervalo de la diferencia va de 0.3 a 19.7 puntos porcentuales. Está muy cerca del 0, así que el resultado también debe leerse con cuidado.", (e, d) => d.juntos && Math.abs(d.desde - 0.003) < 0.0005 && Math.abs(d.hasta - 0.197) < 0.0005);
+  revision("efecto-estudios", { ver: "sig", n: 20, dif: 1 },
+    "Un estudio con 20 personas por grupo obtuvo una diferencia significativa de 2.3 horas. Otro equipo quiere repetirlo y calcula cuántas personas necesita suponiendo que la diferencia real es de 2.3 horas.",
+    [VALIDA, "La diferencia real puede ser menor, y le faltarían personas", "Un estudio con 20 personas por grupo no permite hacer una prueba t"], 1,
+    "Con 20 personas por grupo, los resultados significativos suelen exagerar la diferencia. Aquí la real es de 1 hora, y para detectarla hacen falta unas 142 personas por grupo.", (e, d) => d.promedioSig.toFixed(1) === "2.3");
+  revision("regresion-media", { quien: "bajos", r: 0.6, efecto: 0, compara: false, semilla: 508 },
+    "Los 100 estudiantes con las notas más bajas recibieron tutorías y su promedio subió en el segundo examen. Un informe concluye que las tutorías funcionaron.",
+    ["El grupo es demasiado pequeño para comparar promedios", "Un grupo elegido por sus notas bajas suele subir aunque no reciba tutorías", VALIDA], 1,
+    "En esta simulación el programa no tiene ningún efecto y el promedio sube de todos modos. Hace falta comparar con otros estudiantes de notas bajas que no hayan recibido las tutorías.", (e, d) => d.programa.cambio > 5);
   revision("varianzas", { da: 6, db: 18, na: 45, nb: 10, prueba: "clasica", semilla: 3 },
     "Con la prueba t clásica, el valor p es 0.022. Un informe concluye que los dos grupos tienen medias distintas en la población.",
     ["La prueba supone varianzas iguales, y el grupo pequeño es mucho más disperso", "Los grupos tienen tamaños distintos y no se pueden comparar con una prueba t", VALIDA], 0,
@@ -802,6 +858,10 @@
     "Con 30 personas, el modelo de grado 9 tiene un <i>R</i>² mayor que el de grado 2. El informe lo recomienda para estimar la satisfacción de otras personas.",
     [VALIDA, "El <i>R</i>² de la muestra aumenta con cada término y no indica cómo estima el modelo casos nuevos", "Un modelo de grado 9 no se puede ajustar con 30 personas"], 1,
     "Con casos nuevos, el modelo de grado 9 se equivoca más que el de grado 2. Para comparar modelos conviene usar datos que no se emplearon en el ajuste.", (e, d) => d.fuera[9] > d.fuera[2]);
+  revision("regresion-poisson", { ver: "varianza", varia: 4 },
+    "Con 150 personas, un informe ajusta un modelo de Poisson. La razón de tasas es 1.32 y el informe da un intervalo de 95\u00a0% de 1.28 a 1.37. No dice cuánto vale la varianza de los conteos.",
+    [VALIDA, "Con 150 personas no se puede ajustar un modelo de Poisson", "La varianza es mayor que la media y el intervalo es demasiado corto"], 2,
+    "La varianza es 3.9 veces la media. Con ese dato, el intervalo va de 1.23 a 1.42. También se puede usar una regresión binomial negativa.", (e, d) => d.razon.toFixed(2) === "1.32" && d.icPoisson.map((v) => v.toFixed(2)).join() === "1.28,1.37" && d.icAjustado.map((v) => v.toFixed(2)).join() === "1.23,1.42" && d.f.dispersion.toFixed(1) === "3.9");
   revision("regresion-logistica", {},
     "La razón de odds del interés en la política es 1.98. El informe afirma que, por cada punto más de interés, la probabilidad de votar es casi el doble.",
     ["Se duplican las odds, no la probabilidad", VALIDA, "La razón de odds debía ser menor que 1"], 0,
@@ -843,6 +903,9 @@
   pistas("capas-ggplot",
     ["labs() solo cambia los textos del gráfico.", "Así todos los puntos quedan del mismo color.", null],
     ["Resta los valores en dólares: de 1000 a 10\u00a0000 y de 3000 a 30\u00a0000.", null, "Activa y desactiva la escala. Cambia el lugar de los puntos, no los datos."]);
+  pistas("barras-dos-variables",
+    [null, "Las agrupadas comparan cantidades. Fíjate en que los tres niveles no tienen el mismo total.", "En las apiladas la altura depende del total de países. Prueba las otras dos opciones."],
+    ["Cambia a barras agrupadas y compara cuántos países africanos hay en cada nivel.", "Los niveles sí se pueden comparar por su composición. Revisa qué mide el eje vertical.", null]);
   pistas("eleccion-grafico",
     ["Mira las mismas variables con cajas y compara las medianas.", "Todos los valores están entre 39 y 83 años. Piensa cómo se llega a 2850.", null],
     [null, "Los datos son de un solo año. Revisa si pueden mostrar el crecimiento de una economía.", "La esperanza de vida se mide en años y es numérica."]);
@@ -909,6 +972,9 @@
   pistas("distribucion-t",
     ["Compara el largo de los dos intervalos: el que usa z es más corto.", null, "Mira la cifra del porcentaje de muestras con acierto."],
     ["Compara el valor t con 1.96 cuando hay 8 personas.", "Se puede calcular, con el valor t de 7 grados de libertad. Busca el error en el 1.96.", null]);
+  pistas("intervalo-proporcion",
+    [null, "Ese es el intervalo de Wilson. Lleva el número de personas que confían a 0 y compara los dos.", "El error estándar depende de la proporción. Lleva el número de personas que confían a 0."],
+    ["Mira dónde empieza el intervalo con la normal.", null, "El valor crítico no es el problema: para una proporción se usa la normal. Mira dónde empieza el intervalo."]);
   pistas("revision-repetida",
     ["Compara las dos barras de abajo: la de una prueba al final y la de las revisiones.", "Sería 5\u00a0% con una sola prueba. Mira la barra de las revisiones cada 20 participantes.", null],
     ["Mira la cifra del error tipo I cuando se revisa cada 50 participantes.", null, "El error tipo I tampoco sería de 5\u00a0% con más participantes: pruébalo con 500."]);
@@ -930,6 +996,12 @@
   pistas("comparar-proporciones",
     [null, "Un aumento de 10 % sobre 40 daría 44, no 50.", "25 % es cuánto crece 40 para llegar a 50. No es la resta entre los dos porcentajes."],
     [null, "Revisa el intervalo de la diferencia, en la parte inferior del gráfico.", "La fórmula admite muestras de igual o distinto tamaño."]);
+  pistas("efecto-estudios",
+    [null, "Eso ocurre con el promedio de todos los estudios. Elige que se informen solo los significativos.", "Elige que se informen solo los significativos y compara las dos líneas verticales."],
+    ["Compara el promedio de los estudios significativos con la diferencia real.", null, "Con 20 personas también se puede hacer la prueba t. Mira qué diferencias llegan a ser significativas."]);
+  pistas("regresion-media",
+    ["Eso ocurre con los puntajes más altos. Mira los más bajos con un efecto de 0.", "Se mantendría si cada estudiante repitiera su puntaje, es decir, con una correlación de 1.", null],
+    ["Son 100 estudiantes, suficientes para comparar promedios. Piensa en cómo fueron elegidos.", null, "Revisa el valor del efecto real en los controles y compáralo con el cambio del promedio."]);
   pistas("varianzas",
     ["Con 25 personas en cada grupo y desviaciones de 6 y 18, el error tipo I sigue cerca de 5\u00a0%.", "En ese caso la varianza combinada resulta demasiado grande, y la prueba rechaza menos de lo debido.", null],
     [null, "Las dos pruebas t admiten grupos de distinto tamaño. Compara también las desviaciones estándar.", "Compara las desviaciones estándar y los tamaños de los dos grupos, y luego elige la prueba de Welch."]);
@@ -999,6 +1071,9 @@
   pistas("regresion-polinomica",
     [null, "Compara en el gráfico inferior las líneas de la muestra y de los casos nuevos.", "Un término más nunca aumenta el error en la muestra. Mira la línea azul."],
     ["Activa los casos nuevos y compara su error con grado 2 y con grado 9.", null, "Hacen falta más personas que coeficientes. Un modelo de grado 9 tiene 10 coeficientes."]);
+  pistas("regresion-poisson",
+    ["Compara el aumento de 4 a 5 años con el de 8 a 9.", null, "1.29 es un número por el que se multiplica, no una cantidad que se suma. Mueve los años iniciales."],
+    ["Mira el intervalo que usa la varianza observada.", "El número de personas es suficiente. Mira cuánto vale la varianza entre la media.", null]);
   pistas("regresion-logistica",
     ["Compara el aumento desde un interés de 5 y desde uno de 9.", null, "Lleva el interés inicial a 9 y mira cuánto aumenta."],
     [null, "Compara la probabilidad con un interés de 5 y con uno de 6.", "Una razón de odds mayor que 1 indica que las odds aumentan con el interés."]);

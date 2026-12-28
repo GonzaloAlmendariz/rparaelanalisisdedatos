@@ -342,6 +342,42 @@ for (const cada of [0, 50, 20, 10]) for (const max of [100, 300, 500]) {
   }
   if (Math.abs(total / 6000 - d.error) > 0.02) throw new Error(`revisión repetida: ${total / 6000} con revisiones cada ${cada} y ${max} participantes`);
 }
+// Intervalo de una proporción: límites y aciertos exactos
+for (const [n, casos, pob] of [[30, 1, 0.05], [30, 0, 0.2], [100, 1, 0.01], [300, 90, 0.33], [1194, 60, 0.05]]) {
+  const d = calcular("intervalo-proporcion", { n, casos, pob }), prop = `x = 0:${n}; p = x / ${n}; `;
+  if (casos) for (const i of [0, 1]) probar(`suppressWarnings(prop.test(${casos}, ${n}, correct = FALSE))$conf.int[${i + 1}]`, d.wilson[i]);
+  probar(`${prop}sum(dbinom(x, ${n}, ${pob})[abs(p - ${pob}) <= qnorm(0.975) * sqrt(p * (1 - p) / ${n})])`, d.cubre.normal);
+  probar(`${prop}k = qnorm(0.975)^2 / ${n}; sum(dbinom(x, ${n}, ${pob})[abs((p + k / 2) / (1 + k) - ${pob}) <= sqrt(k * (p * (1 - p) + k / 4)) / (1 + k)])`, d.cubre.wilson);
+}
+// Regresión de Poisson: coeficientes, dispersión, intervalos y conteos. El error estándar se calcula con los valores
+// ajustados finales, porque vcov() usa los pesos de la iteración anterior
+for (const caso of [{}, { varia: 4 }, { razon: 1.35, varia: 4, n: 300, semilla: 9 }, { razon: 1, n: 50 }]) {
+  const e = { x: 4, ...caso }, d = calcular("regresion-poisson", caso), t = `x = c(${d.x}); y = c(${d.y}); m = glm(y ~ x, family = poisson, control = list(epsilon = 1e-14, maxit = 100)); phi = sum(residuals(m, "pearson")^2) / df.residual(m); X = cbind(1, x); ee = sqrt(solve(crossprod(X * fitted(m), X))[2, 2]); `;
+  probar(`${t}exp(coef(m)[[2]])`, d.razon); probar(`${t}predict(m, data.frame(x = ${e.x}), type = "response")[[1]]`, d.m0); probar(`${t}phi`, d.f.dispersion);
+  for (const i of [0, 1]) { probar(`${t}exp(coef(m)[[2]] + c(-1, 1)[${i + 1}] * qnorm(0.975) * ee)`, d.icPoisson[i]); probar(`${t}exp(coef(m)[[2]] + c(-1, 1)[${i + 1}] * qnorm(0.975) * sqrt(phi) * ee)`, d.icAjustado[i]); }
+  probar(`${t}qpois(0.975, exp(coef(m)[[1]] + 5 * coef(m)[[2]]))`, d.franja[50][2]);
+}
+// Tamaño del efecto en muchos estudios: el valor crítico y la parte de estudios significativos, con margen por el azar
+for (const [n, dif] of [[20, 1], [100, 1], [50, 1.5], [150, 0]]) {
+  const d = calcular("efecto-estudios", { n, dif });
+  probar(`qt(0.975, ${2 * n - 2})`, d.t);
+  probar(`abs(${d.cuantos / 1000} - ${dif ? `power.t.test(n = ${n}, delta = ${dif}, sd = 3)$power` : 0.05}) < 0.04`, true);
+}
+// Regresión a la media: los cambios se calculan en R con los mismos puntajes, y se comparan con lo que predice la teoría
+for (const c of [{}, { quien: "altos", r: 0.3 }, { efecto: 5, compara: true }, { quien: "azar", efecto: 4 }]) {
+  const e = { ...SIMS["regresion-media"].estado, ...c }, d = calcular("regresion-media", c), v = (q) => `c(${q.join(",")})`, base = `x = ${v(d.x)}; y = ${v(d.y)}; g = ${v(d.estado)}; `;
+  probar(`${base}mean(y[g == 2] - x[g == 2])`, d.programa.cambio); probar(`${base}mean(x[g == 2])`, d.programa.antes);
+  if (e.compara) probar(`${base}mean((y - x)[g == 2]) - mean((y - x)[g == 1])`, d.diferencia);
+  else if (e.quien !== "azar") {
+    probar(`${base}setequal(which(g == 2), order(x${e.quien === "altos" ? ", decreasing = TRUE" : ""})[1:100])`, true);
+    probar(`abs(${d.programa.cambio} - ${e.quien === "altos" ? "-1" : "1"} * (1 - ${e.r}) * 12 * dnorm(qnorm(0.2)) / 0.2) < 3`, true);
+  }
+}
+// Barras con dos variables: conteos y proporciones de los mismos cortes
+for (const c of [{}, { continente: "2" }, { eje: "continente", nivel: "1" }]) {
+  const d = calcular("barras-dos-variables", c), h = 'h = subset(read.csv("datos/gapminder.csv"), year == 2007); m = table(h$continent, cut(h$lifeExp, c(0, 50, 70, Inf))); ', col = d.porNivel ? `m[${d.elegida + 1}, ]` : `m[, ${d.elegida + 1}]`, tot = d.porNivel ? "colSums(m)" : "rowSums(m)";
+  d.cuenta.forEach((v, i) => { probar(`${h}${col}[[${i + 1}]]`, v); probar(`${h}(${col} / ${tot})[[${i + 1}]]`, d.parte[i]); });
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);

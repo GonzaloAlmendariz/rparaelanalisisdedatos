@@ -510,7 +510,7 @@
     lectura(e, d) {
       if (e.zona !== "x") return `El ${pct(d.p)} de los puntajes está entre ${num(d.a)} y ${num(d.b)}. El porcentaje no cambia con otra media o desviación estándar.`;
       if (e.x === e.m) return "El puntaje coincide con la media: la mitad de los puntajes es menor.";
-      return `Un puntaje de ${e.x} está a ${num(Math.abs(d.z), 2)} desviaciones estándar por ${d.z > 0 ? "encima" : "debajo"} de la media y supera al ${pct(d.p)} de los puntajes.`;
+      return `Un puntaje de ${e.x} está a ${num(Math.abs(d.z), 2)} desviaciones estándar por ${d.z > 0 ? "encima" : "debajo"} de la media y supera ${d.p > 0.9995 ? "a más del 99.9\u00a0%" : d.p < 0.0005 ? "a menos del 0.1\u00a0%" : `al ${pct(d.p)}`} de los puntajes.`;
     },
     codigo: (e, d) => e.zona === "x"
       ? `# Valor z\n(${e.x} - ${e.m}) / ${e.s}\n\n# Área a la izquierda de ${e.x}\npnorm(${e.x}, mean = ${e.m}, sd = ${e.s})`

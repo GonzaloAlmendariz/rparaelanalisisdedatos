@@ -129,6 +129,148 @@
     pie: "Los datos son simulados. El botón Usar datos del capítulo usa la diferencia, la dispersión y el tamaño de datos/horas_ocio.csv.",
   };
 
+  // Tamaño del efecto en muchos estudios -----------------------------------------------------------
+  // Cada estudio compara las horas de ocio de dos grupos del mismo tamaño. La desviación estándar es de 3 horas.
+  const MIL = 1000, DE_OCIO = 3, ANCHO_CLASE = 0.25, LIM_DIF = [-5, 7], horas = (v) => `${num(v, 1)} ${num(v, 1) === "1.0" ? "hora" : "horas"}`;
+  SIMS["efecto-estudios"] = {
+    estado: { ver: "todos", n: 20, dif: 1, semilla: 4 },
+    controles: [
+      { tipo: "opciones", k: "ver", grupo: "Resultados", nombre: "Estudios que se informan", ops: [["todos", "Todos"], ["sig", "Significativos"]] },
+      { tipo: "rango", k: "n", grupo: "Diseño", nombre: "Personas por grupo", min: 10, max: 200, paso: 10, fmt: (v) => num(v) },
+      { tipo: "rango", k: "dif", grupo: "Población", nombre: "Diferencia real", min: 0, max: 2, paso: 0.25, fmt: (v) => `${num(v, 2)} h` },
+      { tipo: "acciones", ops: [["Simular otros mil estudios", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const clave = `${e.n}|${e.semilla}`, gl = 2 * e.n - 2;
+      if (!this.memoria || this.memoria.clave !== clave) {
+        const u = E.azar(e.semilla * 32452843 + e.n), error = [], s = [];
+        for (let i = 0; i < MIL; i++) {
+          error.push(DE_OCIO * Math.sqrt(2 / e.n) * E.rnorm(u));
+          let q = 0; for (let k = 0; k < gl; k++) q += E.rnorm(u) ** 2;
+          s.push(DE_OCIO * Math.sqrt(q / gl));
+        }
+        this.memoria = { clave, error, s };
+      }
+      const { error, s } = this.memoria, t = E.qt(0.975, gl), dif = error.map((v) => v + e.dif), sig = dif.map((v, i) => Math.abs(v) > t * s[i] * Math.sqrt(2 / e.n));
+      const elegidas = dif.filter((_, i) => sig[i]), cuantos = elegidas.length, promedio = E.media(dif), promedioSig = cuantos ? E.media(elegidas) : NaN;
+      const clases = Array.from({ length: Math.round((LIM_DIF[1] - LIM_DIF[0]) / ANCHO_CLASE) }, () => [0, 0]);
+      dif.forEach((v, i) => { clases[Math.max(0, Math.min(clases.length - 1, Math.floor((v - LIM_DIF[0]) / ANCHO_CLASE)))][sig[i] ? 1 : 0]++; });
+      const primero = sig.findIndex((v, i) => v && dif[i] > 0);
+      return { t, s, dif, sig, cuantos, promedio, promedioSig, veces: promedioSig / e.dif, contrarios: elegidas.filter((v) => v < 0).length, clases, primero: primero < 0 ? 0 : primero };
+    },
+    preparar: (e, av) => ({ dif: 1, semilla: 4, n: av <= 4 ? 20 : 150, ver: av <= 2 ? "todos" : "sig" }),
+    pasos: [
+      { titulo: "Un estudio pequeño", texto: (e, d) => `Los hombres tienen en promedio 1 hora más de ocio que las mujeres en la población. Un estudio con ${e.n} personas por grupo obtiene ${horas(d.dif[d.primero])} de diferencia, con un valor p menor que 0.05.` },
+      { titulo: "Mil estudios iguales", texto: (e, d) => `Se repite el estudio mil veces, con otras personas. Las diferencias varían mucho, pero su promedio, ${horas(d.promedio)}, coincide con la diferencia real.` },
+      { titulo: "Los resultados significativos", texto: (e, d) => `Solo ${num(d.cuantos)} de los mil estudios obtienen un valor p menor que 0.05. Con tan pocas personas, para lograrlo la diferencia de la muestra debe ser de casi 2 horas o más.` },
+      { titulo: "El promedio de los significativos", texto: (e, d) => `Si solo se informaran esos estudios, la diferencia promedio sería de ${horas(d.promedioSig)}, ${num(d.veces, 1)} veces la real. Quien los lea pensará que la diferencia es mayor de lo que es.` },
+      { titulo: "Estudios más grandes", texto: (e, d) => `Con ${e.n} personas por grupo, ${num(d.cuantos)} estudios son significativos y su promedio es ${horas(d.promedioSig)}. Está mucho más cerca de la diferencia real.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 8, x1 = W - 8, y0 = chico ? 64 : 70, y1 = y0 + (chico ? 170 : 220), solo = e.ver === "sig";
+      const sx = escala(...LIM_DIF, x0, x1), maximo = Math.max(...d.clases.map(([a, b]) => a + b)), sy = escala(0, maximo, y1, y0), cx = (i) => sx(LIM_DIF[0] + i * ANCHO_CLASE), w = cx(1) - cx(0) - 1.2;
+      const crece = t(1, 1.7), clara = guiado ? 1 - 0.75 * t(2, 2.6) : solo ? 0.25 : 1, tono = guiado ? t(2, 2.6) : 1;
+      let s = d.clases.map(([a, b], i) => {
+        const hb = (y1 - sy(b)) * crece, ha = (y1 - sy(a)) * crece;
+        return columna(cx(i) + 0.6, y1 - hb, w, hb, tinte(C.gris, C.magenta, tono)) + `<g opacity="${clara.toFixed(3)}">${barra(cx(i) + 0.6, y1 - hb - ha, w, ha, C.gris)}</g>`;
+      }).join("");
+      s += ejeX(sx, y1, chico ? "Diferencia en horas de ocio" : "Diferencia entre los dos grupos, en horas de ocio a la semana", { lista: Object.assign([-4, -2, 0, 2, 4, 6], { decimales: 0 }) });
+      if (guiado && av < 1.7) s += capa(1 - t(1, 1.6), punto(sx(d.dif[d.primero]), y1 - 9, 7, C.magenta) + texto(sx(d.dif[d.primero]) + 14, y1 - 5, horas(d.dif[d.primero]), "start", 'font-weight="600"'));
+      else s += capa(0, "");
+      // La diferencia real y el promedio de los estudios que se informan
+      const quien = guiado ? mezcla(d.promedio, d.promedioSig, t(3, 3.7)) : solo ? d.promedioSig : d.promedio, hay = Number.isFinite(quien), ver = guiado ? (av <= 1 ? 0 : t(1.6, 1.9)) : 1;
+      // La real se rotula a la izquierda de su línea y el promedio, a la derecha de la suya
+      const rotulo = (v, y, tx, color, lado, extra) => linea(sx(v), y - 11, sx(v), y1, color, 2, extra) + texto(lado === "end" ? sx(v) - 7 : Math.min(sx(v) + 7, W - (chico ? 104 : 176)), y, tx, lado, 'font-weight="600"');
+      s += capa(1, rotulo(e.dif, 16, `${chico ? "Real" : "Diferencia real"}: ${num(e.dif, 2)}`, C.tinta, "end", 'stroke-dasharray="5 4"'));
+      s += capa(hay ? ver : 0, hay ? rotulo(quien, 40, `${chico ? "Promedio" : "Promedio informado"}: ${quien < 0 ? "\u2212" : ""}${num(Math.abs(quien), 2)}`, solo ? C.magenta : C.tinta2, "start", "") : "");
+      return { alto: y1 + 46, svg: s };
+    },
+    leyenda: () => [[C.magenta, "Estudio con <i>p</i> &lt; 0.05"], [C.gris, "Otros estudios"]],
+    cifras: (e, d) => [["Estudios significativos", `${num(d.cuantos)} de 1000`, C.magenta], ["Promedio de los significativos", d.cuantos ? horas(d.promedioSig) : "Ninguno"], ["Promedio de todos", horas(d.promedio)]],
+    lectura(e, d) {
+      if (!e.dif) return `No hay diferencia en la población. Aun así, ${num(d.cuantos)} de los mil estudios son significativos por azar, unos a favor de un grupo y otros a favor del otro.`;
+      const contra = d.contrarios ? ` ${plural(d.contrarios, "estudio significativo tiene", "estudios significativos tienen")} incluso el signo contrario.` : "";
+      return d.veces < 1.1 ? `Con ${num(e.n)} personas por grupo, casi todos los estudios detectan la diferencia y el promedio de los significativos es parecido al real.`
+        : `Con ${num(e.n)} personas por grupo, la diferencia promedio de los estudios significativos es de ${horas(d.promedioSig)}: ${num(d.veces, 1)} veces la real.${contra}`;
+    },
+    codigo: (e) => `# Mil estudios con ${e.n} personas por grupo\nestudios = replicate(1000, {\n  hombres = rnorm(${e.n}, mean = ${12 + e.dif}, sd = 3)\n  mujeres = rnorm(${e.n}, mean = 12, sd = 3)\n  prueba = t.test(hombres, mujeres, var.equal = TRUE)\n  c(diferencia = mean(hombres) - mean(mujeres), p = prueba$p.value)\n})\ndiferencia = estudios["diferencia", ]\nsignificativo = estudios["p", ] < 0.05\n\n# Estudios significativos\nsum(significativo)\n\n# Promedio de todos y de los significativos\nmean(diferencia)\nmean(diferencia[significativo])`,
+    pie: "Los datos son simulados. En los dos grupos la desviación estándar es de 3 horas.",
+  };
+
+  // Regresión a la media ---------------------------------------------------------------------------------
+  // Dos exámenes equivalentes, con la misma media y desviación. La quinta parte se elige según el primero.
+  const ALUMNOS = 500, ELEGIDOS = 100, MEDIA_EXAMEN = 50, DE_EXAMEN = 12, SIGNO = { bajos: 1, altos: -1 }, puntos = (v) => `${num(Math.abs(v), 1)} ${num(Math.abs(v), 1) === "1.0" ? "punto" : "puntos"}`;
+  SIMS["regresion-media"] = {
+    estado: { quien: "bajos", r: 0.6, efecto: 0, compara: false, semilla: 508 },
+    controles: [
+      { tipo: "opciones", k: "quien", grupo: "Participantes", nombre: "Puntaje en el primer examen", ops: [["bajos", "Más bajos"], ["altos", "Más altos"], ["azar", "Al azar"]] },
+      { tipo: "rango", k: "r", grupo: "Exámenes", nombre: "Correlación entre los dos", min: 0.1, max: 1, paso: 0.05, fmt: (v) => num(v, 2) },
+      { tipo: "rango", k: "efecto", grupo: "Programa", nombre: "Efecto real (puntos)", min: 0, max: 10, paso: 1, fmt: (v) => num(v) },
+      { tipo: "interruptor", k: "compara", nombre: "Grupo sin programa" },
+      { tipo: "acciones", ops: [["Simular otros estudiantes", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      if (!this.memoria || this.memoria.semilla !== e.semilla) {
+        const u = E.azar(e.semilla * 15485863 + 5), n = () => Array.from({ length: ALUMNOS }, () => E.rnorm(u));
+        this.memoria = { semilla: e.semilla, a: n(), b: n(), azar: Array.from({ length: ALUMNOS }, () => u()), turno: Array.from({ length: ALUMNOS }, () => u()) };
+      }
+      const { a, b, azar, turno } = this.memoria, x = a.map((z) => MEDIA_EXAMEN + DE_EXAMEN * z), clave = e.quien === "azar" ? azar : a.map((z) => SIGNO[e.quien] * z);
+      const elegidos = a.map((_, i) => i).sort((i, j) => clave[i] - clave[j]).slice(0, ELEGIDOS), con = new Set(e.compara ? [...elegidos].sort((i, j) => turno[i] - turno[j]).slice(0, ELEGIDOS / 2) : elegidos);
+      const y = a.map((z, i) => MEDIA_EXAMEN + DE_EXAMEN * (e.r * z + Math.sqrt(1 - e.r * e.r) * b[i]) + (con.has(i) ? e.efecto : 0));
+      const resumen = (g) => { const antes = E.media(g.map((i) => x[i])), despues = E.media(g.map((i) => y[i])); return { n: g.length, antes, despues, cambio: despues - antes }; };
+      const estado = a.map((_, i) => (con.has(i) ? 2 : 0));
+      elegidos.forEach((i) => { if (!con.has(i)) estado[i] = 1; });
+      const programa = resumen(elegidos.filter((i) => con.has(i))), sin = e.compara ? resumen(elegidos.filter((i) => !con.has(i))) : null;
+      return { x, y, estado, programa, sin, todos: resumen(a.map((_, i) => i)), diferencia: sin ? programa.cambio - sin.cambio : NaN };
+    },
+    preparar: (e, av) => ({ quien: av > 3 && av <= 4 ? "altos" : "bajos", r: 0.6, efecto: av > 4 ? 5 : 0, compara: av > 4, semilla: 508 }),
+    pasos: [
+      { titulo: "Los dos exámenes", texto: () => "Cada punto es un estudiante que rindió dos exámenes equivalentes. Entre uno y otro no hubo ningún programa. La línea diagonal une los puntajes iguales: por encima de ella están quienes subieron." },
+      { titulo: "Los puntajes más bajos", texto: (e, d) => `Se eligen los ${ELEGIDOS} estudiantes con menor puntaje en el primer examen. Su promedio es de ${puntos(d.programa.antes)}.` },
+      { titulo: "El segundo examen", texto: (e, d) => `Su promedio sube a ${puntos(d.programa.despues)} sin que nadie los haya ayudado. Algunos tuvieron un puntaje bajo por circunstancias de ese día, como el cansancio o las preguntas que les tocaron, y no se repiten en el segundo examen.` },
+      { titulo: "Los puntajes más altos", texto: (e, d) => `Con los ${ELEGIDOS} puntajes más altos ocurre lo contrario: el promedio baja ${puntos(d.programa.cambio)}. En los dos casos el grupo se acerca a la media, y por eso se llama regresión a la media.` },
+      { titulo: "El grupo de comparación", texto: (e, d) => `Ahora la mitad de los puntajes bajos, elegida al azar, recibe un programa que sube la nota ${e.efecto} puntos. Mejoran los dos grupos: ${puntos(d.programa.cambio)} con el programa y ${puntos(d.sin.cambio)} sin él. La diferencia, ${puntos(d.diferencia)}, estima el efecto.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = chico ? 34 : 42, x1 = W - 10, y0 = 24, y1 = y0 + (chico ? 200 : 236), lim = [5, 95], acota = (v) => Math.max(lim[0], Math.min(lim[1], v));
+      const sx = escala(...lim, x0, x1), sy = escala(...lim, y1, y0), lista = Object.assign([10, 30, 50, 70, 90], { decimales: 0 }), color = [C.gris, C.petroleo, C.magenta], marca = guiado ? (av <= 1 ? 0 : av < 2 ? t(1, 1.6) : 1) : 1;
+      let s = ejeY(sy, x0, x1, "Segundo examen", { lista }) + ejeX(sx, y1, "Primer examen", { lista });
+      s += linea(sx(lim[0]), sy(lim[0]), sx(lim[1]), sy(lim[1]), C.tinta2, 1.4, 'stroke-dasharray="5 4"');
+      const r = chico ? 2 : 2.6, puntosDe = (k) => { let q = ""; d.x.forEach((v, i) => { if (d.estado[i] === k) q += `M${P(sx(acota(v)))} ${P(sy(acota(d.y[i])))}h0.01`; }); return q; };
+      s += [0, 1, 2].map((k) => { const q = puntosDe(k); return `<g>${q ? trazos(q, k ? tinte(C.gris, color[k], marca) : C.gris, 2 * r, k ? mezcla(0.5, 0.8, marca) : 0.5) : ""}</g>`; }).join("");
+      // Promedio de cada grupo en los dos exámenes
+      const yb = y1 + 78, paso = 42, filas = [[e.compara || e.efecto ? "Con el programa" : "Estudiantes elegidos", d.programa, C.magenta], ...(d.sin ? [["Sin el programa", d.sin, C.petroleo]] : [])], fin = yb + filas.length * paso - 8;
+      const ver = guiado ? (av <= 1 ? 0 : av < 2 ? t(1.5, 2) : 1) : 1, avanza = guiado ? (av <= 2 ? 0 : av <= 3 ? t(2, 3) : av <= 4 ? t(3.2, 4) : t(4.2, 5)) : 1;
+      s += capa(ver, linea(sx(MEDIA_EXAMEN), yb - 14, sx(MEDIA_EXAMEN), fin, C.tinta2, 1.4, 'stroke-dasharray="2 4"') + texto(sx(MEDIA_EXAMEN) + 7, yb, `${W < 310 ? "Media" : "Media de todos"}: ${MEDIA_EXAMEN}`, "start", 'class="df-eje"') + filas.map(([nombre, g, c], i) => {
+        const y = yb + i * paso + 16, xa = sx(g.antes), xb = mezcla(xa, sx(g.despues), avanza), sentido = Math.sign(xb - xa) || 1, largo = Math.abs(xb - xa);
+        const izq = Math.min(xa, xb), der = Math.max(xa, xb), va = `${num(g.antes, 1)}`, vb = num(g.despues, 1), halo = 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
+        return texto(x0, y - 16, nombre, "start", `font-weight="600" ${halo}`) + linea(xa, y, xb, y, c, 3) + punto(xa, y, 5.5, "#fff", `stroke="${c}" stroke-width="2.4"`) + punto(xb, y, avanza ? 6 : 0, c) +
+          texto(sentido > 0 ? izq - 11 : der + 11, y + 5, va, sentido > 0 ? "end" : "start", halo) + capa(avanza, texto(sentido > 0 ? der + 11 : izq - 11, y + 5, largo ? vb : "", sentido > 0 ? "start" : "end", `font-weight="600" ${halo}`));
+      }).join("") + ejeX(sx, fin, "Puntaje promedio de cada examen", { lista }));
+      if (!guiado && !chico && e.r <= 0.8 && e.quien !== "azar") {
+        const alto = e.quien === "altos";
+        s += alto ? apunte("aquí bajaron", [x1 - 4, y1 - 22], [sx(74), sy(62)], { ancla: "end", curva: 0.2 }) : apunte("aquí subieron", [x0 + 14, y0 + 14], [sx(28), sy(50)], { curva: -0.2 });
+      }
+      return { alto: fin + 46, svg: s };
+    },
+    leyenda: (e) => [[C.magenta, e.compara || e.efecto ? "Con el programa" : "Elegidos"], ...(e.compara ? [[C.petroleo, "Sin el programa"]] : []), [C.gris, "Los demás"], [C.tinta2, "Mismo puntaje en los dos", "dashed"]],
+    cifras: (e, d) => (d.sin ? [["Cambio con el programa", num(d.programa.cambio, 1)], ["Cambio sin el programa", num(d.sin.cambio, 1)], ["Diferencia", num(d.diferencia, 1), C.magenta]]
+      : [["Primer examen", num(d.programa.antes, 1)], ["Segundo examen", num(d.programa.despues, 1)], ["Cambio", num(d.programa.cambio, 1), C.magenta]]),
+    lectura(e, d) {
+      const c = d.programa.cambio, real = e.efecto === 1 ? "1 punto" : `${e.efecto} puntos`;
+      if (d.sin) return `La mitad de los elegidos, tomada al azar, no recibió el programa. Los dos grupos se eligieron de la misma forma, así que la diferencia, ${puntos(d.diferencia)}${d.diferencia < 0 ? " en contra" : ""}, estima solo el efecto del programa. El real es de ${real}.`;
+      if (Math.abs(c) < 0.05) return e.r > 0.99 ? "El promedio de los elegidos no cambia. Con una correlación de 1, cada estudiante repite su puntaje y no hay regresión a la media." : "El promedio de los elegidos casi no cambia en esta simulación.";
+      const sube = `El promedio de los elegidos ${c > 0 ? "sube" : "baja"} ${puntos(c)}`;
+      if (e.quien === "azar") return `${sube}. Como se eligieron al azar, su primer puntaje es parecido al de todos y ${e.efecto ? `el cambio se acerca al efecto real, ${real}` : "no hay una regresión a la media que esperar"}.`;
+      if (e.r > 0.99) return `${sube}. Con una correlación de 1, cada estudiante repite su puntaje y no hay regresión a la media.`;
+      if (!e.efecto) return `${sube} sin ningún programa. ${e.quien === "bajos" ? "Se eligieron por un puntaje muy bajo" : "Se eligieron por un puntaje muy alto"}, y en el segundo examen se acercan a la media de todos, ${MEDIA_EXAMEN} puntos.`;
+      if (e.quien === "altos") return `${sube}, aunque el programa tiene un efecto real de ${real}. La regresión a la media reduce el promedio y oculta parte del efecto. Sin un grupo de comparación, las dos partes no se pueden separar.`;
+      return `${sube}, y el efecto real del programa es de ${real}. ${c > e.efecto ? "El resto se debe a que se eligieron por un puntaje muy bajo. " : ""}Sin un grupo de comparación, las dos partes no se pueden separar.`;
+    },
+    codigo: (e) => `# Puntajes de ${ALUMNOS} estudiantes en dos exámenes equivalentes\nprimero = rnorm(${ALUMNOS}, mean = ${MEDIA_EXAMEN}, sd = ${DE_EXAMEN})\nesperado = ${MEDIA_EXAMEN} + ${num(e.r, 2)} * (primero - ${MEDIA_EXAMEN})\nsegundo = rnorm(${ALUMNOS}, mean = esperado, sd = ${DE_EXAMEN} * sqrt(1 - ${num(e.r, 2)}^2))\n\n# ${ELEGIDOS} estudiantes ${e.quien === "azar" ? "al azar" : `con el puntaje más ${e.quien === "bajos" ? "bajo" : "alto"}`}\nelegidos = ${e.quien === "azar" ? `sample(${ALUMNOS}, ${ELEGIDOS})` : `order(primero${e.quien === "altos" ? ", decreasing = TRUE" : ""})[1:${ELEGIDOS}]`}\n${e.compara ? `\n# La mitad, al azar, recibe el programa\nprograma = sample(elegidos, ${ELEGIDOS / 2})\nsin_programa = setdiff(elegidos, programa)\nsegundo[programa] = segundo[programa] + ${e.efecto}\n\n# Cambio de cada grupo y su diferencia\ncambio = segundo - primero\nmean(cambio[programa])\nmean(cambio[sin_programa])\nmean(cambio[programa]) - mean(cambio[sin_programa])` : `${e.efecto ? `segundo[elegidos] = segundo[elegidos] + ${e.efecto}\n` : ""}\n# Promedio en cada examen\nmean(primero[elegidos])\nmean(segundo[elegidos])`}`,
+    pie: `Los datos son simulados. En los dos exámenes la media es de ${MEDIA_EXAMEN} puntos y la desviación estándar, de ${DE_EXAMEN}.`,
+  };
+
   // Prueba t clásica y de Welch ---------------------------------------------------------------------------------
   // Mil estudios en los que los dos grupos tienen la misma media en la población: cada rechazo es un error tipo I
   const ESTUDIOS = 1000, MEDIA_COMUN = 50, MAXIMO = 60;
@@ -580,7 +722,7 @@
       return `Con un \u03b1 de 5\u00a0%, la prueba de Mann-Whitney ${si ? "rechaza" : "no rechaza"} que los dos grupos tengan la misma distribución. ${minimo > 0.05 ? `Con ${e.n} personas por grupo, el menor valor p posible es ${num(minimo, 2)}, así que nunca podría rechazarla.` : "No compara las medias: evalúa si los valores de un grupo tienden a ser mayores que los del otro."}`;
     },
     codigo: (e, d) => `a = c(${d.a.join(", ")})\nb = c(${d.b.join(", ")})\n\n${e.prueba === "t" ? "t.test(b, a)" : "# Lugar de cada persona en el grupo completo\nrank(c(a, b))\n\nwilcox.test(b, a)"}`,
-    pie: "Datos inventados. La prueba se elige antes de ver los resultados. Aplicar las dos y conservar la de menor valor p aumenta el error tipo I.",
+    pie: "Los datos son simulados. La prueba se elige antes de ver los resultados. Aplicar las dos y conservar la de menor valor p aumenta el error tipo I.",
   };
 
   // Chi-cuadrado -----------------------------------------------------------------------------------------

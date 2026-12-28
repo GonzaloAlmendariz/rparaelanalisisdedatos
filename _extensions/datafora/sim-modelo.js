@@ -371,7 +371,7 @@
     miniatura: { fuerza: 1 },
     controles: [
       { tipo: "lista", k: "tercera", nombre: "Tercera variable", grupos: [[null, Object.entries(TERCERA).map(([k, v]) => [k, `${v.nombre} (${v.rol.toLowerCase()})`])]] },
-      { tipo: "opciones", k: "controla", nombre: "Modelo", ops: [[false, "Sin controlar"], [true, "Controlando"]] },
+      { tipo: "opciones", k: "controla", nombre: "Modelo", ops: [[false, "Sin control"], [true, "Con control"]] },
       { tipo: "rango", grupo: "Datos", k: "fuerza", nombre: "Influencia de la tercera variable", min: 0, max: 1, paso: 0.05, fmt: (v) => pct(v, 0) },
       { tipo: "rango", k: "n", nombre: "Personas", min: 60, max: 300, paso: 30 },
       { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
@@ -435,7 +435,7 @@
       // Pendientes de los dos modelos y valor real, en un mismo eje
       const px0 = chico ? 104 : ex0, px1 = chico ? W - 14 : ex1 - 6, py = chico ? 340 : 226, se = escala(-0.4, 0.6, px0, px1);
       let q = (chico ? "" : texto(ex0, py - 56, "Pendiente de la educación", "start", 'class="df-eje"'));
-      const filas = [["Sin controlar", d.simple.pendiente, C.tinta, !e.controla], ["Controlando", d.dentro.pendiente, C.magenta, e.controla]];
+      const filas = [["Sin control", d.simple.pendiente, C.tinta, !e.controla], ["Con control", d.dentro.pendiente, C.magenta, e.controla]];
       const yf = (i) => py - 14 + i * (chico ? 22 : 36);
       q += linea(se(0), py - (chico ? 26 : 38), se(0), yf(1) + 12, C.suave, 1) + linea(se(REAL), py - (chico ? 26 : 38), se(REAL), yf(1) + 12, C.tinta, 1.6, 'stroke-dasharray="4 4"');
       const lim = (v) => Math.max(-0.4, Math.min(0.6, v));
@@ -452,7 +452,7 @@
       return { alto, svg: s };
     },
     leyenda: (e) => TERCERA[e.tercera].grupos.map((g, i) => [COLOR_G[i], g]),
-    cifras: (e, d) => [["Valor real", num(REAL, 2)], ["Sin controlar", num(d.simple.pendiente, 2), C.tinta], ["Controlando", num(d.dentro.pendiente, 2), C.magenta], ["<i>R</i>² ajustado", pct(d.r2[e.controla ? 1 : 0])]],
+    cifras: (e, d) => [["Valor real", num(REAL, 2)], ["Sin control", num(d.simple.pendiente, 2), C.tinta], ["Con control", num(d.dentro.pendiente, 2), C.magenta], ["<i>R</i>² ajustado", pct(d.r2[e.controla ? 1 : 0])]],
     lectura: (e, d) => juicio(e, d),
     codigo(e) {
       const t = TERCERA[e.tercera], f = Number(e.fuerza.toFixed(2)), n = e.n;
@@ -909,6 +909,107 @@
     },
     codigo: (e) => `# ${e.n} personas con un interés en la política de 0 a 10\ninteres = round(runif(${e.n}, 0, 10), 1)\nprobabilidad = plogis(log(${e.or}) * (interes - ${e.medio}))\nvota = rbinom(${e.n}, size = 1, prob = probabilidad)\n${e.ver === "curva" ? "" : `\n# Modelo lineal: puede dar probabilidades imposibles\nlineal = lm(vota ~ interes)\npredict(lineal, data.frame(interes = c(0, 10)))\n`}${e.ver === "recta" ? "" : `\n# Modelo logístico\nmodelo = glm(vota ~ interes, family = binomial)\nexp(coef(modelo)["interes"])  # Razón de odds\n\n# Probabilidad con un interés de ${e.x} y de ${e.x + 1}\npredict(modelo, data.frame(interes = c(${e.x}, ${e.x + 1})), type = "response")\n`}`.trimEnd(),
     pie: "Los datos son simulados. Las odds son el cociente entre la probabilidad de votar y la de no votar.",
+  };
+
+  // Regresión de Poisson ----------------------------------------------------------------------------------------------
+  const MAX_ORG = 300, SIN_ANIOS = 0.8;
+  function ajustePoisson(x, y) {
+    let a = Math.log(Math.max(0.05, E.media(y))), b = 0, haa, hab, hbb, det;
+    for (let k = 0; k < 60; k++) {
+      let ga = 0, gb = 0; haa = 0; hab = 0; hbb = 0;
+      x.forEach((v, i) => { const m = Math.exp(a + b * v), r = y[i] - m; ga += r; gb += r * v; haa += m; hab += m * v; hbb += m * v * v; });
+      det = haa * hbb - hab * hab;
+      const da = (hbb * ga - hab * gb) / det, db = (haa * gb - hab * ga) / det;
+      a += da; b += db;
+      if (Math.abs(da) + Math.abs(db) < 1e-13) break;
+    }
+    const m = (v) => Math.exp(a + b * v), dispersion = x.reduce((s, v, i) => s + (y[i] - m(v)) ** 2 / m(v), 0) / (x.length - 2);
+    return { a, b, m, ee: Math.sqrt(haa / det), dispersion };
+  }
+  // Conteo que corresponde a una probabilidad acumulada, con media m y varianza veces × m (Poisson o binomial negativa)
+  function conteoDe(u, m, veces = 1) {
+    const r = veces > 1 ? m / (veces - 1) : 0;
+    let k = 0, p = veces > 1 ? (1 / veces) ** r : Math.exp(-m), suma = p;
+    while (suma < u && k < 400) { p *= veces > 1 ? ((k + r) / (k + 1)) * (1 - 1 / veces) : m / (k + 1); k++; suma += p; }
+    return k;
+  }
+  const reuniones = (v) => `${num(v, 1)} ${num(v, 1) === "1.0" ? "reunión" : "reuniones"}`, conSigno = (v, d) => (v < 0 ? `\u2212${num(-v, d)}` : num(v, d)), anios = (v) => `${corto(v)} ${v === 1 ? "año" : "años"}`;
+  SIMS["regresion-poisson"] = {
+    estado: { ver: "ambas", x: 4, razon: 1.25, varia: 1, n: 150, semilla: 2 },
+    controles: [
+      { tipo: "opciones", k: "ver", grupo: "Gráfico", nombre: "Modelo", ops: [["curva", "Poisson"], ["ambas", "Los dos"], ["varianza", "Varianza"]] },
+      { tipo: "rango", k: "x", nombre: "Años iniciales en la organización", min: 0, max: 9, paso: 1, fmt: (v) => num(v), si: (e) => e.ver !== "varianza" },
+      { tipo: "rango", k: "razon", grupo: "Población", nombre: "Razón de tasas por cada año", min: 1, max: 1.35, paso: 0.05, fmt: (v) => num(v, 2) },
+      { tipo: "opciones", k: "varia", nombre: "Varianza de los conteos", ops: [[1, "Igual a la media"], [4, "4 veces la media"]] },
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas", min: 50, max: MAX_ORG, paso: 50 },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      if (!this.memoria || this.memoria.semilla !== e.semilla) {
+        const u = E.azar(e.semilla * 49979687 + 21);
+        this.memoria = { semilla: e.semilla, gente: Array.from({ length: MAX_ORG }, () => ({ x: Math.round(100 * u()) / 10, azar: u(), alto: u() })) };
+      }
+      const gente = this.memoria.gente.slice(0, e.n), x = gente.map((g) => g.x), y = gente.map((g) => conteoDe(g.azar, SIN_ANIOS * e.razon ** g.x, e.varia));
+      const f = ajustePoisson(x, y), r = E.regresion(x, y), z = E.qnorm(0.975), ic = (ee) => [Math.exp(f.b - z * ee), Math.exp(f.b + z * ee)];
+      const franja = Array.from({ length: 101 }, (_, i) => { const v = i / 10, m = f.m(v); return [v, conteoDe(0.025, m), conteoDe(0.975, m)]; });
+      const fuera = x.map((v, i) => { const q = franja[Math.round(10 * v)]; return y[i] < q[1] || y[i] > q[2]; });
+      return { x, y, alto: gente.map((g) => g.alto), f, recta: r, enRecta: (v) => r.intercepto + r.pendiente * v, razon: Math.exp(f.b), m0: f.m(e.x), m1: f.m(e.x + 1), franja, fuera, afuera: fuera.filter(Boolean).length,
+        icPoisson: ic(f.ee), icAjustado: ic(f.ee * Math.sqrt(f.dispersion)) };
+    },
+    preparar: (e, av) => ({ razon: 1.25, n: 150, semilla: 2, varia: av <= 6 ? 1 : 4, ver: av <= 1 ? "nada" : av <= 2 ? "recta" : av <= 3 ? "ambas" : av <= 5 ? "curva" : "varianza", x: av <= 4 ? 4 : mezcla(4, 8, tramo(av, 4, 4.8)) }),
+    pasos: [
+      { titulo: "Un conteo", texto: (e, d) => `Cada punto es una persona de una organización vecinal. La altura indica a cuántas reuniones asistió en el año: ninguna, una, dos o más. Nadie puede asistir a un número negativo de reuniones.` },
+      { titulo: "El modelo lineal", texto: (e, d) => `La recta suma ${num(d.recta.pendiente, 2)} reuniones por cada año en la organización. A quien acaba de entrar le asigna ${conSigno(d.enRecta(0), 1)} reuniones, un valor imposible.` },
+      { titulo: "El modelo de Poisson", texto: (e, d) => `La curva de Poisson estima el promedio de reuniones y siempre es mayor que 0. Con 0 años es ${num(d.f.m(0), 1)} y con 10, ${num(d.f.m(10), 1)}.` },
+      { titulo: "La razón de tasas", texto: (e, d) => `Con un año más, el promedio se multiplica por ${num(d.razon, 2)}. De 4 a 5 años pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)} reuniones: ${num(d.m1 - d.m0, 1)} más.` },
+      { titulo: "Otro punto de partida", texto: (e, d) => `De 8 a 9 años, el promedio también se multiplica por ${num(d.razon, 2)}, pero pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)}: ${num(d.m1 - d.m0, 1)} reuniones más.` },
+      { titulo: "La varianza en el modelo", texto: (e, d) => `El modelo supone que la varianza es igual a la media. Si es así, al menos 95\u00a0% de las personas debería quedar dentro de la franja. Aquí ${d.afuera === 1 ? "queda" : "quedan"} fuera ${d.afuera} de ${e.n}.` },
+      { titulo: "Una varianza mayor", texto: (e, d) => `En estos datos la varianza es 4 veces la media y quedan fuera ${d.afuera} personas. El intervalo de Poisson va de ${num(d.icPoisson[0], 2)} a ${num(d.icPoisson[1], 2)} y no incluye 1.25, la razón de tasas de la población. Con la varianza observada va de ${num(d.icAjustado[0], 2)} a ${num(d.icAjustado[1], 2)} y sí la incluye.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 36, x1 = W - 12, y0 = 36, y1 = chico ? 222 : 286;
+      const lineal = e.ver === "recta" || e.ver === "ambas", curvo = e.ver !== "nada" && e.ver !== "recta", franja = e.ver === "varianza", maximo = Math.max(8, ...d.y, d.f.m(10), franja ? d.franja[100][2] + 0.5 : 0), sx = escala(0, 10, x0 + 6, x1), sy = escala(-0.13 * maximo, 1.04 * maximo, y1, y0);
+      let s = capa(lineal ? 1 : 0, barra(x0, sy(0), x1 - x0, y1 - sy(0), C.ocre, 'fill-opacity="0.13" rx="0"') + texto(x1 - 8, y1 - (chico ? 7 : 9), "Menos de 0 reuniones", "end"));
+      // Franja con el 95 % de los conteos que espera el modelo de Poisson
+      const borde = (k, dy) => d.franja.map((q) => `${P(sx(q[0]))} ${P(sy(q[k] + dy))}`);
+      s += capa(franja ? t(5, 5.6) : 0, `<path d="M${borde(1, -0.5).join("L")}L${borde(2, 0.5).reverse().join("L")}Z" fill="${C.magenta}" fill-opacity="0.13"/>`);
+      const marcasY = [1, 2, 5, 10, 20, 50].find((m) => maximo / m <= 6);
+      s += ejeY(sy, x0, x1, "Reuniones en el año", { lista: Object.assign(Array.from({ length: Math.floor(maximo / marcasY) + 1 }, (_, i) => i * marcasY), { decimales: 0 }) }) + ejeX(sx, y1, "Años en la organización", { lista: Object.assign([0, 2, 4, 6, 8, 10], { decimales: 0 }) });
+      const alto = Math.min(chico ? 5 : 7, 0.6 * (sy(0) - sy(1))), sitio = (i) => [sx(d.x[i]), sy(d.y[i]) + (d.alto[i] - 0.5) * alto], todos = d.x.map((_, i) => i), r = chico ? 2.3 : 3;
+      s += capa(1, nube(todos.filter((i) => !franja || !d.fuera[i]).map(sitio), r));
+      s += capa(franja ? t(5.4, 5.9) : 0, trazos(todos.filter((i) => d.fuera[i]).map((i) => { const [a, b] = sitio(i); return `M${P(a)} ${P(b)}h0.01`; }).join(""), C.magenta, 2 * r + 1.4, 0.95));
+      const ruta = (f, fin, color) => camino(Array.from({ length: 81 }, (_, i) => [sx(fin * i / 80), sy(Math.max(-0.13 * maximo, f(fin * i / 80)))]), color, 3);
+      s += capa(lineal ? 1 : 0, ruta(d.enRecta, Math.max(0.01, 10 * t(1, 1.8)), C.ocre)) + capa(curvo ? 1 : 0, ruta(d.f.m, Math.max(0.01, 10 * t(2, 2.8)), C.magenta));
+      // De un año al siguiente
+      const ver = curvo && !franja ? (guiado ? t(3, 3.4) : 1) : 0, xa = sx(e.x), xb = sx(e.x + 1), ya = sy(d.m0), yb = sy(d.m1), raya = 'stroke-dasharray="4 3"';
+      this.g = { sx, x: e.x, y: ya };
+      s += capa(ver, linea(xa, ya, xa, y1, C.tinta2, 1.2, raya) + linea(xb, yb, xb, y1, C.tinta2, 1.2, raya) + linea(xa, ya, xb, ya, C.tinta, 1.6) + linea(xb, ya, xb, yb, C.tinta, 3) + (guiado ? punto(xa, ya, 6, C.magenta, 'stroke="#fff" stroke-width="2"') : tirador(xa, ya, C.magenta)) + punto(xb, yb, 6, C.magenta, 'stroke="#fff" stroke-width="2"'));
+      // Debajo, el promedio en los dos años o los dos intervalos
+      const by = y1 + (chico ? 74 : 78), fila = chico ? 27 : 30, bx = 66, sb = escala(0, Math.max(d.f.m(10), d.f.m(0)), bx, W - (chico ? 118 : 130));
+      const media = (y, v, m, nota) => texto(2, y + 13, anios(v)) + barra(bx, y, Math.max(1, sb(m) - bx), 17, C.magenta, 'fill-opacity="0.75"') + texto(sb(m) + 8, y + 13, `${num(m, 2)}${nota}`, "start", 'font-weight="600"');
+      s += capa(ver, texto(2, by - 8, "Promedio de reuniones según el modelo", "start", 'class="df-eje"') + media(by + 4, e.x, d.m0, "") + media(by + 4 + fila, e.x + 1, d.m1, ` (se multiplica por ${num(d.razon, 2)})`.replace("se multiplica por ", "\u00d7\u00a0")));
+      const li = Math.min(1, d.icAjustado[0], d.icPoisson[0]) - 0.03, ls = Math.max(1.4, d.icAjustado[1], d.icPoisson[1]) + 0.02, si = escala(li, ls, 8, W - 14), halo = 'font-weight="600" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
+      const intervalo = (y, nombre, [a, b], color) => texto(Math.min(si(a), W - (chico ? 268 : 286)), y - 12, `${nombre}: ${num(a, 2)} a ${num(b, 2)}`, "start", halo) + linea(si(a), y, si(b), y, color, 6, 'stroke-linecap="round"') + punto(si(d.razon), y, 5.5, color, 'stroke="#fff" stroke-width="2"');
+      s += capa(franja ? t(6, 6.6) : 0, linea(si(e.razon), by - 6, si(e.razon), by + 84, C.tinta, 1.4, raya) + intervalo(by + 20, "Poisson", d.icPoisson, C.magenta) + intervalo(by + 64, "Con la varianza observada", d.icAjustado, C.azul) + ejeX(si, by + 84, "Razón de tasas por cada año", { lista: Object.assign([1, 1.1, 1.2, 1.3, 1.4].filter((v) => v < ls), { decimales: 1 }) }));
+      return { alto: by + (guiado || franja ? 128 : 2 * fila + 6), svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x, y) => e.ver !== "varianza" && Math.hypot(x - g.sx(g.x), y - g.y) < 28,
+      mueve(e, g, x) { e.x = Math.round(Math.max(0, Math.min(9, g.sx.inversa(x)))); },
+    },
+    nota: (e) => (e.ver === "varianza" ? "La línea vertical señala la razón de tasas de la población." : "El primer punto se puede arrastrar sobre la curva."),
+    leyenda: (e) => [[C.azul, "Persona"], ...(e.ver === "recta" || e.ver === "nada" ? [] : [[C.magenta, "Modelo de Poisson", "solid"]]), ...(e.ver === "recta" || e.ver === "ambas" ? [[C.ocre, "Modelo lineal", "solid"]] : []), ...(e.ver === "varianza" ? [[C.magenta, "Persona fuera de la franja"]] : [])],
+    cifras: (e, d) => (e.ver === "varianza" ? [["Razón de tasas", num(d.razon, 2), C.magenta], ["Varianza entre la media", num(d.f.dispersion, 2)], ["Fuera de la franja", `${d.afuera} de ${e.n}`]]
+      : [["Razón de tasas", num(d.razon, 2), C.magenta], [`Promedio con ${anios(e.x)}`, num(d.m0, 2)], [`Promedio con ${anios(e.x + 1)}`, num(d.m1, 2)]]),
+    lectura(e, d) {
+      if (e.ver === "varianza") return d.f.dispersion < 1.5 ? `La varianza de los conteos es parecida a la media (${num(d.f.dispersion, 2)} veces) y los dos intervalos casi coinciden. El modelo de Poisson es adecuado para estos datos.`
+        : `La varianza es ${num(d.f.dispersion, 1)} veces la media. El modelo de Poisson supone que son iguales, y por eso su intervalo es demasiado corto: con la varianza observada mide ${num(Math.sqrt(d.f.dispersion), 1)} veces más en la escala logarítmica.`;
+      const recta = e.ver === "ambas" && d.enRecta(0) < -0.05 ? ` La recta asigna ${conSigno(d.enRecta(0), 1)} reuniones a quien acaba de entrar.` : "";
+      if (Math.abs(d.razon - 1) < 0.02) return `La razón de tasas es casi 1: el promedio de reuniones es parecido con cualquier número de años.${recta}`;
+      return `Con un año más en la organización, el promedio de reuniones se multiplica por ${num(d.razon, 2)}. De ${e.x} a ${e.x + 1} años, pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)}.${recta}`;
+    },
+    codigo: (e) => `# ${e.n} personas con 0 a 10 años en una organización\nanios = round(runif(${e.n}, 0, 10), 1)\npromedio = ${SIN_ANIOS} * ${e.razon}^anios\nreuniones = ${e.varia === 1 ? `rpois(${e.n}, lambda = promedio)` : `rnbinom(${e.n}, mu = promedio, size = promedio / ${e.varia - 1})`}\n\n# Regresión de Poisson y razón de tasas\nmodelo = glm(reuniones ~ anios, family = poisson)\nexp(coef(modelo))\npredict(modelo, data.frame(anios = c(${e.x}, ${e.x + 1})), type = "response")\n\n# Varianza de los conteos en relación con la media\nsum(residuals(modelo, type = "pearson")^2) / df.residual(modelo)\n\n# Intervalos de la razón de tasas\nexp(confint.default(modelo))\najustado = glm(reuniones ~ anios, family = quasipoisson)\nexp(confint.default(ajustado))`,
+    pie: "Los datos son simulados. El segundo intervalo multiplica el error estándar por la raíz cuadrada de la varianza entre la media, como hace <code>family = quasipoisson</code>.",
   };
 
   // Observaciones agrupadas ----------------------------------------------------------------------------------------

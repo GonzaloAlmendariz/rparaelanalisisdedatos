@@ -14,3 +14,5 @@ Estas simulaciones acompañan a los capítulos 1 a 8. Funcionan en el navegador 
 :::
 
 {{< datafora panel >}}
+
+Las simulaciones con viviendas usan datos de I-Cheng Yeh (2018), [Real Estate Valuation](https://doi.org/10.24432/C5J30W), UCI Machine Learning Repository, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) y cambios en las unidades y en los nombres de las variables. Los datos de los países son de Gapminder y provienen del paquete [gapminder](https://CRAN.R-project.org/package=gapminder), de Jennifer Bryan.

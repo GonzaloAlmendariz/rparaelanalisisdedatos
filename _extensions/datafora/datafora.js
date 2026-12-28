@@ -702,13 +702,13 @@
   // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
   const RECORTES = {
     muestreo: [30, 14, 400, 286], medicion: [60, 34, 330, 136], "no-respuesta": [2, 34, 440, 218], "asignacion-azar": [0, 4, 460, 236], "operaciones-vectores": [0, 14, 460, 214], "seleccion-vectores": [0, 14, 460, 240], "union-tablas": [0, 18, 460, 200], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
-    "capas-ggplot": [0, 160, 440, 260], "eleccion-grafico": [0, 50, 440, 262], "centro-dispersion": [5, 30, 440, 245], "division-n-1": [10, 24, 440, 330], percentiles: [6, 62, 448, 232], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
+    "capas-ggplot": [0, 160, 440, 260], "eleccion-grafico": [0, 50, 440, 262], "barras-dos-variables": [36, 20, 420, 262], "centro-dispersion": [5, 30, 440, 245], "division-n-1": [10, 24, 440, 330], percentiles: [6, 62, 448, 232], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
     "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "cambio-porcentual": [0, 0, 420, 215], "valor-z": [0, 16, 440, 250], "grupos-personas": [30, 24, 425, 226], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
-    "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "distribucion-t": [40, 20, 400, 300], "intervalo-prueba": [40, 28, 400, 236], "revision-repetida": [30, 60, 430, 210], "tamano-muestra": [45, 22, 410, 200], normalidad: [30, 24, 430, 190], "funciones-probabilidad": [40, 26, 420, 176], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
+    "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "distribucion-t": [40, 20, 400, 300], "intervalo-prueba": [40, 28, 400, 236], "intervalo-proporcion": [0, 190, 460, 200], "revision-repetida": [30, 60, 430, 210], "tamano-muestra": [45, 22, 410, 200], normalidad: [30, 24, 430, 190], "funciones-probabilidad": [40, 26, 420, 176], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
     "comparar-proporciones": [5, 26, 445, 200], "muestras-relacionadas": [10, 30, 440, 305], anova: [85, 12, 300, 268], "comparaciones-multiples": [130, 10, 325, 208],
-    rangos: [15, 32, 440, 145], "chi-cuadrado": [0, 16, 460, 190], "prueba-fisher": [40, 164, 370, 180], bootstrap: [15, 125, 430, 250], permutacion: [90, 238, 300, 132],
-    determinacion: [0, 44, 460, 220], "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "regresion-logistica": [34, 34, 426, 236], "regresion-polinomica": [30, 28, 430, 210], "pendiente-muestras": [20, 28, 440, 196], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
+    rangos: [15, 32, 440, 145], "efecto-estudios": [40, 50, 390, 230], "regresion-media": [36, 20, 400, 236], "chi-cuadrado": [0, 16, 460, 190], "prueba-fisher": [40, 164, 370, 180], bootstrap: [15, 125, 430, 250], permutacion: [90, 238, 300, 132],
+    determinacion: [0, 44, 460, 220], "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "regresion-poisson": [30, 30, 430, 250], "regresion-logistica": [34, 34, 426, 236], "regresion-polinomica": [30, 28, 430, 210], "pendiente-muestras": [20, 28, 440, 196], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
     prediccion: [28, 100, 425, 228], "plano-regresion": [80, 40, 315, 262], multicolinealidad: [20, 22, 440, 190], "variables-control": [0, 0, 460, 272],
     "variables-categoricas": [60, 18, 230, 176], "grafico-coeficientes": [0, 14, 330, 246], interaccion: [20, 22, 440, 192], "observaciones-agrupadas": [28, 36, 432, 190],
   };
@@ -722,19 +722,20 @@
   // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
   const ALIAS = {
     muestreo: "muestra aleatoria simple estratificado conglomerados conveniencia sistemático sesgo encuesta población",
-    medicion: "confiabilidad validez fiabilidad sesgo error de medición operacionalización indicador cuestionario pregunta",
-    "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración",
+    medicion: "confiabilidad validez fiabilidad sesgo error de medición operacionalización indicador cuestionario pregunta escala likert encuesta",
+    "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración ponderar pesos",
     "asignacion-azar": "experimento causa causalidad confusora observacional aleatorización sesgo de selección evaluación de impacto tratamiento control",
     "operaciones-vectores": "suma multiplicación vectorizado reciclaje longitud sum mean max TRUE FALSE lógico conteo R básico",
     "seleccion-vectores": "corchetes índice posición filtrar condición operadores comparación lógicos y o & | NA which TRUE FALSE R básico",
     "union-tablas": "left_join inner_join full_join anti_join join merge cruzar bases llave clave NA duplicados relationship many-to-many dplyr",
-    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
+    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas filtrar ordenar agrupar resumir seleccionar crear variables",
     "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
     "division-n-1": "var sd varianza desviación estándar muestral corrección de Bessel grados de libertad sesgo estimador insesgado n menos 1",
     percentiles: "cuartiles deciles mediana boxplot diagrama de caja bigotes rango intercuartílico IQR quantile atípicos posición",
     "capas-ggplot": "ggplot geom aes estética geometría facet facetas scale labs theme tema capas gramática de los gráficos visualización",
+    "barras-dos-variables": "gráfico de barras apiladas agrupadas geom_bar position stack dodge fill variables categóricas proporción porcentaje fct_relevel",
     "eleccion-grafico": "tipos de gráficos geom_bar geom_col geom_histogram geom_line geom_boxplot geom_point barras líneas cajas dispersión cuál usar ggplot visualización",
-    "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
+    "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen rango",
     desigualdad: "gini lorenz concentración ingresos pobreza riqueza reparto distribución del ingreso índice",
     "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma",
     histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
@@ -748,17 +749,20 @@
     "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table",
     distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",
     normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm",
-    "limite-central": "TLC distribución muestral error estándar media",
-    "intervalos-confianza": "IC margen de error nivel de confianza cobertura",
-    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba",
-    "distribucion-t": "Student qt pt dt qnorm grados de libertad df valor crítico colas muestra pequeña cobertura intervalo de confianza media",
+    "limite-central": "TLC distribución muestral error estándar media promedio muestras",
+    "intervalos-confianza": "IC margen de error nivel de confianza cobertura estándar muestras",
+    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba significativo estadísticamente",
+    "distribucion-t": "Student qt pt dt qnorm grados de libertad df valor crítico colas muestra pequeña cobertura intervalo de confianza media error estándar",
     "intervalo-prueba": "t.test prueba t una muestra media intervalo contraste significancia zona de rechazo valor crítico",
     "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
+    "intervalo-proporcion": "porcentaje prop.test Wilson Wald binomial cobertura muestra pequeña proporción cercana a cero intervalo de confianza encuesta error estándar",
     "revision-repetida": "detener estudio antes de tiempo revisiones intermedias optional stopping p hacking error tipo I falso positivo valor p participantes secuencial",
     "tamano-muestra": "cuántas personas encuestar cálculo muestral margen de error muestreo no respuesta efecto de diseño deff poder power.prop.test tasa de respuesta población finita encuesta",
     "funciones-probabilidad": "dnorm pnorm qnorm rnorm densidad probabilidad acumulada función de distribución cuantil percentil área bajo la curva números aleatorios",
     normalidad: "Shapiro-Wilk shapiro.test supuestos prueba t distribución normal asimetría no paramétrica Wilcoxon wilcox.test tamaño de muestra cobertura",
     "comparar-medias": "prueba t Student Welch t.test dos grupos independientes tamaño del efecto d de Cohen poder replicación repetir estudio power.t.test",
+    "regresion-media": "regresión hacia la media Galton pretest postest antes y después grupo de control grupo de comparación efecto placebo puntajes extremos evaluación de programas",
+    "efecto-estudios": "exageración sesgo de publicación replicación réplica poder estadístico estudios pequeños significativos d de Cohen magnitud",
     varianzas: "homogeneidad homocedasticidad Levene leveneTest var.equal t.test supuestos error tipo I Student",
     "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia",
     "muestras-relacionadas": "pareadas apareadas dependientes prueba t antes después t.test paired",
@@ -783,7 +787,8 @@
     "grafico-coeficientes": "tidy broom geom_pointrange forest plot coefplot unidades estandarizados beta scale desviación estándar comparar coeficientes importancia lm regresión múltiple",
     interaccion: "moderación moderadora efecto regresión múltiple lm",
     "regresion-polinomica": "sobreajuste overfitting poly cuadrática cúbica curva no lineal grado validación entrenamiento prueba RMSE error de predicción casos nuevos",
-    "regresion-logistica": "logit odds ratio razón de odds momios binaria dicotómica probabilidad glm binomial plogis clasificación",
+    "regresion-poisson": "conteo número de eventos glm poisson quasipoisson binomial negativa sobredispersión razón de tasas irr incidence rate ratio varianza media",
+    "regresion-logistica": "logit odds ratio razón de odds momios binaria dicotómica probabilidad glm binomial plogis clasificación variable categorías",
     "observaciones-agrupadas": "multinivel jerárquico conglomerados colegios efectos aleatorios efectos mixtos lme correlación intraclase independencia",
   };
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -839,7 +844,7 @@
         hechos += h; total += t;
         const [a, b] = partes.get(s.capitulo) || [0, 0];
         partes.set(s.capitulo, [a + h, b + t]);
-        portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : `${t} retos`;
+        portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : "";
       }
       // El avance de un capítulo aparece desde su primer reto resuelto
       portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.firstChild.textContent = `Retos resueltos: ${h} de ${t}`;
