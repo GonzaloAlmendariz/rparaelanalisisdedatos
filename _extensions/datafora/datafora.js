@@ -704,7 +704,7 @@
     "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "tamano-muestra": [45, 22, 410, 200], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
     "comparar-proporciones": [5, 26, 445, 200], "muestras-relacionadas": [10, 30, 440, 305], anova: [85, 12, 300, 268], "comparaciones-multiples": [130, 10, 325, 208],
     rangos: [15, 32, 440, 145], "chi-cuadrado": [0, 16, 460, 190], "prueba-fisher": [40, 164, 370, 180], bootstrap: [15, 125, 430, 250], permutacion: [90, 238, 300, 132],
-    determinacion: [0, 44, 460, 220], "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "pendiente-muestras": [0, 28, 460, 380], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
+    determinacion: [0, 44, 460, 220], "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "pendiente-muestras": [20, 28, 440, 196], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
     prediccion: [28, 100, 425, 228], "plano-regresion": [80, 40, 315, 262], multicolinealidad: [20, 22, 440, 190], "variables-control": [0, 0, 460, 272],
     "variables-categoricas": [60, 18, 230, 176], interaccion: [20, 22, 440, 192], "observaciones-agrupadas": [28, 36, 432, 190],
   };

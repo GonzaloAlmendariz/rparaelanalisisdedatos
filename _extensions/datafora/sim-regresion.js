@@ -267,6 +267,7 @@
   SIMS["pendiente-muestras"] = {
     tope: TOPE_PENDIENTES,
     estado: { rel: "si", n: 50, total: 100, semilla: 9 },
+    miniatura: { n: 20 },
     controles: [
       { tipo: "opciones", k: "rel", grupo: "Población", nombre: "Relación entre distancia y precio", ops: [["si", "Datos reales"], ["no", "Sin relación"]] },
       { tipo: "rango", k: "n", grupo: "Muestras", nombre: "Viviendas en cada muestra", min: 10, max: 200, paso: 10 },
