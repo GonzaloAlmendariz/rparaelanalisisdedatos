@@ -540,6 +540,14 @@
     { texto: "Con un modelo de grado 9, consigue que el error en los casos nuevos supere al de la muestra en menos de 0.2 puntos.", cumple: (e, d) => d.g === 9 && d.fuera[9] - d.dentro[9] < 0.2,
       porque: "Con más personas, cada término se estima con más precisión y el sobreajuste se reduce." },
   ];
+  R["regresion-poisson"] = [
+    { texto: "La razón de tasas es 1.29 por cada año en la organización. ¿Cuánto aumenta el promedio de reuniones con un año más?", ops: ["Siempre 1.29 reuniones", "Depende del promedio inicial: es 29\u00a0% de ese valor", "Siempre 0.29 reuniones"], correcta: 1,
+      porque: "El modelo de Poisson multiplica. De 4 a 5 años el promedio aumenta 0.5 reuniones y de 8 a 9, 1.5, con la misma razón de tasas." },
+    { texto: "Encuentra un año desde el que el promedio aumente más de una reunión, con una razón de tasas de 1.25 en la población.", cumple: (e, d) => e.ver !== "varianza" && e.razon === 1.25 && d.m1 - d.m0 > 1,
+      porque: "El aumento es mayor cuando el promedio inicial también lo es, aunque la razón de tasas no cambie." },
+    { texto: "Consigue que más de 20 personas queden fuera de la franja que espera el modelo de Poisson.", cumple: (e, d) => e.ver === "varianza" && d.afuera > 20,
+      porque: "Con una varianza de 4 veces la media, los conteos muy bajos y muy altos son más frecuentes de lo que supone el modelo." },
+  ];
   R["regresion-logistica"] = [
     { texto: "Un punto más de interés multiplica las odds siempre por lo mismo. ¿Ocurre igual con el aumento de la probabilidad?", ops: ["Sí, la probabilidad aumenta siempre lo mismo", "No, aumenta más cuando está cerca de 50\u00a0%", "No, aumenta más cuando está cerca de 100\u00a0%"], correcta: 1,
       porque: "La curva tiene más pendiente en el centro. Cerca de 0\u00a0% y de 100\u00a0% queda poco espacio para cambiar." },
@@ -814,6 +822,10 @@
     "Con 30 personas, el modelo de grado 9 tiene un <i>R</i>² mayor que el de grado 2. El informe lo recomienda para estimar la satisfacción de otras personas.",
     [VALIDA, "El <i>R</i>² de la muestra aumenta con cada término y no indica cómo estima el modelo casos nuevos", "Un modelo de grado 9 no se puede ajustar con 30 personas"], 1,
     "Con casos nuevos, el modelo de grado 9 se equivoca más que el de grado 2. Para comparar modelos conviene usar datos que no se emplearon en el ajuste.", (e, d) => d.fuera[9] > d.fuera[2]);
+  revision("regresion-poisson", { ver: "varianza", varia: 4 },
+    "Con 150 personas, un informe ajusta un modelo de Poisson. La razón de tasas es 1.32 y el informe da un intervalo de 95\u00a0% de 1.28 a 1.37. No dice cuánto vale la varianza de los conteos.",
+    [VALIDA, "Con 150 personas no se puede ajustar un modelo de Poisson", "La varianza es mayor que la media y el intervalo es demasiado corto"], 2,
+    "La varianza es 3.9 veces la media. Con ese dato, el intervalo va de 1.23 a 1.42. También se puede usar una regresión binomial negativa.", (e, d) => d.razon.toFixed(2) === "1.32" && d.icPoisson.map((v) => v.toFixed(2)).join() === "1.28,1.37" && d.icAjustado.map((v) => v.toFixed(2)).join() === "1.23,1.42" && d.f.dispersion.toFixed(1) === "3.9");
   revision("regresion-logistica", {},
     "La razón de odds del interés en la política es 1.98. El informe afirma que, por cada punto más de interés, la probabilidad de votar es casi el doble.",
     ["Se duplican las odds, no la probabilidad", VALIDA, "La razón de odds debía ser menor que 1"], 0,
@@ -1014,6 +1026,9 @@
   pistas("regresion-polinomica",
     [null, "Compara en el gráfico inferior las líneas de la muestra y de los casos nuevos.", "Un término más nunca aumenta el error en la muestra. Mira la línea azul."],
     ["Activa los casos nuevos y compara su error con grado 2 y con grado 9.", null, "Hacen falta más personas que coeficientes. Un modelo de grado 9 tiene 10 coeficientes."]);
+  pistas("regresion-poisson",
+    ["Compara el aumento de 4 a 5 años con el de 8 a 9.", null, "1.29 es un número por el que se multiplica, no una cantidad que se suma. Mueve los años iniciales."],
+    ["Mira el intervalo que usa la varianza observada.", "El número de personas es suficiente. Mira cuánto vale la varianza entre la media.", null]);
   pistas("regresion-logistica",
     ["Compara el aumento desde un interés de 5 y desde uno de 9.", null, "Lleva el interés inicial a 9 y mira cuánto aumenta."],
     [null, "Compara la probabilidad con un interés de 5 y con uno de 6.", "Una razón de odds mayor que 1 indica que las odds aumentan con el interés."]);

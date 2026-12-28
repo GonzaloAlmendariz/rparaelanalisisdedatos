@@ -47,6 +47,7 @@
   "variables-control": [["Sin controlar por la edad", {}], ["Controlando por la edad", {"controla": true}]],
   "interaccion": [["Modelo aditivo", {"modelo": "aditivo"}], ["Modelo con interacción", {}]],
   "regresion-polinomica": [["Grado 2", {}], ["Grado 9 con casos nuevos", {"grado": 9, "nuevos": true}]],
+  "regresion-poisson": [["Modelo de Poisson y modelo lineal", {"ver": "ambas"}], ["Varianza mayor que la media", {"ver": "varianza", "varia": 4}]],
   "regresion-logistica": [["Modelo logístico", {}], ["Modelo lineal", {"ver": "recta"}]],
   "observaciones-agrupadas": [["Un estudio", {}], ["Mil estudios", {"ver": "mil"}]],
   "muestras-relacionadas": [["Muestras relacionadas", {}], ["Muestras independientes", {"analisis": "grupos"}]],

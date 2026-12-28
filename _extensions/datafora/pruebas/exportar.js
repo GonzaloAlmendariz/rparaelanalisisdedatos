@@ -349,6 +349,14 @@ for (const [n, casos, pob] of [[30, 1, 0.05], [30, 0, 0.2], [100, 1, 0.01], [300
   probar(`${prop}sum(dbinom(x, ${n}, ${pob})[abs(p - ${pob}) <= qnorm(0.975) * sqrt(p * (1 - p) / ${n})])`, d.cubre.normal);
   probar(`${prop}k = qnorm(0.975)^2 / ${n}; sum(dbinom(x, ${n}, ${pob})[abs((p + k / 2) / (1 + k) - ${pob}) <= sqrt(k * (p * (1 - p) + k / 4)) / (1 + k)])`, d.cubre.wilson);
 }
+// Regresión de Poisson: coeficientes, dispersión, intervalos y conteos. El error estándar se calcula con los valores
+// ajustados finales, porque vcov() usa los pesos de la iteración anterior
+for (const caso of [{}, { varia: 4 }, { razon: 1.35, varia: 4, n: 300, semilla: 9 }, { razon: 1, n: 50 }]) {
+  const e = { x: 4, ...caso }, d = calcular("regresion-poisson", caso), t = `x = c(${d.x}); y = c(${d.y}); m = glm(y ~ x, family = poisson, control = list(epsilon = 1e-14, maxit = 100)); phi = sum(residuals(m, "pearson")^2) / df.residual(m); X = cbind(1, x); ee = sqrt(solve(crossprod(X * fitted(m), X))[2, 2]); `;
+  probar(`${t}exp(coef(m)[[2]])`, d.razon); probar(`${t}predict(m, data.frame(x = ${e.x}), type = "response")[[1]]`, d.m0); probar(`${t}phi`, d.f.dispersion);
+  for (const i of [0, 1]) { probar(`${t}exp(coef(m)[[2]] + c(-1, 1)[${i + 1}] * qnorm(0.975) * ee)`, d.icPoisson[i]); probar(`${t}exp(coef(m)[[2]] + c(-1, 1)[${i + 1}] * qnorm(0.975) * sqrt(phi) * ee)`, d.icAjustado[i]); }
+  probar(`${t}qpois(0.975, exp(coef(m)[[1]] + 5 * coef(m)[[2]]))`, d.franja[50][2]);
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);

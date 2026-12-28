@@ -81,6 +81,7 @@
       "grafico-coeficientes": "El tamaño de un coeficiente depende de la unidad en que se mide su variable.",
       interaccion: "Hay interacción cuando el efecto de una variable depende del valor de otra.",
       "regresion-polinomica": "Un modelo con más términos siempre se acerca más a la muestra, pero puede equivocarse más con casos nuevos.",
+      "regresion-poisson": "Cuando la respuesta es un conteo, el modelo de Poisson estima un promedio que nunca es negativo.",
       "regresion-logistica": "Cuando la respuesta es sí o no, el modelo logístico estima una probabilidad que siempre está entre 0 y 100\u00a0%.",
       "observaciones-agrupadas": "Dos estudiantes del mismo colegio suelen parecerse más entre sí que dos elegidos al azar, y el modelo debe tenerlo en cuenta.",
     }],
