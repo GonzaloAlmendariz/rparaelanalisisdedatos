@@ -665,6 +665,12 @@ Para ver qué mide el error estándar, tomamos 100 muestras de 50 viviendas de n
 fig_pendientes_muestras(casas$dist_to_mrt_m, casas$price_twd_msq)
 ```
 
+En la siguiente simulación puedes extraer más muestras y cambiar su tamaño. La distancia está en kilómetros, de modo que la pendiente es -2.20. Compara el error estándar de la última muestra con la desviación estándar de todas las pendientes.
+
+{{< datafora pendiente-muestras >}}
+
+Con 100 muestras de 50 viviendas, la desviación estándar de las pendientes es 0.34. Con 200 viviendas por muestra baja a 0.16. En una población sin relación entre distancia y precio, las pendientes se concentran alrededor de 0, y en 5 de las 100 muestras el valor p es menor que 0.05. Un estudio tiene una sola muestra, así que nunca observa esta variación: el error estándar la estima.
+
 ```{r}
 #| label: fig-resumen-ee
 #| fig-cap: "Error estándar de la pendiente en el resumen y en la distribución muestral de la pendiente"
@@ -2041,6 +2047,12 @@ Una de las primeras cosas que suele fallar en la regresión clásica es la **sup
 **Regresión logística (cuando la respuesta es binaria)**
 
 Cuando la variable que queremos explicar **no es continua, sino dicotómica** (sí/no, participa/no participa, vota/no vota), la regresión lineal no suele ser adecuada, porque puede predecir probabilidades menores que 0 o mayores que 1. Usamos la **regresión logística**, que modela la **probabilidad** de que ocurra el evento de interés a partir de una función que representa los cambios de la probabilidad. Aquí ya no hablamos de cambios en la media, sino de **efectos sobre las *odds***, el cociente entre la probabilidad de que el evento ocurra y la de que no ocurra. El coeficiente de una variable está en escala logarítmica, así que primero le aplicamos `exp()`. El resultado nos dice cuánto se multiplican las odds de que ocurra el evento cuando esa variable aumenta una unidad, manteniendo constantes las demás. Un ejemplo clásico en ciencias sociales podría ser: ¿cuáles son las características que aumentan la probabilidad de votar en elecciones municipales?
+
+La siguiente simulación usa ese ejemplo con una sola variable, el interés en la política, medido de 0 a 10. Compara primero el modelo lineal con el logístico. Después mueve el interés inicial y observa cuánto aumenta la probabilidad con un punto más.
+
+{{< datafora regresion-logistica >}}
+
+El modelo lineal asigna una probabilidad de -8% a quien tiene un interés de 0 y de 107% a quien tiene un interés de 10. En el logístico, cada punto más de interés multiplica las odds por 1.98. Eso no significa que la probabilidad se duplique: al pasar de 5 a 6 aumenta 16.5 puntos porcentuales y al pasar de 8.5 a 9.5, solo 4.1. **La misma razón de odds produce cambios distintos en la probabilidad según el punto de partida.**
 
 **Regresión polinómica (cuando la relación es curva)**
 
