@@ -1,0 +1,136 @@
+---
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+source("estilos/configurar.R")
+```
+
+# Respuestas del capítulo de muestreo {.unnumbered}
+
+Este archivo acompaña a la propuesta del capítulo. Si el capítulo entra en el libro, su contenido pasa al solucionario.
+
+## Ejercicios {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1. b.** Es un error de cobertura. Quienes no actualizaron su correo tienen una probabilidad de cero de ser elegidos, y pueden tener una relación más distante con la universidad.
+
+**2. c.** La probabilidad de cada vivienda es 250 / 5000 = 0.05 y su inverso, 20. Cada vivienda encuestada representa a 20.
+
+**3. a.** Los estratos eliminan la variación entre zonas, así que ayudan más cuanto mayor es esa variación y menor la que queda dentro de cada una.
+
+**4. b.** El tamaño efectivo es 1500 / 2.5 = 600.
+
+**5. b.** Los ponderadores bastan para calcular la estimación. Los conglomerados influyen en el error estándar, que sin ellos suele ser demasiado pequeño.
+
+### Código {.unnumbered .unlisted}
+
+**6.** Comparamos las dos medias con el valor de la población:
+
+```{r}
+library(tidyverse)
+library(srvyr)
+data(api, package = "survey")
+
+apistrat %>% 
+  summarise(sin_ponderar = mean(meals),
+            con_ponderador = weighted.mean(meals, pw))
+
+mean(apipop$meals)
+```
+
+La media ponderada (48.2) se acerca más al valor real (48.0) que la media sin ponderar (45.0). La diferencia entre las dos es de 3 puntos. Con el número de estudiantes era mucho mayor, porque esa variable cambia mucho de un nivel a otro: un colegio de secundaria tiene, en promedio, el triple de estudiantes que uno de primaria. **Los ponderadores modifican más un resultado cuanto más distintos son los grupos que tienen pesos diferentes.**
+
+**7.** Declaramos los estratos y el ponderador. No hay conglomerados, porque los colegios se eligieron uno por uno:
+
+```{r}
+apistrat %>% 
+  as_survey_design(strata = stype, weights = pw) %>% 
+  summarise(estudiantes = survey_mean(enroll, vartype = "ci"))
+```
+
+El intervalo va de 558 a 633 estudiantes y contiene el valor real, 619.
+
+**8.** El diseño se declara con la base completa y el filtro va después:
+
+```{r}
+data(nhanes, package = "survey")
+
+salud = nhanes %>% 
+  mutate(
+    sexo = ifelse(RIAGENDR == 1, "Hombre", "Mujer"),
+    edad = factor(agecat, labels = c("Hasta 19", "20 a 39", 
+                                     "40 a 59", "60 o más"))
+  ) %>% 
+  select(estrato = SDMVSTRA, conglomerado = SDMVPSU, 
+         ponderador = WTMEC2YR, colesterol = HI_CHOL, sexo, edad)
+
+salud %>% 
+  as_survey_design(ids = conglomerado, strata = estrato, 
+                   weights = ponderador, nest = TRUE) %>% 
+  filter(sexo == "Mujer", edad == "60 o más") %>% 
+  summarise(alto = survey_mean(colesterol, na.rm = TRUE, 
+                               vartype = "ci"))
+```
+
+El 20.2% de las mujeres de 60 años o más tiene el colesterol alto (IC del 95%: 16.2% a 24.1%). En este caso los dos códigos dan el mismo resultado, porque hay mujeres mayores en todos los conglomerados. Con un grupo menos frecuente, algún conglomerado podría quedar vacío y el error estándar cambiaría. Filtrar después evita tener que comprobarlo cada vez.
+
+**9.** El efecto de diseño es $1 + (12 - 1) \times 0.10 = 2.1$. Con un muestreo aleatorio simple harían falta 385 hogares:
+
+```{r}
+deff = 1 + (12 - 1) * 0.10
+385 * deff
+```
+
+Se necesitan 809 hogares. Como se encuestan 12 por manzana, conviene redondear a 68 manzanas, que suman 816.
+
+### Caso {.unnumbered .unlisted}
+
+**10.** Los cálculos usan la fórmula del margen de error del capítulo 6 con $p = 0.5$:
+
+```{r}
+zonas = tibble(
+  zona = c("Urbana", "Periurbana", "Rural"),
+  viviendas = c(45000, 12000, 3000),
+  agua = c(0.80, 0.50, 0.20)
+) %>% 
+  mutate(
+    proporcional = 900 * viviendas / sum(viviendas),
+    margen_prop = 1.96 * sqrt(0.25 / proporcional),
+    igual = 300,
+    margen_igual = 1.96 * sqrt(0.25 / igual),
+    ponderador = viviendas / igual
+  )
+
+zonas %>% 
+  select(zona, proporcional, margen_prop, igual, 
+         margen_igual, ponderador)
+
+zonas %>% 
+  summarise(sin_ponderar = weighted.mean(agua, igual),
+            con_ponderador = weighted.mean(agua, igual * ponderador))
+```
+
+i)  Son 675 encuestas urbanas, 180 periurbanas y 45 rurales. En la zona rural el margen de error es de casi 15 puntos porcentuales, demasiado grande para describirla.
+ii) Una opción es encuestar 300 viviendas en cada zona. El margen baja a 5.7 puntos en todas. Los ponderadores son 150 en la zona urbana, 40 en la periurbana y 10 en la rural. También es válido un reparto intermedio, como 500, 220 y 180, que cuida más el resultado de todo el distrito.
+iii) Con ponderadores, recibe agua todos los días el 71% de las viviendas. Sin ellos se diría que es el 50%, porque la zona rural pesaría lo mismo que la urbana.
+iv) Si las viviendas de una manzana comparten la red, casi todas tendrán la misma respuesta y la correlación intraclase será cercana a 1. Con 20 viviendas por manzana, el efecto de diseño se acercaría a 20 y las 900 encuestas informarían casi lo mismo que 45. Es preferible visitar muchas más manzanas y encuestar pocas viviendas en cada una.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** El margen se obtiene con la fórmula del muestreo aleatorio simple:
+
+```{r}
+1.96 * sqrt(0.5 * 0.5 / 48000)
+```
+
+i)  El medio aplicó la fórmula con $p = 0.5$ y $n = 48\,000$, que da 0.4 puntos.
+ii) La fórmula solo mide el error que se debe al azar cuando se elige a las personas al azar. Aquí participaron los lectores que quisieron, y no se sabe con qué probabilidad lo hizo cada uno. Es posible que quienes rechazan el impuesto tuvieran más interés en responder.
+iii) La composición por sexo y edad se parecerá a la del país. Siguen fuera quienes no leen ese medio, y los lectores que participaron pueden opinar distinto de otras personas de su mismo sexo y edad.
+iv) Esta es una versión posible:
+
+> El 71% de los 48 000 lectores que participaron en nuestra consulta rechaza el nuevo impuesto. La participación fue voluntaria, por lo que el resultado describe la opinión de quienes respondieron y no se puede extender a la población del país. Por la misma razón, no corresponde calcular un margen de error.
