@@ -1,0 +1,70 @@
+<!-- En el teléfono: figuras que se amplían al tocarlas y código sin espacio de
+     más cuando sus primeras líneas dejan lugar al botón de copiar. -->
+<script>
+(function () {
+  const angosta = matchMedia("(max-width: 767.98px)");
+
+  // Una figura se dibuja para el ancho de la página impresa: en el teléfono sus
+  // rótulos quedan muy pequeños. La ventana la muestra más grande y se recorre.
+  const ventana = document.createElement("dialog");
+  ventana.className = "figura-ampliada";
+  ventana.setAttribute("aria-label", "Figura ampliada");
+  ventana.innerHTML = '<button type="button" class="figura-cerrar" aria-label="Cerrar"></button><div class="figura-lienzo" tabindex="0"><img alt=""></div>';
+  document.body.append(ventana);
+  const lienzo = ventana.querySelector(".figura-lienzo");
+  const grande = lienzo.querySelector("img");
+
+  function ampliar(figura, x = 0, y = .5) {
+    grande.src = figura.currentSrc || figura.src;
+    grande.alt = figura.alt;
+    grande.width = figura.getAttribute("width");
+    grande.height = figura.getAttribute("height");
+    ventana.showModal();
+    // Queda a la vista el lugar de la figura que se tocó
+    lienzo.scrollTo({ left: grande.offsetWidth * x - lienzo.clientWidth / 2, top: grande.offsetHeight * y - lienzo.clientHeight / 2, behavior: "instant" });
+    lienzo.focus();
+  }
+  ventana.addEventListener("click", (evento) => { if (evento.target !== grande) ventana.close(); });
+
+  document.querySelectorAll("main.content .cell-output-display img.figure-img[width]").forEach((figura) => {
+    if (figura.closest("a, .datafora")) return;
+    figura.classList.add("figura-ampliable");
+    figura.addEventListener("click", (evento) => {
+      if (!angosta.matches) return;
+      const caja = figura.getBoundingClientRect();
+      ampliar(figura, (evento.clientX - caja.left) / caja.width, (evento.clientY - caja.top) / caja.height);
+    });
+    const leyenda = figura.closest("figure")?.querySelector("figcaption");
+    if (!leyenda) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "figura-ampliar";
+    boton.textContent = "Ampliar";
+    boton.setAttribute("aria-label", `Ampliar: ${leyenda.textContent.trim().replace(/\s+/g, " ")}`);
+    boton.addEventListener("click", () => ampliar(figura));
+    leyenda.append(" ", boton);
+  });
+
+  // El botón de copiar ocupa la esquina: el código baja solo si llega hasta ahí
+  function acomodarCodigo() {
+    if (!angosta.matches) return;
+    const bloques = [...document.querySelectorAll("main.content pre.sourceCode")];
+    const libres = bloques.map((bloque) => {
+      const limite = bloque.getBoundingClientRect().right - 48;
+      const lineas = [...bloque.querySelectorAll("code > span")].slice(0, 2);
+      return lineas.length > 0 && lineas.every((linea) => {
+        const tramo = document.createRange();
+        tramo.selectNodeContents(linea);
+        return tramo.getBoundingClientRect().right < limite;
+      });
+    });
+    bloques.forEach((bloque, i) => bloque.classList.toggle("sin-espacio", libres[i]));
+  }
+  acomodarCodigo();
+  document.fonts?.ready.then(acomodarCodigo);
+  let ancho = innerWidth;
+  window.addEventListener("resize", () => {
+    if (innerWidth !== ancho) { ancho = innerWidth; acomodarCodigo(); }
+  });
+})();
+</script>

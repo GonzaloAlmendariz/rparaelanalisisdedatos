@@ -1,8 +1,15 @@
 <!-- Fórmulas (MathJax 4): una fórmula más ancha que la pantalla continúa en la
-     línea siguiente, y los lectores de pantalla la leen en español. -->
+     línea siguiente, y los lectores de pantalla la leen en español. Los signos
+     que la encierran o la siguen no se separan de ella al cambiar de línea. -->
 <script>
 window.MathJax = {
   output: { displayOverflow: "linebreak", linebreaks: { lineleading: .4 } },
   options: { sre: { locale: "es" } }
 };
+document.querySelectorAll("main.content .math.inline").forEach((formula) => {
+  const antes = formula.previousSibling;
+  const despues = formula.nextSibling;
+  if (antes?.nodeType === Node.TEXT_NODE && /[(\[¿“"]$/.test(antes.data)) antes.data += "\u2060";
+  if (despues?.nodeType === Node.TEXT_NODE && /^[),.;:?\]”"%]/.test(despues.data)) despues.data = "\u2060" + despues.data;
+});
 </script>

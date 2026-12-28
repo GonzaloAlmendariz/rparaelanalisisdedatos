@@ -103,6 +103,7 @@ format:
       - estilos/tablas-celular.html
       - estilos/desplazables.html
       - estilos/formulas.html
+      - estilos/telefono.html
 
   pdf:
     documentclass: scrreprt
