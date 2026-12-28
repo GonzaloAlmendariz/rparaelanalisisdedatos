@@ -1061,6 +1061,12 @@ mi_vector * otro_vector
 fig_suma_vectores(mi_vector, otro_vector)
 ```
 
+En la siguiente simulación puedes cambiar la operación y el segundo elemento. Prueba también con un vector de dos elementos y observa qué hace R con los que faltan.
+
+{{< datafora operaciones-vectores >}}
+
+Con un vector más corto, R repite sus elementos hasta completar los seis. Si suma 1 y 10 de forma alternada, el total es 69 y no aparece ninguna advertencia, porque 6 es múltiplo de 2. **Antes de operar con dos vectores, comprueba con `length()` que tengan el mismo tamaño.**
+
 Además, R tiene funciones integradas para calcular estadísticas básicas sobre un vector. Estas son algunas de las más comunes:
 
 -   **Suma total de elementos**:
@@ -1246,6 +1252,12 @@ fig_y_o(mi_vector)
 Una forma sencilla de recordar esto:\
 - **`&` (y lógico):** Solo selecciona valores cuando **todas** las condiciones son verdaderas.\
 - **`|` (o lógico):** Selecciona valores cuando **cualquiera** de las condiciones es verdadera.
+
+En la siguiente simulación puedes ver el valor lógico de cada elemento antes de la selección. Combina dos condiciones con `&` y con `|`, y después reemplaza el 6 por un dato faltante.
+
+{{< datafora seleccion-vectores >}}
+
+Sin datos faltantes, `mi_vector[mi_vector > 5]` devuelve 6, 9 y 12. Con el `NA` también devuelve tres elementos: `NA`, 9 y 12. R no sabe si el valor que falta es mayor que 5, así que no lo descarta. Para conservar solo los que cumplen la condición se usa `which()`.
 
 Cuando trabajas con vectores **nombrados**, puedes seleccionar elementos directamente usando sus nombres. Primero, debes asignar nombres a los elementos del vector. Esto se puede hacer al momento de crearlo o utilizando la función `names()`:
 
