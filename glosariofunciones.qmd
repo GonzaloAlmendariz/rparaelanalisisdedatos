@@ -1391,7 +1391,8 @@ ggplot(gm_07, aes(x = continent,
   geom_boxplot() +
   theme_economist(base_size = 9) +
   scale_fill_economist() +
-  theme(legend.text = element_text(size = 9)) +
+  theme(legend.text = element_text(size = 7),
+        legend.title = element_text(size = 7)) +
   labs(x = NULL, y = 'Años', fill = 'Continente') +
   ggtitle("Esperanza de vida por continente")
 ```
