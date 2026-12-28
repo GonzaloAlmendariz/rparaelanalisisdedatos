@@ -1650,3 +1650,72 @@ encuesta %>%
   select(Edad, Ingreso, Satisfaccion) %>% 
   plot_correlate()
 ```
+
+## Elección del análisis
+
+Las secciones anteriores están ordenadas por función. Al trabajar con tus propios datos sueles empezar por el otro extremo: tienes una pregunta y necesitas saber qué análisis la responde. Antes de buscarlo en la @tbl-eleccion-analisis, responde estas cuatro preguntas:
+
+1.  **¿Cuál es la variable que quiero explicar o describir?** Fíjate si es numérica o categórica.
+2.  **¿Con qué la comparo?** Puede ser con un valor de referencia, entre grupos o con otra variable.
+3.  **¿Cuántos grupos hay?** Las pruebas para dos grupos no se repiten de dos en dos cuando hay tres o más.
+4.  **¿Las mediciones son independientes?** Si mediste a la misma persona dos veces, sus datos forman una pareja y se analizan juntos.
+
+| Pregunta | Análisis | Función | Capítulo |
+|:-----------------------------|:---------------------|:-------------------|:--:|
+| ¿Cuál es la media de la población? | Intervalo de confianza para una media | `t.test(x)` | 6 |
+| ¿Qué proporción de la población tiene una característica? | Intervalo de confianza para una proporción | `prop.test(x, n)` | 6 |
+| ¿La media es distinta de un valor de referencia? | Prueba t para una muestra | `t.test(x, mu = 50)` | 6 |
+| ¿Dos grupos tienen medias distintas? | Prueba t para muestras independientes | `t.test(y ~ grupo)` | 7 |
+| ¿Cambió la media de las mismas personas? | Prueba t pareada | `t.test(x, y, paired = TRUE)` | 7 |
+| ¿Dos grupos tienen proporciones distintas? | Prueba de diferencia de proporciones | `prop.test()` | 7 |
+| ¿Tres o más grupos tienen medias distintas? | ANOVA y comparaciones de Tukey | `aov()`, `TukeyHSD()` | 7 |
+| ¿Se asocian dos variables categóricas? | Prueba de chi-cuadrado | `chisq.test()` | 7 |
+| ¿Se asocian, si se esperan muy pocos casos en alguna celda? | Prueba exacta de Fisher | `fisher.test()` | 7 |
+| ¿Difieren dos grupos, si la muestra es pequeña y hay valores extremos? | Prueba de Mann-Whitney | `wilcox.test()` | 7 |
+| ¿Difieren tres o más grupos, en ese mismo caso? | Prueba de Kruskal-Wallis | `kruskal.test()` | 7 |
+| ¿Qué tan fuerte es la relación lineal entre dos variables numéricas? | Correlación | `cor()` | 4 |
+| ¿Cuánto cambia en promedio una variable cuando otra aumenta en una unidad? | Regresión lineal | `lm(y ~ x)` | 8 |
+| ¿Se mantiene la relación al controlar otras variables? | Regresión múltiple | `lm(y ~ x + z)` | 8 |
+
+: Análisis según la pregunta de investigación {#tbl-eleccion-analisis tbl-colwidths="[37,27,27,9]"}
+
+**Ejemplo con la encuesta**
+
+¿El ingreso promedio es distinto según el nivel educativo? La variable que queremos explicar, `Ingreso`, es numérica. La comparamos entre tres grupos y cada persona pertenece a uno solo. Según la tabla, corresponde un ANOVA.
+
+Primero describimos los grupos, porque la prueba no dice cuánto se diferencian ni cuántas personas hay en cada uno:
+
+```{r}
+encuesta %>%
+  group_by(Educacion) %>%
+  summarise(n = n(),
+            media = mean(Ingreso),
+            desviacion = sd(Ingreso))
+```
+
+Las desviaciones estándar son parecidas y los tres grupos tienen 100 personas o más. Podemos aplicar la prueba:
+
+```{r}
+modelo = aov(Ingreso ~ Educacion, data = encuesta)
+summary(modelo)
+```
+
+El valor p es 0.584, así que la encuesta no muestra evidencia de que el ingreso promedio cambie según el nivel educativo. ¿Podemos decir entonces que los tres grupos ganan lo mismo? Todavía no. Los intervalos nos dicen qué diferencias siguen siendo posibles:
+
+```{r}
+TukeyHSD(modelo)
+```
+
+Entre las personas con educación universitaria y las de secundaria la diferencia es de -74, con un intervalo de -242 a 94. El 0 está dentro, pero también una diferencia de 200 en contra de las universitarias. **No encontrar una diferencia no demuestra que sea cero**, y el intervalo muestra hasta dónde llega lo que sabemos.
+
+**Revisión del resultado**
+
+Sea cual sea el análisis, conviene responder estas preguntas antes de escribir la conclusión:
+
+-   ¿De dónde salió la muestra y a quiénes representa? (capítulo 1)
+-   ¿Cuántas personas respondieron y cuántas quedaron fuera por no tener el dato? (capítulo 3)
+-   ¿Hay un valor extremo que cambie el resultado al retirarlo? (capítulos 4 y 7)
+-   ¿Se cumplen los supuestos de la prueba? (capítulos 6 a 8)
+-   ¿La diferencia es grande en las unidades de la variable, además de ser significativa? (capítulo 7)
+-   ¿Otra variable podría explicar la relación? (capítulos 1 y 8)
+-   ¿Cuántas pruebas hice antes de encontrar este resultado? (capítulos 6 y 7)
