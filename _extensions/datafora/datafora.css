@@ -433,14 +433,20 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
 
 /* Portada: tres columnas. Un capítulo con una simulación y otro con dos comparten la fila. */
 .df-portada { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 16px; }
-.df-bienvenida { display: flex; align-items: flex-end; gap: 36px; padding: 32px 40px 0; border-radius: var(--df-r-4); background: #dfe4fd; }
+.df-bienvenida { display: flex; align-items: flex-end; gap: 36px; padding: 32px clamp(32px, 4.5cqi, 88px) 0; border-radius: var(--df-r-4); background: #dfe4fd; }
 .datafora-panel .df-bienvenida img, .datafora-panel .df-grupo img { margin: 0; border-radius: 0; background: none; box-shadow: none; }
-.df-bienvenida img { order: 1; flex: none; width: auto; height: 268px; margin-left: auto !important; }
-.df-bienvenida div { align-self: center; max-width: 54ch; padding-bottom: 32px; }
+.df-bienvenida img { order: 1; flex: none; width: auto; height: 300px; margin-left: auto !important; }
+.df-bienvenida div { align-self: center; max-width: 720px; padding-bottom: 32px; }
 main.content .datafora-panel .df-bienvenida .df-presenta { font-family: var(--df-serif); font-size: 26px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
 main.content .datafora-panel p { text-align: left; hyphens: manual; }
 main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 10px; }
 .df-bienvenida p { margin: 0 0 10px; }
+@container (min-width: 860px) {
+  main.content .datafora-panel .df-bienvenida .df-presenta { font-size: 38px; margin-bottom: 12px; }
+  .df-bienvenida p:not(.df-presenta, .df-avance) { font-size: 18px; line-height: 1.6; }
+  main.content .datafora-panel .df-bienvenida p:not(.df-presenta, .df-avance) { margin-bottom: 14px; }
+}
+.df-tarjeta-pie { text-wrap: pretty; }
 .df-bienvenida .df-avance { margin: 0; font-size: var(--df-t-cuerpo); font-weight: 600; font-variant-numeric: tabular-nums; }
 .df-buscar label { display: block; margin: 0 0 6px; font-size: var(--df-t-control); font-weight: 600; }
 .df-buscar > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
@@ -450,10 +456,12 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 .df-buscar button:hover { background: var(--df-hover); }
 .df-buscar [role="status"] { font-size: var(--df-t-control); color: var(--df-tinta-2); }
 .df-buscar [hidden], .df-tarjeta[hidden] { display: none !important; }
-.df-capitulos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -20px; }
-.df-capitulos .df-boton { padding: 0 16px; background: var(--df-fondo); }
+.df-capitulos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: -20px; }
+.df-capitulos .df-boton { padding: 6px 12px; line-height: 1.25; background: var(--df-fondo); }
 .df-capitulos .df-boton:hover { background: var(--df-hondo); }
-.df-buscando .df-capitulos { display: none; }
+@container (min-width: 720px) { .df-capitulos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 1300px) { .df-capitulos { display: flex; } .df-capitulos .df-boton { flex: 1 1 auto; white-space: nowrap; } }
+.df-portada.df-buscando .df-capitulos { display: none; }
 .df-grupo h2:focus { outline: none; }
 .df-grupo h2:focus-visible { outline: 2px solid var(--df-magenta); outline-offset: 4px; border-radius: var(--df-r-1); }
 .df-grupo { scroll-margin-top: 12px; }
@@ -497,8 +505,9 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
   .df-bienvenida div { display: contents; }
   .df-bienvenida :is(.df-presenta, p:not(.df-avance)) { grid-column: 1 / -1; padding-right: 12px; }
   .df-bienvenida .df-seguir { grid-column: 1; justify-self: start; margin-bottom: 20px; }
+  .datafora-panel .df-bienvenida a.df-seguir { padding: 7px 12px; white-space: nowrap; }
   main.content .datafora-panel .df-bienvenida .df-presenta { font-size: 20px; }
-  .df-bienvenida img { grid-area: 3 / 2 / span 2; align-self: end; height: 128px; }
+  .df-bienvenida img { grid-area: 3 / 2 / span 2; align-self: end; height: 128px; object-fit: contain; object-position: bottom; }
   .df-tarjetas { gap: 10px; }
   .df-tarjeta { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-content: center; }
   .df-mini { grid-row: 1 / span 3; aspect-ratio: auto; height: 100%; min-height: 104px; }

@@ -887,7 +887,7 @@
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
       <p class="df-presenta">Datáfora interactiva</p><p>Gráficos interactivos que acompañan al libro R para el análisis de datos. Muestran cómo cambia un resultado cuando cambian los datos o los supuestos, e incluyen el código para repetirlo en R. Cada uno tiene una explicación paso a paso y preguntas para comprobar lo aprendido.</p>
       <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
-      <div class="df-buscar" role="search"><label for="df-buscar">Buscar un gráfico</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
+      <div class="df-buscar" role="search"><label for="df-buscar">Buscar un gráfico</label><div><input type="search" id="df-buscar" placeholder="Concepto o función de R" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
       <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton df-${tonoDe(g)}" data-ir="${i}">${g}</button>`).join("")}</nav>` +
       grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo df-${tonoDe(g)}${mitad(g) ? " df-mitad" : ""}" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div>${s0.pagina ? `<a class="df-boton df-leer" href="${s0.pagina}" aria-label="Leer el capítulo ${g}">Leer el capítulo</a>` : ""}</div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
@@ -942,7 +942,7 @@
       const s = conRetosPendientes(lista), seguir = portada.querySelector(".df-seguir");
       seguir.hidden = !s;
       if (s) { seguir.href = `#${s.id}/retos`; seguir.textContent = hechos ? `Continuar con las preguntas: ${s.titulo}` : "Empezar con las preguntas"; }
-      portada.querySelector(".df-avance").textContent = `${lista.length} gráficos interactivos. Preguntas resueltas: ${hechos} de ${total}.`;
+      portada.querySelector(".df-avance").textContent = hechos ? `Preguntas resueltas: ${hechos} de ${total}` : `${lista.length} gráficos y ${total} preguntas`;
     };
     return portada;
   }
