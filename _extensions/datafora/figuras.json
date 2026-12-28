@@ -1,0 +1,4053 @@
+{
+ "muestreo": {
+  "cifras": [
+   [
+    [
+     "Apoyo en la población",
+     "50.5 %"
+    ],
+    [
+     "Apoyo en esta muestra",
+     "55.0 %"
+    ],
+    [
+     "Distancia media al valor real",
+     "5.0 puntos"
+    ]
+   ],
+   [
+    [
+     "Apoyo en la población",
+     "50.5 %"
+    ],
+    [
+     "Apoyo en esta muestra",
+     "77.5 %"
+    ],
+    [
+     "Distancia media al valor real",
+     "24.4 puntos"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Apoya la propuesta",
+    ""
+   ],
+   [
+    "#0b5e90",
+    "No la apoya",
+    ""
+   ],
+   [
+    "#4fa070",
+    "Estimación de una muestra",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    355
+   ],
+   [
+    326,
+    355
+   ]
+  ]
+ },
+ "tipos-variables": {
+  "cifras": [
+   [
+    [
+     "Tipo de variable",
+     "Nominal"
+    ],
+    [
+     "Media de los códigos",
+     "2.55"
+    ],
+    [
+     "Interpretación",
+     "No válida"
+    ]
+   ],
+   [
+    [
+     "Tipo de variable",
+     "Ordinal"
+    ],
+    [
+     "Mediana",
+     "Secundaria"
+    ],
+    [
+     "Interpretación",
+     "Válida"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Persona",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    290
+   ],
+   [
+    326,
+    290
+   ]
+  ]
+ },
+ "medicion": {
+  "cifras": [
+   [
+    [
+     "Promedio",
+     "1299"
+    ],
+    [
+     "Diferencia con el real",
+     "−501"
+    ],
+    [
+     "Desviación estándar",
+     "16"
+    ]
+   ],
+   [
+    [
+     "Promedio",
+     "1768"
+    ],
+    [
+     "Diferencia con el real",
+     "−32"
+    ],
+    [
+     "Desviación estándar",
+     "353"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Respuesta",
+    ""
+   ],
+   [
+    "#331723",
+    "Ingreso real",
+    "solid"
+   ],
+   [
+    "#a0134f",
+    "Promedio",
+    "dashed"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    330
+   ],
+   [
+    326,
+    330
+   ]
+  ]
+ },
+ "no-respuesta": {
+  "cifras": [
+   [
+    [
+     "Respuestas",
+     "340 de 1000"
+    ],
+    [
+     "Sin ponderar",
+     "51.5 %"
+    ]
+   ],
+   [
+    [
+     "Respuestas",
+     "340 de 1000"
+    ],
+    [
+     "Sin ponderar",
+     "51.5 %"
+    ],
+    [
+     "Ponderada",
+     "59.5 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Aprueba la gestión",
+    ""
+   ],
+   [
+    "#0b5e90",
+    "No la aprueba",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    316
+   ],
+   [
+    326,
+    316
+   ]
+  ]
+ },
+ "asignacion-azar": {
+  "cifras": [
+   [
+    [
+     "Diferencia observada",
+     "2.2"
+    ],
+    [
+     "Efecto de las tutorías",
+     "1.0"
+    ]
+   ],
+   [
+    [
+     "Diferencia observada",
+     "0.9"
+    ],
+    [
+     "Efecto de las tutorías",
+     "1.0"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#b87a14",
+    "Lee a diario",
+    ""
+   ],
+   [
+    "#7486ee",
+    "No lee a diario",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Promedio del grupo",
+    "solid"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    324
+   ],
+   [
+    326,
+    324
+   ]
+  ]
+ },
+ "operaciones-vectores": {
+  "cifras": [
+   [
+    [
+     "Elementos del resultado",
+     "6"
+    ],
+    [
+     "Tipo de resultado",
+     "Numérico"
+    ],
+    [
+     "sum()",
+     "42"
+    ]
+   ],
+   [
+    [
+     "Elementos del resultado",
+     "6"
+    ],
+    [
+     "Elementos con TRUE",
+     "4"
+    ],
+    [
+     "sum()",
+     "4"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    245
+   ],
+   [
+    326,
+    245
+   ]
+  ]
+ },
+ "seleccion-vectores": {
+  "cifras": [
+   [
+    [
+     "Elementos elegidos",
+     "3 de 6"
+    ],
+    [
+     "Valores NA elegidos",
+     "0"
+    ]
+   ],
+   [
+    [
+     "Elementos elegidos",
+     "2 de 6"
+    ],
+    [
+     "Valores NA elegidos",
+     "0"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    229
+   ],
+   [
+    326,
+    349
+   ]
+  ]
+ },
+ "union-tablas": {
+  "cifras": [
+   [
+    [
+     "Filas del resultado",
+     "5"
+    ],
+    [
+     "Personas en el resultado",
+     "5"
+    ],
+    [
+     "Promedio de satisfacción",
+     "3.40"
+    ]
+   ],
+   [
+    [
+     "Filas del resultado",
+     "7"
+    ],
+    [
+     "Personas en el resultado",
+     "5"
+    ],
+    [
+     "Promedio de satisfacción",
+     "3.14"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    354
+   ],
+   [
+    326,
+    354
+   ]
+  ]
+ },
+ "verbos-dplyr": {
+  "cifras": [
+   [
+    [
+     "Filas",
+     "9"
+    ],
+    [
+     "Columnas",
+     "4"
+    ]
+   ],
+   [
+    [
+     "Filas",
+     "4"
+    ],
+    [
+     "Columnas",
+     "2"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    355
+   ],
+   [
+    326,
+    355
+   ]
+  ]
+ },
+ "datos-faltantes": {
+  "cifras": [
+   [
+    [
+     "Media real",
+     "2471"
+    ],
+    [
+     "Media obtenida",
+     "2118"
+    ],
+    [
+     "Desv. est. real",
+     "831"
+    ],
+    [
+     "Desv. est. obtenida",
+     "645"
+    ]
+   ],
+   [
+    [
+     "Media real",
+     "2471"
+    ],
+    [
+     "Media obtenida",
+     "2118"
+    ],
+    [
+     "Desv. est. real",
+     "831"
+    ],
+    [
+     "Desv. est. obtenida",
+     "538"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Respondió",
+    ""
+   ],
+   [
+    "#958b90",
+    "No respondió",
+    ""
+   ],
+   [
+    "#331723",
+    "Media real",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Media obtenida",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Valor imputado",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    330
+   ],
+   [
+    326,
+    330
+   ]
+  ]
+ },
+ "capas-ggplot": {
+  "cifras": [
+   [
+    [
+     "Componentes",
+     "3"
+    ],
+    [
+     "Variables",
+     "2"
+    ],
+    [
+     "Paneles",
+     "1"
+    ]
+   ],
+   [
+    [
+     "Componentes",
+     "6"
+    ],
+    [
+     "Variables",
+     "3"
+    ],
+    [
+     "Paneles",
+     "1"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#b87a14",
+    "África",
+    ""
+   ],
+   [
+    "#a0134f",
+    "América",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Asia",
+    ""
+   ],
+   [
+    "#4fa070",
+    "Europa",
+    ""
+   ],
+   [
+    "#0b5e90",
+    "Oceanía",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    318
+   ],
+   [
+    326,
+    318
+   ]
+  ]
+ },
+ "barras-dos-variables": {
+  "cifras": [
+   [
+    [
+     "Países de África",
+     "52"
+    ],
+    [
+     "Mayor cantidad",
+     "Media: 27"
+    ],
+    [
+     "Mayor proporción",
+     "Baja: 94.7 %"
+    ]
+   ],
+   [
+    [
+     "Países de África",
+     "52"
+    ],
+    [
+     "Mayor cantidad",
+     "Media: 27"
+    ],
+    [
+     "Mayor proporción",
+     "Baja: 94.7 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "África",
+    ""
+   ],
+   [
+    "#7486ee",
+    "América",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Asia",
+    ""
+   ],
+   [
+    "#4fa070",
+    "Europa",
+    ""
+   ],
+   [
+    "#0b5e90",
+    "Oceanía",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    286
+   ],
+   [
+    326,
+    286
+   ]
+  ]
+ },
+ "eleccion-grafico": {
+  "cifras": [
+   [
+    [
+     "Variables",
+     "Numérica y categórica"
+    ],
+    [
+     "Gráfico",
+     "Inadecuado"
+    ],
+    [
+     "Filas",
+     "142"
+    ]
+   ],
+   [
+    [
+     "Variables",
+     "Numérica y categórica"
+    ],
+    [
+     "Gráfico",
+     "Adecuado"
+    ],
+    [
+     "Filas",
+     "142"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    274
+   ],
+   [
+    326,
+    274
+   ]
+  ]
+ },
+ "centro-dispersion": {
+  "cifras": [
+   [
+    [
+     "Media",
+     "1600"
+    ],
+    [
+     "Mediana",
+     "1600"
+    ],
+    [
+     "Desviación estándar",
+     "432"
+    ]
+   ],
+   [
+    [
+     "Media",
+     "2571"
+    ],
+    [
+     "Mediana",
+     "1600"
+    ],
+    [
+     "Desviación estándar",
+     "2855"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    356
+   ],
+   [
+    326,
+    356
+   ]
+  ]
+ },
+ "division-n-1": {
+  "cifras": [
+   [
+    [
+     "Varianza con <i>n</i>",
+     "27.9"
+    ],
+    [
+     "Varianza con <i>n</i> − 1",
+     "37.1"
+    ],
+    [
+     "Desviación estándar",
+     "6.1"
+    ]
+   ],
+   [
+    [
+     "Varianza con <i>n</i>",
+     "59.9"
+    ],
+    [
+     "Varianza con <i>n</i> − 1",
+     "62.0"
+    ],
+    [
+     "Desviación estándar",
+     "7.9"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#4fa070",
+    "Distancia a la media de la muestra",
+    "solid"
+   ],
+   [
+    "#331723",
+    "Población",
+    "dashed"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    320
+   ],
+   [
+    326,
+    320
+   ]
+  ]
+ },
+ "percentiles": {
+  "cifras": [
+   [
+    [
+     "Percentil 90",
+     "79.8 años"
+    ],
+    [
+     "Por debajo",
+     "127 de 142"
+    ],
+    [
+     "Rango intercuartílico",
+     "19.3"
+    ],
+    [
+     "Rango",
+     "43.0"
+    ]
+   ],
+   [
+    [
+     "Percentil 50",
+     "5.8"
+    ],
+    [
+     "Por debajo",
+     "10 de 20"
+    ],
+    [
+     "Rango intercuartílico",
+     "3.1"
+    ],
+    [
+     "Rango",
+     "21.0"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Por debajo del percentil",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Dato atípico",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    287
+   ],
+   [
+    326,
+    287
+   ]
+  ]
+ },
+ "histograma": {
+  "cifras": [
+   [
+    [
+     "Primer cuartil",
+     "57.2"
+    ],
+    [
+     "Mediana",
+     "71.9"
+    ],
+    [
+     "Tercer cuartil",
+     "76.4"
+    ],
+    [
+     "Media",
+     "67.0"
+    ],
+    [
+     "Atípicos",
+     "0"
+    ]
+   ],
+   [
+    [
+     "Primer cuartil",
+     "57.2"
+    ],
+    [
+     "Mediana",
+     "71.9"
+    ],
+    [
+     "Tercer cuartil",
+     "76.4"
+    ],
+    [
+     "Media",
+     "67.0"
+    ],
+    [
+     "Atípicos",
+     "0"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Histograma",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Diagrama de caja",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Media",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    280
+   ],
+   [
+    326,
+    280
+   ]
+  ]
+ },
+ "correlacion": {
+  "cifras": [
+   [
+    [
+     "Correlación (<i>r</i>)",
+     "0.70"
+    ]
+   ],
+   [
+    [
+     "Correlación (<i>r</i>)",
+     "0.53"
+    ],
+    [
+     "Sin el caso atípico",
+     "0.70"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    280
+   ],
+   [
+    326,
+    280
+   ]
+  ]
+ },
+ "cambio-porcentual": {
+  "cifras": [
+   [
+    [
+     "Diferencia",
+     "+2 puntos"
+    ],
+    [
+     "Cambio relativo",
+     "+50 %"
+    ],
+    [
+     "Por cada 1000",
+     "+20"
+    ]
+   ],
+   [
+    [
+     "Diferencia",
+     "−72.8 puntos"
+    ],
+    [
+     "Cambio relativo",
+     "−75.1 %"
+    ],
+    [
+     "Por cada 1000",
+     "−728"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Porcentaje inicial y final",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Aumento",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Disminución",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    340
+   ],
+   [
+    326,
+    340
+   ]
+  ]
+ },
+ "grupos-personas": {
+  "cifras": [
+   [
+    [
+     "Entre los distritos",
+     "1.1"
+    ]
+   ],
+   [
+    [
+     "Entre los distritos",
+     "1.1"
+    ],
+    [
+     "Dentro de cada distrito",
+     "−1.4"
+    ],
+    [
+     "Todas las personas",
+     "0.8"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#331723",
+    "Recta entre los distritos",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Distrito 1",
+    ""
+   ],
+   [
+    "#958b90",
+    "Distrito 2",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Distrito 3",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    292
+   ],
+   [
+    326,
+    292
+   ]
+  ]
+ },
+ "grandes-numeros": {
+  "cifras": [
+   [
+    [
+     "Lanzamientos",
+     "10"
+    ],
+    [
+     "Veces que salió 3",
+     "4"
+    ],
+    [
+     "Proporción de 3",
+     "40.0 %"
+    ]
+   ],
+   [
+    [
+     "Lanzamientos",
+     "1000"
+    ],
+    [
+     "Veces que salió 3",
+     "260"
+    ],
+    [
+     "Proporción de 3",
+     "26.0 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#331723",
+    "Probabilidad con un dado justo: 16.7 %",
+    "dashed"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    264
+   ],
+   [
+    326,
+    264
+   ]
+  ]
+ },
+ "distribuciones": {
+  "cifras": [
+   [
+    [
+     "Probabilidad",
+     "24.6 %"
+    ],
+    [
+     "Media",
+     "5.00"
+    ],
+    [
+     "Desviación estándar",
+     "1.58"
+    ]
+   ],
+   [
+    [
+     "Probabilidad",
+     "0.0 %"
+    ],
+    [
+     "Media",
+     "0.00"
+    ],
+    [
+     "Desviación estándar",
+     "2.00"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    260
+   ],
+   [
+    326,
+    260
+   ]
+  ]
+ },
+ "normal": {
+  "cifras": [
+   [
+    [
+     "Área",
+     "68.3 %"
+    ],
+    [
+     "Desde",
+     "40"
+    ],
+    [
+     "Hasta",
+     "60"
+    ]
+   ],
+   [
+    [
+     "Área",
+     "68.3 %"
+    ],
+    [
+     "Desde",
+     "55"
+    ],
+    [
+     "Hasta",
+     "65"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    280
+   ],
+   [
+    326,
+    280
+   ]
+  ]
+ },
+ "valor-z": {
+  "cifras": [
+   [
+    [
+     "<i>z</i> en Matemática",
+     "1.50"
+    ],
+    [
+     "<i>z</i> en Lectura",
+     "0.67"
+    ],
+    [
+     "Supera en Matemática",
+     "93.3 %"
+    ],
+    [
+     "Supera en Lectura",
+     "74.8 %"
+    ]
+   ],
+   [
+    [
+     "<i>z</i> en Matemática",
+     "1.50"
+    ],
+    [
+     "<i>z</i> en Lectura",
+     "0.33"
+    ],
+    [
+     "Supera en Matemática",
+     "93.3 %"
+    ],
+    [
+     "Supera en Lectura",
+     "63.1 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Matemática",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Lectura",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    356
+   ],
+   [
+    326,
+    356
+   ]
+  ]
+ },
+ "limite-central": {
+  "cifras": [
+   [
+    [
+     "Media de la población",
+     "25"
+    ],
+    [
+     "Media de las medias",
+     "27.0"
+    ],
+    [
+     "Error estándar (σ/⁠√n)",
+     "15.0"
+    ],
+    [
+     "Desviación de las medias",
+     "15.7"
+    ]
+   ],
+   [
+    [
+     "Media de la población",
+     "25"
+    ],
+    [
+     "Media de las medias",
+     "24.9"
+    ],
+    [
+     "Error estándar (σ/⁠√n)",
+     "2.7"
+    ],
+    [
+     "Desviación de las medias",
+     "2.6"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    317
+   ],
+   [
+    326,
+    317
+   ]
+  ]
+ },
+ "intervalos-confianza": {
+  "cifras": [
+   [
+    [
+     "Intervalos",
+     "100"
+    ],
+    [
+     "Contienen el valor",
+     "94"
+    ],
+    [
+     "Porcentaje",
+     "94.0 %"
+    ],
+    [
+     "Margen de error",
+     "±6.8 puntos"
+    ]
+   ],
+   [
+    [
+     "Intervalos",
+     "100"
+    ],
+    [
+     "Contienen el valor",
+     "79"
+    ],
+    [
+     "Porcentaje",
+     "79.0 %"
+    ],
+    [
+     "Margen de error",
+     "±4.4 puntos"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Contiene la proporción de la población",
+    ""
+   ],
+   [
+    "#a0134f",
+    "No la contiene",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    310
+   ],
+   [
+    326,
+    310
+   ]
+  ]
+ },
+ "valor-p": {
+  "cifras": [
+   [
+    [
+     "Valor p",
+     "0.028"
+    ],
+    [
+     "Estadístico <i>z</i>",
+     "2.20"
+    ]
+   ],
+   [
+    [
+     "Valor p",
+     "0.120"
+    ],
+    [
+     "Estadístico <i>z</i>",
+     "1.56"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#958b90",
+    "Menos extremos que el observado",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Igual o más extremos que el observado",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    298
+   ],
+   [
+    326,
+    298
+   ]
+  ]
+ },
+ "distribucion-t": {
+  "cifras": [
+   [
+    [
+     "Grados de libertad",
+     "4"
+    ],
+    [
+     "Valor <i>t</i>",
+     "2.78"
+    ],
+    [
+     "Valor <i>z</i>",
+     "1.96"
+    ],
+    [
+     "Muestras que incluyen la media si se usa <i>z</i>",
+     "87.8 %"
+    ]
+   ],
+   [
+    [
+     "Grados de libertad",
+     "29"
+    ],
+    [
+     "Valor <i>t</i>",
+     "2.05"
+    ],
+    [
+     "Valor <i>z</i>",
+     "1.96"
+    ],
+    [
+     "Muestras que incluyen la media si se usa <i>z</i>",
+     "94.0 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#6a505b",
+    "Normal",
+    "dashed"
+   ],
+   [
+    "#7486ee",
+    "Distribución <i>t</i>",
+    "solid"
+   ],
+   [
+    "#a0134f",
+    "Fuera de los dos intervalos",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Fuera solo del intervalo con <i>z</i>",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    288
+   ],
+   [
+    326,
+    288
+   ]
+  ]
+ },
+ "intervalo-prueba": {
+  "cifras": [
+   [
+    [
+     "Estadístico <i>t</i>",
+     "−1.83"
+    ],
+    [
+     "Valor p",
+     "0.072"
+    ],
+    [
+     "Intervalo",
+     "1.73 a 2.01"
+    ]
+   ],
+   [
+    [
+     "Estadístico <i>t</i>",
+     "−8.19"
+    ],
+    [
+     "Valor p",
+     "&lt; 0.001"
+    ],
+    [
+     "Intervalo",
+     "1.84 a 1.90"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#958b90",
+    "Medias posibles si H₀ es cierta",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Zona de rechazo",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Intervalo de confianza de 95 %",
+    "solid"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    269
+   ],
+   [
+    326,
+    269
+   ]
+  ]
+ },
+ "tipos-error": {
+  "cifras": [
+   [
+    [
+     "Error tipo I (α)",
+     "5.0 %"
+    ],
+    [
+     "Error tipo II (β)",
+     "33.6 %"
+    ],
+    [
+     "Poder (1 − β)",
+     "66.4 %"
+    ],
+    [
+     "Valor crítico",
+     "68.1 %"
+    ]
+   ],
+   [
+    [
+     "Error tipo I (α)",
+     "1.0 %"
+    ],
+    [
+     "Error tipo II (β)",
+     "62.0 %"
+    ],
+    [
+     "Poder (1 − β)",
+     "38.0 %"
+    ],
+    [
+     "Valor crítico",
+     "71.4 %"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    280
+   ],
+   [
+    326,
+    280
+   ]
+  ]
+ },
+ "intervalo-proporcion": {
+  "cifras": [
+   [
+    [
+     "Proporción en la muestra",
+     "3.3 %"
+    ],
+    [
+     "Incluyen la proporción, con la normal",
+     "78.2 %"
+    ],
+    [
+     "Incluyen la proporción, con Wilson",
+     "93.9 %"
+    ]
+   ],
+   [
+    [
+     "Proporción en la muestra",
+     "5.0 %"
+    ],
+    [
+     "Incluyen la proporción, con la normal",
+     "94.9 %"
+    ],
+    [
+     "Incluyen la proporción, con Wilson",
+     "95.4 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#b87a14",
+    "Intervalo con la normal",
+    "solid"
+   ],
+   [
+    "#7486ee",
+    "Intervalo de Wilson",
+    "solid"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    368
+   ],
+   [
+    326,
+    368
+   ]
+  ]
+ },
+ "revision-repetida": {
+  "cifras": [
+   [
+    [
+     "Revisiones previstas",
+     "10"
+    ],
+    [
+     "Valor p al final",
+     "0.117"
+    ],
+    [
+     "Error tipo I",
+     "19.5 %"
+    ]
+   ],
+   [
+    [
+     "Revisiones previstas",
+     "1"
+    ],
+    [
+     "Valor p al final",
+     "0.117"
+    ],
+    [
+     "Error tipo I",
+     "5.0 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Revisión",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Revisión con <i>p</i> &lt; 0.05",
+    ""
+   ],
+   [
+    "#958b90",
+    "Si el estudio continuara",
+    "solid"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    344
+   ],
+   [
+    326,
+    344
+   ]
+  ]
+ },
+ "tamano-muestra": {
+  "cifras": [
+   [
+    [
+     "Muestra aleatoria simple",
+     "385"
+    ],
+    [
+     "Entrevistas",
+     "385"
+    ],
+    [
+     "Por contactar",
+     "482"
+    ]
+   ],
+   [
+    [
+     "Muestra aleatoria simple",
+     "1068"
+    ],
+    [
+     "Entrevistas",
+     "1068"
+    ],
+    [
+     "Por contactar",
+     "1335"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Muestra aleatoria simple",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Adicionales por el diseño",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Adicionales por la no respuesta",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    335
+   ],
+   [
+    326,
+    335
+   ]
+  ]
+ },
+ "funciones-probabilidad": {
+  "cifras": [
+   [
+    [
+     "Esa altura o menos",
+     "69.15 %"
+    ],
+    [
+     "Más de esa altura",
+     "30.85 %"
+    ]
+   ],
+   [
+    [
+     "Altura",
+     "187.82 cm"
+    ],
+    [
+     "Esa altura o menos",
+     "90 %"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    336
+   ],
+   [
+    326,
+    336
+   ]
+  ]
+ },
+ "normalidad": {
+  "cifras": [
+   [
+    [
+     "Valor p de Shapiro-Wilk",
+     "0.309"
+    ],
+    [
+     "Rechazos de la normalidad",
+     "61 %"
+    ],
+    [
+     "Intervalos con la media",
+     "83 %"
+    ]
+   ],
+   [
+    [
+     "Valor p de Shapiro-Wilk",
+     "&lt; 0.001"
+    ],
+    [
+     "Rechazos de la normalidad",
+     "> 99 %"
+    ],
+    [
+     "Intervalos con la media",
+     "94 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#331723",
+    "Población",
+    "dashed"
+   ],
+   [
+    "#0b5e90",
+    "Intervalo de 95 % que incluye la media",
+    "solid"
+   ],
+   [
+    "#a0134f",
+    "Shapiro-Wilk rechaza la normalidad",
+    "solid"
+   ],
+   [
+    "#331723",
+    "95 % previsto",
+    "dotted"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    376
+   ],
+   [
+    326,
+    376
+   ]
+  ]
+ },
+ "comparar-medias": {
+  "cifras": [
+   [
+    [
+     "Diferencia",
+     "1.5"
+    ],
+    [
+     "Error estándar",
+     "0.95"
+    ],
+    [
+     "Estadístico <i>t</i>",
+     "1.58"
+    ],
+    [
+     "Valor p",
+     "0.122"
+    ]
+   ],
+   [
+    [
+     "Diferencia",
+     "1.5"
+    ],
+    [
+     "Error estándar",
+     "0.67"
+    ],
+    [
+     "Estadístico <i>t</i>",
+     "2.24"
+    ],
+    [
+     "Valor p",
+     "0.028"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#958b90",
+    "Diferencias si H₀ es cierta",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Zona de rechazo (α = 5 %)",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    336
+   ],
+   [
+    326,
+    336
+   ]
+  ]
+ },
+ "anova": {
+  "cifras": [
+   [
+    [
+     "Cuadrado medio entre",
+     "6.68"
+    ],
+    [
+     "Cuadrado medio dentro",
+     "1.96"
+    ],
+    [
+     "Estadístico F",
+     "3.4"
+    ],
+    [
+     "Valor p",
+     "0.013"
+    ]
+   ],
+   [
+    [
+     "Cuadrado medio entre",
+     "6.68"
+    ],
+    [
+     "Cuadrado medio dentro",
+     "0.64"
+    ],
+    [
+     "Estadístico F",
+     "10.4"
+    ],
+    [
+     "Valor p",
+     "&lt; 0.001"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#b87a14",
+    "Entre sectores",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Dentro de los sectores",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    340
+   ],
+   [
+    326,
+    340
+   ]
+  ]
+ },
+ "comparaciones-multiples": {
+  "cifras": [
+   [
+    [
+     "Comparaciones",
+     "10"
+    ],
+    [
+     "Errores en este estudio",
+     "1"
+    ],
+    [
+     "Probabilidad de al menos uno",
+     "28.1 %"
+    ]
+   ],
+   [
+    [
+     "Comparaciones",
+     "10"
+    ],
+    [
+     "Errores en este estudio",
+     "0"
+    ],
+    [
+     "Probabilidad de al menos uno",
+     "5.0 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "El intervalo incluye el 0",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Error tipo I",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    372
+   ],
+   [
+    326,
+    372
+   ]
+  ]
+ },
+ "chi-cuadrado": {
+  "cifras": [
+   [
+    [
+     "χ²",
+     "10.28"
+    ],
+    [
+     "Grados de libertad",
+     "2"
+    ],
+    [
+     "Valor p",
+     "0.006"
+    ],
+    [
+     "<i>V</i> de Cramér",
+     "0.14"
+    ]
+   ],
+   [
+    [
+     "χ²",
+     "3.72"
+    ],
+    [
+     "Grados de libertad",
+     "2"
+    ],
+    [
+     "Valor p",
+     "0.156"
+    ],
+    [
+     "<i>V</i> de Cramér",
+     "0.14"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Informal",
+    ""
+   ],
+   [
+    "#958b90",
+    "Formal",
+    ""
+   ],
+   [
+    "#331723",
+    "Porcentaje informal en el total",
+    "solid"
+   ],
+   [
+    "#a0134f",
+    "Diferencia con lo esperado",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    351
+   ],
+   [
+    326,
+    351
+   ]
+  ]
+ },
+ "bootstrap": {
+  "cifras": [
+   [
+    [
+     "Media de la muestra",
+     "171.9 cm"
+    ],
+    [
+     "Intervalo de 95 %",
+     "166.9 a 176.8 cm"
+    ]
+   ],
+   [
+    [
+     "Media de la muestra",
+     "170.3 cm"
+    ],
+    [
+     "Intervalo de 95 %",
+     "167.9 a 172.8 cm"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Sale una vez",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Sale más de una vez",
+    ""
+   ],
+   [
+    "#958b90",
+    "No sale",
+    ""
+   ],
+   [
+    "#4fa070",
+    "Estadístico de cada remuestra",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    330
+   ],
+   [
+    326,
+    330
+   ]
+  ]
+ },
+ "permutacion": {
+  "cifras": [
+   [
+    [
+     "Diferencia observada",
+     "2.0"
+    ],
+    [
+     "Permutaciones más extremas",
+     "13 de 200"
+    ],
+    [
+     "Valor p",
+     "0.065"
+    ]
+   ],
+   [
+    [
+     "Diferencia observada",
+     "2.0"
+    ],
+    [
+     "Permutaciones más extremas",
+     "3 de 200"
+    ],
+    [
+     "Valor p",
+     "0.015"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Mujeres en la muestra",
+    ""
+   ],
+   [
+    "#0b5e90",
+    "Hombres en la muestra",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Diferencia igual o más extrema",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    340
+   ],
+   [
+    326,
+    340
+   ]
+  ]
+ },
+ "determinacion": {
+  "cifras": [
+   [
+    [
+     "<i>R</i>²",
+     "43.7 %"
+    ],
+    [
+     "Pendiente",
+     "−2.2"
+    ],
+    [
+     "Viviendas",
+     "40"
+    ]
+   ],
+   [
+    [
+     "<i>R</i>²",
+     "70.8 %"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "36.6 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Vivienda",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Error",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Reducción del error",
+    ""
+   ],
+   [
+    "#a0134f",
+    "<span><i>R</i>²</span>",
+    "solid"
+   ],
+   [
+    "#4fa070",
+    "<span><i>R</i>² ajustado</span>",
+    "solid"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    332
+   ],
+   [
+    326,
+    284
+   ]
+  ]
+ },
+ "recta-regresion": {
+  "cifras": [
+   [
+    [
+     "Ecuación",
+     "<i>y</i> = 10.0 + 0.0<i>x</i>"
+    ],
+    [
+     "Suma de cuadrados",
+     "694"
+    ],
+    [
+     "Mínima posible",
+     "341"
+    ]
+   ],
+   [
+    [
+     "Ecuación",
+     "<i>y</i> = 13.9 − 2.2<i>x</i>"
+    ],
+    [
+     "Suma de cuadrados",
+     "341"
+    ],
+    [
+     "Mínima posible",
+     "341"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    290
+   ],
+   [
+    326,
+    290
+   ]
+  ]
+ },
+ "correlacion-pendiente": {
+  "cifras": [
+   [
+    [
+     "Pendiente (β)",
+     "−0.0022"
+    ],
+    [
+     "Correlación (<i>r</i>)",
+     "−0.67"
+    ]
+   ],
+   [
+    [
+     "Pendiente (β)",
+     "−21 972"
+    ],
+    [
+     "Correlación (<i>r</i>)",
+     "−0.67"
+    ]
+   ]
+  ],
+  "leyenda": [],
+  "medidas": [
+   [
+    326,
+    260
+   ],
+   [
+    326,
+    260
+   ]
+  ]
+ },
+ "plano-regresion": {
+  "cifras": [
+   [
+    [
+     "Distancia (β₁)",
+     "−1.7"
+    ],
+    [
+     "Tiendas (β₂)",
+     "0.4"
+    ],
+    [
+     "<i>R</i>²",
+     "0.50"
+    ]
+   ],
+   [
+    [
+     "Distancia (β₁)",
+     "−1.7"
+    ],
+    [
+     "Tiendas (β₂)",
+     "0.4"
+    ],
+    [
+     "<i>R</i>²",
+     "0.50"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Vivienda",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Plano de regresión",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    300
+   ],
+   [
+    326,
+    300
+   ]
+  ]
+ },
+ "prediccion": {
+  "cifras": [
+   [
+    [
+     "Estimado",
+     "12.1"
+    ],
+    [
+     "Promedio (95 %)",
+     "11.4 a 12.9"
+    ],
+    [
+     "Una vivienda (95 %)",
+     "6.6 a 17.7"
+    ]
+   ],
+   [
+    [
+     "Estimado",
+     "12.1"
+    ],
+    [
+     "Promedio (95 %)",
+     "11.7 a 12.5"
+    ],
+    [
+     "Una vivienda (95 %)",
+     "6.8 a 17.3"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Precio promedio (95 %)",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Precio de una vivienda (95 %)",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Vivienda de la muestra",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    262
+   ],
+   [
+    326,
+    262
+   ]
+  ]
+ },
+ "residuos": {
+  "cifras": [
+   [
+    [
+     "<i>R</i>²",
+     "45.4 %"
+    ],
+    [
+     "Valor p de la pendiente",
+     "&lt; 0.001"
+    ],
+    [
+     "Estimado en 6488 m",
+     "−0.38"
+    ]
+   ],
+   [
+    [
+     "<i>R</i>²",
+     "53.9 %"
+    ],
+    [
+     "Valor p de la pendiente",
+     "&lt; 0.001"
+    ],
+    [
+     "Estimado en 6488 m",
+     "5.05"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Caso",
+    ""
+   ],
+   [
+    "#331723",
+    "Modelo",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Promedio de los residuos",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    370
+   ],
+   [
+    326,
+    370
+   ]
+  ]
+ },
+ "variables-control": {
+  "cifras": [
+   [
+    [
+     "Valor real",
+     "0.32"
+    ],
+    [
+     "Sin control",
+     "0.09"
+    ],
+    [
+     "Con control",
+     "0.32"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "3.4 %"
+    ]
+   ],
+   [
+    [
+     "Valor real",
+     "0.32"
+    ],
+    [
+     "Sin control",
+     "0.09"
+    ],
+    [
+     "Con control",
+     "0.32"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "39.8 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Jóvenes",
+    ""
+   ],
+   [
+    "#4fa070",
+    "Adultos",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Mayores",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    400
+   ],
+   [
+    326,
+    400
+   ]
+  ]
+ },
+ "interaccion": {
+  "cifras": [
+   [
+    [
+     "Pendiente rural",
+     "0.74"
+    ],
+    [
+     "Pendiente urbana",
+     "0.74"
+    ],
+    [
+     "Valor p de la interacción",
+     "–"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "51.6 %"
+    ]
+   ],
+   [
+    [
+     "Pendiente rural",
+     "1.08"
+    ],
+    [
+     "Pendiente urbana",
+     "0.40"
+    ],
+    [
+     "Valor p de la interacción",
+     "&lt; 0.001"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "56.7 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Zona rural",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Zona urbana",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Diferencia entre zonas",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    364
+   ],
+   [
+    326,
+    364
+   ]
+  ]
+ },
+ "regresion-polinomica": {
+  "cifras": [
+   [
+    [
+     "Error en la muestra",
+     "0.98"
+    ],
+    [
+     "Error en casos nuevos",
+     "1.30"
+    ],
+    [
+     "<i>R</i>²",
+     "51.6 %"
+    ]
+   ],
+   [
+    [
+     "Error en la muestra",
+     "0.70"
+    ],
+    [
+     "Error en casos nuevos",
+     "1.99"
+    ],
+    [
+     "<i>R</i>²",
+     "75.2 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Muestra",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Casos nuevos",
+    ""
+   ],
+   [
+    "#0b5e90",
+    "Modelo",
+    "solid"
+   ],
+   [
+    "#331723",
+    "Relación real",
+    "dashed"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    362
+   ],
+   [
+    326,
+    362
+   ]
+  ]
+ },
+ "regresion-poisson": {
+  "cifras": [
+   [
+    [
+     "Razón de tasas",
+     "1.29"
+    ],
+    [
+     "Promedio con 4 años",
+     "1.85"
+    ],
+    [
+     "Promedio con 5 años",
+     "2.39"
+    ]
+   ],
+   [
+    [
+     "Razón de tasas",
+     "1.32"
+    ],
+    [
+     "Varianza entre la media",
+     "3.89"
+    ],
+    [
+     "Fuera de la franja",
+     "29 de 150"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Persona",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Modelo de Poisson",
+    "solid"
+   ],
+   [
+    "#b87a14",
+    "Modelo lineal",
+    "solid"
+   ],
+   [
+    "#a0134f",
+    "Persona fuera de la franja",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    356
+   ],
+   [
+    326,
+    424
+   ]
+  ]
+ },
+ "regresion-logistica": {
+  "cifras": [
+   [
+    [
+     "Razón de odds",
+     "1.98"
+    ],
+    [
+     "Probabilidad con 5",
+     "49.2 %"
+    ],
+    [
+     "Probabilidad con 6",
+     "65.7 %"
+    ]
+   ],
+   [
+    [
+     "Probabilidad con interés 0",
+     "−8 %"
+    ],
+    [
+     "Probabilidad con interés 10",
+     "107 %"
+    ],
+    [
+     "Fuera de 0 a 100 %",
+     "31 de 200"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Persona",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Modelo logístico",
+    "solid"
+   ],
+   [
+    "#b87a14",
+    "Modelo lineal",
+    "solid"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    352
+   ],
+   [
+    326,
+    280
+   ]
+  ]
+ },
+ "observaciones-agrupadas": {
+  "cifras": [
+   [
+    [
+     "Diferencia estimada",
+     "4.4 puntos"
+    ],
+    [
+     "Intervalo lineal",
+     "2.5 a 6.2"
+    ],
+    [
+     "Intervalo multinivel",
+     "−1.4 a 10.2"
+    ]
+   ],
+   [
+    [
+     "Cobertura, lineal",
+     "52.8 %"
+    ],
+    [
+     "Cobertura, multinivel",
+     "95.4 %"
+    ],
+    [
+     "Amplitud, multinivel",
+     "10.0 puntos"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#331723",
+    "Promedio del colegio",
+    "solid"
+   ],
+   [
+    "#a0134f",
+    "Promedio del grupo",
+    "dashed"
+   ],
+   [
+    "#958b90",
+    "Incluye la diferencia real",
+    ""
+   ],
+   [
+    "#a0134f",
+    "No la incluye",
+    ""
+   ],
+   [
+    "#331723",
+    "Diferencia real",
+    "solid"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    336
+   ],
+   [
+    326,
+    309
+   ]
+  ]
+ },
+ "muestras-relacionadas": {
+  "cifras": [
+   [
+    [
+     "Diferencia de medias",
+     "9.3"
+    ],
+    [
+     "Error estándar",
+     "1.11"
+    ],
+    [
+     "Estadístico t",
+     "8.38"
+    ],
+    [
+     "Valor p",
+     "&lt; 0.001"
+    ]
+   ],
+   [
+    [
+     "Diferencia de medias",
+     "9.3"
+    ],
+    [
+     "Error estándar",
+     "2.56"
+    ],
+    [
+     "Estadístico t",
+     "3.64"
+    ],
+    [
+     "Valor p",
+     "&lt; 0.001"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Sube",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Baja",
+    ""
+   ],
+   [
+    "#331723",
+    "Media",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Intervalo de la prueba elegida",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Puntaje",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    371
+   ],
+   [
+    326,
+    371
+   ]
+  ]
+ },
+ "graficos-escalas": {
+  "cifras": [
+   [
+    [
+     "Valor más alto",
+     "80.7"
+    ],
+    [
+     "Valor más bajo",
+     "54.8"
+    ],
+    [
+     "Razón de los valores",
+     "1.5"
+    ],
+    [
+     "Razón de las barras",
+     "1.5"
+    ]
+   ],
+   [
+    [
+     "Valor más alto",
+     "80.7"
+    ],
+    [
+     "Valor más bajo",
+     "54.8"
+    ],
+    [
+     "Razón de los valores",
+     "1.5"
+    ],
+    [
+     "Razón de las barras",
+     "6.4"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Valor más alto",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Valor más bajo",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    373
+   ],
+   [
+    326,
+    373
+   ]
+  ]
+ },
+ "rangos": {
+  "cifras": [
+   [
+    [
+     "Diferencia de medias",
+     "17.2"
+    ],
+    [
+     "Error estándar",
+     "11.6"
+    ],
+    [
+     "Estadístico t",
+     "1.48"
+    ],
+    [
+     "Valor p",
+     "0.196"
+    ]
+   ],
+   [
+    [
+     "Rango medio de A",
+     "4.2"
+    ],
+    [
+     "Rango medio de B",
+     "8.8"
+    ],
+    [
+     "Estadístico W",
+     "32"
+    ],
+    [
+     "Valor p",
+     "0.026"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#4fa070",
+    "Grupo A",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Grupo B",
+    ""
+   ],
+   [
+    "#331723",
+    "Media",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    303
+   ],
+   [
+    326,
+    303
+   ]
+  ]
+ },
+ "comparar-proporciones": {
+  "cifras": [
+   [
+    [
+     "Diferencia (puntos)",
+     "24.0"
+    ],
+    [
+     "Error estándar (puntos)",
+     "9.6"
+    ],
+    [
+     "Estadístico z",
+     "2.43"
+    ],
+    [
+     "Valor p",
+     "0.015"
+    ]
+   ],
+   [
+    [
+     "Diferencia (puntos)",
+     "25.0"
+    ],
+    [
+     "Error estándar (puntos)",
+     "15.1"
+    ],
+    [
+     "Estadístico z",
+     "1.60"
+    ],
+    [
+     "Valor p",
+     "0.110"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#0b5e90",
+    "Zona urbana",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Zona rural",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Diferencia e intervalo",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    264
+   ],
+   [
+    326,
+    264
+   ]
+  ]
+ },
+ "efecto-estudios": {
+  "cifras": [
+   [
+    [
+     "Estudios significativos",
+     "161 de 1000"
+    ],
+    [
+     "Promedio de los significativos",
+     "2.3 horas"
+    ],
+    [
+     "Promedio de todos",
+     "1.0 hora"
+    ]
+   ],
+   [
+    [
+     "Estudios significativos",
+     "823 de 1000"
+    ],
+    [
+     "Promedio de los significativos",
+     "1.1 horas"
+    ],
+    [
+     "Promedio de todos",
+     "1.0 hora"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Estudio con <i>p</i> &lt; 0.05",
+    ""
+   ],
+   [
+    "#958b90",
+    "Otros estudios",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    280
+   ],
+   [
+    326,
+    280
+   ]
+  ]
+ },
+ "regresion-media": {
+  "cifras": [
+   [
+    [
+     "Primer examen",
+     "33.8"
+    ],
+    [
+     "Segundo examen",
+     "39.8"
+    ],
+    [
+     "Cambio",
+     "6.0"
+    ]
+   ],
+   [
+    [
+     "Cambio con el programa",
+     "11.2"
+    ],
+    [
+     "Cambio sin el programa",
+     "5.8"
+    ],
+    [
+     "Diferencia",
+     "5.4"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Elegidos",
+    ""
+   ],
+   [
+    "#958b90",
+    "Los demás",
+    ""
+   ],
+   [
+    "#6a505b",
+    "Mismo puntaje en los dos",
+    "dashed"
+   ],
+   [
+    "#a0134f",
+    "Con el programa",
+    ""
+   ],
+   [
+    "#0b5e90",
+    "Sin el programa",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    382
+   ],
+   [
+    326,
+    424
+   ]
+  ]
+ },
+ "varianzas": {
+  "cifras": [
+   [
+    [
+     "Diferencia de medias",
+     "−7.2"
+    ],
+    [
+     "Error estándar",
+     "2.6"
+    ],
+    [
+     "Valor p",
+     "0.007"
+    ],
+    [
+     "Error tipo I",
+     "28.0 %"
+    ]
+   ],
+   [
+    [
+     "Diferencia de medias",
+     "−7.2"
+    ],
+    [
+     "Error estándar",
+     "4.1"
+    ],
+    [
+     "Valor p",
+     "0.110"
+    ],
+    [
+     "Error tipo I",
+     "5.8 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#0b5e90",
+    "Grupo A",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Grupo B",
+    ""
+   ],
+   [
+    "#331723",
+    "Media de la muestra",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    297
+   ],
+   [
+    326,
+    297
+   ]
+  ]
+ },
+ "probabilidad-condicional": {
+  "cifras": [
+   [
+    [
+     "Identificados",
+     "140"
+    ],
+    [
+     "De ellos, en pobreza extrema",
+     "32.1 %"
+    ],
+    [
+     "En pobreza extrema identificados",
+     "90.0 %"
+    ]
+   ],
+   [
+    [
+     "Identificados",
+     "140"
+    ],
+    [
+     "De ellos, en pobreza extrema",
+     "32.1 %"
+    ],
+    [
+     "En pobreza extrema identificados",
+     "90.0 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "En pobreza extrema, identificado",
+    ""
+   ],
+   [
+    "#eebccf",
+    "En pobreza extrema, no identificado",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Otro hogar, identificado por error",
+    ""
+   ],
+   [
+    "#cdd4fa",
+    "Otro hogar, no identificado",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    351
+   ],
+   [
+    326,
+    351
+   ]
+  ]
+ },
+ "tablas-contingencia": {
+  "cifras": [
+   [
+    [
+     "Países en la celda",
+     "18"
+    ],
+    [
+     "Del total",
+     "12.7 %"
+    ],
+    [
+     "De la fila",
+     "34.6 %"
+    ],
+    [
+     "De la columna",
+     "94.7 %"
+    ]
+   ],
+   [
+    [
+     "Países en la celda",
+     "18"
+    ],
+    [
+     "Del total",
+     "12.7 %"
+    ],
+    [
+     "De la fila",
+     "34.6 %"
+    ],
+    [
+     "De la columna",
+     "94.7 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Celda elegida",
+    ""
+   ],
+   [
+    "#958b90",
+    "Resto del grupo",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    311
+   ],
+   [
+    326,
+    311
+   ]
+  ]
+ },
+ "grafico-coeficientes": {
+  "cifras": [
+   [
+    [
+     "Distancia",
+     "−0.0016"
+    ],
+    [
+     "Distancia, valor <i>t</i>",
+     "−11.2"
+    ],
+    [
+     "Tiendas",
+     "0.40"
+    ],
+    [
+     "Tiendas, valor <i>t</i>",
+     "6.7"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "53.2 %"
+    ]
+   ],
+   [
+    [
+     "Distancia",
+     "−1.98"
+    ],
+    [
+     "Distancia, valor <i>t</i>",
+     "−11.2"
+    ],
+    [
+     "Tiendas",
+     "1.17"
+    ],
+    [
+     "Tiendas, valor <i>t</i>",
+     "6.7"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "53.2 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Variable numérica",
+    ""
+   ],
+   [
+    "#7486ee",
+    "Categoría frente a la referencia",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    264
+   ],
+   [
+    326,
+    264
+   ]
+  ]
+ },
+ "variables-categoricas": {
+  "cifras": [
+   [
+    [
+     "Referencia: 0 a 15 años",
+     "12.39"
+    ],
+    [
+     "15 a 30 años",
+     "−1.59"
+    ],
+    [
+     "30 a 45 años",
+     "−1.76"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "53.2 %"
+    ]
+   ],
+   [
+    [
+     "Referencia: 15 a 30 años",
+     "10.80"
+    ],
+    [
+     "0 a 15 años",
+     "1.59"
+    ],
+    [
+     "30 a 45 años",
+     "−0.17"
+    ],
+    [
+     "<i>R</i>² ajustado",
+     "53.2 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#331723",
+    "Precio esperado",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Diferencia con la referencia",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    333
+   ],
+   [
+    326,
+    333
+   ]
+  ]
+ },
+ "desigualdad": {
+  "cifras": [
+   [
+    [
+     "Coeficiente de Gini",
+     "0.40"
+    ],
+    [
+     "40 % más pobre",
+     "20.0 %"
+    ],
+    [
+     "20 % más rico",
+     "60.0 %"
+    ]
+   ],
+   [
+    [
+     "Coeficiente de Gini",
+     "0.40"
+    ],
+    [
+     "40 % más pobre",
+     "0.0 %"
+    ],
+    [
+     "20 % más rico",
+     "33.3 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Reparto actual",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Hogar elegido",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    348
+   ],
+   [
+    326,
+    348
+   ]
+  ]
+ },
+ "forma-distribucion": {
+  "cifras": [
+   [
+    [
+     "Asimetría",
+     "−0.68"
+    ],
+    [
+     "Curtosis",
+     "2.16"
+    ],
+    [
+     "Media",
+     "67.0"
+    ],
+    [
+     "Mediana",
+     "71.9"
+    ]
+   ],
+   [
+    [
+     "Asimetría",
+     "0.49"
+    ],
+    [
+     "Curtosis",
+     "7.17"
+    ],
+    [
+     "Media",
+     "67.5"
+    ],
+    [
+     "Mediana",
+     "72.0"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#7486ee",
+    "Debajo de la media",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Encima de la media",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    314
+   ],
+   [
+    326,
+    314
+   ]
+  ]
+ },
+ "prueba-fisher": {
+  "cifras": [
+   [
+    [
+     "Valor p, Fisher",
+     "0.070"
+    ],
+    [
+     "Valor p, chi-cuadrado",
+     "0.025"
+    ],
+    [
+     "Con corrección",
+     "0.072"
+    ],
+    [
+     "Mínimo esperado",
+     "4.5"
+    ]
+   ],
+   [
+    [
+     "Valor p, Fisher",
+     "0.004"
+    ],
+    [
+     "Valor p, chi-cuadrado",
+     "0.001"
+    ],
+    [
+     "Con corrección",
+     "0.004"
+    ],
+    [
+     "Mínimo esperado",
+     "9.0"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Igual o menos probable que lo observado",
+    ""
+   ],
+   [
+    "#b87a14",
+    "Aproximación del chi-cuadrado",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    314
+   ],
+   [
+    326,
+    314
+   ]
+  ]
+ },
+ "pendiente-muestras": {
+  "cifras": [
+   [
+    [
+     "Pendiente",
+     "−1.88"
+    ],
+    [
+     "Error estándar",
+     "0.34"
+    ],
+    [
+     "Valor p",
+     "&lt; 0.001"
+    ],
+    [
+     "Desviación de las pendientes",
+     "0.34"
+    ]
+   ],
+   [
+    [
+     "Pendiente",
+     "−0.25"
+    ],
+    [
+     "Error estándar",
+     "0.42"
+    ],
+    [
+     "Valor p",
+     "0.551"
+    ],
+    [
+     "Desviación de las pendientes",
+     "0.51"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#331723",
+    "Pendiente de la población",
+    "dashed"
+   ],
+   [
+    "#a0134f",
+    "Valor p menor que 0.05",
+    ""
+   ],
+   [
+    "#958b90",
+    "Valor p de 0.05 o más",
+    ""
+   ],
+   [
+    "#0b5e90",
+    "Intervalo de la última muestra",
+    "solid"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    362
+   ],
+   [
+    326,
+    362
+   ]
+  ]
+ },
+ "valores-influyentes": {
+  "cifras": [
+   [
+    [
+     "Pendiente sin el caso",
+     "2.15"
+    ],
+    [
+     "Pendiente con el caso",
+     "0.05"
+    ],
+    [
+     "Apalancamiento",
+     "0.50"
+    ],
+    [
+     "Distancia de Cook",
+     "5.50"
+    ]
+   ],
+   [
+    [
+     "Pendiente sin el caso",
+     "2.15"
+    ],
+    [
+     "Pendiente con el caso",
+     "2.26"
+    ],
+    [
+     "Apalancamiento",
+     "0.05"
+    ],
+    [
+     "Distancia de Cook",
+     "0.28"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#a0134f",
+    "Caso agregado",
+    ""
+   ],
+   [
+    "#331723",
+    "Recta con el caso",
+    ""
+   ],
+   [
+    "#958b90",
+    "Recta sin el caso",
+    "dashed"
+   ],
+   [
+    "#b87a14",
+    "Distancia de Cook",
+    ""
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    366
+   ],
+   [
+    326,
+    366
+   ]
+  ]
+ },
+ "multicolinealidad": {
+  "cifras": [
+   [
+    [
+     "VIF",
+     "5.3"
+    ],
+    [
+     "Estudio, valor p",
+     "0.148"
+    ],
+    [
+     "Clases, valor p",
+     "0.135"
+    ],
+    [
+     "<i>R</i>²",
+     "43.8 %"
+    ]
+   ],
+   [
+    [
+     "VIF",
+     "1.6"
+    ],
+    [
+     "Estudio, valor p",
+     "0.015"
+    ],
+    [
+     "Clases, valor p",
+     "0.005"
+    ],
+    [
+     "<i>R</i>²",
+     "39.3 %"
+    ]
+   ]
+  ],
+  "leyenda": [
+   [
+    "#958b90",
+    "Otras muestras",
+    ""
+   ],
+   [
+    "#a0134f",
+    "Muestra actual",
+    ""
+   ],
+   [
+    "#4fa070",
+    "Efecto real",
+    "dashed"
+   ]
+  ],
+  "medidas": [
+   [
+    326,
+    309
+   ],
+   [
+    326,
+    309
+   ]
+  ]
+ }
+}
