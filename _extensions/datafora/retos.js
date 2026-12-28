@@ -320,7 +320,7 @@
       pistas: ["Puede ocurrir sin que haya un error. Al simular varias encuestas de una en una, con los mismos valores, algunas rechazan H\u2080 y otras no.", "Es posible, pero no es necesario suponerlo. Al simular varias encuestas con el mismo apoyo real, las decisiones también difieren.", null],
       porque: "Con un poder de 66\u00a0%, cerca de 34 de cada 100 encuestas bien hechas no rechazan H\u2080. Para saber si dos estudios difieren se comparan sus estimaciones, no sus decisiones." },
     { texto: "Si H\u2080 es cierta, ¿cuántas encuestas hay que simular para reunir 20 errores tipo I?", cumple: (e, d) => d.nula && d.rechazan >= 20,
-      porque: "Con un \u03b1 de 5\u00a0%, entre 400 y 500. El error tipo I solo puede ocurrir cuando H\u2080 es cierta." },
+      porque: "Con un \u03b1 de 5\u00a0%, unas 400 en promedio. La cantidad exacta varía de una simulación a otra. El error tipo I solo puede ocurrir cuando H\u2080 es cierta." },
   ];
   R["tamano-muestra"] = [
     { texto: "En un distrito de 20\u00a0000 habitantes hacen falta 1014 personas para un margen de error de 3 puntos. ¿Cuántas se necesitan en un país de 34 millones?", ops: ["Casi las mismas", "Unas 10 veces más", "El mismo porcentaje de la población"], correcta: 0,
@@ -511,7 +511,7 @@
     { texto: "Si cada muestra pasa de 50 a 200 viviendas, ¿qué ocurre con la desviación estándar de las pendientes?", ops: ["Se reduce a cerca de la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
       porque: "La variación entre muestras disminuye con la raíz cuadrada del tamaño. Al multiplicar por cuatro el número de viviendas se reduce a la mitad, aproximadamente." },
     { texto: "Con los datos reales, ¿con qué tamaño alguna de 50 muestras o más no detecta la relación?", cumple: (e, d) => e.rel === "si" && d.lista.length >= 50 && d.rechazan < d.lista.length,
-      porque: "Con pocas viviendas. La relación existe en la población y, aun así, una muestra pequeña puede dar un valor p de 0.05 o más. Es un error tipo II." },
+      porque: "Con pocas viviendas. La relación existe en la población, pero una muestra pequeña puede dar un valor p de 0.05 o más. Es un error tipo II." },
     { texto: "En la población no hay relación. ¿Puede una muestra dar un valor p menor que 0.05?", cumple: (e, d) => e.rel === "no" && d.ultima.p < 0.05,
       porque: "Sí, y es un error tipo I. Ocurre en unas 5 de cada 100 muestras, y con una sola no se puede saber si es una de ellas." },
   ];
@@ -652,7 +652,7 @@
   revision("eleccion-grafico", { ver: "dos", grafico: "lineas" },
     "La línea une los 142 países según su PIB per cápita de 2007. Se concluye que, cuando la economía de un país crece, su esperanza de vida sube y baja varias veces.",
     ["La línea une países distintos en un mismo año", VALIDA, "La esperanza de vida es una categoría y necesita barras"], 0,
-    "Cada subida o bajada compara un país con el siguiente de la lista. Para ver qué ocurre en un país hacen falta sus datos de varios años.");
+    "Cada subida o bajada compara un país con el siguiente de la lista. Para conocer la evolución de un país hacen falta sus datos de varios años.");
   revision("centro-dispersion", { caso: "7", x7: 9000 },
     "El ingreso medio de siete personas es de 2571 soles. El informe concluye que una persona típica de este grupo gana cerca de esa cantidad.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
@@ -953,7 +953,7 @@
     ["El 2\u00a0% de 4 es 0.08, muy poco para explicar el cambio.", "El aumento se calcula al dividir la diferencia entre el valor inicial, y eso es posible con cualquier porcentaje mayor que 0.", null]);
   pistas("grupos-personas",
     ["Eso describe a los distritos. Al mostrar a las personas, la relación dentro de cada uno puede ser otra.", "Ocurre con los valores iniciales, pero los promedios serían los mismos con otra pendiente dentro de cada distrito.", null],
-    ["Al mostrar a las personas, la recta de cada distrito tiene otra dirección.", "El problema no es el tamaño de la pendiente, sino que cada punto representa a un distrito.", null]);
+    ["Al mostrar a las personas, la recta de cada distrito tiene otra dirección.", "Cada punto representa a un distrito, y eso no cambia con el tamaño de la pendiente.", null]);
   pistas("correlacion",
     ["Para eso, los casos tendrían que subir a lo largo de una recta. En una U, la mitad desciende.", null, "Para eso, los casos tendrían que bajar a lo largo de una recta. En una U, la mitad asciende."],
     ["Al quitar el caso atípico se puede ver cuánto vale la correlación entre los demás.", null, "Una correlación de 0.62 suele considerarse alta en ciencias sociales. Lo que conviene revisar es de qué casos proviene."]);

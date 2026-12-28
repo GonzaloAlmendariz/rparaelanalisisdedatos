@@ -175,7 +175,7 @@
     pasos: [
       { titulo: "Mil hogares", texto: (e, d) => `Cada punto es un hogar. De 1000, ${num(d.pobres)} están en pobreza extrema: ${pct(e.base, 0)}.` },
       { titulo: "Hogares en pobreza extrema", texto: (e, d) => `Un cuestionario breve identifica a ${num(d.vp)} de los ${num(d.pobres)}. Esa es la probabilidad de ser identificado si el hogar está en pobreza extrema: ${pct(d.directa)}.` },
-      { titulo: "Resto de los hogares", texto: (e, d) => `El cuestionario también clasifica mal a otros hogares. De los ${num(d.otros)} hogares clasifica mal a ${num(d.fp)}: ${pct(d.fp / d.otros)} de un grupo ${d.otros > 2 * d.pobres ? "mucho más grande" : "que no está en pobreza extrema"}.` },
+      { titulo: "Resto de los hogares", texto: (e, d) => `El cuestionario también clasifica mal a otros hogares. De los ${num(d.otros)} restantes, clasifica mal a ${num(d.fp)}: el ${pct(d.fp / d.otros)} de un grupo ${d.otros > 2 * d.pobres ? "mucho más grande" : "que no está en pobreza extrema"}.` },
       { titulo: "Hogares identificados", texto: (e, d) => `Los mismos hogares se agrupan ahora según el resultado. El cuestionario identifica a ${num(d.identificados)}, de los cuales ${num(d.vp)} están en pobreza extrema.` },
       { titulo: "Dos probabilidades distintas", texto: (e, d) => `Los ${num(d.vp)} hogares son los mismos en los dos casos. Lo que cambia es el grupo entre el que se divide. Entre los ${num(d.pobres)} en pobreza extrema son ${pct(d.directa)}. Entre los ${num(d.identificados)} identificados son ${pct(d.inversa)}.` },
     ],
