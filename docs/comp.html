@@ -16,10 +16,12 @@
 <meta property="og:title" content="Comparación de grupos, R para el análisis de datos">
 <meta property="og:description" content="Pruebas t, ANOVA, chi-cuadrado y métodos no paramétricos.">
 <meta property="og:url" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/comp.html">
-<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir.jpg">
+<meta property="og:image" content="https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir-capitulo-7.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Capítulo 7, Comparación de grupos. Flor piensa frente a una pizarra con los grupos A, B y C">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","position":7,"name":"Comparación de grupos","description":"Pruebas t, ANOVA, chi-cuadrado y métodos no paramétricos.","author":{"@type":"Person","name":"Gonzalo Almendariz Villanueva","url":"https://gonzaloalmendariz.github.io/ladatafora/"},"inLanguage":"es","isAccessibleForFree":true,"url":"https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/comp.html","image":"https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/images/web/compartir-capitulo-7.jpg","isPartOf":{"@type":"Book","name":"R para el análisis de datos","isbn":"978-612-03-0846-2","url":"https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/"}}</script>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -95,11 +97,11 @@ div.csl-indent {
 }</style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="site_libs/clipboard/clipboard.min.js"></script>
-<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="site_libs/quarto-search/fuse.min.js"></script>
-<script src="site_libs/quarto-search/quarto-search.js"></script>
+<script defer src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script defer src="site_libs/clipboard/clipboard.min.js"></script>
+<script defer src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script defer src="site_libs/quarto-search/fuse.min.js"></script>
+<script defer src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./regr.html" rel="next">
 <link href="./inf.html" rel="prev">
@@ -107,29 +109,30 @@ div.csl-indent {
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
-<script src="site_libs/quarto-html/popper.min.js"></script>
-<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="site_libs/quarto-html/anchor.min.js"></script>
+<script defer src="site_libs/quarto-html/popper.min.js"></script>
+<script defer src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script defer src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
-<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<script defer src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-62dbd073de0336aaf1f9af7091d3b6ab.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
-<script src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
+<link href="site_libs/bootstrap/bootstrap-53c2c8c4871e67bdce9416ca2032c3c2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/glosario.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
+<script defer src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
 <link href="site_libs/quarto-contrib/datafora-4.0.0/datafora.css" rel="stylesheet">
 <link href="site_libs/quarto-contrib/datafora-4.0.0/resultados.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -154,12 +157,12 @@ div.csl-indent {
     "search-clear-button-title": "Borrar",
     "search-text-placeholder": "Buscar en el libro",
     "search-detached-cancel-button-title": "Cancelar",
-    "search-submit-button-title": "Enviar",
+    "search-submit-button-title": "Buscar en el libro",
     "search-label": "Buscar"
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<style>#title-block-header { --fondo: #fbecd0; } #title-block-header::after { background-image: url("images/web/capitulo-7.webp") !important; }</style>
+<style>#title-block-header::after { background-image: url("images/web/capitulo-7.webp") !important; } @media (max-width: 767.98px) { #title-block-header::after { background-image: url("images/web/capitulo-7-s.webp") !important; } }</style>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -388,6 +391,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Comparación de grupos</span></h1>
+<p class="subtitle lead">Pruebas t, ANOVA, chi-cuadrado y métodos no paramétricos.</p>
 </div>
 
 
@@ -2035,7 +2039,7 @@ La prueba U de Mann-Whitney se usa como alternativa a la prueba t para muestras 
 </div>
 </div>
 <p>En la siguiente simulación hay seis personas por grupo. Suma horas al valor más alto y observa el valor p de la prueba t. Después cambia a <em>Mann-Whitney</em> y repite el recorrido.</p>
-<section class="datafora" id="datafora-rangos" data-sim="rangos" data-titulo="Valores y rangos" data-resultados="[[&quot;Prueba t con un valor extremo&quot;,&quot;?extra=60&quot;],[&quot;Mann-Whitney con un valor extremo&quot;,&quot;?extra=60&amp;prueba=rangos&quot;]]"><p>Datáfora interactiva: Valores y rangos. Este gráfico interactivo necesita JavaScript.</p></section>
+<section class="datafora" id="datafora-rangos" data-sim="rangos" data-titulo="Prueba de Mann-Whitney" data-resultados="[[&quot;Prueba t con un valor extremo&quot;,&quot;?extra=60&quot;],[&quot;Mann-Whitney con un valor extremo&quot;,&quot;?extra=60&amp;prueba=rangos&quot;]]"><p>Datáfora interactiva: Prueba de Mann-Whitney. Este gráfico interactivo necesita JavaScript.</p></section>
 <p>Al sumar 60 horas a una sola persona, la diferencia de medias aumenta de 7.2 a 17.2 horas, pero el valor p de la prueba t también aumenta, de 0.019 a 0.196, porque el error estándar crece más que la diferencia. En la prueba de Mann-Whitney el valor p sigue en 0.026, porque esa persona ya tenía el rango más alto. <strong>Un resultado que cambia por una sola persona debe informarse con esa advertencia</strong>, y antes de elegir la prueba conviene revisar si el valor extremo es un error de registro.</p>
 <p><strong>3. Comparación entre Más de Dos Grupos: Prueba de Kruskal-Wallis</strong><br>
 Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque son pequeños y no se cumple la normalidad, usamos la <strong>prueba de Kruskal-Wallis</strong>. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.</p>
@@ -3097,7 +3101,7 @@ Figura&nbsp;7.41: Confianza en el Congreso según el sexo, Perú, 2023
 <p>Cuando se analizan <strong>grupos relacionados</strong> (como mediciones antes y después en los mismos individuos), se utilizan pruebas pareadas como la <strong>prueba t para muestras dependientes</strong>, que permite evaluar si un cambio dentro del mismo grupo es estadísticamente significativo.</p>
 <p>Para <strong>comparaciones entre múltiples grupos</strong>, se aplica <strong>ANOVA</strong>, que analiza si existen diferencias entre tres o más grupos en términos de medias. Si el resultado es significativo, se recurre a pruebas posteriores como la de <strong>Tukey</strong> para identificar cuáles grupos difieren. En el caso de variables cualitativas con múltiples categorías, la <strong>prueba de Chi-cuadrado</strong> evalúa la independencia entre dos variables, permitiendo determinar si la distribución de una variable depende de la otra.</p>
 <p>Si los grupos son pequeños y sus datos se alejan de la normalidad, se aplican <strong>pruebas no paramétricas</strong> como <strong>Wilcoxon, Mann-Whitney, Kruskal-Wallis y la prueba de Dunn</strong>, que permiten comparar grupos sin asumir una distribución específica de los datos. Además, los métodos de <strong>remuestreo</strong>, como <strong>bootstrap</strong> y <strong>permutación</strong>, ofrecen alternativas para estimar intervalos de confianza y realizar pruebas de hipótesis sin depender de distribuciones teóricas. Estos métodos, implementados en el paquete <code>infer</code>, permiten obtener resultados estadísticamente robustos en distintos contextos.</p>
-<p><strong>Gráficos interactivos del capítulo:</strong> <a href="comp.html#datafora-comparar-medias"><em>Comparación de dos medias</em></a>, <a href="comp.html#datafora-comparar-proporciones"><em>Comparación de dos proporciones</em></a>, <a href="comp.html#datafora-muestras-relacionadas"><em>Muestras relacionadas</em></a>, <a href="comp.html#datafora-anova"><em>ANOVA</em></a>, <a href="comp.html#datafora-comparaciones-multiples"><em>Comparaciones múltiples</em></a>, <a href="comp.html#datafora-chi-cuadrado"><em>Chi-cuadrado</em></a>, <a href="comp.html#datafora-varianzas"><em>Prueba t clásica y de Welch</em></a>, <a href="comp.html#datafora-rangos"><em>Valores y rangos</em></a>, <a href="comp.html#datafora-prueba-fisher"><em>Prueba exacta de Fisher</em></a>, <a href="comp.html#datafora-bootstrap"><em>Bootstrap</em></a> y <a href="comp.html#datafora-permutacion"><em>Prueba de permutación</em></a>.</p>
+<p><strong>Gráficos interactivos del capítulo:</strong> <a href="comp.html#datafora-comparar-medias"><em>Comparación de dos medias</em></a>, <a href="comp.html#datafora-comparar-proporciones"><em>Comparación de dos proporciones</em></a>, <a href="comp.html#datafora-muestras-relacionadas"><em>Muestras relacionadas</em></a>, <a href="comp.html#datafora-anova"><em>ANOVA</em></a>, <a href="comp.html#datafora-comparaciones-multiples"><em>Comparaciones múltiples</em></a>, <a href="comp.html#datafora-chi-cuadrado"><em>Chi-cuadrado</em></a>, <a href="comp.html#datafora-varianzas"><em>Prueba t clásica y de Welch</em></a>, <a href="comp.html#datafora-rangos"><em>Prueba de Mann-Whitney</em></a>, <a href="comp.html#datafora-prueba-fisher"><em>Prueba exacta de Fisher</em></a>, <a href="comp.html#datafora-bootstrap"><em>Bootstrap</em></a> y <a href="comp.html#datafora-permutacion"><em>Prueba de permutación</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="7.10">
 <h2 data-number="7.10" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">7.10</span> Ejercicios</h2>
@@ -3329,67 +3333,70 @@ Couch, Simon P., Andrew P. Bray, Chester Ismay, Evgeni Chasnovski, Benjamin S. B
 (function () {
   // El buscador encuentra las palabras con tilde aunque se escriban sin ella
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const Fuse = window.Fuse;
-  if (Fuse) {
-    window.Fuse = class extends Fuse {
-      constructor(datos, opciones, indice) {
-        super(datos, { ...opciones, getFn: (doc, ruta) => {
-          const valor = Fuse.config.getFn(doc, ruta);
-          return typeof valor === "string" ? sinTildes(valor) : valor;
-        } }, indice);
-      }
-      add(doc) {
-        if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
-        // El texto de una sección empieza con su título, que el resultado ya muestra
-        // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
-        // está al inicio del texto anterior
-        let { section, text } = doc;
-        if (!doc.href.includes("#")) {
-          this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
-          section = this.primero;
-          if (section) doc = { ...doc, text: text.slice(section.length).trim() };
-        } else if (!section && this.primero) {
-          section = this.primero;
-          doc = { ...doc, section };
+  // El programa del buscador carga después del texto (rapidez.lua)
+  document.addEventListener("DOMContentLoaded", () => {
+    const Fuse = window.Fuse;
+    if (Fuse) {
+      window.Fuse = class extends Fuse {
+        constructor(datos, opciones, indice) {
+          super(datos, { ...opciones, getFn: (doc, ruta) => {
+            const valor = Fuse.config.getFn(doc, ruta);
+            return typeof valor === "string" ? sinTildes(valor) : valor;
+          } }, indice);
         }
-        text = doc.text;
-        super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
-      }
-      search(consulta, opciones) {
-        if (typeof consulta !== "string") return super.search(consulta, opciones);
-        // Primero, el apartado que explica el término: lo lleva en el título o lo
-        // menciona varias veces, en el orden del libro. Al final, resúmenes,
-        // ejercicios y respuestas
-        const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
-        const termino = simple(consulta).trim();
-        const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
-        const puntaje = ({ item }) => {
-          const { title = "", section = "", text = "" } = item;
-          const menciones = simple(text).match(palabra)?.length ?? 0;
-          const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
-          const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
-          return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
-        };
-        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
-        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
-        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
-        return resultados
-          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
-          .map((resultado) => [puntaje(resultado), resultado])
-          .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
-          .slice(0, opciones?.limit)
-          .map(([, resultado]) => resultado);
-      }
-    };
-  }
+        add(doc) {
+          if (doc.href === "index.html") return; // la lista de capítulos no es un resultado
+          // El texto de una sección empieza con su título, que el resultado ya muestra
+          // y Quarto deja sin nombre el primer apartado de cada capítulo: su título
+          // está al inicio del texto anterior
+          let { section, text } = doc;
+          if (!doc.href.includes("#")) {
+            this.primero = text?.match(/^\d+\.\d+ [^\n]+/)?.[0];
+            section = this.primero;
+            if (section) doc = { ...doc, text: text.slice(section.length).trim() };
+          } else if (!section && this.primero) {
+            section = this.primero;
+            doc = { ...doc, section };
+          }
+          text = doc.text;
+          super.add(section && text?.startsWith(section) ? { ...doc, text: text.slice(section.length).trim() } : doc);
+        }
+        search(consulta, opciones) {
+          if (typeof consulta !== "string") return super.search(consulta, opciones);
+          // Primero, el apartado que explica el término: lo lleva en el título o lo
+          // menciona varias veces, en el orden del libro. Al final, resúmenes,
+          // ejercicios y respuestas
+          const simple = (t) => sinTildes(t).toLowerCase().replace(/-/g, " ");
+          const termino = simple(consulta).trim();
+          const palabra = new RegExp(`(?:^|[^\\p{L}\\p{N}_])${termino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "gu");
+          const puntaje = ({ item }) => {
+            const { title = "", section = "", text = "" } = item;
+            const menciones = simple(text).match(palabra)?.length ?? 0;
+            const enTitulo = (t) => (simple(t).search(palabra) >= 0 ? 30 : simple(t).includes(termino) ? 10 : 0);
+            const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
+            return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
+          };
+          const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+          // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+          const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+          return resultados
+            .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
+            .map((resultado) => [puntaje(resultado), resultado])
+            .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
+            .slice(0, opciones?.limit)
+            .map(([, resultado]) => resultado);
+        }
+      };
+    }
 
-  // Resalta en el resultado la palabra con tilde que se buscó sin ella
-  const resaltar = window.highlightMatch;
-  if (resaltar) window.highlightMatch = (consulta, texto) => {
-    const plano = texto ? sinTildes(texto).toLowerCase() : "";
-    const lugar = plano.length === texto?.length ? plano.indexOf(sinTildes(consulta).toLowerCase()) : -1;
-    return resaltar(lugar < 0 ? consulta : texto.slice(lugar, lugar + consulta.length), texto);
-  };
+    // Resalta en el resultado la palabra con tilde que se buscó sin ella
+    const resaltar = window.highlightMatch;
+    if (resaltar) window.highlightMatch = (consulta, texto) => {
+      const plano = texto ? sinTildes(texto).toLowerCase() : "";
+      const lugar = plano.length === texto?.length ? plano.indexOf(sinTildes(consulta).toLowerCase()) : -1;
+      return resaltar(lugar < 0 ? consulta : texto.slice(lugar, lugar + consulta.length), texto);
+    };
+  });
 
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   document.addEventListener("keydown", (e) => {
@@ -3398,10 +3405,11 @@ Couch, Simon P., Andrew P. Bray, Chester Ismay, Evgeni Chasnovski, Benjamin S. B
       window.quartoOpenSearch();
     }
   });
-  document.addEventListener("DOMContentLoaded", () => {
+  // Después de que el programa del buscador haya creado el campo
+  document.addEventListener("DOMContentLoaded", () => setTimeout(() => {
     const campo = document.querySelector("#quarto-search .aa-Form");
     if (campo) campo.insertAdjacentHTML("beforeend", `<kbd class="atajo" aria-hidden="true">${mac ? "⌘" : "Ctrl"} K</kbd>`);
-  });
+  }));
 
   // Sin el espacio fijo que separa el número del título: la distancia va en tema.scss
   document.querySelectorAll("#title-block-header .chapter-number, #quarto-sidebar .chapter-number").forEach((n) => {
@@ -3656,8 +3664,13 @@ Couch, Simon P., Andrew P. Bray, Chester Ismay, Evgeni Chasnovski, Benjamin S. B
   }
   window.addEventListener("load", () => {
     ajustar();
-    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
-    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+    // El enlace que acompaña a cada título es para el ratón. Con el teclado y el
+    // lector de pantalla se llega a los apartados desde el índice
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => {
+      enlace.removeAttribute("aria-label");
+      enlace.setAttribute("aria-hidden", "true");
+      enlace.tabIndex = -1;
+    });
     // Los enlaces del pie dicen también a dónde llevan: página anterior o siguiente
     document.querySelectorAll(".page-navigation .pagination-link").forEach((enlace) => {
       // La página de inicio lleva el nombre que tiene en el menú, no el de su primer título

@@ -168,7 +168,7 @@
     preparar: (e, av) => ({ ...e, total: Math.round(1 + 99 * tramo(av, 3.3, 4)) }),
     pasos: [
       { titulo: "Estimación", texto: (e, d) => `Se encuesta a ${num(e.n)} personas elegidas al azar y se obtiene una proporción de ${pct(d.lista[0].est)}. Es la mejor estimación disponible, aunque otra muestra habría dado un porcentaje distinto.` },
-      { titulo: "Margen de error", texto: (e, d) => `A cada lado de la estimación se suma el margen de error, que es de ${num(d.z, 2)} errores estándar para un nivel de confianza de ${pct(e.nivel, 0)}. El resultado es el intervalo de confianza.` },
+      { titulo: "Margen de error", texto: (e, d) => `Con un nivel de confianza de ${pct(e.nivel, 0)}, el margen de error es de ${num(d.z, 2)} errores estándar. Al restarlo y sumarlo a la estimación se obtienen los dos límites del intervalo de confianza.` },
       { titulo: "Población", texto: (e, d) => `La línea vertical marca la proporción de la población. Este intervalo ${d.lista[0].contiene ? "la contiene" : "no la contiene"}. En una investigación real esa proporción no se conoce, así que no se puede hacer la comprobación.` },
       { titulo: "Cien muestras", texto: (e, d) => `Si el muestreo se repite, cada muestra da un intervalo distinto. De los 100 que se ven aquí, ${d.aciertos} contienen la proporción de la población. A esa frecuencia se refiere el nivel de confianza.` },
     ],
@@ -258,7 +258,7 @@
       { titulo: "Supuesto", texto: "Se parte de que la hipótesis nula es cierta y el apoyo en la población es de 50\u00a0%. La curva muestra con qué frecuencia se obtendría cada resultado en ese caso." },
       { titulo: "Encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas en una población con un apoyo de 50\u00a0%. Los resultados varían por azar, y la mayoría queda cerca de 50\u00a0%.` },
       { titulo: "Resultado observado", texto: (e) => `La encuesta que se analiza obtuvo ${pct(e.obs)}. Interesa saber qué tan frecuente sería un resultado así si el apoyo fuera de 50\u00a0%.` },
-      { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción, que con la curva se calcula en ${pct(d.p)}.` },
+      { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. Esa proporción se aproxima al valor p, que con la curva es de ${pct(d.p)}.` },
       { titulo: "Decisión", texto: (e, d) => `El valor p (${pctLimite(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}). Con ese criterio, ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
     ],
     dibujar(e, d, W, av) {
@@ -613,7 +613,7 @@
       { titulo: "Hipótesis nula", texto: (e) => `Si el apoyo en la población fuera de 60\u00a0%, las encuestas de ${num(e.n)} personas darían resultados como los de esta curva, que se concentra alrededor de 60\u00a0%.` },
       { titulo: "Error tipo I", texto: (e, d) => `Se rechaza H\u2080 cuando la encuesta supera ${pct(d.critico)}. Si H\u2080 es cierta, eso ocurre en ${pct(d.alfa)} de las encuestas y es un error.` },
       { titulo: "Situación real", texto: (e) => `Se supone ahora que el apoyo real es de ${pct(e.h1, 0)}. Las encuestas se concentran alrededor de ese valor y H\u2080 es falsa.` },
-      { titulo: "Error tipo II", texto: (e, d) => `De esas encuestas, ${pct(d.beta)} quedan por debajo del valor crítico. En ellas no se rechaza H\u2080 aunque es falsa, y eso también es un error.` },
+      { titulo: "Error tipo II", texto: (e, d) => `El ${pct(d.beta)} de esas encuestas queda por debajo del valor crítico. En ellas no se rechaza H\u2080 aunque es falsa, y eso también es un error.` },
       { titulo: "Poder", texto: (e, d) => `El resto, ${pct(d.poder)}, supera el valor crítico y permite rechazar H\u2080. Ese porcentaje es el poder de la prueba.` },
       { titulo: "Cien encuestas", texto: (e, d) => `Cada punto es una encuesta a ${num(e.n)} personas de la misma población. En ${num(d.rechazan)} de las 100 se rechaza H\u2080 y en ${num(100 - d.rechazan)} no. La población es la misma en todas, y la diferencia se debe a las personas elegidas en cada muestra.` },
     ],

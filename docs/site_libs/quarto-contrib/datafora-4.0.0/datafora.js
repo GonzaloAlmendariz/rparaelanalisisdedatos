@@ -38,6 +38,12 @@
 
   // "valor p" y "5 %" no se cortan al final de una línea
   const juntar = (t) => t.replaceAll("valor p ", "valor\u00a0p ").replace(/(\d) %/g, "$1\u00a0%");
+  // Una línea de código que no cabe continúa debajo, con más sangría que la suya. El texto que se copia no cambia
+  const enLineas = (html) => {
+    const lineas = html.split("\n"), cuenta = (t, x) => t.split(x).length;
+    if (lineas.some((l) => cuenta(l, "<span") !== cuenta(l, "</span"))) return html;
+    return lineas.map((l, i) => `<span class="df-linea" style="--df-sangria:${l.match(/^ */)[0].length + 4}ch">${l}${i < lineas.length - 1 ? "\n" : ""}</span>`).join("");
+  };
   // Lo que mide cada eje, para la descripción que leen los lectores de pantalla
   const ejesDe = (svg) => {
     const titulos = { horizontal: new Set(), vertical: new Set() };
@@ -106,6 +112,13 @@
       cabeza.append(a);
     }
     caja.setAttribute("aria-labelledby", `${id}-t`);
+    // Los términos del gráfico: los de la idea, los controles, los pasos y las preguntas, y los que aparezcan en la lectura y las cifras
+    const terminos = new Set(), botonTerminos = crear("button", "df-boton df-abrir-terminos", "Términos");
+    const reunirTerminos = (...textos) => { textos.forEach((t) => window.Datafora.terminosEn(t, caja.dataset.sim, terminos)); botonTerminos.hidden = !terminos.size; };
+    botonTerminos.type = "button";
+    botonTerminos.setAttribute("aria-haspopup", "dialog");
+    botonTerminos.addEventListener("click", () => window.Datafora.abrirTerminos(caja.dataset.titulo, terminos));
+    reunirTerminos(base.idea);
     // A la izquierda, el resultado y el gráfico. A la derecha, el panel con lo que se puede hacer
     const cuerpo = crear("div", "df-cuerpo"), vista = crear("div", "df-vista"), apoyo = crear("div", "df-apoyo");
     const panel = crear("div", "df-panel"), pestanas = crear("div", "df-pestanas"), hoja = crear("div", "df-hoja");
@@ -114,13 +127,20 @@
     svg.setAttribute("role", "img");
     const listar = (e = estado) => (typeof sim.leyenda === "function" ? sim.leyenda(e) : sim.leyenda || []).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join("");
     const leyenda = crear("ul", "df-leyenda", listar());
-    const nota = crear("p", "df-nota"), cifras = crear("dl", "df-cifras"), lectura = crear("p", "df-lectura");
+    const nota = crear("p", "df-nota"), cifras = crear("dl", `df-cifras${sim.cifrasLargas ? " df-cifras-largas" : ""}`), lectura = crear("p", "df-lectura");
     const aviso = crear("p", "df-oculto");
     aviso.setAttribute("aria-live", "polite");
     vista.append(cifras, svg);
     if (sim.leyenda) apoyo.append(leyenda);
     apoyo.append(nota);
     const lista = RETOS[caja.dataset.sim] || [], SIM = caja.dataset.sim;
+    // Los pasos y las preguntas se leen con los valores iniciales
+    for (const [i, { texto }] of (sim.pasos || []).entries()) {
+      const e = typeof texto === "function" ? { ...base.estado, ...(sim.preparar ? sim.preparar({ ...base.estado }, i + 1) : {}) } : null;
+      reunirTerminos(e ? texto.call(sim, e, Object.create(base).calcular(e)) : texto);
+    }
+    for (const { texto, ops } of lista) reunirTerminos(texto, ...(ops || []));
+    for (const c of base.controles) reunirTerminos(...[c.nombre, c.completo].filter((t) => typeof t === "string"));
     const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Preguntas <span></span>"]] : [])];
     pestanas.setAttribute("role", "tablist");
     pestanas.setAttribute("aria-label", "Formas de usar el gráfico");
@@ -131,14 +151,20 @@
     panel.append(pestanas, hoja);
     // Con el panel al lado, esta columna queda a la vista mientras se recorren los controles
     const lado = crear("div", "df-lado");
-    lado.append(vista, apoyo, lectura);
+    lado.append(vista, apoyo, lectura, botonTerminos);
     cuerpo.append(lado, panel);
     for (const [el, k] of [[vista, "resultado"], [pestanas, "pestanas"], [hoja, "controles"]]) el.dataset.ayuda = k;
     const codigo = crear("details", "df-codigo", "<summary>Código en R</summary>");
     const pre = crear("pre"), copiar = crear("button", "df-boton", "Copiar");
     copiar.type = "button";
     const archivo = crear("div", "df-archivo");
-    codigo.append(pre, copiar, archivo);
+    // Cuando el código no cabe en su columna, un botón lo muestra entero
+    const ampliar = crear("button", "df-boton df-ampliar", "Ver todo el código");
+    let entero = false;
+    ampliar.type = "button";
+    ampliar.hidden = true;
+    ampliar.addEventListener("click", () => { entero = !entero; acomodar(); ampliar.focus({ preventScroll: true }); });
+    codigo.append(pre, copiar, ampliar, archivo);
     codigo.dataset.ayuda = "codigo";
     caja.append(cabeza, cuerpo, aviso);
     const filaFinal = crear("div", "df-base");
@@ -152,7 +178,7 @@
       if (getComputedStyle(lado).display !== "contents" && ultimo) {
         const fin = ultimo === mandos && mandos.lastElementChild, previo = fin && [...mandos.children].slice(0, -1).reverse().find((el) => alto(el));
         const suelto = previo ? fin.getBoundingClientRect().top - previo.getBoundingClientRect().bottom - 26 : 0;
-        sobra = ultimo.getBoundingClientRect().bottom - suelto - panel.getBoundingClientRect().top - alto(vista) - alto(apoyo) - alto(lectura);
+        sobra = ultimo.getBoundingClientRect().bottom - suelto - panel.getBoundingClientRect().top - alto(vista) - alto(apoyo) - alto(lectura) - alto(botonTerminos);
       }
       // Con mucho espacio va el código abierto. Con menos, solo la fila final. Los límites cambian según el lugar actual para no ir y volver
       const falta = panel.offsetWidth >= 440 ? -sobra : 0;
@@ -170,8 +196,15 @@
       // Un código algo más largo que el espacio se muestra entero. Uno mucho más largo se desplaza dentro de su hoja
       pre.style.maxHeight = "";
       pre.classList.remove("df-corrido");
-      if (cabe && codigo.open && codigo.offsetHeight > espacio + (lugar === 3 ? 60 : 110)) {
+      codigo.classList.remove("df-resumido");
+      ampliar.hidden = true;
+      const largo = cabe && codigo.open && codigo.offsetHeight > espacio + (lugar === 3 ? 60 : 110);
+      ampliar.hidden = !largo;
+      ampliar.textContent = entero ? "Ver menos código" : "Ver todo el código";
+      if (largo && !entero) {
         pre.classList.add("df-corrido");
+        // Sin lugar para todo, los datos del archivo también quedan para el código completo
+        codigo.classList.toggle("df-resumido", espacio - (codigo.offsetHeight - pre.offsetHeight) < 120);
         pre.style.maxHeight = `${Math.max(120, Math.round(espacio - (codigo.offsetHeight - pre.offsetHeight)))}px`;
       }
     };
@@ -660,12 +693,18 @@
       fijar();
       const frase = sim.lectura(e, d), ayuda = sim.nota && !guiado ? sim.nota(estado) : "";
       lectura.innerHTML = juntar(frase);
+      reunirTerminos(frase, ...sim.cifras(e, d).map(([n]) => n));
       if (typeof sim.leyenda === "function") leyenda.innerHTML = listar(e);
       nota.textContent = ayuda;
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
       const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
-      if (pre.textContent !== codigoR) pre.innerHTML = window.Datafora.colorR(codigoR.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"));
+      if (pre.textContent !== codigoR) {
+        // Con más o menos líneas, el código puede cambiar de lugar
+        const cambia = pre.textContent.split("\n").length !== codigoR.split("\n").length;
+        pre.innerHTML = enLineas(window.Datafora.colorR(codigoR.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")));
+        if (cambia) requestAnimationFrame(acomodar);
+      }
       // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
       const alAzar = /\b(rnorm|runif|rexp|rbinom|rhyper|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
       const clave = `${tabla || ""} ${alAzar}`;
@@ -791,28 +830,28 @@
     medicion: "confiabilidad validez fiabilidad sesgo error de medición operacionalización indicador cuestionario pregunta escala likert encuesta",
     "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración ponderar pesos",
     "asignacion-azar": "experimento causa causalidad confusora observacional aleatorización sesgo de selección evaluación de impacto tratamiento control variable de confusión confusora",
-    "operaciones-vectores": "suma multiplicación vectorizado reciclaje longitud sum mean max TRUE FALSE lógico conteo R básico",
+    "operaciones-vectores": "suma multiplicación vectorizado reciclaje longitud sum mean max TRUE FALSE lógico conteo R básico operación",
     "seleccion-vectores": "corchetes índice posición filtrar condición operadores comparación lógicos y o & | NA which TRUE FALSE R básico",
     "union-tablas": "left_join inner_join full_join anti_join join merge cruzar bases llave clave NA duplicados relationship many-to-many dplyr",
-    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas filtrar ordenar agrupar resumir seleccionar crear variables",
-    "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na datos ausentes datos perdidos valores perdidos",
-    "division-n-1": "var sd varianza desviación estándar muestral corrección de Bessel grados de libertad sesgo estimador insesgado n menos 1",
+    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas filtrar ordenar agrupar resumir seleccionar crear variables función",
+    "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na datos ausentes datos perdidos valores perdidos eliminar imputar",
+    "division-n-1": "var sd varianza desviación estándar muestral corrección de Bessel grados de libertad sesgo estimador insesgado n menos 1 calculada",
     percentiles: "cuartiles deciles mediana boxplot diagrama de caja bigotes rango intercuartílico IQR quantile atípicos posición",
     "capas-ggplot": "ggplot geom aes estética geometría facet facetas scale labs theme tema capas gramática de los gráficos visualización geom_smooth",
     "barras-dos-variables": "gráfico de barras apiladas agrupadas geom_bar position stack dodge fill variables categóricas proporción porcentaje fct_relevel",
     "eleccion-grafico": "tipos de gráficos geom_bar geom_col geom_histogram geom_line geom_boxplot geom_point barras líneas cajas dispersión cuál usar ggplot visualización",
     "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen rango",
     desigualdad: "gini lorenz concentración ingresos pobreza riqueza reparto distribución del ingreso índice",
-    "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma",
+    "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma aportan",
     histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
     "tablas-contingencia": "tabla cruzada doble entrada bivariado categóricas frecuencias relativas prop.table margin table count porcentajes condicional",
     "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",
     correlacion: "Pearson dispersión atípico relación asociación cor scatterplot covarianza",
     "cambio-porcentual": "puntos porcentuales aumento disminución variación relativa porcentaje tasa titular",
     "valor-z": "puntaje z estandarizar tipificar scale comparar notas posición percentil",
-    "grupos-personas": "falacia ecológica paradoja de Simpson agregados nivel de análisis distritos regiones multinivel datos agrupados",
-    "grandes-numeros": "dado azar probabilidad proporción frecuencia",
-    "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table pobreza",
+    "grupos-personas": "falacia ecológica paradoja de Simpson agregados nivel de análisis distritos regiones multinivel datos agrupados ocultan",
+    "grandes-numeros": "dado azar probabilidad proporción frecuencia equilibrado trucado",
+    "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table pobreza hogares divididos grupos",
     distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",
     normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm curva normal campana de gauss",
     "limite-central": "TLC distribución muestral error estándar media promedio muestras",
@@ -820,7 +859,7 @@
     "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba significativo estadísticamente prueba de hipótesis test de hipótesis contraste",
     "distribucion-t": "Student qt pt dt qnorm grados de libertad df valor crítico colas muestra pequeña cobertura intervalo de confianza media error estándar",
     "intervalo-prueba": "t.test prueba t una muestra media intervalo contraste significancia zona de rechazo valor crítico prueba de hipótesis test de hipótesis contraste",
-    "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta prueba de hipótesis test de hipótesis error tipo 1 error tipo 2",
+    "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta prueba de hipótesis test de hipótesis error tipo 1 error tipo 2 nivel significancia",
     "intervalo-proporcion": "porcentaje prop.test Wilson Wald binomial cobertura muestra pequeña proporción cercana a cero intervalo de confianza encuesta error estándar",
     "revision-repetida": "detener estudio antes de tiempo revisiones intermedias optional stopping p hacking error tipo I falso positivo valor p participantes secuencial error tipo 1",
     "tamano-muestra": "cuántas personas encuestar cálculo muestral margen de error muestreo no respuesta efecto de diseño deff poder power.prop.test tasa de respuesta población finita encuesta",
@@ -832,30 +871,30 @@
     varianzas: "homogeneidad homocedasticidad Levene leveneTest var.equal t.test supuestos error tipo I Student",
     "comparar-proporciones": "porcentajes prueba z prop.test puntos porcentuales diferencia prueba de hipótesis",
     "muestras-relacionadas": "pareadas apareadas dependientes prueba t antes después t.test paired",
-    anova: "análisis de varianza F aov tres grupos o más",
+    anova: "análisis de varianza F aov tres grupos o más variación ellos",
     "comparaciones-multiples": "Tukey Bonferroni post hoc pares ajuste TukeyHSD error tipo 1",
-    rangos: "no paramétrica Mann-Whitney Wilcoxon wilcox.test atípico extremo Kruskal",
-    "prueba-fisher": "fisher.test exacta hipergeométrica tabla 2x2 conteos pequeños no paramétrica corrección por continuidad Yates",
-    "chi-cuadrado": "Cramér tamaño del efecto ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer",
-    bootstrap: "remuestreo reemplazo intervalo",
-    permutacion: "aleatorización remuestreo etiquetas valor p",
-    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm geom_smooth",
-    "pendiente-muestras": "error estándar coeficiente intervalo de confianza confint valor p t beta distribución muestral significancia summary Std. Error",
-    determinacion: "R2 r cuadrado ajustado r.squared adj.r.squared variación explicada varianza suma de cuadrados TSS SSE sobreajuste ajuste del modelo",
-    "correlacion-pendiente": "regresión coeficiente beta unidades R2",
-    "plano-regresion": "regresión múltiple 3D dos predictores lm R2 r cuadrado",
-    prediccion: "predict intervalo de predicción confianza extrapolación interval prediction estimación",
-    residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo R2 r cuadrado lm homocedasticidad heterocedasticidad",
-    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm variable de confusión confusora",
-    "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",
-    "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico lm",
-    multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple lm",
-    "grafico-coeficientes": "tidy broom geom_pointrange forest plot coefplot unidades estandarizados beta scale desviación estándar comparar coeficientes importancia lm regresión múltiple",
-    interaccion: "moderación moderadora efecto regresión múltiple lm",
+    rangos: "no paramétrica Mann-Whitney Wilcoxon wilcox.test atípico extremo Kruskal rangos",
+    "prueba-fisher": "fisher.test exacta hipergeométrica tabla 2x2 conteos pequeños no paramétrica corrección por continuidad Yates alternativa hay",
+    "chi-cuadrado": "Cramér tamaño del efecto ji cuadrado tabla de contingencia categóricas independencia chisq.test V de Cramer conteos observados esperados",
+    bootstrap: "remuestreo reemplazo intervalo remuestrea",
+    permutacion: "aleatorización remuestreo etiquetas valor p repartidas azar",
+    "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm geom_smooth suma",
+    "pendiente-muestras": "error estándar coeficiente intervalo de confianza confint valor p t beta distribución muestral significancia summary Std. Error regresión lineal",
+    determinacion: "R2 r cuadrado ajustado r.squared adj.r.squared variación explicada varianza suma de cuadrados TSS SSE sobreajuste ajuste del modelo regresión lineal",
+    "correlacion-pendiente": "regresión coeficiente beta unidades R2 regresión lineal",
+    "plano-regresion": "regresión múltiple 3D dos predictores lm R2 r cuadrado regresión lineal",
+    prediccion: "predict intervalo de predicción confianza extrapolación interval prediction estimación regresión lineal",
+    residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo R2 r cuadrado lm homocedasticidad heterocedasticidad revelan",
+    "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm variable de confusión confusora regresión lineal",
+    "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes regresión lineal",
+    "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico lm regresión lineal",
+    multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple lm comparten información",
+    "grafico-coeficientes": "tidy broom geom_pointrange forest plot coefplot unidades estandarizados beta scale desviación estándar comparar coeficientes importancia lm regresión múltiple regresión lineal",
+    interaccion: "moderación moderadora efecto regresión múltiple lm regresión lineal",
     "regresion-polinomica": "sobreajuste overfitting poly cuadrática cúbica curva no lineal grado validación entrenamiento prueba RMSE error de predicción casos nuevos",
-    "regresion-poisson": "conteo número de eventos glm poisson quasipoisson binomial negativa sobredispersión razón de tasas irr incidence rate ratio varianza media",
+    "regresion-poisson": "conteo número de eventos glm poisson quasipoisson binomial negativa sobredispersión razón de tasas irr incidence rate ratio varianza media conteos",
     "regresion-logistica": "logit odds ratio razón de odds momios binaria dicotómica probabilidad glm binomial plogis clasificación variable categorías",
-    "observaciones-agrupadas": "multinivel jerárquico conglomerados colegios efectos aleatorios efectos mixtos lme correlación intraclase independencia",
+    "observaciones-agrupadas": "multinivel jerárquico conglomerados colegios efectos aleatorios efectos mixtos lme correlación intraclase independencia regresión lineal",
   };
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function montarPortada(lista, grupos, imagenes) {
@@ -864,9 +903,9 @@
     const cantidad = (g) => lista.filter((s) => s.capitulo === g).length;
     const mitad = (g) => { const i = grupos.indexOf(g); return cantidad(g) === 2 && [i - 1, i + 1].some((k) => grupos[k] && cantidad(grupos[k]) === 2); };
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
-      <p class="df-presenta">Datáfora interactiva</p><p>Gráficos interactivos que acompañan al libro <a href="index.html">R para el análisis de datos</a>. Muestran cómo cambia un resultado cuando cambian los datos o los supuestos, e incluyen el código para repetirlo en R. Cada uno tiene una explicación paso a paso y preguntas para comprobar lo aprendido.</p>
+      <p class="df-presenta">Datáfora interactiva</p><p>Gráficos interactivos que acompañan al libro R para el análisis de datos. Muestran cómo cambia un resultado cuando cambian los datos o los supuestos, e incluyen el código para repetirlo en R. Cada uno tiene una explicación paso a paso y preguntas para comprobar lo aprendido.</p>
       <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
-      <div class="df-buscar" role="search"><label for="df-buscar">Buscar un gráfico</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
+      <div class="df-buscar" role="search"><label for="df-buscar">Buscar un gráfico</label><div><input type="search" id="df-buscar" placeholder="Concepto o función de R" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
       <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton df-${tonoDe(g)}" data-ir="${i}">${g}</button>`).join("")}</nav>` +
       grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo df-${tonoDe(g)}${mitad(g) ? " df-mitad" : ""}" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div>${s0.pagina ? `<a class="df-boton df-leer" href="${s0.pagina}" aria-label="Leer el capítulo ${g}">Leer el capítulo</a>` : ""}</div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
@@ -921,7 +960,7 @@
       const s = conRetosPendientes(lista), seguir = portada.querySelector(".df-seguir");
       seguir.hidden = !s;
       if (s) { seguir.href = `#${s.id}/retos`; seguir.textContent = hechos ? `Continuar con las preguntas: ${s.titulo}` : "Empezar con las preguntas"; }
-      portada.querySelector(".df-avance").textContent = `${lista.length} gráficos interactivos. Preguntas resueltas: ${hechos} de ${total}.`;
+      portada.querySelector(".df-avance").textContent = hechos ? `Preguntas resueltas: ${hechos} de ${total}` : `${lista.length} gráficos y ${total} preguntas`;
     };
     return portada;
   }

@@ -259,6 +259,7 @@
   // Valores influyentes --------------------------------------------------------------------------------------------
   const puesto = (d) => (d.h > 4 / d.n ? (Math.abs(d.res) > 2 || d.cook > 0.5 ? "ambos" : "lejos") : Math.abs(d.res) > 2 ? "alto" : "comun");
   SIMS["valores-influyentes"] = {
+    cifrasLargas: true,
     estado: { x: 19, y: 30, casos: 20, semilla: 4 },
     controles: [
       { tipo: "rango", k: "x", grupo: "Caso agregado", nombre: "Horas de estudio", min: 0, max: 20, paso: 0.5, fmt: (v) => num(v, 1) },
@@ -398,7 +399,7 @@
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, chico = W < 600, ocupa = chico ? 98 : 0;
-      const alto = chico ? 364 : 340, x0 = 34, x1 = chico ? W - 8 : Math.round(W * 0.6), y0 = ocupa + 30, y1 = chico ? 262 : alto - 50;
+      const alto = chico ? 400 : 340, x0 = 34, x1 = chico ? W - 8 : Math.round(W * 0.6), y0 = ocupa + 30, y1 = chico ? 262 : alto - 50;
       const sx = escala(2, 22, x0, x1), sy = escala(0, 10, y1, y0);
       const color = guiado ? tramo(av, 1, 1.5) : 1, junta = guiado ? tramo(av, 3, 3.8) : e.controla ? 1 : 0;
       let s = ejeY(sy, x0, x1, "Participación electoral (índice)", { lista: chico ? [0, 5, 10] : [0, 2, 4, 6, 8, 10] }) + ejeX(sx, y1, "Años de educación");
@@ -434,10 +435,9 @@
       s += capa(guiado ? tramo(av, 1, 1.4) : 1, esquema);
 
       // Pendientes de los dos modelos y valor real, en un mismo eje
-      const px0 = chico ? 104 : ex0, px1 = chico ? W - 14 : ex1 - 6, py = chico ? 340 : 226, se = escala(-0.4, 0.6, px0, px1);
-      let q = (chico ? "" : texto(ex0, py - 56, "Pendiente de la educación", "start", 'class="df-eje"'));
+      const px0 = chico ? 104 : ex0, px1 = chico ? W - 14 : ex1 - 6, py = chico ? 358 : 226, se = escala(-0.4, 0.6, px0, px1), yf = (i) => py - 14 + i * (chico ? 22 : 36);
+      let q = texto(chico ? 2 : ex0, py - (chico ? 38 : 56), "Pendiente de la educación", "start", 'class="df-eje"') + (chico ? texto(W - 2, yf(1) + 27, `Línea punteada: valor real, ${num(REAL, 2)}`, "end", 'class="df-eje"') : "");
       const filas = [["Sin control", d.simple.pendiente, C.tinta, !e.controla], ["Con control", d.dentro.pendiente, C.magenta, e.controla]];
-      const yf = (i) => py - 14 + i * (chico ? 22 : 36);
       q += linea(se(0), py - (chico ? 26 : 38), se(0), yf(1) + 12, C.suave, 1) + linea(se(REAL), py - (chico ? 26 : 38), se(REAL), yf(1) + 12, C.tinta, 1.6, 'stroke-dasharray="4 4"');
       const lim = (v) => Math.max(-0.4, Math.min(0.6, v));
       filas.forEach(([nombre, v, c, si], i) => {
@@ -640,6 +640,7 @@
   };
   const coef = (v) => num(v, Math.abs(v) < 0.1 ? 4 : 2);
   SIMS["grafico-coeficientes"] = {
+    cifrasLargas: true,
     estado: { dist: "m", tiendas: "una" },
     controles: [
       { tipo: "opciones", k: "dist", grupo: "Aumento que describe cada coeficiente", nombre: "Distancia al metro", ops: [["m", "1\u00a0m"], ["hm", "100\u00a0m"], ["km", "1\u00a0km"], ["de", "1 desv. est."]] },
@@ -970,7 +971,7 @@
     dibujar(e, d, W, av) {
       const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 36, x1 = W - 12, y0 = 36, y1 = chico ? 222 : 286;
       const lineal = e.ver === "recta" || e.ver === "ambas", curvo = e.ver !== "nada" && e.ver !== "recta", franja = e.ver === "varianza", maximo = Math.max(8, ...d.y, d.f.m(10), franja ? d.franja[100][2] + 0.5 : 0), sx = escala(0, 10, x0 + 6, x1), sy = escala(-0.13 * maximo, 1.04 * maximo, y1, y0);
-      let s = capa(lineal ? 1 : 0, barra(x0, sy(0), x1 - x0, y1 - sy(0), C.ocre, 'fill-opacity="0.13" rx="0"') + texto(x1 - 8, y1 - (chico ? 7 : 9), "Menos de 0 reuniones", "end"));
+      let s = capa(lineal ? 1 : 0, barra(x0, sy(0), x1 - x0, y1 - sy(0), C.ocre, 'fill-opacity="0.13" rx="0"') + texto(x1 - 8, y1 - (chico ? 7 : 9), chico ? "Menos de 0" : "Menos de 0 reuniones", "end"));
       // Franja con el 95 % de los conteos que espera el modelo de Poisson
       const borde = (k, dy) => d.franja.map((q) => `${P(sx(q[0]))} ${P(sy(q[k] + dy))}`);
       s += capa(franja ? t(5, 5.6) : 0, `<path d="M${borde(1, -0.5).join("L")}L${borde(2, 0.5).reverse().join("L")}Z" fill="${C.magenta}" fill-opacity="0.13"/>`);

@@ -809,7 +809,7 @@
     pasos: [
       { titulo: "Conteos", texto: (e, d) => `Cada punto es una persona. En la zona urbana, ${d.a} de ${d.n} apoyan la propuesta. En la rural, ${d.b} de ${d.n}.` },
       { titulo: "Tablas posibles", texto: (e, d) => `En total, ${plural(d.M, "persona apoya", "personas apoyan")} la propuesta. Si la zona no influyera, podrían repartirse de varias maneras: en la zona urbana habría entre ${d.lo} y ${d.hi}.` },
-      { titulo: "Probabilidad de cada tabla", texto: (e, d) => `Si la zona no influyera, los repartos parejos serían los más probables. El que se observó, con ${d.a} en la zona urbana, tendría una probabilidad de ${num(d.po, 3)}.` },
+      { titulo: "Probabilidad de cada tabla", texto: (e, d) => `Si la zona no influyera, las tablas con porcentajes de apoyo parecidos en las dos zonas serían las más probables. La que se observó, con ${d.a} en la zona urbana, tendría una probabilidad de ${num(d.po, 3)}.` },
       { titulo: "Valor p de Fisher", texto: (e, d) => `Se suman las probabilidades de todas las tablas que son igual o menos probables que la observada. El valor p es ${valorP(d.fisher)}.` },
       { titulo: "Aproximación del chi-cuadrado", texto: (e, d) => `El chi-cuadrado aproxima las barras con una curva y suma el área desde ${d.a} hacia el extremo, de modo que omite la mitad de esa barra. ${e.n <= 30 ? "Con pocos casos, esa omisión modifica el resultado. Su" : "Su"} valor p es ${valorP(d.chi)}. La corrección cuenta la barra entera y da ${valorP(d.corregido)}.` },
     ],

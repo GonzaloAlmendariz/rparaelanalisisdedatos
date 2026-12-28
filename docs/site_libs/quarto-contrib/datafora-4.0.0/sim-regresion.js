@@ -70,7 +70,7 @@
       if (av === undefined && e.ver !== "nada") {
         // Señala el residuo de una vivienda con espacio libre a su derecha
         const i = NOTA_RESIDUO, py = sy(PRECIO[i]), pr = sy(e.a + e.b * KM[i]), libre = e.a + 2 * e.b < 14.5 && e.a + 4.4 * e.b < 14.5;
-        if (libre && Math.abs(py - pr) > 14) s += apunte(e.ver === "cuadrados" ? "el área es el\nresiduo al cuadrado" : "residuo: diferencia entre el\nprecio real y el estimado", [sx(this.compacto ? 1.75 : 2), sy(18.6)], [sx(KM[i]) + 3, mezcla(py, pr, 0.4)]);
+        if (libre && Math.abs(py - pr) > 14) s += apunte(e.ver === "cuadrados" ? "el área es el\nresiduo al cuadrado" : W < 340 ? "residuo: diferencia\nentre el precio real\ny el estimado" : "residuo: diferencia entre el\nprecio real y el estimado", [sx(this.compacto ? 1.75 : 2), sy(18.6)], [sx(KM[i]) + 3, mezcla(py, pr, 0.4)]);
       }
       this.g = { sx, sy, yb };
       return { alto, svg: s };
