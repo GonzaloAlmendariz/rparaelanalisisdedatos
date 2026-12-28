@@ -90,6 +90,7 @@ format:
     code-copy: true
     language:
       search-text-placeholder: "Buscar en el libro"
+      search-submit-button-title: "Buscar en el libro"
       search-no-results-text: "Sin resultados"
       search-matching-documents-text: "páginas con resultados"
       search-more-match-text: "resultado más en esta página"
