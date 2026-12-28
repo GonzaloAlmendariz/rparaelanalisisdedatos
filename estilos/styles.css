@@ -210,3 +210,8 @@ main.content .ejercicio table:not(.resultado table) thead { background: var(--ni
 
 /* Una ruta o una función larga dentro de una oración pasa a la línea siguiente en el teléfono */
 :is(p, li, td, figcaption) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Figuras de dos en dos: ocupan su columna también antes de cargar */
+.quarto-layout-row > .quarto-layout-cell {
+  width: 100%;
+}

@@ -282,6 +282,7 @@ También se puede escribir `mean(ingreso_mensual, na.rm = TRUE)`, que ignora los
 **7.** Las capas de `ggplot2` se unen con `+`, y el código usa `%>%` antes de `geom_boxplot()`. El operador `%>%` sirve para llevar los datos hasta `ggplot()`. A partir de allí se utiliza `+`.
 
 ```{r}
+#| fig-alt: "Tres diagramas de caja del acceso a servicios básicos según el nivel educativo. Las medianas son muy parecidas, cerca de 90%, y en los tres niveles hay valores atípicos por debajo de 50%."
 bienestar %>% 
   ggplot(aes(x = nivel_educativo, y = acceso_a_servicios)) + 
   geom_boxplot() +
@@ -334,6 +335,7 @@ andinos %>%
 
 ```{r}
 #| fig-asp: 0.6
+#| fig-alt: "Cinco líneas ascendentes entre 1952 y 2007. Chile termina con la esperanza de vida más alta, cerca de 79 años, seguido de Ecuador, Colombia, Perú y Bolivia, con 66."
 andinos %>% 
   ggplot(aes(x = year, y = lifeExp, color = country)) +
   geom_line(linewidth = 0.8) +
@@ -516,6 +518,7 @@ dos_periodos %>%
 
 ```{r}
 #| fig-asp: 0.65
+#| fig-alt: "Dos diagramas de caja por continente, 1952 y 2007. La mediana sube en los cinco. En 2007, África tiene la más baja, cerca de 53 años, y Oceanía la más alta, cerca de 81."
 dos_periodos %>% 
   ggplot(aes(x = continent, y = lifeExp, fill = as.factor(year))) +
   geom_boxplot(outlier.size = 0.8) +
@@ -546,6 +549,7 @@ gapminder_2007 %>%
 
 ```{r}
 #| fig-asp: 0.6
+#| fig-alt: "Gráfico de dispersión de países. La esperanza de vida sube muy rápido con los primeros miles de dólares de PIB per cápita y después casi no aumenta, cerca de 80 años."
 gapminder_2007 %>% 
   ggplot(aes(x = gdpPercap, y = lifeExp)) +
   geom_point(alpha = 0.6, color = "#7486EE") +
@@ -694,6 +698,7 @@ min(internet$tiempo)
 
 ```{r}
 #| fig-asp: 0.55
+#| fig-alt: "Histograma de las horas semanales en redes sociales. La mayoría está entre 15 y 25 horas, con una cola hacia la derecha que pasa de 40."
 internet %>% 
   ggplot(aes(x = tiempo)) +
   geom_histogram(binwidth = 2, fill = "#7486EE", color = "white") +
@@ -947,6 +952,7 @@ El intervalo del 95% va de -156 a 508 soles. Como incluye el cero, no hay eviden
 
 ```{r}
 #| fig-asp: 0.45
+#| fig-alt: "Dos diagramas de caja de la satisfacción con el gobierno local. En la zona rural la mediana es 5 y los valores van de 1 a 10. En la urbana es 4 y los valores están más concentrados."
 satisfaccion %>% 
   ggplot(aes(x = zona, y = satisfaccion)) +
   geom_boxplot(fill = "#D5DAFA", width = 0.5) +
@@ -986,6 +992,7 @@ sum(diferencias < 0)
 
 ```{r}
 #| fig-asp: 0.5
+#| fig-alt: "Histograma del cambio en el puntaje. La mayoría de los estudiantes subió entre 7 y 14 puntos, y unos pocos bajaron."
 ggplot(tibble(diferencias), aes(x = diferencias)) +
   geom_histogram(binwidth = 3, fill = "#7486EE", color = "white") +
   labs(x = "Cambio en el puntaje", y = "Estudiantes")
@@ -1107,6 +1114,7 @@ En la zona rural, que es el grupo de referencia, 1000 soles más de ingreso se a
 
 ```{r}
 #| fig-asp: 0.6
+#| fig-alt: "Gráfico de dispersión con una recta ascendente. El ingreso esperado sube de unos 1900 a los 18 años a unos 4300 a los 65."
 personas = read_csv("datos/glosario.csv")
 
 personas %>% 
@@ -1126,6 +1134,7 @@ summary(modelo_ingreso)
 ```{r}
 #| fig-asp: 0.7
 #| r_base: true
+#| fig-alt: "Residuos según los valores ajustados. Los puntos se reparten alrededor de cero sin un patrón claro y la línea de tendencia es casi horizontal."
 plot(modelo_ingreso, which = 1)
 ```
 
@@ -1151,6 +1160,7 @@ modelo_log = lm(lifeExp ~ log(gdpPercap), data = gapminder_2007)
 
 ```{r}
 #| fig-asp: 0.6
+#| fig-alt: "La dispersión de países con dos líneas. La recta gris queda lejos de los puntos en los dos extremos. La curva magenta, del modelo con logaritmo, sube rápido al inicio, luego despacio, y sigue mejor los puntos."
 gapminder_2007 %>% 
   ggplot(aes(x = gdpPercap, y = lifeExp)) +
   geom_point(alpha = 0.5, color = "#7486EE") +
@@ -1165,6 +1175,7 @@ gapminder_2007 %>%
 ```{r}
 #| fig-asp: 0.7
 #| r_base: true
+#| fig-alt: "Residuos según los valores ajustados. La línea de tendencia sube y luego baja, lo que indica que la relación no es lineal."
 plot(modelo_lineal, which = 1)
 ```
 
