@@ -30,7 +30,7 @@ A lo largo del capítulo, nos centraremos en varios aspectos clave que forman pa
 
 -   **La manipulación de datos con dplyr**, donde descubriremos cómo filtrar, seleccionar, agrupar y transformar datos con funciones diseñadas para ser intuitivas y fáciles de combinar.
 
--   **La creación de visualizaciones con ggplot2**, donde aprenderemos a generar gráficos apropiados que no solo nos ayuden a explorar nuestros datos, sino que también comunican hallazgos de manera visual.
+-   **La creación de visualizaciones con ggplot2**, donde aprenderemos a generar gráficos apropiados que no solo nos ayuden a explorar nuestros datos, sino que también comuniquen hallazgos de manera visual.
 
 Este capítulo es extenso, ya que cubre una amplia gama de conceptos fundamentales que se usarán a lo largo del resto del libro. Sin embargo, cada sección está diseñada para ser progresiva, conectando cada paso con el siguiente. Te animo a avanzar paso a paso, ya que cada etapa es clave para poder entender el resto del contenido teórico del libro.
 
@@ -69,7 +69,7 @@ encuesta = data.frame(Edad = edad,
                        Medio_de_comunicación_preferido = medio_comunicacion)
 ```
 
-El resultado es una tabla que muestra la edad, el género y medio de comunicación preferidos de los encuestados, estructurados en filas y columnas.
+El resultado es una tabla que muestra la edad, el género y medio de comunicación preferido de los encuestados, estructurados en filas y columnas.
 
 ```{r}
 encuesta
@@ -152,7 +152,7 @@ El flujo de trabajo incluye las siguientes etapas principales:
 
 ## Importación y resumen
 
-El primer paso en el flujo de trabajo es **importar los datos desde fuentes externas** al entorno de R. En las ciencias sociales, los investigadores suelen trabajar con bases de datos provenientes de encuestas, experimentos o datos recolectados en plataformas como hojas de cálculo de Excel, herramientas de encuestas en línea o programas de análisis estadístico como SPSS o Stata. Aunque R incluye funciones base (viene por defecto y no necesitan cargar algún paquete) para la importación de datos, como `read.csv()`, en este capítulo nos enfocaremos en los paquetes especializados como **`readr`**, **`readxl`** y **`haven`**, que son más actuales y generan **`tibbles`**, una versión mejorada de los `data.frames`.
+El primer paso en el flujo de trabajo es **importar los datos desde fuentes externas** al entorno de R. En las ciencias sociales, los investigadores suelen trabajar con bases de datos provenientes de encuestas, experimentos o datos recolectados en plataformas como hojas de cálculo de Excel, herramientas de encuestas en línea o programas de análisis estadístico como SPSS o Stata. Aunque R incluye funciones base (vienen por defecto y no necesitan cargar algún paquete) para la importación de datos, como `read.csv()`, en este capítulo nos enfocaremos en los paquetes especializados como **`readr`**, **`readxl`** y **`haven`**, que son más actuales y generan **`tibbles`**, una versión mejorada de los `data.frames`.
 
 Un ejemplo interesante es el caso de la **Encuesta Nacional de Hogares (Enaho)**, cuyos datos publica el Instituto Nacional de Estadística e Informática (INEI) en diferentes formatos: **CSV**, **Stata (.dta)** y **SPSS (.sav)**. Esto demuestra cómo una misma base de datos puede estar disponible en múltiples formatos para adaptarse a las herramientas utilizadas por distintos analistas. Por ejemplo, un investigador que utiliza Excel podría optar por trabajar con el formato CSV, mientras que alguien que trabaja con Stata o SPSS puede preferir los archivos nativos de esos programas.
 
@@ -248,7 +248,7 @@ encuesta_spss
 
 Una vez que hemos importado los datos a R, es fundamental conocer su estructura y contenido antes de proceder con el análisis. Para ello, podemos utilizar una variedad de **funciones resumen** que nos permiten explorar el tibble y obtener información importante sobre las variables y los datos contenidos allí.
 
-**`str()`** es una función base que describe la estructura del objeto, incluyendo el número de observaciones, las variables y sus tipos. Es muy parecida a `glimpse()` con la diferencia que es una función base y por lo tanto no depende del ecosistema tidyverse.
+**`str()`** es una función base que describe la estructura del objeto, incluyendo el número de observaciones, las variables y sus tipos. Es muy parecida a `glimpse()` con la diferencia de que es una función base y por lo tanto no depende del ecosistema tidyverse.
 
 ```{r}
 # Información estructural básica del tibble
@@ -264,14 +264,14 @@ library(tibble)
 glimpse(encuesta_csv)
 ```
 
-**`summary()`** proporciona estadísticas descriptivas básicas para cada columna, como mínimos, máximos, medias y medianas. En las columnas de texto solo indica cuántos valores hay y su tipo. Para que cuente cuántas veces aparece cada categoría, la columna debe ser un factor. De especial utilidad para el próximo capítulo.
+**`summary()`** proporciona estadísticas descriptivas básicas para cada columna, como mínimos, máximos, medias y medianas. En las columnas de texto solo indica cuántos valores hay y su tipo. Para que cuente cuántas veces aparece cada categoría, la columna debe ser un factor. Es de especial utilidad para el próximo capítulo.
 
 ```{r}
 # Resumen estadístico de las variables
 summary(encuesta_csv)
 ```
 
-**`head()`** muestra las primeras filas del tibble, permitiendo observar una muestra inicial de los datos. Puedes indicar cuanto valores deseas que devuelva especificando el segundo argumento, por defecto son seis.
+**`head()`** muestra las primeras filas del tibble, permitiendo observar una muestra inicial de los datos. Puedes indicar cuántos valores deseas que devuelva especificando el segundo argumento, por defecto son seis.
 
 ```{r}
 # Visualizamos las primeras seis filas
@@ -321,7 +321,7 @@ Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 ## Limpieza
 
-Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listo para ser transformado o analizado.
+Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listos para ser transformado o analizado.
 
 ```{r}
 #| label: fig-limpieza
@@ -443,7 +443,7 @@ La tercera opción, *Regresión*, estima cada ingreso a partir de los años de e
 
 Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la **imputación múltiple** del paquete `mice` [@vanbuuren2011mice], que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.
 
-Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.
+Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar qué posibles problemas tiene antes de seguir adelante.
 
 ```{r}
 datos_problema = read.csv('datos/encuesta_problematica.csv')
@@ -603,7 +603,7 @@ fig_verbo("filter(year == 2007)", mini, mini[del_2007, ], anchos_mini, anchos_mi
           apagadas = por_filas(!del_2007, 3))
 ```
 
-Utilizando el operador pipe (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
+Utilizando el operador pipe (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición será que la variable `year` sea igual a 2007.
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -701,7 +701,7 @@ gapminder %>%
   head(5)
 ```
 
-Si lo queremos de mayor a menor solo debemos que envolverlo en otra función llamada `desc()`
+Si lo queremos de mayor a menor solo debemos envolverlo en otra función llamada `desc()`
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -727,7 +727,7 @@ gapminder %>%
 
 **Mutate()**
 
-Usamos la función `mutate()` para modificar columna existentes o crear nuevas.
+Usamos la función `mutate()` para modificar columnas existentes o crear nuevas.
 
 ```{r}
 #| label: fig-mutate
@@ -874,7 +874,7 @@ gapminder %>%
   summarise(espvida_media = mean(lifeExp), popTotal = sum(pop))
 ```
 
-Y listo! El nuevo `data.frame` ahora muestra los datos para cada año en que se tomaron los datos.
+¡Y listo! El nuevo `data.frame` ahora muestra los datos para cada año en que se tomaron los datos.
 
 ### Ejemplo integrado con dplyr
 
@@ -1020,7 +1020,7 @@ Empezamos agregando la primera capa, los datos. Para comenzar, creamos la base d
 ggplot(gapminder)
 ```
 
-Como ves, los datos por si solos únicamente nos dan un recuadro blanco, debemos añadir el resto de capas. Definimos las estéticas del gráfico con la función `aes()`, asignando el PIB per cápita al eje x (`gdpPercap`) y la esperanza de vida al eje y (`lifeExp`).
+Como ves, los datos por sí solos únicamente nos dan un recuadro blanco, debemos añadir el resto de capas. Definimos las estéticas del gráfico con la función `aes()`, asignando el PIB per cápita al eje x (`gdpPercap`) y la esperanza de vida al eje y (`lifeExp`).
 
 ```{r}
 #| label: fig-capa-aes
@@ -1070,7 +1070,7 @@ ggplot(gapminder, aes(x = gdpPercap,
 
 Te animo a que sigas intentando identificar patrones importantes. Por ejemplo, ¿dónde se encuentran los puntos asociados a determinados continentes? ¿Existe alguna relación entre el continente y las otras dos variables?
 
-Este gráfico ya es de por si sumamente útil pero si deseamos poder comunicarlo cada uno de los elementos deben estar debidamente nombrados. Para ello, es importante añadir etiquetas y títulos para mejorar la interpretación del gráfico. Esto lo podemos hacer agregando una capa más con la función `labs()` y usando como argumentos `title`, `x`, `y` y `color`.
+Este gráfico ya es de por sí sumamente útil, pero si deseamos poder comunicarlo, cada uno de los elementos deben estar debidamente nombrados. Para ello, es importante añadir etiquetas y títulos para mejorar la interpretación del gráfico. Esto lo podemos hacer agregando una capa más con la función `labs()` y usando como argumentos `title`, `x`, `y` y `color`.
 
 Usamos `labs()` para añadir un título y etiquetas a los ejes.
 
@@ -1141,16 +1141,16 @@ El `theme_minimal` es un tema limpio y sencillo, con un fondo blanco y líneas d
 El `theme_gray` es el tema predeterminado en `ggplot2`, con un fondo gris claro y líneas de cuadrícula blancas.
 
 
-El `theme_bw` es similar al `theme_gray`, pero utiliza un fondo blanco y es útil para presentaciones en blanco y negro.
+El `theme_bw` es similar al `theme_gray`, pero utiliza un fondo blanco y suele verse mejor en presentaciones con proyector.
 
 
-El `theme_classic` se asemeja los gráficos clásicos de R base, con un fondo blanco y ejes negros.
+El `theme_classic` se asemeja a los gráficos clásicos de R base, con un fondo blanco y ejes negros.
 
 
 El `theme_void` elimina todos los elementos no esenciales del gráfico, dejando solo los datos. Es útil para gráficos personalizados donde se desea agregar y tener control de cada cosa de forma manual.
 
 
-El `theme_dark` utiliza un fondo oscuro con líneas de cuadrícula claras.
+El `theme_dark` utiliza un fondo gris oscuro, con líneas de cuadrícula un poco más oscuras que el fondo.
 
 ```{r}
 #| label: fig-themes

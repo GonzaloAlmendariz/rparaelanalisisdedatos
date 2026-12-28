@@ -26,9 +26,9 @@ Por lo tanto, R es una herramienta sumamente útil para realizar un gran conjunt
 
 -   **Análisis descriptivo:** Resumir y describir los datos utilizando diversas medidas, como promedios, medianas y desviaciones estándar, para comprender sus características principales.
 
--   **Creación de gráficos y visualización de datos:** Crear gráficos simples, como gráficos de barras y líneas, hasta visualizaciones complejas que muestren relaciones y patrones en los datos.
+-   **Creación de gráficos y visualización de datos:** Crear desde gráficos simples, como los de barras y líneas, hasta visualizaciones complejas que muestren relaciones y patrones en los datos.
 
--   **Modelado estadístico:** Aplicar técnicas como regresión lineal y no lineal, análisis de varianza y modelos multivariantes para comprender, interpretar y explorar las relaciones entre objetos.
+-   **Modelado estadístico:** Aplicar técnicas como regresión lineal y no lineal, análisis de varianza y modelos multivariantes para comprender, interpretar y explorar las relaciones entre variables.
 
 ## R como lenguaje de programación
 
@@ -207,7 +207,7 @@ La @tbl-equivalencias reúne las diferencias que encontrarás al seguir este lib
 
 ### Organización del trabajo
 
-La ventaja original del panel de código es la **capacidad de editar rápidamente tu código**, el cual puedes volver a ejecutar. Este aspecto incluye tanto la reproductividad como la eficiencia; por ejemplo, podemos ajustar nuestro código sin rehacerlo desde cero. Además, podemos guardar nuestro trabajo como un archivo, podemos almacenar nuestros archivos de código en la computadora, podemos distribuirlo, podemos editarlo o publicar este archivo nuevamente. Pero para trabajar de manera organizada, también es importante tener una buena estructura para almacenar todo lo relacionado con el proyecto.
+La ventaja original del panel de código es la **capacidad de editar rápidamente tu código**, el cual puedes volver a ejecutar. Este aspecto incluye tanto la reproducibilidad como la eficiencia; por ejemplo, podemos ajustar nuestro código sin rehacerlo desde cero. Además, podemos guardar nuestro trabajo como un archivo, podemos almacenar nuestros archivos de código en la computadora, podemos distribuirlo, podemos editarlo o publicar este archivo nuevamente. Pero para trabajar de manera organizada, también es importante tener una buena estructura para almacenar todo lo relacionado con el proyecto.
 
 Cuando trabajamos en proyectos de análisis de datos, es común manejar varios archivos relacionados: tus archivos de código, los datos que analizarás y los resultados generados. Tener una carpeta específica para cada proyecto te ayuda a mantener todo organizado en un solo lugar. Además, R necesita saber dónde buscar y guardar los archivos, y eso se define mediante el **directorio de trabajo**, que es simplemente la carpeta donde R guardará y buscará archivos automáticamente.
 
@@ -283,7 +283,7 @@ Cuando trabajamos en R, utilizamos diferentes tipos de archivos para organizar y
 
 Un **archivo de código (R Script)** es un archivo simple donde escribimos y guardamos nuestras instrucciones de código. Sirve como un registro de los comandos que ejecutamos, permitiendo reutilizarlos o ajustarlos más adelante. Sin embargo, este tipo de archivo no incluye espacio para explicaciones extensas ni muestra los resultados directamente junto al código.
 
-En cambio, un **documento Quarto** va más allá al permitir combinar texto explicativo, bloques de código y los resultados generados (como tablas y gráficos) en un solo archivo. Además, es posible exportar el archivo final en formatos como HTML, PDF o Word, haciéndolo ideal para documentar y compartir análisis de manera profesional (de hecho, este libro esta hecho en Quarto). Esta capacidad de integrar explicación, análisis y presentación en un mismo lugar hace que Quarto sea particularmente útil para aprender y comunicar análisis de datos. En este libro, vamos a utilizar **documentos Quarto**.
+En cambio, un **documento Quarto** va más allá al permitir combinar texto explicativo, bloques de código y los resultados generados (como tablas y gráficos) en un solo archivo. Además, es posible exportar el archivo final en formatos como HTML, PDF o Word, haciéndolo ideal para documentar y compartir análisis de manera profesional (de hecho, este libro está hecho en Quarto). Esta capacidad de integrar explicación, análisis y presentación en un mismo lugar hace que Quarto sea particularmente útil para aprender y comunicar análisis de datos. En este libro, vamos a utilizar **documentos Quarto**.
 
 **En RStudio**
 
@@ -725,7 +725,7 @@ y <- "Colombia"
 |------------------------|--------------------------------------|--------------------------------------|
 | **Numéricas Continuas** | Valores dentro de un rango continuo, como altura, peso, temperatura. | **Numeric**: Representa decimales o reales. |
 | **Numéricas Discretas** | Valores enteros que representan conteos, como número de personas o hijos. | **Integer**: Representa números enteros, sin decimales. |
-| **Categóricas Nominales** | Categorías sin un orden inherente, como colores o géneros. | **Character**: Representa texto (e.g., "rojo", "azul"). |
+| **Categóricas Nominales** | Categorías sin un orden inherente, como colores o géneros. | **Character**: Representa texto (por ejemplo, "rojo", "azul"). |
 | **Categóricas Ordinales** | Categorías con un orden lógico, como niveles educativos (bajo, medio, alto). | **Character o Factor**: Puede usarse texto, aunque los **factores** facilitan el orden. |
 | **Variables Lógicas (Binarias)** | Solo dos valores posibles, como `sí` o `no`, `aprobado` o `reprobado`. | **Logical**: Representa valores `TRUE` o `FALSE`. |
 
@@ -747,7 +747,7 @@ logic
 chr
 ```
 
-Una forma muy práctica de asegurarnos qué tipo de elemento es el objeto es llamar a la función `class()`, simplemente tomando como argumento el nombre del objeto:
+Una forma muy práctica de asegurarnos de qué tipo de elemento es el objeto es llamar a la función `class()`, simplemente tomando como argumento el nombre del objeto:
 
 ```{r}
 class(num)
@@ -768,7 +768,7 @@ En R, los valores numéricos y lógicos son **elementos computables.** Es decir,
 -   **Sustracción**: `-`
 -   **Multiplicación**: `*`
 -   **División**: `/`
--   **Exponencial**: `^`
+-   **Potencia**: `^`
 
 A continuación, algunos ejemplos prácticos:
 
@@ -782,7 +782,7 @@ A continuación, algunos ejemplos prácticos:
 
 (4 + 2) / 2  # División: 3
 
-# Exponencial: 2 elevado a la potencia 5
+# Potencia: 2 elevado a la potencia 5
 2^5       # Resultado: 32
 ```
 
@@ -824,7 +824,7 @@ paste0(texto1, texto2)
 
 ## Tipos de objetos
 
-Una vez establecido que un **elemento** se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres). Ahora nos centraremos en los objetos. Un **objeto** es una estructura de datos que **puede contener uno o más elementos**. Los tipos de objetos principales incluyen **vectores**, **matrices**, **listas**, **data frames** y **factores**.
+Una vez establecido que un **elemento** se refiere al tipo de dato en sí mismo (como numérico, lógico o de caracteres), ahora nos centraremos en los objetos. Un **objeto** es una estructura de datos que **puede contener uno o más elementos**. Los tipos de objetos principales incluyen **vectores**, **matrices**, **listas**, **data frames** y **factores**.
 
 ```{r}
 #| label: fig-tipos-objetos
