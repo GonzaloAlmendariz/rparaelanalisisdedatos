@@ -7,6 +7,8 @@
   const f1 = (v) => num(v, 1);
 
   // Datos de las viviendas del capítulo 8 ----------------------------------------
+  // Fuente: I-Cheng Yeh (2018), Real Estate Valuation, UCI Machine Learning Repository,
+  // https://doi.org/10.24432/C5J30W, licencia CC BY 4.0. Aquí el precio está en 10 000 TWD por metro cuadrado.
   // 40 de las 414 filas de datos/taiwan_casas.csv: [distancia en metros, precio].
   // Su recta y su correlación casi coinciden con las de la base completa.
   const CASAS = [[393, 2.3], [1867, 10.77], [942, 13.16], [208, 13.83], [368, 12.8], [1406, 14.52],

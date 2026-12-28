@@ -935,8 +935,7 @@
   }
   const reuniones = (v) => `${num(v, 1)} ${num(v, 1) === "1.0" ? "reunión" : "reuniones"}`, conSigno = (v, d) => (v < 0 ? `\u2212${num(-v, d)}` : num(v, d)), anios = (v) => `${corto(v)} ${v === 1 ? "año" : "años"}`;
   SIMS["regresion-poisson"] = {
-    estado: { ver: "curva", x: 4, razon: 1.25, varia: 1, n: 150, semilla: 2 },
-    miniatura: { ver: "ambas" },
+    estado: { ver: "ambas", x: 4, razon: 1.25, varia: 1, n: 150, semilla: 2 },
     controles: [
       { tipo: "opciones", k: "ver", grupo: "Gráfico", nombre: "Modelo", ops: [["curva", "Poisson"], ["ambas", "Los dos"], ["varianza", "Varianza"]] },
       { tipo: "rango", k: "x", nombre: "Años iniciales en la organización", min: 0, max: 9, paso: 1, fmt: (v) => num(v), si: (e) => e.ver !== "varianza" },

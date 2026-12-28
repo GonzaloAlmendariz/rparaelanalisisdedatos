@@ -67,6 +67,8 @@
     7093, 8458, 1056, 33203, 42952, 10611, 11416, 2442, 3025, 2281, 1271, 470],
     // Continente de esos 142 países: 0 África, 1 América, 2 Asia, 3 Europa y 4 Oceanía
     continente: "2300143223013013002010012100010313301101000330030310011233222232312202222000002000123002023410032211123310300203023300320033220201030311122200",
+    // Fuente: I-Cheng Yeh (2018), Real Estate Valuation, UCI Machine Learning Repository,
+    // https://doi.org/10.24432/C5J30W, licencia CC BY 4.0. Aquí el precio está en 10 000 TWD por metro cuadrado.
     // taiwan_casas.csv: tiendas cercanas y antigüedad de cada vivienda (0 a 15, 15 a 30 y 30 a 45 años), en el orden de "casas"
     casasTiendas: [10, 9, 5, 5, 5, 3, 7, 6, 1, 3, 1, 9, 5, 4, 4, 2, 6, 1, 8, 7, 3, 7, 1, 7, 4, 2, 5, 5, 4, 5, 0, 7,
     1, 6, 7, 0, 2, 1, 6, 5, 0, 0, 5, 6, 4, 8, 9, 3, 0, 1, 4, 1, 3, 5, 5, 0, 8, 7, 1, 5, 2, 6, 3, 4, 0, 8, 6, 5, 6,

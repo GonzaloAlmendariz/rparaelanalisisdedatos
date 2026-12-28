@@ -36,7 +36,7 @@ const PANEL = 326;
         partes[1].push(`<div class="cifras">${sim.cifras(e, d).map(([n, v]) => `<span>${n}: <b>${v}</b></span>`).join("")}</div>`);
         partes[2].push(`<div class="df-vista"><svg viewBox="0 0 ${W} ${alto}" width="${W}" height="${alto}">${svg.replaceAll("df-recorte", `v${i}`)}</svg></div>`);
       });
-      const leyenda = ((typeof base.leyenda === "function" ? base.leyenda({ ...base.estado, ...vistas[1][1] }) : base.leyenda) || [])
+      const leyenda = [...new Map([0, 1].flatMap((k) => ((typeof base.leyenda === "function" ? base.leyenda({ ...base.estado, ...vistas[k][1] }) : base.leyenda) || []).map((q) => [q[1], q]))).values()]
         .filter(([c]) => partes[2].join("").includes(c)).map(([c, t, raya]) => `<li><b class="df-color${raya ? " df-raya" : ""}" style="${raya ? `border-top:2px ${raya} ${c}` : `background:${c}`}"></b>${t}</li>`).join("");
       document.getElementById("todo").innerHTML = `<div class="dos">${partes.flat().join("")}</div>${leyenda ? `<ul class="df-leyenda">${leyenda}</ul>` : ""}`;
     }, [id, VISTAS[id], PANEL]);
