@@ -14,6 +14,8 @@ Los análisis del libro utilizan tres conjuntos de datos reales:
 
 Algunos ejemplos de código y figuras usan además dos bases incluidas en R: `iris`, con las medidas de 150 flores que publicó @fisher1936use, y `mtcars`, con las características de 32 automóviles de 1973 y 1974, tomada de @henderson1981building.
 
+Dos secciones utilizan además datos reales incluidos en paquetes de R. `SLID`, del paquete `carData`, reúne los salarios y otras características de personas encuestadas en Ontario, Canadá, en 1994 [@fox2016applied]. `MathAchieve` y `MathAchSchool`, del paquete `nlme`, contienen el puntaje en matemática de 7185 estudiantes de 160 colegios de Estados Unidos [@raudenbush2002hierarchical].
+
 Las demás bases contienen datos simulados que se prepararon para los ejemplos del libro. Sirven para practicar, y sus resultados no describen a una población real.
 
 ## Referencias {.unnumbered .unlisted}
