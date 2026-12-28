@@ -43,7 +43,7 @@
     const titulos = { horizontal: new Set(), vertical: new Set() };
     for (const [, lado, titulo] of svg.matchAll(/<text[^>]*data-eje="(\w+)"[^>]*>([^<]*)/g)) titulos[lado].add(sinEtiquetas(titulo));
     return Object.entries(titulos).filter(([, t]) => t.size)
-      .map(([lado, t]) => `${t.size > 1 ? "Ejes" : "Eje"} ${lado}${t.size > 1 ? "es" : ""}: ${[...t].join(" y ")}. `).join("");
+      .map(([lado, t]) => `${t.size > 1 ? "Ejes" : "Eje"} ${lado}${t.size > 1 ? "es" : ""}: ${[...t].reduce((x, y) => `${x} ${/^h?i(?!e)/i.test(y) ? "e" : "y"} ${y}`)}. `).join("");
   };
   const sinEtiquetas = (t) => crear("p", "", t).textContent;
 
