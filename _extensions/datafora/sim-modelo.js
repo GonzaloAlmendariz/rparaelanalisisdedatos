@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control, variables categóricas e interacción)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, valorP, plural, escala, linea, punto, barra, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, apunte } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, numCero, valorP, plural, escala, linea, punto, barra, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, apunte } = window.Datafora;
 
   // Residuos y supuestos -------------------------------------------------------------------------------------------
   const CASAS = window.DataforaDatos.casas;
@@ -1026,7 +1026,7 @@
     const tau2 = parecidos ? (msE - msD) / m : 0;
     return { a, b, dif, lineal: intervalo(msT, 2 * k * m - 2), multinivel: intervalo(parecidos ? msE : msT, 2 * k - 2), icc: parecidos ? tau2 / (tau2 + msD) : 0 };
   }
-  const de0 = (q) => q.bajo > 0 || q.alto < 0, rango = (q) => `${num(q.bajo, 1)} a ${num(q.alto, 1)}`;
+  const de0 = (q) => q.bajo > 0 || q.alto < 0, rango = (q) => `${numCero(q.bajo)} a ${numCero(q.alto)}`;
   const enPuntos = (v) => `${num(Math.abs(v), 1)} ${num(Math.abs(v), 1) === "1.0" ? "punto" : "puntos"}`;
   SIMS["observaciones-agrupadas"] = {
     estado: { ver: "uno", k: 8, m: 30, icc: 0.2, dif: 0, semilla: 8 },

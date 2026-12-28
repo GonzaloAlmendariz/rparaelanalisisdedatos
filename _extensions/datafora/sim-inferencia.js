@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 6 (estadística inferencial)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, pctLimite, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, quieta, tinte, intervalos, apunte } = window.Datafora;
 
   // Teorema del límite central -------------------------------------------------------------------
@@ -189,9 +189,12 @@
           punto(sx(i.est), y, P(mezcla(6, i.contiene ? 1.1 : 2.4, lugar)), i.contiene ? tinte(C.tinta, "#4a5cc4", lugar) : tinte(C.tinta, C.magenta, lugar));
       }).join(""));
       if (av !== undefined) {
-        const i = d.lista[0];
-        s += capa(1 - tramo(av, 3, 3.2), texto(sx(i.est) + (i.est < e.p ? 8 : -8), medio - 16, `Muestra: ${pct(i.est)}`, i.est < e.p ? "end" : "start", 'font-weight="600"') +
-          capa(tramo(av, 1.7, 2), texto(sx(i.a) - 8, medio + 4, pct(i.a), "end") + texto(sx(i.b) + 8, medio + 4, pct(i.b))));
+        // Cerca del borde, las cifras pasan debajo del intervalo y el rótulo se corre hacia adentro
+        const i = d.lista[0], abajo = i.est < e.p, borde = sx(i.est) + (abajo ? 8 : -8);
+        const etiqueta = texto(abajo ? Math.max(134, borde) : Math.min(W - 134, borde), medio - 16, `Muestra: ${pct(i.est)}`, abajo ? "end" : "start", 'font-weight="600" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"');
+        s += capa(1 - tramo(av, 3, 3.2), etiqueta +
+          capa(tramo(av, 1.7, 2), (sx(i.a) > 58 ? texto(sx(i.a) - 8, medio + 4, pct(i.a), "end") : texto(Math.max(4, sx(i.a)), medio + 26, pct(i.a))) +
+            (sx(i.b) < W - 58 ? texto(sx(i.b) + 8, medio + 4, pct(i.b)) : texto(Math.min(W - 4, sx(i.b)), medio + 26, pct(i.b), "end"))));
       }
       s += capa(av === undefined ? 1 : tramo(av, 2, 2.5), linea(sx(e.p), y0 - 6, sx(e.p), y1, C.tinta, 1.8) +
         texto(sx(e.p), y0 - 14, `Población: ${pct(e.p, 0)}`, "middle", 'font-weight="600"'));
@@ -675,8 +678,8 @@
       },
     },
     nota: (e) => `La línea del valor crítico se puede arrastrar.${e.total >= 1000 ? " Las curvas son una aproximación: el porcentaje de encuestas simuladas puede diferir un poco del que ellas indican." : ""}`,
-    cifras: (e, d) => [["Error tipo\u00a0I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo\u00a0II (\u03b2)", d.nula ? "No aplica" : pct(d.beta), C.ocre],
-      ["Poder (1\u00a0\u2212\u00a0\u03b2)", d.nula ? "No aplica" : pct(d.poder), C.verde], e.total ? ["Rechazan H\u2080", `${num(d.rechazan)} de ${num(e.total)}`] : ["Valor crítico", pct(d.critico)]],
+    cifras: (e, d) => [["Error tipo\u00a0I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo\u00a0II (\u03b2)", d.nula ? "No aplica" : pctLimite(d.beta), C.ocre],
+      ["Poder (1\u00a0\u2212\u00a0\u03b2)", d.nula ? "No aplica" : pctLimite(d.poder), C.verde], e.total ? ["Rechazan H\u2080", `${num(d.rechazan)} de ${num(e.total)}`] : ["Valor crítico", pct(d.critico)]],
     lectura(e, d) {
       const cien = Math.round(100 * d.poder), quedan = e.total - d.rechazan;
       if (e.total === 1) return `Esta encuesta estimó un apoyo de ${pct(d.sims[0])} y ${d.rechazan ? "se rechaza" : "no se rechaza"} H\u2080. ${d.nula === Boolean(d.rechazan) ? `Es un error tipo\u00a0${d.nula ? "I" : "II"}` : "Es la decisión correcta"}, porque el apoyo real es de ${pct(e.h1, 0)}. En una investigación real ese valor no se conoce.`;

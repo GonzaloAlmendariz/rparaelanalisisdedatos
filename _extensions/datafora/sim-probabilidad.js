@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 5 (probabilidad)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, pctLimite, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, quieta, trazos, tinte, intervalos, apunte } = window.Datafora;
 
   // Ley de los grandes números ------------------------------------------------------
@@ -374,7 +374,7 @@
         s += capa(1, area(f, sx, sy, A, B, C.magenta, 0.45));
         if (def.referencia) {
           s += camino(curva((x) => E.dnorm(x), sx, sy), C.tinta2, 1.5, 'stroke-dasharray="4 4"');
-          s += texto(x1, y0 + 6, "Línea punteada: normal estándar", "end");
+          s += this.compacto ? texto(x1, y0 + 22, "Punteada: normal", "end") : texto(x1, y0 + 6, "Línea punteada: normal estándar", "end");
         }
         s += camino(curva(f, sx, sy, mn, mezcla(mn, mx, guiado ? Math.max(0.002, tramo(av, 0, 0.95)) : 1), 500), C.tinta, 2) + ejeX(sx, y1, def.eje);
         s += capa(p(2), [e.a, e.b].map((v) => linea(sx(v), y1, sx(v), sy(Math.min(f(v), sy.dominio[1])), C.magenta, 1.5) + (guiado ? "" : tirador(sx(v), y1, C.magenta))).join(""));
@@ -507,7 +507,7 @@
       mueve(e, g, x) { e.x = Math.round(Math.max(0, Math.min(100, g.sx.inversa(x)))); },
     },
     nota: (e) => (e.zona === "x" ? "La línea del puntaje se puede arrastrar." : ""),
-    cifras: (e, d) => [[e.zona === "x" ? "Área a la izquierda" : "Área", pct(d.p), C.magenta],
+    cifras: (e, d) => [[e.zona === "x" ? "Área a la izquierda" : "Área", pctLimite(d.p), C.magenta],
       ...(e.zona === "x" ? [["Valor z", num(d.z, 2)]] : [["Desde", num(d.a)], ["Hasta", num(d.b)]])],
     lectura(e, d) {
       if (e.zona !== "x") return `El ${pct(d.p)} de los puntajes está entre ${num(d.a)} y ${num(d.b)}. El porcentaje no cambia con otra media o desviación estándar.`;
@@ -522,8 +522,6 @@
   // Las cuatro funciones de una distribución, con las alturas del capítulo ----------------------------
   const DESDE_CM = 130, HASTA_CM = 220, cm = (v, d = 0) => `${num(v, d)}\u00a0cm`;
 
-  // Una probabilidad que se redondearía a 0 o a 100 % se escribe con su límite
-  const corta = (v) => (v < 0.00005 ? "&lt; 0.01\u00a0%" : v > 0.99995 ? "&gt; 99.99\u00a0%" : pct(v, 2));
   SIMS["funciones-probabilidad"] = {
     estado: { fn: "p", x: 180, p: 0.9, m: 175, s: 10, n: 50, semilla: 4 },
     controles: [
@@ -590,14 +588,14 @@
     },
     nota: (e) => (e.fn === "q" ? "" : "La línea de la altura se puede arrastrar."),
     leyenda: (e) => (e.fn === "r" ? [[C.azul, "Valores generados"], [C.tinta, "Distribución normal", "solid"]] : []),
-    cifras: (e, d) => e.fn === "d" ? [[`Densidad en ${cm(d.x, Number.isInteger(d.x) ? 0 : 1)}`, num(d.densidad, 3), C.magenta], ["Densidad en la media", num(d.enMedia, 3)], ["Probabilidad en 1\u00a0cm", pct(d.franja, 2)]]
-      : e.fn === "p" ? [["Esa altura o menos", corta(d.p), C.magenta], ["Más de esa altura", corta(1 - d.p)]]
+    cifras: (e, d) => e.fn === "d" ? [[`Densidad en ${cm(d.x, Number.isInteger(d.x) ? 0 : 1)}`, d.densidad < 0.0005 ? "&lt; 0.001" : num(d.densidad, 3), C.magenta], ["Densidad en la media", num(d.enMedia, 3)], ["Probabilidad en 1\u00a0cm", pctLimite(d.franja, 2)]]
+      : e.fn === "p" ? [["Esa altura o menos", pctLimite(d.p, 2), C.magenta], ["Más de esa altura", pctLimite(1 - d.p, 2)]]
         : e.fn === "q" ? [["Altura", cm(d.x, 2), C.magenta], ["Esa altura o menos", pct(d.p, 0)]]
-          : [["Valores hasta esa altura", `${d.hasta} de ${e.n}`, C.azul], ["Porcentaje", pct(d.hasta / e.n, 1)], ["Probabilidad", corta(d.p), C.magenta]],
+          : [["Valores hasta esa altura", `${d.hasta} de ${e.n}`, C.azul], ["Porcentaje", pct(d.hasta / e.n, 1)], ["Probabilidad", pctLimite(d.p, 2), C.magenta]],
     lectura(e, d) {
       const x = cm(d.x, Number.isInteger(d.x) ? 0 : 1);
-      if (e.fn === "d") return `La densidad en ${x} es ${num(d.densidad, 3)}. No es la probabilidad de medir exactamente ${x}, que en una variable continua es 0. Entre ${num(d.x - 0.5, 1)} y ${num(d.x + 0.5, 1)}\u00a0cm está el ${pct(d.franja, 2)} de los hombres.`;
       const parte = (v) => (v < 0.00005 ? "menos del 0.01\u00a0%" : v > 0.99995 ? "más del 99.99\u00a0%" : `el ${pct(v, 2)}`);
+      if (e.fn === "d") return `La densidad en ${x} es ${d.densidad < 0.0005 ? "menor que 0.001" : num(d.densidad, 3)}. No es la probabilidad de medir exactamente ${x}, que en una variable continua es 0. Entre ${num(d.x - 0.5, 1)} y ${num(d.x + 0.5, 1)}\u00a0cm está ${parte(d.franja)} de los hombres.`;
       if (e.fn === "p") return `${parte(d.p).replace(/^./, (l) => l.toUpperCase())} de los hombres mide ${x} o menos y ${parte(1 - d.p)} mide más.`;
       if (e.fn === "q") return `El ${pct(d.p, 0)} de los hombres mide ${cm(d.x, 2)} o menos. Si esa altura se usa en pnorm(), se obtiene otra vez ${num(d.p, 2)}.`;
       return `De ${e.n} valores generados, ${d.hasta} ${d.hasta === 1 ? "es" : "son"} de ${x} o menos: el ${pct(d.hasta / e.n, 1)}. La probabilidad acumulada es ${parte(d.p).replace("menos del", "menor que").replace("más del", "mayor que").replace(/^el /, "")}. ${e.n < 500 ? "Con más valores, los dos porcentajes suelen parecerse más." : "Con tantos valores, la diferencia suele ser pequeña."}`;
