@@ -529,9 +529,18 @@ Al comparar estudiantes del mismo grupo de edad, población y ritmo de aprendiza
 
 ### Sobredispersión
 
-La distribución de Poisson impone una condición muy exigente: **la varianza debe ser igual a la media**. Vuelve a la primera tabla. La media de las mujeres es 15.2 días y su varianza, 253.8. En los hombres, 18.0 y 276.7. No se parecen en nada.
+La distribución de Poisson impone una condición muy exigente: **entre personas con las mismas características, la varianza debe ser igual a la media**. Vuelve a la primera tabla. La media de las mujeres es 15.2 días y su varianza, 253.8. En los hombres, 18.0 y 276.7. No se parecen en nada.
 
 Cuando la varianza es mucho mayor que la media hay **sobredispersión**. Es lo habitual con personas, porque algunas se ausentan mucho y otras casi nunca por razones que no están en la base. El modelo de Poisson no lo sabe, cree que los datos varían poco y calcula errores estándar demasiado pequeños.
+
+La tabla solo separa a los estudiantes por sexo. Para tomar en cuenta todas las variables del modelo se usan sus residuos: se suman los residuos de Pearson al cuadrado y se dividen entre los grados de libertad. **Si la condición se cumple, el resultado es cercano a 1.**
+
+```{r}
+sum(residuals(modelo_poisson, type = "pearson")^2) / 
+  df.residual(modelo_poisson)
+```
+
+Es 13.2. La variación que queda es trece veces la que admite el modelo.
 
 ```{r}
 #| label: fig-ausencias
@@ -558,7 +567,7 @@ bind_rows("Poisson" = tidy(modelo_poisson, exponentiate = TRUE,
   select(modelo, estimate, conf.low, conf.high, p.value)
 ```
 
-Con la misma pregunta y los mismos datos, la razón de tasas es ahora 1.09, con un intervalo de 0.79 a 1.50 y un valor p de 0.607. **La diferencia entre hombres y mujeres que parecía segura no se distingue del azar.** Ningún mensaje de R avisó del problema en el primer modelo. Lo encontramos porque comparamos la varianza con la media, y esa comparación debe hacerse antes de interpretar cualquier regresión de Poisson.
+Con la misma pregunta y los mismos datos, la razón de tasas es ahora 1.09, con un intervalo de 0.79 a 1.50 y un valor p de 0.607. **La diferencia entre hombres y mujeres que parecía segura no se distingue del azar.** Ningún mensaje de R avisó del problema en el primer modelo. Lo encontramos porque comparamos la varianza con la media, y esa comprobación debe hacerse antes de interpretar cualquier regresión de Poisson. En el modelo nuevo, el mismo cálculo con los residuos da 0.99.
 
 Un último detalle. Si los casos se observaron durante tiempos distintos o en poblaciones de distinto tamaño, los conteos no son comparables. Un distrito de 200 000 habitantes tendrá más denuncias que uno de 5000 aunque sea más seguro. En ese caso se añade a la fórmula `offset(log(habitantes))`, y el modelo pasa a comparar denuncias por habitante.
 
@@ -625,7 +634,7 @@ Acierta en el 95.0% de los casos. Flor está a punto de anotarlo como una buena 
 
 > En 2023, la confianza en el Congreso era muy baja en todos los grupos analizados. Era más frecuente entre quienes estaban más satisfechos con la democracia y entre quienes evaluaban mejor la economía, al comparar personas del mismo sexo y edad. Como solo 59 personas de la muestra confiaban en él, los intervalos son amplios. Los resultados muestran asociaciones y no permiten establecer sus causas.
 
-El resultado coincide con el del índice de nueve instituciones. Llegar a la misma conclusión con dos variables respuesta y dos modelos distintos hace que Flor confíe más en ella.
+El resultado coincide con el del índice de nueve instituciones. Llegar a la misma conclusión con dos variables respuesta y dos modelos distintos indica que no depende de cómo se midió la confianza. No es una confirmación independiente, porque las dos veces respondieron las mismas personas.
 
 ## Resumen del capítulo
 
@@ -637,7 +646,7 @@ Los coeficientes se estiman por **máxima verosimilitud**. Para evaluar el model
 
 Cuando la respuesta tiene más de dos categorías ordenadas, la **regresión logística ordinal** analiza todos los cortes a la vez y supone que las razones de odds son las mismas en cada uno. Ese supuesto se revisa ajustando una regresión por corte y comparando los porcentajes estimados con los observados.
 
-Para los conteos se usan la **regresión de Poisson** y la **binomial negativa**, que estiman razones de tasas. La primera supone que la varianza es igual a la media. Cuando no lo es, sus intervalos son demasiado estrechos y corresponde la segunda.
+Para los conteos se usan la **regresión de Poisson** y la **binomial negativa**, que estiman razones de tasas. La primera supone que la varianza es igual a la media. Cuando es mayor, sus intervalos son demasiado estrechos y corresponde la segunda.
 
 ## Ejercicios
 
