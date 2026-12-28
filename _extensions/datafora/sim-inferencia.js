@@ -360,7 +360,7 @@
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1)), chico = this.compacto;
       const x0 = 12, x1 = W - 12, y0 = chico ? 58 : 66, y1 = chico ? 158 : 214, yi = y1 + (chico ? 34 : 40), ye = yi + (chico ? 30 : 34), sx = escala(...INDICE, x0, x1);
-      const f = (x) => E.dt((x - e.h0) / d.ee, d.gl), sy = escala(0, f(e.h0) * 1.02, y1, y0), xh = sx(e.h0), xm = sx(e.media), color = d.rechaza ? C.magenta : C.azul;
+      const f = (x) => E.dt((x - e.h0) / d.ee, d.gl), sy = escala(0, f(e.h0) * 1.02, y1, y0), xh = sx(e.h0), xm = sx(e.media), color = C.azul;
       const [a, b] = [e.h0 - d.margen, e.h0 + d.margen];
       let s = capa(p(0), area(f, sx, sy, ...INDICE, C.gris, 0.35)) + capa(p(1), area(f, sx, sy, INDICE[0], a, C.magenta, 0.8) + area(f, sx, sy, b, INDICE[1], C.magenta, 0.8) +
         barra(sx(INDICE[0]), y1, sx(a) - sx(INDICE[0]), 5, C.magenta) + barra(sx(b), y1, sx(INDICE[1]) - sx(b), 5, C.magenta));
@@ -381,7 +381,7 @@
           [borde - lado * 2, y0 + 44], [sx(izq ? d.li : d.ls) + lado * 4, yi - 9], { ancla: izq ? "start" : "end", curva: izq ? 0.2 : -0.2 });
       }
       this.g = { sx };
-      return { alto: ye + 42, svg: s };
+      return { alto: ye + 47, svg: s };
     },
     arrastre: {
       empieza(e, g, x) {
@@ -392,7 +392,7 @@
       mueve(e, g, x) { e[this.g?.cual ?? g.cual] = Math.round(100 * Math.max(1.7, Math.min(2.3, g.sx.inversa(x)))) / 100; },
     },
     nota: () => "La media de la muestra y el valor de H\u2080 se pueden arrastrar.",
-    leyenda(e) { return [[C.gris, "Medias posibles si H\u2080 es cierta"], [C.magenta, "Zona de rechazo"], [this.calcular(e).rechaza ? C.magenta : C.azul, `Intervalo de confianza de ${pct(e.conf, 0)}`, "solid"]]; },
+    leyenda: (e) => [[C.gris, "Medias posibles si H\u2080 es cierta"], [C.magenta, "Zona de rechazo"], [C.azul, `Intervalo de confianza de ${pct(e.conf, 0)}`, "solid"]],
     cifras: (e, d) => [["Estadístico <i>t</i>", num(d.t, 2)], ["Valor p", valorP(d.p), d.rechaza ? C.magenta : undefined], ["Intervalo", `${num(d.li, 2)} a ${num(d.ls, 2)}`]],
     lectura(e, d) {
       const base = `Con ${pct(e.conf, 0)} de confianza, el intervalo va de ${num(d.li, 2)} a ${num(d.ls, 2)}`;
