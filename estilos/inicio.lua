@@ -50,7 +50,7 @@ local function portada(primero)
   return html(string.format([[
 <header class="portada">
   <div class="portada-texto">
-    <h1>R para el análisis de datos</h1>
+    <h1>R para el análisis de&nbsp;datos</h1>
     <p class="portada-autor"><a href="https://gonzaloalmendariz.github.io/ladatafora/">Gonzalo Almendariz Villanueva</a></p>
     <p class="portada-arte">Ilustraciones de Rafaela Prado</p>
     <p class="portada-tema">Libro de acceso libre sobre estadística y programación en R para ciencias sociales, desde los fundamentos hasta la regresión.</p>
