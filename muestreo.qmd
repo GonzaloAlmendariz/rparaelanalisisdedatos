@@ -15,7 +15,7 @@ source("estilos/muestreo.R")
 
 # Muestreo
 
-Flor ya tiene una estimación: el 5.0% de los peruanos confiaba en el Congreso en 2023, con un intervalo de confianza de 3.8% a 6.3%. Antes de escribirla en su informe, vuelve a leer la fórmula que usó y encuentra una condición que había pasado por alto. El cálculo supone que las 1194 personas se eligieron al azar, una por una, de una lista de todo el país. ¿Alguien tiene una lista así? ¿Y cómo hace una encuestadora para visitar a personas repartidas por todo el territorio?
+El informe de Flor está casi listo. Dice que el 5.0% de los peruanos confiaba en el Congreso en 2023, con un intervalo de confianza de 3.8% a 6.3%. Antes de entregarlo, vuelve a leer la fórmula con la que calculó ese intervalo y encuentra una condición que había pasado por alto. El cálculo supone que las 1194 personas se eligieron al azar, una por una, de una lista de todo el país. ¿Alguien tiene una lista así? ¿Y cómo hace una encuestadora para visitar a personas repartidas por todo el territorio?
 
 En el capítulo 1 conocimos los tipos de muestreo y cuándo conviene cada uno. Ahora que sabemos qué es un error estándar y un intervalo de confianza, podemos hacernos preguntas más interesantes: **cuánta precisión se gana o se pierde con cada método, qué son esos ponderadores que traen las bases de datos y cómo se analiza una encuesta que no se hizo con una muestra aleatoria simple**. Casi todas las encuestas grandes están en ese último caso.
 
