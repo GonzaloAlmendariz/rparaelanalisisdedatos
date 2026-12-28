@@ -329,6 +329,19 @@ for (const n of [2, 4, 10, 40]) for (const semilla of [1, 7]) {
   probar(`${x}var(x)`, d.conN1); probar(`${x}mean((x - mean(x))^2)`, d.conN); probar(`${x}sum((x - 170)^2)`, d.real);
   if (Math.abs(d.promN1 - 100) > 2.5) throw new Error(`división entre n - 1: promedio ${d.promN1} con ${n} personas`);
 }
+// Revisión repetida: el valor p de cada revisión y la tabla del error tipo I, simulada otra vez con margen por el azar
+for (const semilla of [1, 6]) {
+  const d = calcular("revision-repetida", { cada: 50, semilla });
+  for (const n of d.miradas) probar(`t.test(c(${d.datos.slice(0, n)}))$p.value`, d.en(n));
+}
+for (const cada of [0, 50, 20, 10]) for (const max of [100, 300, 500]) {
+  const u = E.azar(7 + cada + max), d = calcular("revision-repetida", { cada, max }), criticos = d.miradas.map((n) => E.qt(0.975, n - 1)); let total = 0;
+  for (let i = 0; i < 6000; i++) {
+    let s = 0, c = 0, j = 0;
+    for (let n = 1; n <= max; n++) { const x = E.rnorm(u); s += x; c += x * x; if (n === d.miradas[j]) { if (Math.abs(s / n) / Math.sqrt((c - s * s / n) / (n - 1) / n) > criticos[j]) { total++; break; } j++; } }
+  }
+  if (Math.abs(total / 6000 - d.error) > 0.02) throw new Error(`revisión repetida: ${total / 6000} con revisiones cada ${cada} y ${max} participantes`);
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);
