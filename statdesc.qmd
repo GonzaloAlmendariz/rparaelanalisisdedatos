@@ -55,7 +55,7 @@ Se generan resúmenes numéricos a partir de variables cuantitativas, ya sean co
 
 -   **Medidas de posición:** Ubican un valor dentro del conjunto de datos en función de su orden
 
--   **Medidas de forma:** Caracterizan la estructura de la distribución en términos de simetría (asimetría) y concentración (curtosis).
+-   **Medidas de forma:** Caracterizan la estructura de la distribución en términos de simetría (asimetría) y de valores extremos (curtosis).
 
 ### Medidas de tendencia central
 
@@ -438,7 +438,7 @@ fig_rango_iqr()
 
 ### Medidas de forma de la distribución
 
-Las medidas de forma de la distribución nos permiten describir la simetría y el apuntamiento de la distribución de los datos, lo que nos da información adicional sobre la estructura de los datos más allá de la tendencia central y la dispersión.
+Las medidas de forma de la distribución nos permiten describir la simetría de la distribución de los datos y el peso de sus colas, lo que nos da información adicional sobre la estructura de los datos más allá de la tendencia central y la dispersión.
 
 **Asimetría (Skewness)**
 
@@ -500,7 +500,7 @@ ggplot(curvas, aes(x, y)) +
   labs(x = "Valores de la variable", colour = NULL)
 ```
 
--   **Asimetría positiva (o hacia la derecha)**: La cola de la distribución es más larga a la derecha. Esto significa que hay más valores pequeños concentrados cerca de la media y algunos pocos valores grandes que están mucho más alejados, extendiendo la cola derecha. En este escenario, la media suele ser mayor que la mediana, ya que los valores extremos tiran la media hacia la derecha.
+-   **Asimetría positiva (o hacia la derecha)**: La cola de la distribución es más larga a la derecha. Esto significa que hay más valores pequeños concentrados cerca de la media y algunos pocos valores grandes que están mucho más alejados, extendiendo la cola derecha. En este escenario, la media suele ser mayor que la mediana, ya que los valores extremos tiran la media hacia la derecha. Es una regla con excepciones, sobre todo en variables discretas con pocos valores posibles [@vonhippel2005mean].
 
 -   **Asimetría negativa (o hacia la izquierda)**: La cola de la distribución es más larga a la izquierda. Esto significa que hay más valores grandes cerca de la media y unos pocos valores muy pequeños que extienden la cola hacia la izquierda. En este tipo de distribución, la mediana suele ser mayor que la media.
 
@@ -529,7 +529,7 @@ gapminder_2007 %>%
 
 **Curtosis**
 
-La **curtosis** mide el apuntamiento de la distribución, es decir, qué tan concentrados o dispersos están los datos en torno a la media. Se utiliza para describir la forma de la distribución, en particular, la presencia de valores extremos en las colas. La curtosis estándar de una distribución normal es 3, lo que se considera "curtosis mesocúrtica". Las distribuciones pueden tener mayor o menor curtosis, lo que sugiere diferencias en la concentración de los datos y en la presencia de valores extremos.
+La **curtosis** describe las colas de la distribución, es decir, qué tan frecuentes y alejados son los valores extremos. En muchos textos se presenta como una medida del apuntamiento o de qué tan alto es el pico, pero su valor dice muy poco sobre el pico y depende casi por completo de las colas [@westfall2014kurtosis]. La curtosis estándar de una distribución normal es 3, lo que se considera "curtosis mesocúrtica". Las distribuciones pueden tener mayor o menor curtosis, lo que indica diferencias en la presencia de valores extremos.
 
 ```{r}
 #| label: fig-curtosis
@@ -557,11 +557,11 @@ ggplot(datos, aes(x, y, colour = curtosis)) +
         legend.justification = c(1, 1), legend.direction = "vertical")
 ```
 
--   **Curtosis alta (leptocúrtica)**: En una distribución con alta curtosis, los datos están muy concentrados alrededor de la media, lo que genera un pico más alto y colas más largas. Esto sugiere que hay una mayor probabilidad de que los datos contengan valores extremos, tanto bajos como altos. Por ejemplo, en una distribución de ingresos, si observamos una alta curtosis, significa que hay muchas personas con ingresos muy similares, pero también existen algunos individuos con ingresos extremadamente altos o bajos.
+-   **Curtosis alta (leptocúrtica)**: En una distribución con alta curtosis, las colas son más pesadas que las de una normal. Esto indica que hay una mayor probabilidad de que los datos contengan valores extremos, bajos, altos o ambos. En la figura, esa distribución tiene también un pico más alto, pero no siempre es así. Por ejemplo, en una distribución de ingresos, si observamos una alta curtosis, significa que existen algunos individuos con ingresos muy alejados de los del resto.
 
--   **Curtosis baja (platicúrtica)**: En una distribución con baja curtosis, los datos están más dispersos y distribuidos de manera uniforme, lo que produce una distribución más plana y con colas cortas. Esto sugiere que hay menos valores extremos y que los datos están más uniformemente repartidos alrededor de la media. Un ejemplo podría ser una distribución de alturas en una población donde la mayoría de los individuos tienen estaturas similares, sin grandes desviaciones.
+-   **Curtosis baja (platicúrtica)**: En una distribución con baja curtosis, las colas son cortas y hay menos valores extremos que en una normal. Un ejemplo es el resultado de lanzar un dado muchas veces: los valores se reparten entre 1 y 6, y ninguno puede quedar muy lejos de los demás.
 
--   **Curtosis normal (mesocúrtica)**: La distribución normal tiene una curtosis de 3, lo que indica una forma estándar con una cantidad moderada de valores concentrados alrededor de la media y colas de longitud moderada. Este es el punto de referencia con el cual se comparan las distribuciones más apuntadas o más planas.
+-   **Curtosis normal (mesocúrtica)**: La distribución normal tiene una curtosis de 3, lo que indica una cantidad moderada de valores extremos. Este es el punto de referencia con el cual se comparan las demás distribuciones.
 
 Podemos calcular la curtosis en R usando también la función `kurtosis()` del paquete `dlookr`:
 
@@ -569,7 +569,7 @@ Podemos calcular la curtosis en R usando también la función `kurtosis()` del p
 kurtosis(gapminder_2007$lifeExp)
 ```
 
-El valor de **curtosis** de `lifeExp` es **2.16** lo que indica que es **platicúrtica**, es decir, más **plana** que una distribución normal, con colas más cortas y menos valores extremos.
+El valor de **curtosis** de `lifeExp` es **2.16** lo que indica que es **platicúrtica**, es decir, con colas más cortas y menos valores extremos que una distribución normal.
 
 Ambas medidas de forma, asimetría y curtosis, nos ayudan a entender mejor la forma de la distribución y a identificar posibles anomalías o valores extremos que no serían evidentes solo con las medidas de tendencia central y dispersión.
 
@@ -701,7 +701,7 @@ gapminder_2007 %>%
 
 **Diagramas de caja (Boxplots):**
 
-El diagrama de caja es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
+El diagrama de caja, que difundió John Tukey [@tukey1977eda], es útil para resumir la distribución de los datos mostrando los cuartiles, la mediana y los valores atípicos.
 
 ```{r}
 #| label: fig-partes-caja
@@ -1019,7 +1019,7 @@ gapminder_2007 %>%
 
 **Diagramas de torta (Pie charts):**
 
-El diagrama de torta es otra forma común de representar variables categóricas. Aunque se usa con frecuencia, es importante tener en cuenta que este gráfico puede no ser tan eficaz cuando hay muchas categorías o cuando las diferencias entre las proporciones son mínimas. El propósito es mostrar las proporciones relativas de cada categoría dentro del total. En caso de usarlo, es importante saber que añadir etiquetas con los porcentajes en un diagrama de torta es necesario para mejorar la comprensión visual del gráfico.
+El diagrama de torta es otra forma común de representar variables categóricas. Aunque se usa con frecuencia, es importante tener en cuenta que este gráfico puede no ser tan eficaz cuando hay muchas categorías o cuando las diferencias entre las proporciones son mínimas. En los experimentos de @cleveland1984graphical, las personas compararon con más precisión las posiciones sobre una misma escala, como en un gráfico de barras, que los ángulos de una torta. El propósito es mostrar las proporciones relativas de cada categoría dentro del total. En caso de usarlo, es importante saber que añadir etiquetas con los porcentajes en un diagrama de torta es necesario para mejorar la comprensión visual del gráfico.
 
 ```{r}
 #| label: fig-torta
@@ -1079,7 +1079,7 @@ Existen formas más detalladas de reportar tanto variables categóricas como num
 
 Así como los gráficos de torta pueden no ser la mejor decisión al momento de comunicar nuestros datos o resultados, existen otros gráficos o estilos con los que se debería tener precaución. Por ejemplo:
 
-Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo dificultan la interpretación de los datos. Las distorsiones del espacio 3D y la perspectiva pueden hacer que las relaciones entre los puntos no sean claras, y la profundidad añadida puede confundir al espectador.
+Los gráficos 3D pueden ser visualmente atractivos para algunos, pero a menudo dificultan la interpretación de los datos. Las distorsiones del espacio 3D y la perspectiva pueden hacer que las relaciones entre los puntos no sean claras, y la profundidad añadida puede confundir al espectador. Los volúmenes están entre los elementos que peor estimamos a simple vista [@cleveland1984graphical].
 
 ```{r}
 #| label: fig-evitar-3d
@@ -1169,7 +1169,7 @@ La esperanza de vida en Oceanía es 1.5 veces la de África (80.7 y 54.8 años),
 
 ## Análisis exploratorio de datos
 
-El **EDA** (*Exploratory Data Analysis*) es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: el univariado y el bivariado.
+El **EDA** (*Exploratory Data Analysis*), que toma su nombre del libro de @tukey1977eda, es un proceso que integra de forma sistemática todo lo que hemos realizado previamente, como el cálculo de medidas de tendencia central, dispersión, asimetría, curtosis y la visualización de datos a través de gráficos. Es una forma estructurada de explorar los datos para detectar patrones, anomalías y relaciones importantes entre variables, combinando análisis numérico y visual. Tenemos que realizar dos tipos de análisis: el univariado y el bivariado.
 
 Vamos a recordar la estructura del conjunto de datos `gapminder_2007`
 
@@ -1201,7 +1201,7 @@ Esto genera una tabla con los siguientes valores:
 
 7.  **skewness**: La asimetría de la distribución de la variable (positiva o negativa).
 
-8.  **kurtosis**: La curtosis, que indica qué tan pronunciada o plana es la distribución. En esta función la distribución normal vale 0 y no 3, por eso para `lifeExp` verás -0.83 y no el 2.16 de antes.
+8.  **kurtosis**: La curtosis, que indica si hay más o menos valores extremos que en una distribución normal. En esta función la distribución normal vale 0 y no 3, por eso para `lifeExp` verás -0.83 y no el 2.16 de antes.
 
 9.  **percentiles** (p00, p01, ..., p100): Percentiles que indican el valor por debajo del cual cae un cierto porcentaje de las observaciones.
 

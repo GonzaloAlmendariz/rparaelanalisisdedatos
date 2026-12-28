@@ -212,7 +212,7 @@ Estos valores provienen de la **distribución normal estándar**, donde el área
 
 Cuando en lugar de una **proporción** estamos realizando inferencias sobre la **media poblacional**, la situación cambia ligeramente. Si conociéramos la **desviación estándar de la población**, podríamos seguir utilizando la distribución normal de la población para construir el intervalo de confianza. Sin embargo,recuerda que en la mayoría de los casos, no contamos con ella, por lo que debemos estimarla a partir de la muestra (5.7).
 
-Esta estimación introduce **incertidumbre adicional**, lo que nos obliga a usar la **distribución t de Student** en lugar de la normal. La distribución t es similar a la normal, pero tiene **colas más gruesas**, lo que refleja la mayor variabilidad esperada cuando trabajamos con la desviación estándar muestral ($s$) en lugar de la poblacional ($\sigma$).
+Esta estimación introduce **incertidumbre adicional**, lo que nos obliga a usar la **distribución t de Student** [@student1908mean] en lugar de la normal. La distribución t es similar a la normal, pero tiene **colas más gruesas**, lo que refleja la mayor variabilidad esperada cuando trabajamos con la desviación estándar muestral ($s$) en lugar de la poblacional ($\sigma$).
 
 La diferencia entre la distribución t y la normal es más notable en muestras pequeñas. A medida que el tamaño de la muestra aumenta, la estimación de la desviación estándar poblacional mejora, y la distribución t se aproxima cada vez más a la normal. Generalmente, cuando el tamaño muestral es mayor a **30 observaciones**, la diferencia entre ambas distribuciones es mínima.
 
@@ -477,7 +477,7 @@ $$\text{IC} = 1.872 \pm 1.96 \times 0.016 = 1.872 \pm 0.031 = [1.84, 1.90]$$
 
 **Interpretación del resultado**
 
-Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población, como en la simulación {{< datafora ref intervalos-confianza >}}.
+Flor escribe un primer borrador: "Hay un 95% de probabilidad de que la media de la población esté entre 1.84 y 1.90". La frase tiene un error. La media de la población es un valor fijo, y el intervalo que ya calculó la contiene o no la contiene. El 95% describe al método: si repitiéramos la encuesta muchas veces y calculáramos un intervalo con cada muestra, alrededor del 95% de esos intervalos contendría la media de la población, como en la simulación {{< datafora ref intervalos-confianza >}}. Es uno de los errores más frecuentes al interpretar un intervalo [@greenland2016statistical].
 
 Flor corrige su borrador: "Con un nivel de confianza del 95%, estimamos que el índice medio de confianza de la población está entre **1.84 y 1.90**". En la escala, ese rango queda por debajo de 2, el valor que corresponde a "poca" confianza.
 
@@ -918,13 +918,13 @@ La gráfica muestra la **distribución nula**, es decir, **cómo se distribuirí
 
 Las regiones sombreadas en magenta representan las **áreas de rechazo**, es decir, los valores extremos donde, si la media muestral cayera dentro de estos rangos, consideraríamos que hay suficiente evidencia para rechazar $H_0$. En nuestro ejemplo empiezan aproximadamente en **1.97 y 2.03**. La media observada está a unos ocho errores estándar del centro ($t = -8.01$), muy dentro de la región de rechazo.
 
-El valor p indica que la diferencia difícilmente se explica por el azar del muestreo, pero no indica si es grande. Para eso miramos la diferencia misma: 0.13 puntos en una escala que va de 1 a 4. Con 1163 personas, una diferencia pequeña también puede ser estadísticamente significativa, por lo que conviene reportar ambas cosas.
+El valor p indica que la diferencia difícilmente se explica por el azar del muestreo, pero no indica si es grande [@wasserstein2016asa]. Para eso miramos la diferencia misma: 0.13 puntos en una escala que va de 1 a 4. Con 1163 personas, una diferencia pequeña también puede ser estadísticamente significativa, por lo que conviene reportar ambas cosas.
 
 ### Contraste de hipótesis para una proporción
 
 Flor encuentra un antecedente. Según el informe del Latinobarómetro presentado en 2021, el 7% de los peruanos confiaba en el Congreso.[^ref-congreso] Se pregunta si la proporción de 2023 es distinta de ese valor.
 
-[^ref-congreso]: Dato recogido en la columna [La crisis política peruana: lo que nos dice Latinobarómetro](https://rpp.pe/columnistas/alonso_cardenas/la-crisis-politica-peruana-lo-que-nos-dice-latinobarometro-noticia-1365207), de RPP. Ese 7% también proviene de una muestra y tiene su propio margen de error. Aquí lo usamos como un valor de referencia fijo.
+[^ref-congreso]: Dato recogido en la columna [La crisis política peruana: lo que nos dice Latinobarómetro](https://rpp.pe/columnistas/alonso_cardenas/la-crisis-politica-peruana-lo-que-nos-dice-latinobarometro-noticia-1365207), de RPP. Las entrevistas de ese informe se hicieron entre octubre y diciembre de 2020, según [CNN en Español](https://cnnespanol.cnn.com/2021/10/08/latinobarometro-2021-uruguay-venezuela-apoyan-democracia-orix). El 7% también proviene de una muestra y tiene su propio margen de error. Aquí lo usamos como un valor de referencia fijo.
 
 **Planteamiento de hipótesis**
 
@@ -1295,7 +1295,9 @@ fig_supuestos()
 
 Cada individuo de la población tiene la misma probabilidad de ser seleccionado en la muestra y que las observaciones son independientes unas de otras, es decir, el valor de una observación no influye en el valor de las demás. Son dos cosas distintas: la selección al azar es la que evita el sesgo y nos acerca a una muestra representativa, mientras que la independencia es la que hace válidos los errores estándar. Si las observaciones dependen unas de otras, creeremos tener más información de la que tenemos, y las inferencias serán poco confiables. Es importante revisar cuidadosamente cómo se recolectaron los datos y verificar que no existan patrones obvios de dependencia entre las observaciones.
 
-Las encuestas nacionales suelen seleccionar a las personas por etapas, por ejemplo primero distritos y luego hogares. En este capítulo tratamos los datos del Latinobarómetro como una muestra aleatoria simple. Un análisis para publicación debería considerar el diseño de la encuesta, que puede ampliar los intervalos de confianza.
+Las encuestas nacionales suelen seleccionar a las personas por etapas, por ejemplo primero distritos y luego hogares. En su informe metodológico de 2013, el Latinobarómetro describe para el Perú tres etapas al azar (localidades, zonas y viviendas) y una última en la que la persona se elige según cuotas de sexo, edad y educación.[^ref-muestra] En este capítulo tratamos los datos como una muestra aleatoria simple. Un análisis para publicación debería considerar el diseño de la encuesta, que puede ampliar los intervalos de confianza.
+
+[^ref-muestra]: [Informe metodológico 2013](https://www.latinobarometro.org/documents/LAT-2013/informemetodologico-latinobarometro-2013.pdf) de la Corporación Latinobarómetro. Antes de publicar un análisis, revisa el informe de la edición que utilizas.
 
 **Tamaño suficiente de la muestra**
 
@@ -1305,7 +1307,7 @@ Recordarás que una muestra pequeña puede introducir una alta variabilidad en l
 
 Inferir sobre la media puede ser complicado en ciertos casos. Si recuerdas el capítulo de estadística descriptiva, la media no siempre es un valor robusto, especialmente cuando la distribución de los datos es asimétrica o presenta valores extremos. En distribuciones con colas pesadas o sesgo pronunciado, la media puede estar fuertemente influenciada por valores atípicos, lo que afecta la validez de los resultados inferenciales. Si bien el Teorema del Límite Central permite aproximar la distribución de los estadísticos a una normal bajo ciertas condiciones, asumir su aplicación sin verificar la naturaleza de los datos puede llevar a estimaciones sesgadas o poco representativas.
 
-Sin embargo, en la práctica, muchas variables no siguen una distribución normal exacta, lo que puede afectar la validez de los resultados si se aplican pruebas paramétricas sin verificar este supuesto. Para evaluar si los datos cumplen con la normalidad, utilizamos pruebas estadísticas como la **prueba de Shapiro-Wilk**, que nos permite detectar desviaciones significativas respecto a la distribución normal. Esta prueba se basa en la comparación de los datos observados con los valores esperados bajo normalidad y plantea las siguientes hipótesis:
+Sin embargo, en la práctica, muchas variables no siguen una distribución normal exacta, lo que puede afectar la validez de los resultados si se aplican pruebas paramétricas sin verificar este supuesto. Para evaluar si los datos cumplen con la normalidad, utilizamos pruebas estadísticas como la **prueba de Shapiro-Wilk** [@shapiro1965normality], que nos permite detectar desviaciones significativas respecto a la distribución normal. Esta prueba se basa en la comparación de los datos observados con los valores esperados bajo normalidad y plantea las siguientes hipótesis:
 
 -   **Hipótesis nula** ($H_0$): Los datos siguen una distribución normal.\
 -   **Hipótesis alternativa** ($H_1$): Los datos no siguen una distribución normal.
@@ -1315,7 +1317,7 @@ Si el valor p resultante de la prueba es menor que 0.05, se rechaza la hipótesi
 Pero, ¿eso basta para descartar la prueba t? No, porque la respuesta de Shapiro-Wilk depende mucho del tamaño de la muestra. Con diez personas puede no detectar una asimetría marcada, justo cuando la normalidad más importa. Con mil detecta desviaciones tan pequeñas que casi no afectan a la media. Por eso conviene mirar también cuántos casos tenemos y qué forma muestra el histograma:
 
 -   **Muestra pequeña** y datos muy asimétricos o con valores atípicos: suele ser preferible un método no paramétrico, que trabaja con el orden de los datos y es menos sensible a los valores extremos. Esto vale aunque Shapiro-Wilk no rechace la normalidad.
--   **Muestra grande**: la prueba t suele ser adecuada para la media, aunque Shapiro-Wilk la rechace. Queda por decidir si la media es la medida que nos interesa. En una distribución muy asimétrica, quizá la mediana describa mejor a la mayoría.
+-   **Muestra grande**: la prueba t suele ser adecuada para la media, aunque Shapiro-Wilk la rechace [@lumley2002normality]. Queda por decidir si la media es la medida que nos interesa. En una distribución muy asimétrica, quizá la mediana describa mejor a la mayoría.
 
 Flor aplica la prueba a su índice de confianza:
 
@@ -1325,7 +1327,7 @@ shapiro.test(confianza$indice)
 
 El valor p es menor que 0.05, por lo que se rechaza la hipótesis nula: el índice no sigue una distribución normal. El histograma ya lo sugería, porque las respuestas se concentran en los valores bajos y la cola se extiende hacia la derecha. En este caso, la prueba t sigue siendo adecuada para la media, ya que con 1163 personas el Teorema del Límite Central asegura que su distribución muestral sea aproximadamente normal. Además, en muestras grandes la prueba de Shapiro-Wilk detecta incluso desviaciones pequeñas, por lo que conviene leerla junto con el gráfico.
 
-Cuando los datos no son normales y la muestra es pequeña, una alternativa es utilizar una prueba no paramétrica. Las pruebas no paramétricas no asumen normalidad en la distribución de tu muestra y cada prueba tiene una versión no paramétrica (7.6). En el caso de una prueba para una media, la **prueba de los rangos con signo de Wilcoxon** en lugar de la **prueba t**.
+Cuando los datos no son normales y la muestra es pequeña, una alternativa es utilizar una prueba no paramétrica. Las pruebas no paramétricas no asumen normalidad en la distribución de tu muestra y cada prueba tiene una versión no paramétrica (7.6). En el caso de una prueba para una media, la **prueba de los rangos con signo de Wilcoxon** [@wilcoxon1945ranking] en lugar de la **prueba t**.
 
 Lo que evalúa es similar, pero sobre la mediana:
 

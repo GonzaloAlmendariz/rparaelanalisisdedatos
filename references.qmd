@@ -1,4 +1,16 @@
 # Bibliografía {.unnumbered}
 
+## Fuentes de los datos {.unnumbered .unlisted}
+
+El libro utiliza tres conjuntos de datos reales:
+
+-   **Gapminder** (`gapminder.csv`). Esperanza de vida, población y PIB per cápita de 142 países entre 1952 y 2007. Es el extracto que Jennifer Bryan preparó para el paquete `gapminder` de R [@gapminder], que se distribuye con licencia CC0.
+-   **Viviendas de Nueva Taipéi** (`taiwan_casas.csv`). Precio de 414 viviendas del distrito de Sindian, en Taiwán, de @yeh2018data, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). En la versión del libro, el precio por *ping* se convirtió a precio por metro cuadrado, la antigüedad se agrupó en tres categorías y se omitieron la fecha de venta y la ubicación.
+-   **Latinobarómetro 2023**. Respuestas de 1200 personas entrevistadas en el Perú [@latinobarometro2023datos]. La base no se incluye con los archivos del libro. Se descarga desde la página de la Corporación Latinobarómetro.
+
+Las bases `alturas.csv`, `datos_bienestar.csv`, `glosario.csv`, `rendimiento.csv` y `satisfaccion.csv` contienen datos simulados. Sirven para practicar, y sus resultados no describen a una población real.
+
+## Referencias {.unnumbered .unlisted}
+
 ::: {#refs}
 :::

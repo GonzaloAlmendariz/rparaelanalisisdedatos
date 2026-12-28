@@ -669,13 +669,13 @@ Hay varias situaciones que suelen describirse bajo una distribución normal, deb
 
 -   **Altura de personas en una población**: En una muestra grande de personas, la altura suele distribuirse normalmente. La mayoría de las personas estarán cerca de la altura promedio, con pocas personas siendo extremadamente altas o bajas.
 
--   **Puntajes de exámenes**: En pruebas como exámenes de admisión, los puntajes suelen seguir una distribución normal, con la mayoría de los estudiantes obteniendo puntajes cercanos al promedio y menos estudiantes con puntajes muy altos o muy bajos.
+-   **Puntajes de exámenes**: En pruebas como exámenes de admisión, los puntajes suelen describirse con una distribución normal, con la mayoría de los estudiantes obteniendo puntajes cercanos al promedio y menos estudiantes con puntajes muy altos o muy bajos. Es una aproximación que conviene comprobar: @micceri1989unicorn revisó 440 distribuciones de pruebas de rendimiento y psicológicas, y ninguna era exactamente normal.
 
 -   **Peso de frutas y verduras**: En un lote grande de frutas o verduras (por ejemplo, manzanas), el peso de cada pieza tiende a distribuirse normalmente debido a las variaciones naturales en el crecimiento de los alimentos.
 
 -   **Peso de productos producidos en masa**: En una fábrica, el peso de productos como latas de refresco o paquetes de alimentos tiende a seguir una distribución normal debido a pequeñas variaciones en el proceso de producción.
 
--   **Temperatura corporal**: La temperatura corporal humana (aproximadamente 37°C) en una población sana sigue una distribución aproximadamente normal, con la mayoría de los individuos cercanos a la media y menos en los valores extremos.
+-   **Temperatura corporal**: La temperatura corporal humana en una población sana sigue una distribución aproximadamente normal, con la mayoría de los individuos cercanos a la media y menos en los valores extremos. La media, según una revisión de 36 estudios, es de unos 36.6 °C [@geneva2019temperature].
 
 Podemos representarla de forma gráfica:
 
@@ -1324,7 +1324,7 @@ fig_medias(medias_muestrales, 0.2) +
 
 ## Teorema del límite central
 
-Exacto, lo que estamos observando es un resultado matemático conocido como el **Teorema del Límite Central** (TLC). Este teorema afirma que, si tomamos muestras suficientemente grandes de una población, la distribución de sus medias tenderá a ser aproximadamente normal, independientemente de la forma de la distribución original de los datos.
+Exacto, lo que estamos observando es un resultado matemático conocido como el **Teorema del Límite Central** (TLC). Este teorema afirma que, si tomamos muestras suficientemente grandes de una población, la distribución de sus medias tenderá a ser aproximadamente normal, independientemente de la forma de la distribución original de los datos. Para que se cumpla, las observaciones deben ser independientes y la población debe tener una varianza finita, algo que ocurre en casi todas las variables que usamos en ciencias sociales.
 
 Aquí es donde el TLC es especialmente valioso. En la práctica, los datos de una población pueden tener cualquier forma: podrían ser altamente asimétricos, como los ingresos de una población, donde la mayoría de las personas tiene ingresos bajos y unos pocos tienen ingresos muy altos. También podríamos encontrarnos con distribuciones con múltiples picos o incluso distribuciones muy sesgadas en una dirección. Sin embargo, el TLC nos asegura que, **aunque la forma original de los datos sea irregular o no normal, la distribución de las medias de muchas muestras grandes se aproximará a una distribución normal**.
 

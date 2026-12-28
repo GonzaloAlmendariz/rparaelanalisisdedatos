@@ -3,6 +3,7 @@ project:
   output-dir: docs
 
 lang: es
+csl: estilos/referencias.csl
 
 book:
   title: "R para el análisis de datos"

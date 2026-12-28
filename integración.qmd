@@ -37,7 +37,7 @@ Este capítulo es extenso, ya que cubre una amplia gama de conceptos fundamental
 
 ## Data.frames
 
-Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
+Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). A los datos que siguen esta organización se les llama **datos ordenados** (*tidy data*) [@wickham2014tidy]. En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
 
 ```{r}
 #| label: fig-observacion-ciudades
@@ -147,7 +147,7 @@ lienzo(5.2) +
   flecha(7.8, 2.4, 8.14, 2.4)
 ```
 
-El esquema ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
+El esquema, adaptado del que proponen @wickham2023r4ds, ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
 
 El flujo de trabajo incluye las siguientes etapas principales:
 
@@ -155,7 +155,7 @@ El flujo de trabajo incluye las siguientes etapas principales:
 
 El primer paso en el flujo de trabajo es **importar los datos desde fuentes externas** al entorno de R. En las ciencias sociales, los investigadores suelen trabajar con bases de datos provenientes de encuestas, experimentos o datos recolectados en plataformas como hojas de cálculo de Excel, herramientas de encuestas en línea o programas de análisis estadístico como SPSS o Stata. Aunque R incluye funciones base (viene por defecto y no necesitan cargar algún paquete) para la importación de datos, como `read.csv()`, en este capítulo nos enfocaremos en los paquetes especializados como **`readr`**, **`readxl`** y **`haven`**, que son más actuales y generan **`tibbles`**, una versión mejorada de los `data.frames`.
 
-Un ejemplo interesante es el caso de la **Encuesta Nacional de Hogares (Enaho)**, cuyos datos son publicados por las instituciones encargadas en diferentes formatos: **CSV**, **Stata (.dta)** y **SPSS (.sav)**. Esto demuestra cómo una misma base de datos puede estar disponible en múltiples formatos para adaptarse a las herramientas utilizadas por distintos analistas. Por ejemplo, un investigador que utiliza Excel podría optar por trabajar con el formato CSV, mientras que alguien que trabaja con Stata o SPSS puede preferir los archivos nativos de esos programas.
+Un ejemplo interesante es el caso de la **Encuesta Nacional de Hogares (Enaho)**, cuyos datos publica el Instituto Nacional de Estadística e Informática (INEI) en diferentes formatos: **CSV**, **Stata (.dta)** y **SPSS (.sav)**. Esto demuestra cómo una misma base de datos puede estar disponible en múltiples formatos para adaptarse a las herramientas utilizadas por distintos analistas. Por ejemplo, un investigador que utiliza Excel podría optar por trabajar con el formato CSV, mientras que alguien que trabaja con Stata o SPSS puede preferir los archivos nativos de esos programas.
 
 ### Importación
 
@@ -416,7 +416,7 @@ encuesta_sin_na
 
 Aunque eliminar valores faltantes puede ser un enfoque válido en algunos casos, no siempre es ideal. Si eliminamos demasiadas filas, podemos perder una cantidad significativa de información. La alternativa es **imputar** los valores faltantes, es decir, reemplazarlos con un valor estimado. La forma más simple usa el **promedio** en las variables numéricas y la **moda**, el valor más frecuente, en las categóricas.
 
-Pero, ¿cuál de las dos opciones conviene? Depende de por qué faltan los datos. Si se perdieron por azar, por ejemplo porque se dañaron algunos cuestionarios, las personas que quedan se parecen a las que faltan, y eliminar unas pocas filas casi no cambia los resultados. Si las personas con ingresos altos prefieren no declararlos, las respuestas disponibles provienen sobre todo de quienes ganan menos. El promedio calculado será más bajo que el real, y ese problema continúa tanto si eliminamos las filas como si las completamos con ese mismo promedio.
+Pero, ¿cuál de las dos opciones conviene? Depende de por qué faltan los datos [@rubin1976missing]. Si se perdieron por azar, por ejemplo porque se dañaron algunos cuestionarios, las personas que quedan se parecen a las que faltan, y eliminar unas pocas filas casi no cambia los resultados. Si las personas con ingresos altos prefieren no declararlos, las respuestas disponibles provienen sobre todo de quienes ganan menos. El promedio calculado será más bajo que el real, y ese problema continúa tanto si eliminamos las filas como si las completamos con ese mismo promedio.
 
 Reemplazar por el promedio tiene además otra consecuencia. Veámosla con los ingresos de siete personas, dos de las cuales no respondieron. La función `replace_na()` de **tidyr** reemplaza los `NA` por el valor que le indiquemos:
 
@@ -442,7 +442,7 @@ Cuando faltan sobre todo los ingresos altos, la media obtenida es de 2118 soles 
 
 La tercera opción, *Regresión*, estima cada ingreso a partir de los años de educación, con una técnica que veremos en el capítulo 8. Con los datos iniciales la media sube a 2296, así que corrige solo una parte. **Lo que conviene hacer depende del motivo por el que faltan los datos**, y en una encuesta real ese motivo no se conoce con seguridad.
 
-Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la **imputación múltiple** del paquete `mice`, que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.
+Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la **imputación múltiple** del paquete `mice` [@vanbuuren2011mice], que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.
 
 Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.
 
@@ -498,7 +498,7 @@ Mostramos
 datos_problema
 ```
 
-Para los siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjunto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años.
+Para los siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjunto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años. Es un extracto de los datos de la fundación Gapminder, preparado por Jennifer Bryan para el paquete de R del mismo nombre [@gapminder].
 
 Puedes descargar el conjunto de datos desde la Datáfora o en el siguiente enlace y guardarlo en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
 
@@ -514,7 +514,7 @@ gapminder = read_csv('datos/gapminder.csv')
 head(gapminder)
 ```
 
-Otra opción es instalar y cargar el paquete llamado `gapminder` [@gapminder], que contiene el mismo conjunto de datos:
+Otra opción es instalar y cargar el paquete llamado `gapminder`, que contiene el mismo conjunto de datos:
 
 ```{r}
 # Cargar el paquete
@@ -1060,7 +1060,7 @@ library(ggplot2)
 
 ### Fundamentos de ggplot2
 
-La creación de gráficos con `ggplot2` se basa en la gramática de los gráficos (Grammar of Graphics). Esta gramática define una serie de componentes que forman parte de un gráfico:
+La creación de gráficos con `ggplot2` se basa en la gramática de los gráficos (Grammar of Graphics) [@wickham2010layered]. Esta gramática define una serie de componentes que forman parte de un gráfico:
 
 1.  **Datos**: El conjunto de datos que queremos visualizar.
 2.  **Estética**: La asignación de variables a aspectos visuales del gráfico, como posición, color, tamaño, etc.
