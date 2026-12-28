@@ -11,8 +11,8 @@ return { {
     if pagina and pagina.imagen then
       -- La dirección de la imagen va aquí y no en tema.scss, que está en otra carpeta
       quarto.doc.include_text("in-header", string.format(
-        '<style>#title-block-header { --fondo: %s; } #title-block-header::after { background-image: url("%s") !important; }</style>',
-        pagina.fondo, pagina.imagen))
+        '<style>#title-block-header { --fondo: %s; } #title-block-header::after { background-image: url("%s") !important; } @media (max-width: 767.98px) { #title-block-header::after { background-image: url("%s") !important; } }</style>',
+        pagina.fondo, pagina.imagen, (pagina.imagen:gsub("%.webp$", "-s.webp"))))
     end
   end
 } }
