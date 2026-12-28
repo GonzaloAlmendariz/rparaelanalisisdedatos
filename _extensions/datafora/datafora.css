@@ -362,6 +362,7 @@ main.content .datafora .df-reto-tipo, .datafora .df-reto-tipo { margin-bottom: 4
   .df-portada:not(.df-buscando) .df-grupo:is([data-cantidad="12"], [data-cantidad="17"]) .df-tarjeta { grid-column: span 3; }
   .df-portada:not(.df-buscando) .df-grupo[data-cantidad="17"] .df-tarjeta:nth-child(n + 9) { grid-column: span 4; }
 }
+.df-resumido .df-archivo { display: none; }
 /* Los controles son más bajos que el gráfico: el código completa su columna */
 @container (min-width: 700px) {
   .df-codigo-panel .df-hoja { flex: 0 0 auto; }

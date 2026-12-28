@@ -196,12 +196,15 @@
       // Un código algo más largo que el espacio se muestra entero. Uno mucho más largo se desplaza dentro de su hoja
       pre.style.maxHeight = "";
       pre.classList.remove("df-corrido");
+      codigo.classList.remove("df-resumido");
       ampliar.hidden = true;
       const largo = cabe && codigo.open && codigo.offsetHeight > espacio + (lugar === 3 ? 60 : 110);
       ampliar.hidden = !largo;
       ampliar.textContent = entero ? "Ver menos código" : "Ver todo el código";
       if (largo && !entero) {
         pre.classList.add("df-corrido");
+        // Sin lugar para todo, los datos del archivo también quedan para el código completo
+        codigo.classList.toggle("df-resumido", espacio - (codigo.offsetHeight - pre.offsetHeight) < 120);
         pre.style.maxHeight = `${Math.max(120, Math.round(espacio - (codigo.offsetHeight - pre.offsetHeight)))}px`;
       }
     };
