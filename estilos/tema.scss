@@ -201,6 +201,9 @@ mjx-container:not([display="true"]) { line-height: 0; }
   .navbar #quarto-search .atajo { display: none; }
   .navbar .nav-link, .navbar .nav-link.active { padding-inline: 8px; }
 }
+@media (min-width: 992px) and (max-width: 1119.98px) {
+  .navbar .navbar-title { padding-right: 3px; font-size: .92rem; white-space: nowrap; }
+}
 #quarto-search .aa-Form { outline: 0 !important; }
 #quarto-search .aa-Form:focus-within, .aa-DetachedFormContainer .aa-Form:focus-within { border-color: $magenta; box-shadow: 0 0 0 1px $magenta; }
 #quarto-search .aa-SubmitButton { height: 100%; min-height: 24px; }
