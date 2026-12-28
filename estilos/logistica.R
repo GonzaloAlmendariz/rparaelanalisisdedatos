@@ -154,3 +154,20 @@ fig_cortes <- function(respuesta) {
     coord_cartesian(xlim = c(-0.2, 1.02), ylim = c(0.65, 2.45), clip = "off") +
     theme_void()
 }
+
+# Conteos observados y conteos esperados con una distribución de Poisson
+fig_ausencias <- function(dias, ancho = 5) {
+  inicio <- seq(0, 80, ancho)
+  n <- length(dias)
+  observado <- as.vector(table(cut(dias, c(inicio, Inf), right = FALSE)))
+  esperado <- n * (ppois(c(inicio[-1], Inf) - 1, mean(dias)) - ppois(inicio - 1, mean(dias)))
+  d <- data.frame(x = rep(inicio + ancho / 2, 2), n = c(observado, esperado),
+                  serie = factor(rep(c("Observados", "Con una distribución de Poisson"), each = length(inicio)),
+                                 levels = c("Observados", "Con una distribución de Poisson")))
+  ggplot(d, aes(x, n, fill = serie)) +
+    geom_col(width = ancho * 0.9) +
+    facet_wrap(~serie) +
+    scale_fill_manual(values = c(magenta, azul), guide = "none") +
+    scale_x_continuous(breaks = seq(0, 80, 20)) +
+    labs(x = "Días de ausencia", y = "Estudiantes")
+}

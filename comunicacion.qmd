@@ -24,6 +24,7 @@ En este capítulo vamos a preparar uno de principio a fin. Trabajaremos en dos f
 Usaremos una encuesta que FLACSO aplicó en Chile en abril y mayo de 1988, meses antes del plebiscito que decidiría si Augusto Pinochet seguía en el poder [@memoriachilenaplebiscito]. La base se llama `Chile` y está en el paquete `carData` [@fox2016applied]. Nuestra pregunta será sencilla: **¿qué porcentaje de personas pensaba votar por el Sí, y cambiaba según el nivel educativo?**
 
 ```{r}
+# install.packages("carData")
 library(tidyverse)
 source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 

@@ -445,6 +445,7 @@ La desviación estándar y el rango intercuartílico nos dicen cuánto varían l
 Veamos cómo se calculan cifras como estas. Usaremos los salarios por hora de 4147 trabajadores de Ontario, Canadá, en 1994, que vienen en la base `SLID` del paquete `carData`. Los ordenamos de menor a mayor y calculamos, para cada persona, qué porcentaje de trabajadores va hasta ella y qué porcentaje de la suma de salarios acumulan entre todos:
 
 ```{r}
+# install.packages("carData")
 salarios = carData::SLID %>% 
   filter(!is.na(wages)) %>% 
   arrange(wages) %>% 

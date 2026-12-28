@@ -188,3 +188,27 @@ i)  Entre quienes sienten poca influencia, el 27.9% tiene una satisfacción alta
 ii) Al comparar inquilinos con el mismo tipo de vivienda y el mismo nivel de contacto, las odds de estar por encima de cualquiera de los dos cortes de satisfacción son 3.63 veces mayores con influencia alta que con influencia baja (intervalo de 2.83 a 4.66).
 iii) Sí. Las razones de odds de la influencia media son 1.82 y 1.71, y las de la influencia alta, 3.47 y 3.68. Los dos cortes cuentan prácticamente lo mismo, así que un solo coeficiente los resume bien.
 iv) La encuesta recoge las dos respuestas al mismo tiempo. Es posible que las personas satisfechas con su vivienda valoren mejor su relación con la administración y sientan por eso que tienen más influencia. También puede haber edificios mejor gestionados, donde sean altas las dos cosas. Los datos muestran una asociación y no permiten saber qué ocurriría al cambiar la influencia.
+
+**13.** La población aborigen y la distribución normal:
+
+```{r}
+ausencias = MASS::quine %>% 
+  mutate(sexo = factor(Sex, labels = c("Mujer", "Hombre")),
+         grupo_edad = Age,
+         poblacion = factor(Eth, levels = c("N", "A"), 
+                            labels = c("No aborigen", "Aborigen")),
+         aprendizaje = factor(Lrn, labels = c("Promedio", "Lento")))
+
+modelo_bn = MASS::glm.nb(Days ~ sexo + grupo_edad + poblacion + aprendizaje,
+                         data = ausencias)
+
+exp(coef(modelo_bn))["poblacionAborigen"]
+exp(confint(modelo_bn))["poblacionAborigen", ]
+
+pnorm(0, mean = mean(ausencias$Days), sd = sd(ausencias$Days))
+```
+
+
+i)  Entre estudiantes del mismo sexo, grupo de edad y ritmo de aprendizaje, el número esperado de ausencias de la población aborigen es 1.77 veces el de la no aborigen (intervalo de 1.30 a 2.41).
+ii) La base no recoge los ingresos del hogar, la distancia a la escuela, la salud, el trabajo familiar ni el trato que los estudiantes recibían en ella. Cualquiera de esas condiciones podía ser distinta entre los dos grupos. El dato describe una diferencia y no la explica, y atribuirla a la cultura convierte una falta de información en un juicio sobre las personas.
+iii) Cerca del 15.6% tendría un número negativo de ausencias, algo imposible. La distribución normal no describe estos conteos, que tienen muchos valores pequeños y unos pocos muy grandes.
