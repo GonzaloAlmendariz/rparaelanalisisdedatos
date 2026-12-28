@@ -185,7 +185,7 @@ exp(cbind(corte_1 = coef(corte_1), corte_2 = coef(corte_2)))
 ```
 
 i)  Entre quienes sienten poca influencia, el 27.9% tiene una satisfacción alta. Entre quienes sienten mucha, el 58.0%.
-ii) Al comparar inquilinos con el mismo tipo de vivienda y el mismo nivel de contacto, las odds de estar por encima de cualquiera de los dos cortes de satisfacción con influencia alta son 3.63 veces las de quienes sienten influencia baja (intervalo de 2.83 a 4.66).
+ii) Al comparar inquilinos con el mismo tipo de vivienda y el mismo nivel de contacto, quienes sienten mucha influencia tienen odds más altas de estar más satisfechos: son 3.63 veces las de quienes sienten poca (intervalo de 2.83 a 4.66). El modelo usa el mismo número para los dos cortes, de satisfacción baja a media o alta y de baja o media a alta.
 iii) Sí. Las razones de odds de la influencia media son 1.82 y 1.71, y las de la influencia alta, 3.47 y 3.68. Los dos cortes cuentan prácticamente lo mismo, así que un solo coeficiente los resume bien.
 iv) La encuesta recoge las dos respuestas al mismo tiempo. Es posible que las personas satisfechas con su vivienda valoren mejor su relación con la administración y sientan por eso que tienen más influencia. También puede haber edificios mejor gestionados, donde sean altas las dos cosas. Los datos muestran una asociación y no permiten saber qué ocurriría al cambiar la influencia.
 

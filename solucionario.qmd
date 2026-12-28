@@ -574,7 +574,7 @@ iv) Le falta una medida de dispersión. Dos barrios con la misma media y la mism
 
 i)  En 2023 obtuvo una beca el 5% de los postulantes rurales (10 de 200) y en 2024, el 4% (20 de 500). Disminuyó.
 ii) En 2023 se entregaron 190 becas y 10 fueron para zonas rurales, el 5.3%. En 2024 fueron 20 de 100, el 20%. Aumentó.
-iii) Usa el porcentaje del inciso ii, que pasó de 5.3% a 20%, casi cuatro veces más. Omite que el total de becas se redujo de 190 a 100, que hubo más postulantes rurales y que a cada uno le resultó un poco más difícil obtener una beca.
+iii) Usa el porcentaje del inciso ii, que pasó de 5.3% a 20%, casi cuatro veces el valor inicial. Omite que el total de becas se redujo de 190 a 100, que hubo más postulantes rurales y que a cada uno le resultó un poco más difícil obtener una beca.
 iv) Disminuyó 1 punto porcentual, de 5% a 4%. En porcentaje es una reducción del 20%, porque $1 / 5 = 0.20$.
 
 **14.**
