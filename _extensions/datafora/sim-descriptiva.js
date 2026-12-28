@@ -1528,7 +1528,7 @@
           const [x, y, w, h] = caja(b, c), propia = c === d.elegida;
           s += `<rect x="${P(x)}" y="${P(y)}" width="${P(w)}" height="${P(Math.max(0, h))}" fill="${tinte(C.gris, tonos[c], color)}" stroke="var(--df-fondo, #fff)" stroke-width="${h > 3 ? P(1.2 * color) : 0}"/>`;
           if (propia && (h > 0.5 || e.forma === "agrupadas")) {
-            const dentro = h > 19 && w > 30, claro = d.porNivel ? c === 0 || c === 4 : c > 0;
+            const dentro = h > 14.5 && w > 30, claro = d.porNivel ? c === 0 || c === 4 : c > 0;
             encima += `<rect x="${P(x)}" y="${P(y)}" width="${P(w)}" height="${P(Math.max(0, h))}" fill="none" stroke="${C.tinta}" stroke-width="${h > 0.5 ? P(2.2 * color) : 0}"/>`;
             cifras += texto(x + w / 2, dentro ? y + h / 2 + 5 : y - 6, dice(b), "middle", `font-weight="600" ${dentro ? `fill="${claro ? "#fff" : C.tinta}" style="stroke-width:0;fill:${claro ? "#fff" : C.tinta}"` : 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:5px"'}`);
           }
