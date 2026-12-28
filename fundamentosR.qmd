@@ -86,7 +86,7 @@ Si en tu curso o trabajo ya se usa uno de ellos, elige ese, porque será más f�
 
 **Pasos para instalar RStudio:**
 
-1.  Visita la página de descarga de [RStudio Desktop](https://posit.co/download/rstudio-desktop/).
+1.  Visita la página de descarga de [RStudio Desktop](https://docs.posit.co/ide/user/download.html).
 2.  Elige el instalador adecuado para tu sistema operativo y sigue las instrucciones de instalación.
 
 **Pasos para instalar Positron:**

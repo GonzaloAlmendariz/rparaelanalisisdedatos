@@ -59,7 +59,7 @@ Se generan resúmenes numéricos a partir de variables cuantitativas, ya sean co
 
 ### Medidas de tendencia central
 
-Las medidas de tendencia central son estadísticas que describen el valor alrededor del cual tienden a concentrarse los datos. Su propósito es identificar un punto representativo que sintetice el comportamiento general de la variable.
+Las medidas de tendencia central son estadísticas que describen el valor alrededor del cual tienden a concentrarse los datos [@agresti2018, sec. 3.2]. Su propósito es identificar un punto representativo que sintetice el comportamiento general de la variable.
 
 **Media**
 
@@ -205,7 +205,7 @@ La moda se define como el valor que ocurre con mayor frecuencia en un conjunto d
 
 ### Medidas de dispersión
 
-Las medidas de dispersión son estadísticas que describen la variabilidad o dispersión de un conjunto de datos. Mientras que las medidas de tendencia central, como la media y la mediana, nos indicaban un valor central que representa el "centro" de los datos, las medidas de dispersión nos muestran qué tan alejados o agrupados están los datos en relación con ese valor central. Es decir, permiten evaluar el grado de concentración o dispersión de los datos alrededor de la referencia representativa.
+Las medidas de dispersión son estadísticas que describen la variabilidad o dispersión de un conjunto de datos [@agresti2018, sec. 3.3]. Mientras que las medidas de tendencia central, como la media y la mediana, nos indicaban un valor central que representa el "centro" de los datos, las medidas de dispersión nos muestran qué tan alejados o agrupados están los datos en relación con ese valor central. Es decir, permiten evaluar el grado de concentración o dispersión de los datos alrededor de la referencia representativa.
 
 **Rango**
 
@@ -318,7 +318,7 @@ var(gapminder_2007$lifeExp)
 
 Un detalle: `var()` y `sd()` dividen entre $n - 1$ y no entre $n$, porque están pensadas para muestras. Con 142 países la diferencia es mínima.
 
-Sin embargo, la varianza tiene un problema: no es tan fácil de interpretar directamente porque está en unidades "cuadradas". Sabemos que una menor varianza indica menos variación y una mayor varianza indica más, pero al elevar al cuadrado las diferencias, hemos "inflado" estos valores. Para corregir esto, le sacamos la raíz cuadrada a la varianza, lo que nos da la **desviación estándar**. La desviación estándar nos dice, en promedio, cuánto se desvía la esperanza de vida de un país del valor central de 67 años, pero en las mismas unidades que estamos utilizando para medir la esperanza de vida (años).
+Sin embargo, la varianza tiene un problema: no es tan fácil de interpretar directamente porque está en unidades "cuadradas". Sabemos que una menor varianza indica menos variación y una mayor varianza indica más, pero al elevar al cuadrado las diferencias, hemos "inflado" estos valores. Para corregir esto, le sacamos la raíz cuadrada a la varianza, lo que nos da la **desviación estándar**. La desviación estándar nos dice cuánto suele desviarse la esperanza de vida de un país del valor central de 67 años, pero en las mismas unidades que estamos utilizando para medir la esperanza de vida (años).
 
 $$ 
 \sigma = \sqrt{\frac{\sum_{i=1}^{n} (x_i - \mu)^2}{n}} 
@@ -350,7 +350,7 @@ La mediana sigue en 1600 soles. La media sube a 2571 y la desviación estándar 
 
 ### Medidas de posición
 
-Las medidas de posición son estadísticas que nos permiten describir dónde se sitúan los valores de un conjunto de datos en relación con los demás. Tenemos valores como los cuartiles, percentiles y deciles, dependiendo de cuantas partes dividimos los datos.
+Las medidas de posición son estadísticas que nos permiten describir dónde se sitúan los valores de un conjunto de datos en relación con los demás [@agresti2018, sec. 3.4]. Tenemos valores como los cuartiles, percentiles y deciles, dependiendo de cuantas partes dividimos los datos.
 
 **Cuartiles**
 
@@ -1477,7 +1477,7 @@ Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7
 
 Flor quiere saber si la confianza en el Congreso es más baja que en otras instituciones y si se relaciona con la satisfacción con la democracia. El Latinobarómetro 2023 pregunta por la confianza en nueve instituciones, siempre con la misma escala: 1 es "mucha", 2 es "algo", 3 es "poca" y 4 es "ninguna".
 
-Repite los pasos del capítulo 3 para importar la base, filtrar al Perú y elegir las variables. Los nombres originales provienen del [libro de códigos](https://www.latinobarometro.org/latContents.jsp).
+Repite los pasos del capítulo 3 para importar la base, filtrar al Perú y elegir las variables. Los nombres originales provienen del [libro de códigos](https://latinobarometro.org/documents/LAT-2023/latinobarometro-2023-libro-de-codigos.pdf).
 
 ```{r}
 library(readr)

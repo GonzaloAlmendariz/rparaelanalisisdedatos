@@ -890,7 +890,7 @@ Este análisis nos permite afirmar que la diferencia observada es estadísticame
 
 A veces comparamos dos mediciones de las mismas personas. Por ejemplo, podemos registrar los puntajes de un grupo de estudiantes **antes y después** de un programa educativo para analizar si cambiaron.
 
-Este es un caso de **muestras relacionadas** o pareadas, ya que cada observación en la primera condición (antes de la intervención) tiene una **relación directa** con una observación en la segunda condición (después de la intervención). A diferencia de la comparación entre grupos independientes, aquí no estamos viendo si dos poblaciones son distintas, sino si **hay un cambio dentro de la misma población en dos momentos distintos**.
+Este es un caso de **muestras relacionadas** o pareadas [@agresti2018, sec. 7.4], ya que cada observación en la primera condición (antes de la intervención) tiene una **relación directa** con una observación en la segunda condición (después de la intervención). A diferencia de la comparación entre grupos independientes, aquí no estamos viendo si dos poblaciones son distintas, sino si **hay un cambio dentro de la misma población en dos momentos distintos**.
 
 En nuestro ejemplo, los estudiantes reciben un **programa de refuerzo educativo** y rinden una **prueba estandarizada** con una escala de **0 a 100 puntos**. El diseño del estudio es de **muestras pareadas** porque cada estudiante tiene **dos mediciones**:\
 - **antes:** Puntaje en la prueba antes de recibir el programa de refuerzo.\
@@ -1071,7 +1071,7 @@ Para medir la satisfacción, cada empleado calificó su experiencia laboral en u
 
 : Escala de satisfacción laboral {#tbl-escala}
 
-ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar varias pruebas t (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo**, lo que indicaría que las diferencias observadas **no se deben al azar**.
+ANOVA nos permite comparar las **medias de tres o más grupos** y determinar si al menos uno de ellos es significativamente diferente de los demás. En lugar de realizar varias pruebas t (lo que aumentaría el riesgo de error tipo I), ANOVA evalúa si la **variabilidad entre los grupos** es mayor que la **variabilidad dentro de cada grupo** [@agresti2018, sec. 12.3], lo que indicaría que las diferencias observadas **no se deben al azar**.
 
 El riesgo crece con cada prueba. Para comparar cinco sectores económicos de dos en dos hacen falta diez pruebas. Si fueran independientes y no existiera ninguna diferencia real, la probabilidad de cometer al menos un error tipo I llegaría al 40 %.
 
@@ -1288,7 +1288,7 @@ Si la educación **no está relacionada** con el tipo de empleo, esperaríamos q
 
 > ¿Existe una relación entre el nivel educativo y el tipo de empleo, o las diferencias observadas podrían explicarse solo por azar?
 
-Para hacerlo, la prueba compara las **frecuencias observadas** con las **frecuencias esperadas**. Las **frecuencias observadas** son simplemente los datos de nuestra muestra, es decir, cuántas personas en cada nivel educativo tienen empleo formal o informal. Pero, ¿qué pasaría si el nivel educativo no tuviera ninguna relación con el tipo de empleo? En ese caso, las proporciones de empleo formal e informal deberían ser **aproximadamente las mismas en todos los niveles educativos**. Estas son las **frecuencias esperadas**, es decir, cuántas personas en cada categoría deberíamos ver si no existiera ninguna relación entre las variables. Si las frecuencias observadas son muy diferentes de las esperadas, significa que el tipo de empleo varía según el nivel educativo y que existe una asociación entre ambas variables. La prueba de **Chi-cuadrado** compara estas diferencias y nos dice si son lo suficientemente grandes como para descartar que se deban al azar.
+Para hacerlo, la prueba compara las **frecuencias observadas** con las **frecuencias esperadas** [@agresti2018, sec. 8.2]. Las **frecuencias observadas** son simplemente los datos de nuestra muestra, es decir, cuántas personas en cada nivel educativo tienen empleo formal o informal. Pero, ¿qué pasaría si el nivel educativo no tuviera ninguna relación con el tipo de empleo? En ese caso, las proporciones de empleo formal e informal deberían ser **aproximadamente las mismas en todos los niveles educativos**. Estas son las **frecuencias esperadas**, es decir, cuántas personas en cada categoría deberíamos ver si no existiera ninguna relación entre las variables. Si las frecuencias observadas son muy diferentes de las esperadas, significa que el tipo de empleo varía según el nivel educativo y que existe una asociación entre ambas variables. La prueba de **Chi-cuadrado** compara estas diferencias y nos dice si son lo suficientemente grandes como para descartar que se deban al azar.
 
 La hipótesis nula $(H_0)$ plantea que **no hay relación** entre el nivel educativo y el tipo de empleo:
 
@@ -1409,7 +1409,7 @@ En la siguiente simulación puedes cambiar los porcentajes de cada nivel educati
 
 {{< datafora chi-cuadrado >}}
 
-Con los mismos porcentajes y 200 personas, $\chi^2$ baja de 10.28 a 3.72 y el valor p sube a 0.156, así que ya no la rechazamos. Si los porcentajes no cambian, el estadístico crece con el tamaño de la muestra. Por eso, un $\chi^2$ grande no indica que la relación sea fuerte: para saberlo hay que comparar los porcentajes de cada nivel educativo.
+Con 200 personas y casi los mismos porcentajes (la simulación redondea los conteos a personas enteras), $\chi^2$ baja de 10.28 a 3.72 y el valor p sube a 0.156, así que ya no la rechazamos. Si los porcentajes no cambian, el estadístico crece con el tamaño de la muestra. Por eso, un $\chi^2$ grande no indica que la relación sea fuerte: para saberlo hay que comparar los porcentajes de cada nivel educativo.
 
 ## Tamaño del efecto
 
@@ -1763,7 +1763,7 @@ fig_esquema_draw()
 
 Para poder realizar todo esto haremos uso del paquete **`infer`**. `infer` nos da una serie de herramientas y metodología que facilita la implementación de estos métodos sin necesidad de escribir código complejo. Nos permite realizar pruebas estadísticas. El análisis con **infer** sigue un proceso estructurado:
 
-1.  **Definición del problema:** Con la función `specify()`, se **establece qué variable o relación entre variables se analizará**. Esto puede incluir, por ejemplo, la evaluación de una media poblacional ($\mu$), una proporción ($p$) o una diferencia entre grupos ($\mu_1 - \mu\_2$).
+1.  **Definición del problema:** Con la función `specify()`, se **establece qué variable o relación entre variables se analizará**. Esto puede incluir, por ejemplo, la evaluación de una media poblacional ($\mu$), una proporción ($p$) o una diferencia entre grupos ($\mu_1 - \mu_2$).
 
 2.  **Planteamiento de la hipótesis nula:** En caso estemos haciendo una prueba de significancia, la función `hypothesize()` **formaliza la hipótesis nula** ($H_0$). En el caso de una prueba de una muestra, $H_0$ puede establecer que la media de la población es igual a un valor dado ($H_0: \mu = \mu_0$). En una prueba de dos grupos, $H_0$ podría declarar que no hay diferencia en las medias entre ellos ($H_0: \mu_1 = \mu_2$). Este argumento se utiliza si se desea hacer un contraste de hipótesis.
 
