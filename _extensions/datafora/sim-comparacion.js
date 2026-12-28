@@ -137,7 +137,7 @@
     controles: [
       { tipo: "opciones", k: "ver", grupo: "Resultados", nombre: "Estudios que se informan", ops: [["todos", "Todos"], ["sig", "Significativos"]] },
       { tipo: "rango", k: "n", grupo: "Diseño", nombre: "Personas por grupo", min: 10, max: 200, paso: 10, fmt: (v) => num(v) },
-      { tipo: "rango", k: "dif", grupo: "Población", nombre: "Diferencia real", min: 0, max: 2, paso: 0.25, fmt: (v) => `${num(v, 2)} h` },
+      { tipo: "rango", k: "dif", grupo: "Población", nombre: "Diferencia real (horas)", min: 0, max: 2, paso: 0.25, fmt: (v) => num(v, 2) },
       { tipo: "acciones", ops: [["Simular otros mil estudios", (e) => { e.semilla++; }]] },
     ],
     calcular(e) {

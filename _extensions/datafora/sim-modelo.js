@@ -725,7 +725,7 @@
       { tipo: "rango", k: "n", nombre: "Personas", min: 40, max: 400, paso: 20, si: (e) => e.datos === "simulados" },
       { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]], si: (e) => e.datos === "simulados" },
       { tipo: "opciones", k: "modelo", grupo: "Modelo", nombre: "Modelo de regresión", ops: Object.entries(MODELOS) },
-      { tipo: "rango", k: "ref", nombre: "Ingreso de comparación", min: 0, max: 5, paso: 0.5, fmt: (v) => `S/\u00a0${num(1000 * v, 0)}` },
+      { tipo: "rango", k: "ref", nombre: "Ingreso de comparación (soles)", min: 0, max: 5, paso: 0.5, fmt: (v) => num(1000 * v, 0) },
     ],
     calcular(e) {
       const { x, y, z } = vecinos(e), n = x.length, de = (k) => x.map((_, i) => i).filter((i) => z[i] === k);
