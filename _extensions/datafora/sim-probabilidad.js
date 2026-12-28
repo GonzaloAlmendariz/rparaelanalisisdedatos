@@ -14,7 +14,7 @@
     llega: 450,
     estado: { dado: "justo", ver: "prop", total: 10, semilla: 3 },
     controles: [
-      { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Equilibrado"], ["trucado", "Trucado"]] },
+      { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Justo"], ["trucado", "Trucado"]] },
       { tipo: "opciones", k: "ver", nombre: "Gráfico de la secuencia", ops: [["prop", "Proporción"], ["dif", "Diferencia"]] },
       { tipo: "acciones", nombre: "Lanzamientos", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_DADO), "Lanzar 1 vez"],
@@ -97,10 +97,12 @@
       const fin = Math.max(100, e.total);
       const sx = escala(0, Math.log10(fin), x0, x1);
       // En veces, la distancia a lo esperado se mide desde 0 y la escala crece con ella
-      const enVeces = e.ver === "dif", valor = (i) => (enVeces ? d.treses[i] - (i + 1) * teorica : Math.min(0.6, d.treses[i] / (i + 1)));
+      const enVeces = e.ver === "dif", valor = (i) => (enVeces ? d.treses[i] - (i + 1) * teorica : d.treses[i] / (i + 1));
       let lejos = 6;
+      // Los primeros lanzamientos pueden dar proporciones muy altas, y el eje las incluye
+      const techo = d.treses.slice(0, Math.min(e.total, 10)).some((v, i) => v / (i + 1) > 0.6) ? 1 : 0.6;
       if (enVeces) for (let i = 0; i < e.total; i++) lejos = Math.max(lejos, 1.15 * Math.abs(valor(i)));
-      sy = enVeces ? escala(-lejos, lejos, y1, y0) : escala(0, 0.6, y1, y0);
+      sy = enVeces ? escala(-lejos, lejos, y1, y0) : escala(0, techo, y1, y0);
       const esperado = sy(enVeces ? 0 : teorica);
       const barras = s;
       s = ejeY(sy, x0, x1, enVeces ? (chico ? "Veces de más o de menos" : "Veces de más o de menos que las esperadas") : W < 310 ? "Proporción de 3" : "Proporción de 3 acumulada", { fmt: (v) => (enVeces ? num(v) : pct(v, 0)), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
@@ -125,13 +127,13 @@
       }
       return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${capa(1, barras)}${capa(mezcla(0.35, 1, tramo(av ?? 9, 1, 1.3)), s)}</g>` };
     },
-    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado equilibrado" : "Probabilidad con un dado equilibrado: 16.7\u00a0%", "dashed"]],
+    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado justo" : "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
     cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió\u00a03", num(d.conteo[2])],
       ["Proporción de\u00a03", pct(d.prop), C.magenta], ...(e.ver === "dif" ? [["Veces esperadas", num(e.total / 6, 0)]] : [])],
     lectura(e, d) {
       if (e.ver === "dif") {
         const v = Math.round(d.dif);
-        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado equilibrado` : "casi las veces esperadas con un dado equilibrado"}. ${e.dado === "trucado"
+        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado justo` : "casi las veces esperadas con un dado justo"}. ${e.dado === "trucado"
           ? "Con este dado, la diferencia crece a medida que hay más lanzamientos."
           : "Los lanzamientos siguientes no tienden a compensarla. Con más lanzamientos suele ser mayor, pero influye menos en la proporción."}`;
       }
