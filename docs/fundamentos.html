@@ -82,24 +82,7 @@ div.csl-indent {
 <script defer src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-53c2c8c4871e67bdce9416ca2032c3c2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/lienzo.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-descriptiva.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-probabilidad.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-inferencia.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-comparacion.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-regresion.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/sim-modelo.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/textos.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/glosario.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/retos.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/recorrido.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/datafora.js"></script>
-<script defer src="site_libs/quarto-contrib/datafora-4.0.0/resultados.js"></script>
-<link href="site_libs/quarto-contrib/datafora-4.0.0/datafora.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/datafora-4.0.0/resultados.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/datafora-figura-1.0.0/figura.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -598,7 +581,7 @@ Figura&nbsp;1.11: Muestreo intencional: seis líderes comunitarios
 </div></li>
 </ul>
 <p>En la siguiente simulación puedes extraer muestras de un mismo distrito con cinco de estos métodos y comparar cuánto se alejan del valor real. Empieza con el muestreo aleatorio simple y 60 personas. Luego cambia al muestreo por conveniencia y sube la muestra a 120. ¿Crees que con el doble de personas se corrige el error?</p>
-<section class="datafora" id="datafora-muestreo" data-sim="muestreo" data-titulo="Métodos de muestreo" data-resultados="[[&quot;Aleatorio simple, 60 personas&quot;,&quot;&quot;],[&quot;Por conveniencia, 120 personas&quot;,&quot;?metodo=conveniencia&amp;n=120&quot;]]"><p>Datáfora interactiva: Métodos de muestreo. Este gráfico interactivo necesita JavaScript.</p></section>
+<figure class="dff dff-arena figure" id="datafora-muestreo"><div class="dff-cabeza"><p class="dff-titulo">Métodos de muestreo</p><a class="dff-abrir" role="button" href="datafora.html#muestreo" target="_blank" rel="noopener">Abrir gráfico interactivo<svg viewbox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5v-2M9 2.5h4.5V7M13.2 2.8 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="visually-hidden"> de Métodos de muestreo, en otra pestaña</span></a></div><div class="dff-dos"><div class="dff-resultado"><p class="dff-rotulo">Aleatorio simple, 60 personas</p><p class="dff-cifras"><span>Apoyo en la población: <b>50.5&nbsp;%</b></span> <span>Apoyo en esta muestra: <b>55.0&nbsp;%</b></span> <span>Distancia media al valor real: <b>5.0 puntos</b></span></p><img src="images/datafora/web/muestreo-1.webp" width="326" height="355" loading="lazy" alt="Métodos de muestreo: Aleatorio simple, 60 personas" class="figure-img"></div><div class="dff-resultado"><p class="dff-rotulo">Por conveniencia, 120 personas</p><p class="dff-cifras"><span>Apoyo en la población: <b>50.5&nbsp;%</b></span> <span>Apoyo en esta muestra: <b>77.5&nbsp;%</b></span> <span>Distancia media al valor real: <b>24.4 puntos</b></span></p><img src="images/datafora/web/muestreo-2.webp" width="326" height="355" loading="lazy" alt="Métodos de muestreo: Por conveniencia, 120 personas" class="figure-img"></div></div><ul class="dff-leyenda"><li><span class="dff-marca" style="background:#a0134f"></span>Apoya la propuesta</li><li><span class="dff-marca" style="background:#0b5e90"></span>No la apoya</li><li><span class="dff-marca" style="background:#4fa070"></span>Estimación de una muestra</li></ul></figure>
 <p>Con 60 personas, el muestreo aleatorio simple se aleja en promedio unos 5 puntos porcentuales del valor real. El muestreo por conveniencia se aleja más de 20, incluso con 120 personas, porque todas viven cerca de la misma plaza. <strong>Una muestra más grande no corrige una mala selección</strong>, y al final del capítulo Flor tendrá que decidir justamente sobre esto.</p>
 </section>
 <section id="comparación-de-métodos-de-muestreo" class="level3" data-number="1.4.2">
@@ -707,7 +690,7 @@ Figura&nbsp;1.12: La misma encuesta, descrita y generalizada a la población
 <section id="flor-y-el-diseño-de-su-estudio" class="level2" data-number="1.6">
 <h2 data-number="1.6" class="anchored" data-anchor-id="flor-y-el-diseño-de-su-estudio"><span class="header-section-number">1.6</span> Flor y el diseño de su estudio</h2>
 <p>Flor quiere saber quiénes confían en el Congreso y qué factores se asocian con esa confianza. Su primera idea es preparar un cuestionario y enviarlo a sus compañeros de universidad. Son fáciles de contactar y podría tener cien respuestas en un par de días.</p>
-<p>Antes de enviarlo escribe a quiénes se refiere su pregunta: a las personas adultas que viven en el Perú. Esa es su <strong>POBLACIÓN</strong>. Sus compañeros se parecen entre sí en edad, en nivel educativo y en lugar de residencia, tres características que podrían estar relacionadas con la confianza en el Congreso. Encuestarlos sería un <strong>MUESTREO POR CONVENIENCIA</strong>, y <strong>el resultado describiría a sus compañeros, pero no al país</strong>. Reunir más respuestas del mismo grupo tampoco resolvería el problema, porque seguirían faltando las personas de otras edades, de otros niveles educativos y de otras regiones. Es lo que muestra la simulación <a href="datafora.html#muestreo?metodo=conveniencia"><em>Métodos de muestreo</em></a>: con el doble de personas elegidas cerca de la misma plaza, el resultado sigue lejos del valor de la población.</p>
+<p>Antes de enviarlo escribe a quiénes se refiere su pregunta: a las personas adultas que viven en el Perú. Esa es su <strong>POBLACIÓN</strong>. Sus compañeros se parecen entre sí en edad, en nivel educativo y en lugar de residencia, tres características que podrían estar relacionadas con la confianza en el Congreso. Encuestarlos sería un <strong>MUESTREO POR CONVENIENCIA</strong>, y <strong>el resultado describiría a sus compañeros, pero no al país</strong>. Reunir más respuestas del mismo grupo tampoco resolvería el problema, porque seguirían faltando las personas de otras edades, de otros niveles educativos y de otras regiones. Es lo que muestra la simulación <a href="datafora.html#muestreo?metodo=conveniencia" target="_blank" rel="noopener"><em>Métodos de muestreo</em></a>: con el doble de personas elegidas cerca de la misma plaza, el resultado sigue lejos del valor de la población.</p>
 <p>Flor necesita una <strong>MUESTRA</strong> diseñada para ser <strong>REPRESENTATIVA</strong> de los adultos del país, y no tiene recursos para hacer una encuesta nacional. Decide trabajar con datos que ya existen: las respuestas peruanas del Latinobarómetro 2023, que entrevistó a 1200 personas de 18 años a más. En la documentación del estudio puede revisar <strong>cómo se seleccionó a esas personas</strong>, algo que debemos hacer siempre que usamos datos recogidos por otros.</p>
 <p>Con la muestra definida, Flor completa el <strong>DISEÑO</strong> de su estudio:</p>
 <div id="tbl-flor-diseno" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -813,7 +796,7 @@ Tabla&nbsp;1.3: Variables del estudio de Flor
 <p>Luego tenemos <strong>datos y variables</strong>. Los datos se agrupan en unidades de observación y cada registro de observación tiene valores de variables. Estas variables pueden ser numéricas o categóricas, y su clasificación afecta la manera en que se analizan.</p>
 <p>La <strong>Estadística Descriptiva</strong> ayuda a describir las características básicas de los datos, resaltando el patrón y las tendencias en los datos mediante las tablas, gráficos y medidas que resumen los datos.</p>
 <p>La <strong>Estadística Inferencial</strong> generaliza los hallazgos de la muestra a la población utilizando principios de probabilidad y haciendo uso de intervalos de confianza, pruebas de hipótesis y modelos de relación entre las variables.</p>
-<p><strong>Gráfico interactivo del capítulo:</strong> <a href="fundamentos.html#datafora-muestreo"><em>Métodos de muestreo</em></a>.</p>
+<p><strong>Gráfico interactivo del capítulo:</strong> <a href="datafora.html#muestreo" target="_blank" rel="noopener"><em>Métodos de muestreo</em></a>.</p>
 </section>
 <section id="ejercicios" class="level2" data-number="1.8">
 <h2 data-number="1.8" class="anchored" data-anchor-id="ejercicios"><span class="header-section-number">1.8</span> Ejercicios</h2>
@@ -1045,7 +1028,7 @@ Tabla&nbsp;1.3: Variables del estudio de Flor
 12
 </div>
 <div class="ejercicio-cuerpo">
-<p>Un equipo quiere estimar qué porcentaje de un distrito apoya una propuesta. Con su presupuesto puede encuestar a 60 personas con un muestreo aleatorio simple o a 120 con un muestreo por conglomerados, que cuesta menos porque visita pocas manzanas y encuesta a todos sus vecinos. Usa la simulación <a href="fundamentos.html#datafora-muestreo"><em>Métodos de muestreo</em></a> para ayudarles a elegir.</p>
+<p>Un equipo quiere estimar qué porcentaje de un distrito apoya una propuesta. Con su presupuesto puede encuestar a 60 personas con un muestreo aleatorio simple o a 120 con un muestreo por conglomerados, que cuesta menos porque visita pocas manzanas y encuesta a todos sus vecinos. Usa la simulación <a href="datafora.html#muestreo" target="_blank" rel="noopener"><em>Métodos de muestreo</em></a> para ayudarles a elegir.</p>
 <div class="incisos">
 <ol type="i">
 <li>Antes de abrirla, anticipa cuál de las dos opciones se acercará más al valor real.</li>
