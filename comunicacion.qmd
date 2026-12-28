@@ -362,7 +362,7 @@ iii) Escribe una versión que los datos respalden.
 
 i)  Calcula para cada región cuántas personas respondieron, el porcentaje que votaría por el Sí y su intervalo de confianza del 95%.
 ii) Decide a partir de qué amplitud del intervalo no publicarías el informe de una región. Justifica tu criterio e indica qué regiones quedarían fuera.
-iii) Escribe el bloque que se detendría con un mensaje si la región elegida tiene menos de 100 respuestas. La función `stop()` interrumpe la ejecución y muestra el texto que le des.
+iii) Escribe el bloque que se detendría con un mensaje si la región elegida tiene menos de 100 respuestas. Usa `if (condición) { }`, que ejecuta lo que está entre llaves solo cuando la condición se cumple, y `stop()`, que interrumpe la ejecución y muestra el texto que le des.
 iv) Un editor propone publicar solo este titular: "El Sí gana en la región metropolitana con 47%". ¿Qué le responderías?
 
 **9.** Busca en un medio de tu país una noticia que presente los resultados de una encuesta.
