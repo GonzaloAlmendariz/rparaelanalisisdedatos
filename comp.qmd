@@ -1519,7 +1519,7 @@ kruskal = kruskal.test(nivel_satisfaccion ~ sector, data = satisfaccion)
 tidy(kruskal)
 ```
 
-Al igual que el ANOVA, Kruskal-Wallis solo nos dice si hay diferencias entre los grupos, pero no nos indica cuáles son diferentes entre sí. Para ello, realizamos una **comparación posterior**, como la **prueba de Dunn** [@dunn1964multiple], que cumple aquí el papel de la prueba de Tukey en el ANOVA.
+Al igual que el ANOVA, Kruskal-Wallis solo nos dice si hay diferencias entre los grupos, pero no nos indica cuáles son diferentes entre sí. Para ello, realizamos una **comparación posterior**, como la **prueba de Dunn** [@dunn1964multiple], que cumple aquí el papel de la prueba de Tukey en el ANOVA. La función `dunnTest()` del paquete `FSA` [@fsa] la calcula y, con el argumento `method = "bonferroni"`, ajusta los valores p por el número de comparaciones.
 
 ```{r, warning=FALSE}
 library(FSA)  # Para la prueba de Dunn

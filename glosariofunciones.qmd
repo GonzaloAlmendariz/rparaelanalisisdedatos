@@ -423,7 +423,7 @@ Los errores tipográficos, los formatos inconsistentes y las codificaciones irre
 
 **Limpieza de** `nombre_completo`
 
-Primero, cargamos el paquete `stringr`, un paquete dedicado a trabajar con cadenas de texto.
+Primero, cargamos el paquete `stringr` [@stringr], un paquete dedicado a trabajar con cadenas de texto.
 
 ```{r}
 library(tidyverse)

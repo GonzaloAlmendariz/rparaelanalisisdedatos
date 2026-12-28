@@ -1279,7 +1279,7 @@ Esta asociación empírica es coherente con lo que esperaríamos en el contexto 
 
 Cuando decidimos controlar por más de una variable en un modelo de regresión múltiple, estamos asumiendo que el modelo puede distinguir con claridad el efecto que aporta cada predictor. Sin embargo, si las variables explicativas están demasiado relacionadas entre sí, esa claridad comienza a desdibujarse. Es lo que se conoce como **multicolinealidad**, una situación en la que el modelo funciona (ajusta, calcula, predice), pero donde la interpretación de los coeficientes **pierde precisión y estabilidad**. En otras palabras, los coeficientes siguen existiendo, pero ya no está tan claro qué están midiendo realmente.
 
-Una primera forma de aproximarse a esta pregunta es a través de una **matriz de correlación**. En nuestro caso, seleccionamos las variables predictoras del modelo (la distancia a la estación de metro y el número de tiendas cercanas) y calculamos su correlación de Pearson. Esto nos permite observar de forma sencilla **la fuerza y dirección de la relación lineal entre ellos**, y anticipar si existe redundancia en la información explicativa.
+Una primera forma de aproximarse a esta pregunta es a través de una **matriz de correlación**. En nuestro caso, seleccionamos las variables predictoras del modelo (la distancia a la estación de metro y el número de tiendas cercanas) y calculamos su correlación de Pearson con la función `correlate()` del paquete `corrr` [@corrr]. Esto nos permite observar de forma sencilla **la fuerza y dirección de la relación lineal entre ellos**, y anticipar si existe redundancia en la información explicativa.
 
 ```{r}
 library(corrr)
