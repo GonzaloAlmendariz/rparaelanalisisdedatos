@@ -7,7 +7,9 @@ execute:
 ```{r}
 #| include: false
 source("estilos/configurar.R")
+source("estilos/conceptos.R")
 source("estilos/figuras.R")
+source("estilos/ampliacion.R")
 ```
 
 # Estadística descriptiva
@@ -1473,6 +1475,75 @@ En la siguiente simulación está la misma tabla. Elige la celda de África con 
 
 Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7% de los países con esperanza de vida baja. Los dos porcentajes son correctos y responden preguntas distintas. **Cuando leas un porcentaje, busca primero sobre qué total se calculó**. También importa dónde se corta la variable: si el nivel bajo llega hasta los 60 años en vez de los 50, los países de África en ese nivel pasan de 34.6% a 76.9%.
 
+### Comparación de porcentajes
+
+Los porcentajes parecen lo más fácil de leer en un informe, y por eso los errores pasan inadvertidos. Veamos dos, con los países cuya esperanza de vida es menor a 65 años. Primero calculamos cuántos había en cada continente en 1952 y en 2007:
+
+```{r}
+nivel_bajo = gapminder %>% 
+  filter(year %in% c(1952, 2007)) %>% 
+  group_by(year, continent) %>% 
+  summarise(paises = n(),
+            bajo = sum(lifeExp < 65),
+            porcentaje = round(bajo / paises * 100, 1))
+
+nivel_bajo
+```
+
+**Puntos porcentuales y porcentajes**
+
+En Asia, el porcentaje de países con esperanza de vida baja pasó de 97.0% a 24.2%. ¿Cuánto disminuyó? Hay dos respuestas correctas, y no son iguales:
+
+-   Disminuyó **72.8 puntos porcentuales**, que es la resta entre los dos porcentajes.
+-   Disminuyó **un 75%**, que es esa resta dividida entre el valor inicial: $72.8 / 97.0 = 0.75$.
+
+La diferencia puede ser enorme cuando se parte de un número pequeño. Si el desempleo de un distrito sube de 4% a 6%, el aumento es de 2 puntos porcentuales y también es del 50%. Un titular puede elegir la cifra que más impresiona sin decir nada falso. **Cuando leas que algo "aumentó un 50%", busca desde qué valor.** Cuando lo escribas tú, incluye los dos porcentajes y deja que el lector haga la comparación.
+
+**Porcentajes con distinto total**
+
+Ahora mira África. En 1952 todos sus países tenían una esperanza de vida baja y en 2007, el 82.7%. Es una mejora. Pero si preguntamos qué parte de los países con esperanza de vida baja está en África, obtenemos lo contrario:
+
+```{r}
+nivel_bajo %>% 
+  group_by(year) %>% 
+  mutate(parte_del_total = round(bajo / sum(bajo) * 100, 1)) %>% 
+  filter(continent == "Africa")
+```
+
+Esa parte subió de 43.7% a 82.7%. (Que en 2007 ambos porcentajes sean 82.7% es una coincidencia: son 43 de 52 países en los dos casos.) ¿Mejoró o empeoró la situación de África?
+
+```{r}
+#| label: fig-dos-totales
+#| fig-cap: "Dos porcentajes sobre los países de África con esperanza de vida menor a 65 años, de 1952 a 2007"
+#| fig-asp: 0.55
+#| echo: false
+fig_dos_totales(gapminder)
+```
+
+La esperanza de vida de sus países aumentó, y por eso baja la línea azul de la @fig-dos-totales. En los demás continentes aumentó más rápido. De los 67 países de fuera de África que tenían una esperanza de vida baja en 1952 quedaban 9 en 2007, y por eso sube la línea magenta. **Los dos porcentajes son correctos y cuentan historias distintas**, porque cada uno se calcula sobre un total diferente.
+
+### Relaciones entre grupos y entre personas
+
+En `gapminder` cada fila es un país. Ya vimos que los países con mayor PIB per cápita tienden a tener una esperanza de vida más alta. ¿Podemos concluir que, dentro de un país, las personas con más dinero viven más? Puede ser cierto, pero **estos datos no lo demuestran**, porque no contienen a ninguna persona.
+
+La diferencia no es un detalle. En 1950, el sociólogo William Robinson comparó la relación entre haber nacido en el extranjero y no saber leer ni escribir en Estados Unidos, con datos del censo de 1930. Al comparar los estados, la correlación era de -0.53: donde había más inmigrantes, había **menos** analfabetismo. Al comparar a las personas, era de 0.12: los inmigrantes eran analfabetos con algo **más** de frecuencia [@robinson1950ecological]. Los mismos censados y la misma pregunta daban respuestas opuestas según a quién se comparaba.
+
+¿Cómo es posible? La @fig-grupos-personas lo muestra con tres distritos.
+
+```{r}
+#| label: fig-grupos-personas
+#| fig-cap: "Ingreso y apoyo a un programa social, por distrito y por persona (datos simulados)"
+#| fig-asp: 0.55
+#| echo: false
+fig_grupos_personas()
+```
+
+A la izquierda cada punto es el promedio de un distrito, y los distritos con más ingresos apoyan más el programa. A la derecha cada punto es una persona. Dentro de cada distrito ocurre lo contrario: quienes ganan más lo apoyan menos. Los dos gráficos usan los mismos datos.
+
+Algo así pasa en las elecciones de Estados Unidos. Los estados más ricos tienden a votar por el Partido Demócrata. Entre las personas, en cambio, las de mayores ingresos tienden a votar por el Republicano, sobre todo en los estados pobres [@gelman2007rich].
+
+Atribuir a las personas una relación que solo se observó entre grupos se llama **falacia ecológica**. Es frecuente porque los datos por distrito, región o país son los más fáciles de conseguir. Puedes usarlos sin problema para hablar de distritos, regiones o países. **La conclusión debe referirse a lo mismo que representa cada fila de tu base.**
+
 ## Flor y la confianza en las instituciones
 
 Flor quiere saber si la confianza en el Congreso es más baja que en otras instituciones y si se relaciona con la satisfacción con la democracia. El Latinobarómetro 2023 pregunta por la confianza en nueve instituciones, siempre con la misma escala: 1 es "mucha", 2 es "algo", 3 es "poca" y 4 es "ninguna".
@@ -1656,7 +1727,7 @@ Las variables categóricas se resumen a través de **frecuencias absolutas** (`t
 
 En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del conjunto de datos. La función `describe()` del paquete `dlookr` permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con `skim()` para descripciones simultáneas de variables numéricas y categóricas.
 
-En el análisis **univariado**, se describe cada variable por separado. En el **bivariado**, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la **correlación de Pearson**, reportada con `correlate()` y visualizada mediante `plot_correlate()` o gráficos de dispersión con línea de tendencia (`geom_smooth(method = "lm")`). Es sumamente importante recordar que la correlación no implica causalidad. Para variables categóricas, se construyen **tablas de contingencia** que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.
+En el análisis **univariado**, se describe cada variable por separado. En el **bivariado**, se exploran asociaciones entre pares de variables. Para variables numéricas, se evalúa la **correlación de Pearson**, reportada con `correlate()` y visualizada mediante `plot_correlate()` o gráficos de dispersión con línea de tendencia (`geom_smooth(method = "lm")`). Es sumamente importante recordar que la correlación no implica causalidad. Tampoco una relación observada entre distritos o países describe por sí sola a las personas que viven en ellos (**falacia ecológica**). Para variables categóricas, se construyen **tablas de contingencia** que cuantifican la coocurrencia entre categorías y permiten evaluar relaciones mediante frecuencias cruzadas.
 
 {{< datafora lista statdesc >}}
 
@@ -1769,3 +1840,24 @@ i)  Cambia el ingreso de una persona de modo que aumente la media y no la median
 ii) Cambia el ingreso de una persona de modo que aumenten las dos.
 iii) Cambia dos ingresos de modo que la media y la mediana sigan en 1600 soles y la desviación estándar sea menor.
 iv) Un informe dice que dos barrios tienen "los mismos ingresos" porque su media y su mediana son iguales. Con lo que hallaste en el inciso iii, ¿qué le falta al informe?
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Un programa de becas publica esta tabla con el número de postulantes y de becas entregadas:
+
+| Año | Postulantes de zona rural | Becas a zona rural | Postulantes de zona urbana | Becas a zona urbana |
+|:-----|------:|------:|------:|------:|
+| 2023 | 200 | 10 | 1800 | 180 |
+| 2024 | 500 | 20 | 1500 | 80 |
+
+i)  Calcula, para cada año, qué porcentaje de los postulantes rurales obtuvo una beca. ¿Aumentó o disminuyó?
+ii) Calcula qué porcentaje de las becas se entregó a postulantes rurales. ¿Aumentó o disminuyó?
+iii) El programa anuncia que "la participación rural en las becas se cuadruplicó". ¿Qué porcentaje usa? ¿Qué omite?
+iv) Expresa el cambio del inciso i en puntos porcentuales y en porcentaje.
+
+**14.** Un informe encuentra que, en los distritos con más adultos mayores, la participación electoral es más alta. Concluye que "los adultos mayores votan más que los jóvenes".
+
+i)  ¿Qué representa cada fila de los datos del informe?
+ii) Propón una explicación en la que los distritos con más adultos mayores voten más, aunque los adultos mayores no voten más que los jóvenes.
+iii) ¿Qué datos harían falta para comprobar la conclusión?
+iv) Reescribe la conclusión de modo que los datos del informe la respalden.

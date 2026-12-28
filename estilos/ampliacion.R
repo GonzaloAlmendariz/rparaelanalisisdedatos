@@ -252,3 +252,54 @@ fig_prediccion <- function(datos, modelo) {
     coord_cartesian(ylim = c(-2, 25)) +
     labs(x = "Distancia al metro (metros)", y = "Precio (10 000 TWD/m²)")
 }
+
+# Porcentaje de países de África con esperanza de vida baja y parte que
+# representan entre todos los países en esa situación
+fig_dos_totales <- function(datos, corte = 65) {
+  d <- do.call(rbind, lapply(split(datos, datos$year), function(a) {
+    bajo <- a$lifeExp < corte
+    africa <- a$continent == "Africa"
+    data.frame(year = a$year[1], valor = 100 * c(mean(bajo[africa]), sum(bajo & africa) / sum(bajo)),
+               medida = c("propio", "parte"))
+  }))
+  textos <- data.frame(
+    x = c(1953, 1976), y = c(107, 45), medida = c("propio", "parte"),
+    texto = c("De los países de África, porcentaje con esperanza de vida baja",
+              "De los países con esperanza de vida baja,\nporcentaje que está en África"))
+  inicio <- d[d$year == min(d$year), ]
+  ggplot(d, aes(year, valor, colour = medida)) +
+    geom_line(linewidth = 1.1) +
+    geom_point(size = 2) +
+    geom_text(data = textos, aes(x, y, label = texto), hjust = 0, size = 2.8, family = letra, fontface = "bold") +
+    geom_text(data = inicio, aes(label = paste(formatC(valor, format = "f", digits = 1), "%")), hjust = 1, nudge_x = -1.2,
+              size = 2.8, family = letra) +
+    annotate("text", x = 2008.5, y = 82.7, label = "82.7 %", hjust = 0, size = 2.8, family = letra, colour = tinta) +
+    scale_colour_manual(values = c(propio = azul, parte = magenta), guide = "none") +
+    scale_x_continuous(breaks = seq(1952, 2007, 11), limits = c(1946, 2013)) +
+    scale_y_continuous(limits = c(0, 112), breaks = seq(0, 100, 25), labels = function(v) paste(v, "%")) +
+    labs(x = NULL, y = NULL)
+}
+
+# Relación entre los promedios de tres distritos y relación entre las personas
+fig_grupos_personas <- function(por_distrito = 40) {
+  centros <- data.frame(distrito = c("Distrito 1", "Distrito 2", "Distrito 3"), x = c(1.8, 3.2, 4.6), y = c(3.6, 5.2, 6.8))
+  personas <- withr::with_seed(7, do.call(rbind, lapply(seq_len(3), function(i) {
+    u <- as.numeric(scale(stats::rnorm(por_distrito)))
+    e <- as.numeric(scale(stats::resid(stats::lm(stats::rnorm(por_distrito) ~ u))))
+    data.frame(distrito = centros$distrito[i], x = centros$x[i] + 0.45 * u, y = centros$y[i] - 0.65 * u + 0.45 * e)
+  })))
+  paneles <- c("Cada punto es un distrito", "Cada punto es una persona")
+  colores <- c("Distrito 1" = azul, "Distrito 2" = gris, "Distrito 3" = magenta)
+  centros$panel <- paneles[1]
+  personas$panel <- paneles[2]
+  ggplot(centros, aes(x, y, colour = distrito)) +
+    geom_smooth(aes(group = 1), method = "lm", formula = y ~ x, se = FALSE, colour = tinta, linewidth = 0.7) +
+    geom_point(size = 4.5) +
+    geom_text(aes(label = distrito), nudge_x = 0.25, nudge_y = -0.35, hjust = 0, size = 2.8, family = letra, fontface = "bold") +
+    geom_point(data = personas, size = 1.2, alpha = 0.55) +
+    geom_smooth(data = personas, method = "lm", formula = y ~ x, se = FALSE, linewidth = 1) +
+    facet_wrap(~panel) +
+    scale_colour_manual(values = colores, guide = "none") +
+    coord_cartesian(xlim = c(0.5, 5.9), ylim = c(1, 9)) +
+    labs(x = "Ingreso mensual (miles de soles)", y = "Apoyo al programa (0 a 10)")
+}
