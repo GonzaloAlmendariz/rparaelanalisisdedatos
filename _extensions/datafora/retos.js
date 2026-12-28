@@ -157,6 +157,11 @@
       porque: "Una diferencia pequeña puede ser significativa. Significativa no quiere decir importante." },
     { texto: "Con una diferencia de 3 horas o más, consigue que no se rechace H\u2080.", cumple: (e, d) => e.dif >= 2.999 && d.p > 0.05,
       porque: "Con pocas personas y mucha dispersión, ni una diferencia grande se distingue del azar." },
+    { texto: "Una diferencia pasa de 20 a 500 personas por grupo y todo lo demás queda igual. ¿Qué ocurre con el valor p y con la <i>d</i> de Cohen?", ops: ["Los dos disminuyen", "El valor p disminuye y la <i>d</i> no cambia", "El valor p no cambia y la <i>d</i> aumenta"], correcta: 1,
+      pistas: ["La <i>d</i> compara la diferencia con la desviación estándar de los grupos. Ninguna de las dos cambió.", null, "Con más personas el error estándar es menor, y la diferencia queda a más errores estándar de 0."],
+      porque: "El valor p mezcla el tamaño de la diferencia con el número de personas. La <i>d</i> de Cohen describe solo el tamaño." },
+    { texto: "Consigue una diferencia significativa que sea menor que 0.2 desviaciones estándar.", cumple: (e, d) => e.dif > 0 && d.cohen < 0.1999 && d.p <= 0.05,
+      porque: "Con cientos de personas, una diferencia muy pequeña también resulta significativa. Por eso el valor p se informa junto con el tamaño del efecto." },
   ];
   R["comparar-proporciones"] = [
     { texto: "El apoyo es de 50 % en una zona y de 40 % en otra. ¿Cómo se expresa la diferencia?", ops: ["10 puntos porcentuales", "10 %", "25 puntos porcentuales"], correcta: 0,
