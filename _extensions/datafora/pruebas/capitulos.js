@@ -155,6 +155,8 @@ const CASOS = [
   ["inf", "intervalo-proporcion", {}, "ese valor en el 78.2% de las muestras de 30 personas, y el de Wilson, en el 93.9%", ["78.2", "93.9"]],
   ["regr", "regresion-poisson", {}, "multiplica el promedio de reuniones por 1.29", ["1.29"]],
   ["regr", "regresion-poisson", { ver: "varianza", varia: 4 }, "de 1.28 a 1.37 para la razón de tasas", ["1.32"]],
+  ["comp", "efecto-estudios", {}, "Solo 161 obtienen un valor p menor que 0.05, y el promedio de esos es de 2.3 horas", ["161 de 1000", "2.3 horas", "1.0 hora"]],
+  ["comp", "efecto-estudios", { ver: "sig", n: 150 }, "el promedio de los significativos baja a 1.1 horas", ["1.1 horas"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],

@@ -1545,6 +1545,12 @@ cramers_v(tabla_educacion, adjust = FALSE,
 
 El intervalo también importa. El de la $V$ de Cramér va de 0.04 a 0.23: la muestra es compatible con una asociación casi nula y con otra moderada. Decir solo que "existe una relación entre educación y empleo" deja fuera esa incertidumbre.
 
+El tamaño del efecto que informa un estudio también depende de cuántas personas participaron. En la siguiente simulación, la diferencia de ocio en la población es de 1 hora y mil equipos la estudian por separado, cada uno con 20 personas por grupo. Elige que se informen solo los estudios significativos:
+
+{{< datafora efecto-estudios >}}
+
+El promedio de los mil estudios es de 1.0 hora, como en la población. Solo 161 obtienen un valor p menor que 0.05, y el promedio de esos es de 2.3 horas. Ocurre porque, con tan pocas personas, una diferencia de 1 hora no alcanza para que el resultado sea significativo. Con 150 personas por grupo, el promedio de los significativos baja a 1.1 horas. **Un resultado significativo de un estudio pequeño suele exagerar el tamaño del efecto**, y conviene tenerlo en cuenta al leer un estudio o al planificar otro a partir de él.
+
 La @tbl-tamano-efecto reúne las medidas de esta sección.
 
 | **Comparación** | **Medida** | **En los ejemplos del capítulo** |
