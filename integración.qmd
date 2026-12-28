@@ -1514,7 +1514,7 @@ ggplot(bienestar, aes(x = ingreso_mensual,
 
 ## Flor y la base del Latinobarómetro
 
-Flor descarga la base del Latinobarómetro 2023 desde [latinobarometro.org](https://www.latinobarometro.org/data) y la guarda en su carpeta `datos` con el nombre `latb2023.csv`. Para repetir sus pasos debes descargar el archivo, porque no está incluido en los materiales del libro. Lo **IMPORTA** con `read_csv()`:
+Flor descarga la base del Latinobarómetro 2023 desde [latinobarometro.org](https://www.latinobarometro.org/latinobarometro-2023), donde está en los formatos de R, SPSS, Stata y SAS, y guarda una copia en CSV en su carpeta `datos` con el nombre `latb2023.csv`. Para repetir sus pasos debes descargar el archivo, porque sus condiciones de uso no permiten incluirlo en los materiales del libro. Lo **IMPORTA** con `read_csv()`:
 
 ```{r}
 latb2023 = read_csv("datos/latb2023.csv")
@@ -1522,7 +1522,7 @@ latb2023 = read_csv("datos/latb2023.csv")
 dim(latb2023)
 ```
 
-Cada fila es una persona y cada columna, una variable. Los nombres de las columnas son códigos, así que Flor consulta el **LIBRO DE CÓDIGOS**, el documento que indica qué pregunta corresponde a cada columna y qué significa cada número. Allí encuentra que el Perú es el país 604 y ubica las cinco variables que eligió en el capítulo 1.
+Cada fila es una persona y cada columna, una variable. Los nombres de las columnas son códigos, así que Flor consulta el **LIBRO DE CÓDIGOS**, el documento que indica qué pregunta corresponde a cada columna y qué significa cada número. Allí ubica las cinco variables que eligió en el capítulo 1. En la base, el Perú es el país 604.
 
 Con `filter()` conserva las respuestas del Perú. Con `select()` elige las columnas y, al mismo tiempo, les pone nombres más claros:
 

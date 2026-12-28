@@ -1477,7 +1477,7 @@ Los 18 países de esa celda son el 34.6% de los países de África, pero el 94.7
 
 Flor quiere saber si la confianza en el Congreso es más baja que en otras instituciones y si se relaciona con la satisfacción con la democracia. El Latinobarómetro 2023 pregunta por la confianza en nueve instituciones, siempre con la misma escala: 1 es "mucha", 2 es "algo", 3 es "poca" y 4 es "ninguna".
 
-Repite los pasos del capítulo 3 para importar la base, filtrar al Perú y elegir las variables. Los nombres originales provienen del [libro de códigos](https://www.latinobarometro.org/latContents.jsp).
+Repite los pasos del capítulo 3 para importar la base, filtrar al Perú y elegir las variables. Los nombres originales provienen del [libro de códigos](https://latinobarometro.org/documents/LAT-2023/latinobarometro-2023-libro-de-codigos.pdf).
 
 ```{r}
 library(readr)

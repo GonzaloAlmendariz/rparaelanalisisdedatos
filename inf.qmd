@@ -381,7 +381,7 @@ personas = c(53, 44, 57, 94, 88, 80, 92, 83, 86, 82, 66, 83, 62, 45,
 confianza = data.frame(indice = rep(suma / 9, times = personas))
 ```
 
-Los conteos provienen de la base peruana del Latinobarómetro 2023, que puedes descargar de [latinobarometro.org](https://www.latinobarometro.org/data).
+Los conteos provienen de la base peruana del Latinobarómetro 2023, que puedes descargar de [latinobarometro.org](https://www.latinobarometro.org/latinobarometro-2023).
 
 ```{r}
 glimpse(confianza)
