@@ -9,7 +9,19 @@ window.MathJax = {
 document.querySelectorAll("main.content .math.inline").forEach((formula) => {
   const antes = formula.previousSibling;
   const despues = formula.nextSibling;
-  if (antes?.nodeType === Node.TEXT_NODE && /[(\[¿“"]$/.test(antes.data)) antes.data += "\u2060";
-  if (despues?.nodeType === Node.TEXT_NODE && /^[),.;:?\]”"%]/.test(despues.data)) despues.data = "\u2060" + despues.data;
+  const abre = antes?.nodeType === Node.TEXT_NODE && antes.data.match(/[(\[¿“"]+$/);
+  const cierra = despues?.nodeType === Node.TEXT_NODE && despues.data.match(/^[),.;:?\]”"%]+/);
+  if (!abre && !cierra) return;
+  const junto = document.createElement("span");
+  junto.style.whiteSpace = "nowrap";
+  // Una fórmula larga sí puede continuar en otra línea
+  if (formula.textContent.length > 16) formula.style.whiteSpace = "normal";
+  formula.before(junto);
+  if (abre) junto.append(antes.splitText(abre.index));
+  junto.append(formula);
+  if (cierra) {
+    despues.splitText(cierra[0].length);
+    junto.append(despues);
+  }
 });
 </script>
