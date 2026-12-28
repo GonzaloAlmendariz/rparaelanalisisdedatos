@@ -138,6 +138,8 @@ const CASOS = [
   ["fundamentosR", "operaciones-vectores", { con: "corto" }, "el total es 69 y no aparece", ["69"]],
   ["fundamentosR", "seleccion-vectores", {}, "devuelve 6, 9 y 12.", ["6, 9 y 12"]],
   ["fundamentosR", "seleccion-vectores", { falta: true }, "tres elementos: `NA`, 9 y 12", ["NA, 9 y 12"]],
+  ["regr", "regresion-polinomica", {}, "se equivoca en 0.98 puntos con la muestra y en 1.30", ["0.98", "1.30"]],
+  ["regr", "regresion-polinomica", { grado: 9 }, "baja a 0.70 y el de los casos nuevos sube a 1.99", ["0.70", "1.99"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],

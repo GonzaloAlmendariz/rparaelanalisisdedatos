@@ -2105,6 +2105,12 @@ El modelo lineal asigna una probabilidad de -8% a quien tiene un interés de 0 y
 
 A veces, lo que falla no es el tipo de variable, sino su forma de relacionarse con otras. La regresión polinómica permite capturar relaciones **no lineales pero suaves**, introduciendo términos cuadráticos o cúbicos de una misma variable. Por ejemplo, la relación entre edad y satisfacción política podría no ser lineal: subir hasta cierta edad y luego bajar. En esos casos, una línea recta subestima el efecto real. Un modelo polinómico, en cambio, puede representarlo sin cambiar el tipo de variable.
 
+Agregar términos tiene un límite. En la siguiente simulación, 30 personas forman la muestra y otras 1000 de la misma población sirven para comprobar el modelo. Aumenta el grado del polinomio y compara los dos errores.
+
+{{< datafora regresion-polinomica >}}
+
+Con grado 2, el modelo se equivoca en 0.98 puntos con la muestra y en 1.30 con los casos nuevos. Con grado 9, el error en la muestra baja a 0.70 y el de los casos nuevos sube a 1.99. Cuando un modelo sigue también las variaciones que se deben al azar de una muestra, hay **sobreajuste**. Por eso un $R^2$ más alto no basta para elegirlo.
+
 **Regresión de Poisson (cuando contamos eventos)**
 
 Hay veces en que la variable respuesta **no es continua ni categórica**, sino un **conteo**: número de asistencias, número de reuniones comunitarias, cantidad de conflictos, etc. Estos datos suelen tener una distribución asimétrica, con muchos ceros, y su varianza suele crecer con la media. La regresión de Poisson está pensada para conteos. Supone que la varianza es igual a la media, así que cuando es bastante mayor se suele usar la regresión binomial negativa [@gardner1995regression]. Modela el logaritmo del valor esperado de los conteos en función de los predictores. Es ampliamente usada en estudios de criminalidad, participación, salud pública y movimientos sociales.
