@@ -262,7 +262,7 @@ code span:is(.er, .al) { color: #b42318; }
 .boton-principal:hover { border-color: #7d0d3d; background: #7d0d3d; color: #fff; }
 
 body:has(.portada) #title-block-header { display: none; }
-.solo-telefono { display: none; }
+@media (min-width: 992px), print { .solo-telefono.sidebar { display: none !important; } }
 body:has(.portada) :is(main, #quarto-document-content) { max-width: none; padding: 0; margin: 0; }
 .portada { background: $azul; color: $tinta; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 96px); align-items: center; padding: clamp(40px, 5vw, 72px) clamp(20px, 6vw, 120px); }
 .portada img { display: block; width: min(100%, 440px); height: auto; justify-self: center; border-radius: 6px; box-shadow: 0 18px 44px rgba($tinta, .32); }
