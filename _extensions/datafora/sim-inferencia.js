@@ -109,7 +109,7 @@
       }
       s += capa(av === undefined ? 1 : tramo(av, 3.7, 4), camino(curva(normal, sx, sy, 0, 100, 500), C.tinta, 1.8, 'stroke-dasharray="5 4"'));
       s += ejeX(sx, y1, W < 440 ? "Valores" : "Valores (línea punteada: normal que predice el teorema)");
-      if (av === undefined && !chico && e.total >= 30) {
+      if (av === undefined && !chico && e.total >= 30 && e.n >= 5) {
         const der = sx(pob.media + 3 * d.ee) < W - 200, x = pob.media + (der ? 1 : -1) * 0.95 * d.ee, t = "las medias se reúnen cerca\nde la media de la población";
         if (der || sx(pob.media - 3 * d.ee) > 200) s += apunte(t, [der ? x1 : x0, y0 + 24], [sx(x), sy(normal(x))], { ancla: der ? "end" : "start", curva: der ? 0.15 : -0.15 });
       }

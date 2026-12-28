@@ -686,7 +686,7 @@
       s += capa(1, q);
       if (!guiado && !chico && e.forma === "barras") {
         const y = ry + 2 * alto1 + 34, exagera = vista > 1.12 * d.razon;
-        s += apunte(exagera ? "las barras exageran\nla diferencia" : "con el eje desde 0,\nlas dos coinciden", [rx0 + 24, y], [rx0 + 16, ry + alto1 + 28], { curva: -0.3 });
+        if (exagera || vista < 1.005 * d.razon) s += apunte(exagera ? "las barras exageran\nla diferencia" : "con el eje desde 0,\nlas dos coinciden", [rx0 + 24, y], [rx0 + 16, ry + alto1 + 28], { curva: -0.3 });
       }
       return { alto: chico ? ry + alto1 + 28 : y1 + 36, svg: s };
     },
