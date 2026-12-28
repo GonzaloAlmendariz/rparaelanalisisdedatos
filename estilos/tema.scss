@@ -290,6 +290,7 @@ body:has(.portada) :is(main, #quarto-document-content) { max-width: none; paddin
 /* Safari no elige solo el corte de la letra para títulos grandes */
 body .portada h1 { font-variation-settings: "opsz" 64; margin: 0 0 1.2rem !important; font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5rem); letter-spacing: -.03em !important; line-height: 1.02 !important; }
 .portada-autor { font-size: 1.1rem; font-weight: 600; }
+.portada-arte { font-size: 1rem; }
 .portada-autor a { color: inherit; font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .portada-autor a:hover { text-decoration-thickness: 2px; }
 body .portada p { margin-bottom: .9rem; }
@@ -321,14 +322,8 @@ body .indice li { margin: 0; }
 .indice ul .tarjeta-resumen { margin: 0; }
 .tarjeta:hover .tarjeta-titulo { color: $magenta; }
 
-.agradecimientos { padding: 0 clamp(20px, 6vw, 120px) clamp(48px, 6vw, 96px); }
-.agradecimientos h2 { margin: 0 0 1.4rem; padding: 0 0 .6rem; border: 0; border-bottom: 2px solid; font-size: 1.72rem; letter-spacing: -.012em; }
-.agradecimientos p { font-family: $headings-font-family; }
-.nombres { margin-bottom: 1.15rem; padding-left: 1.1rem; border-left: 2px solid $magenta; }
-body .nombres p { margin: 0; }
 
 @media (max-width: 1199.98px) { .indice ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 768px) and (max-width: 1199.98px) { .agradecimientos > :not(h2) { max-width: 44rem; } }
 
 /* ---------- Encabezado de los capítulos ---------- */
 #title-block-header:has(.chapter-number) {
@@ -411,8 +406,6 @@ body:has(.datafora-panel) .datafora-panel { margin-top: 0; }
   main.content .quarto-figure img, main.content .cell-output-display img { width: auto; max-height: max(480px, 100vh - 150px); }
 
   #quarto-sidebar .grupo, #TOC #toc-title { font-size: .72rem; }
-  .agradecimientos { columns: 2; column-gap: 5vw; }
-  .agradecimientos h2 { column-span: all; }
 }
 
 /* ---------- Teléfono y tableta ---------- */
