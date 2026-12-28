@@ -1164,6 +1164,12 @@ gapminder_2007 %>%
        fill = 'Continente')
 ```
 
+La siguiente simulación usa los mismos países y agrega un tercer tipo, las barras agrupadas, que en R se obtienen con `position = 'dodge'`. El contorno marca los países de África. Cambia el tipo de barras y compara lo que permite ver cada una:
+
+{{< datafora barras-dos-variables >}}
+
+En el nivel medio hay 27 países de África, más que en cualquier otro. En cambio, su mayor proporción está en el nivel bajo, donde representan el 94.7% de los países. Las dos afirmaciones son correctas y responden preguntas distintas. **Las barras apiladas muestran el total, las agrupadas permiten comparar cantidades y las de proporción, la composición de cada grupo.** En las apiladas y en las de proporción solo el segmento de la base parte de 0 en todas las barras, así que conviene colocar ahí la categoría que interesa comparar.
+
 **Diagramas de torta (Pie charts):**
 
 El diagrama de torta es otra forma común de representar variables categóricas. Aunque se usa con frecuencia, es importante tener en cuenta que este gráfico puede no ser tan eficaz cuando hay muchas categorías o cuando las diferencias entre las proporciones son mínimas. En los experimentos de @cleveland1984graphical, las personas compararon con más precisión las posiciones sobre una misma escala, como en un gráfico de barras, que los ángulos de una torta. El propósito es mostrar las proporciones relativas de cada categoría dentro del total. En caso de usarlo, es importante saber que añadir etiquetas con los porcentajes en un diagrama de torta es necesario para mejorar la comprensión visual del gráfico.

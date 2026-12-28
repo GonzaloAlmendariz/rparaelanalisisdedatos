@@ -159,6 +159,7 @@ const CASOS = [
   ["comp", "efecto-estudios", { ver: "sig", n: 150 }, "el promedio de los significativos baja a 1.1 horas", ["1.1 horas"]],
   ["comp", "regresion-media", {}, "Su promedio sube de 33.8 a 39.8 puntos", ["33.8", "39.8"]],
   ["comp", "regresion-media", { efecto: 5, compara: true }, "el grupo que participa mejora 11.2 puntos y el otro, 5.8", ["11.2", "5.8", "5.4"]],
+  ["statdesc", "barras-dos-variables", {}, "En el nivel medio hay 27 países de África", ["Media: 27", "Baja: 94.7 %"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],
