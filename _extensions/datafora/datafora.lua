@@ -301,6 +301,18 @@ local function web(s)
     s.id, s.id, s.titulo, (quarto.json.encode(v):gsub("&", "&amp;"):gsub('"', "&quot;")), s.titulo))
 end
 
+-- Una simulación puede estar solo en la página de la Datáfora, sin colocarse en su capítulo
+local COLOCADAS = {}
+local function colocada(s)
+  if COLOCADAS[s.id] == nil then
+    local archivo = io.open((quarto.project.directory or ".") .. "/" .. s.pagina .. ".qmd", "r")
+    local texto = archivo and archivo:read("a") or ""
+    if archivo then archivo:close() end
+    COLOCADAS[s.id] = texto:find("{{< datafora " .. s.id .. " ", 1, true) ~= nil
+  end
+  return COLOCADAS[s.id]
+end
+
 -- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
 -- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
 -- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
@@ -318,8 +330,8 @@ local function impreso_latex(s, en_capitulo, forma)
 %s\textbf{%s}\par\smallskip
 %s{\footnotesize\href{%s}{\nolinkurl{%s}\\\nolinkurl{%s}}}
 \end{minipage}]], latex(direccion(s)), qr(s), en_capitulo and "Datáfora interactiva: " or "", s.titulo,
-    "{\\footnotesize " .. (en_capitulo and (breve and INDICACION_BREVE or INDICACION) or string.format(
-      "%s, página~\\pageref{datafora-%s}", s.capitulo, s.id)) .. "\\par}\\smallskip\n",
+    "{\\footnotesize " .. (en_capitulo and (breve and INDICACION_BREVE or INDICACION) or s.capitulo .. (colocada(s) and
+      string.format(", página~\\pageref{datafora-%s}", s.id) or "")) .. "\\par}\\smallskip\n",
     latex(direccion(s)), base, latex(pagina))
   if not en_capitulo then
     return pandoc.RawBlock("latex", "\\par\\medskip\\noindent\n" .. ficha .. "\n\\par\\medskip\n")
@@ -374,18 +386,6 @@ local function mencion(s, valores)
       "\\hyperref[datafora-%s]{\\emph{%s}} (página~\\pageref{datafora-%s})", s.id, s.titulo, s.id))
   end
   return pandoc.Link(pandoc.Emph(s.titulo), direccion(s, valores))
-end
-
--- Una simulación puede estar solo en la página de la Datáfora, sin colocarse en su capítulo
-local COLOCADAS = {}
-local function colocada(s)
-  if COLOCADAS[s.id] == nil then
-    local archivo = io.open((quarto.project.directory or ".") .. "/" .. s.pagina .. ".qmd", "r")
-    local texto = archivo and archivo:read("a") or ""
-    if archivo then archivo:close() end
-    COLOCADAS[s.id] = texto:find("{{< datafora " .. s.id .. " ", 1, true) ~= nil
-  end
-  return COLOCADAS[s.id]
 end
 
 -- Las simulaciones de un capítulo en una oración, para el final de su resumen
