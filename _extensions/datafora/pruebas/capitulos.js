@@ -102,6 +102,8 @@ const CASOS = [
   ["statdesc", "desigualdad", { h1: 800, h2: 800, h3: 800, h4: 800, h5: 2800 }, "el coeficiente baja de 0.40 a 0.27", ["0.27"]],
   ["statdesc", "desigualdad", { h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }, "recibe el 33.3% y no el 60%", ["0.40", "33.3 %"]],
   ["statdesc", "grupos-personas", { ver: "personas" }, "Si juntamos a todas las personas sin distinguir su distrito, la pendiente es de 0.8", ["1.1", "−1.4", "0.8"]],
+  ["regr", "observaciones-agrupadas", {}, "un intervalo de 2.5 a 6.2 puntos", ["2.5 a 6.2", "\u22121.4 a 10.2"]],
+  ["regr", "observaciones-agrupadas", { ver: "mil" }, "solo en el 52.8% de los casos y los del multinivel, en el 95.4%", ["52.8", "95.4"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],

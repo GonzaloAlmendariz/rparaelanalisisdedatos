@@ -1849,6 +1849,12 @@ Entre estudiantes del mismo nivel socioeconómico, la diferencia baja a 2.1 punt
 
 ¿Cómo reconocer que lo necesitas? Hazte dos preguntas antes de ajustar cualquier regresión. ¿Hay filas que comparten un colegio, un distrito, un hogar o una persona? ¿La variable que te interesa toma el mismo valor para todo el grupo? Si las dos respuestas son afirmativas, el número de casos que importa se acerca más al número de grupos que al número de filas. Con muy pocos grupos, por ejemplo cinco distritos, tampoco este modelo puede estimar bien cuánto varían entre sí, y conviene decirlo en el informe.
 
+La siguiente simulación compara los dos modelos cuando se conoce la respuesta. Hay ocho colegios con un programa de tutoría y ocho sin él, con 30 estudiantes en cada uno, y en la población el programa no cambia el puntaje. Mira primero un estudio y después mil.
+
+{{< datafora observaciones-agrupadas >}}
+
+En ese estudio, el modelo lineal da un intervalo de 2.5 a 6.2 puntos y lleva a concluir que la tutoría funciona. El del modelo multinivel va de -1.4 a 10.2 e incluye el 0. Al repetir el estudio mil veces, los intervalos del 95% del modelo lineal incluyen el valor real solo en el 52.8% de los casos y los del multinivel, en el 95.4%. Aumenta ahora los estudiantes por colegio de 30 a 60 y luego, por separado, los colegios de cada grupo de 8 a 20. **La precisión mejora mucho más con más colegios que con más estudiantes en los mismos colegios.**
+
 ## Presentación de los resultados
 
 Lo que muestra `summary()` sirve para trabajar, no para un informe. Contiene más decimales de los necesarios, nombres de variables como `dist_to_mrt_m` y asteriscos que resumen en tres categorías una información que el valor p ya da completa. Una tabla de regresión para otras personas necesita cinco elementos:
