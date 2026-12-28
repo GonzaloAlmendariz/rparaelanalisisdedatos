@@ -139,6 +139,12 @@ fig_tipos_variables()
 
 Es muy importante tener un conocimiento claro de las variables presentes en el estudio y su forma de medición. Finalmente, son el tipo de variables las que determinarán el tipo de análisis que se va a realizar y la herramienta estadística adecuada.
 
+Conviene revisarlo antes de calcular, porque en muchas bases de datos las categorías se guardan con números. La siguiente simulación reúne las respuestas de 40 personas en cinco variables. Empieza por el distrito, guardado con los códigos 1, 2, 3 y 4, y luego elige los otros códigos:
+
+{{< datafora tipos-variables >}}
+
+La media de los códigos pasa de 2.55 a 2.15 sin que nadie haya cambiado de distrito. R la calcula sin avisar, pero no describe a las personas. **Los números de una variable nominal solo identifican a cada categoría**. Una variable así se resume con el número de casos de cada una. Prueba también con el nivel educativo, que admite la mediana porque sus categorías tienen un orden. En el caso del voto, con los códigos 0 y 1, la media es la proporción de personas que votaron, 0.70.
+
 ### Medición de un concepto
 
 Algunas variables se registran directamente, como la edad o el número de hijos. Muchas de las que interesan en las ciencias sociales, en cambio, no se pueden observar de esa forma: la pobreza, la informalidad laboral, la confianza o la participación política son **conceptos**. Para estudiarlos hay que decidir primero qué significan en la investigación y después qué se va a registrar. Ese proceso se llama **operacionalización**.
