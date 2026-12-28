@@ -645,7 +645,7 @@ Una vez que hemos ajustado nuestro modelo de regresión lineal simple, lo que ob
 
 Pero, como toda estimación basada en una muestra, $b$ está sujeta a **variabilidad muestral**. Es decir, si tomáramos otra muestra diferente de la población, obtendríamos un valor distinto de $b$. Para poder trabajar con esta incertidumbre, recurrimos a técnicas de inferencia estadística que nos permiten construir **intervalos de confianza** alrededor del valor observado de $b$.
 
-Bajo determinados supuestos que el modelo lineal clásico establece (linealidad, independencia, homocedasticidad y normalidad del error), el estadístico $b$ se distribuye aproximadamente como una normal. Con esa información, podemos construir un **intervalo de confianza al 95%** para $\beta$, utilizando la distribución t de Student con $n - 2$ grados de libertad:
+Bajo determinados supuestos que el modelo lineal clásico establece (linealidad, independencia, homocedasticidad y normalidad del error), el estadístico $b$ se distribuye aproximadamente como una normal. Con esa información, podemos construir un **intervalo de confianza del 95%** para $\beta$, utilizando la distribución t de Student con $n - 2$ grados de libertad:
 
 $$
 IC_{95\%}(\beta) = b \pm t_{(1 - \alpha/2, \, n - 2)} \cdot \text{EE}(b)
@@ -700,7 +700,7 @@ con_interpretacion(
   g_ee, length(coefs))
 ```
 
-Con el valor estimado de la pendiente $b = -0.0021973$ y su error estándar $\text{EE}(b) = 0.0001188$, podemos construir manualmente un **intervalo de confianza al 95%** para el parámetro poblacional $\beta$.
+Con el valor estimado de la pendiente $b = -0.0021973$ y su error estándar $\text{EE}(b) = 0.0001188$, podemos construir manualmente un **intervalo de confianza del 95%** para el parámetro poblacional $\beta$.
 
 Recordemos que al usar un nivel de confianza del 95%, estamos dejando un **2.5% de probabilidad en cada extremo de la distribución t**, por lo que buscamos el **cuantil** $t_{(1 - \alpha/2)} = t_{0.975}$, considerando los **grados de libertad** $df = n - 2$ (en regresión lineal simple, siempre restamos 2: uno por la pendiente y otro por el intercepto).
 
