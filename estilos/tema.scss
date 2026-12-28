@@ -368,7 +368,7 @@ body:has(.datafora-panel) { --borde-df: clamp(12px, 2.4vw, 56px); }
   .df-cabecera nav a { min-height: 44px; padding: 0 16px; }
 }
 body:has(.datafora-panel) #quarto-content.page-columns { display: block; padding: 0; }
-body:has(.datafora-panel) #quarto-content.page-columns > :is(main.content, .page-navigation) { width: auto; max-width: none; margin: 0 var(--borde-df) !important; padding-top: 20px; }
+body:has(.datafora-panel) #quarto-content.page-columns > :is(main.content, .page-navigation) { justify-self: stretch; width: auto; max-width: none; margin: 0 var(--borde-df) !important; padding-top: 20px; }
 body:has(.datafora-panel) #quarto-content .page-navigation { display: none !important; }
 /* El título y la presentación ya están en el encabezado y en la portada */
 body:has(.df-portada) :is(#title-block-header, main.content > p:has(+ .datafora-panel), main.content > .content-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
