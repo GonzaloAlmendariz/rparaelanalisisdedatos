@@ -539,6 +539,7 @@ i)  Construye el índice con la esperanza de vida, el logaritmo del PIB por pers
 ii) Repite el cálculo con valores z en lugar de mínimo y máximo. ¿Cambian los cinco primeros?
 iii) ¿Qué país cambia más de puesto si el PIB pasa a tener la mitad del peso?
 iv) Escribe un párrafo para el informe que presente a los primeros países e indique qué decisiones influyen en el orden.
+v)  Una colega calcula el alfa de Cronbach de los tres indicadores y obtiene 0.82. Al retirar el PIB sube a 0.89, así que propone un índice con solo dos indicadores. ¿Qué le responderías?
 
 ### Revisión {.unnumbered .unlisted}
 

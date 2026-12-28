@@ -147,6 +147,18 @@ iv) Una redacción posible:
 
 > Alrededor de 2010, Libia, Mauricio, Túnez, Cabo Verde y Argelia tenían los valores más altos en un índice que reúne la esperanza de vida de las mujeres, el logaritmo del PIB por persona y la mortalidad infantil, con el mismo peso. Se compararon 52 países. Los cinco primeros son los mismos con otra forma de estandarizar los datos y con más peso en el PIB. En otros países el puesto depende de los pesos: Angola pasa del 32 al 20 cuando el PIB representa la mitad del índice. El resultado describe la posición de cada país respecto a los demás y no permite compararlo con otros años.
 
+v)  Que el alfa no sirve para tomar esa decisión. Los tres indicadores son formativos: cada uno es una parte de las condiciones de vida, y no una consecuencia de ellas. El alfa sube porque la esperanza de vida y la mortalidad infantil se parecen mucho entre sí (correlación de 0.81), y las dos describen la salud. Sin el PIB, el índice mediría la salud de la población y dejaría fuera los recursos económicos. Los cálculos de la colega son correctos:
+
+```{r}
+africa %>% 
+  select(vida_01, pib_01, mortalidad_01) %>% 
+  psych::alpha() %>% 
+  pluck("alpha.drop") %>% 
+  select(raw_alpha)
+```
+
+Cada fila muestra el alfa que se obtiene al retirar ese indicador.
+
 ### Revisión {.unnumbered .unlisted}
 
 **11.**
