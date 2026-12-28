@@ -1052,6 +1052,12 @@ Dado que el **valor p es menor que** $\alpha = 0.05$, tenemos evidencia suficien
 
 Esto no basta para decir que el programa causó la mejora. Como no tenemos un grupo que no lo haya recibido, no sabemos cuánto habrían subido las notas de todos modos, por ejemplo por la práctica o por el paso del tiempo.
 
+Hay que considerar otra explicación cuando los participantes se eligen por sus notas bajas. En la siguiente simulación, 500 estudiantes rinden dos exámenes equivalentes y se elige a los 100 con menor puntaje en el primero, sin darles ningún programa:
+
+{{< datafora regresion-media >}}
+
+Su promedio sube de 33.8 a 39.8 puntos. Una parte de esos puntajes fue baja por circunstancias de ese día, como el cansancio, que no se repiten en el segundo examen. Este cambio se llama **regresión a la media**, y con los puntajes más altos ocurre en sentido contrario. Para separarlo del efecto de un programa, la mitad de los elegidos, tomada al azar, puede quedar sin participar. Si el programa sube la nota 5 puntos, el grupo que participa mejora 11.2 puntos y el otro, 5.8. **La diferencia entre los dos cambios, 5.4 puntos, es la que estima el efecto del programa.**
+
 ¿Qué pasaría si olvidamos que son los mismos estudiantes? En la siguiente simulación están sus puntajes. Cambia la prueba de *Relacionadas* a *Independientes* y compara el error estándar.
 
 {{< datafora muestras-relacionadas >}}

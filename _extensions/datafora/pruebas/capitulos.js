@@ -157,6 +157,8 @@ const CASOS = [
   ["regr", "regresion-poisson", { ver: "varianza", varia: 4 }, "de 1.28 a 1.37 para la razón de tasas", ["1.32"]],
   ["comp", "efecto-estudios", {}, "Solo 161 obtienen un valor p menor que 0.05, y el promedio de esos es de 2.3 horas", ["161 de 1000", "2.3 horas", "1.0 hora"]],
   ["comp", "efecto-estudios", { ver: "sig", n: 150 }, "el promedio de los significativos baja a 1.1 horas", ["1.1 horas"]],
+  ["comp", "regresion-media", {}, "Su promedio sube de 33.8 a 39.8 puntos", ["33.8", "39.8"]],
+  ["comp", "regresion-media", { efecto: 5, compara: true }, "el grupo que participa mejora 11.2 puntos y el otro, 5.8", ["11.2", "5.8", "5.4"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],
