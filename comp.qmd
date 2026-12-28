@@ -1408,7 +1408,7 @@ En la siguiente simulación puedes cambiar los porcentajes de cada nivel educati
 
 {{< datafora chi-cuadrado >}}
 
-Con los mismos porcentajes y 200 personas, $\chi^2$ baja de 10.28 a 3.72 y el valor p sube a 0.156, así que ya no la rechazamos. Si los porcentajes no cambian, el estadístico crece con el tamaño de la muestra. Por eso, un $\chi^2$ grande no indica que la relación sea fuerte: para saberlo hay que comparar los porcentajes de cada nivel educativo.
+Con 200 personas y casi los mismos porcentajes (la simulación redondea los conteos a personas enteras), $\chi^2$ baja de 10.28 a 3.72 y el valor p sube a 0.156, así que ya no la rechazamos. Si los porcentajes no cambian, el estadístico crece con el tamaño de la muestra. Por eso, un $\chi^2$ grande no indica que la relación sea fuerte: para saberlo hay que comparar los porcentajes de cada nivel educativo.
 
 ## Supuestos
 
