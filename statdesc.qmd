@@ -493,9 +493,9 @@ La línea diagonal representa el caso en que todos ganan lo mismo: el 20% de las
 
 **Coeficiente de Gini**
 
-El coeficiente de Gini resume esa distancia en un número. Es la parte del triángulo que está debajo de la diagonal que ocupa el área sombreada. Vale 0 cuando todos reciben lo mismo y se acerca a 1 cuando una sola persona lo recibe todo.
+El coeficiente de Gini resume esa distancia en un número. Es la proporción que ocupa el área sombreada dentro del triángulo que hay debajo de la diagonal. Vale 0 cuando todos reciben lo mismo y se acerca a 1 cuando una sola persona lo recibe todo.
 
-Existe otra forma de entenderlo que me parece más intuitiva. Elegimos dos personas al azar y vemos cuánto se diferencian sus salarios. Repetimos esto con todas las parejas posibles y calculamos el promedio de las diferencias. **El coeficiente de Gini es ese promedio dividido entre el doble de la media.** Con `function()`, que vimos en el capítulo 2, lo escribimos así:
+Existe otra forma de entenderlo, más intuitiva. Elegimos dos personas al azar y vemos cuánto se diferencian sus salarios. Repetimos esto con todas las parejas posibles y calculamos el promedio de las diferencias. **El coeficiente de Gini es ese promedio dividido entre el doble de la media.** Con `function()`, que vimos en el capítulo 2, lo escribimos así:
 
 ```{r}
 gini = function(x) {
