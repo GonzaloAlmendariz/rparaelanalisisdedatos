@@ -45,7 +45,11 @@
           const total = Math.round(3 * Math.log2(1 + menciones)) + enTitulo(section) + enTitulo(title) / 2;
           return /Resumen del cap|Ejercicios|Solucionario|Bibliograf/.test(section + title) ? total / 5 : total;
         };
-        return super.search(sinTildes(consulta), { ...opciones, limit: undefined })
+        const resultados = super.search(sinTildes(consulta), { ...opciones, limit: undefined });
+        // La presentación de un capítulo solo sale si ninguno de sus apartados tiene el término
+        const conApartado = new Set(resultados.filter(({ item }) => item.href.includes("#")).map(({ item }) => item.href.split("#")[0]));
+        return resultados
+          .filter(({ item }) => item.href.includes("#") || !conApartado.has(item.href))
           .map((resultado) => [puntaje(resultado), resultado])
           .sort((a, b) => b[0] - a[0] || a[1].refIndex - b[1].refIndex)
           .slice(0, opciones?.limit)
