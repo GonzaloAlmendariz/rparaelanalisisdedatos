@@ -1,0 +1,31 @@
+/* Figura de un gráfico interactivo dentro de un capítulo, con el botón que lo abre en otra pestaña */
+main.content .dff { container-type: inline-size; margin: 2rem 0; padding: 22px 26px 24px; border-radius: 24px; background: var(--dff-fondo); color: #331723; font-family: Inter, sans-serif; font-size: 14px; line-height: 1.45; scroll-margin-top: 12px; }
+.dff-arena { --dff-fondo: #fdf3e0; --dff-linea: #e3cf9f; }
+.dff-cielo { --dff-fondo: #edf0fe; --dff-linea: #c5cdf2; }
+.dff-rosa { --dff-fondo: #fceef3; --dff-linea: #e8c3d1; }
+.dff-salvia { --dff-fondo: #edf3eb; --dff-linea: #c0d0b9; }
+.dff-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 20px; }
+main.content .dff.dff.dff p, main.content .dff.dff.dff li { margin: 0; font-family: inherit; }
+main.content .dff.dff.dff .dff-titulo { font-family: "Literata", Georgia, serif; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+main.content .dff .dff-abrir { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #a0134f; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; transition: background-color 160ms ease-out; }
+main.content .dff .dff-abrir:hover { background: #7d0d3d; }
+.dff-abrir:focus-visible { outline: 2px solid #3d4eb0; outline-offset: 3px; }
+.dff-abrir svg { flex: none; }
+/* Las filas son comunes: rótulos, cifras y dibujos quedan a la misma altura */
+.dff-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); gap: 0 36px; }
+.dff-resultado { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+main.content .dff .dff-rotulo { padding-bottom: 8px; border-bottom: 1.5px solid var(--dff-linea); font-size: 15px; font-weight: 600; line-height: 1.35; align-self: stretch; }
+main.content .dff .dff-cifras { display: flex; flex-wrap: wrap; align-content: start; gap: 2px 16px; padding: 9px 0 14px; color: #604751; }
+.dff-cifras b { font-weight: 600; color: #331723; font-variant-numeric: tabular-nums; }
+main.content .dff img { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; border-radius: 0; background: none; box-shadow: none; }
+main.content .dff-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 16px 0 0; padding: 0; list-style: none; }
+main.content .dff-leyenda li { display: flex; align-items: center; gap: 7px; margin: 0; font-family: inherit; }
+.dff-marca { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+@container (max-width: 519px) {
+  .dff-dos { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 26px; }
+  .dff-resultado { display: block; grid-row: auto; }
+}
+@media (max-width: 767px) {
+  main.content .dff { margin-inline: -8px; padding: 18px 16px 20px; }
+}
+@media print { .dff-abrir { display: none !important; } .dff-resultado { break-inside: avoid; } }

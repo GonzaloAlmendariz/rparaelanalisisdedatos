@@ -522,7 +522,7 @@
       }
       seccion.append(p.el);
     }
-    // En la página de la Datáfora, dos ejemplos llevan a resultados que conviene comparar. En los capítulos los ofrece resultados.js
+    // En la página de la Datáfora, dos ejemplos llevan a resultados que conviene comparar.
     const ejemplos = JSON.parse(caja.dataset.ejemplos || "[]").map(([nombre, consulta]) => {
       const boton = crear("button", "df-ejemplo", nombre), valores = leerValores(base, consulta), claves = Object.keys(valores).filter((k) => k !== "semilla");
       boton.type = "button";
