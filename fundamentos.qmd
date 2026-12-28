@@ -36,7 +36,7 @@ La **descripción** implica resumir los datos para facilitar su comprensión y p
 
 Por ejemplo, si realizamos una encuesta sobre la opinión pública respecto a una política gubernamental, en lugar de listar cada respuesta individual, podríamos presentar los resultados mediante un gráfico de barras que muestre el porcentaje de personas a favor, en contra o neutrales. Estos resúmenes visuales y numéricos se denominan **estadísticas descriptivas**. Utilizamos las estadísticas descriptivas para simplificar los datos a una forma más manejable y comprensible para describir el comportamiento de nuestros datos y explorar posibles asociaciones importantes.
 
-La **inferencia** es el proceso de usar datos para sacar conclusiones sobre algo más amplio. Nos ayuda a entender y generalizar sobre aquello que está sucediendo en el presente y también nos permite predecir cómo podrían comportarse los datos en el futuro o bajo diferentes condiciones. Este enfoque es especialmente útil cuando no podemos observar todas los casos posibles, pero contamos con una muestra representativa.
+La **inferencia** es el proceso de usar datos para sacar conclusiones sobre algo más amplio. Nos ayuda a entender y generalizar sobre aquello que está sucediendo en el presente y también nos permite predecir cómo podrían comportarse los datos en el futuro o bajo diferentes condiciones. Este enfoque es especialmente útil cuando no podemos observar todos los casos posibles, pero contamos con una muestra representativa.
 
 Por ejemplo, si realizamos una encuesta a un grupo representativo de personas y descubrimos que el 60% de los participantes apoyan una política, podemos usar esta información para estimar que algo similar podría ocurrir en toda la población. Además, la inferencia puede ayudarnos a predecir cómo cambiarán las ventas de un producto el próximo mes o a entender cómo una nueva medicina podría afectar a los pacientes en un ensayo clínico. Hablaremos más sobre la representatividad en el apartado del muestreo (1.4)
 
@@ -202,7 +202,7 @@ Como ya vimos, la representatividad de una muestra es crucial para extrapolar lo
 
 En el muestreo probabilístico, cada individuo de la población tiene una probabilidad conocida y no nula de ser seleccionado. Esto no garantiza que una muestra en particular sea un retrato exacto de la población, pero sí permite generalizar las conclusiones y medir cuánto suele equivocarse el método.
 
--   **Aleatorio simple:** Cada miembro de la población tiene la misma probabilidad de ser seleccionado, y también la tiene cualquier grupo posible de ese tamaño. Por ejemplo, en un estudio sobre la percepción de los servicios municipales en una ciudad, se obtiene una lista de los residentes inscritos en el padrón electoral. Luego, asigna un número a cada residente y selecciona al azar a 300 personas. Este enfoque asegura que cada persona del padrón tenga la misma probabilidad de ser seleccionada. Quienes viven en la ciudad y no figuran en él, como los menores de edad, quedan fuera del estudio.
+-   **Aleatorio simple:** Cada miembro de la población tiene la misma probabilidad de ser seleccionado, y también la tiene cualquier grupo posible de ese tamaño. Por ejemplo, en un estudio sobre la percepción de los servicios municipales en una ciudad, se obtiene una lista de los residentes inscritos en el padrón electoral. Luego, se asigna un número a cada residente y se selecciona al azar a 300 personas. Este enfoque asegura que cada persona del padrón tenga la misma probabilidad de ser seleccionada. Quienes viven en la ciudad y no figuran en él, como los menores de edad, quedan fuera del estudio.
 
     ```{r}
     #| label: fig-muestreo-simple
@@ -214,7 +214,7 @@ En el muestreo probabilístico, cada individuo de la población tiene una probab
     lienzo(3.3) + personas(cuadricula, 1.1) + leyenda_personas(2.6, 0.3)
     ```
 
--   **Estratificado:** Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno [@neyman1934representative]. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.
+-   **Estratificado:** Se divide la población en subgrupos homogéneos o estratos (como género, edad o nivel educativo) y se selecciona una muestra aleatoria dentro de cada uno [@neyman1934representative]. Esto asegura que todos los estratos estén representados. Por ejemplo, para estudiar la participación laboral en un país, se divide la población en estratos basados en niveles educativos: primaria, secundaria, técnica y universitaria. Luego se selecciona proporcionalmente a los participantes de cada grupo. Por ejemplo, si el 40% de la población tiene nivel secundario, el 40% de los encuestados se selecciona de este estrato, garantizando que todos los niveles educativos estén representados en los resultados.
 
     ```{r}
     #| label: fig-muestreo-estratificado

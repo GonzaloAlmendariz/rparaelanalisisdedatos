@@ -6,7 +6,7 @@ Este libro está organizado en nueve capítulos que abarcan un recorrido intenci
 
 **Capítulo 1: Fundamentos de la estadística**
 
-Este capítulo marca el inicio formal del recorrido. Se abordan conceptos centrales como la definición de datos, la naturaleza de las variables y la implicancia de la variabilidad, todos ellos fundamentales para comprender qué se mide y cómo. También se presenta una introducción sistemática a las técnicas de muestreo, con énfasis en sus modalidades más utilizadas. Finalmente, se introduce y explica las diferencias entre la estadística descriptiva y la estadística inferencial, estableciendo así el marco conceptual para todo lo que vendrá después.
+Este capítulo marca el inicio formal del recorrido. Se abordan conceptos centrales como la definición de datos, la naturaleza de las variables y la implicancia de la variabilidad, todos ellos fundamentales para comprender qué se mide y cómo. También se presenta una introducción sistemática a las técnicas de muestreo, con énfasis en sus modalidades más utilizadas. Finalmente, se introducen y explican las diferencias entre la estadística descriptiva y la estadística inferencial, estableciendo así el marco conceptual para todo lo que vendrá después.
 
 **Capítulo 2: Fundamentos de R**
 
