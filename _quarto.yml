@@ -1,6 +1,8 @@
 project:
   type: book
   output-dir: docs
+  # Figuras de la web: carga al acercarse, medidas y descripción
+  post-render: estilos/figuras-web.lua
 
 lang: es
 csl: estilos/referencias.csl
@@ -91,6 +93,7 @@ format:
     include-after-body:
       - estilos/navegacion.html
       - estilos/tablas-celular.html
+      - estilos/desplazables.html
 
   pdf:
     documentclass: scrreprt
