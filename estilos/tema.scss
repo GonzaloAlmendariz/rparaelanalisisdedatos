@@ -337,28 +337,25 @@ body .indice li { margin: 0; }
 @media (max-width: 1199.98px) { .indice ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Encabezado de los capítulos ---------- */
+/* El título y el dibujo van sueltos sobre una línea, como en la página de inicio, y el resumen debajo */
 #title-block-header:has(.chapter-number) {
   container-type: inline-size;
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: clamp(230px, 20vw, 400px);
-  margin: 1.8rem 0 2.6rem !important;
-  padding: 28px 44% 30px 36px;
-  border-radius: 20px;
-  background: var(--fondo, #{$fondo-2});
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(46%, 400px);
+  column-gap: 1.5rem;
+  margin: 1.4rem 0 2.6rem !important;
 }
-#title-block-header:has(.chapter-number) h1.title { font-size: clamp(1.1rem, 13cqw, 2.9rem); }
-#title-block-header .subtitle { max-width: 34rem; margin: .7rem 0 0; color: $tinta; font-family: "Literata", "Georgia", serif; font-size: 1.05rem; line-height: 1.45; }
+#title-block-header:has(.chapter-number) .quarto-title { display: contents; }
+#title-block-header:has(.chapter-number) h1.title { align-self: end; padding-bottom: 1.2rem; font-size: clamp(1.1rem, 7.6cqw, 3.2rem); }
+#title-block-header:has(.chapter-number)::after { grid-area: 1 / 2; aspect-ratio: 1; background: center bottom / contain no-repeat; content: ""; }
+#title-block-header .subtitle { grid-column: 1 / -1; margin: 0; padding-top: .9rem; border-top: 2px solid; color: $tinta; font-family: $headings-font-family; font-size: 1.05rem; line-height: 1.45; text-wrap: pretty; }
 @media (max-width: 767.98px) {
   /* En el teléfono la barra superior muestra solo el capítulo: el encabezado dice de qué libro es */
-  #title-block-header:has(.chapter-number) .quarto-title { width: 100%; min-width: 0; }
-  #title-block-header:has(.chapter-number) .quarto-title::before { content: "R para el análisis de datos"; display: block; margin-bottom: .8rem; font-size: .875rem; font-weight: 600; white-space: nowrap; }
-  #title-block-header .subtitle { margin-top: .1rem; font-size: .875rem; line-height: 1.4; }
+  #title-block-header:has(.chapter-number) { column-gap: .75rem; margin: 1rem 0 1.8rem !important; }
+  #title-block-header:has(.chapter-number) h1.title { padding-bottom: .9rem; }
+  #title-block-header:has(.chapter-number) .chapter-number { margin-bottom: .4rem; }
+  #title-block-header .subtitle::before { content: "R para el análisis de datos"; display: block; margin-bottom: .2rem; font-family: $font-family-sans-serif; font-size: .875rem; font-weight: 600; }
 }
-/* La ilustración se desvanece a la izquierda, donde el recorte corta el dibujo */
-#title-block-header:has(.chapter-number)::after { position: absolute; right: 0; bottom: 0; height: 100%; max-width: 44%; aspect-ratio: 1; background: right bottom / 100% auto no-repeat; mask-image: linear-gradient(to right, transparent, #000 9%); content: ""; }
 
 /* ---------- Ventana de descarga ---------- */
 .descarga { width: min(660px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 20px; background: #fff; color: $tinta; box-shadow: 0 1px 3px rgba($tinta, .1), 0 24px 64px rgba($tinta, .26); font-size: 16px; line-height: 1.5; overflow: auto; }
@@ -509,7 +506,7 @@ body:has(.datafora-panel) .datafora-panel { margin-top: 0; }
   #quarto-sidebar .sidebar-item { margin: 0; }
   #quarto-sidebar .sidebar-link { padding: 11px 10px; border-radius: 10px; font-size: .95rem; line-height: 1.35; }
   #quarto-sidebar .sidebar-link:active { background: $fondo-2; }
-  #quarto-sidebar .sidebar-link.active { background: $magenta-fondo; }
+  #quarto-sidebar .sidebar-link.active { background: #fff; }
   #quarto-sidebar .grupo:first-child { margin-top: 0; padding-top: 4px; border: 0; }
   #quarto-sidebar .sidebar-item + .grupo { margin: 14px 0 4px; padding: 14px 10px 0; border-top: 1px solid $linea; }
   #quarto-sidebar .grupo { margin: 0; padding-inline: 10px; font-size: 14px; }
@@ -628,8 +625,6 @@ body:has(.datafora-panel) .datafora-panel { margin-top: 0; }
   .indice .tarjeta:has(img) { display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 16px; align-items: end; border-bottom: 2px solid; }
   .indice ol .tarjeta-texto { justify-content: center; align-self: stretch; padding: 16px 0; border: 0; }
   .indice ul .tarjeta-texto { display: flex; }
-  #title-block-header:has(.chapter-number) { min-height: 190px; margin: 1rem 0 1.8rem !important; padding: 18px 45% 18px 18px; border-radius: 16px; }
-  #title-block-header:has(.chapter-number)::after { height: auto; width: 43%; }
   #title-block-header h1.title { text-wrap: wrap; }
 }
 @media (hover: none) {
