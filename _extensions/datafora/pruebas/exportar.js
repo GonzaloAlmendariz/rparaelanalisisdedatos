@@ -268,6 +268,16 @@ for (const fn of ["left", "inner", "full", "anti"]) for (const tabla of ["sin", 
   probar(`${t}nrow(unidas)`, d.filas.length); probar(`${t}mean(unidas$satisfaccion, na.rm = TRUE)`, d.media);
   probar(`${t}sum(seq_len(nrow(unidas)) * coalesce(unidas$persona, 0L))`, d.filas.reduce((s, [i], k) => s + (k + 1) * (i + 1), 0));
 }
+// Vectores: operaciones y selección. Los valores NA cuentan como -99
+for (const op of ["+", "*", ">"]) for (const con of ["numero", "vector", "corto"]) for (const resumen of ["sum", "mean", "max"]) {
+  const e = { op, con, k: 4, resumen }, d = calcular("operaciones-vectores", e), t = `${SIMS["operaciones-vectores"].codigo(e)}; `;
+  probar(`${t}sum(resultado * 1:6)`, d.r.reduce((s, v, i) => s + v * (i + 1), 0)); probar(`${t}as.numeric(${resumen}(resultado))`, d.resumen);
+}
+const sumaPosiciones = (v) => v.reduce((s, q, i) => s + (q === null ? -99 : q) * (i + 1), 0);
+for (const caso of [{ modo: "posicion", pos: "tres" }, { modo: "posicion", pos: "salto" }, { modo: "posicion", pos: "rango" }, { modo: "posicion", pos: "menos" }, {}, { falta: true }, { op1: "<=", v1: 6 }, { op1: "==", v1: 9 }, { op1: "!=", v1: 12 }, { union: "y" }, { union: "y", falta: true }, { union: "o", op1: "<", op2: ">=", falta: true }]) {
+  const d = calcular("seleccion-vectores", caso), v = d.v.map((q) => (q === null ? "NA" : q));
+  probar(`mi_vector = c(${v}); s = mi_vector[${d.dentro}]; s[is.na(s)] = -99; sum(s * seq_along(s))`, sumaPosiciones(d.valores)); probar(`mi_vector = c(${v}); length(mi_vector[${d.dentro}])`, d.elige.length);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
