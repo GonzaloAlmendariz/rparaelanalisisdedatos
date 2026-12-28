@@ -6,6 +6,7 @@
     ["arena", {
       muestreo: "La forma de elegir a las personas determina cuánto se parece la muestra a la población.",
       "no-respuesta": "Si un grupo responde menos que otro, la estimación se aleja de la población. Los ponderadores corrigen una parte de ese error.",
+      "asignacion-azar": "La diferencia entre dos grupos puede deberse a un programa o a quiénes se inscribieron en él.",
     }],
     ["rosa", {
       "datos-faltantes": "Cuando faltan respuestas, eliminar filas o imputar valores puede cambiar el resultado.",
@@ -13,6 +14,7 @@
     }],
     ["arena", {
       "centro-dispersion": "Una sola persona con un ingreso muy alto mueve la media y casi no cambia la mediana.",
+      percentiles: "El percentil 90 es el valor que deja por debajo a nueve de cada diez casos.",
       desigualdad: "La curva de Lorenz muestra qué parte del ingreso recibe cada parte de la población. El coeficiente de Gini la resume en un número.",
       "forma-distribucion": "La asimetría indica hacia qué lado se alargan los datos. La curtosis, cuánto pesan los valores alejados.",
       histograma: "Los mismos datos se pueden resumir por la cantidad de casos en cada intervalo o por sus cuartiles.",

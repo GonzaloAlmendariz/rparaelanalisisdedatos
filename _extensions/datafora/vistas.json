@@ -1,9 +1,11 @@
 {
   "muestreo": [["Aleatorio simple, 60 personas", {}], ["Por conveniencia, 120 personas", {"metodo": "conveniencia", "n": 120}]],
   "no-respuesta": [["Sin ponderar", {}], ["Con ponderadores", {"ponderar": true}]],
+  "asignacion-azar": [["Inscripción voluntaria", {}], ["Asignación al azar", {"forma": "azar"}]],
   "verbos-dplyr": [["Tabla inicial", {}], ["Tabla final", {"av": 6}]],
   "datos-faltantes": [["Eliminar las filas sin ingreso", {}], ["Reemplazar por la media", {"trato": "media"}]],
   "centro-dispersion": [["Ingreso de la persona 7: 2200", {}], ["Ingreso de la persona 7: 9000", {"x7": 9000}]],
+  "percentiles": [["Percentil 90", {}], ["Un dato atípico", {"datos": "veinte", "max": 22, "p": 50}]],
   "histograma": [["Intervalos de 1 año", {"ancho": 1}], ["Intervalos de 20 años", {"ancho": 20}]],
   "correlacion": [["Sin el caso atípico", {}], ["Con el caso atípico", {"atipico": true}]],
   "grupos-personas": [["Cada punto es un distrito", {}], ["Cada punto es una persona", {"ver": "personas"}]],

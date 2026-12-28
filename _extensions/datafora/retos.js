@@ -29,6 +29,14 @@
     { texto: "Encuentra un caso en el que la estimación ponderada quede a más de 5 puntos del valor de la población.", cumple: (e, d) => e.ponderar && Math.abs(d.ponderada - 0.595) > 0.05,
       porque: "Los ponderadores corrigen las diferencias entre los grupos. Si dentro de cada uno responden menos quienes aprueban la gestión, el error se mantiene." },
   ];
+  R["asignacion-azar"] = [
+    { texto: "Con inscripción voluntaria, la diferencia observada es mayor que el efecto de las tutorías. ¿Se corrige al estudiar a 120 estudiantes en vez de 24?", ops: ["Sí, porque el azar se reduce", "No, porque en el programa seguiría habiendo más lectores", "Sí, siempre que se repita el estudio"], correcta: 1,
+      porque: "Con más estudiantes la estimación varía menos, pero se concentra alrededor de un valor equivocado." },
+    { texto: "Las tutorías no tienen ningún efecto. Consigue que, aun así, la diferencia promedio de mil estudios voluntarios sea de 2 puntos o más.", cumple: (e, d) => e.ver === "mil" && e.efecto === 0 && d.mil.medias.voluntaria >= 1.995,
+      porque: "Basta con que una característica influya en la nota y también en quién se inscribe. Por eso una asociación no demuestra una causa." },
+    { texto: "Sin cambiar que los lectores se inscriben más, consigue que la inscripción voluntaria acierte en promedio, con un error menor que 0.15.", cumple: (e, d) => e.ver === "mil" && e.inscribe > 0.52 && Math.abs(d.mil.medias.voluntaria - e.efecto) < 0.15,
+      porque: "Una variable es confusora solo si se relaciona con las dos: con entrar al programa y con el resultado." },
+  ];
   R["datos-faltantes"] = [
     { texto: "Quienes más ganan no declaran su ingreso. ¿Qué ocurre con la media si se completan los datos faltantes con la media de quienes respondieron?", ops: ["Se acerca más a la media real", "Queda igual que al eliminar las filas", "Se aleja más de la media real"], correcta: 1,
       porque: "Agregar valores iguales a la media no la cambia. El sesgo se mantiene y la desviación estándar se reduce." },
@@ -44,6 +52,14 @@
       porque: "Basta con un ingreso muy alto. Por eso los ingresos suelen describirse con la mediana." },
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
       porque: "Un valor muy bajo reduce la media y apenas cambia la mediana." },
+  ];
+  R.percentiles = [
+    { texto: "Una estudiante obtuvo un puntaje en el percentil 90 de su promoción. ¿Qué significa?", ops: ["Respondió bien el 90\u00a0% de las preguntas", "Superó a cerca del 90\u00a0% de la promoción", "Su puntaje fue 90"], correcta: 1,
+      porque: "Un percentil indica la posición frente a los demás casos. Con el mismo percentil, el puntaje podría ser alto o bajo." },
+    { texto: "La esperanza de vida del Perú en 2007 era de 71.4 años. Encuentra el percentil más bajo cuyo valor la supera.", cumple: (e, d) => e.datos === "paises" && d.valor > 71.421 && d.previo <= 71.421,
+      porque: "Cerca de la mitad de los países tenía una esperanza de vida menor que la del Perú." },
+    { texto: "Con los 20 datos, consigue que el rango sea mayor que 24 sin que cambie el rango intercuartílico.", cumple: (e, d) => e.datos === "veinte" && d.rango > 24,
+      porque: "El rango depende solo de los dos valores extremos. El intercuartílico depende de la mitad central, que no cambió." },
   ];
   R.desigualdad = [
     { texto: "Si el ingreso de todos los hogares se duplica, ¿qué ocurre con el coeficiente de Gini?", ops: ["Se duplica", "Se reduce a la mitad", "No cambia"], correcta: 2,
@@ -394,6 +410,10 @@
     "Respondió el 34\u00a0% de las personas elegidas. El informe afirma que los ponderadores por nivel educativo eliminaron todo el error por no respuesta.",
     ["Con menos de la mitad de respuestas, los resultados no se pueden analizar", VALIDA, "Eso solo ocurre si, en cada nivel educativo, quienes no respondieron opinan igual que quienes sí"], 2,
     "En los datos de la encuesta no se puede comprobar ese supuesto, porque falta la opinión de quienes no respondieron. El informe debe declararlo.", (e, d, c) => c.includes("340") && Math.abs(d.ponderada - 0.595) < 1e-9);
+  revision("asignacion-azar", { forma: "azar" },
+    "Los 24 estudiantes de un colegio se repartieron al azar, 12 a las tutorías y 12 al grupo de comparación. Se obtuvo una diferencia de 0.9 puntos y se concluye que ese es el efecto en todos los colegios del país.",
+    [VALIDA, "Asignar al azar no permite generalizar a otros colegios: eso depende de cómo se eligió la muestra", "La asignación debió ser voluntaria para que participaran los interesados"], 1,
+    "La asignación al azar permite atribuir la diferencia al programa en las personas que participaron. Además, con 24 estudiantes la estimación es poco precisa.", (e, d) => Math.abs(d.azar.dif - 0.9) < 0.05 && e.n === 24);
   revision("datos-faltantes", { motivo: "ingreso", trato: "eliminar", falta: 0.3, n: 120, semilla: 3 },
     "En una encuesta, 36 de 120 personas no declararon su ingreso. El informe elimina esas filas e indica que el ingreso medio es de 2118 soles.",
     ["Debió completar los datos con la media", "Falta comparar a quienes respondieron con quienes no lo hicieron", VALIDA], 1,
@@ -402,6 +422,10 @@
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
     "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("percentiles", { datos: "veinte", max: 28, p: 50 },
+    "Los 20 datos van de 1 a 28. Un informe usa el rango, de 27, para afirmar que los datos están muy dispersos.",
+    ["El rango debería calcularse sin el dato más bajo", VALIDA, "El rango depende de un solo dato que está lejos de los demás"], 2,
+    "La mitad central de los datos ocupa 3.1 unidades. Conviene informar también el rango intercuartílico y revisar si el dato atípico es un error.", (e, d) => Math.abs(d.rango - 27) < 1e-9 && Math.abs(d.iqr - 3.1) < 0.05);
   revision("desigualdad", { ...{ h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }, compara: true },
     "Dos distritos tienen un coeficiente de Gini de 0.40. El informe concluye que el ingreso se reparte de la misma forma en los dos.",
     ["Repartos distintos pueden tener el mismo coeficiente", VALIDA, "Un coeficiente de 0.40 solo se puede comparar con el de un país"], 0,
@@ -567,12 +591,18 @@
   pistas("no-respuesta",
     ["Pon las dos tasas de respuesta en 30\u00a0% y activa los ponderadores.", null, "Pon las dos tasas de respuesta en 30\u00a0% y compara la estimación con y sin ponderadores."],
     ["Se pueden analizar. Una tasa de respuesta baja no indica por sí sola cuánto error hay.", "Cambia la opinión de quienes no responden y mira la estimación ponderada.", null]);
+  pistas("asignacion-azar",
+    ["El azar se reduce, pero mira la parte de la diferencia que corresponde a la lectura.", null, "Mira los mil estudios: alrededor de qué valor se reparten."],
+    ["La conclusión habla de todos los colegios del país. Revisa a quiénes se estudió.", null, "Con inscripción voluntaria aparecería la influencia de la lectura."]);
   pistas("datos-faltantes",
     ["La media de quienes respondieron ya es menor que la real. Repetir ese valor no agrega información.", null, "Para alejarla, los valores agregados tendrían que ser menores que la media de quienes respondieron."],
     ["El resultado sería la misma media, 2118 soles.", null, "Mira qué ingresos tienen las personas que no respondieron."]);
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("percentiles",
+    ["El percentil no cuenta respuestas correctas. Mira qué cambia en el gráfico al mover la línea.", null, "El percentil y el valor son dos números distintos. Compara las dos primeras cifras."],
+    ["El dato más bajo está cerca de los demás. Mira el otro extremo.", "Mira dónde se concentran casi todos los puntos.", null]);
   pistas("desigualdad",
     ["Lleva los hogares a 300, 300, 300, 300 y 1800, la mitad del grupo A, y compara el coeficiente.", "Lleva los hogares a 300, 300, 300, 300 y 1800, la mitad del grupo A, y compara el coeficiente.", null],
     [null, "Compara la curva actual con la del grupo A, que tiene el mismo coeficiente.", "Se puede calcular para cualquier grupo de hogares. Mira la forma de las dos curvas."]);

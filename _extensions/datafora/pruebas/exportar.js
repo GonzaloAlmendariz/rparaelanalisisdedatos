@@ -200,6 +200,21 @@ for (const caso of [{}, { k: 4, m: 5, icc: 0.5, semilla: 2 }, { k: 20, m: 60, di
   probar(`${t}m = nlme::lme(y ~ g, random = ~ 1 | cole); as.numeric(abs(nlme::intervals(m, which = "fixed")$fixed[2, 1] - ${d.multinivel.bajo}) < 1e-3)`, 1);
   probar(`${t}v = as.numeric(nlme::VarCorr(nlme::lme(y ~ g, random = ~ 1 | cole))[, 1]); as.numeric(abs(v[1] / sum(v) - ${d.icc}) < 1e-3)`, 1);
 }
+// Percentiles y diagrama de caja: cuartiles, bigotes y datos atípicos con el criterio de geom_boxplot()
+for (const caso of [{}, { p: 33 }, { datos: "veinte", max: 22, p: 75 }, { datos: "veinte", max: 12, p: 7 }]) {
+  const e = { ...global.Datafora.SIMS.percentiles.estado, ...caso }, d = calcular("percentiles", caso), t = `v = c(${d.v}); q = quantile(v, c(0.25, 0.75), names = FALSE); dentro = v[v >= q[1] - 1.5 * IQR(v) & v <= q[2] + 1.5 * IQR(v)]; `;
+  probar(`${t}quantile(v, ${e.p / 100}, names = FALSE)`, d.valor); probar(`${t}IQR(v)`, d.iqr); probar(`${t}diff(range(v))`, d.rango);
+  probar(`${t}min(dentro)`, d.bigotes[0]); probar(`${t}max(dentro)`, d.bigotes[1]); probar(`${t}length(v) - length(dentro)`, d.atipicos.length);
+}
+// Asignación al azar: la diferencia y sus partes, y el promedio de mil estudios frente a su valor teórico
+for (const caso of [{}, { n: 80, efecto: 2, lectura: 1.5, semilla: 5 }]) {
+  const e = { ...global.Datafora.SIMS["asignacion-azar"].estado, ...caso }, d = calcular("asignacion-azar", { ...caso, ver: "mil" });
+  for (const forma of ["voluntaria", "azar"]) {
+    const q = d[forma].grupos.flatMap((g, k) => g.map((c) => [1 - k, c.lee ? 1 : 0, c.y])), t = `g = c(${q.map((v) => v[0])}); l = c(${q.map((v) => v[1])}); y = c(${q.map((v) => v[2])}); `;
+    probar(`${t}coef(lm(y ~ g))[[2]]`, d[forma].dif); probar(`${t}${e.lectura} * (mean(l[g == 1]) - mean(l[g == 0]))`, d[forma].porLectura);
+  }
+  probar(`as.numeric(abs(${d.mil.medias.voluntaria} - (${e.efecto} + ${e.lectura} * (2 * round(${e.inscribe * e.n / 2}) / ${e.n / 2} - 1))) < 0.1)`, 1); probar(`as.numeric(abs(${d.mil.medias.azar} - ${e.efecto}) < 0.15)`, 1);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
