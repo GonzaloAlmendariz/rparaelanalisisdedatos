@@ -117,6 +117,9 @@
       porque: "Hacen falta alrededor de 1000 personas. Por eso muchas encuestas nacionales usan muestras de ese tamaño." },
     { texto: "Reúne 1000 intervalos con una confianza de 80\u00a0% y compara el porcentaje que contiene el valor.", cumple: (e) => igual(e.nivel, 0.8) && e.total >= 1000,
       porque: "Alrededor de 800 lo contienen: el nivel de confianza describe al procedimiento repetido." },
+    { texto: "Una encuesta a 1000 personas de una ciudad de 100\u00a0000 habitantes tiene un margen de error de 3 puntos. ¿A cuántas hay que encuestar en un país de 30 millones para tener el mismo margen?", ops: ["A 300\u00a0000, para mantener el 1\u00a0% de la población", "A cerca de 1000", "A 30\u00a0000, porque el país es mucho más grande"], correcta: 1,
+      pistas: ["Compara el margen de error con 20\u00a0000 y con 34 millones de personas en la población.", null, "El margen depende sobre todo de cuántas personas se encuesta. Deja fija la muestra y cambia el tamaño de la población."],
+      porque: "El margen de error depende del número de personas encuestadas. La parte de la población que representan solo influye cuando es grande, por ejemplo la mitad." },
   ];
   R["valor-p"] = [
     { texto: "¿Qué significa un valor p de 0.04?", ops: ["Según los datos de la muestra, H\u2080 tiene 4\u00a0% de probabilidad de ser cierta", "Si H\u2080 fuera cierta, 4 de cada 100 muestras darían un resultado así o más extremo", "Hay 4\u00a0% de probabilidad de obtener el mismo resultado en otra encuesta"], correcta: 1,

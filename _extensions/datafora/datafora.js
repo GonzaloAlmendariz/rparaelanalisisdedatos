@@ -512,7 +512,7 @@
       const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
       if (pre.textContent !== codigoR) pre.textContent = codigoR;
       // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
-      const alAzar = /\b(rnorm|runif|rexp|rbinom|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
+      const alAzar = /\b(rnorm|runif|rexp|rbinom|rhyper|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
       const clave = `${tabla || ""} ${alAzar}`;
       archivo.hidden = !tabla && !alAzar;
       if (archivo.dataset.base !== clave) {

@@ -31,6 +31,7 @@ for (const k of [0, 1, 4, 10, 25]) {
   probar(`dgeom(${k}, 0.3)`, E.dgeom(k, 0.3));
 }
 for (const u of [0.001, 0.2, 0.5, 0.975]) probar(`qbinom(${u}, 1500, 0.4)`, E.binomialInversa(1500, 0.4)(u));
+for (const u of [0.001, 0.2, 0.5, 0.975]) for (const [N, n] of [[2000, 1500], [20000, 200]]) probar(`qhyper(${u}, ${0.4 * N}, ${0.6 * N}, ${n})`, E.hipergeometricaInversa(N, 0.4 * N, n)(u));
 const x = [1, 2, 4, 7, 9], y = [3, 2, 6, 5, 11], g = E.regresion(x, y);
 const xy = `x = c(${x}); y = c(${y}); `;
 probar(`${xy}unname(coef(lm(y ~ x))[1])`, g.intercepto);

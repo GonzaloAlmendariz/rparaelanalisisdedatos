@@ -125,13 +125,14 @@
   };
 
   // Intervalos de confianza ---------------------------------------------------------------------------
-  const TOPE_INTERVALOS = 5000, FILAS = 100;
+  const TOPE_INTERVALOS = 5000, FILAS = 100, PAIS = 34e6;
   SIMS["intervalos-confianza"] = {
     llega: 700,
-    estado: { p: 0.4, n: 200, nivel: 0.95, total: 100, semilla: 7 },
+    estado: { p: 0.4, n: 200, nivel: 0.95, N: PAIS, total: 100, semilla: 7 },
     controles: [
       { tipo: "rango", k: "p", nombre: "Proporción en la población", min: 0.1, max: 0.9, paso: 0.05, fmt: (v) => pct(v, 0) },
       { tipo: "rango", k: "n", nombre: "Tamaño de cada muestra (<i>n</i>)", min: 50, max: 1500, paso: 50, fmt: (v) => num(v) },
+      { tipo: "opciones", k: "N", nombre: "Personas en la población", ops: [[2000, "2000"], [20000, "20\u00a0000"], [PAIS, "34 millones"]] },
       { tipo: "opciones", k: "nivel", nombre: "Nivel de confianza", ops: [[0.8, "80\u00a0%"], [0.9, "90\u00a0%"], [0.95, "95\u00a0%"], [0.99, "99\u00a0%"]] },
       { tipo: "acciones", nombre: "Muestras nuevas", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_INTERVALOS), "Extraer 1 muestra"],
@@ -147,15 +148,18 @@
       }
       const m = this.memoria;
       while (m.u.length < e.total) m.u.push(m.azar());
-      const z = E.qnorm(1 - (1 - e.nivel) / 2), valor = E.binomialInversa(e.n, e.p);
+      const z = E.qnorm(1 - (1 - e.nivel) / 2), grande = e.N === PAIS;
+      // Con una población pequeña importa que nadie se elija dos veces: el error estándar se reduce
+      const valor = grande ? E.binomialInversa(e.n, e.p) : E.hipergeometricaInversa(e.N, Math.round(e.N * e.p), e.n);
+      const reduce = grande ? 1 : Math.sqrt((e.N - e.n) / (e.N - 1)), sin = z * Math.sqrt(e.p * (1 - e.p) / e.n);
       let aciertos = 0;
       const lista = m.u.map((u) => {
-        const est = valor(u) / e.n, margen = z * Math.sqrt(est * (1 - est) / e.n);
+        const est = valor(u) / e.n, margen = z * reduce * Math.sqrt(est * (1 - est) / e.n);
         const contiene = est - margen <= e.p && e.p <= est + margen;
         if (contiene) aciertos++;
         return { est, a: est - margen, b: est + margen, contiene };
       });
-      return { lista, aciertos, z, margen: z * Math.sqrt(e.p * (1 - e.p) / e.n) };
+      return { lista, aciertos, z, margen: reduce * sin, sin };
     },
     preparar: (e, av) => ({ ...e, total: Math.round(1 + 99 * tramo(av, 3.3, 4)) }),
     pasos: [
@@ -195,10 +199,11 @@
     lectura(e, d) {
       const fuera = e.total - d.aciertos;
       if (e.total === 1) return `Este intervalo va de ${pct(d.lista[0].a)} a ${pct(d.lista[0].b)} y ${fuera ? "no contiene" : "contiene"} la proporción de la población. En una investigación real solo se obtiene uno y no se sabe si la contiene.`;
+      const parte = e.N === PAIS ? "" : ` Cada muestra reúne a ${pct(e.n / e.N, e.n / e.N < 0.1 ? 1 : 0)} de la población. ${e.n / e.N < 0.1 ? `Aun así, el margen de error es casi el mismo que con 34 millones de personas (±${num(100 * d.sin, 1)} puntos).` : `Por eso el margen de error es menor que con 34 millones de personas (±${num(100 * d.sin, 1)} puntos).`}`;
       const vistos = e.total > FILAS ? ` El gráfico muestra los últimos ${FILAS}.` : "";
-      return `${num(d.aciertos)} de ${num(e.total)} intervalos (${pct(d.aciertos / e.total)}) contienen la proporción de la población. El nivel de confianza de ${pct(e.nivel, 0)} es el porcentaje que se espera al repetir el muestreo muchas veces.${vistos}`;
+      return `${num(d.aciertos)} de ${num(e.total)} intervalos (${pct(d.aciertos / e.total)}) contienen la proporción de la población. El nivel de confianza de ${pct(e.nivel, 0)} es el porcentaje que se espera al repetir el muestreo muchas veces.${parte}${vistos}`;
     },
-    codigo: (e) => `p = ${Number(e.p.toFixed(2))}     # proporción en la población\nn = ${e.n}     # tamaño de cada muestra\nz = qnorm(${Number((1 - (1 - e.nivel) / 2).toFixed(4))})\n\nestimada = rbinom(${e.total}, size = n, prob = p) / n\nee = sqrt(estimada * (1 - estimada) / n)\n\n# Proporción de intervalos que contienen p\nmean(estimada - z * ee <= p & p <= estimada + z * ee)`,
+    codigo: (e) => `p = ${Number(e.p.toFixed(2))}     # proporción en la población\nn = ${e.n}     # tamaño de cada muestra\nz = qnorm(${Number((1 - (1 - e.nivel) / 2).toFixed(4))})\n\n${e.N === PAIS ? `estimada = rbinom(${e.total}, size = n, prob = p) / n\nee = sqrt(estimada * (1 - estimada) / n)` : `N = ${e.N}   # personas en la población\n\n# Muestras sin repetir personas\nestimada = rhyper(${e.total}, m = N * p, n = N * (1 - p), k = n) / n\n\n# El error estándar se reduce porque la población es finita\nee = sqrt(estimada * (1 - estimada) / n) * sqrt((N - n) / (N - 1))`}\n\n# Proporción de intervalos que contienen p\nmean(estimada - z * ee <= p & p <= estimada + z * ee)`,
   };
 
   // Valor p ------------------------------------------------------------------------------------------

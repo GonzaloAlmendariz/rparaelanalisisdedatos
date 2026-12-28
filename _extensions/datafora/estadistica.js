@@ -164,6 +164,22 @@
     };
   }
 
+  // Lo mismo sin reemplazo: n casos de una población de N en la que K cumplen la condición
+  function hipergeometricaInversa(N, K, n) {
+    const lc = (a, b) => lnGamma(a + 1) - lnGamma(b + 1) - lnGamma(a - b + 1), total = lc(N, n);
+    const desde = Math.max(0, n - (N - K)), hasta = Math.min(n, K), acumulada = [];
+    let suma = 0;
+    for (let k = desde; k <= hasta; k++) { suma += Math.exp(lc(K, k) + lc(N - K, n - k) - total); acumulada.push(suma); }
+    return function (u) {
+      let a = 0, b = acumulada.length - 1;
+      while (a < b) {
+        const m = (a + b) >> 1;
+        if (acumulada[m] < u) a = m + 1; else b = m;
+      }
+      return desde + a;
+    };
+  }
+
   // Resúmenes ------------------------------------------------------------------
   const media = (v) => v.reduce((s, x) => s + x, 0) / v.length;
   function desviacion(v) {
@@ -283,7 +299,7 @@
   }
 
   const api = { ptukey, qtukey, azar, lnGamma, dnorm, pnorm, qnorm, rnorm, dunif, punif, dexp, pexp, dt, pt,
-    dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, media, desviacion,
+    dchisq, pchisq, df, pf, dbinom, dpois, dgeom, binomialInversa, hipergeometricaInversa, media, desviacion,
     regresion, plano, erroresTipo, cuantil, qt, pruebaT, combinaciones, mannWhitney, anova, chiCuadrado, estandarizar };
   global.DataforaEstadistica = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
