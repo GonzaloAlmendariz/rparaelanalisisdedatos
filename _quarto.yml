@@ -10,6 +10,7 @@ project:
   post-render:
     - estilos/figuras-web.lua
     - estilos/compartir.lua
+    - estilos/enlaces-solucionario.lua
 
 lang: es
 csl: estilos/referencias.csl
