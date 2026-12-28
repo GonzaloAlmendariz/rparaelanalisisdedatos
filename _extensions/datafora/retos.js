@@ -29,6 +29,14 @@
     { texto: "Encuentra un caso en el que la estimación ponderada quede a más de 5 puntos del valor de la población.", cumple: (e, d) => e.ponderar && Math.abs(d.ponderada - 0.595) > 0.05,
       porque: "Los ponderadores corrigen las diferencias entre los grupos. Si dentro de cada uno responden menos quienes aprueban la gestión, el error se mantiene." },
   ];
+  R["asignacion-azar"] = [
+    { texto: "Con inscripción voluntaria, la diferencia observada es mayor que el efecto de las tutorías. ¿Se corrige al estudiar a 120 estudiantes en vez de 24?", ops: ["Sí, porque el azar se reduce", "No, porque en el programa seguiría habiendo más lectores", "Sí, siempre que se repita el estudio"], correcta: 1,
+      porque: "Con más estudiantes la estimación varía menos, pero se concentra alrededor de un valor equivocado." },
+    { texto: "Las tutorías no tienen ningún efecto. Consigue que, aun así, la diferencia promedio de mil estudios voluntarios sea de 2 puntos o más.", cumple: (e, d) => e.ver === "mil" && e.efecto === 0 && d.mil.medias.voluntaria >= 1.995,
+      porque: "Basta con que una característica influya en la nota y también en quién se inscribe. Por eso una asociación no demuestra una causa." },
+    { texto: "Sin cambiar que los lectores se inscriben más, consigue que la inscripción voluntaria acierte en promedio, con un error menor que 0.15.", cumple: (e, d) => e.ver === "mil" && e.inscribe > 0.52 && Math.abs(d.mil.medias.voluntaria - e.efecto) < 0.15,
+      porque: "Una variable es confusora solo si se relaciona con las dos: con entrar al programa y con el resultado." },
+  ];
   R["datos-faltantes"] = [
     { texto: "Quienes más ganan no declaran su ingreso. ¿Qué ocurre con la media si se completan los datos faltantes con la media de quienes respondieron?", ops: ["Se acerca más a la media real", "Queda igual que al eliminar las filas", "Se aleja más de la media real"], correcta: 1,
       porque: "Agregar valores iguales a la media no la cambia. El sesgo se mantiene y la desviación estándar se reduce." },
@@ -402,6 +410,10 @@
     "Respondió el 34\u00a0% de las personas elegidas. El informe afirma que los ponderadores por nivel educativo eliminaron todo el error por no respuesta.",
     ["Con menos de la mitad de respuestas, los resultados no se pueden analizar", VALIDA, "Eso solo ocurre si, en cada nivel educativo, quienes no respondieron opinan igual que quienes sí"], 2,
     "En los datos de la encuesta no se puede comprobar ese supuesto, porque falta la opinión de quienes no respondieron. El informe debe declararlo.", (e, d, c) => c.includes("340") && Math.abs(d.ponderada - 0.595) < 1e-9);
+  revision("asignacion-azar", { forma: "azar" },
+    "Los 24 estudiantes de un colegio se repartieron al azar, 12 a las tutorías y 12 al grupo de comparación. Se obtuvo una diferencia de 0.9 puntos y se concluye que ese es el efecto en todos los colegios del país.",
+    [VALIDA, "Asignar al azar no permite generalizar a otros colegios: eso depende de cómo se eligió la muestra", "La asignación debió ser voluntaria para que participaran los interesados"], 1,
+    "La asignación al azar permite atribuir la diferencia al programa en las personas que participaron. Además, con 24 estudiantes la estimación es poco precisa.", (e, d) => Math.abs(d.azar.dif - 0.9) < 0.05 && e.n === 24);
   revision("datos-faltantes", { motivo: "ingreso", trato: "eliminar", falta: 0.3, n: 120, semilla: 3 },
     "En una encuesta, 36 de 120 personas no declararon su ingreso. El informe elimina esas filas e indica que el ingreso medio es de 2118 soles.",
     ["Debió completar los datos con la media", "Falta comparar a quienes respondieron con quienes no lo hicieron", VALIDA], 1,
@@ -579,6 +591,9 @@
   pistas("no-respuesta",
     ["Pon las dos tasas de respuesta en 30\u00a0% y activa los ponderadores.", null, "Pon las dos tasas de respuesta en 30\u00a0% y compara la estimación con y sin ponderadores."],
     ["Se pueden analizar. Una tasa de respuesta baja no indica por sí sola cuánto error hay.", "Cambia la opinión de quienes no responden y mira la estimación ponderada.", null]);
+  pistas("asignacion-azar",
+    ["El azar se reduce, pero mira la parte de la diferencia que corresponde a la lectura.", null, "Mira los mil estudios: alrededor de qué valor se reparten."],
+    ["La conclusión habla de todos los colegios del país. Revisa a quiénes se estudió.", null, "Con inscripción voluntaria aparecería la influencia de la lectura."]);
   pistas("datos-faltantes",
     ["La media de quienes respondieron ya es menor que la real. Repetir ese valor no agrega información.", null, "Para alejarla, los valores agregados tendrían que ser menores que la media de quienes respondieron."],
     ["El resultado sería la misma media, 2118 soles.", null, "Mira qué ingresos tienen las personas que no respondieron."]);

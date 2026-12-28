@@ -6,6 +6,7 @@
     ["arena", {
       muestreo: "La forma de elegir a las personas determina cuánto se parece la muestra a la población.",
       "no-respuesta": "Si un grupo responde menos que otro, la estimación se aleja de la población. Los ponderadores corrigen una parte de ese error.",
+      "asignacion-azar": "La diferencia entre dos grupos puede deberse a un programa o a quiénes se inscribieron en él.",
     }],
     ["rosa", {
       "datos-faltantes": "Cuando faltan respuestas, eliminar filas o imputar valores puede cambiar el resultado.",

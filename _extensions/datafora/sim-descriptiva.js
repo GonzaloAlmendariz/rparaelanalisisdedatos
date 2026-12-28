@@ -227,6 +227,138 @@
     pie: "Los datos son inventados. En una encuesta real no se conoce la opinión de quienes no responden.",
   };
 
+  // Asignación de los grupos --------------------------------------------------------------------------------------
+  // El ejemplo del capítulo 1: un programa de tutorías, y estudiantes que leen a diario o no
+  const REPARTOS_T = 1000, NOTA_BASE = 9.5, DE_NOTA = 1.6, PROGRAMA = ["Con tutorías", "Sin tutorías"];
+  const conSigno = (v, d = 1) => (Number(v.toFixed(d)) > 0 ? "+" : "") + num(v, d);
+  const enP = (v) => `${num(v, 1)} ${num(Math.abs(v), 1) === "1.0" ? "punto" : "puntos"}`;
+  function barajar(lista, u) {
+    const v = [...lista];
+    for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(u() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
+    return v;
+  }
+  // Los primeros n / 2 estudiantes leen a diario. Devuelve quiénes entran al programa.
+  function inscritos(n, forma, inscribe, u) {
+    const todos = Array.from({ length: n }, (_, i) => i);
+    if (forma === "azar") return new Set(barajar(todos, u).slice(0, n / 2));
+    const k = Math.round(inscribe * n / 2);
+    return new Set([...barajar(todos.slice(0, n / 2), u).slice(0, k), ...barajar(todos.slice(n / 2), u).slice(0, n / 2 - k)]);
+  }
+  SIMS["asignacion-azar"] = {
+    estado: { ver: "uno", forma: "voluntaria", efecto: 1, lectura: 3, inscribe: 0.75, n: 24, semilla: 2 },
+    controles: [
+      { tipo: "opciones", k: "ver", grupo: "Gráfico", nombre: "Estudios", ops: [["uno", "Un estudio"], ["mil", "1000 estudios"]] },
+      { tipo: "opciones", k: "forma", nombre: "Formación de los grupos", ops: [["voluntaria", "Voluntaria"], ["azar", "Al azar"]], si: (e) => e.ver === "uno" },
+      { tipo: "rango", k: "efecto", grupo: "Influencia en la nota", nombre: "Tutorías", min: 0, max: 4, paso: 0.5, fmt: (v) => enP(v) },
+      { tipo: "rango", k: "lectura", nombre: "Lectura diaria", min: 0, max: 4, paso: 0.5, fmt: (v) => enP(v) },
+      { tipo: "rango", k: "inscribe", grupo: "Estudiantes", nombre: "Lectores que se inscriben", min: 0.5, max: 1, paso: 0.05, fmt: (v) => pct(v, 0), si: (e) => e.ver === "mil" || e.forma === "voluntaria" },
+      { tipo: "rango", k: "n", nombre: "Cantidad", min: 24, max: 120, paso: 8 },
+      { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const { n } = e, u = E.azar(e.semilla * 67867967 + 9), ruido = Array.from({ length: n }, () => DE_NOTA * E.rnorm(u));
+      const nota = (i, dentro) => NOTA_BASE + (i < n / 2 ? e.lectura : 0) + (dentro ? e.efecto : 0) + ruido[i];
+      const estudio = (forma) => {
+        const quienes = inscritos(n, forma, e.inscribe, E.azar(e.semilla * 15487469 + (forma === "azar" ? 4 : 2)));
+        const grupos = [true, false].map((si) => Array.from({ length: n }, (_, i) => i).filter((i) => quienes.has(i) === si).map((i) => ({ i, lee: i < n / 2, y: nota(i, si) })));
+        const medias = grupos.map((g) => E.media(g.map((q) => q.y))), leen = grupos.map((g) => g.filter((q) => q.lee).length), dif = medias[0] - medias[1], porLectura = e.lectura * (leen[0] - leen[1]) / (n / 2);
+        return { grupos, medias, leen, dif, porLectura, otras: dif - e.efecto - porLectura };
+      };
+      const d = { voluntaria: estudio("voluntaria"), azar: estudio("azar") };
+      d.visto = d[e.forma];
+      if (e.ver === "mil") {
+        const clave = [n, e.efecto, e.lectura, e.inscribe, e.semilla].join();
+        if (this.mil?.clave !== clave) {
+          // Cada estudio reúne a otros estudiantes. La cantidad de lectores en el programa basta para obtener la diferencia.
+          const w = E.azar(e.semilla * 32416187 + 1), ee = DE_NOTA * Math.sqrt(4 / n), res = {};
+          for (const forma of ["voluntaria", "azar"]) {
+            res[forma] = Array.from({ length: REPARTOS_T }, () => {
+              let k = Math.round(e.inscribe * n / 2);
+              if (forma === "azar") { let quedan = n / 2; k = 0; for (let i = 0; i < n / 2; i++) if (w() < quedan / (n - i)) { k++; quedan--; } }
+              return e.efecto + e.lectura * (2 * k - n / 2) / (n / 2) + ee * E.rnorm(w);
+            });
+          }
+          this.mil = { clave, ...res, medias: { voluntaria: E.media(res.voluntaria), azar: E.media(res.azar) } };
+        }
+        d.mil = this.mil;
+      }
+      return d;
+    },
+    preparar: (e, av) => ({ ...e, efecto: 1, lectura: 3, inscribe: 0.75, n: 24, semilla: 2, forma: av > 4 ? "azar" : "voluntaria", ver: av > 5 ? "mil" : "uno" }),
+    pasos: [
+      { titulo: "La inscripción voluntaria", texto: (e, d) => `Cada punto es un estudiante, ubicado según su nota. En ocre están quienes leen a diario: ${d.voluntaria.leen[0]} de ${e.n / 2} en el programa y ${d.voluntaria.leen[1]} de ${e.n / 2} fuera de él.` },
+      { titulo: "La diferencia observada", texto: (e, d) => `Quienes recibieron tutorías tienen en promedio ${enP(d.voluntaria.dif)} más. Con estos datos no se puede saber cuánto se debe al programa.` },
+      { titulo: "La influencia del programa", texto: "En esta simulación sí se conoce: las tutorías suben la nota 1.0 punto." },
+      { titulo: "La influencia de la lectura", texto: (e, d) => `Leer a diario sube la nota 3.0 puntos. Como en el programa hay más lectores, su promedio sería ${enP(d.voluntaria.porLectura)} mayor aunque las tutorías no sirvieran. La lectura es la variable confusora.` },
+      { titulo: "La asignación al azar", texto: (e, d) => `Los mismos ${e.n} estudiantes se reparten al azar. Ahora leen a diario ${d.azar.leen[0]} en un grupo y ${d.azar.leen[1]} en el otro. La diferencia, ${enP(d.azar.dif)}, está más cerca de la influencia del programa.` },
+      { titulo: "Mil estudios", texto: (e, d) => `Al repetir el estudio, las diferencias con asignación al azar se reparten alrededor de 1.0. Con inscripción voluntaria se reparten alrededor de ${num(d.mil?.medias.voluntaria ?? 2.5, 1)}, y ninguna cantidad de estudios corrige ese error.` },
+    ],
+    dibujar(e, d, W, av) { return e.ver === "mil" ? this.dibujarMil(e, d, W, av) : this.dibujarUno(e, d, W, av); },
+    dibujarUno(e, d, W, av) {
+      const guiado = av !== undefined, chico = this.compacto, t = (a, b) => (guiado ? tramo(av, a, b) : 1), V = d.visto;
+      const x0 = 14, x1 = W - 14, sx = escala(4, 20, x0, x1), alto = chico ? 60 : 84, rp = Math.min(chico ? 4 : 7, (chico ? 4 : 7) * Math.sqrt(40 / Math.max(40, e.n))), sep = 2 * rp + 1, ys = [20 + alto, 20 + 2 * alto + (chico ? 26 : 32)];
+      const cambia = guiado ? tramo(av, 4, 4.8) : 1, lugar = (est) => {
+        const donde = {};
+        est.grupos.forEach((g, k) => {
+          const filas = [];
+          [...g].sort((a, b) => a.y - b.y).forEach((q) => { const x = sx(Math.max(4.2, Math.min(19.8, q.y))); let m = 0; while (filas[m] !== undefined && x - filas[m] < sep) m++; filas[m] = x; donde[q.i] = [x, ys[k] - rp - 2 - m * sep]; });
+        });
+        return donde;
+      };
+      const fin = lugar(V), ini = guiado && av > 4 ? lugar(d.voluntaria) : fin;
+      let s = "";
+      PROGRAMA.forEach((nombre, k) => {
+        s += texto(2, ys[k] - alto + 6, nombre, "start", 'font-weight="600"') + texto(W - 2, ys[k] - alto + 6, `Leen a diario: ${V.leen[k]} de ${e.n / 2}`, "end") + linea(x0, ys[k], x1, ys[k], C.tinta, 1);
+      });
+      s += capa(1, Array.from({ length: e.n }, (_, i) => punto(mezcla(ini[i][0], fin[i][0], cambia), mezcla(ini[i][1], fin[i][1], cambia), P(rp), i < e.n / 2 ? C.ocre : C.azul)).join(""));
+      const medias = guiado && av > 4 ? [0, 1].map((k) => mezcla(d.voluntaria.medias[k], V.medias[k], cambia)) : V.medias;
+      s += capa(t(1, 1.5), medias.map((m, k) => linea(sx(m), ys[k] - alto + 16, sx(m), ys[k] + 5, C.magenta, 2.6, 'stroke-linecap="round"')).join(""));
+      s += ejeX(sx, ys[1], "Nota (0 a 20)", { lista: Object.assign([5, 10, 15, 20], { decimales: 0 }) });
+      // De qué se compone la diferencia
+      const yb = ys[1] + (chico ? 72 : 78), cada = chico ? 20 : 25, izq = chico ? 104 : 148, lim = Math.max(3, Math.ceil(Math.max(V.dif, e.efecto + V.porLectura, e.efecto) + 0.6)), bajo = Math.min(-1, Math.floor(Math.min(V.dif, e.efecto + V.porLectura) - 0.3)), sb = escala(bajo, lim, izq, W - 40);
+      const partes = [["Tutorías", 0, e.efecto, C.verde, 2], ["Lectura", e.efecto, e.efecto + V.porLectura, C.ocre, 3], [chico ? "Otras" : "Otras diferencias", e.efecto + V.porLectura, V.dif, C.gris, 3.5]];
+      s += capa(t(1, 1.4), texto(2, yb - 12, "Partes de la diferencia (puntos)", "start", 'class="df-eje"') + linea(sb(0), yb - 4, sb(0), yb + 4 * cada, C.tinta, 1.2));
+      const vuelve = guiado && av > 4 ? 1 : 0;
+      partes.forEach(([nombre, a, b, color, paso], i) => {
+        const y = yb + i * cada, ve = vuelve ? 1 : t(paso, paso + 0.6), h = a + (b - a) * ve;
+        s += capa(ve > 0 ? 1 : 0, texto(2, y + 13, nombre) + barra(Math.min(sb(a), sb(h)), y + 1, Math.abs(sb(h) - sb(a)), cada - 6, color, 'rx="3"') + texto(W - 2, y + 13, conSigno(b - a), "end"));
+      });
+      const y = yb + 3 * cada;
+      s += capa(t(1, 1.4), texto(2, y + 13, "Observada", "start", 'font-weight="600"') + barra(Math.min(sb(0), sb(V.dif)), y + 1, Math.abs(sb(V.dif) - sb(0)), cada - 6, C.magenta, 'rx="3"') + texto(W - 2, y + 13, conSigno(V.dif), "end", 'font-weight="600"'));
+      return { alto: yb + 4 * cada + 6, svg: s };
+    },
+    dibujarMil(e, d, W, av) {
+      const chico = this.compacto, crece = av === undefined ? 1 : tramo(av, 5, 5.9), x0 = 12, x1 = W - 12, todos = [...d.mil.voluntaria, ...d.mil.azar, e.efecto];
+      const min = Math.floor(Math.min(...todos) * 2) / 2, max = Math.ceil(Math.max(...todos) * 2) / 2, sx = escala(min, max, x0, x1), ancho = Math.max(0.1, Math.ceil((max - min) / 40 * 10) / 10), alto = chico ? 96 : 130;
+      const cajas = ["voluntaria", "azar"].map((f) => intervalos(d.mil[f], min, max, ancho)), tope = Math.max(...cajas.flat().map((c) => c.cuenta)), ys = [44 + alto, 44 + 2 * alto + (chico ? 34 : 44)];
+      let s = "";
+      ["Inscripción voluntaria", "Asignación al azar"].forEach((nombre, k) => {
+        const f = ["voluntaria", "azar"][k], m = d.mil.medias[f];
+        s += texto(2, ys[k] - alto - 4, nombre, "start", 'font-weight="600"') + texto(W - 2, ys[k] - alto - 4, `Promedio: ${num(m, 1)}`, "end");
+        s += capa(1, cajas[k].map((c) => { const h = c.cuenta / tope * (alto - 14) * crece; return columna(sx(c.desde) + 0.5, ys[k] - h, sx(ancho) - sx(0) - 1, h, k ? C.azul : C.ocre, 'fill-opacity="0.85"'); }).join("") + linea(x0, ys[k], x1, ys[k], C.tinta, 1));
+        s += linea(sx(m), ys[k] - alto + 6, sx(m), ys[k], C.magenta, 2.4);
+      });
+      s += ys.map((y) => linea(sx(e.efecto), y - alto + 4, sx(e.efecto), y, C.tinta, 1.8, 'stroke-dasharray="5 4"')).join("") + texto(Math.max(70, Math.min(W - 80, sx(e.efecto))), 14, `Efecto de las tutorías: ${num(e.efecto, 1)}`, sx(e.efecto) < 90 ? "start" : "middle", 'font-weight="600"');
+      s += ejeX(sx, ys[1], "Diferencia entre los grupos en cada estudio (puntos)");
+      return { alto: ys[1] + 48, svg: s };
+    },
+    leyenda: (e) => (e.ver === "mil" ? [[C.magenta, "Promedio de los 1000 estudios", "solid"], [C.tinta, "Efecto de las tutorías", "dashed"]] : [[C.ocre, "Lee a diario"], [C.azul, "No lee a diario"], [C.magenta, "Promedio del grupo", "solid"]]),
+    cifras: (e, d) => (e.ver === "mil" ? [["Efecto de las tutorías", num(e.efecto, 1)], ["Promedio, voluntaria", num(d.mil.medias.voluntaria, 1)], ["Promedio, al azar", num(d.mil.medias.azar, 1)]]
+      : [["Diferencia observada", num(d.visto.dif, 1), C.magenta], ["Efecto de las tutorías", num(e.efecto, 1), C.verde]]),
+    lectura(e, d) {
+      if (e.ver === "mil") {
+        const sesgo = d.mil.medias.voluntaria - e.efecto;
+        return `Con asignación al azar, los estudios se equivocan hacia los dos lados y en promedio aciertan. ${sesgo > 0.15 ? `Con inscripción voluntaria, la diferencia es en promedio ${enP(sesgo)} mayor que el efecto real, también con más estudiantes.` : "Aquí la inscripción voluntaria también acierta en promedio, porque la lectura no influye en la nota o no influye en quién se inscribe."}`;
+      }
+      const V = d.visto, l = V.porLectura;
+      if (Math.abs(l) < 0.05) return `La lectura no aporta a la diferencia: ${e.lectura ? "los dos grupos tienen la misma cantidad de lectores" : "en esta población no influye en la nota"}. Lo que se aleja del efecto real se debe a otras diferencias entre los estudiantes.`;
+      return e.forma === "voluntaria" ? `De los ${enP(V.dif)} de diferencia, ${num(l, 1)} se deben a que en el programa hay más lectores. En un estudio real solo se conocería la diferencia total, y se podría atribuir por error a las tutorías.`
+        : `Al azar, los grupos no quedan idénticos: la lectura aporta ${conSigno(l)} a la diferencia. Esa parte cambia de signo de un estudio a otro y se reduce al aumentar la cantidad de estudiantes.`;
+    },
+    codigo: (e) => `estudiantes = tibble(\n  lee = rep(c(1, 0), each = ${e.n / 2}),\n  # Inscripción voluntaria: se inscribe el ${num(100 * e.inscribe)} % de quienes leen a diario\n  voluntaria = c(sample(rep(c(1, 0), c(${Math.round(e.inscribe * e.n / 2)}, ${e.n / 2 - Math.round(e.inscribe * e.n / 2)}))),\n                 sample(rep(c(1, 0), c(${e.n / 2 - Math.round(e.inscribe * e.n / 2)}, ${Math.round(e.inscribe * e.n / 2)})))),\n  # Asignación al azar: cualquiera puede quedar en cualquier grupo\n  azar = sample(rep(c(1, 0), each = ${e.n / 2})),\n  base = ${NOTA_BASE} + ${e.lectura} * lee + rnorm(${e.n}, sd = ${DE_NOTA})\n)\n\n# Diferencia entre los grupos. El efecto real es ${e.efecto}\nestudiantes %>%\n  summarise(\n    voluntaria = mean((base + ${e.efecto})[voluntaria == 1]) - mean(base[voluntaria == 0]),\n    azar = mean((base + ${e.efecto})[azar == 1]) - mean(base[azar == 0])\n  )`,
+    pie: "Los datos son simulados. En un estudio real no se conoce el efecto del programa.",
+  };
+
   // Funciones de dplyr -----------------------------------------------------------------------
   const FILTROS = {
     vida50: ["lifeExp > 50", (p) => p[2] > 50], vida70: ["lifeExp > 70", (p) => p[2] > 70],
