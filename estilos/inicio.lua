@@ -52,13 +52,14 @@ local function portada(primero)
 <header class="portada">
   <div class="portada-texto">
     <h1>R para el análisis de&nbsp;datos</h1>
-    <p class="portada-autor"><a href="https://gonzaloalmendariz.github.io/ladatafora/">Gonzalo Almendariz Villanueva</a></p>
+    <p class="portada-autor">Gonzalo Almendariz Villanueva</p>
     <p class="portada-arte">Ilustraciones de Rafaela Prado</p>
     <p class="portada-tema">Libro de acceso libre sobre estadística y programación en R para ciencias sociales, desde los fundamentos hasta la regresión.</p>
     <div class="portada-acciones">
       <a class="boton boton-principal" href="%s">Leer el capítulo 1</a>
       <a class="boton" href="%s">Descargar PDF</a>
       <a class="boton" href="%s">Descargar EPUB</a>
+      <a class="boton" href="https://gonzaloalmendariz.github.io/ladatafora/">Web del autor</a>
     </div>
   </div>
   <img src="images/web/portada.webp" width="900" height="1275" alt="Portada del libro: Flor, con lentes, trabaja en una computadora portátil rodeada de dados, un gráfico circular y letras griegas">
