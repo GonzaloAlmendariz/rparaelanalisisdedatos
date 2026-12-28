@@ -1959,9 +1959,9 @@
     preparar: (e, av) => { const k = tramo(av, 4, 4.6); return { a: mezcla(4, 6, k), b: mezcla(6, 4, k) }; },
     pasos: [
       { titulo: "Dos porcentajes", texto: "El desempleo de un distrito pasa de 4\u00a0% a 6\u00a0%. Las dos barras se leen en la misma escala, de 0 a 100\u00a0%." },
-      { titulo: "Los puntos porcentuales", texto: "La resta de los dos porcentajes es 2. Se expresa en puntos porcentuales, porque los dos se calculan sobre el mismo total." },
+      { titulo: "Los puntos porcentuales", texto: "La resta de los dos porcentajes es 2. Se expresa en puntos porcentuales, porque es la resta de dos porcentajes." },
       { titulo: "El cambio relativo", texto: "Aquí la diferencia se divide entre el valor inicial. Como 2 es la mitad de 4, el desempleo aumentó un 50\u00a0%." },
-      { titulo: "Las personas", texto: "De cada 1000 personas que trabajan o buscan empleo, antes 40 estaban desempleadas y ahora 60. Son 20 más." },
+      { titulo: "Las personas", texto: "De cada 1000 personas que trabajan o buscan empleo, antes 40 estaban desempleadas y ahora 60. Son 20 más por cada 1000." },
       { titulo: "El cambio inverso", texto: "De 6\u00a0% a 4\u00a0% también hay 2 puntos, pero la disminución es de 33.3\u00a0%. El valor inicial es otro y el cambio relativo se calcula sobre él." },
     ],
     dibujar(e, d, W, av) {
