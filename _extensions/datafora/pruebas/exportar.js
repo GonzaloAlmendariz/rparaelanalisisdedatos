@@ -284,6 +284,12 @@ for (const caso of [{}, { grado: 9 }, { grado: 1, rel: "recta" }, { grado: 5, n:
   probar(`${t}sqrt(mean(resid(m)^2))`, d.dentro[d.g]); probar(`${t}summary(m)$r.squared`, d.r2); probar(`${t}unname(predict(m, data.frame(x = 33)))`, d.en(33));
   probar(`${t}n = c(${d.otros.map((q) => q[0])}); sqrt(mean((c(${d.otros.map((q) => q[1])}) - predict(m, data.frame(x = n)))^2))`, d.fuera[d.g]);
 }
+// Intervalo de confianza y prueba t para una media
+for (const caso of [{}, { n: 1200 }, { media: 2.1, s: 0.8, n: 30, conf: 0.99 }, { h0: 1.8, conf: 0.9, n: 150 }]) {
+  const e = { ...SIMS["intervalo-prueba"].estado, ...caso }, d = calcular("intervalo-prueba", caso), t = `ee = ${e.s} / sqrt(${e.n}); t = (${e.media} - ${e.h0}) / ee; `;
+  probar(`${t}t`, d.t); probar(`${t}2 * pt(-abs(t), ${e.n - 1})`, d.p);
+  probar(`${t}${e.media} - qt(${1 - (1 - e.conf) / 2}, ${e.n - 1}) * ee`, d.li); probar(`${t}${e.media} + qt(${1 - (1 - e.conf) / 2}, ${e.n - 1}) * ee`, d.ls);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
