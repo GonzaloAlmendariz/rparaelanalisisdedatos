@@ -161,6 +161,14 @@
     { texto: "Consigue que un puntaje de 70 esté a una desviación estándar o menos de la media.", cumple: (e, d) => e.zona === "x" && e.x === 70 && Math.abs(d.z) <= 1,
       porque: "El mismo puntaje puede ser alto o habitual. Depende de la media y de la dispersión del grupo." },
   ];
+  R["funciones-probabilidad"] = [
+    { texto: "En la media, dnorm() da 0.040. ¿Qué indica ese valor?", ops: ["Las alturas se concentran más alrededor de 175\u00a0cm que en otros valores", "El 4\u00a0% de los hombres mide exactamente 175\u00a0cm", "El 4\u00a0% de los hombres mide 175\u00a0cm o menos"], correcta: 0,
+      porque: "La densidad sirve para comparar unas alturas con otras. Los porcentajes de personas son áreas y se obtienen con pnorm()." },
+    { texto: "Con la media de 175\u00a0cm y la desviación de 10, encuentra la altura que solo supera el 5\u00a0% de los hombres.", cumple: (e, d) => e.m === 175 && e.s === 10 && e.fn !== "r" && Math.abs(d.p - 0.95) < 0.002,
+      porque: "Es 191.45\u00a0cm: qnorm(0.95). Si el 5\u00a0% la supera, el 95\u00a0% mide eso o menos." },
+    { texto: "Con una desviación estándar de 10\u00a0cm, encuentra la media con la que el 84\u00a0% de los hombres mide 180\u00a0cm o menos.", cumple: (e, d) => e.s === 10 && e.fn === "p" && e.x === 180 && Math.abs(d.p - 0.84) < 0.005,
+      porque: "Con una media de 170\u00a0cm, 180 está a una desviación estándar por encima. A la izquierda queda el 84.13\u00a0% de cualquier distribución normal." },
+  ];
   R["limite-central"] = [
     { texto: "Si cada muestra pasa de 5 a 20 casos, ¿qué ocurre con el error estándar?", ops: ["Se reduce a la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
       porque: "El error estándar se divide entre la raíz de <i>n</i>. Para reducirlo a la mitad hacen falta cuatro veces más casos." },
@@ -516,6 +524,10 @@
     "Dos personas obtuvieron 70 puntos, cada una en una prueba distinta. Esta prueba tiene media 60 y desviación 20. La otra, media 50 y desviación 10. Se concluye que destacó más quien rindió la otra prueba.",
     ["Tienen el mismo puntaje, así que destacaron por igual", VALIDA, "Destacó más quien rindió esta prueba, porque su media es mayor"], 1,
     "Aquí 70 supera a 69.1\u00a0% de los puntajes, con un valor z de 0.5. En la otra prueba supera a 97.7\u00a0%, con un valor z de 2.", (e, d, c) => c.includes("69.1"));
+  revision("funciones-probabilidad", { fn: "q", p: 0.25 },
+    "En R, qnorm(0.25, mean = 175, sd = 10) da 168.26. El informe concluye que el 25\u00a0% de los hombres mide más de 168.26\u00a0cm.",
+    [VALIDA, "El 25\u00a0% mide 168.26\u00a0cm o menos, y el 75\u00a0% mide más", "El resultado de qnorm() es una probabilidad, no una altura"], 1,
+    "La probabilidad que recibe qnorm() es la acumulada desde la izquierda. Para obtener la altura que supera el 25\u00a0% se usa qnorm(0.75).", (e, d) => Math.abs(d.x - 168.255) < 0.01);
   revision("limite-central", { pob: "asimetrica", n: 60, total: 1000 },
     "La población es asimétrica y cada muestra tiene 60 casos. Se concluye que las medias de las muestras siguen una distribución cercana a la normal.",
     ["La población no es normal, así que las medias tampoco pueden serlo", "Los que siguen una distribución normal son los valores de la población", VALIDA], 2,
@@ -701,6 +713,9 @@
   pistas("normal",
     ["Es lo que queda a menos de una desviación estándar.", null, "Las colas no terminan: siempre hay una parte más lejos."],
     ["La diferencia con la media es de 10 puntos en una prueba y de 20 en la otra, y tampoco se dispersan igual.", null, "Aquí 70 está a media desviación estándar de la media. Calcula lo mismo para la otra prueba."]);
+  pistas("funciones-probabilidad",
+    [null, "En una variable continua, la probabilidad de un valor exacto es 0.", "Elige Probabilidad y una altura de 175\u00a0cm. Compara el resultado con 0.040."],
+    ["Mira en el gráfico de qué lado de 168.26\u00a0cm queda el área de 25\u00a0%.", null, "El resultado está en centímetros. La probabilidad es el valor que recibe la función."]);
   pistas("limite-central",
     [null, "El error estándar se divide entre la raíz de <i>n</i>, no entre <i>n</i>.", "Con más casos, las medias varían menos de una muestra a otra."],
     ["Compara la forma de los dos gráficos: el de la población y el de las medias.", "Aumentar el tamaño de la muestra no cambia la forma de la población.", null]);
