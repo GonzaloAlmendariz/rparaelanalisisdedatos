@@ -21,6 +21,7 @@
   "recta-regresion": [["Recta horizontal", {"ver": "cuadrados"}], ["Recta de mínimos cuadrados", {"ver": "cuadrados", "a": 13.902, "b": -2.1994}]],
   "correlacion-pendiente": [["Metros y 10 000 TWD", {}], ["Kilómetros y TWD", {"x": "km", "y": "uno"}]],
   "plano-regresion": [["Con 1 tienda cercana", {"fija": "tiendas", "tiendas": 1, "residuos": false}], ["Con 9 tiendas cercanas", {"fija": "tiendas", "tiendas": 9, "residuos": false}]],
+  "prediccion": [["Modelo ajustado con 50 viviendas", {}], ["Modelo ajustado con 200 viviendas", {"n": 200}]],
   "residuos": [["Distancia original", {}], ["Logaritmo de la distancia", {"escala": "log"}]],
   "variables-control": [["Sin controlar por la edad", {}], ["Controlando por la edad", {"controla": true}]],
   "interaccion": [["Modelo aditivo", {"modelo": "aditivo"}], ["Modelo con interacción", {}]],

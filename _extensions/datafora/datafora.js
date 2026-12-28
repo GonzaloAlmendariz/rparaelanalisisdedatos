@@ -710,6 +710,7 @@
     "recta-regresion": "regresión lineal simple mínimos cuadrados intercepto residuos lm R2 r cuadrado coeficiente de determinación",
     "correlacion-pendiente": "regresión coeficiente beta unidades R2",
     "plano-regresion": "regresión múltiple 3D dos predictores lm R2 r cuadrado",
+    prediccion: "predict intervalo de predicción confianza extrapolación interval prediction estimación",
     residuos: "diagnóstico homocedasticidad heterocedasticidad linealidad normalidad supuestos logaritmo R2 r cuadrado lm homocedasticidad heterocedasticidad",
     "variables-control": "confusora mediadora intermedia causalidad regresión múltiple sesgo lm",
     "variables-categoricas": "factor dummy ficticia indicadora categoría base relevel as.factor lm regresión múltiple coeficientes",

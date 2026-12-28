@@ -262,6 +262,14 @@
     { texto: "Consigue una correlación de \u22120.90 o más cercana a \u22121 sin que cambie la pendiente.", cumple: (e, d) => d.r <= -0.895,
       porque: "Con residuos más pequeños, la distancia permite estimar mejor el precio. La recta y su pendiente son las mismas." },
   ];
+  R.prediccion = [
+    { texto: "El modelo se ajusta con 200 viviendas en lugar de 50. ¿Qué ocurre con los dos intervalos?", ops: ["Los dos se reducen a la mitad", "El de una vivienda se reduce y el del promedio casi no cambia", "El del promedio se reduce y el de una vivienda casi no cambia"], correcta: 2,
+      porque: "Con más viviendas se conoce mejor el promedio. El intervalo de una vivienda depende sobre todo de cuánto varían los precios entre viviendas parecidas." },
+    { texto: "Consigue que el intervalo del precio promedio mida menos de 1 unidad.", cumple: (e, d) => d.anchoMedia < 1,
+      porque: "El promedio se puede estimar con mucha precisión, incluso cuando el precio de cada vivienda sigue siendo incierto." },
+    { texto: "Elige una distancia que no esté respaldada por ninguna vivienda de la muestra.", cumple: (e, d) => d.fuera,
+      porque: "R calcula el resultado sin ningún aviso. Estimar fuera del rango de los datos se llama extrapolar, y supone que la relación continúa igual donde no se ha observado." },
+  ];
   R["plano-regresion"] = [
     { texto: "En el modelo simple, el precio baja 2.2 decenas de miles de TWD por kilómetro. Al agregar las tiendas, baja 1.7. ¿Por qué cambia?", ops: ["Las viviendas alejadas también tienen menos tiendas", "Hay menos viviendas en el modelo", "La distancia se mide en otra unidad en el segundo modelo"], correcta: 0,
       porque: "El modelo simple atribuye a la distancia una parte de la diferencia que corresponde a las tiendas." },
@@ -452,6 +460,10 @@
     "La recta tiene un <i>R</i>² de 45.4\u00a0% y un valor p menor que 0.001. Se concluye que sus errores se deben solo al azar.",
     ["El <i>R</i>² debe superar 50\u00a0% para concluir eso", "Los residuos siguen una curva, así que parte del error viene de la forma del modelo", VALIDA], 1,
     "Entre 1000 y 2000 metros la recta estima precios mayores que los reales en la mayoría de las viviendas. Un error debido al azar no tendría ese orden.", (e, d, c) => c.includes("45.4"));
+  revision("prediccion", { metros: 500, n: 50, ver: "muestra", semilla: 9 },
+    "El intervalo de confianza va de 11.4 a 12.9. El informe concluye que una vivienda a 500 metros del metro se venderá a un precio entre esos dos valores.",
+    ["Para una sola vivienda se usa el intervalo de predicción, que es más ancho", VALIDA, "El intervalo de confianza solo se puede calcular con las 414 viviendas"], 0,
+    "El intervalo de confianza se refiere al promedio de las viviendas que están a esa distancia. El precio de una sola podría estar entre 6.6 y 17.7.", (e, d, c) => c.includes("11.4") && c.includes("17.7"));
   revision("valores-influyentes", { x: 19, y: 30, casos: 20, semilla: 4 },
     "Un caso tiene una distancia de Cook mayor que 1. Se elimina de la base y se reporta solo la pendiente sin él, porque así el modelo se ajusta mejor.",
     ["La distancia de Cook debe ser mayor que 5 para eliminar un caso", "Falta revisar por qué es distinto y mostrar el resultado con él", VALIDA], 1,
@@ -572,6 +584,9 @@
   pistas("residuos",
     ["Un valor p bajo da evidencia de que la pendiente es distinta de 0. Mira si los residuos se reparten sin orden.", null],
     ["No hay un <i>R</i>² mínimo que garantice eso. Mira el gráfico de residuos.", null, "Si fueran solo azar, los residuos no tendrían un patrón."]);
+  pistas("prediccion",
+    ["Compara el ancho de cada intervalo con 50 y con 200 viviendas.", "Una muestra más grande no hace que las viviendas se parezcan más entre sí.", null],
+    [null, "Activa las viviendas nuevas y observa cuántas quedan dentro de la franja oscura.", "Se calcula con cualquier muestra. Mira a qué se refiere cada uno de los dos intervalos."]);
   pistas("valores-influyentes",
     [null, "Eso puede ocurrir si el caso se aleja de la recta. Prueba a moverlo hacia arriba y hacia abajo.", "La recta se puede calcular con el caso o sin él. Compara las dos pendientes."],
     ["No hay un valor que obligue a eliminar un caso. Los límites de 0.5 y 1 señalan cuáles revisar.", null, "Un mejor ajuste no justifica quitar un dato. Piensa qué información le faltaría a quien lee el resultado."]);
