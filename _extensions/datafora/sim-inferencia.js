@@ -307,33 +307,82 @@
   };
 
   // Tipos de error -----------------------------------------------------------------------------------------
+  const APOYO0 = 0.6, TOPE_ERRORES = 10000;
   SIMS["tipos-error"] = {
-    estado: { alfa: 0.05, h1: 0.7, n: 100 },
+    tope: TOPE_ERRORES,
+    llega: 700,
+    estado: { alfa: 0.05, h1: 0.7, n: 100, total: 0, semilla: 4 },
     controles: [
-      { tipo: "rango", k: "h1", nombre: "Apoyo real en la población", min: 0.61, max: 0.8, paso: 0.01, fmt: (v) => pct(v, 0) },
+      { tipo: "rango", k: "h1", nombre: "Apoyo real en la población", min: APOYO0, max: 0.8, paso: 0.01, fmt: (v) => pct(v, 0) },
       { tipo: "rango", k: "n", nombre: "Personas encuestadas (<i>n</i>)", min: 30, max: 1000, paso: 10 },
       { tipo: "rango", k: "alfa", nombre: "Nivel de significancia (\u03b1)", min: 0.005, max: 0.2, paso: 0.005, fmt: (v) => pct(v) },
+      { tipo: "acciones", grupo: true, nombre: "Encuestas simuladas", ops: [
+        ["1", (e, a) => a.sumar("total", 1, TOPE_ERRORES), "Simular 1 encuesta"],
+        ["100", (e, a) => a.sumar("total", 100, TOPE_ERRORES), "Simular 100 encuestas"],
+        ["1000", (e, a) => a.sumar("total", 1000, TOPE_ERRORES), "Simular 1000 encuestas"]],
+        reiniciar: ["Borrar encuestas", (e) => { e.total = 0; e.semilla++; }] },
     ],
-    calcular: (e) => E.erroresTipo(0.6, e.h1, e.n, e.alfa),
+    calcular(e) {
+      // Cada encuesta conserva su número aleatorio: al mover un control cambian las mismas encuestas
+      if (!this.memoria || this.memoria.semilla !== e.semilla || this.memoria.u.length > e.total) {
+        this.memoria = { semilla: e.semilla, azar: E.azar(e.semilla * 86028121 + 5), u: [] };
+      }
+      const m = this.memoria;
+      while (m.u.length < e.total) m.u.push(m.azar());
+      const d = E.erroresTipo(APOYO0, e.h1, e.n, e.alfa), valor = e.total ? E.binomialInversa(e.n, e.h1) : null, sims = m.u.map((u) => valor(u) / e.n);
+      return { ...d, nula: Math.abs(e.h1 - APOYO0) < 1e-9, sims, rechazan: sims.filter((x) => x > d.critico).length };
+    },
+    // La explicación supone que H₀ es falsa. Si no lo es, usa el apoyo inicial.
+    preparar: (e, av) => ({ ...e, h1: e.h1 < 0.605 ? 0.7 : e.h1, semilla: 4, total: Math.round(100 * tramo(av, 5, 6)) }),
     pasos: [
       { titulo: "La hipótesis nula", texto: (e) => `Si el apoyo en la población fuera de 60\u00a0%, las encuestas de ${num(e.n)} personas darían resultados como los de esta curva, que se concentra alrededor de 60\u00a0%.` },
       { titulo: "El error tipo I", texto: (e, d) => `Se rechaza H\u2080 cuando la encuesta supera ${pct(d.critico)}. Si H\u2080 es cierta, eso ocurre en ${pct(d.alfa)} de las encuestas y es un error.` },
       { titulo: "La situación real", texto: (e) => `Supón que el apoyo real es de ${pct(e.h1, 0)}. Las encuestas se concentran alrededor de ese valor y H\u2080 es falsa.` },
       { titulo: "El error tipo II", texto: (e, d) => `Aun así, ${pct(d.beta)} de las encuestas quedan por debajo del valor crítico. En ellas no se rechaza H\u2080 y también es un error.` },
       { titulo: "El poder", texto: (e, d) => `El resto, ${pct(d.poder)}, supera el valor crítico y detecta que H\u2080 es falsa.` },
+      { titulo: "Cien encuestas", texto: (e, d) => `Cada punto es una encuesta a ${num(e.n)} personas de la misma población. En ${num(d.rechazan)} de las 100 se rechaza H\u2080 y en ${num(100 - d.rechazan)} no. La población no cambió: la diferencia se debe a quiénes salieron elegidos.` },
     ],
     dibujar(e, d, W, av) {
-      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1)), cae = this.cae ?? 1;
       const alto = this.compacto ? 280 : 340, x0 = 12, x1 = W - 12, y0 = 62, y1 = alto - 50;
       const sx = escala(0.42, 0.98, x0, x1);
-      const f0 = (x) => E.dnorm(x, 0.6, d.ee0), f1 = (x) => E.dnorm(x, e.h1, d.ee1);
-      const sy = escala(0, Math.max(f0(0.6), f1(e.h1)) * 1.02, y1, y0);
+      const f0 = (x) => E.dnorm(x, APOYO0, d.ee0), f1 = (x) => E.dnorm(x, e.h1, d.ee1);
+      // Con más de 100 encuestas, un histograma. Cada barra reúne resultados completos: m personas más
+      const hay = e.total > 0, enBarras = e.total > 100, m = Math.max(1, Math.round(0.45 * d.ee1 * e.n)), paso = m / e.n, cajas = new Map(), centro = Math.round(e.h1 * e.n);
+      if (enBarras) for (const x of d.sims) {
+        const k = Math.floor((x * e.n - centro) / m + 0.5 + 1e-9), c = cajas.get(k) || [0, 0];
+        c[x > d.critico ? 1 : 0]++;
+        cajas.set(k, c);
+      }
+      const dens = (c) => c / d.sims.length / paso;
+      const sy = escala(0, Math.max(f0(APOYO0), f1(e.h1), ...[...cajas.values()].map((c) => dens(c[0] + c[1]))) * 1.02, y1, y0);
+      // Lo que ocurre en la población real: aciertos en verde y errores en su color
+      const si = d.nula ? C.magenta : C.verde, no = d.nula ? C.gris : C.ocre, tenue = hay ? 0.4 : 1;
       let s = capa(p(1), barra(sx(d.critico), y0 - 28, x1 - sx(d.critico), y1 - y0 + 28, C.magenta, 'fill-opacity="0.05"'));
-      s += capa(p(4), area(f1, sx, sy, d.critico, 1, C.verde, 0.4)) + capa(p(3), area(f1, sx, sy, 0, d.critico, C.ocre, 0.55));
-      s += capa(p(1), area(f0, sx, sy, d.critico, 1, C.magenta, 0.75));
-      s += capa(p(0), camino(curva(f0, sx, sy, 0.42, 0.98, 500), C.azul, 2.4)) + capa(p(2), camino(curva(f1, sx, sy, 0.42, 0.98, 500), C.verde, 2.4));
-      s += texto(sx(0.6) - 14, sy(f0(0.6)) + 4, "Si H\u2080 es cierta", "end");
-      s += capa(p(2), texto(Math.min(W - 112, Math.max(sx(e.h1) + 14, sx(d.critico) + 8)), sy(f1(e.h1)) + 4, `Apoyo real: ${pct(e.h1, 0)}`));
+      s += capa(d.nula ? 0 : p(4), area(f1, sx, sy, d.critico, 1, C.verde, 0.4 * tenue)) + capa(d.nula ? 0 : p(3), area(f1, sx, sy, 0, d.critico, C.ocre, 0.55 * tenue));
+      s += capa(p(1), area(f0, sx, sy, d.critico, 1, C.magenta, hay ? (d.nula ? 0.25 : 0.45) : 0.75));
+      let casos = "";
+      if (enBarras) {
+        const lejos = Math.ceil(0.3 / paso);
+        for (let k = -lejos; k <= lejos; k++) {
+          const c = cajas.get(k) || [0, 0], a = sx((centro + (k - 0.5) * m) / e.n), w = sx(paso) - sx(0) - 1, h0 = y1 - sy(dens(c[0])), h1 = y1 - sy(dens(c[1]));
+          if (a > x0 - 2 && a + w < x1 + 2) casos += columna(a, y1 - h0 - h1, w, h0 + h1, no, 'fill-opacity="0.85"') + columna(a, y1 - h0 - h1, w, h1, si, 'fill-opacity="0.9"');
+        }
+      } else if (hay) {
+        const lugares = d.sims.map((x) => Math.round((sx(x) - x0) / 9)), alturas = {};
+        for (const i of lugares) alturas[i] = (alturas[i] || 0) + 1;
+        const sube = Math.min(9, (y1 - y0) / Math.max(...Object.values(alturas))), pila = {};
+        d.sims.forEach((x, k) => {
+          const i = lugares[k], nueva = cae < 1 && k === d.sims.length - 1; pila[i] = (pila[i] || 0) + 1;
+          if (x > 0.42 && x < 0.98) casos += punto(sx(x), mezcla(y0 - 10, y1 - 6 - sube * (pila[i] - 1), nueva ? tramo(cae, 0, 0.9) : 1), 4, x > d.critico ? si : no, 'stroke="#fff"');
+        });
+      }
+      s += capa(1, casos);
+      s += capa(p(0), camino(curva(f0, sx, sy, 0.42, 0.98, 500), C.azul, 2.4)) + capa(d.nula ? 0 : p(2), camino(curva(f1, sx, sy, 0.42, 0.98, 500), C.verde, 2.4));
+      // Cada rótulo queda junto a la cima, sin tocar la curva
+      const junto = (ee) => 8 + sx(0.45 * ee) - sx(0);
+      s += texto(Math.max(94, sx(APOYO0) - junto(d.ee0)), sy(f0(APOYO0)) + 4, d.nula ? "H\u2080 es cierta" : "Si H\u2080 es cierta", "end");
+      s += capa(d.nula ? 0 : p(2), texto(Math.min(W - 112, Math.max(sx(e.h1) + junto(d.ee1), sx(d.critico) + 8)), sy(f1(e.h1)) + 4, `Apoyo real: ${pct(e.h1, 0)}`));
       s += ejeX(sx, y1, "Apoyo estimado en la encuesta", { fmt: (v) => pct(v, 0) });
       const xc = sx(d.critico);
       s += capa(p(1), linea(xc, y1, xc, y0 - 34, C.tinta, 2) + tirador(xc, y1, C.tinta) +
@@ -344,17 +393,23 @@
     arrastre: {
       empieza: (e, g, x) => Math.abs(x - g.sx(g.d.critico)) < 26,
       mueve(e, g, x) {
-        const alfa = 1 - E.pnorm(g.sx.inversa(x), 0.6, g.d.ee0);
+        const alfa = 1 - E.pnorm(g.sx.inversa(x), APOYO0, g.d.ee0);
         e.alfa = Math.round(Math.max(0.005, Math.min(0.2, alfa)) * 200) / 200;
       },
     },
-    nota: () => "La línea del valor crítico se puede arrastrar.",
-    cifras: (e, d) => [["Error tipo\u00a0I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo\u00a0II (\u03b2)", pct(d.beta), C.ocre],
-      ["Poder (1\u00a0\u2212\u00a0\u03b2)", pct(d.poder), C.verde], ["Valor crítico", pct(d.critico)]],
+    nota: (e) => `La línea del valor crítico se puede arrastrar.${e.total >= 1000 ? " Las curvas son una aproximación: el porcentaje de encuestas simuladas puede diferir un poco del que ellas indican." : ""}`,
+    cifras: (e, d) => [["Error tipo\u00a0I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo\u00a0II (\u03b2)", d.nula ? "No aplica" : pct(d.beta), C.ocre],
+      ["Poder (1\u00a0\u2212\u00a0\u03b2)", d.nula ? "No aplica" : pct(d.poder), C.verde], e.total ? ["Rechazan H\u2080", `${num(d.rechazan)} de ${num(e.total)}`] : ["Valor crítico", pct(d.critico)]],
     lectura(e, d) {
-      const cien = Math.round(100 * d.poder);
+      const cien = Math.round(100 * d.poder), quedan = e.total - d.rechazan;
+      if (e.total === 1) return `Esta encuesta estimó un apoyo de ${pct(d.sims[0])} y ${d.rechazan ? "se rechaza" : "no se rechaza"} H\u2080. ${d.nula === Boolean(d.rechazan) ? `Es un error tipo\u00a0${d.nula ? "I" : "II"}` : "Es la decisión correcta"}, porque el apoyo real es de ${pct(e.h1, 0)}. En una investigación real ese valor no se conoce.`;
+      if (e.total) {
+        return d.nula ? `H\u2080 es cierta y ${d.rechazan === 1 ? "1 encuesta la rechaza" : `${num(d.rechazan)} encuestas la rechazan`} (${pct(d.rechazan / e.total)}). Son errores tipo\u00a0I, que aparecen aunque cada encuesta esté bien hecha.`
+          : `Todas las encuestas son de la misma población, donde H\u2080 es falsa. ${num(d.rechazan)} lo detectan (${pct(d.rechazan / e.total)})${quedan ? ` y ${num(quedan)} no: son errores tipo\u00a0II` : ""}.`;
+      }
+      if (d.nula) return `El apoyo real es de 60\u00a0%, así que H\u2080 es cierta. Aun así, ${pct(d.alfa)} de las encuestas la rechazarían por azar.`;
       return `La hipótesis nula dice que el apoyo es de 60\u00a0% o menos. Si en realidad es de ${pct(e.h1, 0)}, ${cien === 0 ? "menos de 1" : cien === 100 && d.poder < 1 ? "casi 100" : cien} de cada 100 encuestas de ${num(e.n)} personas lo detectarían.`;
     },
-    codigo: (e) => `h0 = 0.60\nh1 = ${Number(e.h1.toFixed(2))}\nn = ${e.n}\nalfa = ${Number(e.alfa.toFixed(3))}\n\n# Valor crítico, si H0 es cierta\ncritico = qnorm(1 - alfa, mean = h0, sd = sqrt(h0 * (1 - h0) / n))\n\n# Error tipo II y poder, si el apoyo real es h1\nbeta = pnorm(critico, mean = h1, sd = sqrt(h1 * (1 - h1) / n))\nc(critico = critico, beta = beta, poder = 1 - beta)`,
+    codigo: (e, d) => `h0 = 0.60\nh1 = ${Number(e.h1.toFixed(2))}\nn = ${e.n}\nalfa = ${Number(e.alfa.toFixed(3))}\n\n# Valor crítico, si H0 es cierta\ncritico = qnorm(1 - alfa, mean = h0, sd = sqrt(h0 * (1 - h0) / n))\n${d.nula ? "critico" : "\n# Error tipo II y poder, si el apoyo real es h1\nbeta = pnorm(critico, mean = h1, sd = sqrt(h1 * (1 - h1) / n))\nc(critico = critico, beta = beta, poder = 1 - beta)"}${e.total ? `\n\n# Encuestas simuladas con el apoyo real y proporción que rechaza H0\nencuestas = rbinom(${e.total}, size = n, prob = h1) / n\nmean(encuestas > critico)` : ""}`,
   };
 })();

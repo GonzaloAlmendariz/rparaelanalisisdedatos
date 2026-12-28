@@ -133,6 +133,11 @@
       porque: "Con más personas, las dos curvas se angostan y se superponen menos." },
     { texto: "Deja \u03b1 y el error tipo II por debajo de 5\u00a0% al mismo tiempo.", cumple: (e, d) => d.alfa < 0.05 && d.beta < 0.05,
       porque: "Reducir los dos errores a la vez exige más personas o una diferencia real más grande." },
+    { texto: "Dos equipos encuestan a la misma población con muestras de 100 personas y el mismo \u03b1. Uno rechaza H\u2080 y el otro no. ¿Qué indica eso?", ops: ["Uno de los dos cometió un error de cálculo", "La opinión de la población cambió entre las dos encuestas", "Puede deberse solo a quiénes salieron elegidos"], correcta: 2,
+      pistas: ["No hace falta un error. Simula varias encuestas de una en una con los mismos valores y mira cuáles rechazan H\u2080.", "Podría pasar, pero no hace falta. Simula varias encuestas de una en una sin cambiar el apoyo real.", null],
+      porque: "Con un poder de 66\u00a0%, cerca de 34 de cada 100 encuestas bien hechas no rechazan H\u2080. Para saber si dos estudios difieren se comparan sus estimaciones, no sus decisiones." },
+    { texto: "Haz que H\u2080 sea cierta y simula las encuestas necesarias para reunir 20 errores tipo\u00a0I o más.", cumple: (e, d) => d.nula && d.rechazan >= 20,
+      porque: "Con un \u03b1 de 5\u00a0% hacen falta entre 400 y 500 encuestas. El error tipo\u00a0I solo puede ocurrir cuando H\u2080 es cierta." },
   ];
   R["comparar-medias"] = [
     { texto: "Si la diferencia observada es la misma y aumenta la desviación estándar de cada grupo, ¿qué pasa con <i>t</i>?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 1,

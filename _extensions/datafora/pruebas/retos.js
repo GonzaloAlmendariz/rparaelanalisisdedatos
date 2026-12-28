@@ -22,7 +22,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomia
   "limite-central": [,{n:60},{pob:"bimodal",n:30,total:1000}],
   "intervalos-confianza": [,{n:1050},{nivel:.8,total:1000}],
   "valor-p": [,{obs:.55,n:450},{total:1000}],
-  "tipos-error": [,{n:150},{n:300,alfa:.045}],
+  "tipos-error": [,{n:150},{n:300,alfa:.045},,{h1:.6,total:1000}],
 "comparar-medias":[,{dif:1,n:75},{dif:3,n:5,de:5}],
   "comparar-proporciones": [, { a: 60, b: 50, na: 200, nb: 200 }, { a: 55, b: 50, na: 1000, nb: 1000 }],
   varianzas: [, { na: 45, nb: 10 }, { na: 10, nb: 45 }],
