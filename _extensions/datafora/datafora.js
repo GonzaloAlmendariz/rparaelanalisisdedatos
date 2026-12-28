@@ -177,6 +177,15 @@
     };
     codigo.firstElementChild.addEventListener("click", () => { abierto = !codigo.open; });
     new ResizeObserver(() => requestAnimationFrame(acomodar)).observe(hoja);
+    // En una columna, la lectura está sobre los controles: conserva su mayor altura para que no se muevan al cambiar el texto
+    let anchoLectura = 0;
+    new ResizeObserver(() => {
+      if (lectura.hidden) return;
+      const enColumna = getComputedStyle(lado).display === "contents", cambia = lectura.offsetWidth !== anchoLectura;
+      anchoLectura = lectura.offsetWidth;
+      if (!enColumna || cambia) lectura.style.removeProperty("--df-alto-lectura");
+      if (enColumna) lectura.style.setProperty("--df-alto-lectura", `${lectura.offsetHeight}px`);
+    }).observe(lectura);
     copiar.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pre.textContent);

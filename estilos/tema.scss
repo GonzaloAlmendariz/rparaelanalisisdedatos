@@ -354,7 +354,7 @@ body .descarga h2 { margin: 0 40px 8px 0; padding: 0; border: 0; font-size: 26px
 #quarto-header .navbar-container:has(.df-cabecera) { padding-inline: var(--borde-df); }
 body:has(.datafora-panel) { --borde-df: clamp(12px, 2.4vw, 56px); }
 .df-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
-.df-marca, .df-marca:hover { display: flex; align-items: center; gap: 12px; min-width: 0; color: $tinta; text-decoration: none; }
+.df-cabecera .df-marca, .df-cabecera .df-marca:hover { padding: 0; display: flex; align-items: center; gap: 12px; min-width: 0; color: $tinta; text-decoration: none; }
 .df-marca img { flex: none; border-radius: 8px; }
 .df-marca b, .df-marca small { display: block; line-height: 1.25; }
 .df-marca b { font-family: $headings-font-family; font-size: 18px; font-weight: 600; }
