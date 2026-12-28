@@ -58,7 +58,7 @@ main.content { overflow-wrap: break-word; }
 /* Hasta 1200 px de ancho. En pantallas mayores, ver "Pantallas anchas" */
 main.content:not(.column-page-right) { width: 100%; max-width: 700px; justify-self: center; }
 /* La letra del libro para leer. Inter queda para menús, tablas y código en línea */
-main.content :is(p, li, dd, blockquote, figcaption):not(td *, th *, .resultado *), .portada-tema { font-family: $headings-font-family; }
+main.content :is(p, li, dd, blockquote, figcaption, .csl-entry):not(td *, th *, .resultado *), .portada-tema { font-family: $headings-font-family; }
 main.content p { margin-bottom: 1.15rem; }
 main.content p > br:first-child { display: none; } /* renglón en blanco suelto */
 main.content li { margin-bottom: .4rem; }
