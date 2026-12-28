@@ -205,7 +205,10 @@ main.content .ejercicio table:not(.resultado table) thead { background: var(--ni
 .ejercicio td > code { white-space: nowrap; overflow-wrap: normal; }
 
 
-/* Direcciones largas de la bibliografía en pantallas angostas */
+/* Bibliografía: cada referencia separada de la siguiente y alineada con el título.
+   Las direcciones largas se parten en pantallas angostas */
+#refs#refs { margin-left: 0; line-height: 1.55; }
+#refs#refs .csl-entry { margin: 0 0 .8rem; padding-left: 1.5rem; text-indent: -1.5rem; }
 #refs a { overflow-wrap: anywhere; }
 
 /* Una ruta o una función larga dentro de una oración pasa a la línea siguiente en el teléfono */
