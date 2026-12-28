@@ -697,7 +697,7 @@
   // Miniatura: el mismo gráfico de la simulación, sin sus textos
   // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
   const RECORTES = {
-    muestreo: [30, 14, 400, 286], medicion: [10, 10, 440, 150], "no-respuesta": [2, 34, 440, 218], "asignacion-azar": [0, 4, 460, 236], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
+    muestreo: [30, 14, 400, 286], medicion: [60, 34, 330, 136], "no-respuesta": [2, 34, 440, 218], "asignacion-azar": [0, 4, 460, 236], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
     "centro-dispersion": [5, 30, 440, 245], percentiles: [6, 62, 448, 232], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
     "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grupos-personas": [30, 24, 425, 226], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
@@ -767,12 +767,15 @@
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function montarPortada(lista, grupos, imagenes) {
     const portada = crear("div", "df-portada"), tonoDe = (g) => SIMS[lista.find((s) => s.capitulo === g).id].tono;
+    // Dos capítulos seguidos con dos simulaciones comparten fila
+    const cantidad = (g) => lista.filter((s) => s.capitulo === g).length;
+    const mitad = (g) => { const i = grupos.indexOf(g); return cantidad(g) === 2 && [i - 1, i + 1].some((k) => grupos[k] && cantidad(grupos[k]) === 2); };
     portada.innerHTML = `<div class="df-bienvenida"><img src="${imagenes}bienvenida.webp" width="497" height="560" alt="Flor, la investigadora del libro, saluda junto a su escritorio"><div>
       <p class="df-presenta">Cambia un valor y observa qué ocurre</p><p>Todas las simulaciones tienen una explicación paso a paso y retos. El último de cada una propone revisar la conclusión de un análisis.</p>
       <p class="df-avance"></p><a class="df-boton df-seguir"></a></div></div>
       <div class="df-buscar" role="search"><label for="df-buscar">Buscar una simulación</label><div><input type="search" id="df-buscar" autocomplete="off" spellcheck="false"><button type="button" hidden>Quitar búsqueda</button><span role="status"></span></div></div>
       <nav class="df-capitulos" aria-label="Capítulos">${grupos.map((g, i) => `<button type="button" class="df-boton df-${tonoDe(g)}" data-ir="${i}">${g}</button>`).join("")}</nav>` +
-      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo df-${tonoDe(g)}" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div></div>
+      grupos.map((g) => { const s0 = lista.find((s) => s.capitulo === g); return `<section class="df-grupo df-${tonoDe(g)}${mitad(g) ? " df-mitad" : ""}" style="--df-columnas:${((n) => (n > 5 ? 3 : n))(lista.filter((s) => s.capitulo === g).length)}" data-cantidad="${lista.filter((s) => s.capitulo === g).length}"><div class="df-grupo-cabeza"><img src="${imagenes}${s0.imagen}.webp" alt="" loading="lazy"><div><h2 tabindex="-1">${g}</h2><p class="df-grupo-avance" hidden><span></span><a class="df-boton">Continuar</a></p></div></div>
         <div class="df-tarjetas">${lista.filter((s) => s.capitulo === g).map((s) => `<a class="df-tarjeta" href="#${s.id}"><span class="df-mini" data-mini="${s.id}"></span><span class="df-tarjeta-titulo">${s.titulo}</span><span class="df-tarjeta-pie">${s.resumen}</span><span class="df-tarjeta-retos" data-retos="${s.id}"></span></a>`).join("")}</div></section>`; }).join("");
     // Las miniaturas se dibujan cuando están por verse
     const dibujarMini = (x) => { ver.unobserve(x); if (!x.firstChild) x.innerHTML = miniatura(x.dataset.mini); };
