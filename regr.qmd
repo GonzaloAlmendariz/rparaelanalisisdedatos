@@ -797,7 +797,7 @@ Al tener un $t$-valor de -18.5, podemos observar que la probabilidad de obtener 
 
 De hecho, si observas bien, ya está calculado al lado.
 
-Siguiendo la lógica de pruebas anteriores, el **valor p** asociado a ese estadístico $t$ nos da la **probabilidad de obtener un valor tan extremo como el observado**, bajo el supuesto de que la **hipótesis nula** es verdadera, es decir, si $\beta = 0$. Si el valor p es **menor que el nivel de significancia que hayamos definido** (por ejemplo, $\alpha = 0.05$), entonces **rechazamos la hipótesis nula** y sostenemos que **la relación lineal observada en la muestra es suficientemente fuerte como para no atribuirla al azar**. En ese caso, aceptamos la posibilidad de que $x$ e $y$ **no sean independientes**.
+Siguiendo la lógica de pruebas anteriores, el **valor p** asociado a ese estadístico $t$ nos da la **probabilidad de obtener un valor tan extremo como el observado, o más**, bajo el supuesto de que la **hipótesis nula** es verdadera, es decir, si $\beta = 0$. Si el valor p es **menor que el nivel de significancia que hayamos definido** (por ejemplo, $\alpha = 0.05$), entonces **rechazamos la hipótesis nula** y sostenemos que **la relación lineal observada en la muestra es suficientemente fuerte como para no atribuirla al azar**. En ese caso, aceptamos la posibilidad de que $x$ e $y$ **no sean independientes**.
 
 La función `summary()` en R indica visualmente el nivel de significancia con asteriscos al costado de cada coeficiente: mientras más asteriscos aparecen, más pequeño es el valor p.
 
@@ -1208,7 +1208,7 @@ Por otro lado, el coeficiente de `n_convenience` es positivo (0.36), lo que sugi
 
 ### Control de variables
 
-Uno de los aportes más importantes de la regresión múltiple es que **nos permite controlar por otras variables al analizar la relación entre dos variables específicas**. Pero, ¿qué significa exactamente "controlar por"? En términos simples, quiere decir que **estamos estimando el efecto de una variable explicativa sobre la variable respuesta, mientras mantenemos constantes las demás**. Este matiz es fundamental, porque en muchos casos, si no controlamos por variables relevantes, **la estimación que obtenemos puede estar sesgada**, ya sea por una relación espuria o por la omisión de un factor que en realidad está explicando parte del patrón observado.
+Uno de los aportes más importantes de la regresión múltiple es que **nos permite controlar por otras variables al analizar la relación entre dos variables específicas**. Pero, ¿qué significa exactamente "controlar por"? En términos simples, quiere decir que **estamos estimando el efecto de una variable explicativa sobre la variable respuesta, mientras mantenemos constantes las demás**. Aquí "efecto" es el nombre habitual de lo que mide el coeficiente dentro del modelo, y no demuestra por sí solo que una variable cause la otra. Este matiz es fundamental, porque en muchos casos, si no controlamos por variables relevantes, **la estimación que obtenemos puede estar sesgada**, ya sea por una relación espuria o por la omisión de un factor que en realidad está explicando parte del patrón observado.
 
 Desde una perspectiva práctica, lo que hacemos al incluir una variable en el modelo no es simplemente añadir información, sino **aislar la parte de la variación en** $y$ que se asocia exclusivamente con una de las variables explicativas, neta del efecto de las demás. En vez de preguntarnos simplemente “¿qué tan fuerte es la relación entre $x_1$ e $y$?”, lo que preguntamos es: “¿qué tan fuerte es esa relación **una vez que ya hemos tomado en cuenta** lo que explican $x_2$, $x_3$ y demás?”.
 
@@ -1513,7 +1513,7 @@ En el caso del modelo completo que hemos construido, los coeficientes, incluyend
 
 Por eso, aunque las pruebas estadísticas siguen siendo técnicamente las mismas (valores t, errores estándar, intervalos de confianza), su lectura cambia. Rechazar la hipótesis nula de que el coeficiente de `n_convenience` es cero, por ejemplo, no significa que más tiendas siempre aumentan el precio, sino que **su coeficiente sigue siendo significativo incluso cuando controlamos por distancia y edad de la vivienda**. Eso le da al resultado un peso distinto.
 
-Además, al tratarse de un modelo con múltiples variables, **los coeficientes pueden cambiar considerablemente respecto al modelo simple**, no solo en magnitud sino incluso en dirección. Esto no es un error, sino una consecuencia directa del control: cuando aislamos el efecto de una variable, **descubrimos lo que realmente está aportando por sí sola**, y no lo que estaba heredando de su correlación con otras.
+Además, al tratarse de un modelo con múltiples variables, **los coeficientes pueden cambiar considerablemente respecto al modelo simple**, no solo en magnitud sino incluso en dirección. Esto no es un error, sino una consecuencia directa del control: cuando aislamos el efecto de una variable, **nos acercamos a lo que aporta por sí sola**, y no a lo que estaba heredando de su correlación con las otras variables del modelo.
 
 Ahora que hemos ajustado el modelo completo, podemos mirar en detalle lo que nos dice `summary(modelo_completo)`.
 
@@ -1535,7 +1535,7 @@ Lo importante aquí es entender que **no estamos midiendo una relación bruta**,
 
 `n_convenience = 0.398`
 
-Este coeficiente nos dice que, **por cada tienda de conveniencia adicional cercana**, el precio por metro cuadrado **aumenta en promedio 0.398 unidades**, siempre que la distancia al metro y la antigüedad de la vivienda se mantengan constantes. En otras palabras, el efecto de las tiendas no está siendo confundido con el de la ubicación ni con el de la edad del inmueble.
+Este coeficiente nos dice que, **por cada tienda de conveniencia adicional cercana**, el precio por metro cuadrado **aumenta en promedio 0.398 unidades**, siempre que la distancia al metro y la antigüedad de la vivienda se mantengan constantes. En otras palabras, el efecto de las tiendas ya no se confunde con el de la distancia al metro ni con el de la edad del inmueble. Sí podría confundirse con el de otras características que el modelo no incluye, como el tamaño de la vivienda.
 
 El valor positivo confirma la idea de que **los servicios de cercanía tienen un efecto valorizador**, algo ya conocido en economía urbana. Pero lo que el modelo nos permite ver es que este efecto persiste **independientemente del acceso al transporte**.
 
@@ -1667,7 +1667,7 @@ ggplot(aes(x = ingreso, y = satisfaccion, color = zona)) +
   )
 ```
 
-A primera vista, **parece haber una relación positiva entre ingreso y satisfacción en ambos contextos**. Es decir, a medida que el ingreso aumenta, también lo hace, en promedio, la satisfacción con el gobierno local. Sin embargo, **esa relación no es idéntica entre zonas**. En el caso de las zonas rurales, la pendiente de la relación parece **más empinada**, lo que sugiere que **los aumentos en ingreso tienen un mayor impacto en la percepción ciudadana**. En cambio, en zonas urbanas, la relación también es positiva, pero **menos pronunciada**.
+A primera vista, **parece haber una relación positiva entre ingreso y satisfacción en ambos contextos**. Es decir, a medida que el ingreso aumenta, también lo hace, en promedio, la satisfacción con el gobierno local. Sin embargo, **esa relación no es idéntica entre zonas**. En el caso de las zonas rurales, la pendiente de la relación parece **más empinada**, lo que sugiere que **un mismo aumento en el ingreso se asocia con un cambio mayor en la percepción ciudadana**. En cambio, en zonas urbanas, la relación también es positiva, pero **menos pronunciada**.
 
 Con esa intuición visual en mente, pasamos ahora al ajuste formal de los modelos. Como hemos venido explicando, el **modelo aditivo** parte de la idea de que el efecto del ingreso sobre la satisfacción es **el mismo para todos los grupos**, en este caso, para personas de zonas urbanas y rurales. Es decir, se estima una sola pendiente común a ambos grupos, aunque se permita que el nivel promedio de satisfacción (el intercepto) **sí pueda variar** entre zonas.
 
@@ -1735,7 +1735,7 @@ $$
 
 Esto implica que, para las personas que viven en zonas urbanas, un aumento de 1000 soles en el ingreso mensual **solo incrementa la satisfacción en 0.397 puntos**, es decir, **menos de la mitad del efecto observado en zonas rurales**.
 
-Y esto no es menor. Ambos coeficientes son estadísticamente significativos, lo que significa que esta diferencia **difícilmente puede atribuirse solo al azar muestral**. Lo que estamos viendo aquí es un patrón claro y sostenido: **el ingreso tiene un impacto más fuerte sobre la satisfacción ciudadana en zonas rurales que en zonas urbanas**. Esto podría deberse a muchas razones estructurales (desigualdades en el acceso a servicios, expectativas distintas, mayor sensibilidad al cambio económico en contextos con menor infraestructura), pero lo esencial es que **el modelo con interacción nos permite detectar y cuantificar esa diferencia**.
+Y esto no es menor. Ambos coeficientes son estadísticamente significativos, lo que significa que esta diferencia **difícilmente puede atribuirse solo al azar muestral**. Lo que estamos viendo aquí es un patrón claro y sostenido: **un mismo aumento en el ingreso se asocia con un cambio mayor en la satisfacción ciudadana en zonas rurales que en zonas urbanas**. Esto podría deberse a muchas razones estructurales (desigualdades en el acceso a servicios, expectativas distintas, mayor sensibilidad al cambio económico en contextos con menor infraestructura), pero lo esencial es que **el modelo con interacción nos permite detectar y cuantificar esa diferencia**.
 
 Aquí **permitimos que cada grupo tenga su propia recta**, es decir, su propia relación entre ingreso y satisfacción.
 
