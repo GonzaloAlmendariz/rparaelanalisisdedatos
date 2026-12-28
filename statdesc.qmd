@@ -318,7 +318,7 @@ var(gapminder_2007$lifeExp)
 
 Un detalle: `var()` y `sd()` dividen entre $n - 1$ y no entre $n$, porque están pensadas para muestras. Con 142 países la diferencia es mínima.
 
-Sin embargo, la varianza tiene un problema: no es tan fácil de interpretar directamente porque está en unidades "cuadradas". Sabemos que una menor varianza indica menos variación y una mayor varianza indica más, pero al elevar al cuadrado las diferencias, hemos "inflado" estos valores. Para corregir esto, le sacamos la raíz cuadrada a la varianza, lo que nos da la **desviación estándar**. La desviación estándar nos dice, en promedio, cuánto se desvía la esperanza de vida de un país del valor central de 67 años, pero en las mismas unidades que estamos utilizando para medir la esperanza de vida (años).
+Sin embargo, la varianza tiene un problema: no es tan fácil de interpretar directamente porque está en unidades "cuadradas". Sabemos que una menor varianza indica menos variación y una mayor varianza indica más, pero al elevar al cuadrado las diferencias, hemos "inflado" estos valores. Para corregir esto, le sacamos la raíz cuadrada a la varianza, lo que nos da la **desviación estándar**. La desviación estándar nos dice cuánto suele desviarse la esperanza de vida de un país del valor central de 67 años, pero en las mismas unidades que estamos utilizando para medir la esperanza de vida (años).
 
 $$ 
 \sigma = \sqrt{\frac{\sum_{i=1}^{n} (x_i - \mu)^2}{n}} 

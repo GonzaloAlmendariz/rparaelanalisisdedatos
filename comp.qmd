@@ -1638,7 +1638,7 @@ fig_esquema_draw()
 
 Para poder realizar todo esto haremos uso del paquete **`infer`**. `infer` nos da una serie de herramientas y metodología que facilita la implementación de estos métodos sin necesidad de escribir código complejo. Nos permite realizar pruebas estadísticas. El análisis con **infer** sigue un proceso estructurado:
 
-1.  **Definición del problema:** Con la función `specify()`, se **establece qué variable o relación entre variables se analizará**. Esto puede incluir, por ejemplo, la evaluación de una media poblacional ($\mu$), una proporción ($p$) o una diferencia entre grupos ($\mu_1 - \mu\_2$).
+1.  **Definición del problema:** Con la función `specify()`, se **establece qué variable o relación entre variables se analizará**. Esto puede incluir, por ejemplo, la evaluación de una media poblacional ($\mu$), una proporción ($p$) o una diferencia entre grupos ($\mu_1 - \mu_2$).
 
 2.  **Planteamiento de la hipótesis nula:** En caso estemos haciendo una prueba de significancia, la función `hypothesize()` **formaliza la hipótesis nula** ($H_0$). En el caso de una prueba de una muestra, $H_0$ puede establecer que la media de la población es igual a un valor dado ($H_0: \mu = \mu_0$). En una prueba de dos grupos, $H_0$ podría declarar que no hay diferencia en las medias entre ellos ($H_0: \mu_1 = \mu_2$). Este argumento se utiliza si se desea hacer un contraste de hipótesis.
 

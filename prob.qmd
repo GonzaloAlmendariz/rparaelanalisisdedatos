@@ -1376,7 +1376,7 @@ ee = sd(internet$tiempo) / sqrt(length(internet$tiempo))
 ee
 ```
 
-El error estándar resultante es **0.13 horas**. Esto significa que si repitiéramos esta encuesta muchas veces, las medias de cada muestra variarían en promedio $0.13$ horas alrededor del valor verdadero.
+El error estándar resultante es **0.13 horas**. Esto significa que si repitiéramos esta encuesta muchas veces, las medias de cada muestra se alejarían, por lo general, unas $0.13$ horas del valor verdadero.
 
 Podemos simular la distribución de las medias muestrales. La función `rnorm()` genera 10,000 valores de una distribución normal con media 21.75, el promedio de la muestra, y desviación estándar 0.13, el error estándar de la media:
 
