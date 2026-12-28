@@ -161,9 +161,23 @@
   \fi\fi\global\conencabezadofalse}
 \AddToHook{shipout/background}{\dibujarpestana}
 
-% --- Portadilla --------------------------------------------------
+% --- Portada y portadilla ----------------------------------------
+% La portada ocupa la primera página y su reverso queda en blanco. Las dos van
+% fuera de la numeración, que empieza en la portadilla. Para el interior que se
+% envía a la imprenta se retiran esas dos páginas: la cubierta va aparte
+% (edicion/cubierta).
+\newcommand{\portadalibro}{%
+  \pagenumbering{Alph}%
+  \thispagestyle{empty}%
+  \AddToHookNext{shipout/background}{%
+    \put(\paperwidth,-\paperheight){%
+      \makebox[0pt][r]{\includegraphics[height=\paperheight]{edicion/portada.jpg}}}}%
+  \null\clearpage
+  \thispagestyle{empty}\null\clearpage
+  \pagenumbering{arabic}}
 \makeatletter
 \AtBeginDocument{\renewcommand{\maketitle}{%
+  \portadalibro
   \begin{titlepage}
     \sffamily\raggedright
     \vspace*{0.22\textheight}
