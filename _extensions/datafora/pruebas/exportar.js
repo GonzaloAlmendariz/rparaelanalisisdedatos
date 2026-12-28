@@ -62,7 +62,7 @@ probar(`${tabla}$expected[3, 2]`, c.esperados[2][1]);
 probar(`${xy}scale(y)[4, 1]`, E.estandarizar(y)[3]);
 // Residuos y supuestos, con la base completa de viviendas (la web guarda la distancia con un decimal y el precio con dos)
 global.window = global;
-for (const f of ["datos", "base", "sim-descriptiva", "sim-inferencia", "sim-regresion", "sim-modelo"]) require(`../${f}.js`);
+for (const f of ["datos", "base", "sim-descriptiva", "sim-probabilidad", "sim-inferencia", "sim-regresion", "sim-modelo"]) require(`../${f}.js`);
 const { SIMS } = global.Datafora, calcular = (id, cambios) => SIMS[id].calcular({ ...SIMS[id].estado, ...cambios });
 const base = 'v = read.csv("datos/taiwan_casas.csv"); v = data.frame(x = round(v$dist_to_mrt_m, 1), y = round(v$price_twd_msq, 2)); ';
 for (const [escala, x] of [["original", "x"], ["log", "log(x)"]]) {
@@ -254,6 +254,13 @@ for (const caso of [{}, { dentro: 0.8 }]) {
 for (const caso of [{}, { i: 1 }, { i: 7 }, { forma: "leve", i: 3 }, { forma: "leve", i: 6 }, { forma: "normal", i: 4 }]) {
   const d = calcular("normalidad", caso), t = `v = c(${d.v}); `;
   probar(`${t}shapiro.test(v)$statistic[[1]]`, d.w); probar(`${t}shapiro.test(v)$p.value`, d.p); probar(`${t}t.test(v)$conf.int[1]`, d.bajo); probar(`${t}t.test(v)$conf.int[2]`, d.alto);
+}
+// Funciones de la distribución normal
+for (const caso of [{}, { fn: "d" }, { x: 140, m: 182, s: 7 }, { fn: "q" }, { fn: "q", p: 0.03, s: 15 }, { fn: "r", n: 500 }]) {
+  const e = { m: 175, s: 10, p: 0.9, ...caso }, d = calcular("funciones-probabilidad", caso), r = `${e.m}, ${e.s}`;
+  probar(`dnorm(${d.x}, ${r})`, d.densidad); probar(`pnorm(${d.x}, ${r})`, d.p); probar(`pnorm(${d.x} + 0.5, ${r}) - pnorm(${d.x} - 0.5, ${r})`, d.franja);
+  if (e.fn === "q") probar(`qnorm(${e.p}, ${r})`, d.x);
+  if (e.fn === "r") probar(`sum(c(${d.v}) <= ${d.x})`, d.hasta);
 }
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {

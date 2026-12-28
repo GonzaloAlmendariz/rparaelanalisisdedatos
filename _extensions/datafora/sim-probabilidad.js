@@ -516,4 +516,94 @@
       ? `# Valor z\n(${e.x} - ${e.m}) / ${e.s}\n\n# Área a la izquierda de ${e.x}\npnorm(${e.x}, mean = ${e.m}, sd = ${e.s})`
       : `# Área entre ${d.a} y ${d.b}\npnorm(${d.b}, mean = ${e.m}, sd = ${e.s}) -\n  pnorm(${d.a}, mean = ${e.m}, sd = ${e.s})`,
   };
+
+  // Las cuatro funciones de una distribución, con las alturas del capítulo ----------------------------
+  const DESDE_CM = 130, HASTA_CM = 220, cm = (v, d = 0) => `${num(v, d)}\u00a0cm`;
+
+  SIMS["funciones-probabilidad"] = {
+    estado: { fn: "p", x: 180, p: 0.9, m: 175, s: 10, n: 50, semilla: 4 },
+    controles: [
+      { tipo: "opciones", k: "fn", grupo: "Función de R", nombre: "Resultado", ops: [["d", "Densidad"], ["p", "Probabilidad"], ["q", "Cuantil"], ["r", "Al azar"]] },
+      { tipo: "rango", k: "x", si: (e) => e.fn !== "q", nombre: "Altura", min: 140, max: 210, paso: 0.5, fmt: (v) => cm(v, Number.isInteger(v) ? 0 : 1) },
+      { tipo: "rango", k: "p", si: (e) => e.fn === "q", nombre: "Probabilidad acumulada", min: 0.01, max: 0.99, paso: 0.01, fmt: (v) => pct(v, 0) },
+      { tipo: "opciones", k: "n", si: (e) => e.fn === "r", nombre: "Número de valores", ops: [[5, "5"], [50, "50"], [500, "500"]] },
+      { tipo: "acciones", si: (e) => e.fn === "r", nombre: "Generación al azar", ops: [["Generar otros valores", (e) => { e.semilla++; }]] },
+      { tipo: "rango", k: "m", grupo: "Distribución normal", nombre: "Media (\u03bc)", min: 160, max: 190, paso: 1, fmt: (v) => cm(v) },
+      { tipo: "rango", k: "s", nombre: "Desviación estándar (\u03c3)", min: 5, max: 15, paso: 1, fmt: (v) => cm(v) },
+    ],
+    calcular(e) {
+      const x = e.fn === "q" ? E.qnorm(e.p, e.m, e.s) : e.x, F = (v) => E.pnorm(v, e.m, e.s), d = { x, p: e.fn === "q" ? e.p : F(x), densidad: E.dnorm(x, e.m, e.s), enMedia: E.dnorm(e.m, e.m, e.s), franja: F(x + 0.5) - F(x - 0.5) };
+      if (e.fn !== "r") return d;
+      const u = E.azar(e.semilla * 9176477 + 13), z = Array.from({ length: 500 }, () => E.rnorm(u)), v = z.slice(0, e.n).map((q) => e.m + e.s * q);
+      return { ...d, v, hasta: v.filter((q) => q <= x).length };
+    },
+    // La explicación recorre la altura, de la densidad a la probabilidad acumulada, y vuelve desde el percentil 90
+    preparar(e, av) {
+      const base = { ...e, m: 175, s: 10, p: 0.9, semilla: 4, x: 180, n: 50 };
+      if (av <= 1) return { ...base, fn: "d" };
+      if (av <= 2) return { ...base, fn: "p", x: mezcla(DESDE_CM + 5, 180, tramo(av, 1, 1.8)) };
+      if (av <= 3) return { ...base, fn: "p", x: mezcla(180, 200, tramo(av, 2, 2.7)) };
+      return { ...base, fn: av <= 4 ? "q" : "r", n: av <= 5 ? 50 : 500 };
+    },
+    pasos: [
+      { titulo: "Densidad: dnorm()", texto: (e, d) => `El valor de la curva en ${cm(d.x)} es ${num(d.densidad, 3)}. Es menor que en la media (${num(d.enMedia, 3)}): hay menos hombres con alturas cercanas a ${cm(d.x)}. No es un porcentaje de personas.` },
+      { titulo: "Probabilidad acumulada: pnorm()", texto: (e, d) => `Es el área bajo la curva hasta ${cm(d.x)}: el ${pct(d.p, 2)} de los hombres mide eso o menos. En el gráfico inferior, la misma área es la altura del punto.` },
+      { titulo: "Una altura mayor", texto: (e, d) => `Al avanzar hacia la derecha, el área solo puede aumentar. Hasta ${cm(d.x)} se acumula el ${pct(d.p, 2)}.` },
+      { titulo: "Cuantil: qnorm()", texto: (e, d) => `Es la operación inversa: parte de una probabilidad y devuelve una altura. El ${pct(d.p, 0)} de los hombres mide ${cm(d.x, 2)} o menos. Es el percentil 90.` },
+      { titulo: "Valores al azar: rnorm()", texto: (e, d) => `Genera alturas con esa distribución. De estas ${e.n}, ${d.hasta} miden ${cm(e.x)} o menos: el ${pct(d.hasta / e.n, 0)}, cerca del ${pct(d.p, 2)} que da pnorm().` },
+      { titulo: "Más valores", texto: (e, d) => `Con ${e.n} valores, las barras se parecen más a la curva. El ${pct(d.hasta / e.n, 1)} mide ${cm(e.x)} o menos.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 52, x1 = W - 14, y0 = 34, y1 = chico ? 142 : 196, a0 = y1 + (chico ? 40 : 46), a1 = a0 + (chico ? 96 : 132);
+      const sx = escala(DESDE_CM, HASTA_CM, x0, x1), f = (x) => E.dnorm(x, e.m, e.s), F = (x) => E.pnorm(x, e.m, e.s), tope = Math.max(0.0399, d.enMedia) * 1.12, sy = escala(0, tope, y1, y0), py = escala(0, 1, a1, a0), px = sx(d.x), azar = e.fn === "r";
+      let s = ejeY(sy, x0, x1, "Densidad", { lista: Object.assign(tope > 0.07 ? [0, 0.04, 0.08] : [0, 0.02, 0.04], { decimales: 2 }) }) + ejeY(py, x0, x1, chico ? "Probabilidad acumulada" : "Probabilidad acumulada: hombres con esa altura o menos", { lista: Object.assign([0, 0.5, 1], { decimales: 0 }), fmt: (v) => pct(v, 0) });
+      // Barras de los valores generados, de 5 cm
+      const crece = guiado && av <= 5 ? t(4, 4.7) : 1, grupos = intervalos(d.v || [], DESDE_CM, HASTA_CM, 5);
+      s += capa(azar ? 1 : 0, grupos.map((g) => { const h = Math.min(y1 - y0, (y1 - sy(g.cuenta / e.n / 5)) * crece); return columna(sx(g.desde) + 1, y1 - (azar ? h : 0), sx(5) - sx(0) - 2, azar ? h : 0, C.azul, 'fill-opacity="0.6"'); }).join(""));
+      s += capa(e.fn === "p" || e.fn === "q" ? (e.fn === "q" ? t(3.5, 3.9) : 1) : 0, area(f, sx, sy, DESDE_CM, Math.max(DESDE_CM + 0.1, d.x), C.magenta, 0.42));
+      s += capa(e.fn === "d" ? t(0.3, 0.8) : 0, area(f, sx, sy, d.x - 0.5, d.x + 0.5, C.magenta, 0.75));
+      s += camino(curva(f, sx, sy), C.tinta, 2) + linea(x0, y1, x1, y1, C.tinta, 1);
+      s += camino(curva(F, sx, py), azar ? C.tinta2 : C.tinta, 2, azar ? 'stroke-dasharray="5 4"' : 'stroke-dasharray="none"');
+      // Proporción acumulada de los valores generados
+      const orden = azar ? [...d.v].sort((a, b) => a - b) : [], paso = [[x0, a1]];
+      orden.forEach((v, i) => { const q = Math.max(x0, Math.min(x1, sx(v))); paso.push([q, py(i / e.n)], [q, py((i + 1) / e.n)]); });
+      paso.push([x1, azar ? a0 : a1]);
+      s += capa(azar ? crece : 0, camino(paso, C.azul, 2.4));
+      // La misma altura en los dos gráficos
+      const baja = e.fn === "q" ? t(3.3, 3.7) : 1, yp = py(d.p), alto = sy(d.densidad), porFila = e.fn === "d" ? 0 : e.fn === "q" ? t(3, 3.35) : 1;
+      s += capa(porFila, linea(x0, yp, mezcla(x0, px, e.fn === "q" ? porFila : 1), yp, C.magenta, 1.8, 'stroke-dasharray="5 4"') + texto(x0 + 6, d.p > 0.8 ? yp + 16 : yp - 7, pct(d.p, e.fn === "q" ? 0 : 2), "start", `font-weight="600" fill="${C.magenta}"`));
+      s += capa(baja, linea(px, alto, px, a1 + 10, C.magenta, 1.8) + punto(px, alto, e.fn === "d" ? 6 : 4, C.magenta, 'stroke="#fff" stroke-width="1.5"') + punto(px, yp, e.fn === "d" ? 4 : 6, C.magenta, 'stroke="#fff" stroke-width="1.5"'));
+      if (!guiado && e.fn !== "q") s += tirador(px, a1 + 10, C.magenta);
+      s += capa(e.fn === "d" ? 1 : 0, texto(px + (px > x1 - 80 ? -10 : 10), alto - 8, num(d.densidad, 3), px > x1 - 80 ? "end" : "start", `font-weight="600" fill="${C.magenta}"`));
+      s += ejeX(sx, a1 + 10, "Altura (cm)", { lista: Object.assign([140, 160, 180, 200, 220], { decimales: 0 }) });
+      this.g = { sx, a1 };
+      if (!guiado && !chico && e.fn === "p" && d.p > 0.3 && d.x < 190) s += apunte("esta área es la altura\ndel punto de abajo", [x1 - 4, y0 + 22], [px - 8, sy(f(d.x) * 0.45)], { ancla: "end", curva: -0.12 });
+      return { alto: a1 + 58, svg: s };
+    },
+    arrastre: {
+      empieza: (e, g, x) => e.fn !== "q" && Math.abs(x - g.sx(e.x)) < 26,
+      mueve(e, g, x) { e.x = Math.round(2 * Math.max(140, Math.min(210, g.sx.inversa(x)))) / 2; },
+    },
+    nota: (e) => (e.fn === "q" ? "" : "La línea de la altura se puede arrastrar."),
+    leyenda: (e) => (e.fn === "r" ? [[C.azul, "Valores generados"], [C.tinta, "Distribución normal", "solid"]] : []),
+    cifras: (e, d) => e.fn === "d" ? [[`Densidad en ${cm(d.x, Number.isInteger(d.x) ? 0 : 1)}`, num(d.densidad, 3), C.magenta], ["Densidad en la media", num(d.enMedia, 3)], ["Probabilidad en 1\u00a0cm", pct(d.franja, 2)]]
+      : e.fn === "p" ? [["Esa altura o menos", pct(d.p, 2), C.magenta], ["Más de esa altura", pct(1 - d.p, 2)]]
+        : e.fn === "q" ? [["Altura", cm(d.x, 2), C.magenta], ["Esa altura o menos", pct(d.p, 0)]]
+          : [["Valores hasta esa altura", `${d.hasta} de ${e.n}`, C.azul], ["Porcentaje", pct(d.hasta / e.n, 1)], ["Probabilidad", pct(d.p, 2), C.magenta]],
+    lectura(e, d) {
+      const x = cm(d.x, Number.isInteger(d.x) ? 0 : 1);
+      if (e.fn === "d") return `La densidad en ${x} es ${num(d.densidad, 3)}. No es la probabilidad de medir exactamente ${x}, que en una variable continua es 0. Entre ${num(d.x - 0.5, 1)} y ${num(d.x + 0.5, 1)}\u00a0cm está el ${pct(d.franja, 2)} de los hombres.`;
+      if (e.fn === "p") return `El ${pct(d.p, 2)} de los hombres mide ${x} o menos y el ${pct(1 - d.p, 2)} mide más.`;
+      if (e.fn === "q") return `El ${pct(d.p, 0)} de los hombres mide ${cm(d.x, 2)} o menos. Si esa altura se usa en pnorm(), se obtiene otra vez ${num(d.p, 2)}.`;
+      return `De ${e.n} valores generados, ${d.hasta} ${d.hasta === 1 ? "es" : "son"} de ${x} o menos: el ${pct(d.hasta / e.n, 1)}. La probabilidad acumulada es ${pct(d.p, 2)}. ${e.n < 500 ? "Con más valores, los dos porcentajes suelen parecerse más." : "Con tantos valores, la diferencia suele ser pequeña."}`;
+    },
+    codigo(e) {
+      const r = `mean = ${e.m}, sd = ${e.s}`;
+      if (e.fn === "d") return `# Densidad en ${e.x} cm\ndnorm(${e.x}, ${r})\n\n# Probabilidad de medir entre ${e.x - 0.5} y ${e.x + 0.5} cm\npnorm(${e.x + 0.5}, ${r}) -\n  pnorm(${e.x - 0.5}, ${r})`;
+      if (e.fn === "p") return `# Probabilidad de medir ${e.x} cm o menos\npnorm(${e.x}, ${r})\n\n# Probabilidad de medir más\npnorm(${e.x}, ${r}, lower.tail = FALSE)`;
+      if (e.fn === "q") return `# Altura con una probabilidad acumulada de ${Number(e.p.toFixed(2))}\naltura = qnorm(${Number(e.p.toFixed(2))}, ${r})\naltura\n\n# La operación inversa\npnorm(altura, ${r})`;
+      return `# ${e.n} alturas al azar\nalturas = rnorm(${e.n}, ${r})\n\n# Proporción que mide ${e.x} cm o menos\nmean(alturas <= ${e.x})\npnorm(${e.x}, ${r})`;
+    },
+    pie: "Alturas de los hombres adultos de una región, con distribución normal, como en el ejemplo del capítulo 5.",
+  };
 })();

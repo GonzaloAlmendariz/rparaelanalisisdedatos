@@ -587,7 +587,7 @@
       s += capa(guiado ? t(1.5, 2) : 1, linea(li(d.bajo), yi, li(d.alto), yi, C.petroleo, 4, 'stroke-linecap="round"') + punto(li(d.media), yi, 5.5, C.petroleo, 'stroke="#fff" stroke-width="1.5"'));
       s += ejeX(sx, y1 + 22, "Minutos de viaje al trabajo", { lista: Object.assign([0, 30, 60, 90, 120, 155], { decimales: 0 }), fmt: (v) => (v === 155 ? "> 150" : num(v)) });
       // Resultado de miles de muestras según el número de casos
-      const a0 = y1 + (chico ? 100 : 116), a1 = a0 + (chico ? 104 : 136), px = (i) => x0 + 18 + i * (x1 - x0 - 36) / (CASOS.length - 1), py = escala(0, 1, a1, a0), hasta = guiado ? (av <= 3 ? -1 : av <= 4 ? 0 : av <= 5 ? 7 * tramo(av, 4, 4.9) : 7) : 7;
+      const a0 = y1 + (chico ? 100 : 116), a1 = a0 + (chico ? 92 : 136), px = (i) => x0 + 18 + i * (x1 - x0 - 36) / (CASOS.length - 1), py = escala(0, 1, a1, a0), hasta = guiado ? (av <= 3 ? -1 : av <= 4 ? 0 : av <= 5 ? 7 * tramo(av, 4, 4.9) : 7) : 7;
       s += ejeY(py, x0, x1, chico ? "Porcentaje de las muestras" : "Porcentaje de las muestras de cada tamaño", { lista: Object.assign([0, 0.5, 1], { decimales: 0 }), fmt: (v) => pct(v, 0) });
       s += linea(x0, py(0.95), x1, py(0.95), C.tinta, 1.4, 'stroke-dasharray="3 4"');
       const abre = guiado ? t(3, 3.4) : 1, franja = px(1) - px(0);
