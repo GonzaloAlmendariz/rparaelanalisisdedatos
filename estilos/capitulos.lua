@@ -25,7 +25,7 @@ return {
     resumen = "Pruebas t, ANOVA, chi-cuadrado y métodos no paramétricos.",
     alt = "Flor piensa frente a una pizarra con los grupos A, B y C" },
   ["regr.qmd"] = { imagen = "images/web/capitulo-8.webp", fondo = "#f8dfe8",
-    resumen = "Regresión lineal simple y múltiple, interacción y modelos lineales generalizados.",
+    resumen = "Regresión lineal simple y múltiple, interacción e introducción a los modelos lineales generalizados.",
     alt = "Flor intenta encajar piezas de distinta forma en un molde circular" },
 
   -- Sin tarjeta con ilustración en la página de inicio
