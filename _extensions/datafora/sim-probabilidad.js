@@ -173,9 +173,9 @@
     },
     pasos: [
       { titulo: "Mil hogares", texto: (e, d) => `Cada punto es un hogar. De 1000, ${num(d.pobres)} están en pobreza extrema: ${pct(e.base, 0)}.` },
-      { titulo: "Los hogares en pobreza extrema", texto: (e, d) => `Un cuestionario breve identifica a ${num(d.vp)} de los ${num(d.pobres)}. Esa es la probabilidad de ser identificado si el hogar está en pobreza extrema: ${pct(d.directa)}.` },
-      { titulo: "Los demás hogares", texto: (e, d) => `El cuestionario también se equivoca. De los otros ${num(d.otros)} hogares clasifica mal a ${num(d.fp)}: ${pct(d.fp / d.otros)} de un grupo ${d.otros > 2 * d.pobres ? "mucho más grande" : "que también cuenta"}.` },
-      { titulo: "Los hogares identificados", texto: (e, d) => `Los mismos hogares se agrupan ahora según el resultado. El cuestionario identifica a ${num(d.identificados)} y solo ${num(d.vp)} están en pobreza extrema.` },
+      { titulo: "Hogares en pobreza extrema", texto: (e, d) => `Un cuestionario breve identifica a ${num(d.vp)} de los ${num(d.pobres)}. Esa es la probabilidad de ser identificado si el hogar está en pobreza extrema: ${pct(d.directa)}.` },
+      { titulo: "Resto de los hogares", texto: (e, d) => `El cuestionario también se equivoca. De los otros ${num(d.otros)} hogares clasifica mal a ${num(d.fp)}: ${pct(d.fp / d.otros)} de un grupo ${d.otros > 2 * d.pobres ? "mucho más grande" : "que también cuenta"}.` },
+      { titulo: "Hogares identificados", texto: (e, d) => `Los mismos hogares se agrupan ahora según el resultado. El cuestionario identifica a ${num(d.identificados)} y solo ${num(d.vp)} están en pobreza extrema.` },
       { titulo: "Dos probabilidades distintas", texto: (e, d) => `Los ${num(d.vp)} hogares son los mismos en los dos casos y cambia el grupo entre el que se divide. Entre los ${num(d.pobres)} en pobreza extrema son ${pct(d.directa)}. Entre los ${num(d.identificados)} identificados son ${pct(d.inversa)}.` },
     ],
     dibujar(e, d, W, av) {
@@ -624,10 +624,10 @@
     preparar: () => ({ a: 15, ma: 12, sa: 2, b: 16, mb: 14, sb: 3 }),
     pasos: [
       { titulo: "Dos notas", texto: "Un estudiante obtuvo 15 en Matemática y 16 en Lectura. Cada curva muestra las notas de todo el curso, que no se distribuyen igual." },
-      { titulo: "La distancia a la media", texto: "La nota de Matemática está 3 puntos por encima de la media de su curso y la de Lectura, 2 puntos." },
-      { titulo: "El valor z", texto: "La distancia se divide entre la desviación estándar. En Matemática, 3 / 2 = 1.50. En Lectura, 2 / 3 = 0.67." },
-      { titulo: "La escala común", texto: "Las dos notas se pueden comparar en desviaciones estándar. La de Matemática está más lejos de la media de su curso, aunque el número sea menor." },
-      { titulo: "La posición en el curso", texto: (e, d) => `El área a la izquierda indica a qué parte del curso supera cada nota: ${pct(d.q[0].p)} en Matemática y ${pct(d.q[1].p)} en Lectura.` },
+      { titulo: "Distancia a la media", texto: "La nota de Matemática está 3 puntos por encima de la media de su curso y la de Lectura, 2 puntos." },
+      { titulo: "Valor z", texto: "La distancia se divide entre la desviación estándar. En Matemática, 3 / 2 = 1.50. En Lectura, 2 / 3 = 0.67." },
+      { titulo: "Escala común", texto: "Las dos notas se pueden comparar en desviaciones estándar. La de Matemática está más lejos de la media de su curso, aunque el número sea menor." },
+      { titulo: "Posición en el curso", texto: (e, d) => `El área a la izquierda indica a qué parte del curso supera cada nota: ${pct(d.q[0].p)} en Matemática y ${pct(d.q[1].p)} en Lectura.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 0.8)), chico = this.compacto, aire = chico ? 18 : 36, w = (W - aire) / 2 - 8, y0 = chico ? 46 : 54, y1 = y0 + (chico ? 74 : 104), COLOR = [C.azul, C.ocre];

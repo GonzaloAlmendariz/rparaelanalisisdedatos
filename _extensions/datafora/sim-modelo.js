@@ -78,10 +78,10 @@
     },
     preparar: (e) => ({ ...e, escala: "original" }),
     pasos: [
-      { titulo: "La recta", texto: (e, d) => `La recta resume la relación con una sola pendiente. Su <i>R</i>² es ${pct(d.r2)}. Falta saber si describe la forma de los datos.` },
-      { titulo: "Los residuos", texto: "El residuo es la distancia vertical entre cada caso y la recta. Es la parte que el modelo no explica." },
-      { titulo: "El gráfico de residuos", texto: "Cada residuo pasa a otro gráfico con su mismo tamaño. La recta se convierte en la línea horizontal del 0, y los casos se ordenan por su valor ajustado." },
-      { titulo: "El patrón", texto: (e, d) => `La línea magenta es el promedio de los residuos en cada zona. ${patron(e, d)}` },
+      { titulo: "Recta", texto: (e, d) => `La recta resume la relación con una sola pendiente. Su <i>R</i>² es ${pct(d.r2)}. Falta saber si describe la forma de los datos.` },
+      { titulo: "Residuos", texto: "El residuo es la distancia vertical entre cada caso y la recta. Es la parte que el modelo no explica." },
+      { titulo: "Gráfico de residuos", texto: "Cada residuo pasa a otro gráfico con su mismo tamaño. La recta se convierte en la línea horizontal del 0, y los casos se ordenan por su valor ajustado." },
+      { titulo: "Patrón", texto: (e, d) => `La línea magenta es el promedio de los residuos en cada zona. ${patron(e, d)}` },
     ],
     dibujar(e, d, W, av) {
       const k = CONJUNTOS[e.datos], chico = W < 600, guiado = av !== undefined, sobran = k.y[1] - k.y[0];
@@ -200,10 +200,10 @@
     },
     preparar: (e, av) => ({ ...e, n: av > 4.5 ? 200 : 50, ver: av > 3 && av <= 4 ? "nuevas" : "muestra" }),
     pasos: [
-      { titulo: "El modelo", texto: (e, d) => `La curva estima el precio según la distancia, a partir de ${e.n} viviendas. A ${num(e.metros)} metros del metro, el precio estimado es ${f1(d.centro)}.` },
-      { titulo: "El precio promedio", texto: (e, d) => `Con otra muestra la curva cambiaría un poco. La franja oscura es el intervalo de confianza: el promedio de las viviendas que están a ${num(e.metros)} metros estaría entre ${entre(d.media)}.` },
-      { titulo: "El precio de una vivienda", texto: (e, d) => `Cada vivienda se aparta del promedio por razones que el modelo no incluye. La franja clara es el intervalo de predicción: una sola vivienda costaría entre ${entre(d.una)}.` },
-      { titulo: "Las viviendas nuevas", texto: (e, d) => `Estas son las ${d.m.nuevas.length} viviendas que no se usaron para ajustar el modelo. La franja clara contiene ${pct(d.m.enUna / d.m.nuevas.length)} de ellas. La oscura, solo ${pct(d.m.enMedia / d.m.nuevas.length)}.` },
+      { titulo: "Modelo", texto: (e, d) => `La curva estima el precio según la distancia, a partir de ${e.n} viviendas. A ${num(e.metros)} metros del metro, el precio estimado es ${f1(d.centro)}.` },
+      { titulo: "Precio promedio", texto: (e, d) => `Con otra muestra la curva cambiaría un poco. La franja oscura es el intervalo de confianza: el promedio de las viviendas que están a ${num(e.metros)} metros estaría entre ${entre(d.media)}.` },
+      { titulo: "Precio de una vivienda", texto: (e, d) => `Cada vivienda se aparta del promedio por razones que el modelo no incluye. La franja clara es el intervalo de predicción: una sola vivienda costaría entre ${entre(d.una)}.` },
+      { titulo: "Viviendas nuevas", texto: (e, d) => `Estas son las ${d.m.nuevas.length} viviendas que no se usaron para ajustar el modelo. La franja clara contiene ${pct(d.m.enUna / d.m.nuevas.length)} de ellas. La oscura, solo ${pct(d.m.enMedia / d.m.nuevas.length)}.` },
       { titulo: "Una muestra más grande", texto(e, d) {
         const antes = predecir(SIMS.prediccion.ajustar({ ...e, n: 50 }), e.metros), ancho = ([a, b]) => f1(b - a);
         return `Con 200 viviendas en lugar de 50, el ancho del intervalo del promedio pasa de ${ancho(antes.media)} a ${f1(d.anchoMedia)}. El de una vivienda pasa de ${ancho(antes.una)} a ${f1(d.anchoUna)}: las viviendas siguen siendo distintas entre sí.`;
@@ -284,11 +284,11 @@
       return { ...e, falta: av <= 1, x: mezcla(mezcla(lugar[0][0], lugar[1][0], a), lugar[2][0], b), y: mezcla(mezcla(lugar[0][1], lugar[1][1], a), lugar[2][1], b) };
     },
     pasos: [
-      { titulo: "La recta de los demás casos", texto: (e, d) => `Son ${d.x.length} estudiantes. Según la recta, cada hora adicional de estudio se asocia con ${num(d.sin.pendiente, 2)} puntos más.` },
+      { titulo: "Recta de los demás casos", texto: (e, d) => `Son ${d.x.length} estudiantes. Según la recta, cada hora adicional de estudio se asocia con ${num(d.sin.pendiente, 2)} puntos más.` },
       { titulo: "Un caso lejos en vertical", texto: (e, d) => `Se agrega un puntaje muy alto con unas horas de estudio comunes. La recta sube un poco, pero su pendiente casi no cambia: pasa de ${num(d.sin.pendiente, 2)} a ${num(d.con.pendiente, 2)}.` },
       { titulo: "Un caso lejos en horizontal", texto: (e, d) => `Ahora tiene muchas más horas que el resto, así que su apalancamiento es alto: ${num(d.h, 2)}. Como sigue la misma relación, la recta casi no se mueve.` },
       { titulo: "Un caso lejos en los dos sentidos", texto: (e, d) => `Con esas mismas horas y un puntaje bajo, la pendiente pasa de ${num(d.sin.pendiente, 2)} a ${num(d.con.pendiente, 2)}. Un solo caso cambia la conclusión.` },
-      { titulo: "La distancia de Cook", texto: (e, d) => `Este gráfico reúne las dos condiciones. Los casos que pasan las curvas tienen un apalancamiento alto y un residuo grande. La distancia de Cook de este es ${num(d.cook, 2)}, y desde 0.5 conviene revisarlo.` },
+      { titulo: "Distancia de Cook", texto: (e, d) => `Este gráfico reúne las dos condiciones. Los casos que pasan las curvas tienen un apalancamiento alto y un residuo grande. La distancia de Cook de este es ${num(d.cook, 2)}, y desde 0.5 conviene revisarlo.` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, hueco = 64;
@@ -391,9 +391,9 @@
     preparar: (e, av) => ({ ...e, controla: av > 3, fuerza: Math.max(0.6, e.fuerza) }),
     pasos: [
       { titulo: "Dos variables", texto: (e, d) => `Cada punto es una persona. Sin controlar, la participación cambia ${num(d.simple.pendiente, 2)} puntos por cada año de educación. En estos datos simulados, el valor real es ${num(REAL, 2)}.` },
-      { titulo: "La tercera variable", texto: (e) => `El color indica el grupo de cada persona según su ${TERCERA[e.tercera].nombre.toLowerCase()}. Los grupos no ocupan el mismo lugar del gráfico.` },
-      { titulo: "La comparación dentro de cada grupo", texto: (e, d) => `Controlar consiste en comparar solo a personas del mismo grupo. Dentro de cada uno, la pendiente es ${num(d.dentro.pendiente, 2)}.` },
-      { titulo: "El resultado del modelo", texto: (e) => `Al quitar las diferencias entre los grupos, las tres rectas coinciden. Esa es la pendiente del modelo con control. ${juicio(e)}` },
+      { titulo: "Tercera variable", texto: (e) => `El color indica el grupo de cada persona según su ${TERCERA[e.tercera].nombre.toLowerCase()}. Los grupos no ocupan el mismo lugar del gráfico.` },
+      { titulo: "Comparación dentro de cada grupo", texto: (e, d) => `Controlar consiste en comparar solo a personas del mismo grupo. Dentro de cada uno, la pendiente es ${num(d.dentro.pendiente, 2)}.` },
+      { titulo: "Resultado del modelo", texto: (e) => `Al quitar las diferencias entre los grupos, las tres rectas coinciden. Esa es la pendiente del modelo con control. ${juicio(e)}` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, chico = W < 600, ocupa = chico ? 98 : 0;
@@ -506,11 +506,11 @@
     },
     preparar: (e, av) => ({ ...e, r: mezcla(0, Math.max(0.9, e.r), tramo(av, 2, 2.9)) }),
     pasos: [
-      { titulo: "Las dos variables explicativas", texto: (e) => `Cada punto es uno de ${e.n} estudiantes. En este primer caso, las horas de estudio y las de clase no están correlacionadas: saber unas no ayuda a anticipar las otras.` },
-      { titulo: "Los coeficientes de muchas muestras", texto: `Cada punto gris da los dos coeficientes que se obtienen con una muestra. El efecto real es de ${REAL_B} puntos por hora en ambos, y las estimaciones quedan alrededor.` },
+      { titulo: "Dos variables explicativas", texto: (e) => `Cada punto es uno de ${e.n} estudiantes. En este primer caso, las horas de estudio y las de clase no están correlacionadas: saber unas no ayuda a anticipar las otras.` },
+      { titulo: "Coeficientes de muchas muestras", texto: `Cada punto gris da los dos coeficientes que se obtienen con una muestra. El efecto real es de ${REAL_B} puntos por hora en ambos, y las estimaciones quedan alrededor.` },
       { titulo: "Dos variables correlacionadas", texto: (e) => `Ahora la correlación es ${num(e.r, 2)}: quienes estudian más también asisten a más clases. Los coeficientes varían mucho entre muestras, y cuando uno sale alto, el otro sale bajo.` },
-      { titulo: "Los intervalos de una muestra", texto: (e, d) => `En la muestra resaltada, los coeficientes son ${num(d.b1, 2)} y ${num(d.b2, 2)}, con intervalos amplios. La suma de los dos es mucho más precisa: el modelo no logra separar cuánto corresponde a cada variable.` },
-      { titulo: "El VIF", texto: (e, d) => `El VIF es ${num(d.vif, 1)}. La varianza de cada coeficiente es ${num(d.vif, 1)} veces la que tendría sin correlación, y su error estándar, ${num(Math.sqrt(d.vif), 1)} veces.` },
+      { titulo: "Intervalos de una muestra", texto: (e, d) => `En la muestra resaltada, los coeficientes son ${num(d.b1, 2)} y ${num(d.b2, 2)}, con intervalos amplios. La suma de los dos es mucho más precisa: el modelo no logra separar cuánto corresponde a cada variable.` },
+      { titulo: "VIF", texto: (e, d) => `El VIF es ${num(d.vif, 1)}. La varianza de cada coeficiente es ${num(d.vif, 1)} veces la que tendría sin correlación, y su error estándar, ${num(Math.sqrt(d.vif), 1)} veces.` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, y0 = chico ? 26 : 32, x0 = 34, hueco = chico ? 50 : 64, lado = (W - x0 - hueco - 8) / 2, y1 = y0 + Math.min(lado, chico ? 140 : 236);
@@ -583,10 +583,10 @@
     },
     preparar: (e, av) => ({ ...e, modelo: av > 3 ? "control" : "simple", ref: av > 4 ? "1" : "0" }),
     pasos: [
-      { titulo: "Las tres categorías", texto: () => `Cada punto es una de las 414 viviendas, separadas según su antigüedad. La línea gruesa es el precio medio de cada grupo.` },
-      { titulo: "La referencia", texto: (e, d) => `Una categoría sirve de comparación para las demás. Aquí son las viviendas de ${EDADES[0]}, con un precio medio de ${num(d.m.nivel[0], 2)}. R toma la primera categoría si no se indica otra.` },
-      { titulo: "Los coeficientes", texto: (e, d) => `Cada una de las otras categorías tiene un coeficiente: la diferencia entre su precio y el de la referencia. Son ${num(d.filas[0].v, 2)} y ${num(d.filas[1].v, 2)}.` },
-      { titulo: "Los controles", texto: (e, d) => `Las viviendas de ${EDADES[1]} están más lejos del metro. Al comparar viviendas con la misma distancia y las mismas tiendas, las diferencias pasan a ${num(d.filas[0].v, 2)} y ${num(d.filas[1].v, 2)}.` },
+      { titulo: "Tres categorías", texto: () => `Cada punto es una de las 414 viviendas, separadas según su antigüedad. La línea gruesa es el precio medio de cada grupo.` },
+      { titulo: "Referencia", texto: (e, d) => `Una categoría sirve de comparación para las demás. Aquí son las viviendas de ${EDADES[0]}, con un precio medio de ${num(d.m.nivel[0], 2)}. R toma la primera categoría si no se indica otra.` },
+      { titulo: "Coeficientes", texto: (e, d) => `Cada una de las otras categorías tiene un coeficiente: la diferencia entre su precio y el de la referencia. Son ${num(d.filas[0].v, 2)} y ${num(d.filas[1].v, 2)}.` },
+      { titulo: "Controles", texto: (e, d) => `Las viviendas de ${EDADES[1]} están más lejos del metro. Al comparar viviendas con la misma distancia y las mismas tiendas, las diferencias pasan a ${num(d.filas[0].v, 2)} y ${num(d.filas[1].v, 2)}.` },
       { titulo: "Otra referencia", texto: (e, d) => `Con la referencia en ${EDADES[1]}, los precios esperados son los mismos, pero la tabla muestra otra comparación. La diferencia con las viviendas de ${EDADES[2]} es ${num(d.filas[1].v, 2)}, y su intervalo incluye el 0.` },
     ],
     dibujar(e, d, W, av) {
@@ -653,11 +653,11 @@
     },
     preparar: (e, av) => ({ ...e, dist: av > 4 ? "de" : av > 3 ? "m" : "km", tiendas: av > 4 ? "de" : "una" }),
     pasos: [
-      { titulo: "Los coeficientes", texto: (e, d) => `Cada punto es un coeficiente del modelo. Por cada kilómetro más de distancia al metro, el precio estimado cambia en ${coef(d.filas[0].v)}, con las demás variables constantes.` },
-      { titulo: "Los intervalos", texto: (e, d) => `Cada línea es el intervalo de confianza de 95\u00a0%. El de la distancia va de ${coef(d.filas[0].desde)} a ${coef(d.filas[0].hasta)}.` },
-      { titulo: "La línea del 0", texto: () => "Un coeficiente de 0 indicaría que la variable no se relaciona con el precio en este modelo. Ninguno de los cuatro intervalos incluye el 0." },
-      { titulo: "La distancia en metros", texto: (e, d) => `El coeficiente por metro es mil veces menor, ${coef(d.filas[0].v)}, y en el gráfico queda junto al 0. El valor <i>t</i> sigue en ${num(d.filas[0].t, 1)}: el modelo y su precisión son los mismos.` },
-      { titulo: "La desviación estándar", texto: (e, d) => `Una desviación estándar equivale a ${num(DESVIO[0])} metros o a ${num(DESVIO[1], 1)} tiendas, y es un aumento habitual en esta base. Así, el coeficiente de la distancia (${coef(d.filas[0].v)}) se puede comparar con el de las tiendas (${coef(d.filas[1].v)}).` },
+      { titulo: "Coeficientes", texto: (e, d) => `Cada punto es un coeficiente del modelo. Por cada kilómetro más de distancia al metro, el precio estimado cambia en ${coef(d.filas[0].v)}, con las demás variables constantes.` },
+      { titulo: "Intervalos", texto: (e, d) => `Cada línea es el intervalo de confianza de 95\u00a0%. El de la distancia va de ${coef(d.filas[0].desde)} a ${coef(d.filas[0].hasta)}.` },
+      { titulo: "Línea del 0", texto: () => "Un coeficiente de 0 indicaría que la variable no se relaciona con el precio en este modelo. Ninguno de los cuatro intervalos incluye el 0." },
+      { titulo: "Distancia en metros", texto: (e, d) => `El coeficiente por metro es mil veces menor, ${coef(d.filas[0].v)}, y en el gráfico queda junto al 0. El valor <i>t</i> sigue en ${num(d.filas[0].t, 1)}: el modelo y su precisión son los mismos.` },
+      { titulo: "Desviación estándar", texto: (e, d) => `Una desviación estándar equivale a ${num(DESVIO[0])} metros o a ${num(DESVIO[1], 1)} tiendas, y es un aumento habitual en esta base. Así, el coeficiente de la distancia (${coef(d.filas[0].v)}) se puede comparar con el de las tiendas (${coef(d.filas[1].v)}).` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = W < 480;
@@ -754,10 +754,10 @@
     preparar: (e, av) => ({ ...e, modelo: av <= 2 ? "una" : av <= 3 ? "aditivo" : "interaccion" }),
     pasos: [
       { titulo: "Una sola recta", texto: (e, d) => `Cada punto es una persona. Por cada 1000 soles más de ingreso, la satisfacción esperada con el gobierno local ${cambio(d.rectas.una[0].b)} ${puntosDe(d.rectas.una[0].b)}.` },
-      { titulo: "Las dos zonas", texto: "El color indica la zona de cada persona. La recta es la misma para todas, porque el modelo todavía no incluye la zona." },
-      { titulo: "El modelo aditivo", texto: (e, d) => `Al agregar la zona, cada una tiene su recta. Las dos son paralelas: la diferencia es de ${puntosDe(d.en("aditivo", 3))} con cualquier ingreso.` },
-      { titulo: "El modelo con interacción", texto: (e, d) => `Ahora cada zona tiene también su pendiente: ${num(d.rectas.interaccion[0].b, 2)} en la rural y ${num(d.rectas.interaccion[1].b, 2)} en la urbana. El coeficiente de la interacción es la diferencia entre ambas, ${num(d.inter, 2)}.` },
-      { titulo: "La diferencia según el ingreso", texto: (e, d) => { const [a, b] = [1.5, 4.5].map((v) => d.en("interaccion", v)); return `La diferencia entre las zonas ya no es una sola. Con 1500 soles es de ${puntosDe(a)}${aFavor(a) === aFavor(b) ? "" : aFavor(a)} y con 4500, de ${puntosDe(b)}${aFavor(a) === aFavor(b) ? `, siempre${aFavor(b)}` : aFavor(b)}.`; } },
+      { titulo: "Dos zonas", texto: "El color indica la zona de cada persona. La recta es la misma para todas, porque el modelo todavía no incluye la zona." },
+      { titulo: "Modelo aditivo", texto: (e, d) => `Al agregar la zona, cada una tiene su recta. Las dos son paralelas: la diferencia es de ${puntosDe(d.en("aditivo", 3))} con cualquier ingreso.` },
+      { titulo: "Modelo con interacción", texto: (e, d) => `Ahora cada zona tiene también su pendiente: ${num(d.rectas.interaccion[0].b, 2)} en la rural y ${num(d.rectas.interaccion[1].b, 2)} en la urbana. El coeficiente de la interacción es la diferencia entre ambas, ${num(d.inter, 2)}.` },
+      { titulo: "Diferencia según el ingreso", texto: (e, d) => { const [a, b] = [1.5, 4.5].map((v) => d.en("interaccion", v)); return `La diferencia entre las zonas ya no es una sola. Con 1500 soles es de ${puntosDe(a)}${aFavor(a) === aFavor(b) ? "" : aFavor(a)} y con 4500, de ${puntosDe(b)}${aFavor(a) === aFavor(b) ? `, siempre${aFavor(b)}` : aFavor(b)}.`; } },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, chico = W < 600, x0 = 30, x1 = chico ? W - 10 : Math.round(W * 0.6), y0 = chico ? 28 : 32, y1 = chico ? 208 : 304;
@@ -863,9 +863,9 @@
     preparar: (e, av) => ({ or: 2, medio: 5, n: 200, semilla: 20, ver: av <= 1 ? "nada" : av <= 2 ? "recta" : av <= 3 ? "ambas" : "curva", x: av <= 5 ? 5 : mezcla(5, 8.5, tramo(av, 5, 5.8)) }),
     pasos: [
       { titulo: "Una respuesta binaria", texto: (e, d) => `Cada punto es una persona. Arriba están las ${d.votan} que votan en las elecciones municipales y abajo, las ${e.n - d.votan} que no. A la derecha, con más interés en la política, la mayoría vota.` },
-      { titulo: "El modelo lineal", texto: (e, d) => `Una recta estima la probabilidad de votar según el interés. Con un interés de 0 da ${enteros(d.enRecta(0))} y con 10, ${enteros(d.enRecta(10))}. Una probabilidad no puede tener esos valores.` },
-      { titulo: "El modelo logístico", texto: "La curva logística se acerca a 0\u00a0% y a 100\u00a0%, pero nunca los traspasa. Se elige la curva con la que las respuestas observadas resultan más probables." },
-      { titulo: "Las odds", texto: (e, d) => `Las odds dividen la probabilidad de votar entre la de no votar. Con un interés de 5, la probabilidad es ${deCurva(d.p0)} y las odds son ${conOdds(oddsDe(d.p0))}.` },
+      { titulo: "Modelo lineal", texto: (e, d) => `Una recta estima la probabilidad de votar según el interés. Con un interés de 0 da ${enteros(d.enRecta(0))} y con 10, ${enteros(d.enRecta(10))}. Una probabilidad no puede tener esos valores.` },
+      { titulo: "Modelo logístico", texto: "La curva logística se acerca a 0\u00a0% y a 100\u00a0%, pero nunca los traspasa. Se elige la curva con la que las respuestas observadas resultan más probables." },
+      { titulo: "Odds", texto: (e, d) => `Las odds dividen la probabilidad de votar entre la de no votar. Con un interés de 5, la probabilidad es ${deCurva(d.p0)} y las odds son ${conOdds(oddsDe(d.p0))}.` },
       { titulo: "Un punto más de interés", texto: (e, d) => `Al pasar de 5 a 6, las odds se multiplican por ${num(d.or, 2)}. Ese número es la razón de odds. La probabilidad aumenta ${puntosPP(d.p1 - d.p0)}.` },
       { titulo: "Otro punto de partida", texto: (e, d) => `Al pasar de 8.5 a 9.5, las odds también se multiplican por ${num(d.or, 2)}, pero la probabilidad aumenta solo ${puntosPP(d.p1 - d.p0)}. Ya estaba cerca de 100\u00a0%.` },
     ],
@@ -959,11 +959,11 @@
     preparar: (e, av) => ({ razon: 1.25, n: 150, semilla: 2, varia: av <= 6 ? 1 : 4, ver: av <= 1 ? "nada" : av <= 2 ? "recta" : av <= 3 ? "ambas" : av <= 5 ? "curva" : "varianza", x: av <= 4 ? 4 : mezcla(4, 8, tramo(av, 4, 4.8)) }),
     pasos: [
       { titulo: "Un conteo", texto: (e, d) => `Cada punto es una persona de una organización vecinal. La altura indica a cuántas reuniones asistió en el año: ninguna, una, dos o más. Nadie puede asistir a un número negativo de reuniones.` },
-      { titulo: "El modelo lineal", texto: (e, d) => `La recta suma ${num(d.recta.pendiente, 2)} reuniones por cada año en la organización. A quien acaba de entrar le asigna ${conSigno(d.enRecta(0), 1)} reuniones, un valor imposible.` },
-      { titulo: "El modelo de Poisson", texto: (e, d) => `La curva de Poisson estima el promedio de reuniones y siempre es mayor que 0. Con 0 años es ${num(d.f.m(0), 1)} y con 10, ${num(d.f.m(10), 1)}.` },
-      { titulo: "La razón de tasas", texto: (e, d) => `Con un año más, el promedio se multiplica por ${num(d.razon, 2)}. De 4 a 5 años pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)} reuniones: ${num(d.m1 - d.m0, 1)} más.` },
+      { titulo: "Modelo lineal", texto: (e, d) => `La recta suma ${num(d.recta.pendiente, 2)} reuniones por cada año en la organización. A quien acaba de entrar le asigna ${conSigno(d.enRecta(0), 1)} reuniones, un valor imposible.` },
+      { titulo: "Modelo de Poisson", texto: (e, d) => `La curva de Poisson estima el promedio de reuniones y siempre es mayor que 0. Con 0 años es ${num(d.f.m(0), 1)} y con 10, ${num(d.f.m(10), 1)}.` },
+      { titulo: "Razón de tasas", texto: (e, d) => `Con un año más, el promedio se multiplica por ${num(d.razon, 2)}. De 4 a 5 años pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)} reuniones: ${num(d.m1 - d.m0, 1)} más.` },
       { titulo: "Otro punto de partida", texto: (e, d) => `De 8 a 9 años, el promedio también se multiplica por ${num(d.razon, 2)}, pero pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)}: ${num(d.m1 - d.m0, 1)} reuniones más.` },
-      { titulo: "La varianza en el modelo", texto: (e, d) => `El modelo supone que la varianza es igual a la media. Si es así, al menos 95\u00a0% de las personas debería quedar dentro de la franja. Aquí ${d.afuera === 1 ? "queda" : "quedan"} fuera ${d.afuera} de ${e.n}.` },
+      { titulo: "Varianza en el modelo", texto: (e, d) => `El modelo supone que la varianza es igual a la media. Si es así, al menos 95\u00a0% de las personas debería quedar dentro de la franja. Aquí ${d.afuera === 1 ? "queda" : "quedan"} fuera ${d.afuera} de ${e.n}.` },
       { titulo: "Una varianza mayor", texto: (e, d) => `En estos datos la varianza es 4 veces la media y quedan fuera ${d.afuera} personas. El intervalo de Poisson va de ${num(d.icPoisson[0], 2)} a ${num(d.icPoisson[1], 2)} y no incluye 1.25, la razón de tasas de la población. Con la varianza observada va de ${num(d.icAjustado[0], 2)} a ${num(d.icAjustado[1], 2)} y sí la incluye.` },
     ],
     dibujar(e, d, W, av) {
@@ -1068,11 +1068,11 @@
     },
     preparar: (e, av) => ({ ...e, k: 8, m: 30, icc: 0.2, dif: 0, semilla: 8, ver: av > 5 ? "mil" : "uno" }),
     pasos: [
-      { titulo: "Los estudiantes", texto: (e) => `Cada punto es el puntaje en matemática de un estudiante. La mitad de los ${2 * e.k * e.m} asiste a colegios con un programa de tutoría.` },
-      { titulo: "Los colegios", texto: (e) => `Los estudiantes pertenecen a ${2 * e.k} colegios. La línea oscura es el promedio de cada uno. Algunos colegios tienen casi todos sus puntajes por encima de los demás, por razones que comparten sus estudiantes.` },
-      { titulo: "La diferencia entre los grupos", texto: (e, d) => `Los colegios con tutoría tienen en promedio ${enPuntos(d.dif)} más. Falta saber si se debe al programa o a qué colegios entraron en la muestra.` },
-      { titulo: "El modelo lineal", texto: (e, d) => `Cuenta ${2 * e.k * e.m} casos independientes. Su intervalo va de ${rango(d.lineal)} y no incluye el 0, así que la diferencia parece significativa.` },
-      { titulo: "El modelo multinivel", texto: (e, d) => `Tiene en cuenta que solo hay ${2 * e.k} colegios. La diferencia estimada es la misma, pero el intervalo es más amplio, de ${rango(d.multinivel)}, e incluye el 0.` },
+      { titulo: "Estudiantes", texto: (e) => `Cada punto es el puntaje en matemática de un estudiante. La mitad de los ${2 * e.k * e.m} asiste a colegios con un programa de tutoría.` },
+      { titulo: "Colegios", texto: (e) => `Los estudiantes pertenecen a ${2 * e.k} colegios. La línea oscura es el promedio de cada uno. Algunos colegios tienen casi todos sus puntajes por encima de los demás, por razones que comparten sus estudiantes.` },
+      { titulo: "Diferencia entre los grupos", texto: (e, d) => `Los colegios con tutoría tienen en promedio ${enPuntos(d.dif)} más. Falta saber si se debe al programa o a qué colegios entraron en la muestra.` },
+      { titulo: "Modelo lineal", texto: (e, d) => `Cuenta ${2 * e.k * e.m} casos independientes. Su intervalo va de ${rango(d.lineal)} y no incluye el 0, así que la diferencia parece significativa.` },
+      { titulo: "Modelo multinivel", texto: (e, d) => `Tiene en cuenta que solo hay ${2 * e.k} colegios. La diferencia estimada es la misma, pero el intervalo es más amplio, de ${rango(d.multinivel)}, e incluye el 0.` },
       { titulo: "Mil estudios", texto: (e, d) => `En la población, la diferencia es 0. Al repetir el estudio, el intervalo del modelo lineal la incluye en ${num(d.mil?.bien.lineal ?? 0)} de 1000 ocasiones y el del multinivel, en ${num(d.mil?.bien.multinivel ?? 0)}. Con un nivel de confianza de 95\u00a0% se esperan unas 950.` },
     ],
     dibujar(e, d, W, av) { return e.ver === "mil" ? this.dibujarMil(e, d, W, av) : this.dibujarUno(e, d, W, av); },
@@ -1185,7 +1185,7 @@
       { titulo: "Un término cuadrático", texto: (e, d) => `Al agregar la edad al cuadrado, el modelo puede subir y luego bajar. El error en la muestra pasa de ${num(d.dentro[1], 2)} a ${num(d.dentro[2], 2)} puntos.` },
       { titulo: "Más términos", texto: (e, d) => `Con cada término la curva se acerca más a los puntos. Con grado 9, el error en la muestra baja a ${num(d.dentro[9], 2)}. La curva también sigue las variaciones que se deben al azar.` },
       { titulo: "Casos nuevos", texto: (e, d) => `Los puntos magenta son otras personas de la misma población, que no se usaron para el ajuste. Con ellas el modelo de grado 9 se equivoca más: ${num(d.fuera[9], 2)} puntos.` },
-      { titulo: "El error según el grado", texto: (e, d) => `El error en la muestra baja siempre. El error en los casos nuevos es menor con grado ${d.mejor} y después vuelve a subir. Esa diferencia se llama sobreajuste.` },
+      { titulo: "Error según el grado", texto: (e, d) => `El error en la muestra baja siempre. El error en los casos nuevos es menor con grado ${d.mejor} y después vuelve a subir. Esa diferencia se llama sobreajuste.` },
       { titulo: "Una muestra mayor", texto: (e, d) => `Con ${e.n} personas hay menos sobreajuste. Con grado 9, el error en la muestra es ${num(d.dentro[9], 2)} y en los casos nuevos, ${num(d.fuera[9], 2)}.` },
     ],
     dibujar(e, d, W, av) {

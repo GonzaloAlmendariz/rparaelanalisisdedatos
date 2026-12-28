@@ -46,8 +46,8 @@
     preparar: (e, av) => ({ ...e, semilla: 5, total: Math.round(1 + 199 * tramo(av, 3, 4) ** 2) }),
     pasos: [
       { titulo: "Una muestra", texto: (e) => `Se eligen al azar ${plural(e.n, "caso", "casos")} de la población. Salen con más frecuencia los valores donde la curva es más alta.` },
-      { titulo: "La media de la muestra", texto: "Los casos de la muestra se resumen en un solo número: su media." },
-      { titulo: "La distribución muestral", texto: "Esa media se anota en el gráfico de abajo. Los casos se descartan y solo queda la media." },
+      { titulo: "Media de la muestra", texto: "Los casos de la muestra se resumen en un solo número: su media." },
+      { titulo: "Distribución muestral", texto: "Esa media se anota en el gráfico de abajo. Los casos se descartan y solo queda la media." },
       { titulo: "Muchas muestras", texto: "El procedimiento se repite 200 veces. Las medias se acumulan alrededor de la media de la población y forman la distribución muestral." },
     ],
     dibujar(e, d, W, av) {
@@ -167,9 +167,9 @@
     },
     preparar: (e, av) => ({ ...e, total: Math.round(1 + 99 * tramo(av, 3.3, 4)) }),
     pasos: [
-      { titulo: "La estimación", texto: (e, d) => `Se encuesta a ${num(e.n)} personas. En esta muestra la proporción es ${pct(d.lista[0].est)}.` },
-      { titulo: "El margen de error", texto: (e, d) => `A cada lado se suma el margen de error: ${num(d.z, 2)} errores estándar para un nivel de confianza de ${pct(e.nivel, 0)}. El resultado es el intervalo.` },
-      { titulo: "La población", texto: (e, d) => `La línea marca la proporción de la población, que en una investigación real no se conoce. Este intervalo ${d.lista[0].contiene ? "la contiene" : "no la contiene"}.` },
+      { titulo: "Estimación", texto: (e, d) => `Se encuesta a ${num(e.n)} personas. En esta muestra la proporción es ${pct(d.lista[0].est)}.` },
+      { titulo: "Margen de error", texto: (e, d) => `A cada lado se suma el margen de error: ${num(d.z, 2)} errores estándar para un nivel de confianza de ${pct(e.nivel, 0)}. El resultado es el intervalo.` },
+      { titulo: "Población", texto: (e, d) => `La línea marca la proporción de la población, que en una investigación real no se conoce. Este intervalo ${d.lista[0].contiene ? "la contiene" : "no la contiene"}.` },
       { titulo: "Cien muestras", texto: (e, d) => `Cada muestra da un intervalo distinto. De 100, ${d.aciertos} contienen la proporción de la población.` },
     ],
     dibujar(e, d, W, av) {
@@ -252,11 +252,11 @@
     },
     preparar: (e, av) => ({ ...e, total: Math.round(1000 * tramo(av, 1, 2) ** 2) }),
     pasos: [
-      { titulo: "El supuesto", texto: "Se parte de que H\u2080 es cierta: el apoyo en la población es de 50\u00a0%. La curva muestra qué resultados darían las encuestas en ese caso." },
-      { titulo: "Las encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas con un apoyo de 50\u00a0%. Ninguna da exactamente lo mismo, y casi todas quedan cerca de 50\u00a0%.` },
-      { titulo: "El resultado observado", texto: (e) => `La encuesta real dio ${pct(e.obs)}.` },
-      { titulo: "El valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción: ${pct(d.p)} según la curva.` },
-      { titulo: "La decisión", texto: (e, d) => `El valor p (${pct(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
+      { titulo: "Supuesto", texto: "Se parte de que H\u2080 es cierta: el apoyo en la población es de 50\u00a0%. La curva muestra qué resultados darían las encuestas en ese caso." },
+      { titulo: "Encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas con un apoyo de 50\u00a0%. Ninguna da exactamente lo mismo, y casi todas quedan cerca de 50\u00a0%.` },
+      { titulo: "Resultado observado", texto: (e) => `La encuesta real dio ${pct(e.obs)}.` },
+      { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción: ${pct(d.p)} según la curva.` },
+      { titulo: "Decisión", texto: (e, d) => `El valor p (${pct(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
@@ -346,10 +346,10 @@
     },
     preparar: (e, av) => ({ ...e, n: av <= 4 ? 5 : Math.round(mezcla(5, 40, tramo(av, 4, 4.9))) }),
     pasos: [
-      { titulo: "La distribución normal", texto: (e, d) => `Si se conociera la desviación estándar de la población, el ${pct(e.conf, 0)} de las medias quedaría a menos de ${num(d.z, 2)} errores estándar de la media de la población.` },
-      { titulo: "La distribución <i>t</i>", texto: (e, d) => `Casi siempre hay que estimarla con la muestra. Con ${e.n} personas esa estimación varía mucho, y los valores alejados son más frecuentes. La curva <i>t</i> con ${d.gl} grados de libertad tiene colas más gruesas.` },
-      { titulo: "El valor crítico", texto: (e, d) => `En la curva <i>t</i>, el ${pct(e.conf, 0)} central llega hasta ${num(d.t, 2)} errores estándar. Ese es el número que se usa para construir el intervalo.` },
-      { titulo: "El intervalo con <i>z</i>", texto: (e, d) => `Con ${num(d.z, 2)} el intervalo sería más corto. Incluiría la media de la población solo en ${pct(d.cubre)} de las muestras. La zona ocre corresponde a las muestras en las que solo fallaría este intervalo.` },
+      { titulo: "Distribución normal", texto: (e, d) => `Si se conociera la desviación estándar de la población, el ${pct(e.conf, 0)} de las medias quedaría a menos de ${num(d.z, 2)} errores estándar de la media de la población.` },
+      { titulo: "Distribución <i>t</i>", texto: (e, d) => `Casi siempre hay que estimarla con la muestra. Con ${e.n} personas esa estimación varía mucho, y los valores alejados son más frecuentes. La curva <i>t</i> con ${d.gl} grados de libertad tiene colas más gruesas.` },
+      { titulo: "Valor crítico", texto: (e, d) => `En la curva <i>t</i>, el ${pct(e.conf, 0)} central llega hasta ${num(d.t, 2)} errores estándar. Ese es el número que se usa para construir el intervalo.` },
+      { titulo: "Intervalo con <i>z</i>", texto: (e, d) => `Con ${num(d.z, 2)} el intervalo sería más corto. Incluiría la media de la población solo en ${pct(d.cubre)} de las muestras. La zona ocre corresponde a las muestras en las que solo fallaría este intervalo.` },
       { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas hay ${d.gl} grados de libertad. El valor crítico baja a ${num(d.t, 2)} y las dos curvas casi coinciden.` },
     ],
     dibujar(e, d, W, av) {
@@ -405,9 +405,9 @@
     },
     preparar: () => ({ n: 30, casos: 1, pob: 0.05 }),
     pasos: [
-      { titulo: "La proporción de la muestra", texto: (e, d) => `De ${num(e.n)} personas encuestadas, ${num(d.x)} confía en el Congreso: ${pct(d.p)}. Con ese dato se estima la proporción en la población.` },
-      { titulo: "El intervalo con la normal", texto: (e, d) => `Al sumar y restar 1.96 errores estándar, el intervalo va de \u2212${pct(-d.normal[0])} a ${pct(d.normal[1])}. Incluye valores menores que 0\u00a0%, que una proporción no puede tener.` },
-      { titulo: "El intervalo de Wilson", texto: (e, d) => `Este intervalo reúne las proporciones de la población que no se rechazarían con esta muestra. Va de ${pct(d.wilson[0])} a ${pct(d.wilson[1])} y nunca sale de 0\u00a0% a 100\u00a0%.` },
+      { titulo: "Proporción de la muestra", texto: (e, d) => `De ${num(e.n)} personas encuestadas, ${num(d.x)} confía en el Congreso: ${pct(d.p)}. Con ese dato se estima la proporción en la población.` },
+      { titulo: "Intervalo con la normal", texto: (e, d) => `Al sumar y restar 1.96 errores estándar, el intervalo va de \u2212${pct(-d.normal[0])} a ${pct(d.normal[1])}. Incluye valores menores que 0\u00a0%, que una proporción no puede tener.` },
+      { titulo: "Intervalo de Wilson", texto: (e, d) => `Este intervalo reúne las proporciones de la población que no se rechazarían con esta muestra. Va de ${pct(d.wilson[0])} a ${pct(d.wilson[1])} y nunca sale de 0\u00a0% a 100\u00a0%.` },
       { titulo: "Muchas muestras", texto: (e, d) => `Si en la población confía ${pct(e.pob, 0)}, el intervalo con la normal incluye ese valor en ${pct(d.cubre.normal)} de las muestras de ${num(e.n)} personas, y el de Wilson, en ${pct(d.cubre.wilson)}. Los dos deberían acertar en 95\u00a0%.` },
       { titulo: "Otras proporciones", texto: () => `Las líneas repiten el cálculo con cada proporción de la población. El intervalo con la normal falla sobre todo cuando la proporción está cerca de 0\u00a0%. Tienen saltos porque el número de personas que confían es un entero.` },
     ],
@@ -463,10 +463,10 @@
     },
     preparar: (e, av) => ({ ...e, h0: Math.round(100 * (2 + 0.05 * tramo(av, 4, 4.8) - 0.05 * tramo(av, 5, 5.3))) / 100, n: Math.round((60 + 1140 * tramo(av, 5.3, 6) ** 2) / 10) * 10 }),
     pasos: [
-      { titulo: "La hipótesis nula", texto: (e, d) => `Se parte de que la media de la población es ${num(e.h0, 2)}. La curva muestra qué medias darían las muestras de ${num(e.n)} personas en ese caso. Su error estándar es ${num(d.ee, 3)}.` },
-      { titulo: "La zona de rechazo", texto: (e, d) => `Con un \u03b1 de 5\u00a0%, se rechaza H\u2080 si la media de la muestra se aleja más de ${num(d.critico, 2)} errores estándar, es decir, ${num(d.margen, 2)} puntos.` },
-      { titulo: "La media de la muestra", texto: (e, d) => `La muestra dio ${num(e.media, 2)}. Está a ${num(Math.abs(d.t), 2)} errores estándar de ${num(e.h0, 2)}, fuera de la zona de rechazo. El valor p es ${valorP(d.p)}.` },
-      { titulo: "El intervalo de confianza", texto: (e, d) => `El intervalo usa la misma distancia, ${num(d.margen, 2)} puntos, a cada lado de la media de la muestra. Va de ${num(d.li, 2)} a ${num(d.ls, 2)} y contiene el valor ${num(e.h0, 2)}.` },
+      { titulo: "Hipótesis nula", texto: (e, d) => `Se parte de que la media de la población es ${num(e.h0, 2)}. La curva muestra qué medias darían las muestras de ${num(e.n)} personas en ese caso. Su error estándar es ${num(d.ee, 3)}.` },
+      { titulo: "Zona de rechazo", texto: (e, d) => `Con un \u03b1 de 5\u00a0%, se rechaza H\u2080 si la media de la muestra se aleja más de ${num(d.critico, 2)} errores estándar, es decir, ${num(d.margen, 2)} puntos.` },
+      { titulo: "Media de la muestra", texto: (e, d) => `La muestra dio ${num(e.media, 2)}. Está a ${num(Math.abs(d.t), 2)} errores estándar de ${num(e.h0, 2)}, fuera de la zona de rechazo. El valor p es ${valorP(d.p)}.` },
+      { titulo: "Intervalo de confianza", texto: (e, d) => `El intervalo usa la misma distancia, ${num(d.margen, 2)} puntos, a cada lado de la media de la muestra. Va de ${num(d.li, 2)} a ${num(d.ls, 2)} y contiene el valor ${num(e.h0, 2)}.` },
       { titulo: "Otra hipótesis nula", texto: (e, d) => `Con H\u2080 en ${num(e.h0, 2)}, la media de la muestra cae en la zona de rechazo. Ese valor también queda fuera del intervalo. Los dos procedimientos siempre coinciden si \u03b1 es 5\u00a0% y la confianza, 95\u00a0%.` },
       { titulo: "Una muestra mayor", texto: (e, d) => `Con ${num(e.n)} personas y la misma media, el error estándar baja a ${num(d.ee, 3)}. El intervalo es más corto y ya no contiene el valor ${num(e.h0, 2)}.` },
     ],
@@ -539,8 +539,8 @@
     preparar: (e, av) => ({ ...e, cada: av <= 1 ? 0 : 20, max: 200, semilla: 6 }),
     pasos: [
       { titulo: "Un programa sin efecto", texto: (e, d) => `Un equipo mide el cambio en el puntaje de ${e.max} participantes. El programa no tiene efecto. Si calcula el valor p solo al final, obtiene ${valorP(d.final)}.` },
-      { titulo: "Los resultados parciales", texto: (e, d) => `La línea muestra el valor p que habría obtenido con cada número de participantes. Sube y baja por azar, y a veces pasa por debajo de 0.05.` },
-      { titulo: "La detención del estudio", texto: (e, d) => d.corte ? `El equipo revisa cada ${e.cada} participantes y se detiene en cuanto el valor p es menor que 0.05. En este estudio ocurre con ${d.corte} participantes: ${valorP(d.en(d.corte))}.` : "" },
+      { titulo: "Resultados parciales", texto: (e, d) => `La línea muestra el valor p que habría obtenido con cada número de participantes. Sube y baja por azar, y a veces pasa por debajo de 0.05.` },
+      { titulo: "Detención del estudio", texto: (e, d) => d.corte ? `El equipo revisa cada ${e.cada} participantes y se detiene en cuanto el valor p es menor que 0.05. En este estudio ocurre con ${d.corte} participantes: ${valorP(d.en(d.corte))}.` : "" },
       { titulo: "Muchos estudios iguales", texto: (e, d) => `De cada 1000 estudios de un programa sin efecto, ${num(1000 * d.error)} obtienen un resultado significativo en alguna de las revisiones. Con una sola prueba al final serían ${num(1000 * d.unaVez)}.` },
     ],
     dibujar(e, d, W, av) {
@@ -607,11 +607,11 @@
     // La explicación supone que H₀ es falsa. Si no lo es, usa el apoyo inicial.
     preparar: (e, av) => ({ ...e, h1: e.h1 < 0.605 ? 0.7 : e.h1, semilla: 4, total: Math.round(100 * tramo(av, 5, 6)) }),
     pasos: [
-      { titulo: "La hipótesis nula", texto: (e) => `Si el apoyo en la población fuera de 60\u00a0%, las encuestas de ${num(e.n)} personas darían resultados como los de esta curva, que se concentra alrededor de 60\u00a0%.` },
-      { titulo: "El error tipo I", texto: (e, d) => `Se rechaza H\u2080 cuando la encuesta supera ${pct(d.critico)}. Si H\u2080 es cierta, eso ocurre en ${pct(d.alfa)} de las encuestas y es un error.` },
-      { titulo: "La situación real", texto: (e) => `Supón que el apoyo real es de ${pct(e.h1, 0)}. Las encuestas se concentran alrededor de ese valor y H\u2080 es falsa.` },
-      { titulo: "El error tipo II", texto: (e, d) => `Aun así, ${pct(d.beta)} de las encuestas quedan por debajo del valor crítico. En ellas no se rechaza H\u2080 y también es un error.` },
-      { titulo: "El poder", texto: (e, d) => `El resto, ${pct(d.poder)}, supera el valor crítico y detecta que H\u2080 es falsa.` },
+      { titulo: "Hipótesis nula", texto: (e) => `Si el apoyo en la población fuera de 60\u00a0%, las encuestas de ${num(e.n)} personas darían resultados como los de esta curva, que se concentra alrededor de 60\u00a0%.` },
+      { titulo: "Error tipo I", texto: (e, d) => `Se rechaza H\u2080 cuando la encuesta supera ${pct(d.critico)}. Si H\u2080 es cierta, eso ocurre en ${pct(d.alfa)} de las encuestas y es un error.` },
+      { titulo: "Situación real", texto: (e) => `Supón que el apoyo real es de ${pct(e.h1, 0)}. Las encuestas se concentran alrededor de ese valor y H\u2080 es falsa.` },
+      { titulo: "Error tipo II", texto: (e, d) => `Aun así, ${pct(d.beta)} de las encuestas quedan por debajo del valor crítico. En ellas no se rechaza H\u2080 y también es un error.` },
+      { titulo: "Poder", texto: (e, d) => `El resto, ${pct(d.poder)}, supera el valor crítico y detecta que H\u2080 es falsa.` },
       { titulo: "Cien encuestas", texto: (e, d) => `Cada punto es una encuesta a ${num(e.n)} personas de la misma población. En ${num(d.rechazan)} de las 100 se rechaza H\u2080 y en ${num(100 - d.rechazan)} no. La población no cambió: la diferencia se debe a quiénes salieron elegidos.` },
     ],
     dibujar(e, d, W, av) {
@@ -723,11 +723,11 @@
     preparar: (e, av) => ({ ...e, objetivo: "estimar", nivel: 0.95, p: 0.5, N: PAIS, margen: av > 2 && av <= 3 ? mezcla(0.03, 0.02, tramo(av, 2.1, 2.9)) : av > 3 ? mezcla(0.02, 0.03, tramo(av, 3, 3.3)) : 0.03,
       deff: av > 3.4 ? 1.5 : 1, responde: av > 4 ? 0.8 : 1 }),
     pasos: [
-      { titulo: "El margen de error", texto: "Primero se decide la precisión que se necesita. Con un margen de 3 puntos, a un resultado de 50\u00a0% le corresponde un intervalo de 47\u00a0% a 53\u00a0%." },
-      { titulo: "Las personas necesarias", texto: "La curva indica cuántas personas requiere cada margen de error, con 95\u00a0% de confianza. Para 3 puntos hacen falta 1068." },
+      { titulo: "Margen de error", texto: "Primero se decide la precisión que se necesita. Con un margen de 3 puntos, a un resultado de 50\u00a0% le corresponde un intervalo de 47\u00a0% a 53\u00a0%." },
+      { titulo: "Personas necesarias", texto: "La curva indica cuántas personas requiere cada margen de error, con 95\u00a0% de confianza. Para 3 puntos hacen falta 1068." },
       { titulo: "Un margen más pequeño", texto: "Para bajar de 3 a 2 puntos se necesitan 2401 personas, más del doble. Con 1 punto serían 9604, y el gráfico no alcanza a mostrarlas." },
-      { titulo: "El diseño de la muestra", texto: "Muchas encuestas eligen primero manzanas y luego hogares. Como los vecinos suelen parecerse, cada entrevista aporta menos información. Con un efecto de diseño de 1.5 se necesitan 1602." },
-      { titulo: "La no respuesta", texto: "No todas las personas elegidas responden. Si responde el 80\u00a0%, hay que contactar a 2003 para completar 1602 entrevistas." },
+      { titulo: "Diseño de la muestra", texto: "Muchas encuestas eligen primero manzanas y luego hogares. Como los vecinos suelen parecerse, cada entrevista aporta menos información. Con un efecto de diseño de 1.5 se necesitan 1602." },
+      { titulo: "No respuesta", texto: "No todas las personas elegidas responden. Si responde el 80\u00a0%, hay que contactar a 2003 para completar 1602 entrevistas." },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, compara = d.compara;
@@ -812,9 +812,9 @@
     },
     preparar: (e, av) => ({ forma: av > 5 ? "leve" : "mucha", semilla: 79, i: av <= 4 ? 0 : av <= 5 ? Math.round(mezcla(0, 7, tramo(av, 4, 4.9))) : 5 }),
     pasos: [
-      { titulo: "La población", texto: `La mayoría de los viajes al trabajo son cortos y unos pocos son muy largos. La distribución es muy asimétrica y su media es ${MEDIA_VIAJE} minutos. En un estudio real no se conoce.` },
+      { titulo: "Población", texto: `La mayoría de los viajes al trabajo son cortos y unos pocos son muy largos. La distribución es muy asimétrica y su media es ${MEDIA_VIAJE} minutos. En un estudio real no se conoce.` },
       { titulo: "Una muestra de 10", texto: (e, d) => `En estas 10 personas la media es ${num(d.media, 1)} minutos. El intervalo de 95\u00a0%, calculado con la prueba t, va de ${num(d.bajo, 1)} a ${num(d.alto, 1)} y no incluye la media de la población, porque ningún viaje largo entró en la muestra.` },
-      { titulo: "La prueba de Shapiro-Wilk", texto: (e, d) => `El valor p es ${valorP(d.p)}, así que ${d.p < 0.05 ? "se rechaza la normalidad" : "no se rechaza la normalidad, aunque la población es muy asimétrica. Con 10 casos la prueba tiene poca información"}.` },
+      { titulo: "Prueba de Shapiro-Wilk", texto: (e, d) => `El valor p es ${valorP(d.p)}, así que ${d.p < 0.05 ? "se rechaza la normalidad" : "no se rechaza la normalidad, aunque la población es muy asimétrica. Con 10 casos la prueba tiene poca información"}.` },
       { titulo: "Muchas muestras de 10", texto: (e, d) => `La prueba rechaza la normalidad en el ${pct(d.rechaza, 0)} de las muestras de 10 casos. El intervalo incluye la media en el ${pct(d.incluye, 0)}, cuando debería hacerlo en el 95\u00a0%.` },
       { titulo: "Muestras más grandes", texto: (e, d) => `Con más casos, la prueba rechaza casi siempre. A la vez, el intervalo se acerca al 95\u00a0%: con ${num(d.n)} casos incluye la media en el ${pct(d.incluye, 0)} de las muestras.` },
       { titulo: "Una asimetría menor", texto: (e, d) => `Con ${num(d.n)} casos de una población menos asimétrica, la prueba rechaza en el ${pct(d.rechaza, 0)} de las muestras. El intervalo incluye la media en el ${pct(d.incluye, 0)}: la prueba t es adecuada.` },

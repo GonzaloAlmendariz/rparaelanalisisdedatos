@@ -241,7 +241,7 @@ main.content .datafora .df-reto-tipo, .datafora .df-reto-tipo { margin-bottom: 4
 .df-comparar-cabeza p { flex: 1; }
 .df-comparar-cuerpo { display: grid; gap: 14px; }
 .datafora .df-comparar .df-vista { position: static; padding: 6px 0 0; border: 0; box-shadow: none; }
-.df-comparar .df-halo { display: none; }
+.df-comparar .df-halo, .datafora[data-modo=pasos] .df-halo { display: none; }
 .datafora .df-comparar table { width: 100%; margin: 0; align-self: start; border: 0; border-collapse: collapse; font-size: var(--df-t-apoyo); font-variant-numeric: tabular-nums; order: -1; }
 .datafora .df-comparar :is(th, td) { padding: 6px 0 6px 10px; border: 0; border-bottom: 1px solid var(--df-malla); background: none; font-weight: 400; text-align: right; vertical-align: baseline; color: var(--df-tinta-2); }
 .datafora .df-comparar :is(th, td):first-child { padding-left: 0; text-align: left; }

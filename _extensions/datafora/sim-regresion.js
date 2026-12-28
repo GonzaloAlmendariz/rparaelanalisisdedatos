@@ -43,9 +43,9 @@
     },
     pasos: [
       { titulo: "Una recta", texto: "Cada punto es una vivienda. La recta da un precio esperado para cada distancia, y esta todavía no es la mejor." },
-      { titulo: "Los residuos", texto: "El residuo de cada vivienda es la distancia vertical entre su precio y el que espera la recta." },
-      { titulo: "Los cuadrados", texto: (e, d) => `Cada residuo se eleva al cuadrado. La suma de todas las áreas es ${num(d.sce)}.` },
-      { titulo: "Los mínimos cuadrados", texto: (e, d) => `La recta gira hasta que la suma de las áreas es la menor posible: ${num(d.sce)}. Ninguna otra recta da una suma más baja.` },
+      { titulo: "Residuos", texto: "El residuo de cada vivienda es la distancia vertical entre su precio y el que espera la recta." },
+      { titulo: "Cuadrados", texto: (e, d) => `Cada residuo se eleva al cuadrado. La suma de todas las áreas es ${num(d.sce)}.` },
+      { titulo: "Mínimos cuadrados", texto: (e, d) => `La recta gira hasta que la suma de las áreas es la menor posible: ${num(d.sce)}. Ninguna otra recta da una suma más baja.` },
     ],
     dibujar(e, d, W, av) {
       const crece = av === undefined ? 1 : av < 2 ? tramo(av, 1, 1.8) : 1, cuadro = av === undefined ? 1 : tramo(av, 2, 2.8);
@@ -294,11 +294,11 @@
     },
     preparar: (e, av) => ({ n: 50, semilla: 9, rel: av > 5 ? "no" : "si", total: av <= 2 ? 1 : av <= 3 ? 2 : av <= 4 ? Math.round(mezcla(2, 100, tramo(av, 3, 3.9))) : av <= 5 ? 1 : Math.round(mezcla(1, 100, tramo(av, 5, 5.9))) }),
     pasos: [
-      { titulo: "La población", texto: (e, d) => `Aquí las 414 viviendas son toda la población. Su pendiente es ${signo2(d.real.pendiente)}: el precio baja en promedio ${num(-d.real.pendiente, 1)} decenas de miles de TWD por cada kilómetro. En un estudio real no se conoce.` },
+      { titulo: "Población", texto: (e, d) => `Aquí las 414 viviendas son toda la población. Su pendiente es ${signo2(d.real.pendiente)}: el precio baja en promedio ${num(-d.real.pendiente, 1)} decenas de miles de TWD por cada kilómetro. En un estudio real no se conoce.` },
       { titulo: "Una muestra", texto: (e, d) => `Se eligen al azar ${e.n} viviendas y se ajusta una recta. Su pendiente es ${signo2(d.ultima.b)}, un poco distinta de la que tiene la población.` },
       { titulo: "Otra muestra", texto: (e, d) => `Con otras ${e.n} viviendas, la pendiente es ${signo2(d.ultima.b)}. En el gráfico inferior queda un punto por cada muestra.` },
       { titulo: "Cien muestras", texto: (e, d) => `Las pendientes se concentran alrededor de la real. Su desviación estándar es ${signo2(d.de)}: esa es la variación que se debe solo a qué viviendas entraron en cada muestra.` },
-      { titulo: "El error estándar", texto: (e, d) => `Un estudio tiene una sola muestra. Con ella, R estima esa variación: el error estándar es ${signo2(d.ultima.ee)}. El intervalo de confianza de 95\u00a0% va de ${signo2(d.ultima.bajo)} a ${signo2(d.ultima.alto)}.` },
+      { titulo: "Error estándar", texto: (e, d) => `Un estudio tiene una sola muestra. Con ella, R estima esa variación: el error estándar es ${signo2(d.ultima.ee)}. El intervalo de confianza de 95\u00a0% va de ${signo2(d.ultima.bajo)} a ${signo2(d.ultima.alto)}.` },
       { titulo: "Una población sin relación", texto: (e, d) => `Si la distancia no tuviera relación con el precio, las muestras también darían pendientes distintas de 0. En ${d.rechazan} de ${d.lista.length}, el valor p es menor que 0.05.` },
     ],
     dibujar(e, d, W, av) {
@@ -394,9 +394,9 @@
     },
     pasos: [
       { titulo: "Dos variables explicativas", texto: "Cada punto es una vivienda vista desde arriba. Su lugar indica la distancia al metro y las tiendas cercanas. Las viviendas alejadas tienen menos tiendas." },
-      { titulo: "El precio", texto: "El precio es la altura de cada punto. Las viviendas cercanas al metro y con más tiendas quedan más arriba." },
-      { titulo: "El plano", texto: "Con dos variables explicativas, la recta de regresión se convierte en un plano. El plano da un precio esperado para cada combinación de distancia y tiendas." },
-      { titulo: "Los residuos", texto: "El residuo es la distancia vertical entre cada vivienda y el plano. El plano de mínimos cuadrados hace menor la suma de los residuos al cuadrado." },
+      { titulo: "Precio", texto: "El precio es la altura de cada punto. Las viviendas cercanas al metro y con más tiendas quedan más arriba." },
+      { titulo: "Plano", texto: "Con dos variables explicativas, la recta de regresión se convierte en un plano. El plano da un precio esperado para cada combinación de distancia y tiendas." },
+      { titulo: "Residuos", texto: "El residuo es la distancia vertical entre cada vivienda y el plano. El plano de mínimos cuadrados hace menor la suma de los residuos al cuadrado." },
       { titulo: "Una variable constante", texto: () => `La línea recorre las viviendas con el mismo número de tiendas. Sube cuando hay más tiendas, pero su pendiente es siempre ${num(PLANO.b1, 1)} por kilómetro. Ese es el coeficiente de la distancia.` },
     ],
     dibujar(e, d, W, av) {
