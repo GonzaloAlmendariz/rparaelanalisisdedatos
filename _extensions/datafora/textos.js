@@ -44,6 +44,7 @@
     ["cielo", {
       "intervalos-confianza": "Cada muestra da una estimación distinta. El intervalo indica entre qué valores podría estar la proporción de la población.",
       "valor-p": "El valor p indica con qué frecuencia el azar daría un resultado como el observado si la hipótesis nula fuera cierta.",
+      "distribucion-t": "Con pocas personas, el intervalo de una media necesita un valor crítico mayor que el de la normal.",
       "intervalo-prueba": "El intervalo de confianza reúne los valores que la prueba t no rechaza.",
       "tipos-error": "Una prueba puede señalar una diferencia que no existe o pasar por alto una que sí existe.",
       "tamano-muestra": "Cuántas personas encuestar depende de la precisión que se necesita, del diseño de la muestra y de la tasa de respuesta.",

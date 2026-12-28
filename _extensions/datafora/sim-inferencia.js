@@ -332,6 +332,52 @@
     codigo: (e) => `# H1: el apoyo es ${COLAS[e.cola][1]} 50 %\nn = ${e.n}\nobservado = ${Number(e.obs.toFixed(3))}\n\nprop.test(x = observado * n, n = n, p = 0.50,\n          alternative = "${COLAS[e.cola][2]}", correct = FALSE)${e.total ? `\n\n# Encuestas simuladas si H0 es cierta\nsimuladas = rbinom(${e.total}, size = n, prob = 0.50) / n\nmean(${{ mayor: "simuladas >= observado", menor: "simuladas <= observado", distinta: "abs(simuladas - 0.50) >= abs(observado - 0.50)" }[e.cola]})` : ""}`,
   };
 
+  // Distribución t y grados de libertad -----------------------------------------------------------------------------
+  // La cobertura del intervalo que usa z se calcula con la distribución t: no hace falta simular muestras
+  SIMS["distribucion-t"] = {
+    estado: { n: 5, conf: 0.95 },
+    controles: [
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas (<i>n</i>)", min: 4, max: 60, paso: 1, fmt: (v) => num(v) },
+      { tipo: "opciones", k: "conf", grupo: "Intervalo", nombre: "Nivel de confianza", ops: [0.9, 0.95, 0.99].map((v) => [v, pct(v, 0)]) },
+    ],
+    calcular(e) {
+      const gl = e.n - 1, cola = (1 - e.conf) / 2, t = E.qt(1 - cola, gl), z = E.qnorm(1 - cola);
+      return { gl, t, z, cubre: 1 - 2 * E.pt(-z, gl) };
+    },
+    preparar: (e, av) => ({ ...e, n: av <= 4 ? 5 : Math.round(mezcla(5, 40, tramo(av, 4, 4.9))) }),
+    pasos: [
+      { titulo: "La distribución normal", texto: (e, d) => `Si se conociera la desviación estándar de la población, el ${pct(e.conf, 0)} de las medias quedaría a menos de ${num(d.z, 2)} errores estándar de la media de la población.` },
+      { titulo: "La distribución <i>t</i>", texto: (e, d) => `Casi siempre hay que estimarla con la muestra. Con ${e.n} personas esa estimación varía mucho, y los valores alejados son más frecuentes. La curva <i>t</i> con ${d.gl} grados de libertad tiene colas más gruesas.` },
+      { titulo: "El valor crítico", texto: (e, d) => `En la curva <i>t</i>, el ${pct(e.conf, 0)} central llega hasta ${num(d.t, 2)} errores estándar. Ese es el número que se usa para construir el intervalo.` },
+      { titulo: "El intervalo con <i>z</i>", texto: (e, d) => `Con ${num(d.z, 2)} el intervalo sería más corto. Incluiría la media de la población solo en ${pct(d.cubre)} de las muestras. La zona ocre corresponde a las muestras en las que solo fallaría este intervalo.` },
+      { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas hay ${d.gl} grados de libertad. El valor crítico baja a ${num(d.t, 2)} y las dos curvas casi coinciden.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = 10, x1 = W - 10, L = 6.4;
+      const y0 = chico ? 26 : 30, y1 = y0 + (chico ? 130 : 190), sx = escala(-L, L, x0, x1), sy = escala(0, 0.41, y1, y0), f = (x) => E.dt(x, d.gl), n = (x) => E.dnorm(x);
+      let s = capa(p(2, 2.8), area(f, sx, sy, -L, -d.t, C.magenta, 0.75) + area(f, sx, sy, d.t, L, C.magenta, 0.75)) + capa(p(3, 3.7), area(f, sx, sy, -d.t, -d.z, C.ocre, 0.6) + area(f, sx, sy, d.z, d.t, C.ocre, 0.6));
+      s += camino(curva(n, sx, sy, -L, L, 300), C.tinta2, 2, 'stroke-dasharray="6 4"') + capa(p(1, 1.8), camino(curva(f, sx, sy, -L, L, 300), C.azul, 2.8));
+      s += linea(x0, y1, x1, y1, C.tinta, 1);
+      // Los dos intervalos, en la misma escala que las curvas
+      const paso = chico ? 36 : 42, ya = y1 + (chico ? 34 : 40), yb = ya + paso, halo = 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
+      const fila = (y, v, color, op, nombre, cubre) => capa(op, linea(sx(-v), y1, sx(-v), y, color, 1.4, 'stroke-dasharray="3 4"') + linea(sx(v), y1, sx(v), y, color, 1.4, 'stroke-dasharray="3 4"') +
+        linea(sx(-v), y, sx(v), y, color, 5, 'stroke-linecap="round"') + texto(sx(0), y - 10, `Con <tspan font-style="italic">${nombre}</tspan>: \u00b1${num(v, 2)}`, "middle", 'font-weight="600"') + (sx(v) > W - 58 ? texto(sx(v) - 6, y - 10, cubre, "end", halo) : texto(sx(v) + 10, y + 5, cubre, "start", halo)));
+      s += fila(yb, d.t, C.azul, p(2, 2.6), "t", pct(e.conf, 0)) + fila(ya, d.z, C.ocre, av === undefined ? 1 : av < 1 ? tramo(av, 0.3, 0.9) : 1, "z", av !== undefined && av < 3 ? "" : pct(d.cubre));
+      s += ejeX(sx, yb + 20, chico ? "Distancia en errores estándar" : "Distancia a la media de la población, en errores estándar", { lista: chico ? [-6, -3, 0, 3, 6] : [-6, -4, -2, 0, 2, 4, 6] });
+      if (av === undefined && !chico && d.t - d.z > 0.35) s += apunte("en esta zona falla\nel intervalo con z", [sx(3.1), sy(0.27)], [sx((d.z + d.t) / 2), sy(f((d.z + d.t) / 2)) - 5], { curva: 0.2 });
+      return { alto: yb + (chico ? 62 : 66), svg: s };
+    },
+    leyenda: () => [[C.tinta2, "Normal", "dashed"], [C.azul, "Distribución <i>t</i>", "solid"], [C.magenta, "Fuera de los dos intervalos"], [C.ocre, "Fuera solo del intervalo con <i>z</i>"]],
+    cifras: (e, d) => [["Grados de libertad", num(d.gl)], ["Valor <i>t</i>", num(d.t, 2), C.azul], ["Valor <i>z</i>", num(d.z, 2), C.ocre], ["Muestras con acierto si se usa <i>z</i>", pct(d.cubre)]],
+    lectura(e, d) {
+      const base = `Con ${e.n} personas hay ${d.gl} grados de libertad, y el intervalo de ${pct(e.conf, 0)} suma y resta ${num(d.t, 2)} errores estándar.`;
+      return e.conf - d.cubre < 0.01 ? `${base} Si se usara ${num(d.z, 2)}, el valor de la normal, el intervalo incluiría la media de la población en ${pct(d.cubre)} de las muestras. La diferencia es pequeña.`
+        : `${base} Si se usara ${num(d.z, 2)}, el valor de la normal, el intervalo incluiría la media de la población solo en ${pct(d.cubre)} de las muestras.`;
+    },
+    codigo: (e, d) => `n = ${e.n}\nconfianza = ${e.conf}\n\n# Valores críticos\nt = qt(1 - (1 - confianza) / 2, df = n - 1)\nz = qnorm(1 - (1 - confianza) / 2)\nc(t = t, z = z)\n\n# Muestras cuyo intervalo incluye la media si se usa z\npt(z, df = n - 1) - pt(-z, df = n - 1)\n\n# Lo mismo con 10 000 muestras simuladas\nacierta = replicate(10000, {\n  x = rnorm(n, mean = 170, sd = 10)\n  ee = sd(x) / sqrt(n)\n  abs(mean(x) - 170) < z * ee\n})\nmean(acierta)`,
+    pie: "Los porcentajes suponen una muestra aleatoria de una población con distribución normal.",
+  };
+
   // Intervalo de confianza y prueba t -----------------------------------------------------------------------
   const CONFIANZAS = [0.9, 0.95, 0.99], INDICE = [1.3, 2.7];
   SIMS["intervalo-prueba"] = {

@@ -253,6 +253,14 @@
     { texto: "Reúne 1000 encuestas simuladas y compara su proporción de casos extremos con el valor p.", cumple: (e) => e.total >= 1000,
       porque: "Las dos cifras se parecen porque la curva describe lo que ocurre al repetir la encuesta muchas veces." },
   ];
+  R["distribucion-t"] = [
+    { texto: "Con 5 personas se calcula un intervalo de 95\u00a0% para la media, pero con 1.96 en lugar del valor t. ¿Qué ocurre?", ops: ["Incluye la media de la población en más de 95\u00a0% de las muestras", "Incluye la media de la población en menos de 95\u00a0% de las muestras", "Incluye la media de la población en 95\u00a0% de las muestras"], correcta: 1,
+      porque: "Con 1.96 el intervalo es más corto de lo necesario. Acierta en 87.8\u00a0% de las muestras, porque no considera que la desviación estándar también se estimó." },
+    { texto: "Encuentra el menor número de personas con el que el valor t de un intervalo de 95\u00a0% es menor que 2.1.", cumple: (e, d) => e.conf === 0.95 && e.n === 20,
+      porque: "Con 20 personas hay 19 grados de libertad y el valor es 2.09. Al principio baja rápido y después se acerca despacio a 1.96." },
+    { texto: "Con un nivel de 99\u00a0%, consigue que el intervalo con el valor z incluya la media en 98\u00a0% de las muestras o más.", cumple: (e, d) => e.conf === 0.99 && d.cubre >= 0.98,
+      porque: "Hacen falta unas 18 personas. Con muestras más grandes, usar z o t cambia muy poco el resultado." },
+  ];
   R["intervalo-prueba"] = [
     { texto: "Un intervalo de confianza de 95\u00a0% va de 1.73 a 2.01. Con un \u03b1 de 5\u00a0%, ¿qué hipótesis nula se rechaza?", ops: ["Que la media es 1.80", "Que la media es 2.00", "Que la media es 2.10"], correcta: 2,
       porque: "El intervalo reúne los valores que la prueba no rechaza. De los tres, solo 2.10 queda fuera." },
@@ -649,6 +657,10 @@
     "El valor p es 0.317. Se concluye que los datos son compatibles con un apoyo de 50\u00a0% en la población.",
     ["El valor p es alto, así que se debe rechazar H\u2080", VALIDA, "Se debe concluir que el apoyo es exactamente de 50\u00a0%"], 1,
     "Los datos también son compatibles con 55 o 60\u00a0%, así que no rechazar H\u2080 no demuestra que sea cierta. Con más personas se podría distinguir entre esos valores.", (e, d, c) => c.includes("0.317"));
+  revision("distribucion-t", { n: 8, conf: 0.95 },
+    "En un estudio con 8 personas, el intervalo se calcula como la media \u00b1 1.96 errores estándar. En el informe se escribe que es un intervalo de 95\u00a0% de confianza.",
+    [VALIDA, "Con 8 personas no se puede calcular un intervalo", "El nivel de confianza real es menor que 95\u00a0%"], 2,
+    "Con 7 grados de libertad corresponde 2.36. Con 1.96, el intervalo incluye la media de la población en 90.9\u00a0% de las muestras.", (e, d) => (100 * d.cubre).toFixed(1) === "90.9");
   revision("intervalo-prueba", { n: 1200 },
     "En una encuesta a 1200 personas, el índice medio de confianza fue 1.87. Como el valor p es menor que 0.001, el informe concluye que la confianza está muy por debajo de 2.",
     [VALIDA, "El intervalo de confianza contiene el valor 2", "Un valor p pequeño no indica que la diferencia sea grande"], 2,
@@ -867,6 +879,9 @@
   pistas("valor-p",
     ["El valor p se calcula suponiendo que H\u2080 es cierta, así que no puede medir su probabilidad.", null, "El cálculo no se refiere a estudios futuros, sino a lo que ocurriría si H\u2080 fuera cierta."],
     ["Se rechaza H\u2080 cuando el valor p es bajo, no cuando es alto.", null, "Un resultado de 55\u00a0% también es compatible con otros porcentajes, como 52 o 58\u00a0%."]);
+  pistas("distribucion-t",
+    ["Compara el largo de los dos intervalos: el que usa z es más corto.", null, "Mira la cifra del porcentaje de muestras con acierto."],
+    ["Compara el valor t con 1.96 cuando hay 8 personas.", "Se puede calcular, con el valor t de 7 grados de libertad. Busca el error en el 1.96.", null]);
   pistas("intervalo-prueba",
     ["El valor 1.80 está entre 1.73 y 2.01. Un valor dentro del intervalo no se rechaza.", "El valor 2.00 está dentro del intervalo, aunque cerca de su límite.", null],
     ["El valor p dice qué tan compatible es la muestra con H\u2080. Compara además 1.87 con 2.00 en la escala de 1 a 4.", "Mira los límites del intervalo en el gráfico.", null]);

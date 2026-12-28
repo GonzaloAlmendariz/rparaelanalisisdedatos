@@ -318,6 +318,11 @@ for (const [a, b] of [[4, 6], [97, 24.2], [6, 4], [12.3, 45.6]]) {
   d.intervalos.forEach((n, i) => probar(`${h}hist(h$lifeExp, breaks = seq(35, 85, 5), plot = FALSE)$counts[${i + 1}]`, n));
   global.DataforaDatos.vidaPorAnio.forEach((v, i) => probar(`g = read.csv("datos/gapminder.csv"); round(mean(g$lifeExp[g$year == ${1952 + 5 * i}]), 5)`, v));
 }
+// Distribución t: valores críticos y cobertura del intervalo con z
+for (const n of [4, 5, 8, 20, 60]) for (const conf of [0.9, 0.95, 0.99]) {
+  const d = calcular("distribucion-t", { n, conf }), q = 1 - (1 - conf) / 2;
+  probar(`qt(${q}, ${n - 1})`, d.t); probar(`qnorm(${q})`, d.z); probar(`2 * pt(qnorm(${q}), ${n - 1}) - 1`, d.cubre);
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);
