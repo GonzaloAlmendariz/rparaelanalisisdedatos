@@ -8,6 +8,7 @@ execute:
 #| include: false
 source("estilos/configurar.R")
 source("estilos/figuras.R")
+source("estilos/ampliacion.R")
 
 # Hasta la sección de themes se muestran los valores predeterminados de ggplot2
 theme_set(theme_gray(base_size = 9.5, base_family = letra))
@@ -30,17 +31,18 @@ A lo largo del capítulo, nos centraremos en varios aspectos clave que forman pa
 
 -   **La manipulación de datos con dplyr**, donde descubriremos cómo filtrar, seleccionar, agrupar y transformar datos con funciones diseñadas para ser intuitivas y fáciles de combinar.
 
--   **La creación de visualizaciones con ggplot2**, donde aprenderemos a generar gráficos apropiados que no solo nos ayuden a explorar nuestros datos, sino que también comunican hallazgos de manera visual.
+-   **La creación de visualizaciones con ggplot2**, donde aprenderemos a generar gráficos apropiados que no solo nos ayuden a explorar nuestros datos, sino que también comuniquen hallazgos de manera visual.
 
 Este capítulo es extenso, ya que cubre una amplia gama de conceptos fundamentales que se usarán a lo largo del resto del libro. Sin embargo, cada sección está diseñada para ser progresiva, conectando cada paso con el siguiente. Te animo a avanzar paso a paso, ya que cada etapa es clave para poder entender el resto del contenido teórico del libro.
 
 ## Data.frames
 
-Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
+Cuando recolectamos o hacemos uso de conjuntos de datos, estos suelen estar almacenados en **estructuras tabulares**, lo que facilita su comprensión y análisis. Una **estructura tabular** se refiere a una organización de los datos donde cada columna representa una **variable** (es decir, una característica o atributo que estamos observando), y cada fila corresponde a una **observación** (un registro individual de los datos, como un caso o instancia). A los datos que siguen esta organización se les llama **datos ordenados** (*tidy data*) [@wickham2014tidy]. En R, la forma más común de trabajar con este tipo de estructuras es a través de **objetos denominados** `data.frames`.
 
 ```{r}
 #| label: fig-observacion-ciudades
 #| fig-cap: "Observación y variable en un conjunto de datos de tres ciudades"
+#| fig-alt: 'Tabla de seis personas de Lima, Bogotá y Santiago con edad y horas en transporte público. Una fila está señalada como observación y la columna de horas, como variable.'
 #| fig-asp: 0.46
 #| echo: false
 fig_observacion("Ciudad", c("Lima", "Bogotá", "Lima", "Santiago", "Bogotá", "Lima"))
@@ -48,9 +50,10 @@ fig_observacion("Ciudad", c("Lima", "Bogotá", "Lima", "Santiago", "Bogotá", "L
 
 Recuerda que, en el capítulo anterior, cuando exploramos los tipos de objetos en R, vimos que, a diferencia de una matriz (que también tiene una forma tabular pero almacena datos de un solo tipo), un `data.frame` permite que cada columna contenga datos de diferentes tipos. Esto significa que podemos trabajar simultáneamente con variables numéricas, categóricas o lógicas dentro de una misma estructura.
 
-Imaginemos que queremos crear un conjunto de datos con tres variables:\
-- **Edad**: numérica, que representa la edad de los encuestados.\
-- **Género**: categórica, con valores como "Masculino" y "Femenino".\
+Imaginemos que queremos crear un conjunto de datos con tres variables:
+
+- **Edad**: numérica, que representa la edad de los encuestados.
+- **Género**: categórica, con valores como "Masculino" y "Femenino".
 - **Medio de comunicación preferido**: categórica, con valores como "Televisión", "Radio", "Internet" y "Prensa Escrita".
 
 Podemos construir este `data.frame` en R utilizando vectores para cada variable y luego combinándolos:
@@ -69,7 +72,7 @@ encuesta = data.frame(Edad = edad,
                        Medio_de_comunicación_preferido = medio_comunicacion)
 ```
 
-El resultado es una tabla que muestra la edad, el género y medio de comunicación preferidos de los encuestados, estructurados en filas y columnas.
+El resultado es una tabla que muestra la edad, el género y medio de comunicación preferido de los encuestados, estructurados en filas y columnas.
 
 ```{r}
 encuesta
@@ -86,6 +89,7 @@ Para observar el data.frame de manera visual, podemos localizar su nombre en el 
 ```{r}
 #| label: fig-abrir-dataframe
 #| fig-cap: "Ícono de tabla del panel Entorno (Environment) de RStudio y vista del data frame"
+#| fig-alt: 'Panel Entorno con el data frame encuesta, de 5 observaciones y 3 variables. Al pulsar el ícono de tabla se abre con sus filas y columnas.'
 #| fig-asp: 0.47
 #| echo: false
 celdas <- encuesta
@@ -127,6 +131,7 @@ Algunas características del tidyverse:
 ```{r}
 #| label: fig-flujo-tidyverse
 #| fig-cap: "Flujo de trabajo con los paquetes del tidyverse"
+#| fig-alt: 'Etapas en orden: importación, limpieza, análisis y comunicación. Dentro del análisis, la transformación, la visualización y el modelado forman un ciclo. Cada etapa indica sus paquetes.'
 #| fig-asp: 0.52
 #| echo: false
 lienzo(5.2) +
@@ -146,19 +151,19 @@ lienzo(5.2) +
   flecha(7.8, 2.4, 8.14, 2.4)
 ```
 
-El esquema ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
+El esquema, adaptado del que proponen @wickham2023r4ds, ilustra el flujo de trabajo típico al analizar datos usando los paquetes del **tidyverse**. Recuerda que debemos seguir un orden, pues esto asegura que podamos manejar nuestros datos de manera **coherente**, **reproducible** y **eficiente**.
 
 El flujo de trabajo incluye las siguientes etapas principales:
 
 ## Importación y resumen
 
-El primer paso en el flujo de trabajo es **importar los datos desde fuentes externas** al entorno de R. En las ciencias sociales, los investigadores suelen trabajar con bases de datos provenientes de encuestas, experimentos o datos recolectados en plataformas como hojas de cálculo de Excel, herramientas de encuestas en línea o programas de análisis estadístico como SPSS o Stata. Aunque R incluye funciones base (viene por defecto y no necesitan cargar algún paquete) para la importación de datos, como `read.csv()`, en este capítulo nos enfocaremos en los paquetes especializados como **`readr`**, **`readxl`** y **`haven`**, que son más actuales y generan **`tibbles`**, una versión mejorada de los `data.frames`.
+El primer paso en el flujo de trabajo es **importar los datos desde fuentes externas** al entorno de R. En las ciencias sociales, los investigadores suelen trabajar con bases de datos provenientes de encuestas, experimentos o datos recolectados en plataformas como hojas de cálculo de Excel, herramientas de encuestas en línea o programas de análisis estadístico como SPSS o Stata. Aunque R incluye funciones base (vienen por defecto y no necesitan cargar algún paquete) para la importación de datos, como `read.csv()`, en este capítulo nos enfocaremos en los paquetes especializados como **`readr`**, **`readxl`** y **`haven`**, que son más actuales y generan **`tibbles`**, una versión mejorada de los `data.frames`.
 
-Un ejemplo interesante es el caso de la **Encuesta Nacional de Hogares (Enaho)**, cuyos datos son publicados por las instituciones encargadas en diferentes formatos: **CSV**, **Stata (.dta)** y **SPSS (.sav)**. Esto demuestra cómo una misma base de datos puede estar disponible en múltiples formatos para adaptarse a las herramientas utilizadas por distintos analistas. Por ejemplo, un investigador que utiliza Excel podría optar por trabajar con el formato CSV, mientras que alguien que trabaja con Stata o SPSS puede preferir los archivos nativos de esos programas.
+Un ejemplo interesante es el caso de la **Encuesta Nacional de Hogares (Enaho)**, cuyos datos publica el Instituto Nacional de Estadística e Informática (INEI) en diferentes formatos: **CSV**, **Stata (.dta)** y **SPSS (.sav)**. Esto demuestra cómo una misma base de datos puede estar disponible en múltiples formatos para adaptarse a las herramientas utilizadas por distintos analistas. Por ejemplo, un investigador que utiliza Excel podría optar por trabajar con el formato CSV, mientras que alguien que trabaja con Stata o SPSS puede preferir los archivos nativos de esos programas.
 
 ### Importación
 
-Los archivos que utilizaremos a lo largo de este libro están disponibles en la **carpeta de archivos del libro**, la cual se recomienda descargar y guardar en una **carpeta de trabajo** en tu computadora. Para seguir los ejemplos en este capítulo, asegúrate de tener los archivos en tu carpeta de trabajo y configurar tu directorio de trabajo, como vimos en el capítulo 2. Los datos están dentro de una subcarpeta llamada `datos`, por eso verás rutas como `"datos/encuesta.csv"`.
+Los archivos que utilizaremos a lo largo de este libro están disponibles en la **carpeta de archivos del libro**, la cual se recomienda descargar y guardar en una **carpeta de trabajo** en tu computadora. Para seguir los ejemplos en este capítulo, asegúrate de tener los archivos en tu carpeta de trabajo y configurar tu directorio de trabajo, como vimos en el capítulo 2. Salvo `gapminder.csv` y `taiwan_casas.csv`, las bases de la carpeta contienen datos simulados que preparé para los ejemplos, así que sus resultados no describen a una población real. Los datos están dentro de una subcarpeta llamada `datos`, por eso verás rutas como `"datos/encuesta.csv"`.
 
 El formato **CSV** (Comma-Separated Values) es uno de los más utilizados debido a su simplicidad y compatibilidad. Cada fila en un archivo CSV representa una observación, y los valores dentro de cada fila están separados por comas.
 
@@ -174,12 +179,13 @@ ID,Edad,Género,Ingreso
 ```{r}
 #| label: fig-csv
 #| fig-cap: "Las comas de un archivo CSV separan las columnas"
+#| fig-alt: 'Texto de un archivo CSV junto a la tabla que produce. Cada coma corresponde a una separación entre dos columnas.'
 #| fig-asp: 0.24
 #| echo: false
 fig_csv()
 ```
 
-El paquete **`readr`** es parte del tidyverse y está diseñado para leer archivos CSV.
+El paquete **`readr`** [@readr] es parte del tidyverse y está diseñado para leer archivos CSV.
 
 ```{r}
 # Cargamos el paquete readr
@@ -248,7 +254,7 @@ encuesta_spss
 
 Una vez que hemos importado los datos a R, es fundamental conocer su estructura y contenido antes de proceder con el análisis. Para ello, podemos utilizar una variedad de **funciones resumen** que nos permiten explorar el tibble y obtener información importante sobre las variables y los datos contenidos allí.
 
-**`str()`** es una función base que describe la estructura del objeto, incluyendo el número de observaciones, las variables y sus tipos. Es muy parecida a `glimpse()` con la diferencia que es una función base y por lo tanto no depende del ecosistema tidyverse.
+**`str()`** es una función base que describe la estructura del objeto, incluyendo el número de observaciones, las variables y sus tipos. Es muy parecida a `glimpse()` con la diferencia de que es una función base y por lo tanto no depende del ecosistema tidyverse.
 
 ```{r}
 # Información estructural básica del tibble
@@ -264,14 +270,14 @@ library(tibble)
 glimpse(encuesta_csv)
 ```
 
-**`summary()`** proporciona estadísticas descriptivas básicas para cada columna, como mínimos, máximos, medias y medianas. En las columnas de texto solo indica cuántos valores hay y su tipo. Para que cuente cuántas veces aparece cada categoría, la columna debe ser un factor. De especial utilidad para el próximo capítulo.
+**`summary()`** proporciona estadísticas descriptivas básicas para cada columna, como mínimos, máximos, medias y medianas. En las columnas de texto solo indica cuántos valores hay y su tipo. Para que cuente cuántas veces aparece cada categoría, la columna debe ser un factor. Es de especial utilidad para el próximo capítulo.
 
 ```{r}
 # Resumen estadístico de las variables
 summary(encuesta_csv)
 ```
 
-**`head()`** muestra las primeras filas del tibble, permitiendo observar una muestra inicial de los datos. Puedes indicar cuanto valores deseas que devuelva especificando el segundo argumento, por defecto son seis.
+**`head()`** muestra las primeras filas del tibble, permitiendo observar una muestra inicial de los datos. Puedes indicar cuántos valores deseas que devuelva especificando el segundo argumento, por defecto son seis.
 
 ```{r}
 # Visualizamos las primeras seis filas
@@ -312,6 +318,7 @@ colnames(encuesta_csv)
 ```{r}
 #| label: fig-funciones-resumen
 #| fig-cap: "Partes de una tabla que muestran `head()`, `tail()` y `dim()`"
+#| fig-alt: 'Tabla de 8 filas y 3 columnas. head(datos, 2) muestra las dos primeras filas, tail(datos, 2) las dos últimas y dim(datos) el número de filas y columnas.'
 #| fig-asp: 0.425
 #| echo: false
 fig_funciones_resumen()
@@ -321,11 +328,12 @@ Perfecto, ya tenemos el primer paso cubierto. Manos a la obra.
 
 ## Limpieza
 
-Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listo para ser transformado o analizado.
+Una vez que hemos importado los datos, el siguiente paso es **limpiarlos**. Este proceso consiste en identificar y corregir problemas comunes como valores faltantes, nombres de columnas inconsistentes, duplicados y tipos de datos incorrectos. La limpieza asegura que los datos estén en un estado coherente y listos para ser transformado o analizado.
 
 ```{r}
 #| label: fig-limpieza
 #| fig-cap: "Problemas frecuentes en una base y su corrección"
+#| fig-alt: 'Base original con nombres de columnas inconsistentes, un ingreso escrito con letras, una fila duplicada y una edad vacía. En la base limpia los nombres son uniformes, el ingreso es un número, no hay duplicados y la edad figura como NA.'
 #| fig-asp: 0.6
 #| echo: false
 # Las celdas con problemas van en rosa y las corregidas, en verde
@@ -363,6 +371,7 @@ encuesta_excel
 ```{r}
 #| label: fig-na-cero
 #| fig-cap: "Promedio del ingreso con un valor perdido y con un cero (datos de ejemplo)"
+#| fig-alt: 'Ingresos de Ana, 1500, y Rosa, 2500. Si el de Luis es un valor perdido, la media es 2000. Si se registra como 0, la media baja a 1333.'
 #| fig-asp: 0.43
 #| echo: false
 fig_na_cero()
@@ -415,7 +424,7 @@ encuesta_sin_na
 
 Aunque eliminar valores faltantes puede ser un enfoque válido en algunos casos, no siempre es ideal. Si eliminamos demasiadas filas, podemos perder una cantidad significativa de información. La alternativa es **imputar** los valores faltantes, es decir, reemplazarlos con un valor estimado. La forma más simple usa el **promedio** en las variables numéricas y la **moda**, el valor más frecuente, en las categóricas.
 
-Pero, ¿cuál de las dos opciones conviene? Depende de por qué faltan los datos. Si se perdieron por azar, por ejemplo porque se dañaron algunos cuestionarios, las personas que quedan se parecen a las que faltan, y eliminar unas pocas filas casi no cambia los resultados. Si las personas con ingresos altos prefieren no declararlos, las respuestas disponibles provienen sobre todo de quienes ganan menos. El promedio calculado será más bajo que el real, y ese problema continúa tanto si eliminamos las filas como si las completamos con ese mismo promedio.
+Pero, ¿cuál de las dos opciones conviene? Depende de por qué faltan los datos [@rubin1976missing]. Si se perdieron por azar, por ejemplo porque se dañaron algunos cuestionarios, las personas que quedan se parecen a las que faltan, y eliminar unas pocas filas casi no cambia los resultados. Si las personas con ingresos altos prefieren no declararlos, las respuestas disponibles provienen sobre todo de quienes ganan menos. El promedio calculado será más bajo que el real, y ese problema continúa tanto si eliminamos las filas como si las completamos con ese mismo promedio.
 
 Reemplazar por el promedio tiene además otra consecuencia. Veámosla con los ingresos de siete personas, dos de las cuales no respondieron. La función `replace_na()` de **tidyr** reemplaza los `NA` por el valor que le indiquemos:
 
@@ -441,9 +450,9 @@ Cuando faltan sobre todo los ingresos altos, la media obtenida es de 2118 soles 
 
 La tercera opción, *Regresión*, estima cada ingreso a partir de los años de educación, con una técnica que veremos en el capítulo 8. Con los datos iniciales la media sube a 2296, así que corrige solo una parte. **Lo que conviene hacer depende del motivo por el que faltan los datos**, y en una encuesta real ese motivo no se conoce con seguridad.
 
-Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la **imputación múltiple** del paquete `mice`, que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.
+Antes de decidir, cuenta cuántos valores faltan y compara a quienes respondieron con quienes no lo hicieron. Haremos esa revisión en la práctica al final del capítulo. Cualquiera que sea tu decisión, indícala junto a los resultados. Cuando faltan muchos datos existen métodos más adecuados, como la **imputación múltiple** del paquete `mice` [@vanbuuren2011mice], que estima cada valor a partir de las demás variables y toma en cuenta la incertidumbre de esa estimación.
 
-Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar que posible problemas tiene antes de seguir adelante.
+Para las siguientes técnicas de limpieza utilizaremos el conjunto de datos `encuesta_problematica`. Te animo a que puedas identificar qué posibles problemas tiene antes de seguir adelante.
 
 ```{r}
 datos_problema = read.csv('datos/encuesta_problematica.csv')
@@ -463,7 +472,7 @@ Primero, identificamos los nombres originales del conjunto de datos utilizando l
 colnames(datos_problema)
 ```
 
-Para resolver esto, utilizamos la función **`clean_names()`** del paquete **janitor**. Esta función transforma automáticamente los nombres de las columnas en un formato limpio y consistente:
+Para resolver esto, utilizamos la función **`clean_names()`** del paquete **janitor** [@janitor]. Esta función transforma automáticamente los nombres de las columnas en un formato limpio y consistente:
 
 ```{r}
 # Cargar el paquete janitor
@@ -497,9 +506,9 @@ Mostramos
 datos_problema
 ```
 
-Para los siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjunto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años.
+Para los siguientes pasos vamos a utilizar como ejemplo el conjunto de datos **gapminder**. Este conjunto de datos contiene información sobre indicadores socioeconómicos de varios países a lo largo del tiempo. Incluye variables como la esperanza de vida (`lifeExp`), el PIB per cápita (`gdpPercap`) y la población a través de los años. Es un extracto de los datos de la fundación Gapminder, preparado por Jennifer Bryan para el paquete de R del mismo nombre [@gapminder].
 
-Puedes descargar el conjunto de datos desde la Datáfora o en el siguiente enlace y guardarlo en tu carpeta de trabajo: [gapminder.csv](https://github.com/kirenz/datasets/blob/master/gapminder.csv).
+Puedes descargar el conjunto de datos desde la Datáfora o en el siguiente enlace y guardarlo en tu carpeta de trabajo: [gapminder.csv](https://github.com/gonzaloalmendariz/rparaelanalisisdedatos/blob/main/datos/gapminder.csv).
 
 Dado que el archivo está en formato `.csv` (valores separados por comas), utilizaremos la función `read_csv()` del paquete `readr`, que forma parte del tidyverse, para leer los datos:
 
@@ -513,7 +522,7 @@ gapminder = read_csv('datos/gapminder.csv')
 head(gapminder)
 ```
 
-Otra opción es instalar y cargar el paquete llamado `gapminder` [@gapminder], que contiene el mismo conjunto de datos:
+Otra opción es instalar y cargar el paquete llamado `gapminder`, que contiene el mismo conjunto de datos:
 
 ```{r}
 # Cargar el paquete
@@ -544,6 +553,7 @@ Para poder realizar múltiples acciones en secuencia conectando cada acción con
 ```{r}
 #| label: fig-pipe
 #| fig-cap: "Paso de los datos de una función a la siguiente con el operador pipe"
+#| fig-alt: 'La base gapminder, de 1704 filas, pasa a filter(), que deja las 142 del año 2007, y luego a arrange(), que las ordena.'
 #| fig-asp: 0.3
 #| echo: false
 lienzo(3) +
@@ -576,7 +586,7 @@ Para empezar a trabajar con `dplyr` recuerda primero cargarlo:
 library(dplyr)
 ```
 
-A continuación, verás que muchas de las funciones terminan con un comando `head()` , esto es únicamente para evitar mostrar todos los datos del data.frame por motivos puramente estéticos del libro.
+A continuación, verás que muchas de las funciones terminan con un comando `head()`, esto es únicamente para evitar mostrar todos los datos del data.frame por motivos puramente estéticos del libro.
 
 ### Funciones principales
 
@@ -587,6 +597,7 @@ La función `filter()` nos ayuda a filtrar filas bajo una condición.
 ```{r}
 #| label: fig-filter
 #| fig-cap: "Filas que conserva filter()"
+#| fig-alt: 'Tabla de cuatro filas con datos de Chile y Perú en 2002 y 2007. Después de filtrar por el año 2007 quedan dos filas.'
 #| fig-asp: 0.33
 #| echo: false
 # Cuatro filas de gapminder para ilustrar los verbos de dplyr
@@ -603,7 +614,7 @@ fig_verbo("filter(year == 2007)", mini, mini[del_2007, ], anchos_mini, anchos_mi
           apagadas = por_filas(!del_2007, 3))
 ```
 
-Utilizando el operador pipe (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición sera que la variable `year` sea igual a 2007.
+Utilizando el operador pipe (`%>%`) vamos a filtrar nuestros datos únicamente para aquellos que sean del 2007. Para ello nuestra condición será que la variable `year` sea igual a 2007.
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -656,6 +667,7 @@ Utilizamos la función `select()` para filtrar por las columnas que son de nuest
 ```{r}
 #| label: fig-select
 #| fig-cap: "Columnas que conserva select()"
+#| fig-alt: 'Tabla con país, año y esperanza de vida. Después de la selección quedan las mismas filas con solo dos columnas: país y esperanza de vida.'
 #| fig-asp: 0.33
 #| echo: false
 fig_verbo("select(country, lifeExp)", mini, mini[c("country", "lifeExp")], anchos_mini, anchos_mini[c(1, 3)],
@@ -682,6 +694,7 @@ Utilizamos la función `arrange()` para poder ordenar las observaciones (filas) 
 ```{r}
 #| label: fig-arrange
 #| fig-cap: "Filas ordenadas con arrange(), de menor a mayor esperanza de vida"
+#| fig-alt: 'Cuatro filas de Chile y Perú antes y después de ordenarlas por esperanza de vida, de 69.9 a 78.6 años.'
 #| fig-asp: 0.33
 #| echo: false
 tonos <- c("#F6E7ED", "#E9C3D1", "#D797B0", "#C4708F")
@@ -701,7 +714,7 @@ gapminder %>%
   head(5)
 ```
 
-Si lo queremos de mayor a menor solo debemos que envolverlo en otra función llamada `desc()`
+Si lo queremos de mayor a menor solo debemos envolverlo en otra función llamada `desc()`
 
 ```{r}
 # Tomamos el conjunto de datos gapminder
@@ -727,11 +740,12 @@ gapminder %>%
 
 **Mutate()**
 
-Usamos la función `mutate()` para modificar columna existentes o crear nuevas.
+Usamos la función `mutate()` para modificar columnas existentes o crear nuevas.
 
 ```{r}
 #| label: fig-mutate
 #| fig-cap: "Columna nueva creada con mutate()"
+#| fig-alt: 'Tabla con la esperanza de vida en años. A la derecha, la misma tabla con una columna nueva que la expresa en meses.'
 #| fig-asp: 0.33
 #| echo: false
 nueva <- transform(mini, meses = round(as.numeric(lifeExp) * 12))
@@ -796,6 +810,7 @@ Cuando queremos obtener estadísticas resumidas de una o más variables (por eje
 ```{r}
 #| label: fig-summarise
 #| fig-cap: "Varias filas resumidas en una con summarise()"
+#| fig-alt: 'Los cuatro valores de esperanza de vida de una tabla se resumen en una sola fila con su media, 74.5.'
 #| fig-asp: 0.33
 #| echo: false
 fig_verbo("summarise(media = mean(lifeExp))", mini,
@@ -854,6 +869,7 @@ La función `group_by` le dice a dplyr que realice las operaciones por grupos en
 ```{r}
 #| label: fig-group-by
 #| fig-cap: "Un resumen por cada año con group_by() y summarise()"
+#| fig-alt: 'Una tabla se separa en dos grupos según el año. Cada grupo se resume en una fila: 73.9 de media en 2002 y 75.0 en 2007.'
 #| fig-asp: 0.41
 #| echo: false
 por_anio <- aggregate(as.numeric(lifeExp) ~ year, mini, mean)
@@ -874,7 +890,155 @@ gapminder %>%
   summarise(espvida_media = mean(lifeExp), popTotal = sum(pop))
 ```
 
-Y listo! El nuevo `data.frame` ahora muestra los datos para cada año en que se tomaron los datos.
+¡Y listo! El nuevo `data.frame` ahora muestra los datos para cada año en que se tomaron los datos.
+
+### Unión de tablas
+
+Hasta ahora toda la información estaba en una sola tabla. En la práctica suele venir repartida: las respuestas de una encuesta están en un archivo y las características de cada distrito, en otro. Para analizarlas juntas hay que unirlas a partir de una columna que ambas compartan, llamada **llave**.
+
+Creemos dos tablas pequeñas. La primera tiene a cinco personas encuestadas y la segunda, la zona de Lima en la que está cada distrito:
+
+```{r}
+personas_encuestadas = data.frame(
+  persona = 1:5,
+  distrito = c("Ate", "Comas", "Ate", "Lince", "Rímac"),
+  satisfaccion = c(3, 4, 2, 5, 3)
+)
+
+distritos = data.frame(
+  distrito = c("Ate", "Comas", "Lince"),
+  zona = c("Este", "Norte", "Centro")
+)
+```
+
+La función `left_join()` conserva todas las filas de la primera tabla y les agrega las columnas de la segunda. Su nombre en inglés se refiere a la tabla de la izquierda, la primera que se escribe:
+
+```{r}
+personas_encuestadas %>%
+  left_join(distritos, by = "distrito")
+```
+
+Cada persona recibe la zona de su distrito. Ate aparece dos veces en la primera tabla, y en ambas filas se copia "Este". Rímac no está en la segunda tabla, así que su zona queda como `NA`.
+
+```{r}
+#| label: fig-left-join
+#| fig-cap: "Unión con left_join(): cada fila de la primera tabla busca su distrito en la segunda"
+#| fig-alt: 'Tabla de cinco personas unida a una tabla de tres distritos. Las dos filas de Ate reciben la zona Este y la fila de Rímac queda con NA porque no está en la segunda tabla.'
+#| fig-asp: 0.46
+#| echo: false
+fig_left_join()
+```
+
+Existen otras funciones de la misma familia, y se diferencian en las filas que conservan:
+
+| Función | Filas que conserva |
+|----------------|-------------------------------------------------------|
+| `left_join()` | Todas las de la primera tabla |
+| `inner_join()` | Solo las que tienen pareja en ambas tablas |
+| `full_join()` | Todas las de ambas tablas |
+| `anti_join()` | Las de la primera tabla que no tienen pareja en la segunda |
+
+: Funciones de `dplyr` para unir tablas {#tbl-uniones}
+
+`anti_join()` no agrega columnas. Sirve para revisar qué filas se quedarán sin datos, y conviene usarla antes de cualquier unión:
+
+```{r}
+personas_encuestadas %>%
+  anti_join(distritos, by = "distrito")
+```
+
+A veces la pareja existe, pero está escrita de otra manera. Para R, "Rimac", "rímac" y "Rímac " (con un espacio al final) son textos distintos de "Rímac". Por eso, cuando existe un código oficial, como el `ubigeo` de los distritos peruanos, es preferible usarlo como llave.
+
+El otro problema frecuente es que la llave se repita en la segunda tabla. Agreguemos a Ate por segunda vez, con otra zona:
+
+```{r}
+distritos_repetidos = data.frame(
+  distrito = c("Ate", "Ate", "Comas", "Lince"),
+  zona = c("Este", "Lima Este", "Norte", "Centro")
+)
+
+personas_encuestadas %>%
+  left_join(distritos_repetidos, by = "distrito",
+            relationship = "many-to-many") %>%
+  nrow()
+```
+
+Ahora hay siete filas y eran cinco personas: quienes viven en Ate se duplicaron, y cualquier promedio que calculemos los contará dos veces. Escribimos `relationship = "many-to-many"` para que R haga la unión sin avisar. Si no lo pones, `dplyr` muestra una advertencia que no debes pasar por alto. **Después de una unión, comprueba que el número de filas sea el que esperabas.**
+
+La siguiente simulación une las mismas personas con una tabla de distritos que incluye también a Surco, donde no vive ninguna de ellas. Cambia la función y observa qué filas quedan. Después prueba con Ate dos veces y con Rímac escrito sin tilde.
+
+{{< datafora union-tablas >}}
+
+Con `left_join()`, la persona de Rímac se conserva y el promedio de satisfacción es 3.40. Con `inner_join()` desaparece y el promedio sube a 3.50, y con Ate repetido baja a 3.14. En ninguno de los casos cambió lo que respondieron las personas, solo las filas que entraron en el cálculo.
+
+### Datos personales
+
+La unión de tablas tiene una consecuencia que debes conocer antes de compartir una base. Una organización encuesta a cinco vecinos sobre su salud y, para proteger su identidad, borra los nombres:
+
+```{r}
+encuesta_salud = data.frame(
+  distrito = c("Lince", "Lince", "Rímac", "Rímac", "Ate"),
+  sexo = c("Mujer", "Hombre", "Mujer", "Mujer", "Hombre"),
+  nacimiento = c("1958-03-14", "1990-07-02", "1985-11-23", 
+                 "1985-04-09", "1972-01-30"),
+  diagnostico = c("Diabetes", "Ninguno", "Depresión", 
+                  "Ninguno", "Hipertensión")
+)
+```
+
+¿Es anónima? Supongamos que alguien tiene la lista de socios de un club, con datos que cualquiera entregaría al inscribirse:
+
+```{r}
+socios = data.frame(
+  nombre = c("Rosa Quispe", "Luis Torres", "Carmen Rojas"),
+  distrito = c("Lince", "Ate", "Rímac"),
+  sexo = c("Mujer", "Hombre", "Mujer"),
+  nacimiento = c("1958-03-14", "1972-01-30", "1985-11-23")
+)
+
+socios %>% 
+  inner_join(encuesta_salud, 
+             by = c("distrito", "sexo", "nacimiento")) %>% 
+  select(nombre, diagnostico)
+```
+
+Con una sola unión sabemos el diagnóstico de tres personas. Ninguna columna de la encuesta decía quiénes eran, pero **el distrito, el sexo y la fecha de nacimiento juntos bastaron para identificarlas**.
+
+Esto ocurrió con datos reales. La investigadora Latanya Sweeney compró por 20 dólares el registro de votantes de una ciudad de Estados Unidos y lo comparó con una base de atenciones médicas que se consideraba anónima. En ella encontró el historial del gobernador de Massachusetts: era el único hombre de su código postal nacido en esa fecha [@sweeney2002kanonymity]. Un cálculo posterior estimó que el 63% de la población de ese país se puede identificar con el código postal, el sexo y la fecha de nacimiento [@golle2006uniqueness].
+
+**Revisión de una base antes de compartirla**
+
+Sweeney propuso una comprobación sencilla: contar cuántas personas comparten cada combinación de características. Si hay combinaciones con una sola persona, esa persona se puede reconocer:
+
+```{r}
+encuesta_salud %>% 
+  count(distrito, sexo, nacimiento)
+```
+
+Las cinco combinaciones son únicas. Para protegerlas se reduce el detalle. Cambiemos la fecha por un grupo de edad y quitemos el distrito y el sexo:
+
+```{r}
+encuesta_protegida = encuesta_salud %>% 
+  mutate(grupo = ifelse(nacimiento < "1980-01-01", 
+                        "Nacidos antes de 1980", 
+                        "Nacidos desde 1980")) %>% 
+  select(grupo, diagnostico)
+
+encuesta_protegida %>% 
+  count(grupo)
+```
+
+Ahora cada combinación reúne a dos o más personas. En una base real se busca un número mayor y se revisa además que no todas las personas de un grupo tengan la misma respuesta, porque en ese caso bastaría saber que alguien pertenece al grupo para conocerla. Siempre se pierde algo de información, y **hay que decidir qué detalle necesita el análisis y cuál se puede quitar**.
+
+**Obligaciones de quien recoge datos**
+
+En el Perú, la Ley de Protección de Datos Personales y su reglamento establecen que, salvo excepciones, la persona debe dar su consentimiento de manera libre, previa, expresa e informada [@peru2024reglamento]. Al encuestarla hay que decirle quién es responsable de los datos, para qué se usarán y cuánto tiempo se conservarán. Algunos datos, como los de salud, tienen una protección mayor. Otros países de la región tienen leyes parecidas, así que consulta la del tuyo antes de empezar.
+
+En el trabajo diario ayudan tres costumbres:
+
+-   Recoger solo los datos que el estudio necesita. Si basta con la edad, no pidas la fecha de nacimiento.
+-   Guardar los nombres y los teléfonos en un archivo separado, con un código que permita unirlos cuando haga falta.
+-   No subir la base original a una carpeta compartida ni a un servicio en línea sin saber quién puede verla.
 
 ### Ejemplo integrado con dplyr
 
@@ -901,6 +1065,8 @@ gapminder %>%
 # Ordenamos los resultados por esperanza de vida media en orden descendente
   arrange(desc(espvida_media))  
 ```
+
+Ten en cuenta que esta media da el mismo peso a cada país, tenga pocos o muchos habitantes. Es el promedio de los países de cada continente, no el de sus habitantes.
 
 **Crear una nueva columna con el PIB total (PIB per cápita \* población) y filtrar los países con un PIB total mayor a 1 billón en 2007**
 
@@ -987,7 +1153,7 @@ library(ggplot2)
 
 ### Fundamentos de ggplot2
 
-La creación de gráficos con `ggplot2` se basa en la gramática de los gráficos (Grammar of Graphics). Esta gramática define una serie de componentes que forman parte de un gráfico:
+La creación de gráficos con `ggplot2` se basa en la gramática de los gráficos (Grammar of Graphics) [@wickham2010layered]. Esta gramática define una serie de componentes que forman parte de un gráfico:
 
 1.  **Datos**: El conjunto de datos que queremos visualizar.
 2.  **Estética**: La asignación de variables a aspectos visuales del gráfico, como posición, color, tamaño, etc.
@@ -1002,6 +1168,7 @@ Piensa en cada uno de ellos como una capa que va encima. Para construir un gráf
 ```{r}
 #| label: fig-capas-ggplot
 #| fig-cap: "Capas de un gráfico de ggplot2 y lo que aporta cada una"
+#| fig-alt: 'Siete capas superpuestas con su función. De abajo arriba: datos, estética, geometría, facetas, estadísticas, coordenadas y tema.'
 #| fig-asp: 0.73
 #| echo: false
 fig_capas()
@@ -1014,15 +1181,17 @@ Empezamos agregando la primera capa, los datos. Para comenzar, creamos la base d
 ```{r}
 #| label: fig-capa-datos
 #| fig-cap: "Primera capa: los datos"
+#| fig-alt: 'Panel gris vacío, sin ejes ni puntos.'
 #| fig-asp: 0.3
 ggplot(gapminder)
 ```
 
-Como ves, los datos por si solos únicamente nos dan un recuadro blanco, debemos añadir el resto de capas. Definimos las estéticas del gráfico con la función `aes()`, asignando el PIB per cápita al eje x (`gdpPercap`) y la esperanza de vida al eje y (`lifeExp`).
+Como ves, los datos por sí solos únicamente nos dan un recuadro blanco, debemos añadir el resto de capas. Definimos las estéticas del gráfico con la función `aes()`, asignando el PIB per cápita al eje x (`gdpPercap`) y la esperanza de vida al eje y (`lifeExp`).
 
 ```{r}
 #| label: fig-capa-aes
 #| fig-cap: "Segunda capa: la asignación de variables a los ejes"
+#| fig-alt: 'Panel vacío con los ejes: PIB per cápita en el horizontal y esperanza de vida en el vertical. Todavía no hay puntos.'
 #| fig-asp: 0.45
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp))
 ```
@@ -1032,6 +1201,7 @@ Ahora que R sabe qué datos vamos a utilizar y qué variables tomar como coorden
 ```{r}
 #| label: fig-capa-geom
 #| fig-cap: "Tercera capa: un punto por cada país y año"
+#| fig-alt: 'Gráfico de dispersión. La mayoría de los puntos se amontona a la izquierda, con PIB bajo, y la esperanza de vida sube con rapidez y luego se aplana.'
 #| fig-asp: 0.5
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp)) +
   geom_point()
@@ -1046,6 +1216,7 @@ Usamos `scale_x_log10()` para transformar el eje x a una escala logarítmica.
 ```{r}
 #| label: fig-capa-escala
 #| fig-cap: "Eje horizontal en escala logarítmica"
+#| fig-alt: 'El mismo gráfico con el PIB en escala logarítmica. Los puntos se reparten por todo el ancho y forman una nube ascendente.'
 #| fig-asp: 0.5
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp)) +
   geom_point() +
@@ -1059,6 +1230,7 @@ También podemos añadir otros elementos estéticos para mejorar la visualizaci�
 ```{r}
 #| label: fig-capa-color
 #| fig-cap: "Color de los puntos según el continente"
+#| fig-alt: 'Los puntos tienen un color según el continente. Los de África se concentran abajo a la izquierda y los de Europa, arriba a la derecha.'
 ggplot(gapminder, aes(x = gdpPercap, 
                       y = lifeExp, 
                       color = continent)) +
@@ -1068,13 +1240,14 @@ ggplot(gapminder, aes(x = gdpPercap,
 
 Te animo a que sigas intentando identificar patrones importantes. Por ejemplo, ¿dónde se encuentran los puntos asociados a determinados continentes? ¿Existe alguna relación entre el continente y las otras dos variables?
 
-Este gráfico ya es de por si sumamente útil pero si deseamos poder comunicarlo cada uno de los elementos deben estar debidamente nombrados. Para ello, es importante añadir etiquetas y títulos para mejorar la interpretación del gráfico. Esto lo podemos hacer agregando una capa más con la función `labs()` y usando como argumentos `title`, `x`, `y` y `color`.
+Este gráfico ya es de por sí sumamente útil, pero si deseamos poder comunicarlo, cada uno de los elementos deben estar debidamente nombrados. Para ello, es importante añadir etiquetas y títulos para mejorar la interpretación del gráfico. Esto lo podemos hacer agregando una capa más con la función `labs()` y usando como argumentos `title`, `x`, `y` y `color`.
 
 Usamos `labs()` para añadir un título y etiquetas a los ejes.
 
 ```{r}
 #| label: fig-capa-labs
 #| fig-cap: "Título y etiquetas de los ejes y de la leyenda"
+#| fig-alt: 'El mismo gráfico con título en español y etiquetas que indican las variables y sus unidades.'
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   geom_point() +
   scale_x_log10() +
@@ -1091,6 +1264,7 @@ Usamos `facet_wrap(~ continent)` para dividir el gráfico en múltiples paneles,
 ```{r}
 #| label: fig-capa-facet
 #| fig-cap: "Un panel para cada continente"
+#| fig-alt: 'Cinco paneles, uno por continente, con los mismos ejes. En todos la esperanza de vida aumenta con el PIB. África tiene los valores más bajos y Oceanía, muy pocos puntos.'
 #| fig-asp: 0.68
 ggplot(gapminder, aes(x = gdpPercap, y = lifeExp, color = continent)) +
   geom_point() +
@@ -1126,6 +1300,7 @@ Ahora solo basta con llamarlo por su recién adquirido nombre
 ```{r}
 #| label: fig-grafico-objeto
 #| fig-cap: "Gráfico guardado como objeto"
+#| fig-alt: 'Gráfico de dispersión del PIB per cápita y la esperanza de vida, con color por continente, igual al de los pasos anteriores.'
 grafico
 ```
 
@@ -1139,20 +1314,21 @@ El `theme_minimal` es un tema limpio y sencillo, con un fondo blanco y líneas d
 El `theme_gray` es el tema predeterminado en `ggplot2`, con un fondo gris claro y líneas de cuadrícula blancas.
 
 
-El `theme_bw` es similar al `theme_gray`, pero utiliza un fondo blanco y es útil para presentaciones en blanco y negro.
+El `theme_bw` es similar al `theme_gray`, pero utiliza un fondo blanco y suele verse mejor en presentaciones con proyector.
 
 
-El `theme_classic` se asemeja los gráficos clásicos de R base, con un fondo blanco y ejes negros.
+El `theme_classic` se asemeja a los gráficos clásicos de R base, con un fondo blanco y ejes negros.
 
 
 El `theme_void` elimina todos los elementos no esenciales del gráfico, dejando solo los datos. Es útil para gráficos personalizados donde se desea agregar y tener control de cada cosa de forma manual.
 
 
-El `theme_dark` utiliza un fondo oscuro con líneas de cuadrícula claras.
+El `theme_dark` utiliza un fondo gris oscuro, con líneas de cuadrícula un poco más oscuras que el fondo.
 
 ```{r}
 #| label: fig-themes
 #| fig-cap: "El mismo gráfico con seis temas predeterminados"
+#| fig-alt: 'PIB per cápita y esperanza de vida con uno de los temas de ggplot2. Entre un tema y otro cambian el fondo, la cuadrícula y las líneas de los ejes.'
 #| fig-subcap:
 #|   - "theme_minimal()"
 #|   - "theme_gray()"
@@ -1183,6 +1359,12 @@ source("estilos/tema_libro.R")
 
 El archivo usa `theme_set()`, que define el tema de todos los gráficos siguientes. Si no lo cargas, el código funciona igual, pero verás el fondo gris predeterminado y otros colores.
 
+En la siguiente simulación puedes agregar o quitar cada componente y ver qué cambia en el gráfico y en el código. Usa solo los datos de 2007, con un punto por país.
+
+{{< datafora capas-ggplot >}}
+
+El color puede ir en dos lugares. Dentro de `aes()` representa una variable, como el continente. Fuera de `aes()` es un solo color para todos los puntos.
+
 ### Tipos de gráficos
 
 Así como existen diferentes tipos de variables, también hay diversos gráficos que se pueden utilizar para representarlas adecuadamente. A continuación, se presentan algunos de los gráficos más importantes y que se utilizarán en los próximos capítulos.
@@ -1190,6 +1372,7 @@ Así como existen diferentes tipos de variables, también hay diversos gráficos
 ```{r}
 #| label: fig-elegir-grafico
 #| fig-cap: "Gráfico según el tipo y la cantidad de variables"
+#| fig-alt: 'Cinco casos y su gráfico: barras para una variable categórica, histograma para una numérica, líneas para una variable en el tiempo, cajas para una numérica en varios grupos y dispersión para dos numéricas.'
 #| fig-asp: 0.44
 #| echo: false
 fig_elegir_grafico()
@@ -1204,6 +1387,7 @@ Para crear un gráfico de barras en R, podemos usar la función `geom_bar()`. Si
 ```{r}
 #| label: fig-barras-continente
 #| fig-cap: "Número de países por continente, 2007"
+#| fig-alt: 'Barras verticales con el número de países: África 52, Asia 33, Europa 30, América 25 y Oceanía 2.'
 #| fig-asp: 0.48
 # Cuenta simple: nos quedamos con un solo año para que cada país aparezca una vez
 gapminder %>% 
@@ -1244,6 +1428,7 @@ Luego, creamos el gráfico de barras especificando ambas coordenadas con `geom_c
 ```{r}
 #| label: fig-barras-reorder
 #| fig-cap: "Países con esperanza de vida mayor a 75 años por continente, 2007"
+#| fig-alt: 'Barras ordenadas de menor a mayor: África 1, Oceanía 2, Asia 9, América 10 y Europa 22 países.'
 #| fig-asp: 0.48
 # Podemos usar la función reorder() para ordenar de menor a mayor en el gráfico
 ggplot(datos, aes(x = reorder(continent, n), y = n)) +
@@ -1257,6 +1442,7 @@ Podemos invertir fácilmente el gráfico usando `coord_flip()`:
 ```{r}
 #| label: fig-barras-horizontales
 #| fig-cap: "Barras horizontales con `coord_flip()`"
+#| fig-alt: 'Las mismas barras en horizontal, con Europa arriba y África abajo.'
 #| fig-asp: 0.42
 ggplot(datos, aes(x = reorder(continent, n), y = n)) +
   geom_col(fill = "#A0134F") +
@@ -1272,6 +1458,7 @@ Un histograma es útil para visualizar la distribución de una variable numéric
 ```{r}
 #| label: fig-construir-histograma
 #| fig-cap: "Histograma de la edad de 20 personas (datos de ejemplo)"
+#| fig-alt: 'Veinte personas apiladas según su edad en intervalos de 5 años, entre 40 y 75. La altura de cada barra es el número de personas: 2, 3, 4, 5, 3, 2 y 1.'
 #| fig-asp: 0.475
 #| echo: false
 fig_construir_histograma()
@@ -1282,6 +1469,7 @@ Para crear un histograma en R, usamos la función `geom_histogram()`:
 ```{r}
 #| label: fig-histograma
 #| fig-cap: "Distribución de la esperanza de vida, 1952 a 2007"
+#| fig-alt: 'Histograma de la esperanza de vida. Tiene un pico alto cerca de los 70 años y otro más bajo alrededor de los 45.'
 #| fig-asp: 0.48
 ggplot(gapminder, aes(x = lifeExp)) +
   geom_histogram(binwidth = 5, fill = "#7486EE", color = "white") +
@@ -1306,6 +1494,7 @@ Otra ventaja de usar `dplyr` y `ggplot` juntos es que podemos unir ambos código
 ```{r}
 #| label: fig-lineas
 #| fig-cap: "Promedio de la esperanza de vida de los países, 1952 a 2007"
+#| fig-alt: 'Línea ascendente de la esperanza de vida promedio, de unos 49 años en 1952 a 67 en 2007. El aumento es más lento desde 1987.'
 #| fig-asp: 0.48
 gapminder %>%
   group_by(year) %>%
@@ -1326,6 +1515,7 @@ Para crear el diagrama de caja de la esperanza de vida por continente, usamos `g
 ```{r}
 #| label: fig-boxplot-continente
 #| fig-cap: "Distribución de la esperanza de vida por continente, 1952 a 2007"
+#| fig-alt: 'Un diagrama de caja por continente. África tiene la mediana más baja, cerca de 48 años, y Oceanía la más alta, cerca de 74. Asia tiene la mayor dispersión.'
 #| fig-asp: 0.5
 ggplot(gapminder, aes(x = continent, y = lifeExp)) +
   geom_boxplot(fill = "#D5DAFA") +
@@ -1334,6 +1524,12 @@ ggplot(gapminder, aes(x = continent, y = lifeExp)) +
 ```
 
 Estos son algunos de los tipos de gráficos que utilizaremos para analizar datos en los próximos capítulos. Cada uno tiene su utilidad específica y pueden añadirse más detalles en función del objetivo que se tenga para la investigación.
+
+En la siguiente simulación puedes combinar cinco casos con cinco gráficos. Algunas combinaciones devuelven un error. Otras se dibujan sin ningún aviso, aunque el gráfico no sirva para responder la pregunta.
+
+{{< datafora eleccion-grafico >}}
+
+Elige *Esperanza de vida y continente* y compara las barras con las cajas. La barra de África llega a 2850, porque `geom_col()` suma los valores de sus 52 países. En las cajas se ve que es el continente con la mediana más baja. **Que R dibuje un gráfico no significa que sea el adecuado para los datos.**
 
 ## Práctica con indicadores de bienestar social
 
@@ -1469,6 +1665,7 @@ Con `geom_col()` mostramos el ingreso promedio de cada región en un gráfico de
 ```{r}
 #| label: fig-ingreso-region
 #| fig-cap: "Ingreso mensual promedio por región"
+#| fig-alt: 'Barras horizontales del ingreso promedio en cinco regiones. Son casi iguales, alrededor de 2500, y la del Este es un poco menor.'
 #| fig-asp: 0.36
 # Gráfico de barras del ingreso promedio por región
 ggplot(ingreso_por_region, aes(x = reorder(region, ingreso_promedio), 
@@ -1484,6 +1681,7 @@ Con un gráfico de dispersión exploramos la relación entre el ingreso y el acc
 ```{r}
 #| label: fig-ingreso-servicios
 #| fig-cap: "Acceso a servicios básicos e ingreso mensual por localidad"
+#| fig-alt: 'Gráfico de dispersión ascendente: a mayor acceso a servicios básicos, mayor ingreso. Muchos puntos se acumulan en el 100 % de acceso. Las regiones están mezcladas.'
 #| fig-asp: 0.65
 # Gráfico de dispersión por localidad
 ggplot(bienestar, aes(x = acceso_a_servicios, 
@@ -1501,6 +1699,7 @@ Finalmente, comparamos el ingreso por nivel educativo y usamos facetas para sepa
 ```{r}
 #| label: fig-ingreso-educacion
 #| fig-cap: "Ingreso mensual por nivel educativo y región"
+#| fig-alt: 'Cinco paneles, uno por región, con diagramas de caja del ingreso según el nivel educativo. Las cajas se superponen casi por completo en todas las regiones.'
 #| fig-asp: 0.6
 # Gráfico de facetas
 ggplot(bienestar, aes(x = ingreso_mensual, 
@@ -1514,7 +1713,7 @@ ggplot(bienestar, aes(x = ingreso_mensual,
 
 ## Flor y la base del Latinobarómetro
 
-Flor descarga la base del Latinobarómetro 2023 desde [latinobarometro.org](https://www.latinobarometro.org/data) y la guarda en su carpeta `datos` con el nombre `latb2023.csv`. Para repetir sus pasos debes descargar el archivo, porque no está incluido en los materiales del libro. Lo **IMPORTA** con `read_csv()`:
+Flor descarga la base del Latinobarómetro 2023 desde [latinobarometro.org](https://www.latinobarometro.org/latinobarometro-2023), donde está en los formatos de R, SPSS, Stata y SAS, y guarda una copia en CSV en su carpeta `datos` con el nombre `latb2023.csv`. Para repetir sus pasos debes descargar el archivo, porque sus condiciones de uso no permiten incluirlo en los materiales del libro. Lo **IMPORTA** con `read_csv()`:
 
 ```{r}
 latb2023 = read_csv("datos/latb2023.csv")
@@ -1522,7 +1721,7 @@ latb2023 = read_csv("datos/latb2023.csv")
 dim(latb2023)
 ```
 
-Cada fila es una persona y cada columna, una variable. Los nombres de las columnas son códigos, así que Flor consulta el **LIBRO DE CÓDIGOS**, el documento que indica qué pregunta corresponde a cada columna y qué significa cada número. Allí encuentra que el Perú es el país 604 y ubica las cinco variables que eligió en el capítulo 1.
+Cada fila es una persona y cada columna, una variable. Los nombres de las columnas son códigos, así que Flor consulta el **LIBRO DE CÓDIGOS**, el documento que indica qué pregunta corresponde a cada columna y qué significa cada número. Allí ubica las cinco variables que eligió en el capítulo 1. En la base, el Perú es el país 604.
 
 Con `filter()` conserva las respuestas del Perú. Con `select()` elige las columnas y, al mismo tiempo, les pone nombres más claros:
 
@@ -1592,6 +1791,7 @@ Son los mismos porcentajes del capítulo 2, calculados ahora desde la base origi
 ```{r}
 #| label: fig-flor-congreso
 #| fig-cap: "Confianza en el Congreso, Perú, 2023. Base: 1194 personas"
+#| fig-alt: 'Barras con el porcentaje de personas según su confianza en el Congreso: mucha 1.1, algo 3.9, poca 24.5 y ninguna 70.5.'
 #| fig-asp: 0.5
 ggplot(resumen_congreso, aes(x = respuesta, y = porcentaje)) +
   geom_col(fill = "#A0134F", width = 0.7) +
@@ -1612,7 +1812,7 @@ Los datos se trabajan sobre estructuras tabulares, como `data.frame` y `tibble`,
 
 La limpieza de datos es crítica. Se identifican y eliminan valores faltantes con `is.na()` y `drop_na()`, se estandarizan nombres con `clean_names()` del paquete `janitor`, se eliminan duplicados con `distinct()` y se corrigen los tipos de datos con funciones como `as.numeric()`. La inspección estructural se apoya en funciones como `str()`, `glimpse()`, `summary()`, `head()` y `dim()`.
 
-La transformación y manipulación se organiza mediante `dplyr`. Con `filter()` se filtran filas, `select()` permite aislar columnas, `mutate()` crea o modifica variables, `arrange()` ordena observaciones, `group_by()` agrupa por categorías, y `summarise()` extrae estadísticas resumidas. El uso del operador `%>%` permite encadenar acciones una tras otra.
+La transformación y manipulación se organiza mediante `dplyr`. Con `filter()` se filtran filas, `select()` permite aislar columnas, `mutate()` crea o modifica variables, `arrange()` ordena observaciones, `group_by()` agrupa por categorías, y `summarise()` extrae estadísticas resumidas. Con `left_join()` se unen dos tablas a partir de una columna común, y con `anti_join()` se revisa qué filas no encontraron pareja. La misma operación puede revelar la identidad de las personas de una base sin nombres, por lo que antes de compartirla se cuentan las combinaciones únicas de sus características. El uso del operador `%>%` permite encadenar acciones una tras otra.
 
 Para visualizar se emplea `ggplot2`, que construye gráficos en capas a partir de una gramática declarativa. Se definen las estéticas con `aes()`, se elige la geometría adecuada (`geom_point()`, `geom_col()`, `geom_histogram()`, `geom_boxplot()`...), se pueden usar facetas con `facet_wrap()`, transformar escalas como con `scale_x_log10()` y ajustar diseño con `theme_minimal()` u otros temas prediseñados. Las visualizaciones se optimizan añadiendo títulos y etiquetas con `labs()` y organizando el gráfico en objetos que pueden modificarse sucesivamente.
 
@@ -1760,3 +1960,33 @@ i)  Para cada motivo, anota la media obtenida con *Eliminar* y con *Regresión*,
 ii) ¿En cuál de las encuestas basta con eliminar las filas? ¿En cuál ayuda más la regresión?
 iii) ¿Por qué la regresión corrige casi todo el problema en la segunda encuesta y solo una parte en la tercera?
 iv) En una encuesta real no conoces la media real. ¿Qué compararías en tus datos para saber cuál de los tres casos es más probable?
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.** Estas tablas contienen seis hogares encuestados en Lima y el número de habitantes de tres distritos (cifras de ejemplo):
+
+```{r}
+#| eval: false
+hogares = data.frame(
+  hogar = 1:6,
+  distrito = c("Breña", "Surco", "Breña", "Comas", "surco", "Lince"),
+  ingreso = c(2100, 5200, 1800, 1500, 4900, 3100)
+)
+
+poblacion = data.frame(
+  distrito = c("Breña", "Surco", "Comas"),
+  habitantes = c(93400, 409900, 575800)
+)
+```
+
+i)  Antes de ejecutar nada, anticipa qué filas quedarán con `NA` después de `left_join()`.
+ii) Compruébalo con `anti_join()`. Uno de los casos es un error de escritura y el otro no. ¿Qué harías con cada uno?
+iii) Corrige el error de escritura con `mutate()` e `ifelse()`, une las tablas y calcula el ingreso promedio por distrito.
+iv) Si hubieras usado `inner_join()`, ¿te habrías dado cuenta del problema?
+
+**14.** Una universidad quiere publicar los resultados de una encuesta a sus estudiantes sobre salud mental. La base tiene estas columnas: código de estudiante, carrera, ciclo, sexo, edad, distrito y puntaje de ansiedad. No tiene nombres.
+
+i)  ¿Qué columna identifica directamente a cada estudiante? ¿Quién podría usarla para averiguar los nombres?
+ii) Sin esa columna, ¿podría reconocerse a alguien? Describe un caso.
+iii) Escribe el código que cuenta cuántas combinaciones de carrera, ciclo, sexo y edad corresponden a una sola persona. Llama `ansiedad` a la base.
+iv) Propón tres cambios para publicarla con menos riesgo y di qué análisis dejaría de ser posible con cada uno.
