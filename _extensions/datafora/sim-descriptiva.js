@@ -1484,7 +1484,7 @@
       { tipo: "opciones", k: "forma", grupo: "Gráfico", nombre: "Tipo de barras", ops: [["apiladas", "Apiladas"], ["agrupadas", "Agrupadas"], ["proporcion", "Proporción"]] },
       { tipo: "opciones", k: "eje", nombre: "Variable del eje horizontal", ops: [["nivel", "Nivel"], ["continente", "Continente"]] },
       { tipo: "lista", k: "continente", si: POR_NIVEL, grupo: "Comparación", nombre: "Continente por comparar", grupos: [[null, CONTINENTES.map((c, i) => [String(i), c])]] },
-      { tipo: "opciones", k: "nivel", si: (e) => !POR_NIVEL(e), grupo: "Comparación", nombre: "Nivel por comparar", ops: GRADOS.map((g, j) => [String(j), g]) },
+      { tipo: "opciones", k: "nivel", si: (e) => !POR_NIVEL(e), nombre: "Nivel por comparar", ops: GRADOS.map((g, j) => [String(j), g]) },
       { tipo: "interruptor", k: "base", si: (e) => e.forma !== "agrupadas", nombre: "Colocarlo en la base" },
     ],
     calcular(e) {

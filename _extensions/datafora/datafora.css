@@ -484,6 +484,11 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
 @media (min-width: 768px) and (max-height: 700px) {
   main.content:has(.df-lugar):not(:has(.df-en-portada)) #title-block-header { margin-block: 12px 0; }
   main.content:has(.df-lugar):not(:has(.df-en-portada)) h1.title { margin: 0; font-size: 20px; }
+  .datafora-panel .df-cabeza { padding-top: 16px; row-gap: 2px; }
+  .datafora-panel .datafora .df-idea { max-width: none; font-size: 16px; line-height: 1.4; }
+  .datafora-panel .datafora.datafora .df-flor { height: 72px; margin: -4px 0 -6px; }
+  .datafora-panel .df-vista { padding-top: 14px; }
+  .datafora-panel .df-panel { padding-top: 14px; }
 }
 
 @media (pointer: coarse) {
