@@ -219,7 +219,7 @@ Antes de seguir, observa algo que la recta no tenía. Supón que una caracterís
 
 ```{r}
 #| label: fig-mismo-or
-#| fig-cap: "Cambio de la probabilidad con una razón de odds de 2, según la probabilidad inicial"
+#| fig-cap: "Probabilidad inicial (gris) y probabilidad cuando las odds se duplican (magenta)"
 #| fig-alt: 'Cambio de cinco probabilidades iniciales cuando las odds se duplican. De 50 % se pasa a 66.7 % y de 95 % a 97.4 %.'
 #| fig-asp: 0.6
 #| echo: false
@@ -456,6 +456,7 @@ fig_cortes(pobreza$opinion[pobreza$pais == "Australia"])
 El modelo estima los dos cortes de la @fig-cortes al mismo tiempo. Cada uno tiene su propio intercepto, pero **ambos comparten los coeficientes de las variables explicativas**. Peter McCullagh lo llamó modelo de **odds proporcionales** [@mccullagh1980ordinal]. En R se ajusta con la función `polr()` del paquete `MASS` [@venables2002modern]:
 
 ```{r}
+# Hess = TRUE guarda lo necesario para calcular los intervalos
 modelo_ordinal = MASS::polr(opinion ~ pais + sexo + universidad + decadas,
                             data = pobreza, Hess = TRUE)
 

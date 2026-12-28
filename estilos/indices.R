@@ -40,7 +40,7 @@ fig_bloques <- function(m, bloques) {
     scale_y_reverse(breaks = seq_len(k), labels = colnames(m), expand = c(0, 0.1)) +
     coord_equal() +
     labs(x = NULL, y = NULL) +
-    theme(panel.grid = element_blank(), axis.ticks = element_blank())
+    theme(panel.grid.major = element_blank(), axis.ticks = element_blank())
 }
 
 # Puesto de cada país con distintos pesos
