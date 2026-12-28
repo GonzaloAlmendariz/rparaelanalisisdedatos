@@ -586,7 +586,7 @@ Para empezar a trabajar con `dplyr` recuerda primero cargarlo:
 library(dplyr)
 ```
 
-A continuación, verás que muchas de las funciones terminan con un comando `head()` , esto es únicamente para evitar mostrar todos los datos del data.frame por motivos puramente estéticos del libro.
+A continuación, verás que muchas de las funciones terminan con un comando `head()`, esto es únicamente para evitar mostrar todos los datos del data.frame por motivos puramente estéticos del libro.
 
 ### Funciones principales
 

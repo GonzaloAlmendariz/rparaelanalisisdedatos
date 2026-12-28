@@ -1121,7 +1121,7 @@ curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, 1))) +
   labs(x = "Valor z (desviaciones estándar respecto a la media)")
 ```
 
-El resultado es $z = 1$. En R, puedes hacer todo el cálculo con la función `pnorm()` , que directamente te da la **probabilidad acumulada** para un valor $x$.
+El resultado es $z = 1$. En R, puedes hacer todo el cálculo con la función `pnorm()`, que directamente te da la **probabilidad acumulada** para un valor $x$.
 
 ```{r}
 pnorm(1)
@@ -1479,15 +1479,15 @@ describe(internet$tiempo)
 
 Los resultados muestran lo siguiente:
 
-\- **Promedio** ($\bar{x}$): ( 21.75 ) horas/semana. En promedio, las personas de la muestra dedican 21.75 horas semanales a las redes sociales.
+- **Promedio** ($\bar{x}$): 21.75 horas/semana. En promedio, las personas de la muestra dedican 21.75 horas semanales a las redes sociales.
 
-\- **Desviación estándar (**$s$): ( 5.84 ) horas. Esto indica cuánto varían las respuestas en torno al promedio.
+- **Desviación estándar** ($s$): 5.84 horas. Esto indica cuánto varían las respuestas en torno al promedio.
 
-\- **Mediana:** (21) horas. Esto significa que la mitad de los encuestados dedica menos de 21 horas a las redes sociales, y la otra mitad más.
+- **Mediana:** 21 horas. Esto significa que la mitad de los encuestados dedica menos de 21 horas a las redes sociales, y la otra mitad más.
 
-\- **Mínimo y máximo:** Los valores oscilan entre 11 y 53 horas, con un rango de 42 horas.
+- **Mínimo y máximo:** Los valores oscilan entre 11 y 53 horas, con un rango de 42 horas.
 
-\- **Asimetría positiva:** La asimetría ($skew = 1.01$) indica que algunos encuestados pasan muchas más horas que el promedio en redes sociales.
+- **Asimetría positiva:** La asimetría ($skew = 1.01$) indica que algunos encuestados pasan muchas más horas que el promedio en redes sociales.
 
 Un histograma muestra la distribución de las horas:
 
