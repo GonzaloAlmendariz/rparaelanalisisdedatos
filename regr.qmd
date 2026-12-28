@@ -1876,6 +1876,7 @@ Un **modelo multinivel** tiene en cuenta esa estructura. Añade a la ecuación u
 modelo_vacio = nlme::lme(matematica ~ 1, random = ~ 1 | colegio, 
                          data = estudiantes)
 
+# Varianza entre colegios (Intercept) y entre estudiantes (Residual)
 nlme::VarCorr(modelo_vacio)
 ```
 
@@ -1893,6 +1894,7 @@ Ahora añadimos el tipo de colegio:
 modelo_multinivel = nlme::lme(matematica ~ tipo, random = ~ 1 | colegio, 
                               data = estudiantes)
 
+# Intervalos de confianza de los coeficientes
 nlme::intervals(modelo_multinivel, which = "fixed")
 ```
 

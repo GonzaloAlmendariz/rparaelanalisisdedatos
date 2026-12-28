@@ -42,7 +42,7 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 **Conglomerado.** Grupo que ya existe en la población, como un colegio o una manzana, y que se puede elegir al azar en lugar de elegir personas una por una. En inglés, *cluster*. [Capítulo 1, "Tipos de muestreo"](fundamentos.qmd#tipos-de-muestreo).
 
-**Contraste de hipótesis.** Procedimiento que mide qué tan compatibles son los datos con una hipótesis nula y permite decidir si se rechaza. En inglés, *hypothesis test*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
+**Contraste de hipótesis.** Procedimiento que mide qué tan compatibles son los datos con una hipótesis nula y permite decidir si se rechaza. También se le llama prueba de hipótesis. En inglés, *hypothesis test*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
 
 **Correlación de Pearson.** Medida de la dirección y la fuerza de la relación lineal entre dos variables numéricas. Va de -1 a 1. En inglés, *Pearson correlation*. [Capítulo 4, "Análisis bivariado"](statdesc.qmd#análisis-bivariado).
 
@@ -59,8 +59,6 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 ## D {.unnumbered .unlisted}
 
 **d de Cohen.** Diferencia entre dos medias expresada en desviaciones estándar. En inglés, *Cohen's d*. [Capítulo 7, "Diferencia de medias: la d de Cohen"](comp.qmd#diferencia-de-medias-la-d-de-cohen).
-
-**Dato perdido o valor faltante.** Valor que no se registró. R lo representa con `NA`, que es distinto de un cero y de un texto vacío. En inglés, *missing value*. [Capítulo 3, "Limpieza"](integración.qmd#limpieza).
 
 **Desviación estándar.** Medida de cuánto se alejan los datos de la media, en las mismas unidades de la variable. Es la raíz cuadrada de la varianza. En inglés, *standard deviation*. [Capítulo 4, "Medidas de dispersión"](statdesc.qmd#medidas-de-dispersión).
 
@@ -268,6 +266,8 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 **Valor crítico.** Límite a partir del cual el estadístico cae en la zona de rechazo. Con la normal y alfa de 0.05 en dos colas es 1.96. En inglés, *critical value*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
 
+**Valor faltante o perdido.** Valor que no se registró. R lo representa con `NA`, que es distinto de un cero y de un texto vacío. En inglés, *missing value*. [Capítulo 3, "Limpieza"](integración.qmd#limpieza).
+
 **Valor p.** Probabilidad de obtener un resultado al menos tan extremo como el observado si la hipótesis nula fuera verdadera. En inglés, *p-value*. [Capítulo 6, "Contraste de hipótesis"](inf.qmd#contraste-de-hipótesis).
 
 **Valor z.** Número de desviaciones estándar que separa a un valor de la media. En inglés, *z-score*. [Capítulo 5, "Probabilidades y valor z"](prob.qmd#probabilidades-y-valor-z).
@@ -278,7 +278,7 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 **Variable confusora.** Variable relacionada con las dos que se estudian y que puede producir una asociación entre ellas. En inglés, *confounder*. [Capítulo 1, "Asociación y causalidad"](fundamentos.qmd#asociación-y-causalidad).
 
-**Variable explicativa.** Variable que se usa para explicar o predecir otra. Se le llama también variable independiente. En inglés, *explanatory variable*. [Capítulo 4, "Análisis bivariado"](statdesc.qmd#análisis-bivariado).
+**Variable explicativa.** Variable que se usa para explicar o predecir otra. Se le llama también variable independiente o predictor. En inglés, *explanatory variable*. [Capítulo 4, "Análisis bivariado"](statdesc.qmd#análisis-bivariado).
 
 **Variable intermedia.** Variable que forma parte del camino por el que una variable influye en otra. Controlarla quita una parte del efecto que se quiere estimar. En inglés, *mediator*. [Capítulo 8, "Elección de las variables de control"](regr.qmd#elección-de-las-variables-de-control).
 

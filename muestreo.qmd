@@ -427,6 +427,7 @@ Con `group_by()` obtenemos los resultados de cada grupo. Añadimos el **coeficie
 diseno %>% 
   filter(!is.na(colesterol)) %>% 
   group_by(edad) %>% 
+  # unweighted() cuenta a las personas entrevistadas, sin ponderarlas
   summarise(casos = unweighted(n()),
             alto = survey_mean(colesterol, 
                                vartype = c("ci", "cv"))) %>% 

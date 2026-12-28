@@ -308,6 +308,7 @@ indices = paises %>%
          pib_01 = escala_01(log(pib)),
          mortalidad_01 = 1 - escala_01(mortalidad),
          indice = (vida_01 + pib_01 + mortalidad_01) / 3,
+         # Con el signo menos, el índice más alto recibe el puesto 1
          puesto = rank(-indice)) %>% 
   arrange(puesto)
 
