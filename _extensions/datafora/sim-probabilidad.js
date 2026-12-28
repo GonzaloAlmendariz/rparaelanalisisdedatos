@@ -12,9 +12,10 @@
   SIMS["grandes-numeros"] = {
     tope: TOPE_DADO,
     llega: 450,
-    estado: { dado: "justo", total: 10, semilla: 3 },
+    estado: { dado: "justo", ver: "prop", total: 10, semilla: 3 },
     controles: [
       { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Justo"], ["trucado", "Trucado"]] },
+      { tipo: "opciones", k: "ver", nombre: "Gráfico de la secuencia", ops: [["prop", "Proporción"], ["dif", "Diferencia"]] },
       { tipo: "acciones", nombre: "Lanzamientos", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_DADO), "Lanzar 1 vez"],
         ["10", (e, a) => a.sumar("total", 10, TOPE_DADO), "Lanzar 10 veces"],
@@ -45,10 +46,10 @@
       }
       // Mientras se agregan muchos lanzamientos, los dados a la vista no cambian
       if (!this.fluye || !m.vista || e.total <= 12) m.vista = m.caras.slice(Math.max(0, e.total - 12), e.total);
-      return { caras: m.vista, conteo, treses: m.treses, prop: conteo[2] / e.total };
+      return { caras: m.vista, conteo, treses: m.treses, prop: conteo[2] / e.total, dif: conteo[2] - e.total / 6 };
     },
     // La explicación agrega lanzamientos: 10, 100, 10 000 y 100 000
-    preparar: (e, av) => ({ ...e, total: Math.round(10 ** [[0, 0], [1, 1], [2, 1], [3, 2], [4, 4], [5, 5]].reduce((v, [k, n], i, l) =>
+    preparar: (e, av) => ({ ...e, ver: av > 4 ? "dif" : "prop", total: Math.round(10 ** [[0, 0], [1, 1], [2, 1], [3, 2], [4, 4], [5, 5]].reduce((v, [k, n], i, l) =>
       (i && av > k - 1 ? mezcla(l[i - 1][1], n, Math.min(1, av - k + 1)) : v), 0)) }),
     pasos: [
       { titulo: "Diez lanzamientos", texto: (e, d) => `En ${e.total} lanzamientos, el 3 salió ${plural(d.conteo[2], "vez", "veces")}: ${pct(d.prop)}. Con un dado justo, la probabilidad de cada cara es 16.7\u00a0%, la línea punteada.` },
@@ -95,14 +96,19 @@
       x0 = (lado ? wA + (chico ? 6 : 16) : 0) + (chico ? 37 : 42); x1 = W - (e.total > 1000 ? 27 : 20); y0 = dy + 36; y1 = dy + hB - 48;
       const fin = Math.max(100, e.total);
       const sx = escala(0, Math.log10(fin), x0, x1);
-      sy = escala(0, 0.6, y1, y0);
+      // En veces, la distancia a lo esperado se mide desde 0 y la escala crece con ella
+      const enVeces = e.ver === "dif", valor = (i) => (enVeces ? d.treses[i] - (i + 1) * teorica : Math.min(0.6, d.treses[i] / (i + 1)));
+      let lejos = 6;
+      if (enVeces) for (let i = 0; i < e.total; i++) lejos = Math.max(lejos, 1.15 * Math.abs(valor(i)));
+      sy = enVeces ? escala(-lejos, lejos, y1, y0) : escala(0, 0.6, y1, y0);
+      const esperado = sy(enVeces ? 0 : teorica);
       const barras = s;
-      s = ejeY(sy, x0, x1, "Proporción de 3 acumulada", { fmt: (v) => pct(v, 0), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
+      s = ejeY(sy, x0, x1, enVeces ? (chico ? "Veces de más o de menos" : "Veces de más o de menos que las esperadas") : "Proporción de 3 acumulada", { fmt: (v) => (enVeces ? num(v) : pct(v, 0)), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
       const lista = [1, 10, 100, 1000, 10000, 100000].filter((v, i) => v <= fin && !(chico && fin > 1000 && i % 2)).map(Math.log10);
       s += ejeX(sx, y1, chico ? "Lanzamientos (esc. log.)" : "Lanzamientos (escala logarítmica)", { lista, fmt: (v) => num(10 ** v), arriba: y0 });
-      s += linea(x0, sy(teorica), x1, sy(teorica), C.tinta, 1.5, 'stroke-dasharray="4 4"');
+      s += linea(x0, esperado, x1, esperado, C.tinta, 1.5, 'stroke-dasharray="4 4"');
       const pts = [];
-      const agregar = (i) => pts.push([sx(Math.log10(i + 1)), sy(Math.min(0.6, d.treses[i] / (i + 1)))]);
+      const agregar = (i) => pts.push([sx(Math.log10(i + 1)), sy(valor(i))]);
       // Un punto por píxel: en la escala logarítmica, los lanzamientos finales quedan muy juntos
       let i = 0;
       while (i < e.total - 1) {
@@ -114,14 +120,21 @@
       s += capa(verLinea > 0 ? 1 : 0, camino(vistos, C.magenta, 2) + punto(...vistos[vistos.length - 1], 5, C.magenta));
       if (av === undefined && !chico) {
         const [ux, uy] = pts[pts.length - 1], mucho = e.total >= 1000;
-        s += apunte(mucho ? "con tantos lanzamientos\nya casi no varía" : "con más lanzamientos\nse acerca a esta línea", [x1 - 2, y0 + 18], mucho ? [ux - 4, uy - 8] : [mezcla(x0, x1, 0.86), sy(teorica) - 3], { ancla: "end", curva: 0.12 });
+        if (enVeces) s += apunte(mucho ? (e.dado === "trucado" ? "crece con más\nlanzamientos" : "las variaciones son\ncada vez mayores") : "0: las veces\nesperadas", [x0 + 12, y0 + 18], mucho ? pts[Math.floor(pts.length * 0.8)].map((v, k) => v - (k ? 9 : 5)) : [mezcla(x0, x1, 0.12), esperado - 3], { curva: -0.12 });
+        else s += apunte(mucho ? "con tantos lanzamientos\nya casi no varía" : "con más lanzamientos\nse acerca a esta línea", [x1 - 2, y0 + 18], mucho ? [ux - 4, uy - 8] : [mezcla(x0, x1, 0.86), sy(teorica) - 3], { ancla: "end", curva: 0.12 });
       }
       return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${capa(1, barras)}${capa(mezcla(0.35, 1, tramo(av ?? 9, 1, 1.3)), s)}</g>` };
     },
-    leyenda: [[C.tinta, "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
+    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado justo" : "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
     cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió\u00a03", num(d.conteo[2])],
-      ["Proporción de\u00a03", pct(d.prop), C.magenta]],
+      ["Proporción de\u00a03", pct(d.prop), C.magenta], ...(e.ver === "dif" ? [["Veces esperadas", num(e.total / 6, 0)]] : [])],
     lectura(e, d) {
+      if (e.ver === "dif") {
+        const v = Math.round(d.dif);
+        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado justo` : "casi las veces esperadas con un dado justo"}. ${e.dado === "trucado"
+          ? "Con este dado, la diferencia crece a medida que hay más lanzamientos."
+          : "Los lanzamientos siguientes no tienden a compensarla. Con más lanzamientos suele ser mayor, pero pesa menos en la proporción."}`;
+      }
       const dif = Math.abs(d.prop - DADO[e.dado][2]) * 100;
       if (e.dado === "trucado") {
         return e.total < 500
@@ -132,7 +145,9 @@
         ? "Con pocos lanzamientos, la proporción varía mucho por azar." : "Con muchos lanzamientos, la diferencia suele ser muy pequeña."}`;
     },
     codigo: (e) => `lanzamientos = sample(1:6, size = ${e.total}, replace = TRUE${e.dado === "trucado"
-      ? ",\n                      prob = c(0.15, 0.15, 0.25, 0.15, 0.15, 0.15)" : ""})\n\n# Proporción de 3 después de cada lanzamiento\nproporcion = cumsum(lanzamientos == 3) / seq_along(lanzamientos)\n\nplot(proporcion, type = "l", log = "x")\nabline(h = 1/6, lty = 2)`,
+      ? ",\n                      prob = c(0.15, 0.15, 0.25, 0.15, 0.15, 0.15)" : ""})\n\n${e.ver === "dif"
+      ? "# Veces que salió 3, menos las esperadas\ndiferencia = cumsum(lanzamientos == 3) - seq_along(lanzamientos) / 6\n\nplot(diferencia, type = \"l\", log = \"x\")\nabline(h = 0, lty = 2)"
+      : "# Proporción de 3 después de cada lanzamiento\nproporcion = cumsum(lanzamientos == 3) / seq_along(lanzamientos)\n\nplot(proporcion, type = \"l\", log = \"x\")\nabline(h = 1/6, lty = 2)"}`,
   };
 
   // Probabilidad condicional --------------------------------------------------------

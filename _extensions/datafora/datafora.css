@@ -157,7 +157,7 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
 .df-guia-texto { min-height: 9.5em; }
 .df-guia-detalle:not(:empty) { animation: df-aparece 240ms ease-out; }
 @keyframes df-aparece { from { opacity: 0; } }
-.datafora .df-guia-titulo { margin: 2px 0 10px; font-family: var(--df-serif); font-size: var(--df-t-titulo); font-weight: 600; line-height: 1.3; }
+.datafora .df-guia .df-guia-titulo.df-guia-titulo { margin: 2px 0 10px; font-family: var(--df-serif); font-size: var(--df-t-titulo); font-weight: 600; line-height: 1.3; }
 .df-guia .df-discreto { margin-top: 6px; }
 
 /* Retos */
