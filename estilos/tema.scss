@@ -350,6 +350,13 @@ body .indice li { margin: 0; }
   overflow: hidden;
 }
 #title-block-header:has(.chapter-number) h1.title { font-size: clamp(1.1rem, 13cqw, 2.9rem); }
+#title-block-header .subtitle { max-width: 34rem; margin: .7rem 0 0; color: $tinta; font-family: "Literata", "Georgia", serif; font-size: 1.05rem; line-height: 1.45; }
+@media (max-width: 767.98px) {
+  /* En el teléfono la barra superior muestra solo el capítulo: el encabezado dice de qué libro es */
+  #title-block-header:has(.chapter-number) .quarto-title { width: 100%; min-width: 0; }
+  #title-block-header:has(.chapter-number) .quarto-title::before { content: "R para el análisis de datos"; display: block; margin-bottom: .8rem; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+  #title-block-header .subtitle { margin-top: .1rem; font-size: .875rem; line-height: 1.4; }
+}
 /* La ilustración se desvanece a la izquierda, donde el recorte corta el dibujo */
 #title-block-header:has(.chapter-number)::after { position: absolute; right: 0; bottom: 0; height: 100%; max-width: 44%; aspect-ratio: 1; background: right bottom / 100% auto no-repeat; mask-image: linear-gradient(to right, transparent, #000 9%); content: ""; }
 
