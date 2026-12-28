@@ -447,7 +447,7 @@ colegios %>%
             almuerzo = mean(almuerzo))
 ```
 
-Son 1440 colegios, siete veces más que en nuestras muestras, y la estimación es 62.0%. El valor real es 48.0%. **La muestra más grande de todo el capítulo es también la que más se equivoca.** Y no hay forma de notarlo desde dentro: con 1440 casos, la fórmula del capítulo 6 daría un margen de error de apenas 1.6 puntos.
+Son 1440 colegios, siete veces el tamaño de nuestras muestras, y la estimación es 62.0%. El valor real es 48.0%. **La muestra más grande de todo el capítulo es también la que más se equivoca.** Y no hay forma de notarlo desde dentro: con 1440 casos, la fórmula del capítulo 6 daría un margen de error de apenas 1.6 puntos.
 
 Xiao-Li Meng estudió este problema con la elección presidencial de Estados Unidos de 2016. Calculó que unas 2.3 millones de respuestas voluntarias, el 1% de los votantes habilitados, daban una estimación del voto por Donald Trump con el mismo error que una muestra aleatoria simple de unas 400 personas [@meng2018statistical]. Bastaba con que la disposición a responder tuviera una relación muy leve con el voto.
 
