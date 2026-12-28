@@ -446,7 +446,7 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
 main.content .datafora-panel .df-bienvenida .df-presenta { margin-bottom: 14px; font-family: var(--df-serif); font-size: 44px; font-weight: 600; line-height: 1.06; letter-spacing: -.03em; text-wrap: balance; }
 main.content .datafora-panel p { text-align: left; hyphens: manual; }
 main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 10px; }
-.df-bienvenida p { margin: 0 0 10px; }
+.df-bienvenida p { margin: 0 0 10px; font-family: var(--df-serif); }
 @container (min-width: 860px) {
   main.content .datafora-panel .df-bienvenida .df-presenta { font-size: clamp(40px, 5.4cqi, 92px); line-height: 1.04; letter-spacing: -.03em; margin-bottom: 20px; }
   .df-bienvenida p:not(.df-presenta, .df-avance) { font-size: 18px; line-height: 1.6; }
