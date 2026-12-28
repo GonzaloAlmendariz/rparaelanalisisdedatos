@@ -533,7 +533,7 @@
       });
       f += ejeX(sp, py + 2 * cada + 13, "", { lista: [-4, 0, 4, 8] });
       s += capa(t(3.2, 3.7), f);
-      if (!guiado && !chico && d.vif > 2.5) s += apunte("si uno sube,\nel otro baja", [bx(4), by(6.6)], [bx(3.4), by(1.2)], { curva: -0.15 });
+      if (!guiado && W > 540 && d.vif > 2.5) s += apunte("si uno sube,\nel otro baja", [bx(4), by(6.6)], [bx(3.4), by(1.2)], { curva: -0.15 });
       return { alto: py + 2 * cada + 38, svg: s };
     },
     leyenda: [[C.gris, "Otras muestras"], [C.magenta, "Muestra actual"], [C.verde, "Efecto real", "dashed"]],

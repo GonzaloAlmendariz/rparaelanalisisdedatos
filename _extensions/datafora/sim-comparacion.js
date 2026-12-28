@@ -411,7 +411,7 @@
         b += texto(2, y - 5, t) + barra(2, y, Math.max(1.5, v * k), 13, color, 'rx="3"') + texto(2 + Math.max(1.5, v * k) + 7, y + 11, num(v, 2), "start", 'font-weight="600"');
       });
       s += capa(p(4), b);
-      if (av === undefined && !chico) {
+      if (av === undefined && W > 600) {
         const lejos = d.medias.map((m) => Math.abs(m - d.general)), g = lejos.indexOf(Math.max(...lejos)), y = y0 + paso * (g + 0.5) + 8, m = d.medias[g];
         if (lejos[g] > 0.5 && Math.max(...d.grupos[g]) < 7.4) s += apunte("lo que se aleja este grupo\nde la media general", [x1 - 172, y - 6], [sx(Math.max(m, d.general)) + 3, y - 1], { curva: 0.12 });
       }

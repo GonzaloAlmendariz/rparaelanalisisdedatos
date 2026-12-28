@@ -235,7 +235,7 @@
       }
       if (av === undefined && !chico && modo === "resultado") {
         const fin = 4 + (W - 8) * d.inversa;
-        if (d.vp < d.fp && fin > 176) s += apunte("solo esta parte está en pobreza extrema", [fin + 44, y0 + celda * filas + 27], [fin - 14, y0 + celda * filas + 34], { curva: 0.1 });
+        if (d.vp < d.fp && fin > 176) s += apunte(W - fin > 340 ? "solo esta parte está en pobreza extrema" : "en pobreza extrema", [fin + 44, y0 + celda * filas + 27], [fin - 14, y0 + celda * filas + 34], { curva: 0.1 });
       }
       return { alto: Math.ceil(y - 20), svg: s };
     },

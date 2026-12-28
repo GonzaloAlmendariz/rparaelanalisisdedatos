@@ -196,8 +196,8 @@
       s += capa(av === undefined ? 1 : tramo(av, 2, 2.5), linea(sx(e.p), y0 - 6, sx(e.p), y1, C.tinta, 1.8) +
         texto(sx(e.p), y0 - 14, `Población: ${pct(e.p, 0)}`, "middle", 'font-weight="600"'));
       if (av === undefined && !this.compacto) {
-        const xp = sx(e.p), t = "en un estudio real no se conoce";
-        s += xp < W - 300 ? apunte(t, [xp + 88, 19], [xp + 56, 16], { curva: 0.3 }) : apunte(t, [xp - 88, 19], [xp - 56, 16], { ancla: "end", curva: -0.3 });
+        const xp = sx(e.p), t = Math.max(xp, W - xp) > 312 ? "en un estudio real no se conoce" : "no se conoce";
+        s += W - xp > (t.length > 20 ? 312 : 180) ? apunte(t, [xp + 88, 19], [xp + 56, 16], { curva: 0.3 }) : apunte(t, [xp - 88, 19], [xp - 56, 16], { ancla: "end", curva: -0.3 });
         // El intervalo que no la contiene y deja más lugar al costado
         const lugares = visibles.map((i, k) => ({ ...i, y: y0 + 4 + paso * (k + 0.5), libre: i.est > e.p ? x1 - sx(i.b) : sx(i.a) - x0 })).filter((i) => !i.contiene && i.y > y0 + 40 && i.y < y1 - 40).sort((a, b) => b.libre - a.libre), i = lugares[0];
         if (i && i.libre > 128) s += i.est > e.p ? apunte("este intervalo\nno la contiene", [x1 - 88, i.y - 26], [sx(i.b), i.y]) : apunte("este intervalo\nno la contiene", [x0, i.y - 26], [sx(i.a), i.y], { curva: -0.22 });
@@ -325,8 +325,9 @@
     cifras: (e, d) => [["Valor p", valorP(d.p), C.magenta], ["Estadístico <i>z</i>", num(d.z, 2)],
       ...(e.total ? [["Simuladas más extremas", `${num(d.extremas)} de ${num(e.total)}`]] : [])],
     lectura(e, d) {
+      if (e.cola === "distinta" && Math.abs(e.obs - H0) < 1e-9) return "La encuesta dio 50\u00a0%, el mismo valor de la hipótesis nula. Cualquier otro resultado estaría igual o más lejos, y por eso el valor p es 1. No hay evidencia para rechazar H\u2080, lo que no demuestra que sea cierta.";
       const raro = d.p < 0.001 ? "menos de 1 de cada 1000 encuestas daría" : `${num(100 * d.p, 1)} de cada 100 encuestas darían`;
-      return `Si el apoyo en la población fuera de 50\u00a0%, ${raro} ${{ mayor: `${pct(e.obs)} o más`, menor: `${pct(e.obs)} o menos`, distinta: `un resultado a ${num(100 * Math.abs(e.obs - H0), e.obs * 100 % 1 > 0.01 && e.obs * 100 % 1 < 0.99 ? 1 : 0)} puntos o más de 50\u00a0%, hacia cualquier lado` }[e.cola]}. ${d.p <= e.alfa ? `Con un \u03b1 de ${pct(e.alfa, 0)}, se rechaza H\u2080.` : `Con un \u03b1 de ${pct(e.alfa, 0)}, no hay evidencia suficiente para rechazar H\u2080, lo que no demuestra que sea cierta.`}`;
+      return `Si el apoyo en la población fuera de 50\u00a0%, ${raro} ${{ mayor: `${pct(e.obs)} o más`, menor: `${pct(e.obs)} o menos`, distinta: `un resultado a ${num(100 * Math.abs(e.obs - H0), e.obs * 100 % 1 > 0.01 && e.obs * 100 % 1 < 0.99 ? 1 : 0)} ${Math.abs(Math.abs(e.obs - H0) - 0.01) < 1e-9 ? "punto" : "puntos"} o más de 50\u00a0%, hacia cualquier lado` }[e.cola]}. ${d.p <= e.alfa ? `Con un \u03b1 de ${pct(e.alfa, 0)}, se rechaza H\u2080.` : `Con un \u03b1 de ${pct(e.alfa, 0)}, no hay evidencia suficiente para rechazar H\u2080, lo que no demuestra que sea cierta.`}`;
     },
     codigo: (e) => `# H1: el apoyo es ${COLAS[e.cola][1]} 50 %\nn = ${e.n}\nobservado = ${Number(e.obs.toFixed(3))}\n\nprop.test(x = observado * n, n = n, p = 0.50,\n          alternative = "${COLAS[e.cola][2]}", correct = FALSE)${e.total ? `\n\n# Encuestas simuladas si H0 es cierta\nsimuladas = rbinom(${e.total}, size = n, prob = 0.50) / n\nmean(${{ mayor: "simuladas >= observado", menor: "simuladas <= observado", distinta: "abs(simuladas - 0.50) >= abs(observado - 0.50)" }[e.cola]})` : ""}`,
   };
