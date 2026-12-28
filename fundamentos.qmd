@@ -566,7 +566,7 @@ d)  Un modelo de regresión
 
 ### Aplicación {.unnumbered .unlisted}
 
-**6.** Una universidad quiere saber cuánto demoran sus 24000 estudiantes en llegar al campus. Selecciona al azar a 600 personas de la lista de matrícula y registra, para cada una, su distrito de residencia, los minutos que tarda en llegar y cuántos días a la semana asiste. Identifica la población, la muestra, la unidad de observación y las variables.
+**6.** Una universidad quiere saber cuánto demoran sus 24 000 estudiantes en llegar al campus. Selecciona al azar a 600 personas de la lista de matrícula y registra, para cada una, su distrito de residencia, los minutos que tarda en llegar y cuántos días a la semana asiste. Identifica la población, la muestra, la unidad de observación y las variables.
 
 **7.** Estas son tres filas de una base de datos sobre usuarios del transporte público. La columna `ubigeo` contiene el código oficial del distrito de residencia. En `satisfaccion`, 1 significa "muy insatisfecho" y 5, "muy satisfecho".
 

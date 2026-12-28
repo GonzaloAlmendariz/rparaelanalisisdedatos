@@ -45,7 +45,7 @@ satisfaccion = read_csv("datos/satisfaccion.csv")
 
 ### Aplicación {.unnumbered .unlisted}
 
-**6.** La población son los 24000 estudiantes de la universidad y la muestra, las 600 personas seleccionadas. La unidad de observación es cada estudiante. Las variables son el distrito de residencia (nominal), los minutos que tarda en llegar (continua) y los días de asistencia por semana (discreta).
+**6.** La población son los 24 000 estudiantes de la universidad y la muestra, las 600 personas seleccionadas. La unidad de observación es cada estudiante. Las variables son el distrito de residencia (nominal), los minutos que tarda en llegar (continua) y los días de asistencia por semana (discreta).
 
 **7.** La clasificación es la siguiente:
 
@@ -590,7 +590,7 @@ iv) Una versión posible: "En los distritos con mayor porcentaje de adultos mayo
 
 **15.**
 
-i)  El 50%: recibe 5000 de los 10000 soles que suman los cinco ingresos.
+i)  El 50%: recibe 5000 de los 10 000 soles que suman los cinco ingresos.
 ii) El coeficiente es 0.33.
 
 ``` r
@@ -674,7 +674,7 @@ La dispersión simulada (1.06) es muy cercana a la que indica la fórmula del er
 1 - pbinom(209, size = 350, prob = 0.5)
 ```
 
-> Si la mitad del electorado apoyara al partido A, en una muestra de 350 votantes se esperarían alrededor de 175 a favor. La encuesta encontró 210, es decir, 35 más. La probabilidad de obtener 210 o más en ese escenario es de 0.0001, aproximadamente 1 de cada 10000 muestras. El azar del muestreo difícilmente explica el resultado, por lo que los datos no respaldan la opinión del analista.
+> Si la mitad del electorado apoyara al partido A, en una muestra de 350 votantes se esperarían alrededor de 175 a favor. La encuesta encontró 210, es decir, 35 más. La probabilidad de obtener 210 o más en ese escenario es de 0.0001, aproximadamente 1 de cada 10 000 muestras. El azar del muestreo difícilmente explica el resultado, por lo que los datos no respaldan la opinión del analista.
 
 Se escribe 209 porque `pbinom()` incluye el valor indicado: al restar la probabilidad de 209 o menos queda la de 210 o más. El capítulo 6 convierte este razonamiento en un contraste de hipótesis.
 

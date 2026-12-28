@@ -50,7 +50,7 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
   .en-fichas tbody, .en-fichas tr, .en-fichas td { display: block; width: 100%; }
   .en-fichas thead { display: none; }
   .en-fichas tbody tr { padding: .75rem 0; border-bottom: 1px solid #d9d2d5; }
-  main.content .en-fichas td { padding: .15rem 0; border: 0; }
+  main.content .en-fichas td { padding: .15rem 0; border: 0; text-align: left !important; } /* Pandoc escribe la alineación en cada celda */
   main.content .en-fichas td:first-child { font-weight: 600; font-size: .95rem; }
   .en-fichas td:not(:first-child) { display: grid; grid-template-columns: 7.5rem 1fr; gap: .75rem; }
   .en-fichas td:not(:first-child) > .ficha-rotulo { display: block; color: #75686d; }
