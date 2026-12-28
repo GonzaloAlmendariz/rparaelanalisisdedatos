@@ -471,8 +471,9 @@ $$
 \hat{p} = \frac{x}{n}
 $$
 
-donde:\
-- $x$ es el número de **éxitos** (individuos que apoyan la política ambiental).\
+donde:
+
+- $x$ es el número de **éxitos** (individuos que apoyan la política ambiental).
 - $n$ es el **tamaño total de la muestra** en cada grupo.
 
 Como ejemplo, compararemos el apoyo a una **política ambiental** entre personas que viven en zonas **urbanas** y **rurales**. El objetivo es comparar estas proporciones y determinar si la diferencia observada en la muestra es **estadísticamente significativa** o si simplemente podría explicarse por la variabilidad del muestreo.
@@ -901,8 +902,9 @@ A veces comparamos dos mediciones de las mismas personas. Por ejemplo, podemos r
 
 Este es un caso de **muestras relacionadas** o pareadas [@agresti2018, sec. 7.4], ya que cada observación en la primera condición (antes de la intervención) tiene una **relación directa** con una observación en la segunda condición (después de la intervención). A diferencia de la comparación entre grupos independientes, aquí no estamos viendo si dos poblaciones son distintas, sino si **hay un cambio dentro de la misma población en dos momentos distintos**.
 
-En nuestro ejemplo, los estudiantes reciben un **programa de refuerzo educativo** y rinden una **prueba estandarizada** con una escala de **0 a 100 puntos**. El diseño del estudio es de **muestras pareadas** porque cada estudiante tiene **dos mediciones**:\
-- **antes:** Puntaje en la prueba antes de recibir el programa de refuerzo.\
+En nuestro ejemplo, los estudiantes reciben un **programa de refuerzo educativo** y rinden una **prueba estandarizada** con una escala de **0 a 100 puntos**. El diseño del estudio es de **muestras pareadas** porque cada estudiante tiene **dos mediciones**:
+
+- **antes:** Puntaje en la prueba antes de recibir el programa de refuerzo.
 - **después:** Puntaje en la misma prueba, aplicada nuevamente tras la intervención.
 
 Este enfoque permite analizar si el rendimiento de los estudiantes cambió después del programa, comparando los puntajes de cada individuo en dos momentos distintos. En lugar de comparar **grupos independientes**, aquí evaluamos el **cambio dentro de los mismos estudiantes**, lo que hace que el análisis sea más preciso y reduzca la variabilidad causada por diferencias individuales. Por tanto, evaluaremos si la diferencia observada en los puntajes antes y después del programa **es estadísticamente significativa** o si podría explicarse solo por el azar.

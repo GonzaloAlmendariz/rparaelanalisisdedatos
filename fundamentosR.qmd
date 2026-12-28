@@ -1249,8 +1249,9 @@ mi_vector[mi_vector < 5 | mi_vector > 10]
 fig_y_o(mi_vector)
 ```
 
-Una forma sencilla de recordar esto:\
-- **`&` (y lógico):** Solo selecciona valores cuando **todas** las condiciones son verdaderas.\
+Una forma sencilla de recordar esto:
+
+- **`&` (y lógico):** Solo selecciona valores cuando **todas** las condiciones son verdaderas.
 - **`|` (o lógico):** Selecciona valores cuando **cualquiera** de las condiciones es verdadera.
 
 En la siguiente simulación puedes ver el valor lógico de cada elemento antes de la selección. Combina dos condiciones con `&` y con `|`, y después reemplaza el 6 por un dato faltante.
