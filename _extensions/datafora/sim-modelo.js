@@ -198,7 +198,7 @@
       const m = this.ajustar(e), p = predecir(m, e.metros);
       return { m, ...p, anchoMedia: p.media[1] - p.media[0], anchoUna: p.una[1] - p.una[0], fuera: e.metros < m.rango[0] || e.metros > m.rango[1] };
     },
-    preparar: (e, av) => ({ ...e, n: av > 4.5 ? 200 : 50, ver: av > 3 && av <= 4 ? "nuevas" : "muestra" }),
+    preparar: (e, av) => ({ ...e, metros: Math.min(e.metros, 3000), n: av > 4.5 ? 200 : 50, ver: av > 3 && av <= 4 ? "nuevas" : "muestra" }),
     pasos: [
       { titulo: "Modelo", texto: (e, d) => `La curva estima el precio según la distancia, a partir de ${e.n} viviendas. A ${num(e.metros)} metros del metro, el precio estimado es ${f1(d.centro)}.` },
       { titulo: "Precio promedio", texto: (e, d) => `Con otra muestra la curva cambiaría un poco. La franja oscura es el intervalo de confianza: el promedio de las viviendas que están a ${num(e.metros)} metros estaría entre ${entre(d.media)}.` },
@@ -280,6 +280,7 @@
     },
     preparar(e, av) {
       // El caso recorre tres lugares: arriba en el centro, lejos sobre la recta y lejos fuera de ella
+      e = { ...e, casos: 20, semilla: 4 };
       const { sin } = this.calcular(e), lugar = [[7, 98], [19.5, Math.min(97, sin.intercepto + sin.pendiente * 19.5)], [19.5, 25]], a = tramo(av, 2.1, 2.8), b = tramo(av, 3.1, 3.8);
       return { ...e, falta: av <= 1, x: mezcla(mezcla(lugar[0][0], lugar[1][0], a), lugar[2][0], b), y: mezcla(mezcla(lugar[0][1], lugar[1][1], a), lugar[2][1], b) };
     },
@@ -751,7 +752,7 @@
       const en = (m, v) => rectas[m][1].a + rectas[m][1].b * v - rectas[m][0].a - rectas[m][0].b * v;
       return { x, y, z, n, rectas, ajuste, inter, eeInter, p, en, R: rectas[e.modelo], brecha: en(e.modelo, e.ref) };
     },
-    preparar: (e, av) => ({ ...e, modelo: av <= 2 ? "una" : av <= 3 ? "aditivo" : "interaccion" }),
+    preparar: (e, av) => ({ ...e, datos: Math.abs(e.rural - e.urbana) < 0.25 ? "libro" : e.datos, modelo: av <= 2 ? "una" : av <= 3 ? "aditivo" : "interaccion" }),
     pasos: [
       { titulo: "Una sola recta", texto: (e, d) => `Cada punto es una persona. Por cada 1000 soles más de ingreso, la satisfacción esperada con el gobierno local ${cambio(d.rectas.una[0].b)} ${puntosDe(d.rectas.una[0].b)}.` },
       { titulo: "Dos zonas", texto: "El color indica la zona de cada persona. La recta es la misma para todas, porque el modelo todavía no incluye la zona." },
@@ -795,7 +796,7 @@
       q += fila(0, "Rural", d.R[0].b, A.t * A.ee[0], C.azul, true) + fila(1, "Urbana", d.R[1].b, A.t * A.ee[1], "#8A5A06", true) + fila(2, "Interacción", d.inter, A.t * d.eeInter, C.magenta, e.modelo === "interaccion");
       q += ejeX(sp, py + 2 * cada + 14, chico ? "" : "Pendiente e intervalo", { lista: [-2, -1, 0, 1, 2] });
       s += capa(1, q);
-      if (!guiado && !chico && e.modelo !== "una") {
+      if (!guiado && !chico && (e.modelo === "aditivo" || (e.modelo === "interaccion" && d.p < 0.05))) {
         const k = valor(0, 5) > valor(1, 5) ? 0 : 1;
         s += apunte(e.modelo === "aditivo" ? "la misma pendiente\nen las dos zonas" : "la pendiente cambia\nsegún la zona", [x1 + 30, y1 - 12], [sx(5) + 5, sy(Math.min(10, valor(k, 5)))], { curva: 0.04 });
       }

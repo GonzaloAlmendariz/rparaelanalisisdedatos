@@ -1517,7 +1517,10 @@
       const base = (a, b) => ({ conteo: TODO, total: TODO, fila: filas[a], columna: columnas[b] })[e.base];
       return { tabla, filas, columnas, i, j, n, entre, parte: tabla.map((f, a) => f.map((c, b) => c / base(a, b))), v: n / entre[e.base] };
     },
-    preparar: (e, av) => ({ ...e, base: av <= 1 ? "conteo" : av <= 2 ? "total" : av <= 3 ? "fila" : "columna" }),
+    preparar(e, av) {
+      const celda = this.calcular(e).n ? {} : { continente: "0", nivel: "0" };
+      return { ...e, ...celda, base: av <= 1 ? "conteo" : av <= 2 ? "total" : av <= 3 ? "fila" : "columna" };
+    },
     pasos: [
       { titulo: "Conteos", texto: (e, d) => `Cada celda cuenta los países de un continente con un nivel de esperanza de vida. ${plural(d.n, "país", "países")} ${DEL[d.i]} ${d.n === 1 ? "tiene" : "tienen"} un nivel ${NIVEL[d.j]}.` },
       { titulo: "Porcentaje del total", texto: (e, d) => `Cada conteo se divide entre los ${TODO} países. Las 15 celdas suman 100\u00a0%, y la elegida es ${pct(d.n / TODO)}.` },

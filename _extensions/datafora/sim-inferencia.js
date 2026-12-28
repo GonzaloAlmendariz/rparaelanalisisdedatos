@@ -461,7 +461,7 @@
       const critico = E.qt(1 - alfa / 2, gl), p = 2 * (1 - E.pt(Math.abs(t), gl)), margen = critico * ee;
       return { gl, ee, alfa, dif, t, critico, p, margen, li: e.media - margen, ls: e.media + margen, rechaza: Math.abs(t) > critico };
     },
-    preparar: (e, av) => ({ ...e, h0: Math.round(100 * (2 + 0.05 * tramo(av, 4, 4.8) - 0.05 * tramo(av, 5, 5.3))) / 100, n: Math.round((60 + 1140 * tramo(av, 5.3, 6) ** 2) / 10) * 10 }),
+    preparar: (e, av) => ({ media: 1.87, s: 0.55, conf: 0.95, h0: Math.round(100 * (2 + 0.05 * tramo(av, 4, 4.8) - 0.05 * tramo(av, 5, 5.3))) / 100, n: Math.round((60 + 1140 * tramo(av, 5.3, 6) ** 2) / 10) * 10 }),
     pasos: [
       { titulo: "Hipótesis nula", texto: (e, d) => `Se parte de que la media de la población es ${num(e.h0, 2)}. La curva muestra qué medias darían las muestras de ${num(e.n)} personas en ese caso. Su error estándar es ${num(d.ee, 3)}.` },
       { titulo: "Zona de rechazo", texto: (e, d) => `Con un \u03b1 de 5\u00a0%, se rechaza H\u2080 si la media de la muestra se aleja más de ${num(d.critico, 2)} errores estándar, es decir, ${num(d.margen, 2)} puntos.` },
