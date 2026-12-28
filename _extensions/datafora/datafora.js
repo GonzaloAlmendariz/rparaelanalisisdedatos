@@ -697,7 +697,7 @@
   // Miniatura: el mismo gráfico de la simulación, sin sus textos
   // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
   const RECORTES = {
-    muestreo: [30, 14, 400, 286], "no-respuesta": [2, 34, 440, 218], "asignacion-azar": [0, 4, 460, 236], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
+    muestreo: [30, 14, 400, 286], medicion: [10, 10, 440, 150], "no-respuesta": [2, 34, 440, 218], "asignacion-azar": [0, 4, 460, 236], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
     "centro-dispersion": [5, 30, 440, 245], percentiles: [6, 62, 448, 232], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
     "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grupos-personas": [30, 24, 425, 226], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
@@ -718,6 +718,7 @@
   // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
   const ALIAS = {
     muestreo: "muestra aleatoria simple estratificado conglomerados conveniencia sistemático sesgo encuesta población",
+    medicion: "confiabilidad validez fiabilidad sesgo error de medición operacionalización indicador cuestionario pregunta",
     "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración",
     "asignacion-azar": "experimento causa causalidad confusora observacional aleatorización sesgo de selección evaluación de impacto tratamiento control",
     "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",

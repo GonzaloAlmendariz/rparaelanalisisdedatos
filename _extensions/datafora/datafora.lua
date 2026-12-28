@@ -15,6 +15,9 @@ local DIRECCION = "https://gonzaloalmendariz.github.io/rparaelanalisisdedatos/da
 -- su código QR (images/qr/) y de su simulación en los archivos sim-*.js.
 -- imagen es la ilustración de Flor que acompaña al capítulo (flor/).
 local SIMULACIONES = {
+  { id = "medicion", titulo = "Medición confiable y válida",
+    resumen = "Una pregunta repetida a la misma persona",
+    capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "poder-de-r" },
   { id = "muestreo", titulo = "Métodos de muestreo",
     resumen = "Cinco formas de elegir a quién encuestar",
     capitulo = "Fundamentos de la estadística", pagina = "fundamentos", imagen = "poder-de-r" },
