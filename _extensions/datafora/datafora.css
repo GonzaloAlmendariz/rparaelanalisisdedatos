@@ -461,6 +461,7 @@ body:has(#quarto-header.fixed-top) :is(.df-fija .df-vista, .df-lado) { top: 57px
 @container (max-width: 519px) {
   .df-vista { padding: 9px 18px 1px; }
   .datafora .df-cifras { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 0 10px; margin-bottom: 8px; }
+  .datafora .df-cifras:not(:has(> :nth-child(4))) { column-gap: 14px; }
   .df-cifras > div { display: flex; flex-direction: column; justify-content: flex-end; }
   .df-cifras dt { font-size: var(--df-t-nota); line-height: 1.25; }
   .df-cifras .df-color { width: 9px; height: 9px; margin-right: 5px; }
@@ -473,7 +474,7 @@ body:has(#quarto-header.fixed-top) :is(.df-fija .df-vista, .df-lado) { top: 57px
 }
 
 @container (max-width: 350px) {
-  .datafora .df-cifras { column-gap: 6px; }
+  .datafora .df-cifras, .datafora .df-cifras:not(:has(> :nth-child(4))) { column-gap: 9px; }
   .df-cifras dd { font-size: var(--df-t-cuerpo); }
 }
 @container (max-width: 322px) {
