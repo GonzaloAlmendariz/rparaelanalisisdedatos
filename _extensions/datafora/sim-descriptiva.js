@@ -1123,7 +1123,7 @@
       s += capa(caja, barra(c0, yc - hc / 2, c1 - c0, hc, "#D5DAFA", `rx="4" stroke="${C.tinta}" stroke-width="2"`) + linea(medio, yc - hc / 2, medio, yc + hc / 2, C.tinta, 3));
       s += ejeX(sx, y1, S.eje, { lista: Object.assign(e.datos === "paises" ? [40, 50, 60, 70, 80] : [0, 5, 10, 15, 20, 25, 30], { decimales: 0 }) });
       // El valor que corresponde al percentil elegido
-      const der = xv > W * 0.58, rot = `Percentil ${e.p}: ${num(d.valor, 1)}${S.unidad}`;
+      const der = xv > W * 0.58 || xv > W - 172, rot = `Percentil ${e.p}: ${num(d.valor, 1)}${S.unidad}`;
       s += capa(linP, linea(xv, 24, xv, guiado ? base : y1, C.magenta, 2) + texto(xv + (der ? -8 : 8), 20, rot, der ? "end" : "start", 'font-weight="600"') + (guiado ? "" : tirador(xv, base, C.magenta)));
       if (!guiado && !chico && e.datos === "paises" && e.p > 60 && e.p < 97) s += apunte(`${d.debajo} países quedan\npor debajo`, [sx(38), 66], [sx(56), 128], { curva: 0.2 });
       if (!guiado && !chico && e.datos === "veinte" && d.atipicos.length === 1 && e.max > 17 && xv < sx(e.max) - 150) s += apunte("dato atípico", [sx(e.max) - 122, yc - 30], [sx(e.max) - 7, yc - 4], { curva: 0.1 });
