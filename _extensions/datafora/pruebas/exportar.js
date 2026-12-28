@@ -307,6 +307,17 @@ for (const [a, b] of [[4, 6], [97, 24.2], [6, 4], [12.3, 45.6]]) {
   const d = calcular("cambio-porcentual", { a, b });
   probar(`${b} - ${a}`, d.puntos); probar(`(${b} - ${a}) / ${a}`, d.relativo); probar(`round((${b} - ${a}) * 10)`, d.personas);
 }
+// Elección del gráfico: conteos, sumas, intervalos y cajas como los calcula ggplot2
+{
+  const d = calcular("eleccion-grafico", {}), h = 'h = subset(read.csv("datos/gapminder.csv"), year == 2007); ';
+  ["Africa", "Americas", "Asia", "Europe", "Oceania"].forEach((c, i) => {
+    const v = `${h}v = h$lifeExp[h$continent == "${c}"]; `, b = d.cajas[i];
+    probar(`${v}length(v)`, d.recuento[i]); probar(`${v}sum(v)`, d.sumas[i]); probar(`${v}median(v)`, b.m); probar(`${v}unname(quantile(v, 0.25))`, b.q1); probar(`${v}unname(quantile(v, 0.75))`, b.q3);
+    probar(`${v}l = 1.5 * IQR(v); min(v[v >= quantile(v, 0.25) - l])`, b.a); probar(`${v}l = 1.5 * IQR(v); max(v[v <= quantile(v, 0.75) + l])`, b.b);
+  });
+  d.intervalos.forEach((n, i) => probar(`${h}hist(h$lifeExp, breaks = seq(35, 85, 5), plot = FALSE)$counts[${i + 1}]`, n));
+  global.DataforaDatos.vidaPorAnio.forEach((v, i) => probar(`g = read.csv("datos/gapminder.csv"); round(mean(g$lifeExp[g$year == ${1952 + 5 * i}]), 5)`, v));
+}
 // Valores z
 for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
   const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);

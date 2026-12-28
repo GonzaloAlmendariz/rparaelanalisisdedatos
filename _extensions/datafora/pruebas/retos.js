@@ -17,6 +17,7 @@ const S = {"no-respuesta": [, { superior: 0.3, resto: 0.3 }, { ponderar: true, m
   "cambio-porcentual": [, { a: 1, b: 2 }, { a: 20, b: 30 }],
   "valor-z": [, { mb: 13, sb: 2 }, { b: 16, mb: 17, a: 15 }],
   "capas-ggplot": [, { tendencia: true, color: "continente" }, { log: true, etiquetas: true }],
+  "eleccion-grafico": [, { ver: "dos", grafico: "dispersion" }, { ver: "vida", grafico: "barras" }],
   "centro-dispersion": [,{x7:9000},{x1:0}],
   "asignacion-azar": [, { ver: "mil", efecto: 0, lectura: 4 }, { ver: "mil", lectura: 0 }],
   medicion: [, { fuera: 0, varia: 400, n: 200 }, { fuera: 700 }],

@@ -86,6 +86,14 @@
     { texto: "Prepara el gráfico para otra persona: que los países con un PIB bajo se distingan y que los ejes tengan nombre y unidad.", cumple: (e) => e.ejes && e.puntos && e.log && e.etiquetas,
       porque: "La escala logarítmica separa los puntos y labs() reemplaza los nombres de las columnas por textos que se entienden sin ver la tabla." },
   ];
+  R["eleccion-grafico"] = [
+    { texto: "En un gráfico de barras con la esperanza de vida de los países, la barra de África llega a 2850. ¿A qué se debe?", ops: ["África tiene la esperanza de vida más alta", "La barra suma los valores de sus 52 países", "Hay un error en los datos de un país"], correcta: 1,
+      porque: "<code>geom_col()</code> suma las filas que comparten un mismo valor en el eje horizontal. Para comparar continentes conviene usar cajas o calcular antes un promedio." },
+    { texto: "Encuentra un gráfico adecuado para ver si la esperanza de vida cambia con el PIB per cápita.", cumple: (e, d) => e.ver === "dos" && d.nivel === "Adecuado",
+      porque: "Con dos variables numéricas, la dispersión conserva los dos valores de cada país. La relación se ve en la forma que toman los puntos." },
+    { texto: "Encuentra un gráfico que R dibuja sin error y en el que todas las barras miden lo mismo.", cumple: (e) => e.ver === "vida" && e.grafico === "barras",
+      porque: "<code>geom_bar()</code> cuenta cuántas veces aparece cada valor. Con una variable numérica casi todos aparecen una vez. El histograma los agrupa en intervalos." },
+  ];
   R["centro-dispersion"] = [
     { texto: "La persona 7 pasa de ganar 2200 soles a ganar 9000. ¿Qué medida cambia?", ops: ["Solo la media", "Solo la mediana", "Ambas por igual"], correcta: 0,
       porque: "La mediana es el valor de la persona del medio, que sigue siendo la misma. La media usa todos los valores." },
@@ -561,6 +569,10 @@
     "En el eje horizontal hay la misma distancia entre 1000 y 10\u00a0000 dólares que entre 3000 y 30\u00a0000. El informe concluye que ambas diferencias son de la misma cantidad de dólares.",
     [VALIDA, "En una escala logarítmica, distancias iguales indican que el valor se multiplica por el mismo número", "La escala logarítmica cambia el PIB per cápita de los países"], 1,
     "Las dos distancias equivalen a multiplicar el PIB por 10. La primera es de 9000 dólares y la segunda, de 27\u00a0000.", (e) => e.log);
+  revision("eleccion-grafico", { ver: "dos", grafico: "lineas" },
+    "La línea une los 142 países según su PIB per cápita de 2007. Se concluye que, cuando la economía de un país crece, su esperanza de vida sube y baja varias veces.",
+    ["La línea une países distintos en un mismo año", VALIDA, "La esperanza de vida es una categoría y necesita barras"], 0,
+    "Cada subida o bajada compara un país con el siguiente de la lista. Para ver qué ocurre en un país hacen falta sus datos de varios años.");
   revision("centro-dispersion", { caso: "7", x7: 9000 },
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
@@ -795,6 +807,9 @@
   pistas("capas-ggplot",
     ["labs() solo cambia los textos del gráfico.", null, "Así todos los puntos quedan del mismo color."],
     ["Resta los valores en dólares: de 1000 a 10\u00a0000 y de 3000 a 30\u00a0000.", null, "Activa y desactiva la escala. Cambia el lugar de los puntos, no los datos."]);
+  pistas("eleccion-grafico",
+    ["Mira las mismas variables con cajas y compara las medianas.", null, "Todos los valores están entre 39 y 83 años. Piensa cómo se llega a 2850."],
+    [null, "Los datos son de un solo año. Revisa si pueden mostrar el crecimiento de una economía.", "La esperanza de vida se mide en años y es numérica."]);
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);

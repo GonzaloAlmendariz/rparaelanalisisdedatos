@@ -702,7 +702,7 @@
   // Parte del gráfico que se ve en la portada: x, y, ancho y alto. Sin recorte sale desde arriba
   const RECORTES = {
     muestreo: [30, 14, 400, 286], medicion: [60, 34, 330, 136], "no-respuesta": [2, 34, 440, 218], "asignacion-azar": [0, 4, 460, 236], "operaciones-vectores": [0, 14, 460, 214], "seleccion-vectores": [0, 14, 460, 240], "union-tablas": [0, 18, 460, 200], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
-    "capas-ggplot": [0, 160, 440, 260], "centro-dispersion": [5, 30, 440, 245], percentiles: [6, 62, 448, 232], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
+    "capas-ggplot": [0, 160, 440, 260], "eleccion-grafico": [0, 50, 440, 262], "centro-dispersion": [5, 30, 440, 245], percentiles: [6, 62, 448, 232], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
     "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "cambio-porcentual": [0, 0, 420, 215], "valor-z": [0, 16, 440, 250], "grupos-personas": [30, 24, 425, 226], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
     "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "intervalo-prueba": [40, 28, 400, 236], "tamano-muestra": [45, 22, 410, 200], normalidad: [30, 24, 430, 190], "funciones-probabilidad": [40, 26, 420, 176], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
@@ -732,6 +732,7 @@
     "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
     percentiles: "cuartiles deciles mediana boxplot diagrama de caja bigotes rango intercuartílico IQR quantile atípicos posición",
     "capas-ggplot": "ggplot geom aes estética geometría facet facetas scale labs theme tema capas gramática de los gráficos visualización",
+    "eleccion-grafico": "tipos de gráficos geom_bar geom_col geom_histogram geom_line geom_boxplot geom_point barras líneas cajas dispersión cuál usar ggplot visualización",
     "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
     desigualdad: "gini lorenz concentración ingresos pobreza riqueza reparto distribución del ingreso índice",
     "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma",
