@@ -519,4 +519,8 @@ body .nombres p { margin: 0; }
 }
 @media print {
   #quarto-header, #quarto-margin-sidebar, .page-navigation, .telon { display: none !important; }
+  /* Un título no queda solo al pie de la hoja y una figura no se parte */
+  main.content :is(h2, h3, h4, h5) { break-after: avoid; }
+  main.content :is(figure, tr) { break-inside: avoid; }
+  main.content p { orphans: 3; widows: 3; }
 }

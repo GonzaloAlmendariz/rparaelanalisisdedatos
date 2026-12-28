@@ -15,7 +15,11 @@
       }
     });
   }
-  window.addEventListener("load", ajustar);
+  window.addEventListener("load", () => {
+    ajustar();
+    // Quarto deja en inglés el nombre del enlace que acompaña a cada título
+    document.querySelectorAll(".anchorjs-link").forEach((enlace) => enlace.setAttribute("aria-label", "Enlace a este apartado"));
+  });
   window.addEventListener("resize", ajustar);
 })();
 </script>
