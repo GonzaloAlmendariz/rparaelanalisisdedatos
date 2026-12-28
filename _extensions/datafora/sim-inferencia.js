@@ -258,7 +258,7 @@
       { titulo: "Supuesto", texto: "Se parte de que la hipótesis nula es cierta y el apoyo en la población es de 50\u00a0%. La curva muestra con qué frecuencia se obtendría cada resultado en ese caso." },
       { titulo: "Encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas en una población con un apoyo de 50\u00a0%. Los resultados varían por azar, y la mayoría queda cerca de 50\u00a0%.` },
       { titulo: "Resultado observado", texto: (e) => `La encuesta que se analiza obtuvo ${pct(e.obs)}. Interesa saber qué tan frecuente sería un resultado así si el apoyo fuera de 50\u00a0%.` },
-      { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción, que con la curva se calcula en ${pct(d.p)}.` },
+      { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. Esa proporción se aproxima al valor p, que con la curva es de ${pct(d.p)}.` },
       { titulo: "Decisión", texto: (e, d) => `El valor p (${pctLimite(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}). Con ese criterio, ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
     ],
     dibujar(e, d, W, av) {

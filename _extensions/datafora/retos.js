@@ -305,7 +305,7 @@
     { texto: "Un intervalo de confianza de 95\u00a0% va de 1.73 a 2.01. Con un \u03b1 de 5\u00a0%, ¿qué hipótesis nula se rechaza?", ops: ["Que la media es 1.80", "Que la media es 2.00", "Que la media es 2.10"], correcta: 2,
       porque: "El intervalo reúne los valores que la prueba no rechaza. De los tres, solo 2.10 queda fuera." },
     { texto: "La media es 1.87 y la desviación estándar, 0.55. Con 95\u00a0% de confianza, ¿con cuántas personas se rechaza que la media de la población sea 2.00?", cumple: (e, d) => e.media === 1.87 && e.s === 0.55 && e.h0 === 2 && e.conf === 0.95 && d.rechaza,
-      porque: "El error estándar disminuye al aumentar la muestra. La misma diferencia de 0.13 puntos equivale entonces a más errores estándar y deja de ser compatible con el azar." },
+      porque: "El error estándar disminuye al aumentar la muestra. La misma diferencia de 0.13 puntos equivale entonces a más errores estándar y deja de ser compatible con H\u2080." },
     { texto: "¿En qué caso H\u2080 se rechaza con un \u03b1 de 5\u00a0% y no con uno de 1\u00a0%?", cumple: (e, d) => d.p < 0.05 && d.p >= 0.01,
       porque: "Cuando el valor p está entre 1\u00a0% y 5\u00a0%. El intervalo de 99\u00a0% es más ancho que el de 95\u00a0% y sí contiene el valor de H\u2080. Por eso el \u03b1 se fija antes de ver los datos." },
   ];
@@ -344,7 +344,7 @@
     { texto: "La diferencia observada es la misma y aumenta la desviación estándar de cada grupo. ¿Qué ocurre con <i>t</i>?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 1,
       porque: "El error estándar aumenta, y la misma diferencia equivale a menos errores estándar." },
     { texto: "¿Con cuántas personas y qué dispersión una diferencia de 1 hora o menos lleva a rechazar H\u2080?", cumple: (e, d) => e.dif <= 1.001 && d.p <= 0.05,
-      porque: "Con muestras grandes o con poca dispersión. Un resultado significativo indica que la diferencia no se explica por el azar. Si es importante depende de su tamaño y del tema que se estudia." },
+      porque: "Con muestras grandes o con poca dispersión. Un resultado significativo indica que una diferencia así sería poco frecuente si en la población no hubiera ninguna. Si es importante depende de su tamaño y del tema que se estudia." },
     { texto: "¿En qué caso no se rechaza H\u2080 con una diferencia de 3 horas o más?", cumple: (e, d) => e.dif >= 2.999 && d.p > 0.05,
       porque: "Con pocas personas y mucha dispersión. Un resultado no significativo puede indicar que la muestra era pequeña, no que los grupos sean iguales." },
     { texto: "Se observa la misma diferencia con 20 y con 500 personas por grupo, y todo lo demás es igual. ¿En qué se distinguen el valor p y la <i>d</i> de Cohen?", ops: ["Los dos disminuyen", "El valor p no cambia y la <i>d</i> aumenta", "El valor p disminuye y la <i>d</i> no cambia"], correcta: 2,
@@ -724,7 +724,7 @@
   revision("limite-central", { pob: "asimetrica", n: 60, total: 1000 },
     "La población es asimétrica y cada muestra tiene 60 casos. El informe concluye que las medias de las muestras siguen una distribución cercana a la normal.",
     ["La población no es normal, así que las medias tampoco pueden serlo", "Los que siguen una distribución normal son los valores de la población", VALIDA], 2,
-    "Es lo que describe el teorema del límite central. La población sigue siendo asimétrica, y el tamaño de la muestra solo influye en la forma de la distribución de las medias.");
+    "Es lo que describe el teorema del límite central. La población sigue siendo asimétrica. El tamaño de la muestra influye en la distribución de las medias, no en la de la población.");
   revision("intervalos-confianza", { nivel: 0.95, p: 0.4, n: 200, total: 1 },
     "El intervalo de 95\u00a0% va de 38.6 a 52.4\u00a0%. El informe concluye que un apoyo de 50\u00a0% en la población es compatible con estos datos.",
     [VALIDA, "El 50\u00a0% queda lejos del centro del intervalo y por eso se descarta", "El intervalo indica entre qué valores está la opinión de 95\u00a0% de las personas"], 0,
