@@ -179,6 +179,7 @@ El número de colegios es el mismo, pero no la información que aportan. Los col
 ```{r}
 #| label: fig-manzanas
 #| fig-cap: "Hogares con internet (azul) en seis manzanas. En los dos casos tiene internet la mitad de los hogares, y se eligen las mismas dos manzanas (datos de ejemplo)"
+#| fig-alt: 'Dos casos con seis manzanas cada uno. En el primero todas tienen hogares con y sin internet. En el segundo casi todos los hogares de una manzana están en la misma situación, y las dos elegidas dan 92 %.'
 #| fig-asp: 0.44
 #| echo: false
 fig_manzanas()
@@ -200,6 +201,7 @@ simulacion <- simular_disenos(colegios)
 ```{r}
 #| label: fig-disenos
 #| fig-cap: "Medias de 300 muestras de 200 colegios con cada diseño. La línea magenta es el valor de la población"
+#| fig-alt: 'Medias de las muestras de cuatro diseños para dos variables. Todas se centran en el valor de la población. La muestra estratificada varía menos en el número de estudiantes y las 20 zonas completas son las que más varían.'
 #| fig-asp: 0.75
 #| echo: false
 fig_disenos(simulacion, colegios)
@@ -254,6 +256,7 @@ Imagina un distrito con 800 hogares urbanos y 200 rurales, del que se eligen 40 
 ```{r}
 #| label: fig-representa
 #| fig-cap: "Hogares de la población que representa cada hogar entrevistado (datos de ejemplo)"
+#| fig-alt: 'Hogares de la muestra y hogares que representan. Cada hogar urbano entrevistado representa a 20 y cada hogar rural, a 5.'
 #| fig-asp: 0.41
 #| echo: false
 fig_representa()
@@ -348,6 +351,7 @@ La variable `colesterol` vale 1 si la persona tiene el colesterol total alto (m�
 ```{r}
 #| label: fig-composicion
 #| fig-cap: "Composición de NHANES 2009-2010 según los grupos que define la encuesta, antes y después de ponderar. Base: 8591 personas"
+#| fig-alt: 'Porcentaje de cada grupo en la muestra y después de ponderar. La población hispana pasa de casi un tercio de la muestra a 15 %.'
 #| fig-asp: 0.6
 #| echo: false
 composicion <- salud %>%
@@ -392,6 +396,7 @@ El 11.2% de la población tiene el colesterol alto, con un intervalo de confianz
 ```{r}
 #| label: fig-tres-calculos
 #| fig-cap: "Porcentaje de personas con colesterol alto e intervalo de confianza del 95 %, según lo que se tome en cuenta. Base: 7846 personas con examen"
+#| fig-alt: 'Tres estimaciones con su intervalo. Sin ponderar es 10.0 %. Con ponderadores es 11.2 %. Al añadir estratos y conglomerados sigue en 11.2 % y el intervalo es más ancho.'
 #| fig-asp: 0.52
 #| echo: false
 x <- na.omit(salud$colesterol)

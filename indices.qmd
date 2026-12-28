@@ -180,6 +180,7 @@ El alfa aumenta cuando agregamos preguntas, aunque se relacionen igual de poco q
 ```{r}
 #| label: fig-alfa-preguntas
 #| fig-cap: "Alfa de Cronbach según el número de preguntas y la correlación promedio entre ellas (cálculo teórico)"
+#| fig-alt: 'Tres curvas ascendentes, una por cada correlación promedio. En la más baja, con correlación de 0.1, el alfa pasa de 0.36 con cinco preguntas a 0.77 con treinta.'
 #| fig-asp: 0.55
 #| echo: false
 fig_alfa_preguntas()
@@ -221,6 +222,7 @@ El alfa es 0.75, **más alto que el de la amabilidad sola**. Según la regla del
 ```{r}
 #| label: fig-bloques
 #| fig-cap: "Correlaciones entre las cinco preguntas de amabilidad (A) y las cinco de estabilidad emocional (N). Los recuadros marcan cada grupo. Base: 2618 personas"
+#| fig-alt: 'Matriz de correlaciones con dos recuadros. Las preguntas de cada grupo se relacionan entre sí y casi nada con las del otro grupo.'
 #| fig-asp: 0.85
 #| echo: false
 fig_bloques(cor(mezcla), c(5, 5))
@@ -350,6 +352,7 @@ pesos %>%
 ```{r}
 #| label: fig-puestos
 #| fig-cap: "Puesto de seis países de América Latina según los pesos del índice"
+#| fig-alt: 'Puestos de seis países con tres criterios de pesos. Ecuador pasa del puesto 10 al 13 y el Perú, del 12 al 10.'
 #| fig-asp: 0.62
 #| echo: false
 pesos %>% 
@@ -420,6 +423,7 @@ por_sexo = encuestados %>%
 ```{r}
 #| label: fig-sexo-instituciones
 #| fig-cap: "Confianza promedio de mujeres y hombres en cada institución. Bases: entre 1189 y 1196 personas"
+#| fig-alt: 'Confianza promedio de mujeres y hombres en nueve instituciones. Las mujeres confían menos en ocho y más en la Iglesia.'
 #| fig-asp: 0.62
 #| echo: false
 fig_sexo_instituciones(por_sexo)

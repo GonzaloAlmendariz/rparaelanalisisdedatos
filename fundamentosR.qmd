@@ -1347,6 +1347,7 @@ promedio
 ```{r}
 #| label: fig-orden-ejecucion
 #| fig-cap: "Objetos en el entorno después de cada línea. Tras corregir las edades, el promedio conserva el valor anterior hasta que se calcula de nuevo"
+#| fig-alt: 'Contenido del entorno después de cada línea de código. Al corregir el vector de edades, el objeto promedio sigue en 32 hasta que se vuelve a calcular.'
 #| fig-asp: 0.5
 #| fig-pos: "H"
 #| echo: false

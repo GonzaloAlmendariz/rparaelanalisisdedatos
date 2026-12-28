@@ -472,6 +472,7 @@ Si unimos todos los puntos obtenemos la **curva de Lorenz**, que lleva el nombre
 ```{r}
 #| label: fig-lorenz
 #| fig-cap: "Curva de Lorenz de los salarios por hora en Ontario, 1994"
+#| fig-alt: 'Curva de Lorenz por debajo de la diagonal. El 20 % con los salarios más bajos acumula el 8.7 % del total y el 80 % acumula el 63.9 %.'
 #| fig-asp: 0.62
 #| echo: false
 fig_lorenz(salarios)
@@ -511,6 +512,7 @@ gini(grupo_b)
 ```{r}
 #| label: fig-mismo-gini
 #| fig-cap: "Dos grupos de cinco hogares con el mismo ingreso total y el mismo coeficiente de Gini (datos de ejemplo)"
+#| fig-alt: 'Ingresos de cinco hogares en dos grupos. En el grupo A, cuatro reciben 600 soles y uno, 3600. En el grupo B, dos no reciben nada y tres reciben 2000. El coeficiente de Gini es 0.4 en ambos.'
 #| fig-asp: 0.5
 #| echo: false
 fig_mismo_gini(grupo_a, grupo_b)
@@ -1597,6 +1599,7 @@ Esa parte subió de 43.7% a 82.7%. (Que en 2007 ambos porcentajes sean 82.7% es 
 ```{r}
 #| label: fig-dos-totales
 #| fig-cap: "Dos porcentajes sobre los países de África con esperanza de vida menor a 65 años, de 1952 a 2007"
+#| fig-alt: 'Dos líneas entre 1952 y 2007. El porcentaje de países de África con esperanza de vida baja desciende de 100 % a 82.7 %. La parte de África en el total de países con esperanza de vida baja sube de 43.7 % a 82.7 %.'
 #| fig-asp: 0.55
 #| echo: false
 fig_dos_totales(gapminder)
@@ -1615,6 +1618,7 @@ La diferencia no es un detalle. En 1950, el sociólogo William Robinson comparó
 ```{r}
 #| label: fig-grupos-personas
 #| fig-cap: "Ingreso y apoyo a un programa social, por distrito y por persona (datos simulados)"
+#| fig-alt: 'Dos gráficos con los mismos datos. En el de la izquierda, los distritos con más ingresos apoyan más el programa. En el de la derecha, dentro de cada distrito las personas con más ingresos lo apoyan menos.'
 #| fig-asp: 0.55
 #| echo: false
 fig_grupos_personas()

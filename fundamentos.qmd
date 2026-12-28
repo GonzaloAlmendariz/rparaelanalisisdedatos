@@ -161,6 +161,7 @@ Imagina que una persona tiene un ingreso mensual de 1800 soles y que le pregunta
 ```{r}
 #| label: fig-validez-confiabilidad
 #| fig-cap: "Ingreso mensual que declara una misma persona en ocho ocasiones, según la pregunta (datos de ejemplo). La línea marca su ingreso real"
+#| fig-alt: 'Ocho respuestas para cada una de tres preguntas y una línea en 1800 soles. Las de la primera quedan cerca de la línea. Las de la segunda están juntas y por debajo. Las de la tercera están muy dispersas.'
 #| fig-asp: 0.5
 #| echo: false
 fig_medicion()
@@ -355,6 +356,7 @@ Cuando un medio publica una encuesta suele añadir una frase como "margen de err
 ```{r}
 #| label: fig-errores-encuesta
 #| fig-cap: "Personas que quedan fuera en cada etapa de una encuesta telefónica en un distrito (datos de ejemplo)"
+#| fig-alt: 'Personas de un distrito en las etapas de una encuesta telefónica. En cada etapa quedan menos, y las personas mayores casi desaparecen entre quienes responden.'
 #| fig-asp: 0.66
 #| echo: false
 fig_errores_encuesta()
@@ -380,6 +382,7 @@ Existen dos formas básicas de obtener datos para comparar:
 ```{r}
 #| label: fig-asignacion
 #| fig-cap: "Los mismos 24 estudiantes, según cómo se forman los grupos (datos de ejemplo). En ocre, quienes leen a diario"
+#| fig-alt: 'Dos formas de repartir a 24 estudiantes. Con inscripción voluntaria, 9 de los 12 del programa leen a diario y solo 3 de los otros 12. Con asignación al azar, los dos grupos tienen casi la misma cantidad de lectores.'
 #| fig-asp: 0.62
 #| echo: false
 fig_asignacion()
