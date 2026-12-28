@@ -405,10 +405,9 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
   .df-grupo[data-cantidad="1"] .df-tarjeta { grid-column: 1 / -1; }
 }
 @container (min-width: 520px) {
-  .df-portada { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .df-portada { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .df-bienvenida, .df-buscar, .df-capitulos, .df-grupo { grid-column: 1 / -1; }
-  .df-grupo[data-cantidad="1"] { grid-column: auto; }
-  .df-grupo[data-cantidad="2"] { grid-column: span 2; }
+  .df-grupo[data-cantidad="1"] { grid-column: span 2; }
 }
 @container (min-width: 520px) and (max-width: 719px) {
   .df-grupo:is([data-cantidad="1"], [data-cantidad="2"]) .df-grupo-cabeza { gap: 8px; }
@@ -416,6 +415,7 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
   .datafora-panel .df-grupo:is([data-cantidad="1"], [data-cantidad="2"]) h2 { font-size: var(--df-t-seccion); }
 }
 @container (min-width: 860px) {
+  .df-grupo[data-cantidad="2"] { grid-column: span 3; }
   .df-tarjetas { grid-template-columns: repeat(var(--df-columnas), minmax(0, 1fr)); }
   .df-grupo:is([data-cantidad="7"], [data-cantidad="8"], [data-cantidad="10"], [data-cantidad="11"]) .df-tarjetas { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .df-grupo:is([data-cantidad="7"], [data-cantidad="8"], [data-cantidad="10"], [data-cantidad="11"]) .df-tarjeta, .df-grupo[data-cantidad="8"] .df-tarjeta:nth-child(n) { grid-column: span 3; }
@@ -429,6 +429,7 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 .df-buscando .df-grupo, .df-buscando .df-tarjetas { display: contents; }
 .df-buscando .df-grupo-cabeza { display: none; }
 .df-portada.df-buscando .df-grupo .df-tarjetas .df-tarjeta:nth-child(n) { grid-column: auto; }
+@container (min-width: 520px) { .df-portada.df-buscando .df-grupo .df-tarjetas .df-tarjeta:nth-child(n) { grid-column: span 2; } }
 
 /* En el celular el resultado y el gráfico quedan a la vista mientras se mueven los controles (df-fija) */
 .df-fija .df-vista { position: sticky; top: 0; z-index: 2; background: var(--df-fondo); border-bottom: 1px solid var(--df-malla); }
