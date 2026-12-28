@@ -13,6 +13,23 @@
     { texto: "Consigue una distancia media de 4 puntos o menos.", cumple: (e, d) => d.lejos[e.metodo] <= 0.04,
       porque: "Se logra con un método probabilístico y una muestra más grande." },
   ];
+  const seis = (d, v) => d.valores.length === v.length && d.valores.every((q, i) => q === v[i]);
+  R["operaciones-vectores"] = [
+    { texto: "¿Qué calcula <code>mean(mi_vector > 3)</code>?", ops: ["La proporción de elementos mayores que 3", "El promedio de los elementos mayores que 3", "La cantidad de elementos mayores que 3"], correcta: 0,
+      porque: "La comparación da un TRUE por cada elemento que la cumple. Como TRUE vale 1 y FALSE vale 0, el promedio es la proporción: 4 de 6, es decir 0.67." },
+    { texto: "Encuentra una comparación con un número que se cumpla exactamente en 2 elementos.", cumple: (e, d) => e.op === ">" && e.con === "numero" && d.r.filter(Boolean).length === 2,
+      porque: "Con 6, 7 u 8 solo la cumplen el 9 y el 12. El 6 no cuenta con mi_vector > 6, porque no es mayor que sí mismo." },
+    { texto: "Encuentra una suma en la que R repita elementos y el total llegue a 69.", cumple: (e, d) => e.op === "+" && e.con === "corto" && e.resumen === "sum" && d.resumen === 69,
+      porque: "R usa el 1 y el 10 tres veces cada uno: 36 + 3 + 30. Como 6 es múltiplo de 2, no muestra ninguna advertencia." },
+  ];
+  R["seleccion-vectores"] = [
+    { texto: "¿Qué devuelve <code>mi_vector > 5</code>, sin corchetes?", ops: ["Un valor lógico por cada elemento", "Los elementos mayores que 5", "La cantidad de elementos mayores que 5"], correcta: 0,
+      porque: "Devuelve seis valores: TRUE o FALSE. Para obtener los elementos se escribe la condición entre corchetes." },
+    { texto: "Con dos condiciones, selecciona el 4 y el 3, y ningún otro elemento.", cumple: (e, d) => e.modo === "condicion" && e.union !== "no" && seis(d, [4, 3]),
+      porque: "Una solución es mi_vector > 2 & mi_vector < 5. Cada elemento debe cumplir las dos condiciones." },
+    { texto: "Con dos condiciones, selecciona el 2 y el 12, y ningún otro elemento.", cumple: (e, d) => e.modo === "condicion" && e.union !== "no" && seis(d, [2, 12]),
+      porque: "Una solución es mi_vector < 3 | mi_vector > 9. Con & no quedaría ninguno, porque un número no puede ser menor que 3 y mayor que 9." },
+  ];
   R["union-tablas"] = [
     { texto: "Antes de unir las tablas quieres saber qué personas se quedarán sin zona. ¿Qué función conviene usar?", ops: ["anti_join()", "inner_join()", "full_join()"], correcta: 0,
       porque: "Muestra solo a quienes no tienen pareja. Aquí es la persona de Rímac." },
@@ -460,6 +477,14 @@
     "Un informe encuestó a 120 personas en la plaza del barrio F y concluye que 77.5\u00a0% del distrito apoya la propuesta.",
     ["Hace falta encuestar a más personas de esa misma plaza", "La muestra solo representa a quienes están cerca de la plaza", VALIDA], 1,
     "En el distrito el apoyo es de 50.5\u00a0%. Con más personas del mismo lugar, el error se mantiene.", (e, d, c) => c.includes("77.5"));
+  revision("operaciones-vectores", { con: "corto", op: "*" },
+    "Se multiplican seis ingresos por un vector con dos tipos de cambio. R no muestra ninguna advertencia y el informe concluye que cada ingreso se convirtió con el tipo de cambio que le correspondía.",
+    [VALIDA, "R repitió los dos tipos de cambio en orden, sin saber a qué ingreso corresponde cada uno", "R multiplicó solo los dos primeros ingresos"], 1,
+    "R alterna los dos valores según la posición. Que no haya advertencia indica solo que 6 es múltiplo de 2.", (e, d) => d.r.length === 6);
+  revision("seleccion-vectores", { falta: true },
+    "Una de seis personas no respondió. <code>length(mi_vector[mi_vector > 5])</code> da 3 y el informe afirma que tres personas tienen un valor mayor que 5.",
+    [VALIDA, "Uno de los tres elementos es NA y no se conoce su valor", "La condición también incluye a quienes tienen exactamente 5"], 1,
+    "Solo el 9 y el 12 cumplen la condición. Con sum(mi_vector > 5, na.rm = TRUE) se obtiene 2.", (e, d) => d.elige.length === 3);
   revision("union-tablas", { fn: "inner" },
     "Se une la encuesta con la tabla de distritos mediante inner_join(). El informe dice que se encuestó a 4 personas y que su satisfacción promedio es 3.50.",
     [VALIDA, "La unión retiró a una persona encuestada, la de Rímac", "La unión contó dos veces a las personas de Ate"], 1,
@@ -671,6 +696,12 @@
   pistas("muestreo",
     ["Los vecinos se parecen entre sí y el error es grande, pero las manzanas se eligen al azar en todo el distrito.", "Recorre la lista de todos los barrios, así que ninguno queda fuera.", null],
     ["Una muestra más grande en el mismo lugar repite el mismo sesgo.", null, "Compara el apoyo del barrio F con el de los barrios A y B."]);
+  pistas("operaciones-vectores",
+    [null, "mean() recibe los valores TRUE y FALSE, no los números del vector.", "Para contar se usa sum(). Compara los dos resultados en la simulación."],
+    ["Mira qué valor del segundo vector se usa en cada posición.", null, "El resultado tiene seis elementos. Observa de dónde salen los cuatro últimos."]);
+  pistas("seleccion-vectores",
+    [null, "Mira la fila que aparece debajo del vector.", "Para contar se usa sum(). La condición sola da un valor por elemento."],
+    ["Revisa los tres elementos que quedaron en el resultado.", null, "El operador > no incluye el valor con el que se compara. Además, ningún elemento es 5."]);
   pistas("union-tablas",
     [null, "inner_join() conserva a quienes tienen pareja. Aquí interesan los demás.", "full_join() conserva todas las filas. Busca la función que deja solo las que no tienen pareja."],
     ["Compara las personas de la primera tabla con las del resultado.", null, "Ate aparece dos veces porque viven ahí dos personas distintas. Revisa la columna persona."]);

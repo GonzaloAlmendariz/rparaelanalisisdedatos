@@ -423,6 +423,147 @@
     pie: "Los datos son simulados. En un estudio real no se conoce el efecto del programa.",
   };
 
+  // Vectores: operaciones y selección de elementos -----------------------------------------------------------------
+  const VECTOR = [2, 4, 6, 3, 9, 12], OTRO = [1, 2, 3, 4, 14, 7], enR = (v) => (v === null ? "NA" : v === true ? "TRUE" : v === false ? "FALSE" : String(Number(Number(v).toFixed(2))));
+  const COMPARA = { ">": (a, b) => a > b, ">=": (a, b) => a >= b, "<": (a, b) => a < b, "<=": (a, b) => a <= b, "==": (a, b) => a === b, "!=": (a, b) => a !== b };
+  const sinSignos = (q) => q.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  // Medidas de una fila de seis celdas
+  const medidas = (W, chico) => { const aire = chico ? 5 : 8, w = Math.min(100, (W - 2 - 5 * aire) / 6), h = chico ? 28 : 36; return { aire, w, h, x: (i) => 1 + i * (w + aire), paso: chico ? 56 : 74 }; };
+  const rotuloR = (x, y, q, chico) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 12 : 14}px" font-weight="600">${sinSignos(q)}</text>`;
+  function celdaR(x, y, m, v, { fondo = "#fff", fuerza = 1, borde = C.gris, op = 1, corte = false } = {}) {
+    const letra = v === null || typeof v === "boolean" ? (m.h < 30 ? 12 : 14) : m.h < 30 ? 14 : 17, color = v === null ? C.magenta : C.tinta;
+    return capa(op, barra(x, y, m.w, m.h, fondo, `fill-opacity="${fuerza}" stroke="${v === null ? C.magenta : borde}" stroke-width="1.3" ${v === null || corte ? 'stroke-dasharray="4 3"' : ""} rx="${m.h < 30 ? 8 : 10}"`) + texto(x + m.w / 2, y + m.h / 2 + letra * 0.35, enR(v), "middle", `style="fill:${color};stroke-width:0;font-size:${letra}px;font-weight:600"`));
+  }
+  const tonoLogico = (v) => (v === true ? { fondo: C.verde, fuerza: 0.32, borde: C.verde } : v === false ? { fondo: C.gris, fuerza: 0.12, borde: C.gris } : {});
+
+  const OPERA = { "+": ["Suma", (a, b) => a + b], "*": ["Producto", (a, b) => a * b], ">": ["Mayor que", (a, b) => a > b] };
+  const RESUME = { sum: (v) => v.reduce((s, q) => s + Number(q), 0), mean: (v) => E.media(v.map(Number)), max: (v) => Math.max(...v.map(Number)) };
+  const segundoR = (e) => (e.con === "numero" ? String(e.k) : e.con === "vector" ? "otro_vector" : "c(1, 10)");
+
+  SIMS["operaciones-vectores"] = {
+    estado: { op: "+", con: "numero", k: 1, resumen: "sum" },
+    controles: [
+      { tipo: "opciones", k: "op", grupo: "Operación", nombre: "Operador", ops: Object.entries(OPERA).map(([k, v]) => [k, v[0]]) },
+      { tipo: "opciones", k: "con", nombre: "Segundo elemento", ops: [["numero", "Un número"], ["vector", "Vector de 6"], ["corto", "Vector de 2"]] },
+      { tipo: "rango", k: "k", si: (e) => e.con === "numero", nombre: "Número", min: 1, max: 10, paso: 1, fmt: num },
+      { tipo: "opciones", k: "resumen", grupo: "Función", nombre: "Resumen del resultado", ops: Object.keys(RESUME).map((k) => [k, `${k}()`]) },
+    ],
+    calcular(e) {
+      const b = VECTOR.map((_, i) => (e.con === "numero" ? e.k : e.con === "vector" ? OTRO[i] : [1, 10][i % 2])), r = VECTOR.map((v, i) => OPERA[e.op][1](v, b[i]));
+      return { b, r, resumen: RESUME[e.resumen](r) };
+    },
+    preparar(e, av) {
+      const k = Math.max(1, Math.ceil(av - 0.001));
+      return { ...e, k: k >= 4 ? 3 : 1, op: k >= 4 ? ">" : "+", con: k === 2 ? "vector" : k === 3 ? "corto" : "numero", resumen: "sum" };
+    },
+    pasos: [
+      { titulo: "Un número", texto: "R suma 1 a cada elemento del vector. No hace falta repetir la operación seis veces." },
+      { titulo: "Otro vector", texto: "Con dos vectores del mismo tamaño, R suma los elementos que están en la misma posición: el primero con el primero, el segundo con el segundo." },
+      { titulo: "Un vector más corto", texto: "Si el segundo vector tiene solo dos elementos, R los repite hasta completar seis. Aquí no muestra ninguna advertencia, así que conviene revisar el tamaño de los vectores." },
+      { titulo: "Una comparación", texto: "La comparación también se hace elemento por elemento. El resultado es un vector lógico, con <code>TRUE</code> donde la condición se cumple." },
+      { titulo: "Conteo de casos", texto: (e, d) => `Para R, <code>TRUE</code> vale 1 y <code>FALSE</code> vale 0. Por eso <code>sum()</code> cuenta cuántos elementos son mayores que ${e.k}: son ${d.resumen}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, m = medidas(W, chico), guiado = av !== undefined, k = guiado ? Math.max(1, Math.ceil(av - 0.001)) : 0, y = (i) => 22 + i * (m.paso + (chico ? 6 : 8)), medio = (i) => m.x(i) + m.w / 2;
+      // Cada resultado aparece después de su par de elementos
+      const sale = (i) => (guiado && k <= 4 ? tramo(av - k + 1, 0.2 + i * 0.1, 0.35 + i * 0.1) : 1), propio = (i) => (e.con === "vector" ? true : e.con === "corto" ? i < 2 : i === 0);
+      let s = rotuloR(0, 13, "mi_vector", chico) + rotuloR(0, y(1) - 9, `${e.op} ${segundoR(e)}`, chico) + rotuloR(0, y(2) - 9, `mi_vector ${e.op} ${segundoR(e)}`, chico);
+      VECTOR.forEach((v, i) => {
+        s += celdaR(m.x(i), y(0), m, v, { fondo: C.azul, fuerza: 0.28, borde: C.azul });
+        // Los elementos que R repite van con borde punteado
+        s += celdaR(m.x(i), y(1), m, d.b[i], { fondo: C.ocre, fuerza: propio(i) ? 0.3 : 0.1, borde: C.ocre, corte: !propio(i) });
+        const q = d.r[i];
+        s += capa(sale(i), celdaR(m.x(i), y(2), m, q, typeof q === "boolean" ? tonoLogico(q) : { fondo: C.magenta, fuerza: 0.16, borde: C.magenta }));
+      });
+      const ys = y(2) + m.h + 12, yt = ys + (chico ? 34 : 42), ver = guiado ? (k === 5 ? tramo(av, 4.1, 4.6) : 0) : 1, x1 = m.x(5) + m.w, centro = x1 / 2;
+      s += capa(ver, `<path d="M4 ${P(ys)}v6H${P(x1 - 4)}v-6M${P(centro)} ${P(ys + 6)}v8" fill="none" stroke="${C.tinta2}" stroke-width="1.4"/>` + (typeof d.r[0] === "boolean" ? d.r.map((q, i) => texto(medio(i), ys + 1, q ? "1" : "0", "middle", 'style="font-size:12px"')).join("") : "") +
+        `<text x="${P(centro)}" y="${P(yt)}" text-anchor="middle" class="df-mono" style="font-size:${chico ? 12.5 : 15}px" font-weight="600">${sinSignos(`${e.resumen}(mi_vector ${e.op} ${segundoR(e)})`)} = ${enR(d.resumen)}</text>`);
+      return { alto: yt + 14, svg: s };
+    },
+    cifras: (e, d) => [["Elementos del resultado", num(d.r.length)], [e.op === ">" ? "Elementos con TRUE" : "Tipo de resultado", e.op === ">" ? num(d.r.filter(Boolean).length) : "Numérico"], [`${e.resumen}()`, num(d.resumen, Number.isInteger(d.resumen) ? 0 : 2)]],
+    lectura(e, d) {
+      const n = d.r.filter(Boolean).length;
+      if (e.op === ">") {
+        const que = e.resumen === "sum" ? `<code>sum()</code> cuenta los <code>TRUE</code>: son ${n}.` : e.resumen === "mean" ? `<code>mean()</code> da la proporción de <code>TRUE</code>: ${num(d.resumen, 2)}, el ${pct(d.resumen)} de los elementos.` : `<code>max()</code> da ${num(d.resumen)}, así que ${n ? "al menos un elemento cumple" : "ningún elemento cumple"} la condición.`;
+        return `La comparación devuelve un <code>TRUE</code> o un <code>FALSE</code> por elemento. ${que}`;
+      }
+      if (e.con === "corto") return "R repite los valores 1 y 10 hasta completar seis elementos y no lo advierte. Solo muestra una advertencia si el vector más corto no entra un número exacto de veces en el otro.";
+      return e.con === "numero" ? `El número ${e.k} se usa con cada uno de los seis elementos.` : "Cada elemento se combina con el que está en la misma posición del otro vector.";
+    },
+    codigo: (e) => `mi_vector = c(2, 4, 6, 3, 9, 12)\n${e.con === "vector" ? "otro_vector = c(1, 2, 3, 4, 14, 7)\n" : ""}\nresultado = mi_vector ${e.op} ${segundoR(e)}\nresultado\n\n${e.resumen}(resultado)`,
+    pie: "Los dos vectores de seis elementos son los del capítulo 2.",
+  };
+
+  const LUGARES = { tres: ["3", [2]], salto: ["c(1, 4)", [0, 3]], rango: ["2:5", [1, 2, 3, 4]], menos: ["-1", [1, 2, 3, 4, 5]] };
+  const LOGICO = { y: "&", o: "|" };
+  SIMS["seleccion-vectores"] = {
+    estado: { modo: "condicion", pos: "rango", op1: ">", v1: 5, union: "no", op2: "<", v2: 10, falta: false },
+    controles: [
+      { tipo: "opciones", k: "modo", grupo: "Selección", nombre: "Forma de elegir", ops: [["posicion", "Por posición"], ["condicion", "Por condición"]] },
+      { tipo: "opciones", k: "pos", si: (e) => e.modo === "posicion", nombre: "Posiciones", ops: Object.entries(LUGARES).map(([k, v]) => [k, v[0]]) },
+      { tipo: "lista", k: "op1", si: (e) => e.modo === "condicion", nombre: "Operador", grupos: [[null, Object.keys(COMPARA).map((k) => [k, sinSignos(k)])]] },
+      { tipo: "rango", k: "v1", si: (e) => e.modo === "condicion", nombre: "Valor", min: 1, max: 13, paso: 1, fmt: num },
+      { tipo: "opciones", k: "union", grupo: "Segunda condición", si: (e) => e.modo === "condicion", nombre: "Operador lógico", ops: [["no", "Ninguno"], ["y", "&amp; (y)"], ["o", "| (o)"]] },
+      { tipo: "lista", k: "op2", si: (e) => e.modo === "condicion" && e.union !== "no", nombre: "Segundo operador", grupos: [[null, Object.keys(COMPARA).map((k) => [k, sinSignos(k)])]] },
+      { tipo: "rango", k: "v2", si: (e) => e.modo === "condicion" && e.union !== "no", nombre: "Segundo valor", min: 1, max: 13, paso: 1, fmt: num },
+      { tipo: "interruptor", k: "falta", grupo: "Datos", nombre: "Reemplazar el 6 por NA" },
+    ],
+    calcular(e) {
+      const v = VECTOR.map((q, i) => (e.falta && i === 2 ? null : q));
+      if (e.modo === "posicion") { const elige = LUGARES[e.pos][1]; return { v, filas: [], elige, valores: elige.map((i) => v[i]), dentro: LUGARES[e.pos][0] }; }
+      const prueba = (op, w) => v.map((q) => (q === null ? null : COMPARA[op](q, w))), uno = prueba(e.op1, e.v1), a = `mi_vector ${e.op1} ${e.v1}`, filas = [[a, uno]];
+      let dentro = a;
+      if (e.union !== "no") {
+        const dos = prueba(e.op2, e.v2), b = `mi_vector ${e.op2} ${e.v2}`;
+        dentro = `${a} ${LOGICO[e.union]} ${b}`;
+        filas.push([b, dos], [`${e.op1} ${e.v1} ${LOGICO[e.union]} ${e.op2} ${e.v2}`, uno.map((q, i) => (q === null ? null : e.union === "y" ? q && dos[i] : q || dos[i]))]);
+      }
+      const fin = filas[filas.length - 1][1], elige = fin.flatMap((q, i) => (q === false ? [] : [i]));
+      return { v, filas, elige, valores: elige.map((i) => v[i]), dentro };
+    },
+    preparar(e, av) {
+      const base = { modo: "condicion", pos: "rango", op1: ">", v1: 5, union: "no", op2: "<", v2: 10, falta: false }, k = Math.max(1, Math.ceil(av - 0.001));
+      return { ...base, ...[{}, { modo: "posicion" }, {}, {}, { union: "y" }, { union: "o", op1: "<", op2: ">" }, { falta: true }][k] };
+    },
+    pasos: [
+      { titulo: "Por posición", texto: "Entre corchetes se escriben las posiciones. <code>2:5</code> elige desde el segundo hasta el quinto elemento. En R, la primera posición es 1." },
+      { titulo: "Una condición", texto: "<code>mi_vector > 5</code> devuelve un <code>TRUE</code> o un <code>FALSE</code> por cada elemento. Todavía no selecciona ningún valor." },
+      { titulo: "La selección", texto: "Al escribir la condición entre corchetes, R conserva los elementos que tienen <code>TRUE</code>: 6, 9 y 12." },
+      { titulo: "Dos condiciones con &", texto: "Con <code>&</code>, un elemento queda solo si cumple las dos condiciones. El 12 es mayor que 5, pero no es menor que 10." },
+      { titulo: "Dos condiciones con |", texto: "Con <code>|</code> basta con cumplir una de las dos. Quedan los menores que 5 y los mayores que 10." },
+      { titulo: "Un dato faltante", texto: "Si falta un valor, R no puede saber si cumple la condición y el resultado es <code>NA</code>. Ese <code>NA</code> también aparece entre los elementos seleccionados." },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, m = medidas(W, chico), guiado = av !== undefined, k = guiado ? Math.max(1, Math.ceil(av - 0.001)) : 0, t = (a, b) => (guiado ? tramo(av - k + 1, a, b) : 1), sub = chico ? 14 : 18, y = (i) => 22 + i * m.paso + (i ? sub : 0), n = d.filas.length;
+      const eligeCelda = (i) => d.elige.includes(i), nueva = k === 3 ? 1 : t(0, 0.4), ver = k === 2 ? 0 : t(0.45, 0.9), medio = (i) => m.x(i) + m.w / 2;
+      let s = rotuloR(0, 13, "mi_vector", chico);
+      d.v.forEach((v, i) => { s += celdaR(m.x(i), y(0), m, v, eligeCelda(i) && (k !== 2) ? { fondo: C.azul, fuerza: 0.32, borde: C.azul } : { fuerza: 0.55 }) + texto(medio(i), y(0) + m.h + (chico ? 13 : 16), `[${i + 1}]`, "middle", 'class="df-eje"'); });
+      for (let f = 0; f < 3; f++) {
+        const [nombre, valores] = d.filas[f] || ["", VECTOR.map(() => false)], yf = y(Math.min(f, Math.max(0, n - 1)) + 1);
+        s += capa(f < n ? nueva : 0, rotuloR(0, yf - 9, nombre, chico) + valores.map((v, i) => celdaR(m.x(i), yf, m, v, tonoLogico(v))).join(""));
+      }
+      // Los elementos elegidos bajan y se juntan en el resultado
+      const de = y(n) + m.h + (n ? 0 : sub + 2), hasta = y(n + 1) + (chico ? 14 : 18), yr = mezcla(de + 6, hasta, ver);
+      VECTOR.forEach((_, i) => {
+        const j = d.elige.indexOf(i), x = m.x(j < 0 ? i : mezcla(i, j, ver)), si = j >= 0 ? 1 : 0, x0 = medio(i), x2 = x + m.w / 2, my = (de + hasta) / 2;
+        s += capa(si * (ver > 0 ? 1 : 0), `<path d="M${P(x0)} ${P(de + 2)}C${P(x0)} ${P(my)} ${P(x2)} ${P(my - 8)} ${P(x2)} ${P(yr - 2)}" fill="none" stroke="${d.v[i] === null ? C.magenta : C.azul}" stroke-width="1.8" stroke-opacity="0.65"/>` + celdaR(x, yr, m, d.v[i], { fondo: C.azul, fuerza: 0.32, borde: C.azul }));
+      });
+      const orden = `mi_vector[${d.dentro}]`;
+      s += capa(ver, rotuloR(0, hasta + m.h + (chico ? 18 : 22), orden, chico) + (d.elige.length ? "" : texto(0, hasta + m.h / 2 + 5, "Ningún elemento cumple la condición")));
+      return { alto: hasta + m.h + (chico ? 28 : 34), svg: s };
+    },
+    cifras: (e, d) => [["Elementos elegidos", `${d.elige.length} de 6`], ["Valores NA elegidos", num(d.valores.filter((v) => v === null).length)]],
+    lectura(e, d) {
+      const v = d.valores.map(enR), lista = v.length > 1 ? `${v.slice(0, -1).join(", ")} y ${v[v.length - 1]}` : v[0];
+      if (!v.length) return "Ningún elemento cumple la condición. R devuelve un vector vacío: <code>numeric(0)</code>.";
+      if (e.modo === "posicion") return e.pos === "menos" ? `El signo menos retira la primera posición y conserva las demás: ${lista}.` : `${v.length === 1 ? "Se elige el elemento" : "Se eligen los elementos"} por su lugar en el vector: ${lista}.`;
+      if (e.falta) return `El resultado es ${lista}. El <code>NA</code> no cumple la condición ni la incumple, así que R lo conserva como dato desconocido. Con <code>which()</code> quedan solo los elementos que la cumplen.`;
+      return `${v.length === 1 ? "Un elemento tiene" : `${v.length} elementos tienen`} <code>TRUE</code>${e.union === "no" ? "" : e.union === "y" ? " en las dos condiciones" : " en al menos una condición"}: ${lista}.`;
+    },
+    codigo: (e, d) => `mi_vector = c(${d.v.map(enR).join(", ")})\n\n${e.modo === "posicion" ? "" : `# Un valor lógico por cada elemento\n${d.dentro}\n\n`}# Elementos seleccionados\nmi_vector[${d.dentro}]${e.falta && e.modo !== "posicion" ? `\n\n# Sin los valores NA\nmi_vector[which(${d.dentro})]` : ""}`,
+    pie: "El vector es el del capítulo 2.",
+  };
+
   // Funciones de dplyr -----------------------------------------------------------------------
   const FILTROS = {
     vida50: ["lifeExp > 50", (p) => p[2] > 50], vida70: ["lifeExp > 70", (p) => p[2] > 70],

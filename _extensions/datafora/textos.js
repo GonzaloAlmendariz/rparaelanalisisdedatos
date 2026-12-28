@@ -9,6 +9,10 @@
       "no-respuesta": "Si un grupo responde menos que otro, la estimación se aleja de la población. Los ponderadores corrigen una parte de ese error.",
       "asignacion-azar": "La diferencia entre dos grupos puede deberse a un programa o a quiénes se inscribieron en él.",
     }],
+    ["cielo", {
+      "operaciones-vectores": "R aplica una operación a todos los elementos de un vector a la vez.",
+      "seleccion-vectores": "Una condición produce un valor lógico por elemento. Entre corchetes, R conserva los que tienen TRUE.",
+    }],
     ["rosa", {
       "datos-faltantes": "Cuando faltan respuestas, eliminar filas o imputar valores puede cambiar el resultado.",
       "union-tablas": "Dos tablas se unen a partir de una columna que comparten. La función decide qué filas quedan.",
