@@ -372,3 +372,25 @@ fig_colegios <- function(datos) {
     scale_y_continuous(breaks = medias$base, labels = medias$tipo, limits = c(0.85, 2.85)) +
     labs(x = "Puntaje promedio del colegio en matemática", y = NULL)
 }
+
+# Valores p de varias pruebas en una línea de 0 a 1, con el nivel de
+# significancia marcado y en magenta las que quedan por debajo
+#   p       valores p, uno por pregunta
+#   nivel   nivel de significancia
+fig_varios_p <- function(p, nivel = 0.05) {
+  d <- data.frame(p = p, pregunta = seq_along(p))
+  d <- d[order(d$p), ]
+  d$y <- rev(seq_len(nrow(d)))
+  d$sig <- d$p < nivel
+  ggplot(d, aes(p, y)) +
+    annotate("rect", xmin = 0, xmax = nivel, ymin = 0.2, ymax = nrow(d) + 0.8, fill = magenta, alpha = 0.12) +
+    geom_segment(aes(x = 0, xend = p, yend = y), colour = "#DDD6D9", linewidth = 0.4) +
+    geom_point(aes(colour = sig), size = 2.3) +
+    geom_text(data = d[d$sig, ], aes(label = sprintf("Pregunta %d: p = %.3f", pregunta, p)),
+              hjust = 0, nudge_x = 0.045, colour = magenta, fontface = "bold", size = 3) +
+    scale_colour_manual(values = c(`TRUE` = magenta, `FALSE` = azul), guide = "none") +
+    scale_x_continuous(limits = c(0, 1), breaks = c(nivel, 0.25, 0.5, 0.75, 1), expand = expansion(mult = c(0, 0.02))) +
+    scale_y_continuous(breaks = NULL, limits = c(0.2, nrow(d) + 0.8), expand = c(0, 0)) +
+    labs(x = "Valor p", y = "Las 20 preguntas") +
+    theme(panel.grid.major.y = element_blank())
+}

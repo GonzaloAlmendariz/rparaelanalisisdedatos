@@ -4,9 +4,13 @@ Cada entrada tiene una definición breve, el término en inglés, que es el que 
 
 ## A {.unnumbered .unlisted}
 
+**Ajuste de los valores p.** Corrección que exige más a cada prueba cuando se hacen varias a la vez, para limitar la probabilidad de cometer al menos un error tipo I. La corrección de Bonferroni y el método de Holm son dos formas de hacerlo. En inglés, *p-value adjustment*. [Capítulo 7, "Varias pruebas sobre los mismos datos"](comp.qmd#varias-pruebas-sobre-los-mismos-datos).
+
 **Aleatoriedad.** Condición de un resultado que depende del azar. En una muestra aleatoria, el azar decide quién participa, y no la persona que investiga. En inglés, *randomness*. [Capítulo 1, "Muestreo"](fundamentos.qmd#muestreo).
 
 **Alfa.** Probabilidad de error que se acepta antes de ver los datos. Es el complemento del nivel de confianza: con 95% de confianza, alfa es 0.05. En un contraste de hipótesis se llama nivel de significancia. En inglés, *alpha*. [Capítulo 6, "Nivel de confianza y alfa"](inf.qmd#nivel-de-confianza-y-alfa).
+
+**Análisis confirmatorio.** Análisis que pone a prueba una hipótesis planteada antes de ver los datos. Un análisis exploratorio, en cambio, busca ideas que después deben comprobarse con datos nuevos. En inglés, *confirmatory analysis*. [Capítulo 7, "Varias pruebas sobre los mismos datos"](comp.qmd#varias-pruebas-sobre-los-mismos-datos).
 
 **Análisis exploratorio de datos.** Revisión inicial de una base con tablas, gráficos y medidas de resumen, antes de ajustar un modelo o contrastar una hipótesis. En inglés, *exploratory data analysis, EDA*. [Capítulo 4, "Análisis exploratorio de datos"](statdesc.qmd#análisis-exploratorio-de-datos).
 
