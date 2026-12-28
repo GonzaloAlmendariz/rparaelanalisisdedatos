@@ -512,9 +512,9 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 }
 /* Una tarjeta que ocupa media fila lleva el gráfico al lado, para medir lo mismo que las demás */
 @container (min-width: 860px) {
-  .df-portada:not(.df-buscando) :is(.df-grupo[data-cantidad="2"] .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1.3fr auto 1fr; align-items: start; }
-  .df-portada:not(.df-buscando) :is(.df-grupo[data-cantidad="2"] .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2)) .df-mini { grid-row: 1 / span 3; padding-bottom: 14px; }
-  .df-portada:not(.df-buscando) :is(.df-grupo[data-cantidad="2"] .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2)) .df-tarjeta-titulo { align-self: end; }
+  .df-portada:not(.df-buscando) :is(.df-grupo[data-cantidad="2"]:not(.df-mitad) .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1.3fr auto 1fr; align-items: start; }
+  .df-portada:not(.df-buscando) :is(.df-grupo[data-cantidad="2"]:not(.df-mitad) .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2)) .df-mini { grid-row: 1 / span 3; padding-bottom: 14px; }
+  .df-portada:not(.df-buscando) :is(.df-grupo[data-cantidad="2"]:not(.df-mitad) .df-tarjeta, .df-grupo[data-cantidad="5"] .df-tarjeta:nth-child(-n + 2)) .df-tarjeta-titulo { align-self: end; }
 }
 }
 /* Los resultados de una búsqueda van juntos, sin separarlos por capítulo */
