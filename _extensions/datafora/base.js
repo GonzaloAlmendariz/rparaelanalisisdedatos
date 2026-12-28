@@ -145,10 +145,22 @@
     return `<g class="df-apunte">${largo < 16 ? "" : `<path d="M${P(px)} ${P(py)}Q${P(cx)} ${P(cy)} ${P(fx)} ${P(fy)}${punta(0.5)}${punta(-0.5)}" fill="none" stroke="${C.tinta}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`}<text x="${P(x)}" y="${P(y)}" text-anchor="${ancla}">${lineas.map((l, i) => (i ? `<tspan x="${P(x)}" dy="${LINEA_NOTA}">${l}</tspan>` : l)).join("")}</text></g>`;
   }
 
+  // En un teléfono pequeño, una etiqueta que pasaría del borde se corre hacia adentro. Las notas de varias líneas no cambian
+  let pincel;
+  const dentro = (svg, W) => (W >= 340 ? svg : svg.replace(/<text x="([-\d.]+)"([^>]*)>([\s\S]*?)<\/text>/g, (todo, x, resto, dice) => {
+    if (dice.includes("<tspan x=")) return todo;
+    const mono = resto.includes("df-mono"), letra = (resto.match(/font-size:([\d.]+)px/) || [0, mono ? 12 : 13])[1], ancla = (resto.match(/text-anchor="(\w+)"/) || [])[1];
+    pincel = pincel || document.createElement("canvas").getContext("2d");
+    pincel.font = `${/font-weight[:=]"?[67]00/.test(resto) ? "600 " : ""}${letra}px ${mono ? "ui-monospace, Menlo, Consolas, monospace" : '"Inter", system-ui, sans-serif'}`;
+    const largo = pincel.measureText(dice.replace(/<[^>]+>/g, "").replace(/&\w+;/g, "<").replace(/\d/g, "0")).width + 1, izq = x - largo * (ancla === "end" ? 1 : ancla === "middle" ? 0.5 : 0);
+    const corre = Math.max(-izq, Math.min(0, W - izq - largo));
+    return Math.abs(corre) < 0.5 || largo > W ? todo : `<text x="${P(+x + corre)}"${resto}>${dice}</text>`;
+  }));
+
   // Cada archivo de simulaciones agrega las suyas a SIMS
   // El código se puede copiar y ejecutar solo: incluye los paquetes que necesita
   const conPaquetes = (codigo) => (/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
 
   window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
-    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos, apunte };
+    camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos, apunte, dentro };
 })();

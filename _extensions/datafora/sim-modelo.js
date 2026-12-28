@@ -234,7 +234,7 @@
       this.g = { sx, y1, metros: e.metros };
       if (!guiado && e.metros < 2300) {
         const u = valor(3000), m = valor(5000);
-        s += apunte("franja clara: dónde caería\nel precio de una vivienda", [sx(chico ? 2350 : 2100), sy(chico ? 29 : 31)], [sx(3000), sy(u.una[1]) + 5], { curva: -0.15 });
+        if (W > 310) s += apunte("franja clara: dónde caería\nel precio de una vivienda", [sx(chico ? 2350 : 2100), sy(chico ? 29 : 31)], [sx(3000), sy(u.una[1]) + 5], { curva: -0.15 });
         if (!chico) s += apunte("franja oscura: el\nprecio promedio", [sx(4900), sy(23)], [sx(5150), sy(m.media[1]) + 2], { curva: 0.12 });
       }
       return { alto, svg: s };
@@ -1117,7 +1117,7 @@
         s += capa(1, trazos(si || "M0 0", C.gris, chico ? 2 : 2.6, si ? 0.8 : 0) + trazos(no || "M0 0", C.magenta, chico ? 2 : 2.6, no ? 1 : 0));
         s += linea(sx(e.dif), y0 - 4, sx(e.dif), y1, C.tinta, 1.6) + ejeX(sx, y1, "", { lista: Object.assign([-10, 0, 10].map((v) => v + e.dif), { decimales: 0 }) });
       });
-      s += texto(W / 2, y1 + 40, chico ? "Intervalos de los primeros 50 estudios (puntos)" : "Intervalos de confianza de la diferencia en los primeros 50 estudios (puntos)", "middle", 'class="df-eje"');
+      s += texto(W / 2, y1 + 40, chico ? `Intervalos de ${W < 310 ? "" : "los primeros "}50 estudios (puntos)` : "Intervalos de confianza de la diferencia en los primeros 50 estudios (puntos)", "middle", 'class="df-eje"');
       return { alto: y1 + 48, svg: s };
     },
     leyenda: (e) => (e.ver === "mil" ? [[C.gris, "Incluye la diferencia real"], [C.magenta, "No la incluye"], [C.tinta, "Diferencia real", "solid"]] : [[C.tinta, "Promedio del colegio", "solid"], [C.magenta, "Promedio del grupo", "dashed"]]),

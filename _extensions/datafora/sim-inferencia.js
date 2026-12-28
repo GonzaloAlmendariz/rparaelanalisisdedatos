@@ -740,7 +740,7 @@
       const ancho = 3 * t(0.4, 0.95), intervalo = !guiado ? "" : linea(si(50 - ancho), ym, si(50 + ancho), ym, C.azul, 3) + capa(t(0.8, 1), extremo(47) + extremo(53)) + punto(si(50), ym, 7, C.azul, 'stroke="#fff" stroke-width="2"') +
         texto(si(50), ym - 20, "50\u00a0%", "middle") + ejeX(si, ym + 34, "Porcentaje en la población", { lista: Object.assign([40, 45, 50, 55, 60], { decimales: 0 }), fmt: (q) => `${q}\u00a0%` });
       let s = capa(guiado ? 1 - tramo(av, 1, 1.2) : 0, intervalo), g = ejeY(sy, x0, x1, compara ? "Personas en cada grupo" : "Personas en la muestra", { cantidad: chico ? 3 : 4 });
-      g += ejeX(sx, y1, compara ? "Diferencia por detectar (puntos porcentuales)" : "Margen de error (puntos porcentuales)", { lista: Object.assign((compara ? [4, 8, 12, 16, 20] : [2, 4, 6, 8, 10]), { decimales: 0 }) });
+      g += ejeX(sx, y1, compara ? `Diferencia por detectar (${W < 310 ? "puntos" : "puntos porcentuales"})` : "Margen de error (puntos porcentuales)", { lista: Object.assign((compara ? [4, 8, 12, 16, 20] : [2, 4, 6, 8, 10]), { decimales: 0 }) });
       const eje = Array.from({ length: 121 }, (_, i) => desde + (hasta - desde) * i / 120), px = sx(100 * v), n = de(v), py = sy(n);
       g += capa(t(1.1, 1.6), camino(eje.map((x) => [sx(100 * x), sy(de(x))]), C.azul, 2.6) + linea(x0, py, px, py, C.azul, 1.4, 'stroke-dasharray="3 4"'));
       g += linea(px, y1, px, guiado ? mezcla(y1, py, t(1.1, 1.7)) : py, C.azul, 1.4, 'stroke-dasharray="3 4"') + tirador(px, mezcla(y1, py, t(1.1, 1.7)), C.azul);
@@ -750,7 +750,7 @@
       const celda = chico ? 11 : 13, columnas = Math.floor((W - 6) / celda), unidad = [10, 50, 200].find((u) => d.contactos / u <= PUNTOS), y = y1 + (chico ? 66 : 70);
       const hastaPunto = (personas) => Math.max(1, Math.round(personas / unidad)), a = hastaPunto(d.simple), b = Math.max(a, hastaPunto(d.entrevistas)), c = Math.max(b, hastaPunto(d.contactos));
       const lote = (i, f, color) => { let r = ""; for (; i < f; i++) r += `M${P(8 + celda * (i % columnas))} ${P(y + 20 + celda * Math.floor(i / columnas))}h0.01`; return trazos(r || "M0 0", color, chico ? 7.5 : 9, r ? 1 : 0); };
-      s += capa(t(1.6, 2), texto(2, y, `Por contactar: ${num(d.contactos)}${chico ? "" : " personas"}`, "start", 'font-weight="600"') + texto(W - 2, y, `Cada punto: ${unidad} personas`, "end", 'class="df-eje"') +
+      s += capa(t(1.6, 2), texto(2, y, `Por contactar: ${num(d.contactos)}${chico ? "" : " personas"}`, "start", 'font-weight="600"') + texto(W - 2, y, `Cada punto: ${unidad}${W < 310 ? "" : " personas"}`, "end", 'class="df-eje"') +
         lote(0, a, C.azul) + lote(a, b, C.ocre) + lote(b, c, C.magenta));
       if (!guiado && !chico && de(desde) > tope * 0.5) {
         // La nota señala la parte empinada. Si el punto está ahí, señala el tramo que sigue
@@ -841,7 +841,7 @@
       const serie = (k, color) => { const lleno = CASOS.map((_, i) => i).filter((i) => i <= hasta + 0.001);
         return camino(CASOS.map((_, i) => { const j = Math.min(i, Math.max(0, Math.floor(hasta))); return [px(j), py(d.tabla[j][k])]; }), color, 2.4) + CASOS.map((_, i) => punto(px(i), py(d.tabla[i][k]), i === d.i ? 6 : 3.6, color, `stroke="#fff" stroke-width="1.5" fill-opacity="${lleno.includes(i) ? 1 : 0}" stroke-opacity="${lleno.includes(i) ? 1 : 0}"`)).join(""); };
       s += capa(abre, serie(0, C.magenta) + serie(1, C.petroleo));
-      s += linea(x0, a1, x1, a1, C.gris, 1) + CASOS.map((n, i) => texto(px(i), a1 + 18, num(n), "middle", i === d.i ? 'font-weight="700"' : "")).join("") + texto((x0 + x1) / 2, a1 + 38, "Casos en cada muestra", "middle", 'class="df-eje" data-eje="horizontal"');
+      s += linea(x0, a1, x1, a1, C.gris, 1) + CASOS.map((n, i) => (W < 310 && (d.i === 6 ? i === 5 || i === 7 : i === 6) ? "" : texto(px(i), a1 + 18, num(n), "middle", i === d.i ? 'font-weight="700"' : ""))).join("") + texto((x0 + x1) / 2, a1 + 38, "Casos en cada muestra", "middle", 'class="df-eje" data-eje="horizontal"');
       if (!guiado && !chico && e.forma === "mucha" && d.i <= 1) s += apunte("con pocos casos el intervalo\nfalla más de lo previsto", [px(2.2), py(0.42)], [px(d.i) + 8, py(d.incluye) + 5], { curva: -0.2 });
       return { alto: a1 + 46, svg: s };
     },

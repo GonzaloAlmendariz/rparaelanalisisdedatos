@@ -259,8 +259,8 @@
       const y0 = oy + 22 * c + (chico ? 34 : 44), paso = chico ? 18 : 24, claves = Object.keys(METODOS), x0 = 132, x1 = W - 12;
       const sx = escala(0.1, 1, x0, x1), y1 = y0 + claves.length * paso;
       const grafico = s;
-      s = texto(2, y0 - 14, `Estimaciones de ${REPETICIONES} muestras con cada método`, "start", 'class="df-eje"');
-      s += ejeX(sx, y1, chico ? "" : "Apoyo estimado", { fmt: (v) => pct(v, 0), arriba: y0 - 4, lista: [0.2, 0.4, 0.6, 0.8] });
+      s = texto(2, y0 - 14, W < 310 ? `${REPETICIONES} muestras con cada método` : `Estimaciones de ${REPETICIONES} muestras con cada método`, "start", 'class="df-eje"');
+      s += ejeX(sx, y1, chico ? "" : "Apoyo estimado", { fmt: (v) => pct(v, 0), arriba: y0 - 4, lista: W < 310 ? [0.3, 0.6, 0.9] : [0.2, 0.4, 0.6, 0.8] });
       claves.forEach((k, j) => {
         const y = y0 + paso * (j + 0.5), activo = k === e.metodo, u = E.azar(j + 1);
         s += texto(2, y + 4, METODOS[k].nombre, "start", activo ? 'font-weight="600"' : "");
@@ -351,7 +351,7 @@
       });
       // Las dos estimaciones frente al valor de la población
       const y0 = oy + filas * c + (chico ? 40 : 46), paso = chico ? 24 : 28, y1 = y0 + 2 * paso + 4, ini = chico ? 116 : 132, sx = escala(0.25, 0.75, ini, W - 16);
-      let g = ejeX(sx, y1, "Aprobación de la gestión", { fmt: (v) => pct(v, 0), arriba: y0 - 2, lista: [0.3, 0.4, 0.5, 0.6, 0.7] });
+      let g = ejeX(sx, y1, "Aprobación de la gestión", { fmt: (v) => pct(v, 0), arriba: y0 - 2, lista: W < 310 ? [0.3, 0.5, 0.7] : [0.3, 0.4, 0.5, 0.6, 0.7] });
       g += linea(sx(REAL_APRUEBA), y0 - 6, sx(REAL_APRUEBA), y1, C.tinta, 1.6, 'stroke-dasharray="4 3"') + texto(sx(REAL_APRUEBA), y0 - 12, `Población: ${pct(REAL_APRUEBA)}`, "middle", 'font-weight="600"');
       const fila = (i, nombre, v, color, op) => {
         const y = y0 + paso * (i + 0.5), der = v > REAL_APRUEBA;
@@ -640,9 +640,10 @@
         const j = d.elige.indexOf(i), x = m.x(j < 0 ? i : mezcla(i, j, ver)), si = j >= 0 ? 1 : 0, x0 = medio(i), x2 = x + m.w / 2, my = (de + hasta) / 2;
         s += capa(si * (ver > 0 ? 1 : 0), `<path d="M${P(x0)} ${P(de + 2)}C${P(x0)} ${P(my)} ${P(x2)} ${P(my - 8)} ${P(x2)} ${P(yr - 2)}" fill="none" stroke="${d.v[i] === null ? C.magenta : C.azul}" stroke-width="1.8" stroke-opacity="0.65"/>` + celdaR(x, yr, m, d.v[i], { fondo: C.azul, fuerza: 0.32, borde: C.azul }));
       });
-      const orden = `mi_vector[${d.dentro}]`;
-      s += capa(ver, rotuloR(0, hasta + m.h + (chico ? 18 : 22), orden, chico) + (d.elige.length ? "" : texto(0, hasta + m.h / 2 + 5, "Ningún elemento cumple la condición")));
-      return { alto: hasta + m.h + (chico ? 28 : 34), svg: s };
+      // Dos condiciones no entran en una línea en un teléfono pequeño
+      const orden = `mi_vector[${d.dentro}]`, partes = W < 325 && orden.length * 7.3 > W ? orden.split(/(?<=[&|]) /) : [orden];
+      s += capa(ver, partes.map((q, i) => rotuloR(i ? 14 : 0, hasta + m.h + (chico ? 18 : 22) + i * 15, q, chico)).join("") + (d.elige.length ? "" : texto(0, hasta + m.h / 2 + 5, "Ningún elemento cumple la condición")));
+      return { alto: hasta + m.h + (chico ? (W < 325 ? 43 : 28) : 34), svg: s };
     },
     cifras: (e, d) => [["Elementos elegidos", `${d.elige.length} de 6`], ["Valores NA elegidos", num(d.valores.filter((v) => v === null).length)]],
     lectura(e, d) {
@@ -684,6 +685,7 @@
       `<code>arrange()</code> ordena las filas por <code>${col}</code>. Primero queda ${primero.g}.`][k];
   };
   SIMS["verbos-dplyr"] = {
+    anchoMinimo: 326,
     miniatura: { av: 4, soloTabla: true },
     estado: { av: 0, filtro: "vida50", resumen: "media", orden: "desc" },
     controles: [
@@ -1448,7 +1450,7 @@
       let g = ejeY(sy, x0, x1, V.eje, { lista });
       g += capa(1 - puntos, v.map((q, i) => columna(cx(i) - an / 2, sy(Math.max(q, inicio)), an, y1 - sy(Math.max(q, inicio)), color(i), 'fill-opacity="0.85"')).join(""));
       g += capa(puntos, v.map((q, i) => punto(cx(i), sy(q), chico ? 7 : 8, color(i))).join(""));
-      g += capa(1, v.map((q, i) => texto(cx(i), sy(q) - (puntos > 0.5 ? 14 : 8), num(q, V.dec), "middle", 'font-weight="600"') + texto(cx(i), y1 + 18, CONTINENTES[i], "middle")).join(""));
+      g += capa(1, v.map((q, i) => texto(cx(i), sy(q) - (puntos > 0.5 ? 14 : 8), num(q, V.dec), "middle", 'font-weight="600"') + texto(cx(i), y1 + 18, CONTINENTES[i], "middle", W < 310 ? 'style="font-size:12px"' : "")).join(""));
       g += linea(x0, y1, x1, y1, C.tinta, 1);
       // Dos trazos en el eje avisan que no empieza en 0
       g += capa(inicio > 0 ? 1 : 0, linea(x0 - 6, y1 - 6, x0 + 6, y1 - 12, C.tinta, 2) + linea(x0 - 6, y1 - 12, x0 + 6, y1 - 18, C.tinta, 2));
@@ -2027,10 +2029,11 @@
       const rx = cat ? [-0.6, 4.6] : e.ver === "vida" ? [35, 85] : e.ver === "tiempo" ? [1949, 2010] : [-1500, 51500];
       const [ry, my] = acostada ? [[-1, 1], []] : e.ver === "continente" ? [[0, 56], lista(0, 50, chico ? 25 : 10)] : e.ver === "vida" ? (g === "barras" ? [[0, 1.12], [0, 1]] : [[0, 42], lista(0, 40, 10)]) : suma ? [[0, 3200], lista(0, 2000, 1000)] : g === "barras" ? [[0, 90], lista(0, 80, 20)] : e.ver === "tiempo" ? [[47, 72], [50, 60, 70]] : [[37, 85], [40, 60, 80]];
       const sx = escala(...rx, x0, x1), sy = escala(...ry, y1, y0), mx = e.ver === "vida" ? lista(40, 80, 10) : e.ver === "tiempo" ? lista(1952, 2002, chico ? 25 : 10) : [0, 20000, 40000], ancho = (sx(1) - sx(0)) * 0.72;
-      // Ejes
+      // Ejes. En un gráfico muy angosto, los nombres de los continentes van en dos líneas
+      const baja = W < 310 ? 14 : 0;
       s += capa(sin ? 0.35 : 1, (sin ? [] : my).map((v) => linea(x0, sy(v), x1, sy(v), C.suave) + texto(x0 - 6, sy(v) + 4, num(v), "end")).join("") + linea(x0, y1, x1, y1, C.tinta, 1));
-      s += capa(1, cat ? NOMBRE_GG.map((n, i) => texto(sx(i), y1 + 17, n, "middle")).join("") : mx.map((v) => texto(sx(v), y1 + 17, e.ver === "tiempo" ? String(v) : num(v), "middle")).join(""));
-      s += texto((x0 + x1) / 2, y1 + (chico ? 35 : 38), q.ejes[0], "middle", 'class="df-eje" data-eje="horizontal"') + capa(sin || acostada ? 0 : 1, texto(0, y0 - 10, suma ? "Suma de la esperanza de vida (años)" : q.ejes[1], "start", 'class="df-eje" data-eje="vertical"'));
+      s += capa(1, cat ? NOMBRE_GG.map((n, i) => texto(sx(i), y1 + 17 + (i % 2) * baja, n, "middle")).join("") : mx.map((v) => texto(sx(v), y1 + 17, e.ver === "tiempo" ? String(v) : num(v), "middle")).join(""));
+      s += texto((x0 + x1) / 2, y1 + (chico ? 35 : 38) + baja, q.ejes[0], "middle", 'class="df-eje" data-eje="horizontal"') + capa(sin || acostada ? 0 : 1, texto(0, y0 - 10, suma ? "Suma de la esperanza de vida (años)" : q.ejes[1], "start", 'class="df-eje" data-eje="vertical"'));
       // Un grupo por tipo de gráfico, siempre en el mismo orden
       const va = (k) => (!sin && g === k ? 1 : 0), azul = C.azul;
       const alto = (v) => mezcla(y1, sy(v), t), columna = (x, v, w, extra = 'rx="2"') => barra(x - w / 2, alto(v), w, y1 - alto(v), azul, extra);
@@ -2047,7 +2050,7 @@
       s += capa(va("dispersion") * t, va("dispersion") ? trazos(puntos.map((p) => `M${P(sx(p[0]))} ${P(sy(p[1]))}h0.01`).join(""), azul, (chico ? 6 : 8) + (e.ver === "tiempo" ? 2 : 0), e.ver === "tiempo" ? 1 : 0.6) : "");
       s += capa(sin ? 1 : 0, texto((x0 + x1) / 2, (y0 + y1) / 2 - 4, "R devuelve un error", "middle", `font-weight="600" style="font-size:${chico ? 15 : 18}px"`) + texto((x0 + x1) / 2, (y0 + y1) / 2 + 18, "y no dibuja el gráfico", "middle"));
       if (!guiado && !chico && suma) s += apunte("suma de 52 países", [sx(0.75), sy(2790)], [sx(0.4), sy(2650)], { curva: -0.15 });
-      return { alto: y1 + (chico ? 42 : 46), svg: s };
+      return { alto: y1 + (chico ? 42 : 46) + baja, svg: s };
     },
     leyenda: () => [],
     cifras: (e, d) => [["Variables", PREGUNTAS[e.ver].tipo], ["Gráfico", d.nivel, d.nivel === "Adecuado" ? C.verde : d.nivel === "Posible" ? C.ocre : C.magenta], ["Filas", num(d.filas)]],

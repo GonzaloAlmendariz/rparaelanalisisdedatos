@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   // Montaje --------------------------------------------------------------------------------------------------------------
-  const { SIMS, RETOS, num, recorrido, lienzo, suave, escribir } = window.Datafora;
+  const { SIMS, RETOS, num, recorrido, lienzo, suave, escribir, dentro } = window.Datafora;
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ORIGEN = (document.currentScript && document.currentScript.src) || document.baseURI; // las ilustraciones están junto a este archivo
   let contador = 0;
@@ -520,7 +520,7 @@
         const d = otra.calcular(g.estado), { alto, svg } = otra.dibujar(g.estado, d, ancho);
         g.ancho = ancho;
         g.cifras = otra.cifras(g.estado, d);
-        g.dibujo = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${svg.replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
+        g.dibujo = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${dentro(svg, ancho).replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
       }
       const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.nombre, leido(c, g.estado), leido(c, estado)]);
       const antes = new Map(g.cifras.map(([n, v]) => [n, v])), ahora = new Map(actuales.map(([n, v]) => [n, v]));
@@ -535,7 +535,7 @@
 
     // Dibujo
     // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
-    const ANCHO_MINIMO = 326;
+    const ANCHO_MINIMO = base.anchoMinimo || 284;
     let ancho = 0, reduccion = 1, medida = "", rotulos = "", detalle = "";
     const dibujo = lienzo(svg);
     // En el celular, el gráfico queda a la vista mientras se mueven los controles, si deja lugar para ellos
@@ -588,7 +588,7 @@
         svg.setAttribute("viewBox", nueva);
         svg.style.height = `${alto * reduccion}px`;
       }
-      dibujo.pintar(piezasSvg.replaceAll("df-recorte", `${id}-recorte`), quieto.matches ? {} : como);
+      dibujo.pintar(dentro(piezasSvg, ancho).replaceAll("df-recorte", `${id}-recorte`), quieto.matches ? {} : como);
       caja.classList.toggle("df-moviendo", cuadro !== 0);
       ponerCifras(sim.cifras(e, d));
       inicial.hidden = !(deshacer && deshacer.boton === inicial) && !Object.keys(base.estado).some((k) => estado[k] !== base.estado[k]);
