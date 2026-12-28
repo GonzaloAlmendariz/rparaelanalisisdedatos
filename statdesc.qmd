@@ -438,6 +438,12 @@ El rango intercuartílico es especialmente útil cuando los datos contienen valo
 fig_rango_iqr()
 ```
 
+En la siguiente simulación, cada punto es uno de los 142 países. Arrastra la línea para cambiar el percentil y observa cuántos países quedan por debajo. La figura que aparece bajo los puntos es un diagrama de caja, que veremos más adelante en este capítulo.
+
+{{< datafora percentiles >}}
+
+El valor del percentil 90 es 79.8 años y 127 de los 142 países están por debajo. Para ver qué pasa con un valor atípico, elige los 20 datos de ejemplo y sube el más alto de 13.4 a 22. El rango pasa de 12.4 a 21, mientras que el rango intercuartílico sigue en 3.1.
+
 ### Medidas de desigualdad
 
 La desviación estándar y el rango intercuartílico nos dicen cuánto varían los ingresos. En ciencias sociales solemos hacernos además otra pregunta: ¿cómo se reparte el total? En América Latina, por ejemplo, el 10% más rico recibe el 34.2% del ingreso y el 10% más pobre, el 1.7% [@cepal2025panorama].
