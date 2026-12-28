@@ -97,10 +97,12 @@
       const fin = Math.max(100, e.total);
       const sx = escala(0, Math.log10(fin), x0, x1);
       // En veces, la distancia a lo esperado se mide desde 0 y la escala crece con ella
-      const enVeces = e.ver === "dif", valor = (i) => (enVeces ? d.treses[i] - (i + 1) * teorica : Math.min(0.6, d.treses[i] / (i + 1)));
+      const enVeces = e.ver === "dif", valor = (i) => (enVeces ? d.treses[i] - (i + 1) * teorica : d.treses[i] / (i + 1));
       let lejos = 6;
+      // Los primeros lanzamientos pueden dar proporciones muy altas, y el eje las incluye
+      const techo = d.treses.slice(0, Math.min(e.total, 10)).some((v, i) => v / (i + 1) > 0.6) ? 1 : 0.6;
       if (enVeces) for (let i = 0; i < e.total; i++) lejos = Math.max(lejos, 1.15 * Math.abs(valor(i)));
-      sy = enVeces ? escala(-lejos, lejos, y1, y0) : escala(0, 0.6, y1, y0);
+      sy = enVeces ? escala(-lejos, lejos, y1, y0) : escala(0, techo, y1, y0);
       const esperado = sy(enVeces ? 0 : teorica);
       const barras = s;
       s = ejeY(sy, x0, x1, enVeces ? (chico ? "Veces de más o de menos" : "Veces de más o de menos que las esperadas") : W < 310 ? "Proporción de 3" : "Proporción de 3 acumulada", { fmt: (v) => (enVeces ? num(v) : pct(v, 0)), cantidad: 3, izquierda: x0 - (chico ? 34 : 40), aire: chico ? 4 : 8 });
