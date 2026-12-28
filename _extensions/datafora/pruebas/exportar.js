@@ -278,6 +278,12 @@ for (const caso of [{ modo: "posicion", pos: "tres" }, { modo: "posicion", pos: 
   const d = calcular("seleccion-vectores", caso), v = d.v.map((q) => (q === null ? "NA" : q));
   probar(`mi_vector = c(${v}); s = mi_vector[${d.dentro}]; s[is.na(s)] = -99; sum(s * seq_along(s))`, sumaPosiciones(d.valores)); probar(`mi_vector = c(${v}); length(mi_vector[${d.dentro}])`, d.elige.length);
 }
+// Regresión polinómica: errores en la muestra y en los casos nuevos
+for (const caso of [{}, { grado: 9 }, { grado: 1, rel: "recta" }, { grado: 5, n: 200 }]) {
+  const d = calcular("regresion-polinomica", caso), t = `m = lm(y ~ poly(x, ${d.g}), data = data.frame(x = c(${d.x}), y = c(${d.y}))); `;
+  probar(`${t}sqrt(mean(resid(m)^2))`, d.dentro[d.g]); probar(`${t}summary(m)$r.squared`, d.r2); probar(`${t}unname(predict(m, data.frame(x = 33)))`, d.en(33));
+  probar(`${t}n = c(${d.otros.map((q) => q[0])}); sqrt(mean((c(${d.otros.map((q) => q[1])}) - predict(m, data.frame(x = n)))^2))`, d.fuera[d.g]);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;

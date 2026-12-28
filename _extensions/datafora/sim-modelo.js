@@ -967,4 +967,88 @@
     codigo: (e) => `library(nlme)\n\n# ${2 * e.k} colegios con ${e.m} estudiantes en cada uno\ncolegios = tibble(\n  colegio = 1:${2 * e.k},\n  tutoria = rep(c("no", "sí"), each = ${e.k}),\n  efecto = rnorm(${2 * e.k}, sd = ${num(DE_PUNTAJE * Math.sqrt(e.icc), 2)})\n)\nestudiantes = colegios %>%\n  slice(rep(1:${2 * e.k}, each = ${e.m})) %>%\n  mutate(puntaje = 50 + ${e.dif} * (tutoria == "sí") + efecto +\n           rnorm(${2 * e.k * e.m}, sd = ${num(DE_PUNTAJE * Math.sqrt(1 - e.icc), 2)}))\n\n# Modelo lineal: supone que los estudiantes son independientes\nconfint(lm(puntaje ~ tutoria, data = estudiantes))\n\n# Modelo multinivel: agrega una diferencia propia de cada colegio\nmultinivel = lme(puntaje ~ tutoria, random = ~ 1 | colegio, data = estudiantes)\nintervals(multinivel, which = "fixed")`,
     pie: "Los datos son simulados, con puntajes de 0 a 100.",
   };
+
+  // Regresión polinómica y sobreajuste ----------------------------------------------------------------------------
+  const GRADOS = 9, NUEVOS = 1000, ANIOS = [18, 80], ERROR_MAX = 2.6;
+  const RELACION = { curva: (x) => 6.2 - 0.0036 * (x - 48) ** 2, recta: (x) => 7.4 - 0.055 * x };
+  // Ajuste de todos los grados a la vez con polinomios ortogonales, como poly() de R
+  function polinomios(x, y) {
+    const n = x.length, a = [], b = [], coef = [], ajuste = new Array(n).fill(0), sce = [];
+    let antes = new Array(n).fill(0), q = new Array(n).fill(1), norma = n, previa = 1;
+    for (let k = 0; k <= GRADOS; k++) {
+      coef.push(q.reduce((s, v, i) => s + v * y[i], 0) / norma);
+      q.forEach((v, i) => { ajuste[i] += coef[k] * v; });
+      sce.push(y.reduce((s, v, i) => s + (v - ajuste[i]) ** 2, 0));
+      a.push(q.reduce((s, v, i) => s + v * v * x[i], 0) / norma); b.push(k ? norma / previa : 0);
+      const sigue = q.map((v, i) => (x[i] - a[k]) * v - b[k] * antes[i]);
+      previa = norma; antes = q; q = sigue; norma = q.reduce((s, v) => s + v * v, 0);
+    }
+    // Valor de cada grado en un punto
+    const todos = (v) => { let p0 = 0, p1 = 1, suma = 0; const r = []; for (let k = 0; k <= GRADOS; k++) { suma += coef[k] * p1; r.push(suma); const p2 = (v - a[k]) * p1 - b[k] * p0; p0 = p1; p1 = p2; } return r; };
+    return { sce, todos };
+  }
+
+  SIMS["regresion-polinomica"] = {
+    estado: { grado: 2, rel: "curva", n: 30, semilla: 29, nuevos: false },
+    controles: [
+      { tipo: "rango", k: "grado", grupo: "Modelo", nombre: "Grado del polinomio", min: 1, max: GRADOS, paso: 1 },
+      { tipo: "opciones", k: "rel", grupo: "Población", nombre: "Relación real", ops: [["curva", "Curva"], ["recta", "Recta"]] },
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas", min: 20, max: 200, paso: 10 },
+      { tipo: "acciones", ops: [["Extraer otra muestra", (e) => { e.semilla++; }]] },
+      { tipo: "interruptor", k: "nuevos", nombre: "Mostrar casos nuevos" },
+    ],
+    calcular(e) {
+      const clave = `${e.rel}|${e.semilla}|${e.n}`;
+      if (!this.memoria || this.memoria.clave !== clave) {
+        const persona = (u) => { const x = Math.round(ANIOS[0] + (ANIOS[1] - ANIOS[0]) * u()); return [x, Math.max(0, Math.min(10, RELACION[e.rel](x) + 1.2 * E.rnorm(u)))]; };
+        const u = E.azar(e.semilla * 5915587 + 277), v = E.azar(e.semilla * 1500450 + 271), gente = Array.from({ length: e.n }, () => persona(u)), otros = Array.from({ length: NUEVOS }, () => persona(v));
+        const x = gente.map((q) => q[0]), y = gente.map((q) => q[1]), m = polinomios(x, y), malo = new Array(GRADOS + 1).fill(0);
+        for (const [ex, ey] of otros) m.todos(ex).forEach((q, k) => { malo[k] += (ey - q) ** 2; });
+        const dentro = m.sce.map((s) => Math.sqrt(s / e.n)), fuera = malo.map((s) => Math.sqrt(s / NUEVOS));
+        this.memoria = { clave, x, y, otros, m, dentro, fuera, mejor: fuera.indexOf(Math.min(...fuera.slice(1))) };
+      }
+      const q = this.memoria, g = Math.round(e.grado);
+      return { ...q, g, r2: 1 - q.m.sce[g] / q.m.sce[0], en: (v) => q.m.todos(v)[g] };
+    },
+    preparar: (e, av) => ({ rel: "curva", semilla: 29, n: av > 5 ? 200 : 30, grado: av <= 1 ? 1 : av <= 2 ? 2 : av <= 3 ? Math.round(mezcla(2, 9, tramo(av, 2.1, 2.9))) : 9, nuevos: av > 3 && av <= 5 }),
+    pasos: [
+      { titulo: "Una recta", texto: "Cada punto es una persona. La satisfacción con la política sube hasta cierta edad y después baja. La recta no puede representar ese cambio de dirección." },
+      { titulo: "Un término cuadrático", texto: (e, d) => `Al agregar la edad al cuadrado, el modelo puede subir y luego bajar. El error en la muestra pasa de ${num(d.dentro[1], 2)} a ${num(d.dentro[2], 2)} puntos.` },
+      { titulo: "Más términos", texto: (e, d) => `Con cada término la curva se acerca más a los puntos. Con grado 9, el error en la muestra baja a ${num(d.dentro[9], 2)}. La curva también sigue las variaciones que se deben al azar.` },
+      { titulo: "Casos nuevos", texto: (e, d) => `Los puntos magenta son otras personas de la misma población, que no se usaron para el ajuste. Con ellas el modelo de grado 9 se equivoca más: ${num(d.fuera[9], 2)} puntos.` },
+      { titulo: "El error según el grado", texto: (e, d) => `El error en la muestra baja siempre. El error en los casos nuevos es menor con grado ${d.mejor} y después vuelve a subir. Esa diferencia se llama sobreajuste.` },
+      { titulo: "Una muestra mayor", texto: (e, d) => `Con ${e.n} personas hay menos sobreajuste. Con grado 9, el error en la muestra es ${num(d.dentro[9], 2)} y en los casos nuevos, ${num(d.fuera[9], 2)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), x0 = 32, x1 = W - 10, y0 = 32, y1 = chico ? 164 : 236;
+      const sx = escala(ANIOS[0] - 2, ANIOS[1] + 2, x0, x1), sy = escala(0, 10, y1, y0), acota = (v) => Math.max(-1, Math.min(11, v)), id = "df-recorte-pol";
+      let s = ejeY(sy, x0, x1, "Satisfacción con la política (0 a 10)", { lista: Object.assign([0, 5, 10], { decimales: 0 }) }) + ejeX(sx, y1, "Edad (años)", { lista: Object.assign([20, 30, 40, 50, 60, 70, 80], { decimales: 0 }) });
+      const ruta = (f) => { const q = []; for (let i = 0; i <= 160; i++) { const v = ANIOS[0] + (ANIOS[1] - ANIOS[0]) * i / 160; q.push([sx(v), sy(acota(f(v)))]); } return q; };
+      s += `<clipPath id="${id}"><rect x="${x0}" y="${y0 - 4}" width="${x1 - x0}" height="${y1 - y0 + 4}"/></clipPath><g clip-path="url(#${id})">`;
+      s += capa(e.nuevos ? t(3.1, 3.6) : 0, nube(d.otros.slice(0, 60).map(([x, y]) => [sx(x), sy(y)]), chico ? 2.6 : 3.4).replaceAll(C.azul, C.magenta));
+      s += capa(1, nube(d.x.map((x, i) => [sx(x), sy(d.y[i])]), chico ? 3 : 4));
+      s += camino(ruta(RELACION[e.rel]), C.tinta, 1.8, 'stroke-dasharray="7 5"') + camino(ruta(d.en), C.petroleo, 2.8) + "</g>";
+      // Error por grado, en la muestra y en casos nuevos
+      const a0 = y1 + (chico ? 68 : 80), a1 = a0 + (chico ? 84 : 116), px = (k) => x0 + 22 + (k - 1) * (x1 - x0 - 44) / (GRADOS - 1), py = escala(0, ERROR_MAX, a1, a0), alto = (v) => py(Math.min(ERROR_MAX, v)), ks = Array.from({ length: GRADOS }, (_, i) => i + 1);
+      const hasta = guiado && av <= 5 ? (av <= 4 ? d.g : 9) : 9, verFuera = guiado ? t(3.3, 3.8) : 1, ancho = Math.min(40, px(2) - px(1) - 6);
+      s += ejeY(py, x0, x1, "Error del modelo (puntos)", { lista: Object.assign([0, 1, 2], { decimales: 0 }) }) + barra(px(d.g) - ancho / 2, a0 - 4, ancho, a1 - a0 + 4, C.suave, 'rx="6" fill-opacity="0.9"');
+      const serie = (v, color, op, todos) => capa(op, camino(ks.map((k) => { const q = todos ? k : Math.min(k, hasta); return [px(q), alto(v[q])]; }), color, 2.4) + ks.map((k) => capa(todos || k <= hasta ? 1 : 0, punto(px(k), alto(v[k]), k === d.g ? 6 : 3.6, color, 'stroke="#fff" stroke-width="1.5"'))).join(""));
+      const solo = guiado && av <= 4;
+      s += serie(d.dentro, C.azul, 1, false) + capa(verFuera, solo ? punto(px(d.g), alto(d.fuera[d.g]), 6, C.magenta, 'stroke="#fff" stroke-width="1.5"') : serie(d.fuera, C.magenta, 1, true));
+      s += linea(x0, a1, x1, a1, C.gris, 1) + ks.map((k) => texto(px(k), a1 + 18, k, "middle", k === d.g ? 'font-weight="700"' : "")).join("") + texto((x0 + x1) / 2, a1 + 38, "Grado del polinomio", "middle", 'class="df-eje"');
+      if (!guiado && !chico && d.g !== 3 && d.g !== 4 && d.fuera[7] - d.fuera[2] > 0.4 && Math.max(...d.fuera.slice(3, 7)) < 1.75) s += apunte("con casos nuevos\nel error vuelve a subir", [px(2.62), py(2.5)], [px(7) - 9, alto(d.fuera[7]) - 2], { curva: -0.12 });
+      return { alto: a1 + 46, svg: s };
+    },
+    leyenda: [[C.azul, "Muestra"], [C.magenta, "Casos nuevos"], [C.petroleo, "Modelo", "solid"], [C.tinta, "Relación real", "dashed"]],
+    cifras: (e, d) => [["Error en la muestra", num(d.dentro[d.g], 2), C.azul], ["Error en casos nuevos", num(d.fuera[d.g], 2), C.magenta], ["<i>R</i>²", pct(d.r2)]],
+    lectura(e, d) {
+      const dif = d.fuera[d.g] - d.fuera[d.mejor], una = `Con grado ${d.g}, el modelo se equivoca en ${num(d.dentro[d.g], 2)} puntos con la muestra y en ${num(d.fuera[d.g], 2)} con ${num(NUEVOS)} casos nuevos.`;
+      if (d.g === d.mejor) return `${una} Es el grado con menor error en los casos nuevos.`;
+      if (d.g < d.mejor && dif > 0.05) return `${una} Le falta flexibilidad: con grado ${d.mejor} el error en los casos nuevos baja a ${num(d.fuera[d.mejor], 2)}.`;
+      if (dif > 0.05) return `${una} Hay sobreajuste: con grado ${d.mejor} el error en los casos nuevos es menor, ${num(d.fuera[d.mejor], 2)}, aunque en la muestra sea mayor.`;
+      return `${una} La diferencia con el grado ${d.mejor}, el de menor error en los casos nuevos, es muy pequeña. Conviene el modelo con menos términos.`;
+    },
+    codigo: (e) => `# Una muestra de la población\ngenerar = function(n) {\n  edad = round(runif(n, min = 18, max = 80))\n  satisfaccion = ${e.rel === "curva" ? "6.2 - 0.0036 * (edad - 48)^2" : "7.4 - 0.055 * edad"} + rnorm(n, sd = 1.2)\n  data.frame(edad, satisfaccion = pmin(10, pmax(0, satisfaccion)))\n}\nmuestra = generar(${e.n})\nnuevos = generar(1000)\n\nmodelo = lm(satisfaccion ~ poly(edad, ${Math.round(e.grado)}), data = muestra)\nsummary(modelo)$r.squared\n\n# Error en la muestra y en los casos nuevos\nsqrt(mean(residuals(modelo)^2))\nsqrt(mean((nuevos$satisfaccion - predict(modelo, nuevos))^2))`,
+    pie: "Datos simulados. El error es la raíz del promedio de los errores al cuadrado, en puntos de satisfacción.",
+  };
 })();

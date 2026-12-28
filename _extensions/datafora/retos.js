@@ -452,6 +452,14 @@
     { texto: "Con datos simulados, elige pendientes reales que difieran en 0.2 o más y consigue que la interacción no sea significativa.", cumple: (e, d) => e.datos === "simulados" && e.modelo === "interaccion" && Math.abs(e.rural - e.urbana) >= 0.195 && d.p > 0.05,
       porque: "Con pocas personas, una diferencia real entre pendientes puede no detectarse. Un valor p alto no demuestra que las pendientes sean iguales." },
   ];
+  R["regresion-polinomica"] = [
+    { texto: "Con 30 personas y una relación curva, el grado del modelo pasa de 2 a 9. ¿Qué ocurre con el error?", ops: ["Baja en la muestra y sube en los casos nuevos", "Baja en la muestra y en los casos nuevos", "Sube en la muestra y baja en los casos nuevos"], correcta: 0,
+      porque: "Los términos adicionales siguen variaciones que solo están en esa muestra. En otras personas de la misma población no se repiten." },
+    { texto: "Si en la población la relación es una recta, encuentra el grado con menor error en los casos nuevos.", cumple: (e, d) => e.rel === "recta" && d.g === d.mejor,
+      porque: "Lo habitual es que sea el grado 1. Un modelo más flexible que la relación real suele agregar solo variaciones del azar." },
+    { texto: "Con un modelo de grado 9, consigue que el error en los casos nuevos supere al de la muestra en menos de 0.2 puntos.", cumple: (e, d) => d.g === 9 && d.fuera[9] - d.dentro[9] < 0.2,
+      porque: "Con más personas, cada término se estima con más precisión y el sobreajuste se reduce." },
+  ];
   R["regresion-logistica"] = [
     { texto: "Un punto más de interés multiplica las odds siempre por lo mismo. ¿Ocurre igual con el aumento de la probabilidad?", ops: ["Sí, la probabilidad aumenta siempre lo mismo", "No, aumenta más cuando está cerca de 50\u00a0%", "No, aumenta más cuando está cerca de 100\u00a0%"], correcta: 1,
       porque: "La curva tiene más pendiente en el centro. Cerca de 0\u00a0% y de 100\u00a0% queda poco espacio para cambiar." },
@@ -682,6 +690,10 @@
     "En el modelo con interacción, el coeficiente de la zona urbana es 0.31. Se concluye que, con el mismo ingreso, las personas de zonas urbanas están 0.31 puntos más satisfechas que las de zonas rurales.",
     [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente del ingreso en la zona urbana"], 1,
     "Con 3000 soles la diferencia es de 1.75 puntos a favor de la zona rural. Además, ninguna persona de la base tiene un ingreso cercano a 0.", (e, d) => Math.abs(d.brecha - 0.31) < 0.005 && Math.abs(d.en("interaccion", 3) + 1.75) < 0.006);
+  revision("regresion-polinomica", { grado: 9 },
+    "Con 30 personas, el modelo de grado 9 tiene un <i>R</i>² mayor que el de grado 2. El informe lo recomienda para estimar la satisfacción de otras personas.",
+    [VALIDA, "El <i>R</i>² de la muestra aumenta con cada término y no indica cómo estima el modelo casos nuevos", "Un modelo de grado 9 no se puede ajustar con 30 personas"], 1,
+    "Con casos nuevos, el modelo de grado 9 se equivoca más que el de grado 2. Para comparar modelos conviene usar datos que no se emplearon en el ajuste.", (e, d) => d.fuera[9] > d.fuera[2]);
   revision("regresion-logistica", {},
     "La razón de odds del interés en la política es 1.98. El informe afirma que, por cada punto más de interés, la probabilidad de votar es casi el doble.",
     ["Se duplican las odds, no la probabilidad", VALIDA, "La razón de odds debía ser menor que 1"], 0,
@@ -849,6 +861,9 @@
   pistas("interaccion",
     ["Para eso hace falta incluir la interacción entre el ingreso y la zona.", null, "Sería el resultado de un modelo que no incluye la zona."],
     ["Mueve el ingreso y mira si la diferencia se mantiene en 0.31.", null, "La pendiente urbana se obtiene al sumar el coeficiente del ingreso y el de la interacción: 0.40."]);
+  pistas("regresion-polinomica",
+    [null, "Compara en el gráfico inferior las líneas de la muestra y de los casos nuevos.", "Un término más nunca aumenta el error en la muestra. Mira la línea azul."],
+    ["Activa los casos nuevos y compara su error con grado 2 y con grado 9.", null, "Hacen falta más personas que coeficientes. Un modelo de grado 9 tiene 10 coeficientes."]);
   pistas("regresion-logistica",
     ["Compara el aumento desde un interés de 5 y desde uno de 9.", null, "Lleva el interés inicial a 9 y mira cuánto aumenta."],
     [null, "Compara la probabilidad con un interés de 5 y con uno de 6.", "Una razón de odds mayor que 1 indica que las odds aumentan con el interés."]);

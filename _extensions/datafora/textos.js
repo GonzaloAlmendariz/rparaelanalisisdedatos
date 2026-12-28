@@ -6,7 +6,7 @@
     ["arena", {
       medicion: "Una pregunta puede dar siempre la misma respuesta y no medir lo que se quiere estudiar.",
       muestreo: "La forma de elegir a las personas determina cuánto se parece la muestra a la población.",
-      "no-respuesta": "Si un grupo responde menos que otro, la estimación se aleja de la población. Los ponderadores corrigen una parte de ese error.",
+      "no-respuesta": "Si un grupo responde menos que otro, la estimación puede alejarse de la población. Los ponderadores corrigen una parte de ese error.",
       "asignacion-azar": "La diferencia entre dos grupos puede deberse a un programa o a quiénes se inscribieron en él.",
     }],
     ["cielo", {
@@ -70,6 +70,7 @@
       "variables-control": "Al agregar una tercera variable, el efecto estimado puede reducirse, desaparecer o cambiar de signo.",
       "variables-categoricas": "Cada coeficiente es la diferencia entre una categoría y la que se toma como referencia.",
       interaccion: "Hay interacción cuando el efecto de una variable depende del valor de otra.",
+      "regresion-polinomica": "Un modelo con más términos siempre se acerca más a la muestra, pero puede equivocarse más con casos nuevos.",
       "regresion-logistica": "Cuando la respuesta es sí o no, el modelo logístico estima una probabilidad que siempre está entre 0 y 100\u00a0%.",
       "observaciones-agrupadas": "Dos estudiantes del mismo colegio suelen parecerse más entre sí que dos elegidos al azar, y el modelo debe tenerlo en cuenta.",
     }],

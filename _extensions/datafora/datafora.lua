@@ -177,6 +177,9 @@ local SIMULACIONES = {
   { id = "regresion-logistica", titulo = "Regresión logística",
     resumen = "La probabilidad de votar según el interés",
     capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
+  { id = "regresion-polinomica", titulo = "Regresión polinómica y sobreajuste",
+    resumen = "El error en la muestra y en casos nuevos",
+    capitulo = "Regresión lineal", pagina = "regr", imagen = "regresion" },
 }
 
 local function buscar(id)
