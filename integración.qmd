@@ -1358,6 +1358,12 @@ source("estilos/tema_libro.R")
 
 El archivo usa `theme_set()`, que define el tema de todos los gráficos siguientes. Si no lo cargas, el código funciona igual, pero verás el fondo gris predeterminado y otros colores.
 
+En la siguiente simulación puedes agregar o quitar cada componente y ver qué cambia en el gráfico y en el código. Usa solo los datos de 2007, con un punto por país.
+
+{{< datafora capas-ggplot >}}
+
+El color puede ir en dos lugares. Dentro de `aes()` representa una variable, como el continente. Fuera de `aes()` es un solo color para todos los puntos.
+
 ### Tipos de gráficos
 
 Así como existen diferentes tipos de variables, también hay diversos gráficos que se pueden utilizar para representarlas adecuadamente. A continuación, se presentan algunos de los gráficos más importantes y que se utilizarán en los próximos capítulos.
