@@ -360,6 +360,14 @@
     { texto: "Con la relación curva y la variable original, consigue un <i>R</i>² de 65\u00a0% o más sin que desaparezca la curva de los residuos.", cumple: (e, d) => e.datos === "curva" && e.escala === "original" && d.r2 >= 0.65 && d.curvo,
       porque: "Un <i>R</i>² alto no descarta que la forma del modelo sea inadecuada." },
   ];
+  R["pendiente-muestras"] = [
+    { texto: "Si cada muestra pasa de 50 a 200 viviendas, ¿qué ocurre con la desviación estándar de las pendientes?", ops: ["Se reduce a cerca de la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
+      porque: "La variación entre muestras disminuye con la raíz cuadrada del tamaño. Con cuatro veces más viviendas se reduce a la mitad, aproximadamente." },
+    { texto: "Con los datos reales, encuentra un tamaño de muestra con el que alguna de 50 muestras o más no detecte la relación.", cumple: (e, d) => e.rel === "si" && d.lista.length >= 50 && d.rechazan < d.lista.length,
+      porque: "La relación existe en la población, pero con pocas viviendas una muestra puede dar un valor p de 0.05 o más. Es un error tipo II." },
+    { texto: "En la población sin relación, obtén una última muestra con un valor p menor que 0.05.", cumple: (e, d) => e.rel === "no" && d.ultima.p < 0.05,
+      porque: "Es un error tipo I. Ocurre en unas 5 de cada 100 muestras, y con una sola muestra no se puede saber si es una de ellas." },
+  ];
   R["valores-influyentes"] = [
     { texto: "Un caso tiene muchas más horas de estudio que el resto y su puntaje está sobre la recta. ¿Qué ocurre al quitarlo?", ops: ["La pendiente casi no cambia", "La pendiente cambia de signo", "La recta deja de ser válida"], correcta: 0,
       porque: "Un apalancamiento alto da la posibilidad de mover la recta. El caso la mueve solo si además se aleja de la relación que siguen los demás." },
@@ -578,6 +586,10 @@
     "El intervalo de confianza va de 11.4 a 12.9. El informe concluye que una vivienda a 500 metros del metro se venderá a un precio entre esos dos valores.",
     ["Para una sola vivienda se usa el intervalo de predicción, que es más ancho", VALIDA, "El intervalo de confianza solo se puede calcular con las 414 viviendas"], 0,
     "El intervalo de confianza se refiere al promedio de las viviendas que están a esa distancia. El precio de una sola podría estar entre 6.6 y 17.7.", (e, d, c) => c.includes("11.4") && c.includes("17.7"));
+  revision("pendiente-muestras", { total: 1 },
+    "En una muestra de 50 viviendas, el valor p de la pendiente es menor que 0.001. El informe concluye que la distancia permite predecir con exactitud el precio de una vivienda.",
+    [VALIDA, "Con 50 viviendas no se puede calcular un valor p", "El valor p indica que hay una relación, no cuánto se acercan los precios a la recta"], 2,
+    "Los puntos siguen lejos de la recta. Para saber cuánto se acercan hay que mirar <i>R</i>² o el tamaño de los residuos.", (e, d) => d.ultima.p < 0.001);
   revision("valores-influyentes", { x: 19, y: 30, casos: 20, semilla: 4 },
     "Un caso tiene una distancia de Cook mayor que 1. Se elimina de la base y se reporta solo la pendiente sin él, porque así el modelo se ajusta mejor.",
     ["La distancia de Cook debe ser mayor que 5 para eliminar un caso", "Falta revisar por qué es distinto y mostrar el resultado con él", VALIDA], 1,
@@ -729,6 +741,9 @@
   pistas("prediccion",
     ["Compara el ancho de cada intervalo con 50 y con 200 viviendas.", "Una muestra más grande no hace que las viviendas se parezcan más entre sí.", null],
     [null, "Activa las viviendas nuevas y observa cuántas quedan dentro de la franja oscura.", "Se calcula con cualquier muestra. Mira a qué se refiere cada uno de los dos intervalos."]);
+  pistas("pendiente-muestras",
+    [null, "Compara la cifra con 50 y con 200 viviendas.", "Mira cuánto se separan los puntos del gráfico inferior con 50 y con 200 viviendas."],
+    ["Compara la distancia entre los puntos y la recta con la conclusión del informe.", "Se puede calcular desde tres viviendas. Con pocas, el intervalo es muy amplio.", null]);
   pistas("valores-influyentes",
     [null, "Eso puede ocurrir si el caso se aleja de la recta. Prueba a moverlo hacia arriba y hacia abajo.", "La recta se puede calcular con el caso o sin él. Compara las dos pendientes."],
     ["No hay un valor que obligue a eliminar un caso. Los límites de 0.5 y 1 señalan cuáles revisar.", null, "Un mejor ajuste no justifica quitar un dato. Piensa qué información le faltaría a quien lee el resultado."]);

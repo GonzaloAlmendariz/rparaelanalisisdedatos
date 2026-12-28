@@ -229,6 +229,12 @@ for (const [k, semilla] of [[1, 13], [20, 13], [25, 9]]) {
   const d = calcular("determinacion", { ver: "variables", k, semilla }), t = `x = c(${d.x}); y = c(${d.y}); m = lm(y ~ x + matrix(c(${d.azar.slice(0, k).flat()}), nrow = 40)); `;
   probar(`${t}summary(m)$r.squared`, d.total); probar(`${t}summary(m)$adj.r.squared`, d.ajustado);
 }
+// Pendientes de muchas muestras: la última, con su error estándar, valor p e intervalo
+for (const caso of [{}, { n: 10, total: 20 }, { rel: "no", n: 80, total: 60 }]) {
+  const d = calcular("pendiente-muestras", caso), q = d.ultima, t = `x = c(${q.x}); y = c(${q.y}); m = lm(y ~ x); k = summary(m)$coefficients; `;
+  probar(`${t}k[2, 1]`, q.b); probar(`${t}k[2, 2]`, q.ee); probar(`${t}k[2, 4]`, q.p); probar(`${t}confint(m)[2, 1]`, q.bajo); probar(`${t}confint(m)[2, 2]`, q.alto);
+  probar(`sd(c(${d.lista.map((r) => r.b)}))`, d.de);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
