@@ -45,6 +45,9 @@ local SIMULACIONES = {
   { id = "grandes-numeros", titulo = "Ley de los grandes números",
     resumen = "Un dado justo y uno trucado",
     capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
+  { id = "probabilidad-condicional", titulo = "Probabilidad condicional",
+    resumen = "Los mismos hogares divididos entre dos grupos",
+    capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
   { id = "distribuciones", titulo = "Distribuciones de probabilidad",
     resumen = "Nueve distribuciones y sus áreas",
     capitulo = "Probabilidad", pagina = "prob", imagen = "probabilidad" },
@@ -141,7 +144,7 @@ local function agregar_archivos()
   end
   quarto.doc.add_html_dependency({
     name = "datafora",
-    version = "3.5.0",
+    version = "3.6.0",
     scripts = { "estadistica.js", "datos.js", "base.js", "lienzo.js", "sim-descriptiva.js", "sim-probabilidad.js",
       "sim-inferencia.js", "sim-comparacion.js", "sim-regresion.js", "sim-modelo.js",
       "retos.js", "recorrido.js", "datafora.js", "resultados.js" },

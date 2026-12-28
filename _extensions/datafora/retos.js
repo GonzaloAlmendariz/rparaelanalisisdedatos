@@ -86,6 +86,14 @@
       pistas: ["La proporción se acerca a 16.7\u00a0%, pero el azar no desaparece. Lanza 10\u00a0000 veces y repite.", null, "Sería una proporción de 10 a 25\u00a0%. Observa cuánto varía la línea después de 1000 lanzamientos."],
       porque: "La cantidad suele alejarse unas 37 unidades de 1667. Entre 10\u00a0000 lanzamientos, eso cambia la proporción en menos de medio punto." },
   ];
+  R["probabilidad-condicional"] = [
+    { texto: "Un cuestionario identifica a 90\u00a0% de los hogares en pobreza extrema. Si identifica a un hogar, ¿qué probabilidad hay de que esté en pobreza extrema?", ops: ["90\u00a0%", "10\u00a0%", "No se puede saber solo con ese dato"], correcta: 2,
+      porque: "Falta saber cuántos hogares están en pobreza extrema y a cuántos de los demás clasifica mal. Con los valores iniciales, la probabilidad es de 32.1\u00a0%." },
+    { texto: "Sin cambiar el cuestionario inicial, consigue que más de la mitad de los hogares identificados esté en pobreza extrema.", cumple: (e, d) => igual(e.acierta, 0.9) && igual(e.falla, 0.1) && d.inversa > 0.5,
+      porque: "El mismo cuestionario da resultados distintos en otra población. Por eso un instrumento evaluado en una zona pobre puede fallar más en una que no lo es." },
+    { texto: "Con 5\u00a0% de hogares en pobreza extrema, consigue que 60\u00a0% o más de los identificados lo esté.", cumple: (e, d) => igual(e.base, 0.05) && d.inversa >= 0.6,
+      porque: "Hay que clasificar mal a menos hogares. Identificar a todos los que están en pobreza extrema solo subiría la probabilidad de 32.1 a 34.5\u00a0%, porque son pocos." },
+  ];
   R.distribuciones = [
     { texto: "¿Qué distribución describe cuántas veces se acierta en 10 intentos independientes con la misma probabilidad?", ops: ["Binomial", "Poisson", "Exponencial"], correcta: 0,
       porque: "La binomial cuenta los éxitos en un número fijo de intentos." },
@@ -117,6 +125,9 @@
       porque: "Hacen falta alrededor de 1000 personas. Por eso muchas encuestas nacionales usan muestras de ese tamaño." },
     { texto: "Reúne 1000 intervalos con una confianza de 80\u00a0% y compara el porcentaje que contiene el valor.", cumple: (e) => igual(e.nivel, 0.8) && e.total >= 1000,
       porque: "Alrededor de 800 lo contienen: el nivel de confianza describe al procedimiento repetido." },
+    { texto: "Una encuesta a 1000 personas de una ciudad de 100\u00a0000 habitantes tiene un margen de error de 3 puntos. ¿A cuántas hay que encuestar en un país de 30 millones para tener el mismo margen?", ops: ["A 300\u00a0000, para mantener el 1\u00a0% de la población", "A cerca de 1000", "A 30\u00a0000, porque el país es mucho más grande"], correcta: 1,
+      pistas: ["Compara el margen de error con 20\u00a0000 y con 34 millones de personas en la población.", null, "El margen depende sobre todo de cuántas personas se encuesta. Deja fija la muestra y cambia el tamaño de la población."],
+      porque: "El margen de error depende del número de personas encuestadas. La parte de la población que representan solo influye cuando es grande, por ejemplo la mitad." },
   ];
   R["valor-p"] = [
     { texto: "¿Qué significa un valor p de 0.04?", ops: ["Según los datos de la muestra, H\u2080 tiene 4\u00a0% de probabilidad de ser cierta", "Si H\u2080 fuera cierta, 4 de cada 100 muestras darían un resultado así o más extremo", "Hay 4\u00a0% de probabilidad de obtener el mismo resultado en otra encuesta"], correcta: 1,
@@ -348,6 +359,10 @@
     "El 3 salió en 30\u00a0% de los lanzamientos, casi el doble de lo esperado. Se concluye que el dado está trucado.",
     ["Son muy pocos lanzamientos para distinguirlo de un dado justo", "Lo esperado para el 3 es 50\u00a0% de los lanzamientos y no 16.7\u00a0%", VALIDA], 0,
     "Con 10 lanzamientos de un dado justo, el 3 sale tres veces o más en 22 de cada 100 intentos.", (e, d, c) => c.includes("30.0"));
+  revision("probabilidad-condicional", { grupo: "situacion" },
+    "El cuestionario identificó a un hogar. Como identifica a 90\u00a0% de los hogares en pobreza extrema, se concluye que ese hogar tiene 90\u00a0% de probabilidad de estarlo.",
+    [VALIDA, "El 90\u00a0% se calculó entre los hogares en pobreza extrema, no entre los identificados", "El cuestionario tendría que identificar a todos para llegar a una conclusión"], 1,
+    "De los 140 hogares identificados, 45 están en pobreza extrema: 32.1\u00a0%. Es el mismo error que confundir la probabilidad de los datos si una hipótesis es cierta con la probabilidad de esa hipótesis.", (e, d) => d.identificados === 140 && d.vp === 45);
   revision("distribuciones", { dist: "normal", m: 2, s: 2, a: -12, b: 0 },
     "El tiempo de espera en una clínica se describe con una distribución normal de media 2 horas y desviación estándar 2 horas.",
     ["Una distribución normal no puede tener la media igual a la desviación", VALIDA, "El modelo asigna 15.9\u00a0% de probabilidad a tiempos negativos"], 2,
@@ -486,6 +501,9 @@
   pistas("grandes-numeros",
     ["Supone que el dado compensa los resultados anteriores, y cada lanzamiento es independiente.", null, "Supone que la racha continúa, y cada lanzamiento es independiente."],
     [null, "Con un dado justo, cada una de las seis caras tiene la misma probabilidad: 1 de 6.", "Repite los 10 lanzamientos con el dado justo varias veces y mira cuánto cambia el porcentaje."]);
+  pistas("probabilidad-condicional",
+    ["Ese porcentaje se calcula entre los hogares en pobreza extrema. La pregunta es por los hogares identificados.", "Es la parte de los hogares en pobreza extrema que no identifica. Responde otra pregunta.", null],
+    ["Agrupa los hogares por resultado y mira qué parte de los identificados está en pobreza extrema.", null, "Ni siquiera eso bastaría: los demás hogares también pueden ser identificados por error."]);
   pistas("distribuciones",
     [null, "Cuenta eventos en un periodo o un lugar, sin un número fijo de intentos.", "Describe el tiempo hasta un evento, no un conteo."],
     ["Puede tenerla. La media y la desviación estándar se eligen por separado.", "Mira qué valores quedan en el área sombreada.", null]);
