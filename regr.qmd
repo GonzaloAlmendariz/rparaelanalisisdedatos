@@ -1972,6 +1972,12 @@ tidy(modelo_completo_log, conf.int = TRUE) %>%
 
 Este gráfico tiene una trampa: los coeficientes están en unidades distintas. Una tienda más, una unidad más en el logaritmo de la distancia y pertenecer a otro grupo de antigüedad no son cambios equivalentes, así que **el punto más alejado del cero no es necesariamente la variable más importante**. Lo que sí se puede comparar es la dirección de cada relación y su precisión.
 
+La siguiente simulación usa el modelo con la distancia en metros. El coeficiente por metro es -0.0016 y queda junto al cero. Cambia la unidad a un kilómetro y después a una desviación estándar:
+
+{{< datafora grafico-coeficientes >}}
+
+Por kilómetro, el coeficiente es -1.57, casi el mismo que el de las viviendas de 15 a 30 años. El valor $t$ es -11.2 con cualquier unidad, porque el modelo no cambia. **Antes de comparar dos puntos del gráfico hay que saber a qué aumento corresponde cada uno.**
+
 El texto que acompaña a la tabla describe los resultados que responden a la pregunta del estudio. No hace falta repetir todos los números:
 
 > Analizamos el precio de 414 viviendas según su distancia al metro, el número de tiendas cercanas y su antigüedad. Entre viviendas con la misma cantidad de tiendas y la misma antigüedad, el precio es menor cuanto más lejos están del metro: cada vez que la distancia se duplica, la diferencia es de unos 15 400 dólares taiwaneses por metro cuadrado. Las viviendas de menos de 15 años son más caras que las demás. El modelo explica el 57.0% de la variabilidad del precio. Los datos son observacionales y no permiten afirmar que la cercanía al metro sea la causa de la diferencia.
