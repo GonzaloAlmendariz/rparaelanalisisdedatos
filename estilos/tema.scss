@@ -252,7 +252,9 @@ code span:is(.er, .al) { color: #b42318; }
 .page-navigation .nav-page-next { grid-column: 2; }
 .page-navigation .nav-page-next .pagination-link { text-align: right; }
 .page-navigation .bi { display: none; }
-.page-navigation .nav-page-text { display: flex; }
+.page-navigation .nav-page-text { display: flex; margin: 0; padding: 0; }
+.page-navigation .chapter-title { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 480px) { .page-navigation { gap: 10px; } .page-navigation .pagination-link { padding: 12px 14px; } .page-navigation .nav-page-text { font-size: .95rem; } }
 .page-navigation .nav-page-next .nav-page-text { justify-content: flex-end; }
 
 /* ---------- Botones y página de inicio ---------- */
