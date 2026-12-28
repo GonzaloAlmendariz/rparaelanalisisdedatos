@@ -722,19 +722,19 @@
   // Otros nombres con que se puede buscar cada simulación, incluidas sus funciones de R
   const ALIAS = {
     muestreo: "muestra aleatoria simple estratificado conglomerados conveniencia sistemático sesgo encuesta población",
-    medicion: "confiabilidad validez fiabilidad sesgo error de medición operacionalización indicador cuestionario pregunta",
-    "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración",
+    medicion: "confiabilidad validez fiabilidad sesgo error de medición operacionalización indicador cuestionario pregunta escala likert encuesta",
+    "no-respuesta": "ponderador ponderación peso factor de expansión posestratificación raking sesgo de no respuesta tasa de respuesta encuesta muestra weighted.mean calibración ponderar pesos",
     "asignacion-azar": "experimento causa causalidad confusora observacional aleatorización sesgo de selección evaluación de impacto tratamiento control",
     "operaciones-vectores": "suma multiplicación vectorizado reciclaje longitud sum mean max TRUE FALSE lógico conteo R básico",
     "seleccion-vectores": "corchetes índice posición filtrar condición operadores comparación lógicos y o & | NA which TRUE FALSE R básico",
     "union-tablas": "left_join inner_join full_join anti_join join merge cruzar bases llave clave NA duplicados relationship many-to-many dplyr",
-    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas",
+    "verbos-dplyr": "filter mutate summarise group_by select arrange tidyverse tabla filas columnas filtrar ordenar agrupar resumir seleccionar crear variables",
     "datos-faltantes": "NA imputación valores perdidos no respuesta sesgo is.na drop_na",
     "division-n-1": "var sd varianza desviación estándar muestral corrección de Bessel grados de libertad sesgo estimador insesgado n menos 1",
     percentiles: "cuartiles deciles mediana boxplot diagrama de caja bigotes rango intercuartílico IQR quantile atípicos posición",
     "capas-ggplot": "ggplot geom aes estética geometría facet facetas scale labs theme tema capas gramática de los gráficos visualización",
     "eleccion-grafico": "tipos de gráficos geom_bar geom_col geom_histogram geom_line geom_boxplot geom_point barras líneas cajas dispersión cuál usar ggplot visualización",
-    "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen",
+    "centro-dispersion": "promedio varianza desviación típica atípico outlier mean median sd resumen rango",
     desigualdad: "gini lorenz concentración ingresos pobreza riqueza reparto distribución del ingreso índice",
     "forma-distribucion": "skewness kurtosis sesgo apuntamiento colas leptocúrtica platicúrtica mesocúrtica dlookr medidas de forma",
     histograma: "boxplot caja y bigotes cuartiles mediana asimetría intervalos geom_histogram geom_boxplot",
@@ -748,13 +748,13 @@
     "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table",
     distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",
     normal: "campana Gauss puntaje z estandarizar percentil pnorm qnorm",
-    "limite-central": "TLC distribución muestral error estándar media",
-    "intervalos-confianza": "IC margen de error nivel de confianza cobertura",
-    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba",
-    "distribucion-t": "Student qt pt dt qnorm grados de libertad df valor crítico colas muestra pequeña cobertura intervalo de confianza media",
+    "limite-central": "TLC distribución muestral error estándar media promedio muestras",
+    "intervalos-confianza": "IC margen de error nivel de confianza cobertura estándar muestras",
+    "valor-p": "p-valor p-value significancia hipótesis nula contraste prueba significativo estadísticamente",
+    "distribucion-t": "Student qt pt dt qnorm grados de libertad df valor crítico colas muestra pequeña cobertura intervalo de confianza media error estándar",
     "intervalo-prueba": "t.test prueba t una muestra media intervalo contraste significancia zona de rechazo valor crítico",
     "tipos-error": "error tipo I II falso positivo negativo potencia poder alfa beta",
-    "intervalo-proporcion": "porcentaje prop.test Wilson Wald binomial cobertura muestra pequeña proporción cercana a cero intervalo de confianza encuesta",
+    "intervalo-proporcion": "porcentaje prop.test Wilson Wald binomial cobertura muestra pequeña proporción cercana a cero intervalo de confianza encuesta error estándar",
     "revision-repetida": "detener estudio antes de tiempo revisiones intermedias optional stopping p hacking error tipo I falso positivo valor p participantes secuencial",
     "tamano-muestra": "cuántas personas encuestar cálculo muestral margen de error muestreo no respuesta efecto de diseño deff poder power.prop.test tasa de respuesta población finita encuesta",
     "funciones-probabilidad": "dnorm pnorm qnorm rnorm densidad probabilidad acumulada función de distribución cuantil percentil área bajo la curva números aleatorios",
@@ -785,7 +785,7 @@
     interaccion: "moderación moderadora efecto regresión múltiple lm",
     "regresion-polinomica": "sobreajuste overfitting poly cuadrática cúbica curva no lineal grado validación entrenamiento prueba RMSE error de predicción casos nuevos",
     "regresion-poisson": "conteo número de eventos glm poisson quasipoisson binomial negativa sobredispersión razón de tasas irr incidence rate ratio varianza media",
-    "regresion-logistica": "logit odds ratio razón de odds momios binaria dicotómica probabilidad glm binomial plogis clasificación",
+    "regresion-logistica": "logit odds ratio razón de odds momios binaria dicotómica probabilidad glm binomial plogis clasificación variable categorías",
     "observaciones-agrupadas": "multinivel jerárquico conglomerados colegios efectos aleatorios efectos mixtos lme correlación intraclase independencia",
   };
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -841,7 +841,7 @@
         hechos += h; total += t;
         const [a, b] = partes.get(s.capitulo) || [0, 0];
         partes.set(s.capitulo, [a + h, b + t]);
-        portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : `${t} retos`;
+        portada.querySelector(`[data-retos="${s.id}"]`).textContent = h ? `Retos: ${h} de ${t}` : "";
       }
       // El avance de un capítulo aparece desde su primer reto resuelto
       portada.querySelectorAll(".df-grupo-avance").forEach((p, i) => { const [h, t] = partes.get(grupos[i]); p.hidden = !h; p.firstChild.textContent = `Retos resueltos: ${h} de ${t}`;
