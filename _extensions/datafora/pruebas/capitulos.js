@@ -142,6 +142,8 @@ const CASOS = [
   ["regr", "regresion-polinomica", { grado: 9 }, "baja a 0.70 y el de los casos nuevos sube a 1.99", ["0.70", "1.99"]],
   ["inf", "intervalo-prueba", {}, "el intervalo va de 1.73 a 2.01 y contiene el valor 2", ["1.73", "2.01", "0.072"]],
   ["inf", "intervalo-prueba", { n: 1200 }, "el intervalo va de 1.84 a 1.90", ["1.84", "1.90"]],
+  ["statdesc", "cambio-porcentual", { a: 97, b: 24.2 }, "Disminuyó **72.8 puntos porcentuales**", ["72.8", "75.1"]],
+  ["statdesc", "cambio-porcentual", {}, "el aumento es de 2 puntos porcentuales y también es del 50%", ["2 puntos", "50"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],

@@ -1651,6 +1651,10 @@ En Asia, el porcentaje de países con esperanza de vida baja pasó de 97.0% a 24
 
 La diferencia puede ser enorme cuando se parte de un número pequeño. Si el desempleo de un distrito sube de 4% a 6%, el aumento es de 2 puntos porcentuales y también es del 50%. Un titular puede elegir la cifra que más impresiona sin decir nada falso. **Cuando leas que algo "aumentó un 50%", busca desde qué valor.** Cuando lo escribas tú, incluye los dos porcentajes y deja que el lector haga la comparación.
 
+La siguiente simulación muestra las dos formas de expresar el cambio y lo que significan en personas.
+
+{{< datafora cambio-porcentual >}}
+
 **Porcentajes con distinto total**
 
 Ahora mira África. En 1952 todos sus países tenían una esperanza de vida baja y en 2007, el 82.7%. Es una mejora. Pero si preguntamos qué parte de los países con esperanza de vida baja está en África, obtenemos lo contrario:
