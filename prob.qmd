@@ -34,7 +34,7 @@ En su libro *Probability, Statistics, and Data: A Fresh Approach Using R*, @spee
 
 Este enfoque es frecuentista, es decir: entiende la probabilidad como un valor que resume lo que se espera en el largo plazo si un experimento se repite muchas veces.
 
-De ahí que presenten tres **axiomas fundamentales** que toda probabilidad válida debe cumplir:
+De ahí que presenten tres **axiomas fundamentales** que toda probabilidad válida debe cumplir. Los formuló el matemático Andréi Kolmogórov [-@kolmogorov1933grundbegriffe]:
 
 1.  **No negatividad**: Para cualquier evento $E$, su probabilidad es mayor o igual que cero: $P(E) \geq 0$.
 2.  **Totalidad**: La probabilidad del espacio muestral completo es uno: $P(S) = 1$.
@@ -189,7 +189,7 @@ ggplot(df_100, aes(x = lanzamientos_100, y = Freq, fill = lanzamientos_100 == 3)
   labs(x = "Número del dado", y = "Frecuencia")
 ```
 
-Con 100 lanzamientos, los resultados son más consistentes. Aunque todavía puede haber algo de variación, la frecuencia de aparición de cada número tiende a ser más uniforme y la probabilidad experimental de obtener un 3 debería aproximarse más $0.1667$, la probabilidad teórica.
+Con 100 lanzamientos, los resultados son más consistentes. Aunque todavía puede haber algo de variación, la frecuencia de aparición de cada número tiende a ser más uniforme y la probabilidad experimental de obtener un 3 debería aproximarse más a $0.1667$, la probabilidad teórica.
 
 Vamos a realizar **10,000 lanzamientos**.
 
@@ -667,7 +667,7 @@ Tenemos dos valores que modifican el comportamiento de la distribución:
 
 Hay varias situaciones que suelen describirse bajo una distribución normal, debido a que muchos fenómenos naturales y procesos en la vida cotidiana tienden a agruparse alrededor de un valor promedio, con menos casos en los extremos.
 
--   **Altura de personas en una población**: En una muestra grande de personas, la altura suele distribuirse normalmente. La mayoría de las personas estarán cerca de la altura promedio, con pocas personas siendo extremadamente altas o bajas.
+-   **Altura de personas en una población**: En una muestra grande de personas del mismo sexo, la altura suele distribuirse normalmente. La mayoría de las personas estarán cerca de la altura promedio, con pocas personas siendo extremadamente altas o bajas.
 
 -   **Puntajes de exámenes**: En pruebas como exámenes de admisión, los puntajes suelen describirse con una distribución normal, con la mayoría de los estudiantes obteniendo puntajes cercanos al promedio y menos estudiantes con puntajes muy altos o muy bajos. Es una aproximación que conviene comprobar: @micceri1989unicorn revisó 440 distribuciones de pruebas de rendimiento y psicológicas, y ninguna era exactamente normal.
 
@@ -1031,7 +1031,7 @@ curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, qnorm(0.025)),
   labs(x = "Desviaciones estándar")
 ```
 
-El valor $z$ es una medida que nos dice cuántas desviaciones estándar está un dato de la media en una distribución normal. Para encontrar un valor z que corresponda a una probabilidad específica (o área bajo la curva). Usando esta lógica también podemos dar un valor e identificar la probabilidad de encontrarnos un mayor o menor valor.
+El valor $z$ es una medida que nos dice cuántas desviaciones estándar está un dato de la media en una distribución normal. Para encontrar un valor z que corresponda a una probabilidad específica (o área bajo la curva) usamos `qnorm()`. Usando esta lógica también podemos dar un valor e identificar la probabilidad de encontrarnos un mayor o menor valor.
 
 Imagina que estamos trabajando con las alturas de personas y sabemos que las alturas siguen una distribución normal con una **media** ($\mu$) de 170 cm y una **desviación estándar** ($\sigma$) de 10 cm.
 
@@ -1083,7 +1083,7 @@ curva(dnorm, c(-4, 4), list("#A0134F" = c(-Inf, 1))) +
   labs(x = "Valor z (desviaciones estándar respecto a la media)")
 ```
 
-Al ser $z = 1$. En R, puedes hacer todo el cálculo con la función `pnorm()` , que directamente te da la **probabilidad acumulada** para un valor $x$.
+El resultado es $z = 1$. En R, puedes hacer todo el cálculo con la función `pnorm()` , que directamente te da la **probabilidad acumulada** para un valor $x$.
 
 ```{r}
 pnorm(1)
@@ -1294,7 +1294,7 @@ fig_medias_puntos(medias_muestrales, 0.2, 170)
 
 Este gráfico muestra la distribución muestral de la media, es decir, cómo se distribuyen las medias de las 50 muestras alrededor de la media de la población (170 cm). Es importante no confundir este histograma con uno que representa la distribución de la variable original (las alturas individuales). En este caso, el histograma no representa las alturas de cada persona, sino las medias de diferentes muestras de 120 personas cada una.
 
-¿Notas algo particular? Aunque aun son muy pocas las muestras tomadas, puedes observar la concentración de estas medias en torno a un valor central: aunque cada muestra puede variar, las medias tienden a agruparse alrededor de la media poblacional.
+¿Notas algo particular? Aunque aún son muy pocas las muestras tomadas, puedes observar la concentración de estas medias en torno a un valor central: aunque cada muestra puede variar, las medias tienden a agruparse alrededor de la media poblacional.
 
 Ahora con 1000 muestras.
 

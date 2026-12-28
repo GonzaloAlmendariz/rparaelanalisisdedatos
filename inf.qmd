@@ -62,7 +62,7 @@ Si quieres repasar cómo se forma, vuelve a la simulación {{< datafora ref limi
 
 Entre los métodos inferenciales que utilizamos están:
 
--   **Estimación**: Nos permite aproximar valores poblacionales desconocidos, como la media o la proporción, basándonos en una muestra (estadístico observado). La estimación esta conformada por un intervalo de confianza, que indica el rango dentro del cual esperamos que se encuentre el valor real de la población (parámetro).
+-   **Estimación**: Nos permite aproximar valores poblacionales desconocidos, como la media o la proporción, basándonos en una muestra (estadístico observado). La estimación está conformada por un intervalo de confianza, que indica el rango dentro del cual esperamos que se encuentre el valor real de la población (parámetro).
 
 -   **Contraste de hipótesis**: Nos permite evaluar afirmaciones o suposiciones sobre la población. Para ello, planteamos una hipótesis inicial (la hipótesis nula) y la comparamos con una hipótesis alternativa. Usamos los datos de nuestra muestra (estadístico observado) para decidir si tenemos evidencia suficiente para rechazar la hipótesis nula en favor de la alternativa.
 
@@ -134,7 +134,7 @@ En ambos casos, el error estándar nos indica cuánto esperaríamos que varíe e
 fig_error_por_muestra(50, 10, c(25, 100, 400), "Media de cada muestra")
 ```
 
-Observa como el tamaño de la muestra ($n$) aparece en el denominador de ambas fórmula. Esto significa que **a medida que la muestra crece, el error estándar disminuye**. En términos intuitivos, cuanto más grande sea la muestra, más información tendremos sobre la población, lo que reduce la variabilidad entre las estimaciones obtenidas a partir de diferentes muestras.
+Observa cómo el tamaño de la muestra ($n$) aparece en el denominador de ambas fórmulas. Esto significa que **a medida que la muestra crece, el error estándar disminuye**. En términos intuitivos, cuanto más grande sea la muestra, más información tendremos sobre la población, lo que reduce la variabilidad entre las estimaciones obtenidas a partir de diferentes muestras.
 
 ### Nivel de confianza y alfa
 
@@ -210,7 +210,7 @@ Dependiendo del **nivel de confianza** elegido, los valores críticos $z$ más c
 
 Estos valores provienen de la **distribución normal estándar**, donde el área bajo la curva entre $-z$ y $+z$ corresponde al nivel de confianza seleccionado. Cuanto mayor sea el nivel de confianza, mayor será el valor crítico $z$, lo que significa que el intervalo de confianza será más amplio para abarcar una mayor proporción de la distribución.
 
-Cuando en lugar de una **proporción** estamos realizando inferencias sobre la **media poblacional**, la situación cambia ligeramente [@agresti2018, sec. 5.3]. Si conociéramos la **desviación estándar de la población**, podríamos seguir utilizando la distribución normal de la población para construir el intervalo de confianza. Sin embargo,recuerda que en la mayoría de los casos, no contamos con ella, por lo que debemos estimarla a partir de la muestra (5.7).
+Cuando en lugar de una **proporción** estamos realizando inferencias sobre la **media poblacional**, la situación cambia ligeramente [@agresti2018, sec. 5.3]. Si conociéramos la **desviación estándar de la población**, podríamos seguir utilizando la distribución normal para construir el intervalo de confianza. Sin embargo, recuerda que en la mayoría de los casos, no contamos con ella, por lo que debemos estimarla a partir de la muestra (5.7).
 
 Esta estimación introduce **incertidumbre adicional**, lo que nos obliga a usar la **distribución t de Student** [@student1908mean] en lugar de la normal. La distribución t es similar a la normal, pero tiene **colas más gruesas**, lo que refleja la mayor variabilidad esperada cuando trabajamos con la desviación estándar muestral ($s$) en lugar de la poblacional ($\sigma$).
 
@@ -628,7 +628,7 @@ prueba_prop = prop.test(60, 1194, conf.level = 0.95)
 prueba_prop$conf.int
 ```
 
-Los límites van de 3.9% a 6.5% y difieren un poco de los que calculamos a mano. La función `prop.test()` usa otra fórmula, con una corrección por continuidad, que funciona mejor cuando la proporción está cerca de 0 o de 1.
+Los límites van de 3.9% a 6.5% y difieren un poco de los que calculamos a mano. La función `prop.test()` usa otra fórmula, el intervalo de Wilson [@wilson1927probable], que funciona mejor cuando la muestra es pequeña o la proporción está cerca de 0 o de 1 [@agresti1998approximate]. Además, le añade una corrección por continuidad, que lo hace un poco más ancho.
 
 ## Contraste de hipótesis
 
@@ -691,7 +691,7 @@ curva(dnorm, c(-4, 4)) +
   labs(x = "Estadístico de prueba (z o t)")
 ```
 
-**III. Nivel de confianza y definición de la zonas criticas:**
+**III. Nivel de confianza y definición de las zonas críticas:**
 
 La esencia de un contraste de hipótesis radica en evaluar **qué tan diferente o extremo debe ser un valor observado** para poder afirmar que no es probable si la hipótesis nula ($H_0$) fuera cierta, incluso considerando la variabilidad natural que ocurre por azar. En otras palabras, el contraste de hipótesis busca determinar si el resultado obtenido se desvía tanto de lo esperado bajo $H_0$ que podemos justificar su rechazo. Este proceso nos permite distinguir entre variaciones que pueden explicarse simplemente por la aleatoriedad inherente al muestreo y aquellas que son lo suficientemente inusuales como para sugerir que existe un efecto real o una diferencia **significativa**.
 
@@ -839,7 +839,7 @@ El valor p también se puede contar. Simulamos 200 encuestas de 100 personas con
 fig_valor_p_conteo()
 ```
 
-Hay que ser cautelosos ya que con este proceso es que no estamos diciendo que $H_0$ sea absolutamente falsa, sino que el resultado observado en nuestra muestra es **lo suficientemente improbable** como para justificar dudar de ella y considerar que $H_1$ es más plausible.
+Hay que ser cautelosos ya que con este proceso no estamos diciendo que $H_0$ sea absolutamente falsa, sino que el resultado observado en nuestra muestra es **lo suficientemente improbable** como para justificar dudar de ella y considerar que $H_1$ es más plausible.
 
 Otra forma de evaluar si el resultado es suficientemente extremo es mediante el **valor p**, que representa la **probabilidad de obtener un estadístico de prueba igual o más extremo que el observado, bajo la suposición de que** $H_0$ **es verdadera**.
 
@@ -1031,9 +1031,9 @@ La @fig-ic-dos-muestras muestra los dos casos. Con 50 personas el intervalo incl
 
 ### Tipos de error
 
-Debemos ser conscientes de que al realizar una prueba estadística estamos **tomando una decisión**. Al generar una zona de rechazo, estamos marcando un límite que determina si los resultados son o no significativos. Esta decisión es dicotómica (si/no) y, por tanto, tiene sus **limitaciones**. Para empezar, muchas veces la realidad no es tan simple, y otras veces la intrínseca variabilidad aleatoria de nuestra muestra puede llevarnos a cometer errores al momento de tomar la decisión.
+Debemos ser conscientes de que al realizar una prueba estadística estamos **tomando una decisión**. Al generar una zona de rechazo, estamos marcando un límite que determina si los resultados son o no significativos. Esta decisión es dicotómica (sí/no) y, por tanto, tiene sus **limitaciones**. Para empezar, muchas veces la realidad no es tan simple, y otras veces la intrínseca variabilidad aleatoria de nuestra muestra puede llevarnos a cometer errores al momento de tomar la decisión.
 
-Estos errores **siempre están presentes** y no podemos evadirlos. De hecho, la presencia de uno está **inversamente relacionada** con la presencia del otro. Es decir, debido a la **variabilidad del muestreo**, la decisión que tomemos siempre esta expuesta a determinada probabilidad de cometer un error. Existen **cuatro escenarios posibles**, dos en los que la decisión que se toma es correcta y dos en los que se comete un error. Empecemos con un **ejemplo clásico** primero y luego lo llevamos a nuestro campo.
+Estos errores **siempre están presentes** y no podemos evadirlos. De hecho, la presencia de uno está **inversamente relacionada** con la presencia del otro. Es decir, debido a la **variabilidad del muestreo**, la decisión que tomemos siempre está expuesta a determinada probabilidad de cometer un error. Existen **cuatro escenarios posibles**, dos en los que la decisión que se toma es correcta y dos en los que se comete un error. Empecemos con un **ejemplo clásico** primero y luego lo llevamos a nuestro campo.
 
 **Error Tipo I y Error Tipo II**
 
@@ -1174,7 +1174,7 @@ fig_errores(base, lim = c(0.40, 0.92))
 
 La razón por la cual la desviación estándar, el tamaño de la muestra y la diferencia real que queremos detectar son tan importantes en un contraste de hipótesis es porque **determinan nuestra capacidad para detectar diferencias reales y afectan la probabilidad de cometer errores tipo I y II**. Estos factores influyen directamente en la forma en que las distribuciones de $H_0$ y $H_1$ se comportan.
 
-Recuerda que, para inferir sobre una media, la **desviación estándar** ($s$) representa la variabilidad de los datos en la muestra y está directamente relacionada con el **error estándar** ($SE$), dado por la fórmula $SE = \frac{s}{\sqrt{n}}$. Si $\sigma$ es grande, el error estándar también será mayor, lo que implica que las medias muestrales estarán más dispersas, aumentando la superposición entre ambas distribuciones y, en consecuencia, incrementando la probabilidad de cometer un **error tipo II** ($\beta$). Por el contrario, si $s$ es pequeña, el error estándar se reduce, las medias muestrales estarán más concentradas, lo que facilita la detección de diferencias estadísticamente significativas y **aumenta el poder de la prueba** ($1 - \beta$).
+Recuerda que, para inferir sobre una media, la **desviación estándar** ($s$) representa la variabilidad de los datos en la muestra y está directamente relacionada con el **error estándar** ($EE$), dado por la fórmula $EE = \frac{s}{\sqrt{n}}$. Si $\sigma$ es grande, el error estándar también será mayor, lo que implica que las medias muestrales estarán más dispersas, aumentando la superposición entre ambas distribuciones y, en consecuencia, incrementando la probabilidad de cometer un **error tipo II** ($\beta$). Por el contrario, si $s$ es pequeña, el error estándar se reduce, las medias muestrales estarán más concentradas, lo que facilita la detección de diferencias estadísticamente significativas y **aumenta el poder de la prueba** ($1 - \beta$).
 
 ```{r}
 #| label: fig-poder-desviacion
@@ -1185,7 +1185,7 @@ fig_errores(data.frame(panel = c("Desviación estándar alta", "Desviación est�
                        h0 = 0.60, h1 = 0.72, ee = c(0.08, 0.03)))
 ```
 
-De la misma forma, el **tamaño de la muestra (**$n$) afecta la precisión de nuestras estimaciones, ya que está inversamente relacionado con el **error estándar (**$SE$) a través de la misma fórmula $SE = \frac{\sigma}{\sqrt{n}}$. Cuando $n$ es grande, el error estándar disminuye, lo que significa que las medias muestrales estarán menos dispersas, reduciendo la superposición entre las distribuciones de $H_0$ y $H_1$, lo que facilita la detección de diferencias significativas y **disminuye la probabilidad de cometer un error tipo II** ($\beta$), **aumentando así el poder de la prueba** ($1 - \beta$). En cambio, si el tamaño de la muestra es pequeño, el error estándar será mayor, lo que provoca que las distribuciones sean más anchas y se solapen más, dificultando la diferenciación entre $H_0$ y $H_1$, aumentando la incertidumbre y reduciendo la capacidad de detectar efectos reales cuando estos existen.
+De la misma forma, el **tamaño de la muestra (**$n$) afecta la precisión de nuestras estimaciones, ya que está inversamente relacionado con el **error estándar (**$EE$) a través de la misma fórmula $EE = \frac{\sigma}{\sqrt{n}}$. Cuando $n$ es grande, el error estándar disminuye, lo que significa que las medias muestrales estarán menos dispersas, reduciendo la superposición entre las distribuciones de $H_0$ y $H_1$, lo que facilita la detección de diferencias significativas y **disminuye la probabilidad de cometer un error tipo II** ($\beta$), **aumentando así el poder de la prueba** ($1 - \beta$). En cambio, si el tamaño de la muestra es pequeño, el error estándar será mayor, lo que provoca que las distribuciones sean más anchas y se solapen más, dificultando la diferenciación entre $H_0$ y $H_1$, aumentando la incertidumbre y reduciendo la capacidad de detectar efectos reales cuando estos existen.
 
 ```{r}
 #| label: fig-poder-muestra
