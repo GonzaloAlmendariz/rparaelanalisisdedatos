@@ -118,7 +118,7 @@
       s += capa(av === undefined ? 0 : p(2) * (1 - p(3)), linea(sx(REAL), yj, xe, yj, C.verde, 3));
       s += capa(av === undefined ? 1 : tramo(av, 2, 2.4), punto(xe, yj, 6, C.verde, 'stroke="#331723" stroke-width="1.6"'));
       if (av === undefined && !chico) {
-        s += apunte("apoyo real en la población", [sx(REAL) + 40, y0 - 14], [sx(REAL) + 3, y0 - 3], { curva: 0.3 });
+        s += apunte(W - sx(REAL) > 220 ? "apoyo real en la población" : "apoyo real", [sx(REAL) + 40, y0 - 14], [sx(REAL) + 3, y0 - 3], { curva: 0.3 });
         if (e.metodo === "conveniencia") s += apunte("alejadas por sesgo", [sx(0.67), y1 - paso / 2 + 5], [sx(0.71), y1 - paso / 2], { ancla: "end", curva: 0 });
       }
       return { alto: y1 + (chico ? 24 : 48), svg: capa(1, grafico) + capa(av === undefined ? 1 : mezcla(0.35, 1, tramo(av, 2, 2.3)), s) };
@@ -240,7 +240,7 @@
           s += capa(op, barra(x0, y, ancho, hf - 2, TONO[g.g], 'fill-opacity="0.22" rx="3"') + celda(1, y, g.g) + celda(5, y, num(g.valor, d.res[4]), 'font-weight="600"'));
         });
       }
-      if (av === undefined && !lado && !chico && !e.soloTabla) {
+      if (av === undefined && !lado && W > 540 && !e.soloTabla) {
         const arriba = hoy > 3, y = 18 + hoy * alto1;
         s += apunte("la tabla muestra el resultado\nhasta esta línea", [W - 206, arriba ? 18 : 102], [W - 120, y + (arriba ? -14 : 7)], { curva: -0.15 });
       }
@@ -686,7 +686,7 @@
       s += capa(1, q);
       if (!guiado && !chico && e.forma === "barras") {
         const y = ry + 2 * alto1 + 34, exagera = vista > 1.12 * d.razon;
-        s += apunte(exagera ? "las barras exageran\nla diferencia" : "con el eje desde 0,\nlas dos coinciden", [rx0 + 24, y], [rx0 + 16, ry + alto1 + 28], { curva: -0.3 });
+        if (exagera || vista < 1.005 * d.razon) s += apunte(exagera ? "las barras exageran\nla diferencia" : "con el eje desde 0,\nlas dos coinciden", [rx0 + 24, y], [rx0 + 16, ry + alto1 + 28], { curva: -0.3 });
       }
       return { alto: chico ? ry + alto1 + 28 : y1 + 36, svg: s };
     },
