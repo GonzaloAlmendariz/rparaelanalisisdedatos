@@ -2,7 +2,7 @@ project:
   type: book
   output-dir: docs
   resources:
-    - images/web/compartir.jpg
+    - images/web/compartir*.jpg
     - images/web/flor/*.webp
     - images/web/*-s.webp
     - 404.html
