@@ -369,6 +369,14 @@
     { texto: "Con datos simulados, elige pendientes reales que difieran en 0.2 o más y consigue que la interacción no sea significativa.", cumple: (e, d) => e.datos === "simulados" && e.modelo === "interaccion" && Math.abs(e.rural - e.urbana) >= 0.195 && d.p > 0.05,
       porque: "Con pocas personas, una diferencia real entre pendientes puede no detectarse. Un valor p alto no demuestra que las pendientes sean iguales." },
   ];
+  R["observaciones-agrupadas"] = [
+    { texto: "Con ocho colegios en cada grupo, se duplica la cantidad de estudiantes por colegio, de 30 a 60. ¿Qué ocurre con la amplitud del intervalo del modelo multinivel?", ops: ["Se reduce a la mitad", "Casi no cambia", "Se duplica"], correcta: 1,
+      porque: "Con más estudiantes se conoce mejor el promedio de cada colegio, pero siguen siendo 16 colegios. Esa cantidad es la que limita la precisión." },
+    { texto: "Con la correlación intraclase en 0.20 y mil estudios, consigue que la amplitud media del intervalo multinivel sea menor que 7 puntos.", cumple: (e, d) => e.ver === "mil" && Math.abs(e.icc - 0.2) < 1e-9 && d.mil.ancho.multinivel < 7,
+      porque: "La precisión mejora al incluir más colegios. Por eso, cuando el presupuesto es limitado, suele convenir visitar más colegios y encuestar a menos estudiantes en cada uno." },
+    { texto: "Consigue que los intervalos del modelo lineal incluyan la diferencia real en al menos 93\u00a0% de mil estudios.", cumple: (e, d) => e.ver === "mil" && d.mil.bien.lineal >= 930,
+      porque: "El modelo lineal es adecuado si los estudiantes de un mismo colegio no se parecen más entre sí que a los demás. Con una correlación de 0.05, sus intervalos ya fallan más de lo previsto." },
+  ];
 
   // Revisión: una conclusión que se debe evaluar con el caso a la vista (caso: valores que se ponen en la simulación).
   // Algunas conclusiones son válidas. Las cifras de cada texto se comprueban en pruebas/retos.js (dice).
@@ -543,6 +551,10 @@
     "En el modelo con interacción, el coeficiente de la zona urbana es 0.31. Se concluye que, con el mismo ingreso, las personas de zonas urbanas están 0.31 puntos más satisfechas que las de zonas rurales.",
     [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente del ingreso en la zona urbana"], 1,
     "Con 3000 soles la diferencia es de 1.75 puntos a favor de la zona rural. Además, ninguna persona de la base tiene un ingreso cercano a 0.", (e, d) => Math.abs(d.brecha - 0.31) < 0.005 && Math.abs(d.en("interaccion", 3) + 1.75) < 0.006);
+  revision("observaciones-agrupadas", {},
+    "Un estudio evaluó a 240 estudiantes de ocho colegios con tutoría y a 240 de ocho colegios sin ella. Con un modelo lineal, el intervalo de la diferencia no incluye el 0, y se concluye que el puntaje es mayor en los colegios con tutoría.",
+    [VALIDA, "Hacen falta más estudiantes en cada colegio", "El modelo trata como independientes a estudiantes del mismo colegio"], 2,
+    "Con el modelo multinivel, el intervalo incluye el 0. La diferencia puede deberse a qué colegios entraron en la muestra.", (e, d) => e.k * e.m === 240 && d.lineal.bajo > 0 && d.multinivel.bajo < 0);
 
   // Orientación para cada respuesta equivocada: dice en qué falla, sin dar la correcta. Sigue el orden de las alternativas, con null en la correcta.
   const pistas = (id, pregunta, conclusion) => { const [a, ...resto] = R[id]; a.pistas = pregunta; resto[resto.length - 1].pistas = conclusion; };
@@ -672,4 +684,7 @@
   pistas("interaccion",
     ["Para eso hace falta incluir la interacción entre el ingreso y la zona.", null, "Sería el resultado de un modelo que no incluye la zona."],
     ["Mueve el ingreso y mira si la diferencia se mantiene en 0.31.", null, "La pendiente urbana se obtiene al sumar el coeficiente del ingreso y el de la interacción: 0.40."]);
+  pistas("observaciones-agrupadas",
+    ["Cambia los estudiantes por colegio de 30 a 60 y compara la amplitud media en mil estudios.", null, "Más estudiantes no reducen la precisión. Compara la amplitud media con 30 y con 60."],
+    ["Mira el intervalo del modelo multinivel.", "La cantidad de estudiantes no es el problema. Mira cuántos colegios hay en cada grupo.", null]);
 })();

@@ -706,7 +706,7 @@
     rangos: [15, 32, 440, 145], "chi-cuadrado": [0, 16, 460, 190], "prueba-fisher": [40, 164, 370, 180], bootstrap: [15, 125, 430, 250], permutacion: [90, 238, 300, 132],
     "recta-regresion": [20, 45, 440, 230], "correlacion-pendiente": [50, 45, 405, 245], "valores-influyentes": [20, 28, 430, 272], residuos: [150, 212, 310, 118],
     prediccion: [28, 100, 425, 228], "plano-regresion": [80, 40, 315, 262], multicolinealidad: [20, 22, 440, 190], "variables-control": [0, 0, 460, 272],
-    "variables-categoricas": [60, 18, 230, 176], interaccion: [20, 22, 440, 192],
+    "variables-categoricas": [60, 18, 230, 176], interaccion: [20, 22, 440, 192], "observaciones-agrupadas": [28, 36, 432, 190],
   };
   function miniatura(id) {
     const sim = Object.create(SIMS[id]), e = { ...sim.estado, ...(sim.miniatura || {}) };
@@ -759,6 +759,7 @@
     "valores-influyentes": "atípico outlier apalancamiento leverage distancia de Cook cooks.distance hatvalues rstandard diagnóstico lm",
     multicolinealidad: "colinealidad VIF factor de inflación de la varianza car vif correlación entre predictores regresión múltiple lm",
     interaccion: "moderación moderadora efecto regresión múltiple lm",
+    "observaciones-agrupadas": "multinivel jerárquico conglomerados colegios efectos aleatorios efectos mixtos lme correlación intraclase independencia",
   };
   const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function montarPortada(lista, grupos, imagenes) {

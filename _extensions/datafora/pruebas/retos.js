@@ -48,6 +48,7 @@ distribuciones: [, { dist: "normal", a: -4, b: 4, m: 0, s: 2 }, { dist: "binomia
   prediccion: [, { n: 200 }, { metros: 5000 }],
   multicolinealidad: [, { n: 300 }, { r: 0.95 }],
   interaccion: [, { ref: 5 }, { datos: "simulados", rural: 0.8, urbana: 0.6, n: 40 }],
+  "observaciones-agrupadas": [, { ver: "mil", k: 20 }, { ver: "mil", icc: 0 }],
   "variables-control": [, { fuerza: 1, n: 300 }, { tercera: "intermedia", controla: true }]};
 const fallas = [];
 let total = 0;

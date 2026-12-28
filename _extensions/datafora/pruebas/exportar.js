@@ -190,6 +190,16 @@ for (const caso of [{}, { entre: -0.7, dentro: 0.5, semilla: 8 }, { entre: 0.2 }
   const e = { ...SIMS["grupos-personas"].estado, ...caso }, d = calcular("grupos-personas", caso), q = d.personas.flat(), t = `g = rep(1:3, each = 40); x = c(${q.map((v) => v[0])}); y = c(${q.map((v) => v[1])}); `;
   probar(`${t}coef(lm(tapply(y, g, mean) ~ tapply(x, g, mean)))[[2]]`, e.entre); probar(`${t}coef(lm(y ~ x + factor(g)))[[2]]`, e.dentro); probar(`${t}coef(lm(y ~ x))[[2]]`, d.todas.pendiente);
 }
+// Observaciones agrupadas: con datos balanceados, el modelo multinivel equivale a comparar los promedios de los colegios
+for (const caso of [{}, { k: 4, m: 5, icc: 0.5, semilla: 2 }, { k: 20, m: 60, dif: 5, icc: 0.3 }]) {
+  const d = calcular("observaciones-agrupadas", caso), q = d.grupos.flatMap((g, i) => g.map((c, j) => [i, i * 100 + j, c.y])).flatMap(([g, c, y]) => y.map((v) => [g, c, v]));
+  const t = `g = c(${q.map((v) => v[0])}); cole = c(${q.map((v) => v[1])}); y = c(${q.map((v) => v[2])}); `;
+  probar(`${t}confint(lm(y ~ g))[2, 1]`, d.lineal.bajo); probar(`${t}confint(lm(y ~ g))[2, 2]`, d.lineal.alto);
+  const p = `${t}p = tapply(y, cole, mean); r = t.test(p[as.numeric(names(p)) >= 100], p[as.numeric(names(p)) < 100], var.equal = TRUE); `;
+  probar(`${p}r$conf.int[1]`, d.multinivel.bajo); probar(`${p}r$conf.int[2]`, d.multinivel.alto);
+  probar(`${t}m = nlme::lme(y ~ g, random = ~ 1 | cole); as.numeric(abs(nlme::intervals(m, which = "fixed")$fixed[2, 1] - ${d.multinivel.bajo}) < 1e-3)`, 1);
+  probar(`${t}v = as.numeric(nlme::VarCorr(nlme::lme(y ~ g, random = ~ 1 | cole))[, 1]); as.numeric(abs(v[1] / sum(v) - ${d.icc}) < 1e-3)`, 1);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
