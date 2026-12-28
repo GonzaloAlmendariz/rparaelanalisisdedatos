@@ -539,6 +539,103 @@
     },
   };
 
+  // Unión de tablas ------------------------------------------------------------------------------------------------
+  const ENCUESTA = [[1, "Ate", 3], [2, "Comas", 4], [3, "Ate", 2], [4, "Lince", 5], [5, "Rímac", 3]];
+  const ZONAS = [["Ate", "Este"], ["Ate", "Lima Este"], ["Comas", "Norte"], ["Lince", "Centro"], ["Rimac", "Centro"], ["Surco", "Sur"]];
+  const SEGUNDA = { sin: ["Sin repetir", [0, 2, 3, 5]], repetida: ["Ate dos veces", [0, 1, 2, 3, 5]], tilde: ["Sin tilde", [0, 2, 3, 4, 5]] };
+  const TONO_DISTRITO = { Ate: C.azul, Comas: C.verde, Lince: C.ocre };
+  // Filas del resultado, en el orden de dplyr: [persona, fila de la segunda tabla], con -1 si no hay pareja
+  function unir({ fn, tabla }) {
+    const zonas = SEGUNDA[tabla][1], filas = [];
+    ENCUESTA.forEach(([, distrito], i) => {
+      const parejas = zonas.filter((j) => ZONAS[j][0] === distrito);
+      if (fn !== "anti") parejas.forEach((j) => filas.push([i, j]));
+      if (!parejas.length && fn !== "inner") filas.push([i, -1]);
+    });
+    if (fn === "full") zonas.filter((j) => !ENCUESTA.some((p) => p[1] === ZONAS[j][0])).forEach((j) => filas.push([-1, j]));
+    return filas;
+  }
+  const PAREJAS = ENCUESTA.flatMap((p, i) => ZONAS.flatMap((z, j) => (z[0] === p[1] ? [[i, j]] : [])));
+  const POSIBLES = [...PAREJAS, [4, -1], [-1, 4], [-1, 5]];
+
+  SIMS["union-tablas"] = {
+    estado: { fn: "left", tabla: "sin" },
+    controles: [
+      { tipo: "opciones", k: "fn", grupo: "Unión", nombre: "Función, terminada en _join()", ops: [["left", "left"], ["inner", "inner"], ["full", "full"], ["anti", "anti"]] },
+      { tipo: "opciones", k: "tabla", grupo: "Segunda tabla", nombre: "Distritos", ops: Object.entries(SEGUNDA).map(([k, v]) => [k, v[0]]) },
+    ],
+    calcular(e) {
+      const filas = unir(e), notas = filas.filter(([i]) => i >= 0).map(([i]) => ENCUESTA[i][2]);
+      return { filas, media: E.media(notas), sinZona: e.fn === "anti" ? 0 : filas.filter(([, j]) => j < 0).length, personas: new Set(filas.filter(([i]) => i >= 0).map(([i]) => i)).size };
+    },
+    preparar(e, av) {
+      const orden = [null, null, { fn: "left", tabla: "sin" }, { fn: "inner", tabla: "sin" }, { fn: "full", tabla: "sin" }, { fn: "anti", tabla: "sin" }, { fn: "left", tabla: "repetida" }], k = Math.max(1, Math.min(6, Math.ceil(av - 0.001)));
+      return { ...(orden[k] || orden[2]), antes: orden[k - 1], vacio: k === 1 };
+    },
+    pasos: [
+      { titulo: "La llave", texto: "La primera tabla tiene cinco personas y la segunda, la zona de cada distrito. Las dos comparten la columna <code>distrito</code>, que es la llave. Cada línea une una persona con su distrito." },
+      { titulo: "left_join()", texto: "Conserva las cinco personas y agrega la zona. Rímac no está en la segunda tabla, así que su zona queda como <code>NA</code>. Surco no aparece, porque ninguna persona vive ahí." },
+      { titulo: "inner_join()", texto: "Conserva solo las filas que tienen pareja en las dos tablas. La persona de Rímac desaparece del resultado y el promedio de satisfacción cambia." },
+      { titulo: "full_join()", texto: "Conserva todas las filas de las dos tablas. Vuelve la persona de Rímac y se agrega Surco, sin datos de ninguna persona." },
+      { titulo: "anti_join()", texto: "Muestra las personas que no tienen pareja y no agrega columnas. Sirve para revisar qué filas se quedarán sin datos antes de unir las tablas." },
+      { titulo: "Una llave repetida", texto: (e, d) => `Si Ate está dos veces en la segunda tabla, <code>left_join()</code> repite a quienes viven ahí. Hay ${d.filas.length} filas para cinco personas y el promedio de satisfacción pasa de 3.40 a ${num(d.media, 2)}.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = guiado ? tramo(av - Math.ceil(av - 0.001) + 1, 0.1, 0.8) : 1, h = chico ? 19 : 25, y0 = 24, ht = h / 2 + 4.5, w1 = W * (chico ? 0.585 : 0.5), w2 = W * (chico ? 0.355 : 0.3), x2 = W - w2, borde = 5;
+      const c1 = (chico ? [0, 0.275, 0.575] : [0, 0.25, 0.6]).map((q) => q * w1), xz = w1, wz = W * (chico ? 0.24 : 0.2), k2 = w2 * 0.45;
+      const dato = (x, y, q, ancla = "start", extra = "") => texto(x, y, q, ancla, `${extra} style="stroke-width:0"`), letra = chico ? 'style="font-size:12px"' : "";
+      const mono = (x, y, q) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 11.5 : 13}px" font-weight="600">${q}</text>`;
+      const cabeza = (x, y, w, cols) => barra(x, y, w, h, C.tinta, `rx="${borde}"`) + cols.map(([cx, n]) => `<text x="${P(cx)}" y="${P(y + ht)}" class="df-claro" ${letra}>${n}</text>`).join("");
+      // La celda de la llave lleva el color de su distrito. Si no tiene pareja, solo un borde
+      const llave = (x, y, w, nombre) => (TONO_DISTRITO[nombre] ? barra(x, y + 2, w, h - 4, TONO_DISTRITO[nombre], 'fill-opacity="0.3" rx="5"') : barra(x, y + 2, w, h - 4, "none", `stroke="${C.magenta}" stroke-width="1.3" stroke-dasharray="4 3" rx="5"`)) + dato(x + 6, y + ht, nombre);
+      const raya = (x, y, w) => linea(x, y + h, x + w, y + h, C.suave);
+      // Lugar y opacidad entre el estado anterior y el actual
+      const estados = [e.antes || e, e], entre = (a, b) => ({ y: mezcla(a < 0 ? b : a, b < 0 ? a : b, t), op: a < 0 && b < 0 ? 0 : mezcla(a < 0 ? 0 : 1, b < 0 ? 0 : 1, t) });
+      let s = mono(0, 14, "personas") + mono(x2, 14, "distritos") + cabeza(0, y0, w1, [[c1[0] + 6, "persona"], [c1[1] + 6, "distrito"], [c1[2] + 6, "satisfaccion"]]) + cabeza(x2, y0, w2, [[x2 + 6, "distrito"], [x2 + k2 + (chico ? 2 : 6), "zona"]]);
+      const y1 = (i) => y0 + h * (i + 1) + 2, segunda = ZONAS.map((_, j) => entre(...estados.map((q) => SEGUNDA[q.tabla][1].indexOf(j))));
+      PAREJAS.forEach(([i, j], n) => {
+        const q = segunda[j], sale = guiado && av <= 1 ? tramo(av, 0.25 + n * 0.09, 0.45 + n * 0.09) : 1, a = [w1, y1(i) + h / 2], b = [x2, y1(q.y) + h / 2], m = (a[0] + b[0]) / 2;
+        s += capa(q.op * (sale > 0 ? 1 : 0), `<path d="M${P(a[0])} ${P(a[1])}C${P(m)} ${P(a[1])} ${P(m)} ${P(b[1])} ${P(b[0])} ${P(b[1])}" fill="none" stroke="${TONO_DISTRITO[ENCUESTA[i][1]]}" stroke-width="2.2" pathLength="1" stroke-dasharray="${P(sale)} 1"/>`);
+      });
+      ENCUESTA.forEach(([n, distrito, nota], i) => { const y = y1(i); s += dato(c1[0] + 6, y + ht, n) + llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + dato(c1[2] + 6, y + ht, nota) + raya(0, y, w1); });
+      ZONAS.forEach(([distrito, zona], j) => { const y = y1(segunda[j].y); s += capa(segunda[j].op, llave(x2, y, k2 - 4, distrito) + dato(x2 + k2 + (chico ? 2 : 6), y + ht, zona) + raya(x2, y, w2)); });
+      // Resultado, con las columnas de la primera tabla en el mismo lugar
+      const r0 = y0 + h * 7 + (chico ? 8 : 12), ver = guiado && e.vacio ? 0 : e.antes ? 1 : t, columna = entre(...estados.map((q) => (q.fn === "anti" ? -1 : 0))).op;
+      const lista = estados.map((q) => unir(q)), ancho = w1 + wz * columna;
+      s += capa(ver, mono(0, r0, `${e.fn}_join()`) + cabeza(0, r0 + 9, ancho, [[c1[0] + 6, "persona"], [c1[1] + 6, "distrito"], [c1[2] + 6, "satisfaccion"]]) + capa(columna, `<text x="${P(xz + 6)}" y="${P(r0 + 9 + ht)}" class="df-claro" ${letra}>zona</text>`));
+      const na = (x, y) => dato(x, y, "NA", "start", `font-weight="600" fill="${C.magenta}"`), lugares = {};
+      for (const [i, j] of POSIBLES) {
+        const q = entre(...lista.map((l) => l.findIndex(([a, b]) => a === i && b === j))), y = r0 + 11 + h * (q.y + 1), distrito = i >= 0 ? ENCUESTA[i][1] : ZONAS[j][0];
+        // Una persona que se repite en el resultado
+        const copia = i >= 0 && lista[1].filter(([a]) => a === i).length > 1;
+        lugares[`${i},${j}`] = y;
+        s += capa(q.op * ver, (copia ? barra(0, y + 1, ancho, h - 2, C.magenta, 'fill-opacity="0.1" rx="5"') : "") + (i >= 0 ? dato(c1[0] + 6, y + ht, ENCUESTA[i][0]) + dato(c1[2] + 6, y + ht, ENCUESTA[i][2]) : na(c1[0] + 6, y + ht) + na(c1[2] + 6, y + ht)) +
+          llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + capa(columna, j >= 0 ? dato(xz + 6, y + ht, ZONAS[j][1]) : na(xz + 6, y + ht)) + raya(0, y, ancho));
+      }
+      if (!guiado && !chico && e.fn !== "anti") {
+        const xn = xz + wz + 24;
+        if (e.tabla === "repetida") s += apunte("quienes viven en Ate\naparecen dos veces", [xn, r0 + 36], [xz + wz + 2, lugares["0,1"] + 6], { curva: 0.2 });
+        else if (e.fn !== "inner") s += apunte(e.tabla === "tilde" ? "para R, Rimac y Rímac\nson textos distintos" : "Rímac no está en\nla segunda tabla", [xn, r0 + 60], [xz + 34, lugares["4,-1"] + h / 2], { curva: -0.2 });
+      }
+      // El alto no cambia con la función, para que los controles no se muevan
+      return { alto: r0 + 18 + h * 9, svg: s };
+    },
+    cifras: (e, d) => [["Filas del resultado", num(d.filas.length)], ["Personas en el resultado", num(d.personas)], ["Promedio de satisfacción", num(d.media, 2)]],
+    lectura(e, d) {
+      const n = d.filas.length;
+      if (e.fn === "anti") return `Una persona no tiene pareja en la segunda tabla: la que vive en Rímac.${e.tabla === "tilde" ? " La segunda tabla dice Rimac, sin tilde. Hay que corregir el nombre antes de unir las tablas." : " Conviene revisarla antes de unir las tablas."}`;
+      if (e.tabla === "repetida") return `El resultado tiene ${n} filas, pero solo ${d.personas} personas. Quienes viven en Ate se cuentan dos veces y el promedio de satisfacción es ${num(d.media, 2)} en lugar de ${e.fn === "inner" ? "3.50" : "3.40"}.`;
+      if (e.fn === "inner") return `Quedan las ${n} personas con pareja en la segunda tabla. Sin la persona de Rímac, el promedio de satisfacción es ${num(d.media, 2)} en lugar de 3.40.`;
+      if (e.fn === "full") return `Quedan todas las filas de las dos tablas: las cinco personas y ${n - 5 === 1 ? "un distrito" : `${n - 5} distritos`} sin personas encuestadas${e.tabla === "tilde" ? ". Rimac, sin tilde, queda separado de Rímac" : ""}.`;
+      return `Quedan las cinco personas. La de Rímac no tiene zona, porque ${e.tabla === "tilde" ? "en la segunda tabla su distrito está escrito sin tilde" : "su distrito no está en la segunda tabla"}.`;
+    },
+    codigo(e) {
+      const z = SEGUNDA[e.tabla][1].map((j) => ZONAS[j]), lista = (i) => z.map((q) => `"${q[i]}"`).join(", ");
+      return `personas = data.frame(\n  persona = 1:5,\n  distrito = c("Ate", "Comas", "Ate", "Lince", "Rímac"),\n  satisfaccion = c(3, 4, 2, 5, 3)\n)\ndistritos = data.frame(\n  distrito = c(${lista(0)}),\n  zona = c(${lista(1)})\n)\n\nunidas = personas %>%\n  ${e.fn}_join(distritos, by = "distrito"${e.tabla === "repetida" && e.fn !== "anti" ? `,\n${" ".repeat(e.fn.length + 8)}relationship = "many-to-many"` : ""})\nunidas\n\n# Comprobación del número de filas\nnrow(unidas)\nmean(unidas$satisfaccion, na.rm = TRUE)`;
+    },
+    pie: "Datos de ejemplo del capítulo 3, con Surco como un distrito más en la segunda tabla.",
+  };
+
   // Datos faltantes ------------------------------------------------------------------------------------------------
   // Personas simuladas, para poder comparar cada tratamiento con los ingresos que en una encuesta no se conocen
   const MOTIVOS = {

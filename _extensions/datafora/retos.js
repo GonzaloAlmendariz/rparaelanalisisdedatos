@@ -13,6 +13,14 @@
     { texto: "Consigue una distancia media de 4 puntos o menos.", cumple: (e, d) => d.lejos[e.metodo] <= 0.04,
       porque: "Se logra con un método probabilístico y una muestra más grande." },
   ];
+  R["union-tablas"] = [
+    { texto: "Antes de unir las tablas quieres saber qué personas se quedarán sin zona. ¿Qué función conviene usar?", ops: ["anti_join()", "inner_join()", "full_join()"], correcta: 0,
+      porque: "Muestra solo a quienes no tienen pareja. Aquí es la persona de Rímac." },
+    { texto: "Encuentra una unión con la que el promedio de satisfacción baje de 3.40 a 3.14.", cumple: (e, d) => Math.abs(d.media - 22 / 7) < 0.001,
+      porque: "Ate está dos veces en la segunda tabla. Las dos personas de ese distrito, con 3 y 2 puntos, se cuentan dos veces." },
+    { texto: "La segunda tabla dice Rimac, sin tilde. Encuentra la función que deja en el resultado la fila de Rímac y la de Rimac.", cumple: (e) => e.tabla === "tilde" && e.fn === "full",
+      porque: "full_join() conserva las filas sin pareja de las dos tablas. Ver los dos nombres juntos permite descubrir el error de escritura." },
+  ];
   R["verbos-dplyr"] = [
     { texto: "Con los datos iniciales, ¿cuántas filas deja <code>summarise()</code> después de <code>group_by(continent)</code>?", ops: ["Una sola", "Una por país", "Una por continente"], correcta: 2,
       porque: "Cada grupo se resume en una fila, y aquí los grupos son los continentes." },
@@ -452,6 +460,10 @@
     "Un informe encuestó a 120 personas en la plaza del barrio F y concluye que 77.5\u00a0% del distrito apoya la propuesta.",
     ["Hace falta encuestar a más personas de esa misma plaza", "La muestra solo representa a quienes están cerca de la plaza", VALIDA], 1,
     "En el distrito el apoyo es de 50.5\u00a0%. Con más personas del mismo lugar, el error se mantiene.", (e, d, c) => c.includes("77.5"));
+  revision("union-tablas", { fn: "inner" },
+    "Se une la encuesta con la tabla de distritos mediante inner_join(). El informe dice que se encuestó a 4 personas y que su satisfacción promedio es 3.50.",
+    [VALIDA, "La unión retiró a una persona encuestada, la de Rímac", "La unión contó dos veces a las personas de Ate"], 1,
+    "Se encuestó a 5 personas y su promedio es 3.40. Con left_join() se conservan todas, aunque a una le falte la zona.", (e, d) => d.filas.length === 4);
   revision("verbos-dplyr", { av: 6, filtro: "vida50", resumen: "media", orden: "desc" },
     "Con esta tabla se informa que la esperanza de vida media de los países africanos de la base es de 54.1 años.",
     ["El filtro quitó a un país africano antes de calcular la media", "La media solo se puede calcular después de ordenar los países", VALIDA], 0,
@@ -659,6 +671,9 @@
   pistas("muestreo",
     ["Los vecinos se parecen entre sí y el error es grande, pero las manzanas se eligen al azar en todo el distrito.", "Recorre la lista de todos los barrios, así que ninguno queda fuera.", null],
     ["Una muestra más grande en el mismo lugar repite el mismo sesgo.", null, "Compara el apoyo del barrio F con el de los barrios A y B."]);
+  pistas("union-tablas",
+    [null, "inner_join() conserva a quienes tienen pareja. Aquí interesan los demás.", "full_join() conserva todas las filas. Busca la función que deja solo las que no tienen pareja."],
+    ["Compara las personas de la primera tabla con las del resultado.", null, "Ate aparece dos veces porque viven ahí dos personas distintas. Revisa la columna persona."]);
   pistas("verbos-dplyr",
     ["Ocurriría sin <code>group_by()</code>: toda la tabla sería un solo grupo.", "<code>summarise()</code> no conserva las filas originales. Las reemplaza por el resumen de cada grupo.", null],
     [null, "<code>arrange()</code> solo cambia el orden de las filas. La media es la misma antes y después.", "Cuenta cuántos países africanos había en la tabla inicial y cuántos quedan después de <code>filter()</code>."]);
