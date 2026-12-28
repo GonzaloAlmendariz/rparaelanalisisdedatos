@@ -511,9 +511,15 @@ peru %>%
 
 El intervalo va de 3.8% a 6.3%, igual que el que calculó en el capítulo 6. ¿Por qué no cambia? Porque la confianza en el Congreso era baja en casi todas partes, y saber en qué localidad vive una persona ayuda muy poco a anticipar su respuesta. **Con otra pregunta, el resultado podría ser distinto.**
 
-Flor no da el tema por cerrado. Casi un tercio de las personas vive en una misma localidad, y dentro de ella puede haber diferencias entre barrios que la base no permite ver. Añade una nota a su informe:
+Flor no da el tema por cerrado. Casi un tercio de las personas vive en una misma localidad, y dentro de ella puede haber diferencias entre barrios que la base no permite ver.
 
-> La base asigna el mismo ponderador a todas las personas entrevistadas en el Perú. El intervalo de confianza no cambia al agrupar las respuestas por localidad. La base no identifica las manzanas ni los estratos, por lo que no fue posible calcular el error con el diseño completo de la muestra.
+Le falta la segunda pregunta de la lista: ¿se eligió a las personas al azar en todas las etapas? Busca el informe metodológico y encuentra el de la edición de 2013. En el Perú, las localidades, las zonas y los hogares se seleccionaron al azar, y a la persona se la eligió por **CUOTAS** de sexo, edad y educación.[^cuotas-latinobarometro] Flor no sabe si en 2023 se hizo igual. Si fue así, dentro de cada hogar la probabilidad de selección no se conoce, y el margen de error supone algo que el diseño no garantiza: que esas personas responden como lo haría una elegida al azar.
+
+¿Debe descartar su resultado? No lo cree. Las cuotas mantienen la composición de la muestra por sexo, edad y educación, y todas las etapas anteriores fueron al azar. Pero quien va a leer su informe necesita saberlo, así que añade una nota:
+
+> La base asigna el mismo ponderador a todas las personas entrevistadas en el Perú. El intervalo de confianza no cambia al agrupar las respuestas por localidad. La base no identifica las manzanas ni los estratos, por lo que no fue posible calcular el error con el diseño completo de la muestra. En la edición de 2013, la última etapa de selección fue por cuotas. Si en 2023 también lo fue, el intervalo supone que esas personas responden como las elegidas al azar.
+
+[^cuotas-latinobarometro]: [Informe metodológico 2013](https://www.latinobarometro.org/documents/LAT-2013/informemetodologico-latinobarometro-2013.pdf) de la Corporación Latinobarómetro.
 
 ## Resumen del capítulo
 
