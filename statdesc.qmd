@@ -518,6 +518,12 @@ fig_mismo_gini(grupo_a, grupo_b)
 
 El coeficiente es 0.4 en los dos, y también es igual el ingreso total. Sin embargo, son situaciones muy distintas. En el grupo A un hogar gana seis veces lo que gana cada uno de los demás. En el grupo B, tres hogares ganan lo mismo y dos no tienen ingresos. **Dos repartos diferentes pueden tener el mismo coeficiente de Gini**, algo que Atkinson [-@atkinson1970inequality] analizó con detalle: cuando las curvas de Lorenz se cruzan, decidir cuál reparto es más desigual depende de a qué parte de la población le damos más importancia. Por eso conviene acompañar el coeficiente con el porcentaje que reciben los más pobres y los más ricos.
 
+En la siguiente simulación puedes cambiar el ingreso de cada hogar y ver cómo se mueve la curva de Lorenz. Empieza con el grupo A y pasa cuatro veces 200 soles del hogar que más gana al que menos gana. Después elige el grupo B y muestra la curva del grupo A para compararlas.
+
+{{< datafora desigualdad >}}
+
+Con esas cuatro transferencias el coeficiente baja de 0.40 a 0.27, aunque el ingreso total sigue siendo el mismo. Al comparar los dos grupos, las curvas se cruzan. En el grupo A, los dos hogares con menos ingresos reciben el 20% del total. En el grupo B no reciben nada, pero el hogar con más ingresos recibe el 33.3% y no el 60%.
+
 También hay que preguntar **qué se midió y en quiénes**. Nuestros datos son salarios por hora de personas que trabajan. Dejan fuera a quienes no tienen empleo y a otros ingresos, como los alquileres o las pensiones. Un coeficiente de salarios y uno de ingresos de los hogares no se pueden comparar, aunque ambos se llamen Gini.
 
 ### Medidas de forma de la distribución
@@ -1625,6 +1631,12 @@ A la izquierda cada punto es el promedio de un distrito, y los distritos con má
 Algo así pasa en las elecciones de Estados Unidos. Los estados más ricos tienden a votar por el Partido Demócrata. Entre las personas, en cambio, las de mayores ingresos tienden a votar por el Republicano, sobre todo en los estados pobres [@gelman2007rich].
 
 Atribuir a las personas una relación que solo se observó entre grupos se llama **falacia ecológica**. Es frecuente porque los datos por distrito, región o país son los más fáciles de conseguir. Puedes usarlos sin problema para hablar de distritos, regiones o países. **La conclusión debe referirse a lo mismo que representa cada fila de tu base.**
+
+En la siguiente simulación, muestra primero los distritos y después a las personas. Luego cambia la pendiente dentro de cada distrito y vuelve a los distritos: sus promedios siguen en el mismo lugar.
+
+{{< datafora grupos-personas >}}
+
+Con los valores iniciales, los distritos con mil soles más de ingreso promedio tienen 1.1 puntos más de apoyo. Dentro de cada distrito, quienes ganan mil soles más tienen 1.4 puntos menos. Si juntamos a todas las personas sin distinguir su distrito, la pendiente es de 0.8. Las tres cifras salen de los mismos datos, pero cada una describe algo distinto.
 
 ## Flor y la confianza en las instituciones
 
