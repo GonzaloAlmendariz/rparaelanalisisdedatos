@@ -223,6 +223,35 @@ mean(aprobados)
 
 Con pocos datos, contar a mano es una forma rápida de comprobar el código. Con muchos, se puede probar primero con un vector pequeño cuyo resultado ya se conoce.
 
+### Código {.unnumbered .unlisted}
+
+**12.**
+
+i)  Muestra 60, la suma de los precios originales. `total` guardó ese número antes de que los precios se duplicaran, y R no lo actualiza.
+ii) Falta repetir `total = sum(precios)` después de `precios = precios * 2`. Con esa línea, el resultado es 120.
+
+**13.** Una posible función es esta:
+
+``` r
+variacion = function(inicial, final) {
+  round((final - inicial) / inicial * 100, 1)
+}
+
+variacion(100, 150)
+variacion(8400, 9150)
+variacion(9150, 8400)
+```
+
+El primer caso se calcula mentalmente: de 100 a 150 hay un aumento del 50%. La población aumentó 8.9%. Con los argumentos invertidos, el resultado es -8.2%. No es -8.9% porque el cambio, de 750 habitantes en ambos casos, se divide entre un valor inicial distinto.
+
+### Revisión {.unnumbered .unlisted}
+
+**14.**
+
+i)  La carpeta de `setwd()` solo existe en la computadora de Ana. `describe()` pertenece a un paquete, `psych`, que el código no carga. El objeto `edades_validas` se usa sin haberlo creado.
+ii) Porque su computadora tiene esa carpeta y en su sesión de R siguen el paquete, que cargó antes, y el objeto, que creó con código que no está en el documento.
+iii) Reiniciar R y ejecutar todo desde el inicio habría mostrado que faltan el paquete y el objeto. La carpeta, en cambio, no daría error en la computadora de Ana, porque allí sí existe. Para detectarla hay que revisar las rutas o probar el documento en otra computadora.
+
 ## Capítulo 3: Integración {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}

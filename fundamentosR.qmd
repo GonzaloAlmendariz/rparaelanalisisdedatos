@@ -8,6 +8,7 @@ execute:
 #| include: false
 source("estilos/configurar.R")
 source("estilos/figuras.R")
+source("estilos/ampliacion.R")
 ```
 
 # Fundamentos de R
@@ -1265,6 +1266,105 @@ valores_altos
 valores_bajos
 ```
 
+## Funciones propias
+
+Al hablar de las funciones mencionamos que también puedes crear las tuyas. ¿Cuándo conviene hacerlo? Cuando te descubres copiando el mismo cálculo una y otra vez y cambiando solo los datos.
+
+Supongamos que tres distritos registran cuántas personas usan sus bibliotecas y cuántas de ellas son menores de edad, y queremos el porcentaje de menores en cada uno:
+
+```{r}
+round(45 / 180 * 100, 1)
+round(62 / 310 * 100, 1)
+round(28 / 95 * 100, 1)
+```
+
+Las tres líneas hacen lo mismo. Con `function()` guardamos ese cálculo en una función y le ponemos un nombre:
+
+```{r}
+porcentaje = function(parte, total) {
+  round(parte / total * 100, 1)
+}
+```
+
+Entre paréntesis van los **argumentos**, es decir, los datos que la función va a necesitar (`parte` y `total`). Entre llaves va lo que hace con ellos. Al ejecutar este código no aparece ningún resultado, porque solo hemos definido la función. Ahora podemos usarla como cualquier otra:
+
+```{r}
+porcentaje(45, 180)
+```
+
+Y como R opera con vectores, sirve para los tres distritos a la vez:
+
+```{r}
+porcentaje(c(45, 62, 28), c(180, 310, 95))
+```
+
+La ventaja va más allá de escribir menos. **Si mañana decides mostrar dos decimales, haces el cambio en un solo lugar** y se aplica a todos los cálculos. Con líneas copiadas tendrías que corregir cada una, y basta con olvidar una para que el informe mezcle resultados calculados de distinta manera.
+
+Una función hace lo que le pedimos, aunque los datos no tengan sentido:
+
+```{r}
+porcentaje(180, 45)
+```
+
+¿Un 400% de usuarios menores de edad? Invertimos los argumentos y R no tiene cómo saberlo. Por eso, prueba tus funciones primero con un caso cuyo resultado puedas calcular a mano.
+
+## Reproducibilidad del análisis
+
+Un análisis es **reproducible** cuando otra persona, con los mismos datos y el mismo código, obtiene los mismos resultados. Roger Peng [-@peng2011reproducible] propone considerarlo un requisito mínimo para evaluar una investigación, sobre todo cuando repetir el estudio desde cero sería muy costoso o tomaría años.
+
+No hay que confundirlo con **replicar** un estudio, que significa repetirlo con datos nuevos. Si volvemos a ejecutar el código de una encuesta, reproducimos su análisis. Si entrevistamos a otra muestra con el mismo cuestionario, replicamos el estudio.
+
+Parece fácil de cumplir: basta con compartir los archivos. Sin embargo, un equipo de investigadores descargó más de 9000 archivos de R que otros habían compartido junto con los datos de sus estudios, y los ejecutó. El 74% se detuvo por un error [@trisovic2022code]. Entre las causas estaban las carpetas que solo existían en la computadora del autor, los paquetes sin instalar y los objetos que el código nunca creaba.
+
+### Orden de ejecución
+
+El último problema es difícil de notar en tu propia computadora, así que veámoslo con un ejemplo. Calculamos la edad promedio de cuatro personas:
+
+```{r}
+edades = c(23, 35, 41, 29)
+promedio = mean(edades)
+```
+
+Después nos damos cuenta de que faltaba una persona de 62 años y corregimos el vector:
+
+```{r}
+edades = c(23, 35, 41, 29, 62)
+```
+
+¿Cuánto vale ahora `promedio`?
+
+```{r}
+promedio
+```
+
+Sigue siendo 32, el promedio de las cuatro primeras edades. **R no actualiza un objeto cuando cambian los datos con los que se calculó.** Guardó un número y no recuerda de dónde salió. Para obtener el promedio de las cinco personas hay que ejecutar otra vez la línea que lo calcula:
+
+```{r}
+promedio = mean(edades)
+promedio
+```
+
+```{r}
+#| label: fig-orden-ejecucion
+#| fig-cap: "Objetos en el entorno después de cada línea. Tras corregir las edades, el promedio conserva el valor anterior hasta que se calcula de nuevo"
+#| fig-asp: 0.5
+#| fig-pos: "H"
+#| echo: false
+fig_orden_ejecucion()
+```
+
+En un documento con cincuenta bloques es normal ejecutar unos, corregir otros y volver atrás. El entorno termina guardando objetos de versiones anteriores del código, y el resultado que ves puede ser distinto del que obtendría otra persona al ejecutar el archivo desde la primera línea.
+
+### Comprobaciones antes de compartir
+
+1.  **Reinicia R y ejecuta todo desde el inicio.** En RStudio, el menú **Sesión (Session)** tiene la opción **Reiniciar R (Restart R)**. Generar el documento Quarto cumple la misma función, porque el código se ejecuta en una sesión nueva, sin los objetos que tenías en el entorno. Si el documento se genera, el código contiene todo lo que necesita.
+2.  **Usa rutas relativas.** Una ruta como `"C:/Usuarios/Ana/Documentos/encuesta.csv"` solo existe en la computadora de Ana. Si el archivo está dentro de la carpeta de trabajo, escribe la ruta desde ella: `"datos/encuesta.csv"`. Por la misma razón, evita dejar `setwd()` dentro del documento.
+3.  **Carga todos los paquetes al inicio.** Así, quien lo reciba sabrá desde la primera línea cuáles debe instalar.
+4.  **Conserva los datos originales sin modificar.** Haz las correcciones con código, de modo que quede registrado qué cambiaste.
+5.  **Anota las versiones.** Un paquete puede cambiar con el tiempo y dar otro resultado o un error. `R.version.string` muestra la versión de R, y `packageVersion("psych")`, la de un paquete.
+
+Que un análisis sea reproducible permite revisarlo, pero **no garantiza que esté bien hecho**. Si el código divide entre un total equivocado, todos los que lo ejecuten obtendrán el mismo resultado equivocado. La diferencia es que ahora alguien puede encontrar el error.
+
 ## Flor y sus primeros cálculos en R
 
 Flor crea en su computadora la carpeta "confianza_congreso" y la establece como **DIRECTORIO DE TRABAJO**. Allí guardará los archivos de todo su estudio.
@@ -1362,6 +1462,8 @@ Los elementos en R representan datos básicos y están asociados a tipos como **
 Los objetos en R son estructuras que almacenan datos y facilitan su organización. Los principales tipos son: **vectores** (secuencia de elementos del mismo tipo), **matrices** (estructuras tabulares del mismo tipo), **listas** (colecciones heterogéneas), **factores** (categorías), y **data frames** (estructuras tabulares donde cada columna puede almacenar diferentes tipos de elementos).
 
 Los vectores son el tipo de objeto más básico en R y contienen elementos del mismo tipo. Se pueden realizar operaciones matemáticas o estadísticas directamente sobre ellos. También es posible filtrar elementos con índices o condiciones lógicas.
+
+Un análisis es reproducible cuando otra persona obtiene los mismos resultados con los mismos datos y el mismo código. Para comprobarlo se reinicia R y se ejecuta el documento completo, desde la primera línea. También ayuda crear funciones propias con `function()` para los cálculos que se repiten.
 
 ## Ejercicios
 
@@ -1475,3 +1577,35 @@ Después escribe: "Aprobó el 40% del curso. Las personas aprobadas obtuvieron u
 i)  Encuentra los tres problemas del código. Puedes ayudarte contando las notas a mano.
 ii) Corrige el código. Usa `length(notas)` para obtener el número de estudiantes.
 iii) Escribe de nuevo las dos oraciones.
+
+### Código {.unnumbered .unlisted}
+
+**12.** Lee este código sin ejecutarlo.
+
+``` r
+precios = c(10, 20, 30)
+total = sum(precios)
+precios = precios * 2
+total
+```
+
+i)  ¿Qué valor muestra la última línea? ¿Por qué?
+ii) ¿Qué línea falta para que `total` corresponda a los precios nuevos, y dónde debe ir?
+
+**13.** Crea una función llamada `variacion` que reciba un valor inicial y un valor final y devuelva el cambio en porcentaje, con un decimal. Pruébala primero con un caso que puedas calcular mentalmente y después con una población que pasó de 8400 a 9150 habitantes. ¿Qué ocurre si inviertes los argumentos?
+
+### Revisión {.unnumbered .unlisted}
+
+**14.** Una compañera te envía este documento y te dice: "En mi computadora funciona perfectamente".
+
+``` r
+setwd("C:/Usuarios/Ana/Escritorio/tesis")
+
+encuesta = read.csv("encuesta.csv")
+describe(encuesta$edad)
+mean(edades_validas)
+```
+
+i)  Encuentra tres razones por las que el código puede fallar en tu computadora.
+ii) ¿Por qué no falla en la suya?
+iii) ¿Qué comprobación habría detectado las tres antes de enviarlo? ¿Hay alguna que esa comprobación no detecte?

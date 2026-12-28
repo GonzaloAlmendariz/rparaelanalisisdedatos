@@ -303,3 +303,22 @@ fig_grupos_personas <- function(por_distrito = 40) {
     coord_cartesian(xlim = c(0.5, 5.9), ylim = c(1, 9)) +
     labs(x = "Ingreso mensual (miles de soles)", y = "Apoyo al programa (0 a 10)")
 }
+
+# Valor de cada objeto después de ejecutar cada línea del ejemplo de las edades
+fig_orden_ejecucion <- function() {
+  codigo <- c("edades = c(23, 35, 41, 29)", "promedio = mean(edades)", "edades = c(23, 35, 41, 29, 62)", "promedio = mean(edades)")
+  edades <- c("4 edades", "4 edades", "5 edades", "5 edades")
+  promedio <- c("", "32", "32", "38")
+  y <- c(3.2, 2.4, 1.6, 0.8)
+  lienzo(4.5) +
+    ventana(0.05, 4.45, 4.9, 4.4, "Código") +
+    ventana(5.45, 4.45, 4.5, 4.4, "Entorno después de cada línea") +
+    annotate("rect", xmin = 5.45, xmax = 9.95, ymin = y[3] - 0.36, ymax = y[3] + 0.36, fill = tono_rosa) +
+    mono(0.25, y, codigo, v = 0.5, tam = 2.3) +
+    annotate("segment", x = 5.02, xend = 5.38, y = y, yend = y, colour = gris, linewidth = 0.4,
+             arrow = grid::arrow(length = grid::unit(4, "pt"), type = "closed")) +
+    mono(c(6.3, 8.5), 3.72, c("edades", "promedio"), v = 0.5, h = 0.5, negrita = TRUE) +
+    rotulo(6.3, y, edades, tam = 2.6) +
+    annotate("text", x = 8.5, y = y, label = promedio, family = letra, size = 2.8, fontface = "bold",
+             colour = c(tinta, tinta, magenta, tinta))
+}
