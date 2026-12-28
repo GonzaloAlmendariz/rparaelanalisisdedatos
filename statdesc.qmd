@@ -341,6 +341,12 @@ En R, calculamos la desviación estándar usando `sd()`
 sd(gapminder_2007$lifeExp)
 ```
 
+¿Por qué `var()` y `sd()` dividen entre $n - 1$? Los datos de una muestra están más cerca de su propia media que de la media de la población. Si dividimos entre $n$, la varianza resulta, en promedio, menor que la real. La siguiente simulación usa una población cuya varianza se conoce, 100:
+
+{{< datafora division-n-1 >}}
+
+Con muestras de 4 personas, el promedio de las varianzas es 74.7 al dividir entre $n$ y 99.6 al dividir entre $n - 1$. Con 30 personas, los dos promedios se acercan: 96.7 y 100.0.
+
 ```{r}
 #| label: fig-desviacion-estandar
 #| fig-cap: "Países a menos de una desviación estándar de la media, 2007"

@@ -150,6 +150,7 @@ const CASOS = [
   ["integración", "eleccion-grafico", { ver: "grupos" }, "La barra de África llega a 2850", ["2850", "52 países"]],
   ["inf", "distribucion-t", {}, "el intervalo del 95% suma y resta 2.78 errores estándar", ["2.78", "1.96", "87.8"]],
   ["inf", "distribucion-t", { n: 30 }, "el valor $t$ baja a 2.05 y ese porcentaje sube a 94.0%", ["2.05", "94.0"]],
+  ["statdesc", "division-n-1", {}, "el promedio de las varianzas es 74.7 al dividir entre $n$ y 99.6", ["74.7"]],
   ["inf", "tamano-muestra", {}, "Para completar 1068 entrevistas hay que contactar a 1335 personas", ["1068", "1335"]],
   ["inf", "tamano-muestra", { deff: 1.5 }, "se necesitan 1602 entrevistas y 2003 contactos", ["1602", "2003"]],
   ["inf", "tamano-muestra", { objetivo: "comparar" }, "Hacen falta 388 personas en cada zona", ["388"]],
