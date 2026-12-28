@@ -14,7 +14,7 @@
     llega: 450,
     estado: { dado: "justo", ver: "prop", total: 10, semilla: 3 },
     controles: [
-      { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Justo"], ["trucado", "Trucado"]] },
+      { tipo: "opciones", k: "dado", nombre: "Dado", ops: [["justo", "Equilibrado"], ["trucado", "Trucado"]] },
       { tipo: "opciones", k: "ver", nombre: "Gráfico de la secuencia", ops: [["prop", "Proporción"], ["dif", "Diferencia"]] },
       { tipo: "acciones", nombre: "Lanzamientos", ops: [
         ["1", (e, a) => a.sumar("total", 1, TOPE_DADO), "Lanzar 1 vez"],
@@ -52,13 +52,13 @@
     preparar: (e, av) => ({ ...e, ver: av > 4 ? "dif" : "prop", total: Math.round(10 ** [[0, 0], [1, 1], [2, 1], [3, 2], [4, 4], [5, 5]].reduce((v, [k, n], i, l) =>
       (i && av > k - 1 ? mezcla(l[i - 1][1], n, Math.min(1, av - k + 1)) : v), 0)) }),
     pasos: [
-      { titulo: "Diez lanzamientos", texto: (e, d) => `En ${e.total} lanzamientos, el 3 salió ${plural(d.conteo[2], "vez", "veces")}: ${pct(d.prop)}. Con un dado justo, la probabilidad de cada cara es 16.7\u00a0%, la línea punteada.` },
-      { titulo: "Proporción acumulada", texto: "Después de cada lanzamiento se divide el número de veces que salió 3 entre los lanzamientos hechos hasta ese momento. Al inicio, un solo resultado la cambia mucho." },
-      { titulo: "Cien lanzamientos", texto: (e, d) => `Con más lanzamientos, cada resultado nuevo pesa menos en el total. Después de ${e.total}, la proporción de 3 es ${pct(d.prop)}.` },
+      { titulo: "Diez lanzamientos", texto: (e, d) => `En ${e.total} lanzamientos, el 3 salió ${plural(d.conteo[2], "vez", "veces")}: ${pct(d.prop)}. La línea punteada marca 16.7\u00a0%, la probabilidad de cada cara en un dado equilibrado.` },
+      { titulo: "Proporción acumulada", texto: "Después de cada lanzamiento se divide el número de veces que salió 3 entre los lanzamientos hechos hasta ese momento. Al inicio, cada resultado la modifica mucho." },
+      { titulo: "Cien lanzamientos", texto: (e, d) => `A medida que aumentan los lanzamientos, cada resultado nuevo influye menos en el total. Después de ${e.total}, la proporción de 3 es ${pct(d.prop)}.` },
       { titulo: "Diez mil lanzamientos", texto: (e, d) => `La proporción se estabiliza en ${pct(d.prop)}, muy cerca de ${pct(DADO[e.dado][2])}, la probabilidad de 3 en este dado.` },
       { titulo: "Conteos y proporciones", texto(e, d) {
         const p = DADO[e.dado][2], dif = (n) => d.treses[n - 1] - Math.round(p * n), dice = (v) => (v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado` : "las veces esperadas");
-        return `Con 100 lanzamientos, el 3 salió ${dice(dif(100))}. Con ${num(e.total)}, ${dice(dif(e.total))}. Los resultados no se compensan: la proporción se acerca a la probabilidad porque esa diferencia se divide entre muchos más lanzamientos.`;
+        return `Con 100 lanzamientos, el 3 salió ${dice(dif(100))}. Con ${num(e.total)}, ${dice(dif(e.total))}. La diferencia en número de veces no tiende a desaparecer. La proporción se acerca a la probabilidad porque esa diferencia se divide entre muchos más lanzamientos.`;
       } },
     ],
     dibujar(e, d, W, av) {
@@ -120,20 +120,20 @@
       s += capa(verLinea > 0 ? 1 : 0, camino(vistos, C.magenta, 2) + punto(...vistos[vistos.length - 1], 5, C.magenta));
       if (av === undefined && !chico) {
         const [ux, uy] = pts[pts.length - 1], mucho = e.total >= 1000;
-        if (enVeces) s += apunte(mucho ? (e.dado === "trucado" ? "crece con más\nlanzamientos" : "las variaciones son\ncada vez mayores") : "0: las veces\nesperadas", [x0 + 12, y0 + 18], mucho ? pts[Math.floor(pts.length * 0.8)].map((v, k) => v - (k ? 9 : 5)) : [mezcla(x0, x1, 0.12), esperado - 3], { curva: -0.12 });
-        else s += apunte(mucho ? "con tantos lanzamientos\nya casi no varía" : e.dado === "trucado" ? "la probabilidad\ncon un dado justo" : "con más lanzamientos\nse acerca a esta línea", [x1 - 2, y0 + 18], mucho ? [ux - 4, uy - 8] : [mezcla(x0, x1, 0.86), sy(teorica) - 3], { ancla: "end", curva: 0.12 });
+        if (enVeces) s += apunte(mucho ? (e.dado === "trucado" ? "la diferencia aumenta con\nmás lanzamientos" : "las variaciones son\ncada vez mayores") : "0: las veces\nesperadas", [x0 + 12, y0 + 18], mucho ? pts[Math.floor(pts.length * 0.8)].map((v, k) => v - (k ? 9 : 5)) : [mezcla(x0, x1, 0.12), esperado - 3], { curva: -0.12 });
+        else s += apunte(mucho ? "con tantos lanzamientos\nya casi no varía" : e.dado === "trucado" ? "la probabilidad con\nun dado equilibrado" : "con más lanzamientos, la\nproporción se acerca a esta línea", [x1 - 2, y0 + 18], mucho ? [ux - 4, uy - 8] : [mezcla(x0, x1, 0.86), sy(teorica) - 3], { ancla: "end", curva: 0.12 });
       }
       return { alto: tira + dy + hB, svg: `${dados}<g transform="translate(0 ${tira})">${capa(1, barras)}${capa(mezcla(0.35, 1, tramo(av ?? 9, 1, 1.3)), s)}</g>` };
     },
-    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado justo" : "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]],
+    leyenda: (e) => [[C.tinta, e.ver === "dif" ? "Lo esperado con un dado equilibrado" : "Probabilidad con un dado equilibrado: 16.7\u00a0%", "dashed"]],
     cifras: (e, d) => [["Lanzamientos", num(e.total)], ["Veces que salió\u00a03", num(d.conteo[2])],
       ["Proporción de\u00a03", pct(d.prop), C.magenta], ...(e.ver === "dif" ? [["Veces esperadas", num(e.total / 6, 0)]] : [])],
     lectura(e, d) {
       if (e.ver === "dif") {
         const v = Math.round(d.dif);
-        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado justo` : "casi las veces esperadas con un dado justo"}. ${e.dado === "trucado"
+        return `El 3 salió ${v ? `${plural(Math.abs(v), "vez", "veces")} ${v > 0 ? "más" : "menos"} de lo esperado con un dado equilibrado` : "casi las veces esperadas con un dado equilibrado"}. ${e.dado === "trucado"
           ? "Con este dado, la diferencia crece a medida que hay más lanzamientos."
-          : "Los lanzamientos siguientes no tienden a compensarla. Con más lanzamientos suele ser mayor, pero pesa menos en la proporción."}`;
+          : "Los lanzamientos siguientes no tienden a compensarla. Con más lanzamientos suele ser mayor, pero influye menos en la proporción."}`;
       }
       const dif = Math.abs(d.prop - DADO[e.dado][2]) * 100;
       if (e.dado === "trucado") {
@@ -175,9 +175,9 @@
     pasos: [
       { titulo: "Mil hogares", texto: (e, d) => `Cada punto es un hogar. De 1000, ${num(d.pobres)} están en pobreza extrema: ${pct(e.base, 0)}.` },
       { titulo: "Hogares en pobreza extrema", texto: (e, d) => `Un cuestionario breve identifica a ${num(d.vp)} de los ${num(d.pobres)}. Esa es la probabilidad de ser identificado si el hogar está en pobreza extrema: ${pct(d.directa)}.` },
-      { titulo: "Resto de los hogares", texto: (e, d) => `El cuestionario también se equivoca. De los otros ${num(d.otros)} hogares clasifica mal a ${num(d.fp)}: ${pct(d.fp / d.otros)} de un grupo ${d.otros > 2 * d.pobres ? "mucho más grande" : "que también cuenta"}.` },
-      { titulo: "Hogares identificados", texto: (e, d) => `Los mismos hogares se agrupan ahora según el resultado. El cuestionario identifica a ${num(d.identificados)} y solo ${num(d.vp)} están en pobreza extrema.` },
-      { titulo: "Dos probabilidades distintas", texto: (e, d) => `Los ${num(d.vp)} hogares son los mismos en los dos casos y cambia el grupo entre el que se divide. Entre los ${num(d.pobres)} en pobreza extrema son ${pct(d.directa)}. Entre los ${num(d.identificados)} identificados son ${pct(d.inversa)}.` },
+      { titulo: "Resto de los hogares", texto: (e, d) => `El cuestionario también clasifica mal a otros hogares. De los ${num(d.otros)} hogares clasifica mal a ${num(d.fp)}: ${pct(d.fp / d.otros)} de un grupo ${d.otros > 2 * d.pobres ? "mucho más grande" : "que no está en pobreza extrema"}.` },
+      { titulo: "Hogares identificados", texto: (e, d) => `Los mismos hogares se agrupan ahora según el resultado. El cuestionario identifica a ${num(d.identificados)}, de los cuales ${num(d.vp)} están en pobreza extrema.` },
+      { titulo: "Dos probabilidades distintas", texto: (e, d) => `Los ${num(d.vp)} hogares son los mismos en los dos casos. Lo que cambia es el grupo entre el que se divide. Entre los ${num(d.pobres)} en pobreza extrema son ${pct(d.directa)}. Entre los ${num(d.identificados)} identificados son ${pct(d.inversa)}.` },
     ],
     dibujar(e, d, W, av) {
       const chico = this.compacto, filas = chico ? 25 : 20, y0 = 28;
@@ -236,7 +236,7 @@
       }
       if (av === undefined && !chico && modo === "resultado") {
         const fin = 4 + (W - 8) * d.inversa;
-        if (d.vp < d.fp && fin > 176) s += apunte(W - fin > 340 ? "solo esta parte está en pobreza extrema" : "en pobreza extrema", [fin + 44, y0 + celda * filas + 27], [fin - 14, y0 + celda * filas + 34], { curva: 0.1 });
+        if (d.vp < d.fp && fin > 176) s += apunte(W - fin > 340 ? "esta parte está en pobreza extrema" : "en pobreza extrema", [fin + 44, y0 + celda * filas + 27], [fin - 14, y0 + celda * filas + 34], { curva: 0.1 });
       }
       return { alto: Math.ceil(y - 20), svg: s };
     },
@@ -244,8 +244,8 @@
     cifras: (e, d) => [["Identificados", num(d.identificados)], ["De ellos, en pobreza extrema", pct(d.inversa), C.magenta], ["En pobreza extrema identificados", pct(d.directa)]],
     lectura(e, d) {
       const inicio = `El cuestionario identifica a ${pct(d.directa, 0)} de los hogares en pobreza extrema. Sin embargo, `;
-      if (!d.fp) return `El cuestionario no clasifica mal a ningún otro hogar, así que todos los identificados están en pobreza extrema. Aun así, ${d.fn ? `deja sin identificar a ${num(d.fn)}` : "eso no ocurre con un instrumento real"}.`;
-      return d.vp <= d.fp ? `${inicio}de los ${num(d.identificados)} identificados solo ${num(d.vp)} lo están (${pct(d.inversa)}). Los demás hogares son muchos más y de ellos vienen los otros ${num(d.fp)}.`
+      if (!d.fp) return `El cuestionario no clasifica mal a ningún otro hogar, así que todos los identificados están en pobreza extrema. En cambio, ${d.fn ? `deja sin identificar a ${num(d.fn)}` : "un instrumento real no llega a ese resultado"}.`;
+      return d.vp <= d.fp ? `${inicio}de los ${num(d.identificados)} identificados, ${num(d.vp)} lo están (${pct(d.inversa)}). Los hogares que no están en pobreza extrema son muchos más, y aunque se clasifica mal a una parte pequeña, de ellos provienen los otros ${num(d.fp)}.`
         : `El cuestionario identifica a ${pct(d.directa, 0)} de los hogares en pobreza extrema. De los ${num(d.identificados)} identificados, ${num(d.vp)} lo están (${pct(d.inversa)}). Esta segunda probabilidad cambia con la cantidad de hogares en pobreza extrema, aunque el cuestionario sea el mismo.`;
     },
     codigo: (e) => `hogares = 1000\npobres = hogares * ${Number(e.base.toFixed(2))}\notros = hogares - pobres\n\n# Hogares que el cuestionario identifica en cada grupo\npobres_si = pobres * ${Number(e.acierta.toFixed(1))}\notros_si = round(otros * ${Number(e.falla.toFixed(2))})\n\ntabla = matrix(c(pobres_si, pobres - pobres_si,\n                 otros_si, otros - otros_si),\n               nrow = 2, byrow = TRUE,\n               dimnames = list(c("Pobreza extrema", "Otros"),\n                               c("Identificado", "No identificado")))\ntabla\n${e.grupo === "ninguno" ? "" : e.grupo === "situacion" ? "\n# Probabilidad de ser identificado según la situación del hogar\nprop.table(tabla, margin = 1)" : "\n# Probabilidad de estar en pobreza extrema según el resultado\nprop.table(tabla, margin = 2)"}`.trimEnd(),
@@ -324,7 +324,7 @@
     pasos: [
       { titulo: "Forma de la distribución", texto(e) {
         const def = DIST[e.dist];
-        if (!def.discreta) return "En una distribución continua hay infinitos valores posibles. La curva es más alta donde los valores son más frecuentes.";
+        if (!def.discreta) return "Una distribución continua admite infinitos valores. La curva es más alta en las zonas donde los valores son más frecuentes.";
         const f = def.f(e), [mn, mx] = def.dom(e);
         let k = mn;
         for (let i = mn; i <= mx; i++) if (f(i) > f(k) + 1e-12) k = i;
@@ -496,7 +496,7 @@
       }
       this.g = { sx, y1 };
       if (!guiado && !this.compacto) {
-        const enX = e.zona === "x", izq = sx(e.m - 0.9 * e.s) > 206, z = izq ? -0.75 : 0.75, t = enX ? "z: cuántas desviaciones\nse aleja de la media" : "la mayoría de los valores\nestá cerca de la media";
+        const enX = e.zona === "x", izq = sx(e.m - 0.9 * e.s) > 206, z = izq ? -0.75 : 0.75, t = enX ? "z es la distancia a la\nmedia en desviaciones estándar" : "la mayoría de los valores\nestá cerca de la media";
         const hacia = enX ? [sx(e.x) + (izq ? -28 : 28), y0 - 14] : [sx(e.m + z * e.s), sv(f(e.m + z * e.s))];
         if (!enX || (izq ? sx(e.x) > 250 : sx(e.x) < W - 250)) s += apunte(t, [izq ? x0 + 2 : x1 - 2, y0 + (enX ? 24 : 34)], hacia, { ancla: izq ? "start" : "end", curva: izq ? 0.15 : -0.15 });
       }
@@ -512,7 +512,7 @@
     lectura(e, d) {
       if (e.zona !== "x") return `El ${pct(d.p)} de los puntajes está entre ${num(d.a)} y ${num(d.b)}. El porcentaje no cambia con otra media o desviación estándar.`;
       if (e.x === e.m) return "El puntaje coincide con la media: la mitad de los puntajes es menor.";
-      return `Un puntaje de ${e.x} está a ${num(Math.abs(d.z), 2)} desviaciones estándar por ${d.z > 0 ? "encima" : "debajo"} de la media y supera ${alResto(d.p)} de los puntajes.`;
+      return `Un puntaje de ${e.x} está a ${num(Math.abs(d.z), 2)} desviaciones estándar por ${d.z > 0 ? "encima" : "debajo"} de la media. Supera ${alResto(d.p)} de los puntajes.`;
     },
     codigo: (e, d) => e.zona === "x"
       ? `# Valor z\n(${e.x} - ${e.m}) / ${e.s}\n\n# Área a la izquierda de ${e.x}\npnorm(${e.x}, mean = ${e.m}, sd = ${e.s})`
@@ -548,11 +548,11 @@
       return { ...base, fn: av <= 4 ? "q" : "r", n: av <= 5 ? 50 : 500 };
     },
     pasos: [
-      { titulo: "Densidad: dnorm()", texto: (e, d) => `El valor de la curva en ${cm(d.x)} es ${num(d.densidad, 3)}. Es menor que en la media (${num(d.enMedia, 3)}): hay menos hombres con alturas cercanas a ${cm(d.x)}. No es un porcentaje de personas.` },
+      { titulo: "Densidad: dnorm()", texto: (e, d) => `El valor de la curva en ${cm(d.x)} es ${num(d.densidad, 3)}. Es menor que en la media (${num(d.enMedia, 3)}), porque hay menos hombres con alturas cercanas a ${cm(d.x)}. La densidad no es un porcentaje de personas.` },
       { titulo: "Probabilidad acumulada: pnorm()", texto: (e, d) => `Es el área bajo la curva hasta ${cm(d.x)}: el ${pct(d.p, 2)} de los hombres mide eso o menos. En el gráfico inferior, la misma área es la altura del punto.` },
-      { titulo: "Una altura mayor", texto: (e, d) => `Al avanzar hacia la derecha, el área solo puede aumentar. Hasta ${cm(d.x)} se acumula el ${pct(d.p, 2)}.` },
-      { titulo: "Cuantil: qnorm()", texto: (e, d) => `Es la operación inversa: parte de una probabilidad y devuelve una altura. El ${pct(d.p, 0)} de los hombres mide ${cm(d.x, 2)} o menos. Es el percentil 90.` },
-      { titulo: "Valores al azar: rnorm()", texto: (e, d) => `Genera alturas con esa distribución. De estas ${e.n}, ${d.hasta} miden ${cm(e.x)} o menos: el ${pct(d.hasta / e.n, 0)}, cerca del ${pct(d.p, 2)} que da pnorm().` },
+      { titulo: "Una altura mayor", texto: (e, d) => `El área acumulada aumenta a medida que se consideran alturas mayores. Hasta ${cm(d.x)} se acumula el ${pct(d.p, 2)}.` },
+      { titulo: "Cuantil: qnorm()", texto: (e, d) => `Es la operación inversa, porque recibe una probabilidad y devuelve una altura. El ${pct(d.p, 0)} de los hombres mide ${cm(d.x, 2)} o menos. Es el percentil 90.` },
+      { titulo: "Valores al azar: rnorm()", texto: (e, d) => `Genera alturas con esa distribución. De estas ${e.n}, ${d.hasta} miden ${cm(e.x)} o menos. Son el ${pct(d.hasta / e.n, 0)}, cerca del ${pct(d.p, 2)} que da pnorm().` },
       { titulo: "Más valores", texto: (e, d) => `Con ${e.n} valores, las barras se parecen más a la curva. El ${pct(d.hasta / e.n, 1)} mide ${cm(e.x)} o menos.` },
     ],
     dibujar(e, d, W, av) {
@@ -579,7 +579,7 @@
       s += capa(e.fn === "d" ? 1 : 0, texto(px + (px > x1 - 80 ? -10 : 10), alto - 8, num(d.densidad, 3), px > x1 - 80 ? "end" : "start", `font-weight="600" fill="${C.magenta}"`));
       s += ejeX(sx, a1 + 10, "Altura (cm)", { lista: Object.assign([140, 160, 180, 200, 220], { decimales: 0 }) });
       this.g = { sx, a1 };
-      if (!guiado && !chico && e.fn === "p" && d.p > 0.3 && d.x < 190) s += apunte("esta área es la altura\ndel punto de abajo", [x1 - 4, y0 + 22], [px - 8, sy(f(d.x) * 0.45)], { ancla: "end", curva: -0.12 });
+      if (!guiado && !chico && e.fn === "p" && d.p > 0.3 && d.x < 190) s += apunte("esta área corresponde a la\naltura del punto de abajo", [x1 - 4, y0 + 22], [px - 8, sy(f(d.x) * 0.45)], { ancla: "end", curva: -0.12 });
       return { alto: a1 + 58, svg: s };
     },
     arrastre: {
@@ -629,7 +629,7 @@
       { titulo: "Dos notas", texto: "Un estudiante obtuvo 15 en Matemática y 16 en Lectura. Cada curva muestra las notas de todo el curso, que no se distribuyen igual." },
       { titulo: "Distancia a la media", texto: "La nota de Matemática está 3 puntos por encima de la media de su curso y la de Lectura, 2 puntos." },
       { titulo: "Valor z", texto: "La distancia se divide entre la desviación estándar. En Matemática, 3 / 2 = 1.50. En Lectura, 2 / 3 = 0.67." },
-      { titulo: "Escala común", texto: "Las dos notas se pueden comparar en desviaciones estándar. La de Matemática está más lejos de la media de su curso, aunque el número sea menor." },
+      { titulo: "Escala común", texto: "Las dos notas se pueden comparar en desviaciones estándar. La de Matemática está más lejos de la media de su curso, aunque la nota sea menor." },
       { titulo: "Posición en el curso", texto: (e, d) => `El área a la izquierda indica a qué parte del curso supera cada nota: ${pct(d.q[0].p)} en Matemática y ${pct(d.q[1].p)} en Lectura.` },
     ],
     dibujar(e, d, W, av) {
@@ -652,7 +652,7 @@
       s += capa(p(3), area((x) => E.dnorm(x), sz, syz, -4.2, 4.2, C.gris, 0.22) + camino(curva((x) => E.dnorm(x), sz, syz), C.tinta2, 2) + ejeX(sz, yz1, W < 340 ? "Valor z" : "Valor z (desviaciones estándar respecto de la media)", { lista: eje }));
       s += abajo;
       const mayor = d.q[0].z > d.q[1].z ? 0 : 1, zm = d.q[mayor].z;
-      if (av === undefined && W > 560 && Math.abs(d.q[0].z - d.q[1].z) > 0.2 && zm > 0.2 && zm < 1.9) s += apunte("mejor posición\nen su curso", [sz(4.1), yz0 + 34], [sz(zm) + 11, yz1 - 9], { ancla: "end", curva: -0.2 });
+      if (av === undefined && W > 560 && Math.abs(d.q[0].z - d.q[1].z) > 0.2 && zm > 0.2 && zm < 1.9) s += apunte("la mejor posición\nen su curso", [sz(4.1), yz0 + 34], [sz(zm) + 11, yz1 - 9], { ancla: "end", curva: -0.2 });
       return { alto: yz1 + 44, svg: s };
     },
     leyenda: [[C.azul, "Matemática"], [C.ocre, "Lectura"]],

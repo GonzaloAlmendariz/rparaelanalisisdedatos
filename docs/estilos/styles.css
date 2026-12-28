@@ -213,6 +213,8 @@ main.content .ejercicio table:not(.resultado table) thead { background: var(--ni
 
 /* Una ruta o una función larga dentro de una oración pasa a la línea siguiente en el teléfono */
 :is(p, li, td, figcaption) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* En una tabla, el nombre de una variable no se parte: si no cabe, la tabla pasa a fichas */
+@media (max-width: 767.98px) { main.content table:not(.en-fichas) .ficha-valor > code { white-space: nowrap; overflow-wrap: normal; } }
 
 /* Figuras de dos en dos: ocupan su columna también antes de cargar */
 .quarto-layout-row > .quarto-layout-cell {

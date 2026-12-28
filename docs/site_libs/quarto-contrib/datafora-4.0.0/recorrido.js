@@ -2,11 +2,11 @@
 (function () {
   "use strict";
   const PASOS = [
-    { en: "lista", titulo: "Lista de gráficos", texto: "Los gráficos están ordenados por capítulo. Junto a cada uno se ven los retos que ya resolviste." },
-    { en: "resultado", titulo: "Resultado y gráfico", texto: "Las cifras y el gráfico cambian con cada control. Algunos gráficos también se pueden arrastrar." },
-    { en: "pestanas", titulo: "Formas de usar el gráfico", texto: "Explorar tiene los controles. Paso a paso explica cómo se obtiene el resultado. Retos tiene preguntas y metas." },
-    { en: "codigo", titulo: "Código en R", texto: "El código cambia con los controles y repite el cálculo en R. Se puede copiar." },
-    { en: "controles", titulo: "Panel", texto: "Para empezar, elige un ejemplo en Explorar o cambia un valor y observa el gráfico. Guardar para comparar deja el resultado debajo mientras pruebas otros valores." },
+    { en: "lista", titulo: "Lista de gráficos", texto: "Los gráficos están ordenados por capítulo. Junto a cada uno se indica cuántas preguntas se han resuelto." },
+    { en: "resultado", titulo: "Resultado y gráfico", texto: "Las cifras y el gráfico se actualizan con cada control. En algunos también se pueden arrastrar los puntos o las líneas." },
+    { en: "pestanas", titulo: "Formas de usar el gráfico", texto: "Explorar reúne los controles. Paso a paso explica cómo se obtiene el resultado. Preguntas permite comprobar si el concepto quedó claro." },
+    { en: "codigo", titulo: "Código en R", texto: "Este código reproduce en R el resultado que se ve en el gráfico, con los valores elegidos. Se puede copiar." },
+    { en: "controles", titulo: "Panel", texto: "Los ejemplos muestran dos resultados que conviene comparar. Con Guardar para comparar, un resultado queda a la vista junto al de los valores que se elijan después." },
   ];
   const aLaVista = (en) => [...document.querySelectorAll(`[data-ayuda="${en}"]`)].find((e) => e.getClientRects().length);
 
