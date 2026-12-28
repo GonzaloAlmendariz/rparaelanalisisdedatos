@@ -168,6 +168,12 @@ fig_medicion()
 
 La segunda pregunta es confiable, porque las respuestas casi no cambian, pero no es válida para medir el ingreso total: todas quedan por debajo. Con la tercera, las respuestas varían tanto que ninguna por separado sirve de mucho. Este problema no desaparece con más encuestas. **Si la pregunta deja fuera una parte del concepto, preguntarla a más personas repite el mismo error más veces.**
 
+En la siguiente simulación puedes repetir cada pregunta hasta 200 veces. Empieza con la del trabajo principal y aumenta la cantidad de respuestas. Después haz lo mismo con el ingreso aproximado.
+
+{{< datafora medicion >}}
+
+Con la pregunta por el trabajo principal, el promedio de 200 respuestas es 1299 soles, casi el mismo que con las primeras. Con el ingreso aproximado, el promedio de las primeras ocho es 1516 y el de las 200 es 1774, mucho más cerca de los 1800 reales. Reunir más respuestas compensa la falta de confiabilidad, pero no la falta de validez.
+
 ## Muestreo
 
 Cuando investigamos fenómenos sociales, una de las primeras preguntas que surge es cómo recolectar datos de una población amplia sin la necesidad de entrevistar a cada uno de sus miembros. Esta tarea puede ser especialmente compleja en ciudades grandes o regiones extensas, donde abarcar a toda la población es prácticamente imposible debido a las limitaciones de tiempo, recursos y logística. Por ello, el **muestreo** es una herramienta indispensable.
@@ -392,6 +398,12 @@ fig_asignacion()
 ```
 
 Con la inscripción voluntaria, 9 de los 12 estudiantes del programa leen a diario, y solo 3 de los 12 que quedaron fuera. Una diferencia en las notas podría venir de las tutorías o de la lectura, y no hay forma de distinguirlas. Con la asignación al azar, los dos grupos tienen casi la misma cantidad de lectores. Si después de las tutorías sus notas son distintas, el programa es una explicación mucho más creíble.
+
+La siguiente simulación usa ese ejemplo. Aquí conocemos lo que en un estudio real se ignora: las tutorías suben la nota 1 punto y leer a diario la sube 3. Compara la inscripción voluntaria con la asignación al azar, primero en un estudio y después en mil.
+
+{{< datafora asignacion-azar >}}
+
+Con la inscripción voluntaria, la diferencia entre los grupos es de 2.2 puntos, y 1.5 de ellos vienen de la lectura. Con la asignación al azar es de 0.9. Al repetir el estudio mil veces, las diferencias con asignación al azar se reparten alrededor de 1, que es el efecto real. Con la inscripción voluntaria se reparten alrededor de 2.5. **Ese error no se corrige con más estudiantes ni con más estudios.**
 
 El azar aparece entonces en dos momentos que no deben confundirse. **Elegir la muestra al azar permite generalizar a la población. Asignar los grupos al azar permite atribuir la diferencia al programa.** Un estudio puede tener uno, los dos o ninguno:
 
