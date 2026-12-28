@@ -51,6 +51,7 @@
       permutacion: "Si el grupo no influyera, repartir las etiquetas al azar daría diferencias como la observada.",
     }],
     ["rosa", {
+      determinacion: "R² indica qué parte del error se reduce al predecir con el modelo en lugar del promedio.",
       "recta-regresion": "La recta de regresión es la que da la menor suma de errores al cuadrado.",
       "correlacion-pendiente": "La pendiente depende de las unidades de medida. La correlación, no.",
       "valores-influyentes": "Un solo caso alejado puede cambiar la pendiente de toda la recta.",

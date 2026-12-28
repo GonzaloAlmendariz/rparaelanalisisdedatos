@@ -312,6 +312,14 @@
       pistas: ["Las medias cambian en cada permutación y casi nunca son iguales.", "Las horas de cada persona son siempre las mismas. Solo cambia el grupo que se le asigna.", null],
       porque: "Cada permutación muestra una diferencia que podría aparecer sin ninguna relación entre el grupo y las horas. La observada se compara con todas ellas." },
   ];
+  R.determinacion = [
+    { texto: "Al modelo se le agregan 20 variables con números al azar, sin relación con el precio. ¿Qué ocurre con <i>R</i>²?", ops: ["Baja", "No cambia", "Sube"], correcta: 2,
+      porque: "Cada variable nueva coincide por casualidad con una parte de los precios. Por eso <i>R</i>² nunca baja al agregar variables." },
+    { texto: "Consigue un <i>R</i>² de 75\u00a0% o más sin agregar variables.", cumple: (e, d) => e.ver === "errores" && d.r2 >= 0.75,
+      porque: "La recta es la misma. <i>R</i>² sube porque las viviendas están más cerca de ella y queda menos error." },
+    { texto: "Con los residuos reales, consigue un <i>R</i>² menor que 20\u00a0%.", cumple: (e, d) => e.ver === "errores" && e.queda === 100 && d.r2 < 0.2,
+      porque: "Las viviendas cercanas al metro tienen distancias y precios más parecidos. Hay menos variación que la distancia pueda explicar." },
+  ];
   R["recta-regresion"] = [
     { texto: "¿Qué recta es la de mínimos cuadrados?", ops: ["La que pasa por la mayor cantidad de puntos", "La que hace menor la suma de los residuos al cuadrado", "La que deja la misma cantidad de puntos a cada lado"], correcta: 1,
       porque: "Puede no pasar por ningún punto." },
@@ -546,6 +554,10 @@
     "Ninguna de las 100 permutaciones dio una diferencia tan grande como la observada. Se informa que el valor p es exactamente 0.",
     ["Con 100 permutaciones solo se puede decir que es menor que 0.01", "Un valor p de 0 demuestra que las medias son distintas en la población", VALIDA], 0,
     "Con más permutaciones podría aparecer alguna. Agrégalas y compruébalo.", (e, d) => d.extremas === 0);
+  revision("determinacion", { ver: "variables", k: 20 },
+    "Un modelo del precio incluye la distancia y otras 20 variables. El informe lo recomienda porque su <i>R</i>² es mucho mayor que el del modelo que usa solo la distancia.",
+    [VALIDA, "<i>R</i>² siempre sube al agregar variables: conviene comparar el ajustado", "Dos modelos solo se pueden comparar si tienen las mismas variables"], 1,
+    "El <i>R</i>² ajustado no es mayor que el del modelo con solo la distancia. Las 20 variables no ayudan a predecir el precio de otras viviendas.", (e, d) => d.ajustado <= d.curva[0][1] && d.total > 0.65);
   revision("recta-regresion", { a: 13.9, b: -2.2 },
     "Con la recta de mínimos cuadrados se estima que una vivienda a 8 km del metro cuesta \u22123.7 decenas de miles de TWD por metro cuadrado.",
     ["La recta está mal calculada, porque un precio no es negativo", VALIDA, "La recta se usa a una distancia que los datos no incluyen"], 2,
@@ -699,6 +711,9 @@
   pistas("permutacion",
     ["Un valor p de 0 indicaría que ninguna permutación iguala lo observado. Aquí ocurre lo contrario.", "La mitad de las permutaciones da una diferencia positiva, pero se cuentan las de ambos lados.", null],
     [null, "Que no apareciera ninguna en 100 no quiere decir que no exista. Hay muchas más permutaciones posibles.", "Agrega 1000 permutaciones y mira si el conteo sigue en 0."]);
+  pistas("determinacion",
+    ["Elige \"Más variables\" y desliza el control hacia la derecha.", "Elige \"Más variables\" y compara <i>R</i>² con 0 y con 20 variables.", null],
+    ["Mira las dos curvas del gráfico: una sube y la otra no.", null, "Se pueden comparar si explican los mismos datos. Falta elegir una medida que considere cuántas variables tiene cada uno."]);
   pistas("recta-regresion",
     ["El criterio usa las distancias de todos los puntos a la recta, no cuántos toca.", null, "Muchas rectas dejan la mitad de los puntos a cada lado, y casi todas tienen residuos grandes."],
     ["La recta es la correcta para estos datos. El problema está en dónde se usa.", "Un precio no puede ser negativo. Mira hasta dónde llegan los datos en el eje horizontal.", null]);
