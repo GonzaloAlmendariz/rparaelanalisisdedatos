@@ -1731,7 +1731,7 @@
       const lugar = (g, x, v) => { const a = enCaja(todo, x, v), b = enCaja(caja(g), x, v); return [mezcla(a[0], b[0], kFac), mezcla(a[1], b[1], kFac)]; };
       const gris = e.tema === "gris" ? 1 : 0, malla = e.tema === "clasico" ? 0 : 1;
       const panel = (b, { nombre, ejeX: conX, ejeY: conY, pocos }) => {
-        const marcasX = (log) => (log ? (pocos ? [1000, chico ? 30000 : 10000] : [1000, 3000, 10000, 30000]) : pocos ? [0, 40000] : [0, 10000, 20000, 30000, 40000, 50000]), marcasY = [40, 60, 80];
+        const marcasX = (log) => (log ? (pocos ? [1000, chico ? 30000 : 10000] : [1000, 3000, 10000, 30000]) : pocos ? [0, 40000] : chico ? [0, 20000, 40000] : [0, 10000, 20000, 30000, 40000, 50000]), marcasY = [40, 60, 80];
         const enX = (v, log) => b[0] + (log ? loga(v) : lineal(v)) * (b[1] - b[0]), enY = (v) => enCaja(b, 1000, v)[1];
         const trama = gris ? "#fff" : C.suave;
         let q = capa(gris, barra(b[0], b[2], b[1] - b[0], b[3] - b[2], "#e4dde0", 'rx="0"'));
@@ -1739,7 +1739,7 @@
         for (const log of [false, true]) {
           const op = kEjes * (log ? kLog : 1 - kLog);
           q += capa(op, (malla ? marcasX(log).map((v) => linea(enX(v, log), b[2], enX(v, log), b[3], trama, 1.2)).join("") : "") +
-            (conX ? marcasX(log).map((v) => texto(enX(v, log), b[3] + 15, num(v), !log && v === 50000 && chico ? "end" : "middle", `style="font-size:${chico ? 11 : 12}px"`)).join("") : ""));
+            (conX ? marcasX(log).map((v) => texto(enX(v, log), b[3] + 15, num(v), "middle", `style="font-size:${chico ? 11 : 12}px"`)).join("") : ""));
         }
         if (conY) q += capa(kEjes, marcasY.map((v) => texto(b[0] - 5, enY(v) + 4, num(v), "end", `style="font-size:${chico ? 11 : 12}px"`)).join(""));
         q += capa(kEjes * (e.tema === "clasico" ? 1 : 0), linea(b[0], b[3], b[1], b[3], C.tinta, 1.4) + linea(b[0], b[2], b[0], b[3], C.tinta, 1.4));
@@ -1774,5 +1774,61 @@
       return `# Países en 2007\npaises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007)\n\n${[estetica[1] ? `ggplot(paises, ${estetica[2][0].replace(", y =", ",\n                   y =").replace(", color =", ",\n                   color =")})` : "ggplot(paises)", ...resto].join(" +\n  ")}`;
     },
     pie: "Los datos son los de 2007 en datos/gapminder.csv. En R, el signo + une los componentes.",
+  };
+
+  // Puntos porcentuales y cambio relativo -------------------------------------------------------------------------
+  const MIL = 1000, pctCorto = (v) => pct(v / 100, Math.abs(v - Math.round(v)) < 1e-6 ? 0 : 1), relativoCorto = (v) => pctCorto(Math.round(1000 * v) / 10), corto = (v) => num(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1);
+  SIMS["cambio-porcentual"] = {
+    estado: { a: 4, b: 6 },
+    miniatura: { a: 20, b: 34 },
+    controles: [
+      { tipo: "rango", k: "a", nombre: "Porcentaje inicial", min: 1, max: 99, paso: 0.1, fmt: pctCorto },
+      { tipo: "rango", k: "b", nombre: "Porcentaje final", min: 1, max: 99, paso: 0.1, fmt: pctCorto },
+      { tipo: "acciones", nombre: "Cambio inverso", ops: [["Intercambiar los porcentajes", (e, a) => a.llevar({ a: e.b, b: e.a })]] },
+    ],
+    calcular(e) {
+      const puntos = Math.round(10 * (e.b - e.a)) / 10;
+      return { puntos, relativo: puntos / e.a, personas: Math.round(10 * puntos), antes: Math.round(10 * e.a), despues: Math.round(10 * e.b) };
+    },
+    preparar: (e, av) => { const k = tramo(av, 4, 4.6); return { a: mezcla(4, 6, k), b: mezcla(6, 4, k) }; },
+    pasos: [
+      { titulo: "Dos porcentajes", texto: "El desempleo de un distrito pasa de 4\u00a0% a 6\u00a0%. Las dos barras se leen en la misma escala, de 0 a 100\u00a0%." },
+      { titulo: "Los puntos porcentuales", texto: "La resta de los dos porcentajes es 2. Se expresa en puntos porcentuales, porque los dos se calculan sobre el mismo total." },
+      { titulo: "El cambio relativo", texto: "Aquí la diferencia se divide entre el valor inicial. Como 2 es la mitad de 4, el desempleo aumentó un 50\u00a0%." },
+      { titulo: "Las personas", texto: "De cada 1000 personas que trabajan o buscan empleo, antes 40 estaban desempleadas y ahora 60. Son 20 más." },
+      { titulo: "El cambio inverso", texto: "De 6\u00a0% a 4\u00a0% también hay 2 puntos, pero la disminución es de 33.3\u00a0%. El valor inicial es otro y el cambio relativo se calcula sobre él." },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 0.8)), chico = this.compacto, xr = chico ? 46 : 60, x1 = W - 4, ancho = x1 - xr, h = chico ? 14 : 18, sube = d.puntos >= 0;
+      // Dos barras y la diferencia, en una escala que termina en "tope"
+      const par = (y, titulo, tope, frase, op, opDif) => {
+        const w = (v) => ancho * v / tope, m = Math.min(e.a, e.b), M = Math.max(e.a, e.b), yb = y + 12, y2 = yb + h + 5, yd = sube ? y2 : yb, medio = xr + (w(m) + w(M)) / 2, largo = frase.length * (chico ? 6.6 : 7.4), derecha = xr + w(M) + 10 + largo < x1;
+        return capa(op, texto(0, y, titulo, "start", 'font-weight="600"') + texto(0, yb + h - (chico ? 3 : 4), "Inicial", "start", 'style="font-size:12px"') + texto(0, y2 + h - (chico ? 3 : 4), "Final", "start", 'style="font-size:12px"') +
+          barra(xr, yb, ancho, h, C.suave, 'rx="4"') + barra(xr, y2, ancho, h, C.suave, 'rx="4"') + barra(xr, yb, w(e.a), h, C.azul, 'rx="4"') + barra(xr, y2, w(e.b), h, C.azul, 'rx="4"')) +
+          capa(opDif, barra(xr + w(m), yd, w(M) - w(m), h, sube ? C.magenta : "#fff", `rx="2"${sube ? "" : ` fill-opacity="0.75" stroke="${C.magenta}" stroke-width="1.6" stroke-dasharray="4 3"`}`) +
+            linea(xr + w(m), yb - 2, xr + w(m), y2 + h + 3, C.magenta, 1.4) + linea(xr + w(M), yb - 2, xr + w(M), y2 + h + 3, C.magenta, 1.4) +
+            texto(derecha ? Math.max(xr + w(M) + 10, 0) : Math.min(x1, Math.max(xr + largo, medio + largo / 2)), y2 + h + 18, frase, derecha ? "start" : "end", `style="fill:${C.magenta};font-weight:600"`));
+      };
+      const paso = 12 + 2 * h + 5 + (chico ? 42 : 52), n = num(Math.abs(d.puntos), d.puntos % 1 ? 1 : 0), signo = d.puntos === 0 ? "" : sube ? "más" : "menos";
+      let s = par(14, "En la escala de 0 a 100\u00a0%", 100, d.puntos ? `${n} ${n === "1" ? "punto" : "puntos"} ${signo}` : "Sin cambio", 1, p(1));
+      s += par(14 + paso, "Respecto del valor inicial", Math.max(e.a, e.b), d.puntos ? `${relativoCorto(Math.abs(d.relativo))} ${signo}` : "Sin cambio", p(2), p(2));
+      // Mil personas: las que ya estaban, las que se agregan o las que dejan de estar
+      const y = 14 + 2 * paso, col = chico ? 50 : 100, r = W / col, filas = MIL / col, m = Math.min(d.antes, d.despues), M = Math.max(d.antes, d.despues), partes = ["", "", ""];
+      for (let i = 0; i < MIL; i++) partes[i < m ? 0 : i < M ? 1 : 2] += `M${P((i % col + 0.5) * r)} ${P(y + 14 + (Math.floor(i / col) + 0.5) * r)}h0.01`;
+      const g = r * 0.7;
+      s += capa(p(3), texto(0, y, "De cada 1000 personas", "start", 'font-weight="600"') + trazos(partes[2] || "M0 -9h0", C.gris, g, 0.28) + trazos(partes[0] || "M0 -9h0", C.azul, g, 1) + trazos(partes[1] || "M0 -9h0", C.magenta, g, 1) + (sube ? "" : trazos(partes[1] || "M0 -9h0", "#fff", g * 0.5, 1)) +
+        texto(W, y, d.personas ? `${num(Math.abs(d.personas))} ${signo}` : "Sin cambio", "end", `style="fill:${C.magenta};font-weight:600"`));
+      if (av === undefined && !chico && sube && d.puntos && e.b <= 25) s += apunte("la misma diferencia", [xr + ancho * 0.45, paso - 6], [xr + ancho * (1 + e.a / e.b) / 2, paso + 22], { curva: -0.15 });
+      return { alto: y + 14 + filas * r + 8, svg: s };
+    },
+    leyenda: (e) => [[C.azul, "Porcentaje inicial y final"], [C.magenta, e.b >= e.a ? "Aumento" : "Disminución"]],
+    cifras: (e, d) => [["Diferencia", `${d.puntos > 0 ? "+" : ""}${corto(d.puntos)} ${Math.abs(d.puntos) === 1 ? "punto" : "puntos"}`], ["Cambio relativo", `${d.relativo > 0 ? "+" : ""}${relativoCorto(d.relativo)}`, C.magenta], ["Por cada 1000", `${d.personas > 0 ? "+" : ""}${num(d.personas)}`]],
+    lectura(e, d) {
+      if (!d.puntos) return `El porcentaje no cambia. Sigue en ${pctCorto(e.a)}.`;
+      const verbo = d.puntos > 0 ? "aumenta" : "disminuye", n = Math.abs(d.puntos);
+      return `De ${pctCorto(e.a)} a ${pctCorto(e.b)}, el porcentaje ${verbo} ${corto(n)} ${n === 1 ? "punto porcentual" : "puntos porcentuales"}. Respecto del valor inicial, ${verbo} un ${relativoCorto(Math.abs(d.relativo))}.${e.a < 10 && Math.abs(d.relativo) >= 0.25 ? " Como el valor inicial es bajo, una diferencia de pocos puntos da un cambio relativo alto." : ""}`;
+    },
+    codigo: (e) => `inicial = ${Number(e.a.toFixed(1))}\nfinal = ${Number(e.b.toFixed(1))}\n\n# Diferencia en puntos porcentuales\nfinal - inicial\n\n# Cambio relativo, en porcentaje del valor inicial\n(final - inicial) / inicial * 100\n\n# Diferencia por cada 1000 personas\n(final - inicial) * 10`,
+    pie: "Los dos ejemplos son los del capítulo 4.",
   };
 })();

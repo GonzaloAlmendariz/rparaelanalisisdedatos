@@ -27,6 +27,7 @@
       histograma: "Los mismos datos se pueden resumir por la cantidad de casos en cada intervalo o por sus cuartiles.",
       "graficos-escalas": "Un eje recortado o una forma inadecuada puede exagerar u ocultar la diferencia entre las mismas cifras.",
       correlacion: "El coeficiente <i>r</i> resume cuánto se acercan los puntos a una línea recta.",
+      "cambio-porcentual": "Un mismo cambio puede ser de 2 puntos porcentuales y de 50\u00a0%, según con qué se compare.",
       "grupos-personas": "Una relación que se observa entre distritos puede ser distinta, o incluso contraria, entre las personas que viven en ellos.",
       "tablas-contingencia": "Un mismo conteo da tres porcentajes distintos según el total entre el que se divide.",
     }],

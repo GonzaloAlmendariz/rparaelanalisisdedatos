@@ -296,6 +296,11 @@ for (const log of [false, true]) {
   for (const r of d.rectas) probar(`${t}unname(coef(lm(y ~ ${log ? "log10(x)" : "x"}, subset = g == "${r.g}")))[2]`, r.b);
   probar(`${t}median(x)`, d.mediana);
 }
+// Puntos porcentuales y cambio relativo
+for (const [a, b] of [[4, 6], [97, 24.2], [6, 4], [12.3, 45.6]]) {
+  const d = calcular("cambio-porcentual", { a, b });
+  probar(`${b} - ${a}`, d.puntos); probar(`(${b} - ${a}) / ${a}`, d.relativo); probar(`round((${b} - ${a}) * 10)`, d.personas);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;

@@ -142,6 +142,14 @@
     { texto: "Con los porcentajes por fila, consigue que 70\u00a0% o más de los países de África tenga un nivel bajo.", cumple: (e, d) => e.base === "fila" && d.i === 0 && d.j === 0 && d.v >= 0.7,
       porque: "Los países son los mismos. El resultado cambia porque los niveles se definieron con otros límites, y por eso conviene informarlos." },
   ];
+  R["cambio-porcentual"] = [
+    { texto: "La asistencia a un programa pasa de 20\u00a0% a 30\u00a0%. ¿Qué frase es correcta?", ops: ["La asistencia aumentó un 10\u00a0%", "La asistencia aumentó 10 puntos porcentuales", "La asistencia aumentó 50 puntos porcentuales"], correcta: 1,
+      porque: "La resta de los porcentajes es 10 y se expresa en puntos porcentuales. En términos relativos, el aumento es de 50\u00a0%." },
+    { texto: "Encuentra un caso en que un aumento de un solo punto porcentual signifique que el porcentaje se duplicó.", cumple: (e, d) => d.puntos === 1 && Math.abs(d.relativo - 1) < 1e-6,
+      porque: "De 1\u00a0% a 2\u00a0% hay un punto, y el valor final es el doble. Por eso conviene presentar siempre los dos porcentajes." },
+    { texto: "Un porcentaje de 40\u00a0% disminuye a la mitad y después aumenta un 50\u00a0%. Muestra ese segundo cambio.", cumple: (e) => Math.abs(e.a - 20) < 0.01 && Math.abs(e.b - 30) < 0.01,
+      porque: "El porcentaje no regresa a 40\u00a0%. El segundo 50\u00a0% se calcula sobre 20, no sobre 40." },
+  ];
   R["grupos-personas"] = [
     { texto: "En los distritos con más ingresos hay más apoyo al programa. Con estos datos, ¿qué se puede afirmar sobre las personas de un mismo distrito?", ops: ["Las que ganan más lo apoyan más", "Las que ganan más lo apoyan menos", "No se puede afirmar nada"], correcta: 2,
       porque: "Los promedios de los distritos no contienen información sobre las diferencias entre sus habitantes. Para eso hacen falta datos de personas." },
@@ -565,6 +573,10 @@
     "Con esta tabla se informa que 94.7\u00a0% de los países de África tiene una esperanza de vida baja.",
     ["El porcentaje se calculó sobre los países con nivel bajo, no sobre los de África", "El porcentaje debía calcularse sobre el total de los 142 países de la base", VALIDA], 0,
     "De los países con nivel bajo, 94.7\u00a0% está en África. De los países de África, 34.6\u00a0% tiene un nivel bajo.", (e, d, c) => c.includes("94.7") && c.includes("34.6"));
+  revision("cambio-porcentual", { a: 4, b: 6 },
+    "El desempleo de un distrito pasó de 4\u00a0% a 6\u00a0%. El informe afirma que aumentó un 2\u00a0%.",
+    [VALIDA, "Con porcentajes tan bajos no se puede calcular el aumento", "El aumento es de 2 puntos porcentuales, que equivalen a un 50\u00a0%"], 2,
+    "Un aumento de 2\u00a0% sobre 4\u00a0% daría 4.08\u00a0%. La forma más clara es incluir los dos porcentajes: de 4\u00a0% a 6\u00a0%.", (e, d) => d.puntos === 2);
   revision("grupos-personas", {},
     "Con promedios por distrito, un análisis encuentra una pendiente de 1.1 puntos por cada mil soles. Se concluye que las personas con más ingresos apoyan más el programa.",
     [VALIDA, "La pendiente es demasiado pequeña para concluirlo", "Los datos describen distritos y la conclusión se refiere a las personas"], 2,
@@ -780,6 +792,9 @@
   pistas("tablas-contingencia",
     ["Ese porcentaje se calcularía entre las personas menores de 40 años. Revisa de quiénes habla la frase.", "Ese porcentaje se calcularía entre todas las personas encuestadas. Revisa de quiénes habla la frase.", null],
     [null, "Ese sería el porcentaje del total, que responde otra pregunta. La frase habla solo de los países de África.", "Mira qué celdas suman 100\u00a0% y compáralas con el grupo que nombra la frase."]);
+  pistas("cambio-porcentual",
+    ["Un aumento de 10\u00a0% sobre 20\u00a0% daría 22\u00a0%.", null, "Resta los dos porcentajes. El 50 aparece al dividir entre el valor inicial."],
+    ["Calcula cuánto es el 2\u00a0% de 4.", "Divide la diferencia entre el valor inicial.", null]);
   pistas("grupos-personas",
     ["Eso describe a los distritos. Muestra a las personas y compara las rectas.", "Ocurre con los valores iniciales, pero los promedios serían los mismos con otra pendiente dentro de cada distrito.", null],
     ["Muestra a las personas y mira la recta de cada distrito.", "El problema no depende del tamaño de la pendiente. Mira qué representa cada punto.", null]);
