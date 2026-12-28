@@ -926,8 +926,10 @@
     panel.append(barraPagina, lugar, portada);
     const cajas = {};
     let primera = true, altura = 0, anterior;
+    // Una dirección mal escrita, con un % suelto, se lee tal como está
+    const direccionPedida = () => { const t = location.hash.slice(1); try { return decodeURIComponent(t); } catch { return t; } };
     function abrir() {
-      const [ruta, consulta] = decodeURIComponent(location.hash.slice(1)).split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
+      const [ruta, consulta] = direccionPedida().split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
       if (s && !portada.hidden) altura = window.scrollY;
       panel.classList.toggle("df-en-portada", !s);
       portada.hidden = Boolean(s);

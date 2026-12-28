@@ -191,7 +191,7 @@
       porque: "Al mezclar a las personas de los tres distritos, las dos relaciones se compensan y la recta parece indicar que no hay relación. Conviene mirar también cada grupo." },
   ];
   R.correlacion = [
-    { texto: "Si los puntos forman una U, ¿cuánto vale la correlación?", ops: ["Cerca de 1", "Cerca de 0", "Cerca de \u22121"], correcta: 1,
+    { texto: "Si los puntos forman una U simétrica, ¿cuánto vale la correlación?", ops: ["Cerca de 1", "Cerca de 0", "Cerca de \u22121"], correcta: 1,
       porque: "La correlación solo mide la relación lineal. Compruébalo con la relación curva." },
     { texto: "Parte de una correlación lineal de 0 y consigue más de 0.30 con un solo caso atípico.", cumple: (e, d) => e.forma === "lineal" && Math.abs(e.r) < 0.01 && e.atipico && d.todo.r > 0.3,
       porque: "Cuantos menos casos hay, más pesa uno solo." },
@@ -289,7 +289,7 @@
     { texto: "De 30 personas encuestadas, ninguna confía en el Congreso. ¿Qué intervalo de confianza da la fórmula con la normal?", ops: ["De 0\u00a0% a 0\u00a0%", "De 0\u00a0% a 11.4\u00a0%", "De \u22123.1\u00a0% a 3.1\u00a0%"], correcta: 0,
       porque: "Con una proporción de 0, el error estándar también es 0 y el intervalo no expresa ninguna incertidumbre. El de Wilson va de 0\u00a0% a 11.4\u00a0%." },
     { texto: "Con 30 personas, encuentra una proporción de la población con la que el intervalo con la normal acierte en 94\u00a0% de las muestras o más.", cumple: (e, d) => e.n === 30 && d.cubre.normal >= 0.94,
-      porque: "La normal describe mejor las proporciones que no están cerca de 0\u00a0% ni de 100\u00a0%. Con 30 personas, eso ocurre desde 20\u00a0%, aproximadamente." },
+      porque: "La normal describe mejor las proporciones que no están cerca de 0\u00a0% ni de 100\u00a0%. Con 30 personas y una proporción de 20\u00a0% a 50\u00a0%, acierta entre 88.8\u00a0% y 95.7\u00a0% de las muestras, según el valor exacto." },
     { texto: "Si en la población confía 1\u00a0%, consigue que el intervalo con la normal acierte en 94\u00a0% de las muestras o más.", cumple: (e, d) => e.pob === 0.01 && d.cubre.normal >= 0.94,
       porque: "Con una proporción tan baja, de los tamaños disponibles solo lo consigue el de 1194 personas. Con 300, este intervalo acierta solo en 79.9\u00a0% de las muestras." },
   ];
@@ -668,7 +668,7 @@
   revision("desigualdad", { ...{ h1: 0, h2: 0, h3: 2000, h4: 2000, h5: 2000 }, compara: true },
     "Dos distritos tienen un coeficiente de Gini de 0.40. El informe concluye que el ingreso se reparte de la misma forma en los dos.",
     ["Repartos distintos pueden tener el mismo coeficiente", VALIDA, "Un coeficiente de 0.40 solo se puede comparar con el de un país"], 0,
-    "Las dos curvas tienen la misma área y son distintas. En una, los dos hogares con menos ingresos reciben el 20\u00a0% del total. En la otra no reciben nada.", (e, d, c) => c.includes("0.40") && d.bajo === 0);
+    "Las dos curvas dejan la misma área bajo la diagonal, pero no son iguales. En una, los dos hogares con menos ingresos reciben el 20\u00a0% del total. En la otra no reciben nada.", (e, d, c) => c.includes("0.40") && d.bajo === 0);
   revision("forma-distribucion", { datos: "vida", medida: "asimetria", extra: 0 },
     "La asimetría de la esperanza de vida es \u22120.68. Se concluye que los países más alejados de la media tienen una esperanza de vida baja.",
     ["Una asimetría negativa indica que la esperanza de vida está bajando", "Una asimetría negativa indica que la mayoría está debajo de la media", VALIDA], 2,
@@ -811,8 +811,8 @@
     "Más remuestras describen mejor la forma de la distribución, pero no agregan datos. El intervalo va de 167.1 a 177.0 cm.", (e, d, c) => c.includes("167.1 a 177.0"));
   revision("permutacion", { dif: 4, n: 10, total: 100 },
     "Ninguna de las 100 permutaciones dio una diferencia tan grande como la observada. Se informa que el valor p es exactamente 0.",
-    ["Con 100 permutaciones solo se puede decir que es menor que 0.01", "Un valor p de 0 demuestra que las medias son distintas en la población", VALIDA], 0,
-    "Con más permutaciones podría aparecer alguna. Agrégalas y compruébalo.", (e, d) => d.extremas === 0);
+    ["Con 100 permutaciones no se distingue entre 0 y un valor pequeño, como 0.005", "Un valor p de 0 demuestra que las medias son distintas en la población", VALIDA], 0,
+    "Se informa como menor que 0.01, porque con más permutaciones podría aparecer alguna. Agrégalas y compruébalo.", (e, d) => d.extremas === 0);
   revision("determinacion", { ver: "variables", k: 20 },
     "Un modelo del precio incluye la distancia y otras 20 variables. El informe lo recomienda porque su <i>R</i>² es mucho mayor que el del modelo que usa solo la distancia.",
     [VALIDA, "<i>R</i>² siempre sube al agregar variables: conviene comparar el ajustado", "Dos modelos solo se pueden comparar si tienen las mismas variables"], 1,
