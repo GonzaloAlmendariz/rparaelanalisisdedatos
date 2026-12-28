@@ -336,7 +336,7 @@ main.content .df-menu p { display: flex; align-items: center; gap: 10px; margin:
 @container (max-width: 699px) {
   .df-elegir { order: 3; flex-basis: 100%; }
   .df-elegir-boton { max-width: none; }
-  .df-ayuda { padding: 0 7px; }
+  .df-ayuda { justify-content: center; min-width: var(--df-alto); padding: 0 7px; }
   .df-ayuda span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
@@ -498,6 +498,7 @@ main.content:has(.df-lugar):not(:has(.df-en-portada)) .datafora-panel { margin-t
 
 @media (pointer: coarse) {
   .datafora, .datafora-panel { --df-alto: 44px; }
+  .df-boton { min-width: 44px; }
   .df-campo input[type="range"] { height: 44px; }
   .df-campo input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; }
   .df-campo select { height: 44px; font-size: 16px; }

@@ -641,7 +641,7 @@
         // La distancia entre la nota y la media, y el valor z
         const punta = Math.abs(xq - xm) > 9 ? `<path d="M${P(xq - (der ? 7 : -7))} ${P(yf - 4)}L${P(xq - (der ? 1.5 : -1.5))} ${P(yf)}L${P(xq - (der ? 7 : -7))} ${P(yf + 4)}" fill="none" stroke="${C.tinta}" stroke-width="1.8"/>` : "";
         s += capa(p(1), linea(xm, yf, xq, yf, C.tinta, 1.8) + punta);
-        s += capa(p(2), texto(x0 + w / 2, y1 + (chico ? 40 : 42), `(${enNota(q.x)} \u2212 ${enNota(q.m)}) / ${enNota(q.s)} = ${num(q.z, 2)}`, "middle", `style="font-weight:600${W < 340 ? ";font-size:11px" : ""}"`));
+        s += capa(p(2), texto(x0 + w / 2, y1 + (chico ? 40 : 42), `(${enNota(q.x)} \u2212 ${enNota(q.m)}) / ${enNota(q.s)} = ${num(q.z, 2)}`, "middle", `style="font-weight:600${W < 340 ? ";font-size:12px" : ""}"`));
         const medio = (y1 + yz0) / 2 + (chico ? 12 : 14), inicio = x0 + w / 2, ya = y1 + (chico ? 47 : 50), alto = syz(E.dnorm(enZ(q.z)));
         abajo += capa(p(3), `<path d="M${P(inicio)} ${P(ya)}C${P(inicio)} ${P(medio + 14)} ${P(xz)} ${P(medio)} ${P(xz)} ${P(yz0 - 8)}V${P(yz1)}" fill="none" stroke="${COLOR[i]}" stroke-width="2.2"/>` + punto(xz, yz1, 6.5, COLOR[i], 'stroke="#fff" stroke-width="2"'));
       });

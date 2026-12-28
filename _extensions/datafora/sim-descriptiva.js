@@ -814,36 +814,36 @@
       { titulo: "Una llave repetida", texto: (e, d) => `Si Ate está dos veces en la segunda tabla, <code>left_join()</code> repite a quienes viven ahí. Hay ${d.filas.length} filas para cinco personas y el promedio de satisfacción pasa de 3.40 a ${num(d.media, 2)}.` },
     ],
     dibujar(e, d, W, av) {
-      const chico = this.compacto, guiado = av !== undefined, t = guiado ? tramo(av - Math.ceil(av - 0.001) + 1, 0.1, 0.8) : 1, h = chico ? 19 : 25, y0 = 24, ht = h / 2 + 4.5, w1 = W * (chico ? 0.585 : 0.5), w2 = W * (chico ? 0.355 : 0.3), x2 = W - w2, borde = 5;
-      const c1 = (chico ? [0, 0.275, 0.575] : [0, 0.25, 0.6]).map((q) => q * w1), xz = w1, wz = W * (chico ? 0.24 : 0.2), k2 = w2 * 0.45;
+      const chico = this.compacto, guiado = av !== undefined, t = guiado ? tramo(av - Math.ceil(av - 0.001) + 1, 0.1, 0.8) : 1, h = chico ? 19 : 25, y0 = 24, ht = h / 2 + 4.5, angosto = W < 310, m0 = angosto ? 3 : 6, w1 = W * (angosto ? 0.61 : chico ? 0.585 : 0.5), w2 = W * (angosto ? 0.36 : chico ? 0.355 : 0.3), x2 = W - w2, borde = 5;
+      const c1 = (angosto ? [0, 0.285, 0.575] : chico ? [0, 0.275, 0.575] : [0, 0.25, 0.6]).map((q) => q * w1), xz = w1, wz = W * (chico ? 0.24 : 0.2), k2 = w2 * 0.45;
       const dato = (x, y, q, ancla = "start", extra = "") => texto(x, y, q, ancla, `${extra} style="stroke-width:0"`), letra = chico ? 'style="font-size:12px"' : "";
-      const mono = (x, y, q) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 11.5 : 13}px" font-weight="600">${q}</text>`;
+      const mono = (x, y, q) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 12 : 13}px" font-weight="600">${q}</text>`;
       const cabeza = (x, y, w, cols) => barra(x, y, w, h, C.tinta, `rx="${borde}"`) + cols.map(([cx, n]) => `<text x="${P(cx)}" y="${P(y + ht)}" class="df-claro" ${letra}>${n}</text>`).join("");
       // La celda de la llave lleva el color de su distrito. Si no tiene pareja, solo un borde
-      const llave = (x, y, w, nombre) => (TONO_DISTRITO[nombre] ? barra(x, y + 2, w, h - 4, TONO_DISTRITO[nombre], 'fill-opacity="0.3" rx="5"') : barra(x, y + 2, w, h - 4, "none", `stroke="${C.magenta}" stroke-width="1.3" stroke-dasharray="4 3" rx="5"`)) + dato(x + 6, y + ht, nombre);
+      const llave = (x, y, w, nombre) => (TONO_DISTRITO[nombre] ? barra(x, y + 2, w, h - 4, TONO_DISTRITO[nombre], 'fill-opacity="0.3" rx="5"') : barra(x, y + 2, w, h - 4, "none", `stroke="${C.magenta}" stroke-width="1.3" stroke-dasharray="4 3" rx="5"`)) + dato(x + m0, y + ht, nombre);
       const raya = (x, y, w) => linea(x, y + h, x + w, y + h, C.suave);
       // Lugar y opacidad entre el estado anterior y el actual
       const estados = [e.antes || e, e], entre = (a, b) => ({ y: mezcla(a < 0 ? b : a, b < 0 ? a : b, t), op: a < 0 && b < 0 ? 0 : mezcla(a < 0 ? 0 : 1, b < 0 ? 0 : 1, t) });
-      let s = mono(0, 14, "personas") + mono(x2, 14, "distritos") + cabeza(0, y0, w1, [[c1[0] + 6, "persona"], [c1[1] + 6, "distrito"], [c1[2] + 6, "satisfaccion"]]) + cabeza(x2, y0, w2, [[x2 + 6, "distrito"], [x2 + k2 + (chico ? 2 : 6), "zona"]]);
+      let s = mono(0, 14, "personas") + mono(x2, 14, "distritos") + cabeza(0, y0, w1, [[c1[0] + m0, "persona"], [c1[1] + m0, "distrito"], [c1[2] + m0, "satisfaccion"]]) + cabeza(x2, y0, w2, [[x2 + m0, "distrito"], [x2 + k2 + (chico ? 2 : 6), "zona"]]);
       const y1 = (i) => y0 + h * (i + 1) + 2, segunda = ZONAS.map((_, j) => entre(...estados.map((q) => SEGUNDA[q.tabla][1].indexOf(j))));
       PAREJAS.forEach(([i, j], n) => {
         const q = segunda[j], sale = guiado && av <= 1 ? tramo(av, 0.25 + n * 0.09, 0.45 + n * 0.09) : 1, a = [w1, y1(i) + h / 2], b = [x2, y1(q.y) + h / 2], m = (a[0] + b[0]) / 2;
         s += capa(q.op * (sale > 0 ? 1 : 0), `<path d="M${P(a[0])} ${P(a[1])}C${P(m)} ${P(a[1])} ${P(m)} ${P(b[1])} ${P(b[0])} ${P(b[1])}" fill="none" stroke="${TONO_DISTRITO[ENCUESTA[i][1]]}" stroke-width="2.2" pathLength="1" stroke-dasharray="${P(sale)} 1"/>`);
       });
-      ENCUESTA.forEach(([n, distrito, nota], i) => { const y = y1(i); s += dato(c1[0] + 6, y + ht, n) + llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + dato(c1[2] + 6, y + ht, nota) + raya(0, y, w1); });
+      ENCUESTA.forEach(([n, distrito, nota], i) => { const y = y1(i); s += dato(c1[0] + m0, y + ht, n) + llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + dato(c1[2] + m0, y + ht, nota) + raya(0, y, w1); });
       ZONAS.forEach(([distrito, zona], j) => { const y = y1(segunda[j].y); s += capa(segunda[j].op, llave(x2, y, k2 - 4, distrito) + dato(x2 + k2 + (chico ? 2 : 6), y + ht, zona) + raya(x2, y, w2)); });
       // Resultado, con las columnas de la primera tabla en el mismo lugar
       const r0 = y0 + h * 7 + (chico ? 8 : 12), ver = guiado && e.vacio ? 0 : e.antes ? 1 : t, columna = entre(...estados.map((q) => (q.fn === "anti" ? -1 : 0))).op;
       const lista = estados.map((q) => unir(q)), ancho = w1 + wz * columna;
-      s += capa(ver, mono(0, r0, `${e.fn}_join()`) + cabeza(0, r0 + 9, ancho, [[c1[0] + 6, "persona"], [c1[1] + 6, "distrito"], [c1[2] + 6, "satisfaccion"]]) + capa(columna, `<text x="${P(xz + 6)}" y="${P(r0 + 9 + ht)}" class="df-claro" ${letra}>zona</text>`));
+      s += capa(ver, mono(0, r0, `${e.fn}_join()`) + cabeza(0, r0 + 9, ancho, [[c1[0] + m0, "persona"], [c1[1] + m0, "distrito"], [c1[2] + m0, "satisfaccion"]]) + capa(columna, `<text x="${P(xz + m0)}" y="${P(r0 + 9 + ht)}" class="df-claro" ${letra}>zona</text>`));
       const na = (x, y) => dato(x, y, "NA", "start", `font-weight="600" fill="${C.magenta}"`), lugares = {};
       for (const [i, j] of POSIBLES) {
         const q = entre(...lista.map((l) => l.findIndex(([a, b]) => a === i && b === j))), y = r0 + 11 + h * (q.y + 1), distrito = i >= 0 ? ENCUESTA[i][1] : ZONAS[j][0];
         // Una persona que se repite en el resultado
         const copia = i >= 0 && lista[1].filter(([a]) => a === i).length > 1;
         lugares[`${i},${j}`] = y;
-        s += capa(q.op * ver, (copia ? barra(0, y + 1, ancho, h - 2, C.magenta, 'fill-opacity="0.1" rx="5"') : "") + (i >= 0 ? dato(c1[0] + 6, y + ht, ENCUESTA[i][0]) + dato(c1[2] + 6, y + ht, ENCUESTA[i][2]) : na(c1[0] + 6, y + ht) + na(c1[2] + 6, y + ht)) +
-          llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + capa(columna, j >= 0 ? dato(xz + 6, y + ht, ZONAS[j][1]) : na(xz + 6, y + ht)) + raya(0, y, ancho));
+        s += capa(q.op * ver, (copia ? barra(0, y + 1, ancho, h - 2, C.magenta, 'fill-opacity="0.1" rx="5"') : "") + (i >= 0 ? dato(c1[0] + m0, y + ht, ENCUESTA[i][0]) + dato(c1[2] + m0, y + ht, ENCUESTA[i][2]) : na(c1[0] + m0, y + ht) + na(c1[2] + m0, y + ht)) +
+          llave(c1[1], y, c1[2] - c1[1] - 6, distrito) + capa(columna, j >= 0 ? dato(xz + m0, y + ht, ZONAS[j][1]) : na(xz + m0, y + ht)) + raya(0, y, ancho));
       }
       if (!guiado && !chico && e.fn !== "anti" && xz + wz + 24 + 22 * 6.7 < W) {
         const xn = xz + wz + 24;
@@ -1844,12 +1844,12 @@
   const filasR = (e, chico) => {
     const porContinente = e.color === "continente";
     return [["Datos", true, ["ggplot(paises)"]],
-      ["Estética", e.ejes, chico ? ["aes(x = gdpPercap,", `    y = lifeExp${porContinente ? ", color = continent" : ""})`] : [`aes(x = gdpPercap, y = lifeExp${porContinente ? ", color = continent" : ""})`]],
+      ["Estética", e.ejes, chico ? ["aes(x = gdpPercap,", `  y = lifeExp${porContinente ? ", color = continent" : ""})`] : [`aes(x = gdpPercap, y = lifeExp${porContinente ? ", color = continent" : ""})`]],
       ["Geometría", e.ejes && e.puntos, [e.color === "fijo" ? `geom_point(color = "${COLOR_FIJO}")` : "geom_point()"]],
-      ["Estadística", e.ejes && e.tendencia, ['geom_smooth(method = "lm", se = FALSE)']],
+      ["Estadística", e.ejes && e.tendencia, chico ? ['geom_smooth(method = "lm",', "  se = FALSE)"] : ['geom_smooth(method = "lm", se = FALSE)']],
       ["Escala", e.ejes && e.log, ["scale_x_log10()"]],
       ["Facetas", e.ejes && e.facetas, ["facet_wrap(~ continent)"]],
-      ["Etiquetas", e.ejes && e.etiquetas, chico ? [`labs(x = "${EJES_GG.x}",`, `     y = "${EJES_GG.y}")`] : [`labs(x = "${EJES_GG.x}", y = "${EJES_GG.y}")`]],
+      ["Etiquetas", e.ejes && e.etiquetas, chico ? [`labs(x = "${EJES_GG.x}",`, `  y = "${EJES_GG.y}")`] : [`labs(x = "${EJES_GG.x}", y = "${EJES_GG.y}")`]],
       ["Tema", e.tema !== "gris", [TEMA_GG[e.tema][1]]]];
   };
   SIMS["capas-ggplot"] = {
@@ -1891,24 +1891,24 @@
       const chico = this.compacto, guiado = av !== undefined, k = (i, v) => (guiado ? tramo(av, i, i + 0.8) : v ? 1 : 0);
       const [kEjes, kPuntos, kLog, kColor, kFac, kEti] = [k(1, e.ejes), k(2, e.ejes && e.puntos), k(3, e.log), k(4, e.color === "continente"), k(5, e.ejes && e.facetas), k(6, e.etiquetas)];
       // El código, con una fila por componente
-      const angosto = W < 660, filas = filasR(e, angosto), alto = chico ? 14 : 18, letra = W < 316 ? 9 : chico ? 10 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
+      const angosto = W < 660, filas = filasR(e, angosto), alto = chico ? 15 : 18, xc = chico ? 74 : 104, letra = chico ? Math.min(12, (W - xc) / 22) : 13, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
       let s = "", y = 12;
       // En papel van solo los nombres, en dos columnas: el código está en el capítulo
       if (this.impresa) filas.forEach(([nombre, si], i) => { s += texto(i > 3 ? 120 : 0, 12 + (i % 4) * 19, nombre, "start", `style="font-size:13px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.5}"`); });
       else filas.forEach(([nombre, si, codigo], i) => {
-        s += texto(0, y, nombre, "start", `style="font-size:${chico ? 11.5 : 13}px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.55}"`);
+        s += texto(0, y, nombre, "start", `style="font-size:${chico ? 12 : 13}px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.55}"`);
         s += capa(si ? (guiado ? sale[i] : 1) : 0, codigo.map((q, j) => `<text x="${xc}" y="${P(y + j * alto)}" class="df-mono" style="font-size:${letra}px;white-space:pre">${sinSignos(q)}${i < ultima && j === codigo.length - 1 ? " +" : ""}</text>`).join(""));
         y += alto * (si ? codigo.length : 1);
       });
       // El gráfico
-      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = (this.impresa ? 88 : 12 + alto * (angosto ? 10 : 8)) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
+      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = (this.impresa ? 88 : 12 + alto * (angosto ? 11 : 8)) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
       const caja = (g) => { const c = g % 3, f = Math.floor(g / 3), b = y0 + franja + f * (h + franja + aire); return [x0 + c * (w + aire), x0 + c * (w + aire) + w, b, b + h]; };
       const VIDA = [35, 95], lineal = (v) => (v + 1500) / 53000, loga = (v) => (Math.log10(v) - Math.log10(200)) / (Math.log10(75000) - Math.log10(200)), parte = (v) => mezcla(lineal(v), loga(v), kLog);
       const enCaja = (b, x, v) => [b[0] + parte(x) * (b[1] - b[0]), b[3] - (v - VIDA[0]) / (VIDA[1] - VIDA[0]) * (b[3] - b[2])], todo = [x0, x1, y0, y1];
       const lugar = (g, x, v) => { const a = enCaja(todo, x, v), b = enCaja(caja(g), x, v); return [mezcla(a[0], b[0], kFac), mezcla(a[1], b[1], kFac)]; };
       const gris = e.tema === "gris" ? 1 : 0, malla = e.tema === "clasico" ? 0 : 1;
       const panel = (b, { nombre, ejeX: conX, ejeY: conY, pocos }) => {
-        const marcasX = (log) => (log ? (pocos ? [1000, chico ? 30000 : 10000] : [1000, 3000, 10000, 30000]) : pocos ? [0, 40000] : angosto ? [0, 20000, 40000] : [0, 10000, 20000, 30000, 40000, 50000]), marcasY = [40, 60, 80];
+        const marcasX = (log) => (log ? (pocos ? [1000, chico ? 20000 : 10000] : [1000, 3000, 10000, 30000]) : pocos ? [0, 40000] : angosto ? [0, 20000, 40000] : [0, 10000, 20000, 30000, 40000, 50000]), marcasY = [40, 60, 80];
         const enX = (v, log) => b[0] + (log ? loga(v) : lineal(v)) * (b[1] - b[0]), enY = (v) => enCaja(b, 1000, v)[1];
         const trama = gris ? "#fff" : C.suave;
         let q = capa(gris, barra(b[0], b[2], b[1] - b[0], b[3] - b[2], "#e4dde0", 'rx="0"'));
@@ -1916,11 +1916,11 @@
         for (const log of [false, true]) {
           const op = kEjes * (log ? kLog : 1 - kLog);
           q += capa(op, (malla ? marcasX(log).map((v) => linea(enX(v, log), b[2], enX(v, log), b[3], trama, 1.2)).join("") : "") +
-            (conX ? marcasX(log).map((v) => texto(enX(v, log), b[3] + 15, num(v), "middle", `style="font-size:${chico ? 11 : 12}px"`)).join("") : ""));
+            (conX ? marcasX(log).map((v) => texto(enX(v, log), b[3] + 15, num(v), "middle", `style="font-size:12px"`)).join("") : ""));
         }
-        if (conY) q += capa(kEjes, marcasY.map((v) => texto(b[0] - 5, enY(v) + 4, num(v), "end", `style="font-size:${chico ? 11 : 12}px"`)).join(""));
+        if (conY) q += capa(kEjes, marcasY.map((v) => texto(b[0] - 5, enY(v) + 4, num(v), "end", `style="font-size:12px"`)).join(""));
         q += capa(kEjes * (e.tema === "clasico" ? 1 : 0), linea(b[0], b[3], b[1], b[3], C.tinta, 1.4) + linea(b[0], b[2], b[0], b[3], C.tinta, 1.4));
-        return q + (nombre ? texto((b[0] + b[1]) / 2, b[2] - 5, nombre, "middle", `style="font-size:${chico ? 11 : 12.5}px;font-weight:600"`) : "");
+        return q + (nombre ? texto((b[0] + b[1]) / 2, b[2] - 5, nombre, "middle", `style="font-size:${chico ? 12 : 12.5}px;font-weight:600"`) : "");
       };
       s += capa(1 - kFac, panel(todo, { ejeX: true, ejeY: true }));
       s += capa(kFac, [0, 1, 2, 3, 4].map((g) => panel(caja(g), { nombre: ["Africa", "Americas", "Asia", "Europe", "Oceania"][g], ejeX: g >= 2, ejeY: g % 3 === 0, pocos: true })).join(""));
