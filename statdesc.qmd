@@ -350,7 +350,7 @@ La mediana sigue en 1600 soles. La media sube a 2571 y la desviación estándar 
 
 ### Medidas de posición
 
-Las medidas de posición son estadísticas que nos permiten describir dónde se sitúan los valores de un conjunto de datos en relación con los demás [@agresti2018, sec. 3.4]. Tenemos valores como los cuartiles, percentiles y deciles, dependiendo de cuantas partes dividimos los datos.
+Las medidas de posición son estadísticas que nos permiten describir dónde se sitúan los valores de un conjunto de datos en relación con los demás [@agresti2018, sec. 3.4]. Tenemos valores como los cuartiles, percentiles y deciles, dependiendo de en cuántas partes dividimos los datos.
 
 **Cuartiles**
 
@@ -442,7 +442,7 @@ Las medidas de forma de la distribución nos permiten describir la simetría de 
 
 **Asimetría (Skewness)**
 
-La asimetría mide la simetría de la distribución de los datos. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de manera uniforme a ambos lados de la media.
+Otra característica de una distribución es su asimetría. Pero, ¿a qué nos referimos con asimetría? La **asimetría** mide la falta de simetría en la distribución de los datos. Una distribución es simétrica cuando los valores se distribuyen de manera uniforme a ambos lados de la media.
 
 ```{r}
 #| label: fig-colas
@@ -504,7 +504,7 @@ ggplot(curvas, aes(x, y)) +
 
 -   **Asimetría negativa (o hacia la izquierda)**: La cola de la distribución es más larga a la izquierda. Esto significa que hay más valores grandes cerca de la media y unos pocos valores muy pequeños que extienden la cola hacia la izquierda. En este tipo de distribución, la mediana suele ser mayor que la media.
 
--   **Asimetría nula (distribución simétrica)**: Si la asimetría es cercana a cero, los valores están distribuidos de manera uniforme a ambos lados de la media. Un ejemplo clásico de esto es la **distribución normal**, donde la media y la mediana coinciden. Mas sobre la distribución normal en el siguiente capítulo.
+-   **Asimetría nula (distribución simétrica)**: Si la asimetría es cercana a cero, los valores están distribuidos de manera uniforme a ambos lados de la media. Un ejemplo clásico de esto es la **distribución normal**, donde la media y la mediana coinciden. Más sobre la distribución normal en el siguiente capítulo.
 
 Podemos calcular la asimetría en R usando la función `skewness()` del paquete `dlookr`:
 
@@ -615,7 +615,7 @@ Para variables categóricas, utilizamos dos medidas clave: la **frecuencia** y l
     table(gapminder_mod$nivel_esp)
     ```
 
-    De esta forma podemos observar que, bajo nuestros parámetros, 52 países tiene una baja esperanza de vida, 77 media y 13 alta.
+    De esta forma podemos observar que, bajo nuestros parámetros, 52 países tienen una baja esperanza de vida, 77 media y 13 alta.
 
 -   **Proporción**: La proporción representa la frecuencia de cada categoría en relación con el total de observaciones. Se calcula dividiendo la frecuencia de una categoría por el número total de observaciones. La proporción es útil para entender la distribución relativa de las categorías en el conjunto de datos.
 
@@ -625,7 +625,7 @@ Siguiendo el mismo ejemplo, la proporción nos indicará qué fracción del tota
 prop.table(table(gapminder_mod$nivel_esp))
 ```
 
-Lo que hace esto es calcular la proporción de cada categoría dividiendo la frecuencia de cada categoría por el total de observaciones. El resultado es una tabla que muestra la proporción de países en cada categoría de `nivel_esp`. Podemos observar que el 36.6% países tiene una baja esperanza de vida, 54.2% media y 9.1% alta.
+Lo que hace esto es calcular la proporción de cada categoría dividiendo la frecuencia de cada categoría por el total de observaciones. El resultado es una tabla que muestra la proporción de países en cada categoría de `nivel_esp`. Podemos observar que el 36.6% de los países tiene una baja esperanza de vida, 54.2% media y 9.1% alta.
 
 En el apartado de medidas de tendencia central, mencionamos brevemente la **moda**. Podemos retomarla en el contexto de las variables categóricas. A diferencia de otras medidas como la **media** o la **mediana**, que son más adecuadas para variables numéricas, la moda es especialmente útil en variables categóricas, ya que nos permite identificar cuál es la categoría que predomina en un grupo o conjunto de observaciones.
 
@@ -720,7 +720,7 @@ fig_partes_caja(valores)
 
 -   Línea dentro de la Caja (Mediana): La línea dentro de la caja representa la mediana del conjunto de datos. La mediana es el valor que divide el conjunto de datos en dos partes iguales: el 50% de los datos está por debajo de la mediana y el otro 50% por encima. Si la mediana está más cerca de Q1 o de Q3, esto indica que la distribución de los datos es asimétrica (sesgada).
 
--   Bigotes (Whiskers): Los bigotes se extienden desde los bordes de la caja hasta los valores más lejanos que aún están dentro de 1.5 veces el rango intercuartílico (1.5 \* IQR) desde Q1 y Q3. Los puntos más cercanos a Q1 y Q3 que están dentro de este rango son los extremos de los bigotes. Estos bigotes ayudan a visualizar la dispersión de los datos fuera de la caja.
+-   Bigotes (Whiskers): Los bigotes se extienden desde los bordes de la caja hasta los valores más lejanos que aún están dentro de 1.5 veces el rango intercuartílico (1.5 \* IQR) desde Q1 y Q3. Los datos más alejados de Q1 y Q3 que todavía están dentro de este rango son los extremos de los bigotes. Estos bigotes ayudan a visualizar la dispersión de los datos fuera de la caja.
 
 -   Valores atípicos (*outliers*): Cualquier dato que se encuentra fuera del rango cubierto por los bigotes (más allá de 1.5 veces el IQR desde Q1 o Q3) se representa como un punto individual. Estos puntos se consideran valores atípicos. Estos valores pueden ser importantes para identificar observaciones inusuales que podrían requerir una atención especial o que podrían influir de manera significativa en los resultados del análisis.
 
@@ -1042,7 +1042,7 @@ gapminder_2007 %>%
 
 **Diagramas de flujo categórico:**
 
-Este tipo de gráfico permite visualizar la relación entre dos variables categóricas mostrando cómo se distribuyen las categorías de una variable en función de otra. Podemos hacer uso el paquete ggalluvial [@ggalluvial].
+Este tipo de gráfico permite visualizar la relación entre dos variables categóricas mostrando cómo se distribuyen las categorías de una variable en función de otra. Podemos hacer uso del paquete ggalluvial [@ggalluvial].
 
 ```{r, warning= FALSE}
 library(ggalluvial)
@@ -1179,7 +1179,7 @@ str(gapminder_2007)
 
 ### Análisis univariado
 
-Seguiremos haciendo uso del paquete `dlookr`. Esta paquete nos ofrece una función muy práctica, `describe()`, que nos permite generar un resumen detallado de nuestras variables.
+Seguiremos haciendo uso del paquete `dlookr`. Este paquete nos ofrece una función muy práctica, `describe()`, que nos permite generar un resumen detallado de nuestras variables.
 
 ```{r}
 describe(gapminder_2007)
@@ -1227,7 +1227,7 @@ describe(gapminder_2007, lifeExp)[
 ]
 ```
 
-Puede ser que queramos que no tome en cuenta una variable, por ejemplo aquí el año no es muy útil para el análisis ya que esta filtrado al 2007. La podemos excluir con un signo `-`
+Puede ser que queramos que no tome en cuenta una variable, por ejemplo aquí el año no es muy útil para el análisis ya que está filtrado al 2007. La podemos excluir con un signo `-`
 
 ```{r}
 describe(gapminder_2007, -year)[
@@ -1279,11 +1279,11 @@ gapminder_2007 %>%
 
 ```
 
-Ahora que hemos explorado cada variable por separado, llega el momento de analizar las relaciones entre ellas. Este es el análisis bivariado, que nos ayuda a entender cómo interactúan dos variables a la vez ¿La expectativa de vida está relacionada con el PIB per cápita? ¿Cómo varía esta relación según el continente? Estas son preguntas que contestaremos a continuación.
+Ahora que hemos explorado cada variable por separado, llega el momento de analizar las relaciones entre ellas. Este es el análisis bivariado, que nos ayuda a entender cómo interactúan dos variables a la vez. ¿La expectativa de vida está relacionada con el PIB per cápita? ¿Cómo varía esta relación según el continente? Estas son preguntas que contestaremos a continuación.
 
 ### Análisis bivariado
 
-En los análisis multivariados, el objetivo principal es estudiar las relaciones entre variables para comprender patrones y tendencias en los datos. Se dice que existe una **asociación** entre dos variables cuando los cambios en una están relacionados con los cambios en la otra. El análisis de la relación entre dos variables se conoce como **análisis bivariado**. En principio, la asociación es **simétrica**, ya que si X está asociada con Y, entonces Y también lo está con X. Sin embargo, en muchos enfoques analíticos, se asigna un rol específico a cada variable para facilitar la interpretación. En este caso, se distingue entre la **variable respuesta**, que representa el fenómeno que se desea estudiar, y la **variable explicativa**, que ayuda a entender cómo este resultado varía en función de sus valores, ya sea a través de categorías (si es categórica) o a lo largo de un rango (si es numérica). En este capítulo veremos como métodos descriptivos como la **correlación** ambas variables se tratan de manera equivalente mientras que en modelos inferenciales como la **regresión** se asume direccionalidad (8.1.4).
+En los análisis multivariados, el objetivo principal es estudiar las relaciones entre variables para comprender patrones y tendencias en los datos. Se dice que existe una **asociación** entre dos variables cuando los cambios en una están relacionados con los cambios en la otra. El análisis de la relación entre dos variables se conoce como **análisis bivariado**. En principio, la asociación es **simétrica**, ya que si X está asociada con Y, entonces Y también lo está con X. Sin embargo, en muchos enfoques analíticos, se asigna un rol específico a cada variable para facilitar la interpretación. En este caso, se distingue entre la **variable respuesta**, que representa el fenómeno que se desea estudiar, y la **variable explicativa**, que ayuda a entender cómo este resultado varía en función de sus valores, ya sea a través de categorías (si es categórica) o a lo largo de un rango (si es numérica). En este capítulo veremos que en métodos descriptivos como la **correlación** ambas variables se tratan de manera equivalente, mientras que en modelos inferenciales como la **regresión** se asume direccionalidad (8.1.4).
 
 ```{r}
 #| label: fig-explicativa-respuesta
@@ -1303,7 +1303,7 @@ El análisis se centra en cómo el resultado de la variable de respuesta es expl
 
 Para ilustrar métodos útiles cuando ambas variables son cuantitativas, uno de los enfoques más comunes es el cálculo de la **correlación**, que describe qué tan fuerte es la asociación entre dos variables en términos de qué tan cerca los datos siguen una **tendencia lineal**. La correlación nos proporciona una medida de la fuerza y la dirección de la relación entre las variables.
 
-El coeficiente de correlación de Pearson es el más comúnmente utilizado y su valor puede oscilar entre -1 y 1. Un valor de 1 indica una correlación perfectamente positiva, lo que significa que a medida que una variable aumenta, la otra también lo hace de manera proporcional. Un valor de -1 indica una correlación perfectamente negativa, donde un aumento en una variable está asociado con una disminución proporcional en la otra. Un valor de 0 sugiere que no hay una relación lineal discernible entre las dos variables.
+El coeficiente de correlación de Pearson es el más comúnmente utilizado y su valor puede oscilar entre -1 y 1. Un valor de 1 indica una correlación perfectamente positiva, lo que significa que a medida que una variable aumenta, la otra también lo hace y todos los puntos caen sobre una recta. Un valor de -1 indica una correlación perfectamente negativa, donde un aumento en una variable está asociado con una disminución en la otra, también sobre una recta. Un valor de 0 sugiere que no hay una relación lineal discernible entre las dos variables.
 
 ```{r}
 #| label: fig-niveles-correlacion
@@ -1652,7 +1652,7 @@ La estadística descriptiva constituye el primer paso para entender los datos y 
 
 El análisis comienza con la identificación de los **tipos de variables**, ya sean numéricas (continuas o discretas) o categóricas (nominales, ordinales o binarias). Esta clasificación permite seleccionar las medidas adecuadas para describirlas. Para variables numéricas se utilizan medidas de tendencia central como **media** y **mediana**, medidas de dispersión como **rango**, **desviación estándar** y **rango intercuartílico**, así como medidas de forma como la **asimetría** y la **curtosis**. Se incorporan funciones como `mean()`, `median()`, `sd()`, `IQR()`, `skewness()` y `kurtosis()` para obtener estos estadísticos y representarlos gráficamente.
 
-Las variables categóricas se resumen a través de **frecuencias absolutas** (`table()`) y **proporciones relativas** (`prop.table()`), identificando la **moda** como la categoría más frecuente. La visualización se apoya en gráficos de barras, torta y mosaico para reflejar la distribución y la asociación entre categorías.
+Las variables categóricas se resumen a través de **frecuencias absolutas** (`table()`) y **proporciones relativas** (`prop.table()`), identificando la **moda** como la categoría más frecuente. La visualización se apoya en gráficos de barras, de torta y diagramas aluviales para reflejar la distribución y la asociación entre categorías.
 
 En este capítulo hemos introducido también el análisis exploratorio de datos (EDA), que articula estadísticas numéricas y visuales para comprender la estructura general del conjunto de datos. La función `describe()` del paquete `dlookr` permite obtener un resumen detallado para cada variable, incluyendo percentiles, asimetría y curtosis. Se extiende el análisis con `skim()` para descripciones simultáneas de variables numéricas y categóricas.
 

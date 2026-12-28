@@ -45,9 +45,9 @@ library(tidyverse)
 source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 ```
 
-Ahora, el capítulo anterior, discutimos cómo la estimación nos permite aproximarnos al verdadero valor de un parámetro poblacional, como la media o la proporción, a partir de una muestra representativa. Gracias al Teorema del Límite Central, sabemos que si tomamos múltiples muestras de una población, los estadísticos obtenidos (como la media muestral) seguirán aproximadamente una distribución normal alrededor del verdadero parámetro poblacional. Esto nos permite no solo estimar ese parámetro desconocido, sino también cuantificar la incertidumbre de la estimación mediante un intervalo de confianza.
+En el capítulo anterior discutimos cómo la estimación nos permite aproximarnos al verdadero valor de un parámetro poblacional, como la media o la proporción, a partir de una muestra representativa. Gracias al Teorema del Límite Central, sabemos que si tomamos múltiples muestras de una población, los estadísticos obtenidos (como la media muestral) seguirán aproximadamente una distribución normal alrededor del verdadero parámetro poblacional. Esto nos permite no solo estimar ese parámetro desconocido, sino también cuantificar la incertidumbre de la estimación mediante un intervalo de confianza.
 
-Cuando comparamos dos grupos, **la lógica es la misma.** En lugar de trabajar con una sola media, nos interesa analizar **la diferencia** entre las medias o la proporciones de dos grupos. Por ello, **si cada media muestral sigue una distribución aproximadamente normal, la diferencia entre ambas también lo hará**.
+Cuando comparamos dos grupos, **la lógica es la misma.** En lugar de trabajar con una sola media, nos interesa analizar **la diferencia** entre las medias o las proporciones de dos grupos. Por ello, **si cada media muestral sigue una distribución aproximadamente normal, la diferencia entre ambas también lo hará**.
 
 Recuerda que en estadística inferencial, cuando tomamos una muestra, no estamos observando a toda la población, sino solo a una parte de ella. Esto significa que cualquier estadístico obtenido puede variar de una muestra a otra, debido a la variación aleatoria inherente al muestreo. Esto nos permite construir un intervalo de confianza para la diferencia de medias y realizar pruebas de hipótesis sobre esa diferencia. Nuestro análisis se centra en dos aspectos principales:
 
@@ -169,7 +169,7 @@ ggplot(ocio, aes(x = horas_ocio)) +
 
 **Cálculo del intervalo de confianza**
 
-De la misma forma que para construir un intervalo de confianza con una media. Para realizar un intervalo del 95% para la diferencia de medias, utilizamos la misma fórmula:
+De la misma forma que para construir un intervalo de confianza con una media, para realizar un intervalo del 95% para la diferencia de medias, utilizamos la misma fórmula:
 
 $$
 \text{IC}_{\Delta \bar{x}} = \Delta \bar{x} \pm z/t \cdot \text{EE}
@@ -191,7 +191,7 @@ $$
 
 donde $s$ es la desviación estándar muestral y $n$ es el tamaño de la muestra.
 
-Por lo que si $n_1$ y $n_2$ son los tamaños de las muestras para la primera y segunda muestra, respectivamente. Y $s_1$ y $s_2$ las desviaciones estándar muestrales, que son **estimaciones** de las desviaciones estándar poblacionales correspondientes $\sigma_1$ y $\sigma_2$. La diferencia entre las medias muestrales $\bar{x}_2 - \bar{x}_1$, provenientes de muestras independientes, tiene un error estándar estimado dado por:
+Por lo que si $n_1$ y $n_2$ son los tamaños de la primera y la segunda muestra, respectivamente, y $s_1$ y $s_2$ las desviaciones estándar muestrales, que son **estimaciones** de las desviaciones estándar poblacionales correspondientes $\sigma_1$ y $\sigma_2$, la diferencia entre las medias muestrales $\bar{x}_2 - \bar{x}_1$, provenientes de muestras independientes, tiene un error estándar estimado dado por:
 
 $$
 EE = \sqrt{(se_1)^2 + (se_2)^2} = \sqrt{\left(\frac{s_1}{\sqrt{n_1}}\right)^2 + \left(\frac{s_2}{\sqrt{n_2}}\right)^2} = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}.
@@ -292,11 +292,11 @@ El primer paso es formular nuestras hipótesis estadísticas:
     H_0: \mu_{Hombres} - \mu_{Mujeres} = 0
     $$
 
--   Hipótesis alternativa ($H_1$): Existe una diferencia significativa entre las medias de las dos poblaciones: $$
+-   Hipótesis alternativa ($H_1$): Existe una diferencia entre las medias de las dos poblaciones: $$
     H_1: \mu_{Hombres} - \mu_{Mujeres} \neq 0
     $$
 
-El contraste de hipótesis nos permite evaluar si la diferencia observada en las horas de ocio promedio es lo suficientemente grande como para no atribuirse al azar. Bajo la hipótesis nula ($H_0$), asumimos que **no hay relación entre el género y las horas de ocio**, es decir, que la diferencia de medias en la población es **cero** ($\mu_1 = \mu\_2$). Si rechazamos ($H_0$), concluimos que sí hay una diferencia significativa entre ambos grupos.
+El contraste de hipótesis nos permite evaluar si la diferencia observada en las horas de ocio promedio es lo suficientemente grande como para no atribuirse al azar. Bajo la hipótesis nula ($H_0$), asumimos que **no hay relación entre el género y las horas de ocio**, es decir, que la diferencia de medias en la población es **cero** ($\mu_1 = \mu_2$). Si rechazamos ($H_0$), concluimos que sí hay una diferencia significativa entre ambos grupos.
 
 En nuestro caso, hemos planteado una **prueba bilateral**, donde la hipótesis alternativa ($H_1$) simplemente indica que **existe una diferencia entre los grupos**, sin especificar la dirección:
 
@@ -430,7 +430,7 @@ El gráfico muestra la **distribución nula** y la región de rechazo para el co
 
 Felizmente R puede hacer todo el cálculo por nosotros con la función `t.test()`, en este caso para la diferencia de muestras. Vamos a utilizar `~` para indicar la relación (se puede leer como `horas_ocio` es explicada por `genero`).
 
-Nota: A partir de ahora usaremos uso del paquete `broom` [@broom] y su función `tidy()`, el cual ordena los resultados de las pruebas estadísticas en tibble de forma ordenada.
+Nota: A partir de ahora haremos uso del paquete `broom` [@broom] y su función `tidy()`, la cual presenta los resultados de las pruebas estadísticas en un tibble ordenado.
 
 ```{r}
 library(broom)
@@ -470,7 +470,7 @@ donde:\
 
 Como ejemplo, compararemos el apoyo a una **política ambiental** entre personas que viven en zonas **urbanas** y **rurales**. El objetivo es comparar estas proporciones y determinar si la diferencia observada en la muestra es **estadísticamente significativa** o si simplemente podría explicarse por la variabilidad del muestreo.
 
-Así como en la comparación de medias analizamos si la diferencia entre los promedios de dos grupos es significativa, aquí evaluamos si **la diferencia entre proporciones** ($\Delta p$)es lo suficientemente grande como para no atribuirse al azar.
+Así como en la comparación de medias analizamos si la diferencia entre los promedios de dos grupos es significativa, aquí evaluamos si **la diferencia entre proporciones** ($\Delta p$) es lo suficientemente grande como para no atribuirse al azar.
 
 Si definimos las proporciones muestrales de apoyo como:
 
@@ -702,7 +702,7 @@ El primer paso es formular nuestras hipótesis estadísticas:
     H_0: \pi_1 - \pi_2 = 0
     $$
 
--   Hipótesis alternativa ($H_1$): Existe una diferencia significativa en las proporciones poblacionales: $$
+-   Hipótesis alternativa ($H_1$): Existe una diferencia entre las proporciones poblacionales: $$
     H_1: \pi_1 - \pi_2 \neq 0
     $$
 
@@ -802,7 +802,7 @@ El error estándar bajo $H_0$ se calcula como:
 
 $$
 se_0 = \sqrt{\hat{\pi} (1 - \hat{\pi}) \left(\frac{1}{n_1} + \frac{1}{n_2}\right)}.
-$$ Siendo $\hat{\pi}$ es la porción combinada.
+$$ Siendo $\hat{\pi}$ la proporción combinada.
 
 Sustituyendo: $$
 se_0 = \sqrt{0.603 \cdot (1 - 0.603) \left(\frac{1}{200} + \frac{1}{150}\right)} = \sqrt{0.603 \cdot 0.397 \cdot 0.01167} = 0.0528.
@@ -1020,7 +1020,7 @@ $$
 
 Esto significa que, con un **95% de confianza**, podemos decir que la **media de las diferencias individuales** en la población ($\mu_d$) se encuentra dentro de este rango. Como el intervalo **no incluye el 0**, esto sugiere que la diferencia observada en los puntajes **no se debe al azar**, sino que las notas subieron en promedio después del programa. Pero realicemos un contraste de hipótesis para complementar el análisis.
 
-El **prueba t para muestras pareadas** nos permite evaluar si la diferencia observada es **estadísticamente significativa**.
+La **prueba t para muestras pareadas** nos permite evaluar si la diferencia observada es **estadísticamente significativa**.
 
 ```{r}
 prueba_pareada = t.test(rendimiento$después, 
@@ -1034,7 +1034,7 @@ prueba_pareada = t.test(rendimiento$después,
 tidy(prueba_pareada)
 ```
 
-Analizando el resultado de la prueba vemos que el **estadístico t** es **8.38**, lo que indica que la diferencia entre los puntajes antes y después es mucho mayor de lo que esperaríamos por azar (la diferencia observada está a más de 8 errores estándar lejos de la media de $H_0:\text{No hay diferencia}(\bar d= 0)$). Además, el **valor p es 5.07e-11**, es decir, prácticamente **cero**, lo que nos permite rechazar la hipótesis nula $H_0$ con un altísimo nivel de confianza.
+Analizando el resultado de la prueba vemos que el **estadístico t** es **8.38**, lo que indica que la diferencia entre los puntajes antes y después es mucho mayor de lo que esperaríamos por azar (la diferencia observada está a más de 8 errores estándar de la media que plantea $H_0$, es decir, $\mu_d = 0$). Además, el **valor p es 5.07e-11**, es decir, prácticamente **cero**, lo que nos permite rechazar la hipótesis nula $H_0$ con un altísimo nivel de confianza.
 
 Dado que el **valor p es menor que** $\alpha = 0.05$, tenemos evidencia suficiente para concluir que **los puntajes subieron, en promedio, después de la intervención educativa**. La consistencia entre la prueba de hipótesis y el intervalo de confianza refuerza la conclusión de que el cambio no se explica solo por el azar.
 
@@ -1147,7 +1147,7 @@ $$
     H_1: \text{Al menos un } \mu_i \text{ es diferente}
 $$
 
-Bajo ($H_0$), los niveles de satisfacción en los distintos sectores son iguales. Si rechazamos ($H_0$), concluimos que existe una diferencia significativa en la satisfacción laboral entre **al menos un grupo**.
+Bajo ($H_0$), los niveles de satisfacción en los distintos sectores son iguales. Si rechazamos ($H_0$), concluimos que existe una diferencia significativa en la satisfacción laboral entre **al menos dos grupos**.
 
 Cargamos los datos de la encuesta
 
@@ -1209,7 +1209,7 @@ Podemos usar `tidy()` de la misma forma
 tidy(anova_resultado)
 ```
 
-El **valor p de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada, o mayor, si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos uno de los sectores**, lo que sugiere que el sector de trabajo está asociado al nivel de satisfacción.
+El **valor p de 2.01e-06** indica lo mismo que las anteriores pruebas, es decir, **la probabilidad de obtener una variabilidad entre los sectores tan grande como la observada, o mayor, si en realidad no hubiera ninguna diferencia real en la satisfacción laboral** (es decir, si la hipótesis nula fuera cierta). Dado que este valor es mucho menor que 0.05, rechazamos la hipótesis nula con un alto nivel de confianza. Esto significa que la satisfacción laboral **no varía de manera independiente del sector económico, sino que existe una diferencia significativa entre al menos dos de los sectores**, lo que sugiere que el sector de trabajo está asociado al nivel de satisfacción.
 
 Ojo, el resultado del ANOVA nos indica que **existen diferencias significativas en la satisfacción laboral entre los sectores**, pero no nos dice **qué sectores son distintos entre sí** ni **cómo esas diferencias afectan al resto de los grupos**. ANOVA solo nos informa que al menos un sector tiene una media diferente, pero no nos especifica cuáles ni en qué dirección.
 
@@ -1264,7 +1264,7 @@ Este segundo ANOVA debe leerse con cuidado. Quitamos Manufactura después de ver
 
 Esto nos ayuda a evitar errores de interpretación. Si hubiéramos concluido que **todos los sectores eran diferentes**, habríamos exagerado las diferencias entre sectores. Aquí es donde las pruebas posteriores como la de Tukey son clave, porque nos permiten entender **qué sectores están generando las diferencias en el ANOVA** y evitar conclusiones erróneas.
 
-El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se utiliza para comparar las medias de tres o más grupos basados en un solo factor. Este tipo de ANOVA permite determinar si existe una diferencia significativa entre las medias de los grupos. Existen otros tipos de ANOVA, como la **ANOVA de dos factores**, que evalúa la interacción entre dos factores, y la **ANOVA de medidas repetidas**, que se usa cuando se mide la misma variable en los mismos sujetos en diferentes condiciones. Conviene conocerlos cuando el diseño del estudio es más complejo.
+El ejemplo que hemos descrito es el de un **ANOVA de un solo factor**, que se utiliza para comparar las medias de tres o más grupos basados en un solo factor. Este tipo de ANOVA permite determinar si existe una diferencia significativa entre las medias de los grupos. Existen otros tipos de ANOVA, como el **ANOVA de dos factores**, que evalúa la relación de cada factor con la respuesta y la interacción entre ambos, y el **ANOVA de medidas repetidas**, que se usa cuando se mide la misma variable en los mismos sujetos en diferentes condiciones. Conviene conocerlos cuando el diseño del estudio es más complejo.
 
 ### Chi-cuadrado
 
@@ -1420,15 +1420,15 @@ En la comparación de grupos, el supuesto de muestreo aleatorio y la independenc
 
 **Tamaño Suficiente de la Muestra**
 
-El tamaño de la muestra es un factor esencial y en este caso, deben ser suficiente en cada grupo individual. El Teorema del Límite Central (TLC) garantiza que las distribuciones muestrales se aproximen a una normalidad cuando el tamaño de la muestra sea grande ($n > 30$), pero este criterio debe cumplirse para cada grupo. Si uno de los grupos tiene un tamaño de muestra pequeño, los resultados pueden ser menos confiables.
+El tamaño de la muestra es un factor esencial y, en este caso, debe ser suficiente en cada grupo individual. El Teorema del Límite Central (TLC) garantiza que las distribuciones muestrales se aproximen a una normalidad cuando el tamaño de la muestra sea grande ($n > 30$), pero este criterio debe cumplirse para cada grupo. Si uno de los grupos tiene un tamaño de muestra pequeño, los resultados pueden ser menos confiables.
 
 **Normalidad de la Distribución**
 
-En la comparación de grupos, este supuesto debe cumplirse no solo para cada grupo individual, sino también para la distribución de las diferencias entre los grupos. Si los tamaños de muestra son pequeños ($n \leq 30$), es necesario verificar explícitamente la normalidad de los datos en cada grupo.
+En la comparación de grupos, este supuesto se refiere a la distribución de cada grupo por separado. Si las muestras están relacionadas, se refiere a las diferencias de cada par, porque la prueba se calcula con ellas. Si los tamaños de muestra son pequeños ($n \leq 30$), es necesario verificar explícitamente la normalidad de los datos en cada grupo.
 
 **Homogeneidad de Varianzas**
 
-Adicionalmente, tenemos un supuesto específico de la comparación de grupo. La homogeneidad de las varianzas. Este supuesto establece que la variabilidad dentro de cada grupo debe ser similar. Si las varianzas son significativamente diferentes, el grupo con mayor variabilidad tendrá un impacto desproporcionado en el cálculo del estadístico. Las pruebas que asumen homogeneidad pueden arrojar resultados sesgados.
+Adicionalmente, tenemos un supuesto específico de la comparación de grupos: la homogeneidad de las varianzas. Este supuesto establece que la variabilidad dentro de cada grupo debe ser similar. Si las varianzas son significativamente diferentes, el grupo con mayor variabilidad tendrá un impacto desproporcionado en el cálculo del estadístico. Las pruebas que asumen homogeneidad pueden arrojar resultados sesgados.
 
 ```{r}
 #| label: fig-varianzas
@@ -1545,7 +1545,7 @@ tidy(binom)
 ```
 
 **5. Comparación de Proporciones entre Dos Grupos: Prueba de Fisher o Chi-Cuadrado**\
-Cuando se comparan proporciones en dos grupos, las pruebas de Fisher o Chi-cuadrado son alternativas a la prueba z de proporciones.
+Cuando se comparan proporciones en dos grupos, las pruebas de Fisher o Chi-cuadrado son alternativas a la prueba z de proporciones. La de Fisher es exacta y sirve cuando hay pocos casos. La de Chi-cuadrado, sin corrección por continuidad, da el mismo valor p que la prueba z bilateral, así que también necesita suficientes casos.
 
 Queremos comparar la proporción de apoyo entre zonas urbanas y rurales.
 
