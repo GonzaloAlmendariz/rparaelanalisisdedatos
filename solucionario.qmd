@@ -411,6 +411,21 @@ hogares %>%
 
 iv) Probablemente no. `inner_join()` elimina las filas sin pareja y no avisa. El resultado tendría cuatro hogares y ningún `NA`, así que parecería correcto.
 
+**14.**
+
+i)  El código de estudiante. Cualquier persona con acceso a las listas de clase o al sistema de la universidad podría unirlo con los nombres.
+ii) Sí. En una carrera con pocos alumnos puede haber una sola mujer de 34 años en el octavo ciclo. Sus compañeros la reconocerían y sabrían su puntaje.
+iii) Primero se cuentan las personas de cada combinación y después, las combinaciones con una sola:
+
+``` r
+ansiedad %>% 
+  count(carrera, ciclo, sexo, edad) %>% 
+  filter(n == 1) %>% 
+  nrow()
+```
+
+iv) Tres cambios posibles: agrupar las carreras por facultad, con lo que no se podrían comparar carreras. Reemplazar la edad por rangos, con lo que no se podría estudiar el cambio año por año. Quitar el distrito, con lo que no se podría analizar la relación con el lugar de residencia. En todos los casos hay que eliminar el código y volver a contar las combinaciones únicas después del cambio.
+
 ## Capítulo 4: Estadística descriptiva {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -1211,3 +1226,15 @@ iii) El modelo estima 16.8. Ninguna vivienda de la base tiene más de diez tiend
 iv) Esta es una versión posible:
 
 > Comparamos el precio de 414 viviendas. Entre viviendas a la misma distancia del metro y de antigüedad similar, las que tienen una tienda más cerca cuestan en promedio unos 2300 dólares taiwaneses más por metro cuadrado (IC del 95%: 1100 a 3500). El modelo explica poco más de la mitad de la variabilidad del precio. No incluye otras características, como el tamaño o el estado de la vivienda, y no demuestra que abrir una tienda aumente los precios.
+
+**15.** El número de estudiantes es alto, pero el programa se asignó a pocos colegios:
+
+i)  Los colegios. Todos los estudiantes de un mismo colegio están en la misma situación: 6 colegios tuvieron el programa y 6 no.
+ii) No se cumple la independencia de los errores, porque los estudiantes de un colegio comparten docentes, recursos y entorno. El error estándar calculado es demasiado pequeño, así que el intervalo de 3.1 a 4.9 es más estrecho de lo que corresponde. Los 4 puntos siguen siendo la diferencia observada.
+iii) Con una columna que identifique el colegio:
+
+``` r
+nlme::lme(puntaje ~ programa, random = ~ 1 | colegio, data = lectura)
+```
+
+iv) La segunda. Más estudiantes en los mismos colegios mejoran el promedio de cada uno, pero siguen siendo 12 colegios, y la diferencia puede deberse a cómo eran antes del programa. Con 12 colegios nuevos se duplica el número de unidades que se comparan, aunque el total de estudiantes sea menor.

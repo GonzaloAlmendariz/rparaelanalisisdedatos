@@ -246,24 +246,24 @@ Hasta aquí todas las preguntas tenían la misma escala. Muchos índices, en cam
 paises = carData::UN %>% 
   rownames_to_column("pais") %>% 
   filter(region == "Latin Amer") %>% 
-  # Esperanza de vida de las mujeres, PBI por persona en dólares y
+  # Esperanza de vida de las mujeres, PIB por persona en dólares y
   # muertes de menores de un año por cada mil nacidos vivos
-  select(pais, vida = lifeExpF, pbi = ppgdp, mortalidad = infantMortality)
+  select(pais, vida = lifeExpF, pib = ppgdp, mortalidad = infantMortality)
 
 paises %>% 
   summarise(across(where(is.numeric), list(min = min, max = max)))
 ```
 
-La esperanza de vida varía 13 años entre un extremo y otro. El PBI por persona varía más de 12 000 dólares. Si promediamos las dos columnas tal como están, el resultado será prácticamente el PBI:
+La esperanza de vida varía 13 años entre un extremo y otro. El PIB por persona varía más de 12 000 dólares. Si promediamos las dos columnas tal como están, el resultado será prácticamente el PIB:
 
 ```{r}
 paises %>% 
-  mutate(promedio = (vida + pbi) / 2) %>% 
-  summarise(con_pbi = cor(promedio, pbi), 
+  mutate(promedio = (vida + pib) / 2) %>% 
+  summarise(con_pib = cor(promedio, pib), 
             con_vida = cor(promedio, vida))
 ```
 
-La correlación con el PBI es 1. La esperanza de vida no participó en nada, aunque el código diga que es la mitad del índice.
+La correlación con el PIB es 1. La esperanza de vida no participó en nada, aunque el código diga que es la mitad del índice.
 
 ### Escala común
 
@@ -275,7 +275,7 @@ $$
 
 El país con el valor más bajo recibe 0, el más alto recibe 1 y los demás quedan entre ambos. La mortalidad infantil va en la dirección contraria, porque un valor alto es peor, así que la invertimos restándola de 1.
 
-Con el PBI hay una decisión más. Mil dólares adicionales cambian mucho la vida en un país con 1100 dólares por persona y bastante menos en uno con 13 000. El Índice de Desarrollo Humano de Naciones Unidas usa por esa razón el logaritmo del ingreso [@undp2025notes], y haremos lo mismo:
+Con el PIB hay una decisión más. Mil dólares adicionales cambian mucho la vida en un país con 1100 dólares por persona y bastante menos en uno con 13 000. El Índice de Desarrollo Humano de Naciones Unidas usa por esa razón el logaritmo del ingreso [@undp2025notes], y haremos lo mismo:
 
 ```{r}
 escala_01 = function(x) {
@@ -284,19 +284,19 @@ escala_01 = function(x) {
 
 indices = paises %>% 
   mutate(vida_01 = escala_01(vida),
-         pbi_01 = escala_01(log(pbi)),
+         pib_01 = escala_01(log(pib)),
          mortalidad_01 = 1 - escala_01(mortalidad),
-         indice = (vida_01 + pbi_01 + mortalidad_01) / 3,
+         indice = (vida_01 + pib_01 + mortalidad_01) / 3,
          puesto = rank(-indice)) %>% 
   arrange(puesto)
 
 indices %>% 
-  select(pais, vida_01, pbi_01, mortalidad_01, indice, puesto) %>% 
+  select(pais, vida_01, pib_01, mortalidad_01, indice, puesto) %>% 
   mutate(across(vida_01:indice, ~ round(.x, 2))) %>% 
   head(12)
 ```
 
-Chile, Costa Rica y Uruguay ocupan los primeros puestos. El Perú está en el puesto 12 de 20. Venezuela muestra lo que hace el logaritmo: tenía el PBI por persona más alto de la lista, y con el PBI sin transformar estaría en el puesto 4 en lugar del 6.
+Chile, Costa Rica y Uruguay ocupan los primeros puestos. El Perú está en el puesto 12 de 20. Venezuela muestra lo que hace el logaritmo: tenía el PIB por persona más alto de la lista, y con el PIB sin transformar estaría en el puesto 4 en lugar del 6.
 
 Ten presente qué significan estos valores. El 0 de Bolivia en esperanza de vida no quiere decir que nadie viva allí: indica que tenía el valor más bajo de estos 20 países. **En esta escala, cada resultado depende de con quién se compara.** Si agregas o quitas países, cambian todos. Para comparar un mismo índice en distintos años, Naciones Unidas fija los límites de antemano. Usa, por ejemplo, 20 y 85 años para la esperanza de vida [@undp2025notes].
 
@@ -306,7 +306,7 @@ Al dividir la suma entre tres le dimos a cada indicador el mismo peso. Parece la
 
 ```{r}
 indices %>% 
-  select(vida_01, pbi_01, mortalidad_01) %>% 
+  select(vida_01, pib_01, mortalidad_01) %>% 
   cor() %>% 
   round(2)
 ```
@@ -315,15 +315,15 @@ La esperanza de vida y la mortalidad infantil tienen una correlación de 0.94. E
 
 ### Sensibilidad de los resultados
 
-¿Cuánto depende el orden de los países de los pesos que elegimos? La mejor forma de responder es probar otros. Calculemos el índice de tres maneras: con pesos iguales, con la mitad del peso en la esperanza de vida y con la mitad en el PBI.
+¿Cuánto depende el orden de los países de los pesos que elegimos? La mejor forma de responder es probar otros. Calculemos el índice de tres maneras: con pesos iguales, con la mitad del peso en la esperanza de vida y con la mitad en el PIB.
 
 ```{r}
 pesos = indices %>% 
   transmute(
     pais,
     iguales = rank(-indice),
-    mas_vida = rank(-(0.50 * vida_01 + 0.25 * pbi_01 + 0.25 * mortalidad_01)),
-    mas_pbi = rank(-(0.25 * vida_01 + 0.50 * pbi_01 + 0.25 * mortalidad_01))
+    mas_vida = rank(-(0.50 * vida_01 + 0.25 * pib_01 + 0.25 * mortalidad_01)),
+    mas_pib = rank(-(0.25 * vida_01 + 0.50 * pib_01 + 0.25 * mortalidad_01))
   )
 
 pesos %>% 
@@ -338,8 +338,8 @@ pesos %>%
 pesos %>% 
   filter(iguales >= 9, iguales <= 14) %>% 
   pivot_longer(-pais, names_to = "criterio", values_to = "puesto") %>% 
-  mutate(criterio = factor(criterio, c("mas_vida", "iguales", "mas_pbi"),
-                           c("Más peso a\nla vida", "Pesos\niguales", "Más peso\nal PBI"))) %>% 
+  mutate(criterio = factor(criterio, c("mas_vida", "iguales", "mas_pib"),
+                           c("Más peso a\nla vida", "Pesos\niguales", "Más peso\nal PIB"))) %>% 
   arrange(criterio) %>% 
   fig_puestos()
 ```
@@ -382,7 +382,7 @@ tibble(institucion = names(instituciones),
   arrange(con_las_demas)
 ```
 
-La Iglesia es la que menos se relaciona con las demás (0.32), y es la única pregunta sin la cual el alfa aumenta. Tiene sentido cuando lo piensa: las otras ocho son instituciones del Estado o de la política, y la Iglesia no. Un estudio con encuestas de 35 países encontró algo parecido con otras instituciones. En la mayoría de ellos, la confianza en el gobierno, el parlamento y los partidos forma un grupo distinto del de las fuerzas armadas y la policía [@schneider2017trust].
+La Iglesia es la que menos se relaciona con las demás (0.32), y es la única pregunta sin la cual el alfa aumenta. Tiene sentido cuando lo piensa: las otras ocho son instituciones del Estado o de la política, y la Iglesia no. Un estudio con encuestas de 35 países encontró algo parecido con otras instituciones. En un primer análisis exploratorio, la confianza en las fuerzas armadas y la policía formaba en la mayoría de ellos un grupo distinto del de las instituciones políticas, aunque en varios países de la antigua Unión Soviética los dos grupos estaban muy relacionados [@schneider2017trust].
 
 ¿Le afecta en algo? Flor recuerda un resultado que dejó anotado y sin explicar. En el capítulo 7, los hombres confiaban en el Congreso más que las mujeres. En el capítulo 8, con el índice de nueve instituciones, la diferencia entre hombres y mujeres no fue significativa ($p = 0.221$). Calcula entonces el promedio de cada institución por sexo:
 
@@ -514,9 +514,9 @@ carData::UN %>%
 
 **10.** Una organización quiere un índice de condiciones de vida para los países de África, con la base `UN`.
 
-i)  Construye el índice con la esperanza de vida, el logaritmo del PBI por persona y la mortalidad infantil, con pesos iguales. Elimina antes a los países sin datos. ¿Cuáles son los cinco primeros?
+i)  Construye el índice con la esperanza de vida, el logaritmo del PIB por persona y la mortalidad infantil, con pesos iguales. Elimina antes a los países sin datos. ¿Cuáles son los cinco primeros?
 ii) Repite el cálculo con valores z en lugar de mínimo y máximo. ¿Cambian los cinco primeros?
-iii) ¿Qué país cambia más de puesto si el PBI pasa a tener la mitad del peso?
+iii) ¿Qué país cambia más de puesto si el PIB pasa a tener la mitad del peso?
 iv) Escribe un párrafo para el informe que presente a los primeros países e indique qué decisiones influyen en el orden.
 
 ### Revisión {.unnumbered .unlisted}

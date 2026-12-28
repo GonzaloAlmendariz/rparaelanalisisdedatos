@@ -1,0 +1,94 @@
+---
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+source("estilos/configurar.R")
+library(tidyverse)
+```
+
+# Respuestas del capítulo de comunicación de resultados {.unnumbered}
+
+Este archivo acompaña a la propuesta del capítulo. Si el capítulo entra en el libro, su contenido pasa al solucionario.
+
+## Ejercicios {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1.** b) `include: false` ejecuta el código y no muestra ni el código ni sus resultados. Con `eval: false`, los paquetes no se cargarían y fallarían los bloques siguientes.
+
+**2.** c) El intervalo tiene más de diez puntos de amplitud, así que los decimales después del primero no aportan información. El intervalo se conserva porque muestra la precisión del resultado. La opción d) es cierta para quienes respondieron, pero elimina la cifra.
+
+**3.** b) La advertencia indica que R no pudo convertir algunos textos en números. Pueden ser errores de escritura que se corrigen, como "35 años". Ocultar la advertencia o eliminar las filas haría perder esas respuestas sin saber cuántas son.
+
+### Código {.unnumbered .unlisted}
+
+**4.** Primero se calculan los objetos en un bloque:
+
+```{r}
+respondieron = carData::Chile %>% 
+  filter(!is.na(vote))
+
+base = nrow(respondieron)
+indecisos = sum(respondieron$vote == "U")
+porcentaje_indecisos = indecisos / base * 100
+```
+
+Y luego se escribe la oración:
+
+```` markdown
+Estaban indecisas `r knitr::inline_expr("indecisos")` de las `r knitr::inline_expr("base")` personas que 
+respondieron (`r knitr::inline_expr("round(porcentaje_indecisos, 1)")`%).
+````
+
+El resultado es: "Estaban indecisas `r indecisos` de las `r base` personas que respondieron (`r round(porcentaje_indecisos, 1)`%)".
+
+**5.**
+
+```{r}
+respondieron %>% 
+  mutate(sexo = ifelse(sex == "F", "Mujeres", "Hombres")) %>% 
+  group_by(sexo) %>% 
+  summarise(casos = n(),
+            porcentaje = mean(vote == "N") * 100) %>% 
+  knitr::kable(
+    digits = 1,
+    col.names = c("Sexo", "Personas que respondieron", 
+                  "Votaría por el No (%)")
+  )
+```
+
+### Caso {.unnumbered .unlisted}
+
+**6.** Estos son los cálculos:
+
+```{r}
+regiones = respondieron %>% 
+  filter(region %in% c("SA", "S")) %>% 
+  group_by(region) %>% 
+  summarise(casos = n(), 
+            no = sum(vote == "N"),
+            porcentaje = no / casos * 100)
+
+regiones
+
+# Diferencia entre Santiago y el sur
+prop.test(c(345, 214), c(890, 679), correct = FALSE)$conf.int * 100
+```
+
+Un párrafo posible es este:
+
+> La intención de votar por el No era mayor en Santiago que en el sur del país. La mencionaron 345 de las 890 personas que respondieron en Santiago (38.8%) y 214 de las 679 del sur (31.5%). La diferencia es de 7.2 puntos porcentuales (IC del 95%: 2.5 a 12.0). Los datos describen lo que las personas pensaban hacer unos meses antes del plebiscito y no explican por qué las dos zonas eran distintas.
+
+El intervalo supone una muestra aleatoria simple. También es válido dar el intervalo de cada porcentaje, aunque el de la diferencia responde mejor a la comparación.
+
+### Revisión {.unnumbered .unlisted}
+
+**7.**
+
+i)  La encuesta se hizo en una página web y participó quien quiso, así que el resultado no representa a "los ciudadanos". Los decimales sobran con 120 respuestas. El rechazo aumentó 8.3 **puntos porcentuales**. En porcentaje, pasar de 50% a 58.33% es un aumento del 16.7%. El 75% de los jóvenes son 6 personas de 8, muy pocas para dar un porcentaje. Además, "contundente" es una valoración del medio, y no se sabe si las personas que respondieron este mes son comparables con las del mes anterior.
+ii) Faltan quién encargó la encuesta, las fechas, el texto de la pregunta, el número de respuestas y las limitaciones. Tampoco se dice cómo se evitó que alguien respondiera varias veces. Un margen de error no resolvería el problema, porque supone una muestra aleatoria.
+iii) Una versión posible: "En una consulta abierta en nuestra página web, 70 de las 120 personas que participaron (58%) dijeron estar en contra de la nueva ley. La participación fue voluntaria, por lo que el resultado describe a quienes respondieron y no a toda la ciudadanía".

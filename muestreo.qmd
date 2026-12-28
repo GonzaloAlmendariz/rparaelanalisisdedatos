@@ -236,7 +236,7 @@ En una muestra por conglomerados del mismo tamaño, el efecto depende de dos cos
 
 $$\text{deff} = 1 + (b - 1)\rho$$
 
-En una guía de Naciones Unidas para encuestas de hogares, el ejemplo principal usa 17 hogares por conglomerado y $\rho = 0.05$, un parecido que parece muy pequeño. El efecto es $1 + 16 \times 0.05 = 1.8$ [@kalton2005estimating]. Los intervalos de confianza son entonces un 34% más anchos ($\sqrt{1.8} = 1.34$) que los de la fórmula del capítulo 6.
+En una guía de Naciones Unidas para encuestas de hogares, uno de los ejemplos usa 17 hogares por conglomerado y $\rho = 0.05$, un parecido que parece muy pequeño. El efecto es $1 + 16 \times 0.05 = 1.8$ [@kalton2005estimating]. Los intervalos de confianza son entonces un 34% más anchos ($\sqrt{1.8} = 1.34$) que los de la fórmula del capítulo 6.
 
 Esto también cambia el cálculo del tamaño de la muestra. Con un margen de error de 5 puntos necesitábamos 385 personas. Con un efecto de diseño de 1.8 harían falta $385 \times 1.8 = 693$.
 
@@ -409,7 +409,7 @@ fig_tres_calculos(data.frame(
 La @fig-tres-calculos separa los dos problemas:
 
 -   **Los ponderadores cambian la estimación.** Sin ellos es 10.0%, porque la muestra tiene más niños y adolescentes, y más personas de los grupos con porcentajes bajos, que la población.
--   **Los estratos y los conglomerados cambian el error estándar.** La estimación sigue siendo 11.2%, pero el intervalo es más ancho.
+-   **Los estratos y los conglomerados cambian el error estándar.** La estimación sigue siendo 11.2%, pero el intervalo es más ancho. Los ponderadores también influyen en el error estándar cuando son muy distintos entre sí.
 
 El primer cálculo es el más engañoso. Su intervalo es el más estrecho de los tres y **ni siquiera contiene la mejor estimación**. Una fórmula que no conoce el diseño puede dar un resultado equivocado con mucha seguridad.
 
@@ -515,7 +515,7 @@ El **marco muestral** es la lista o el registro del que se extrae la muestra. Qu
 
 Los diseños probabilísticos no tienen sesgo, pero difieren en su precisión. El **muestreo estratificado** mejora la estimación cuando los estratos son distintos entre sí y parecidos por dentro. El **muestreo por conglomerados** reduce los costos y suele perder precisión, porque los casos de un mismo conglomerado se parecen. El **efecto de diseño** mide esa diferencia respecto al muestreo aleatorio simple y es distinto para cada variable. Al dividir el número de casos entre él se obtiene el **tamaño efectivo** de la muestra.
 
-El **ponderador** es el inverso de la probabilidad de selección e indica cuántos casos de la población representa cada caso de la muestra. Puede ajustarse por no respuesta y por posestratificación. Los ponderadores modifican la estimación. Los estratos y los conglomerados modifican el error estándar. Para analizar una encuesta con estas características se declara primero el diseño, con `srvyr` o `survey`, y después se calculan los resultados.
+El **ponderador** es el inverso de la probabilidad de selección e indica cuántos casos de la población representa cada caso de la muestra. Puede ajustarse por no respuesta y por posestratificación. Los ponderadores modifican la estimación y, cuando son muy distintos entre sí, también el error estándar. Los estratos y los conglomerados modifican solo el error estándar. Para analizar una encuesta con estas características se declara primero el diseño, con `srvyr` o `survey`, y después se calculan los resultados.
 
 En una **muestra no probabilística** no se conoce la probabilidad de cada selección. Aumentar su tamaño reduce la variación aleatoria y no corrige el sesgo.
 

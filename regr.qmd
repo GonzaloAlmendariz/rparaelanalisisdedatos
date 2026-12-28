@@ -1762,6 +1762,93 @@ La siguiente simulación usa las mismas 200 personas. Elige el modelo aditivo, m
 
 En el modelo aditivo la diferencia es de 1.73 puntos con cualquier ingreso. En el modelo con interacción es de 0.38 puntos entre quienes ganan 1000 soles y de 3.13 entre quienes ganan 5000. Por eso, **cuando hay una interacción, la diferencia entre los grupos se informa para valores concretos de la otra variable**. Elige valores que existan en los datos, porque con un ingreso de 0 soles el modelo también da un resultado y no describe a nadie.
 
+### Observaciones agrupadas
+
+Entre los supuestos del modelo está que los errores sean independientes. Es fácil pasarlo por alto, porque ningún gráfico de residuos avisa si no preguntamos por los grupos. ¿Qué ocurre cuando los datos vienen de estudiantes de los mismos colegios, de personas de los mismos distritos o de varias mediciones de la misma persona?
+
+Veámoslo con una encuesta real. *High School and Beyond* evaluó en 1982 a estudiantes de secundaria de Estados Unidos. El paquete `nlme`, que ya viene instalado con R, incluye el puntaje en matemática de 7185 estudiantes de 160 colegios, unos públicos y otros católicos [@raudenbush2002hierarchical]:
+
+```{r}
+colegios = nlme::MathAchSchool %>% 
+  transmute(colegio = as.character(School),
+            tipo = factor(Sector, labels = c("Público", "Católico")))
+
+estudiantes = nlme::MathAchieve %>% 
+  as_tibble() %>% 
+  transmute(colegio = as.character(School),
+            matematica = MathAch,
+            nivel_socioeconomico = SES) %>% 
+  left_join(colegios, by = "colegio")
+
+estudiantes %>% 
+  group_by(tipo) %>% 
+  summarise(colegios = n_distinct(colegio),
+            estudiantes = n(),
+            promedio = mean(matematica))
+```
+
+El promedio de los colegios católicos es 2.8 puntos más alto. Ajustemos el modelo lineal de siempre para obtener su intervalo:
+
+```{r}
+modelo_simple = lm(matematica ~ tipo, data = estudiantes)
+
+summary(modelo_simple)$coefficients
+confint(modelo_simple)
+```
+
+El error estándar es 0.16 y el intervalo va de 2.49 a 3.12. Parece una estimación muy precisa. Antes de aceptarla, pregúntate **cuántos casos hay para comparar los dos tipos de colegio**. El modelo cuenta 7185, uno por estudiante. Pero el tipo no cambia de un estudiante a otro dentro del mismo colegio. Lo que varía es el colegio, y solo hay 160.
+
+```{r}
+#| label: fig-colegios
+#| fig-cap: "Puntaje promedio en matemática de cada uno de los 160 colegios, según su tipo"
+#| fig-asp: 0.5
+#| echo: false
+fig_colegios(estudiantes)
+```
+
+Cada punto de la @fig-colegios es un colegio. Dentro de un mismo tipo hay colegios con promedios muy bajos y otros muy altos, por razones que afectan a todos sus estudiantes: los docentes, los recursos, el barrio. **Por eso dos estudiantes del mismo colegio se parecen más entre sí que dos elegidos al azar, y el segundo aporta menos información nueva que el primero.**
+
+Un **modelo multinivel** tiene en cuenta esa estructura. Añade a la ecuación una diferencia propia para cada colegio, llamada **efecto aleatorio**, y estima cuánto varían esas diferencias. En la función `lme()` se indica con `random`. El `1` significa que lo que cambia entre colegios es el intercepto, y lo que está después de la barra es el grupo:
+
+```{r}
+modelo_vacio = nlme::lme(matematica ~ 1, random = ~ 1 | colegio, 
+                         data = estudiantes)
+
+nlme::VarCorr(modelo_vacio)
+```
+
+Este primer modelo no tiene variables explicativas. Solo reparte la varianza del puntaje en dos partes: la que hay entre colegios (8.61) y la que hay entre estudiantes de un mismo colegio (39.15). La proporción que corresponde a los colegios es la **correlación intraclase**:
+
+$$
+\frac{8.61}{8.61 + 39.15} = 0.18
+$$
+
+El 18% de la variación del puntaje se debe a diferencias entre colegios y el 82% restante, a diferencias entre estudiantes del mismo colegio. Un valor de 0 indicaría que pertenecer a uno u otro colegio no dice nada sobre el puntaje.
+
+Ahora añadimos el tipo de colegio:
+
+```{r}
+modelo_multinivel = nlme::lme(matematica ~ tipo, random = ~ 1 | colegio, 
+                              data = estudiantes)
+
+nlme::intervals(modelo_multinivel, which = "fixed")
+```
+
+La diferencia estimada sigue siendo 2.8 puntos. Lo que cambia es el intervalo, que ahora va de 1.94 a 3.67. **Es casi tres veces más ancho que el del primer modelo.** Aquí la conclusión se mantiene, porque la diferencia es grande. Con una diferencia menor, el primer modelo habría presentado como significativo un resultado que podía deberse a qué colegios entraron en la muestra. Brent Moulton lo ilustró con los salarios de trabajadores y las características de los estados donde vivían: al tratar a cada trabajador como un caso independiente, los errores estándar resultaban demasiado pequeños [@moulton1990illustration].
+
+También podemos controlar por el nivel socioeconómico de cada estudiante, un índice que en esta base va de -3.8 a 2.7:
+
+```{r}
+modelo_control = nlme::lme(matematica ~ tipo + nivel_socioeconomico, 
+                           random = ~ 1 | colegio, data = estudiantes)
+
+nlme::intervals(modelo_control, which = "fixed")
+```
+
+Entre estudiantes del mismo nivel socioeconómico, la diferencia baja a 2.1 puntos, con un intervalo de 1.43 a 2.77. Sigue sin ser el efecto de estudiar en un colegio católico. Las familias eligieron el colegio, y pueden diferir en muchas otras cosas que la base no recoge. **El modelo multinivel corrige la precisión de la estimación, y no sustituye al diseño del estudio.**
+
+¿Cómo reconocer que lo necesitas? Hazte dos preguntas antes de ajustar cualquier regresión. ¿Hay filas que comparten un colegio, un distrito, un hogar o una persona? ¿La variable que te interesa toma el mismo valor para todo el grupo? Si las dos respuestas son afirmativas, el número de casos que importa se acerca más al número de grupos que al número de filas. Con muy pocos grupos, por ejemplo cinco distritos, tampoco este modelo puede estimar bien cuánto varían entre sí, y conviene decirlo en el informe.
+
 ## Presentación de los resultados
 
 Lo que muestra `summary()` sirve para trabajar, no para un informe. Contiene más decimales de los necesarios, nombres de variables como `dist_to_mrt_m` y asteriscos que resumen en tres categorías una información que el valor p ya da completa. Una tabla de regresión para otras personas necesita cinco elementos:
@@ -2015,7 +2102,7 @@ La regresión es una herramienta estadística que permite modelar la relación e
 
 El coeficiente $\beta$ representa el cambio promedio en $y$ ante un cambio de una unidad en $x$, mientras que $\alpha$ indica el valor esperado de $y$ cuando $x = 0$. La calidad del ajuste se evalúa con el coeficiente de determinación $R^2$, que mide qué proporción de la variabilidad en $y$ es explicada por el modelo. El error estándar residual ($\sigma$) resume la dispersión de los datos en torno a la recta ajustada.
 
-La inferencia sobre los coeficientes se realiza mediante pruebas $t$, intervalos de confianza y valores p. Se parte de la hipótesis nula de que $\beta = 0$, es decir, que no hay relación lineal en la población. Para interpretar correctamente estos resultados, el modelo debe cumplir con ciertos supuestos: linealidad, independencia, homocedasticidad y normalidad de los errores. Estas condiciones se verifican mediante el análisis gráfico de residuos. Si la relación es curva, se puede transformar una variable, por ejemplo con el logaritmo, y comprobar qué conclusiones se mantienen con el nuevo modelo.
+La inferencia sobre los coeficientes se realiza mediante pruebas $t$, intervalos de confianza y valores p. Se parte de la hipótesis nula de que $\beta = 0$, es decir, que no hay relación lineal en la población. Para interpretar correctamente estos resultados, el modelo debe cumplir con ciertos supuestos: linealidad, independencia, homocedasticidad y normalidad de los errores. Estas condiciones se verifican mediante el análisis gráfico de residuos. Si la relación es curva, se puede transformar una variable, por ejemplo con el logaritmo, y comprobar qué conclusiones se mantienen con el nuevo modelo. Si las observaciones están agrupadas, por ejemplo en colegios o distritos, no son independientes, y un modelo multinivel evita que los intervalos resulten más estrechos de lo que corresponde.
 
 La regresión múltiple extiende el modelo lineal para incluir varias variables explicativas. Cada coeficiente estimado representa el efecto de una variable, manteniendo constante el resto. Para interpretar un coeficiente conviene controlar por las variables confusoras. Incluir una variable intermedia o una consecuencia de las otras dos cambia lo que mide el coeficiente, y $R^2$ no lo advierte. El VIF permite evaluar la multicolinealidad, y el $R^2$ ajustado compara modelos con distinto número de variables. Las variables categóricas se interpretan en comparación con una categoría de referencia. En los modelos con interacción, la relación de una variable con la respuesta puede depender del valor de otra. Estos modelos incluyen un término multiplicativo que modifica la pendiente, permitiendo estimar relaciones diferenciadas según grupos.
 
@@ -2173,3 +2260,12 @@ i)  Estima el precio de una vivienda de 30 a 45 años, a 1500 metros del metro y
 ii) El propietario de esa vivienda pide un precio de 12. Un comprador dice: "El modelo calcula como máximo 8.8, así que el precio es abusivo". ¿Qué intervalo usó? ¿Tiene razón?
 iii) Repite la predicción con 40 tiendas cercanas. ¿Qué problema tiene el resultado?
 iv) Redacta un párrafo que presente el modelo a una persona que no conoce la regresión. Incluye el coeficiente de las tiendas con su intervalo y una limitación.
+
+**15.** Un ministerio prueba un programa de lectura en 6 colegios y lo compara con otros 6 que no lo tuvieron. En total participan 2400 estudiantes. El informe presenta esta conclusión:
+
+> Los estudiantes con el programa obtuvieron 4 puntos más (IC del 95%: 3.1 a 4.9, n = 2400). Con una muestra de este tamaño, el resultado es concluyente.
+
+i)  ¿Cuántas unidades recibieron el programa, estudiantes o colegios?
+ii) El modelo fue `lm(puntaje ~ programa)`. ¿Qué supuesto no se cumple y qué consecuencia tiene en el intervalo?
+iii) Escribe el código de un modelo que tenga en cuenta los colegios.
+iv) El ministerio puede ampliar el estudio de dos maneras: evaluar a 2400 estudiantes más en los mismos 12 colegios o a 1200 estudiantes en 12 colegios nuevos. ¿Cuál recomendarías?

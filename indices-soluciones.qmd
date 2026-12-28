@@ -112,18 +112,18 @@ africa = carData::UN %>%
   drop_na(lifeExpF, ppgdp, infantMortality) %>% 
   mutate(
     vida_01 = escala_01(lifeExpF),
-    pbi_01 = escala_01(log(ppgdp)),
+    pib_01 = escala_01(log(ppgdp)),
     mortalidad_01 = 1 - escala_01(infantMortality),
-    iguales = rank(-(vida_01 + pbi_01 + mortalidad_01) / 3),
+    iguales = rank(-(vida_01 + pib_01 + mortalidad_01) / 3),
     con_z = rank(-(as.numeric(scale(lifeExpF)) + 
                    as.numeric(scale(log(ppgdp))) - 
                    as.numeric(scale(infantMortality))) / 3),
-    mas_pbi = rank(-(0.25 * vida_01 + 0.50 * pbi_01 + 0.25 * mortalidad_01))
+    mas_pib = rank(-(0.25 * vida_01 + 0.50 * pib_01 + 0.25 * mortalidad_01))
   )
 
 africa %>% 
   arrange(iguales) %>% 
-  select(pais, iguales, con_z, mas_pbi) %>% 
+  select(pais, iguales, con_z, mas_pib) %>% 
   head(5)
 ```
 
@@ -135,17 +135,17 @@ iii) Angola, que sube 12 puestos, del 32 al 20:
 
 ```{r}
 africa %>% 
-  mutate(cambio = iguales - mas_pbi) %>% 
+  mutate(cambio = iguales - mas_pib) %>% 
   arrange(desc(abs(cambio))) %>% 
-  select(pais, iguales, mas_pbi, cambio) %>% 
+  select(pais, iguales, mas_pib, cambio) %>% 
   head(3)
 ```
 
-Su PBI por persona es de 4322 dólares, mayor que el de Túnez, pero la esperanza de vida de las mujeres es de 53 años y mueren 96 de cada mil niños antes de cumplir un año. En un índice, su lugar depende de cuánto pese cada cosa.
+Su PIB por persona es de 4322 dólares, mayor que el de Túnez, pero la esperanza de vida de las mujeres es de 53 años y mueren 96 de cada mil niños antes de cumplir un año. En un índice, su lugar depende de cuánto pese cada cosa.
 
 iv) Una redacción posible:
 
-> Alrededor de 2010, Libia, Mauricio, Túnez, Cabo Verde y Argelia tenían los valores más altos en un índice que reúne la esperanza de vida de las mujeres, el logaritmo del PBI por persona y la mortalidad infantil, con el mismo peso. Se compararon 52 países. Los cinco primeros son los mismos con otra forma de estandarizar los datos y con más peso en el PBI. En otros países el puesto depende de los pesos: Angola pasa del 32 al 20 cuando el PBI representa la mitad del índice. El resultado describe la posición de cada país respecto a los demás y no permite compararlo con otros años.
+> Alrededor de 2010, Libia, Mauricio, Túnez, Cabo Verde y Argelia tenían los valores más altos en un índice que reúne la esperanza de vida de las mujeres, el logaritmo del PIB por persona y la mortalidad infantil, con el mismo peso. Se compararon 52 países. Los cinco primeros son los mismos con otra forma de estandarizar los datos y con más peso en el PIB. En otros países el puesto depende de los pesos: Angola pasa del 32 al 20 cuando el PIB representa la mitad del índice. El resultado describe la posición de cada país respecto a los demás y no permite compararlo con otros años.
 
 ### Revisión {.unnumbered .unlisted}
 
