@@ -606,4 +606,61 @@
     },
     pie: "Alturas de los hombres adultos de una región, con distribución normal, como en el ejemplo del capítulo 5.",
   };
+
+  // Comparación con valores z -------------------------------------------------------------------------------------
+  const NOTA = { min: 0, max: 20, paso: 0.5 }, enNota = (v) => num(v, v % 1 ? 1 : 0), CURSOS = ["Matemática", "Lectura"];
+  // Los extremos no se redondean a 0 ni a 100 %
+  const parteZ = (p, corto) => (p < 0.0005 ? `${corto ? "&lt;" : "menos del"} 0.1\u00a0%` : p > 0.9995 ? `${corto ? "&gt;" : "más del"} 99.9\u00a0%` : `${corto ? "" : "el "}${pct(p)}`), alCurso = (p) => `a ${parteZ(p)}`.replace("a el ", "al ");
+  SIMS["valor-z"] = {
+    estado: { a: 15, ma: 12, sa: 2, b: 16, mb: 14, sb: 3 },
+    controles: CURSOS.flatMap((curso, i) => { const q = "ab"[i]; return [
+      { tipo: "rango", k: q, grupo: curso, nombre: "Nota del estudiante", ...NOTA, fmt: enNota },
+      { tipo: "rango", k: `m${q}`, nombre: "Media del curso (\u03bc)", min: 8, max: 17, paso: 0.5, fmt: enNota },
+      { tipo: "rango", k: `s${q}`, nombre: "Desviación estándar (\u03c3)", min: 1, max: 4, paso: 0.5, fmt: enNota }]; }),
+    calcular(e) {
+      const uno = (x, m, s) => ({ x, m, s, z: (x - m) / s, p: E.pnorm((x - m) / s) });
+      return { q: [uno(e.a, e.ma, e.sa), uno(e.b, e.mb, e.sb)] };
+    },
+    preparar: () => ({ a: 15, ma: 12, sa: 2, b: 16, mb: 14, sb: 3 }),
+    pasos: [
+      { titulo: "Dos notas", texto: "Un estudiante obtuvo 15 en Matemática y 16 en Lectura. Cada curva muestra las notas de todo el curso, que no se distribuyen igual." },
+      { titulo: "La distancia a la media", texto: "La nota de Matemática está 3 puntos por encima de la media de su curso y la de Lectura, 2 puntos." },
+      { titulo: "El valor z", texto: "La distancia se divide entre la desviación estándar. En Matemática, 3 / 2 = 1.50. En Lectura, 2 / 3 = 0.67." },
+      { titulo: "La escala común", texto: "Las dos notas se pueden comparar en desviaciones estándar. La de Matemática está más lejos de la media de su curso, aunque el número sea menor." },
+      { titulo: "La posición en el curso", texto: (e, d) => `El área a la izquierda indica a qué parte del curso supera cada nota: ${pct(d.q[0].p)} en Matemática y ${pct(d.q[1].p)} en Lectura.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 0.8)), chico = this.compacto, aire = chico ? 18 : 36, w = (W - aire) / 2 - 8, y0 = chico ? 46 : 54, y1 = y0 + (chico ? 74 : 104), COLOR = [C.azul, C.ocre];
+      const yz0 = y1 + (chico ? 104 : 122), yz1 = yz0 + (chico ? 88 : 112), sz = escala(-4.2, 4.2, 12, W - 12), syz = escala(0, E.dnorm(0) * 1.05, yz1, yz0), enZ = (z) => Math.max(-4.1, Math.min(4.1, z));
+      let s = "", abajo = "";
+      d.q.forEach((q, i) => {
+        const x0 = 8 + i * (w + aire), sx = escala(0, 20, x0, x0 + w), f = (x) => E.dnorm(x, q.m, q.s), sy = escala(0, f(q.m) * 1.05, y1, y0), xq = sx(q.x), xm = sx(q.m), xz = sz(enZ(q.z)), yf = (y0 + y1) / 2 + (chico ? 10 : 14), der = q.x >= q.m;
+        s += texto(x0, 14, CURSOS[i], "start", 'font-weight="600"') + texto(x0 + w, 14, W < 340 ? enNota(q.x) : `Nota: ${enNota(q.x)}`, "end", 'font-weight="600"') +
+          capa(p(4), area(f, sx, sy, 0, q.x, COLOR[i], 0.45)) + camino(curva(f, sx, sy), C.tinta2, 2) + ejeX(sx, y1, "", { lista: Object.assign([0, 5, 10, 15, 20], { decimales: 0 }) }) +
+          linea(xm, y1, xm, y0 - 2, C.tinta, 1.3, 'stroke-dasharray="3 4"') + texto(xm, y0 - 8, `Media: ${enNota(q.m)}`, "middle", 'style="font-size:12px"') + linea(xq, y1, xq, y0 + 8, COLOR[i], 2.6);
+        // La distancia entre la nota y la media, y el valor z
+        const punta = Math.abs(xq - xm) > 9 ? `<path d="M${P(xq - (der ? 7 : -7))} ${P(yf - 4)}L${P(xq - (der ? 1.5 : -1.5))} ${P(yf)}L${P(xq - (der ? 7 : -7))} ${P(yf + 4)}" fill="none" stroke="${C.tinta}" stroke-width="1.8"/>` : "";
+        s += capa(p(1), linea(xm, yf, xq, yf, C.tinta, 1.8) + punta);
+        s += capa(p(2), texto(x0 + w / 2, y1 + (chico ? 40 : 42), `(${enNota(q.x)} \u2212 ${enNota(q.m)}) / ${enNota(q.s)} = ${num(q.z, 2)}`, "middle", `style="font-weight:600${W < 340 ? ";font-size:11px" : ""}"`));
+        const medio = (y1 + yz0) / 2 + (chico ? 12 : 14), inicio = x0 + w / 2, ya = y1 + (chico ? 47 : 50), alto = syz(E.dnorm(enZ(q.z)));
+        abajo += capa(p(3), `<path d="M${P(inicio)} ${P(ya)}C${P(inicio)} ${P(medio + 14)} ${P(xz)} ${P(medio)} ${P(xz)} ${P(yz0 - 8)}V${P(yz1)}" fill="none" stroke="${COLOR[i]}" stroke-width="2.2"/>` + punto(xz, yz1, 6.5, COLOR[i], 'stroke="#fff" stroke-width="2"'));
+      });
+      const eje = Object.assign([-4, -3, -2, -1, 0, 1, 2, 3, 4], { decimales: 0 });
+      s += capa(p(3), area((x) => E.dnorm(x), sz, syz, -4.2, 4.2, C.gris, 0.22) + camino(curva((x) => E.dnorm(x), sz, syz), C.tinta2, 2) + ejeX(sz, yz1, W < 340 ? "Valor z" : "Valor z (desviaciones estándar respecto de la media)", { lista: eje }));
+      s += abajo;
+      const mayor = d.q[0].z > d.q[1].z ? 0 : 1, zm = d.q[mayor].z;
+      if (av === undefined && W > 560 && Math.abs(d.q[0].z - d.q[1].z) > 0.2 && zm > 0.2 && zm < 1.9) s += apunte("mejor posición\nen su curso", [sz(4.1), yz0 + 34], [sz(zm) + 11, yz1 - 9], { ancla: "end", curva: -0.2 });
+      return { alto: yz1 + 44, svg: s };
+    },
+    leyenda: [[C.azul, "Matemática"], [C.ocre, "Lectura"]],
+    cifras: (e, d) => [["<i>z</i> en Matemática", num(d.q[0].z, 2), C.azul], ["<i>z</i> en Lectura", num(d.q[1].z, 2), C.ocre], ["Supera en Matemática", parteZ(d.q[0].p, true)], ["Supera en Lectura", parteZ(d.q[1].p, true)]],
+    lectura(e, d) {
+      const [m, l] = d.q, igual = Math.abs(m.z - l.z) < 0.005, [i, j] = m.z > l.z ? [0, 1] : [1, 0], nombre = ["Matemática", "Lectura"];
+      if (igual) return `Las dos notas tienen el mismo valor z, ${num(m.z, 2)}. Cada una supera ${alCurso(m.p)} de su curso.`;
+      const inicio = d.q[i].x < d.q[j].x ? `La nota de ${nombre[j]} es más alta, pero la de ${nombre[i]} tiene una mejor posición en su curso.` : `La nota de ${nombre[i]} tiene una mejor posición en su curso.`;
+      return `${inicio} Su valor z es ${num(d.q[i].z, 2)}, frente a ${num(d.q[j].z, 2)}. Supera ${alCurso(d.q[i].p)} de su curso y la de ${nombre[j]}, ${alCurso(d.q[j].p)}.`;
+    },
+    codigo: (e) => `# Valor z de cada nota: (nota - media) / desviación estándar\nz_matematica = (${e.a} - ${e.ma}) / ${e.sa}\nz_lectura = (${e.b} - ${e.mb}) / ${e.sb}\nz_matematica\nz_lectura\n\n# Parte del curso con una nota menor\npnorm(z_matematica)\npnorm(z_lectura)`,
+    pie: "Los datos son de ejemplo. Los porcentajes suponen que las notas de cada curso siguen una distribución normal.",
+  };
 })();

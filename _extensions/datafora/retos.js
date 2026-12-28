@@ -86,6 +86,14 @@
     { texto: "Prepara el gráfico para otra persona: que los países con un PIB bajo se distingan y que los ejes tengan nombre y unidad.", cumple: (e) => e.ejes && e.puntos && e.log && e.etiquetas,
       porque: "La escala logarítmica separa los puntos y labs() reemplaza los nombres de las columnas por textos que se entienden sin ver la tabla." },
   ];
+  R["eleccion-grafico"] = [
+    { texto: "En un gráfico de barras con la esperanza de vida de los países, la barra de África llega a 2850. ¿A qué se debe?", ops: ["África tiene la esperanza de vida más alta", "La barra suma los valores de sus 52 países", "Hay un error en los datos de un país"], correcta: 1,
+      porque: "<code>geom_col()</code> suma las filas que comparten un mismo valor en el eje horizontal. Para comparar continentes conviene usar cajas o calcular antes un promedio." },
+    { texto: "Encuentra un gráfico adecuado para ver si la esperanza de vida cambia con el PIB per cápita.", cumple: (e, d) => e.ver === "dos" && d.nivel === "Adecuado",
+      porque: "Con dos variables numéricas, la dispersión conserva los dos valores de cada país. La relación se ve en la forma que toman los puntos." },
+    { texto: "Encuentra un gráfico que R dibuja sin error y en el que todas las barras miden lo mismo.", cumple: (e) => e.ver === "vida" && e.grafico === "barras",
+      porque: "<code>geom_bar()</code> cuenta cuántas veces aparece cada valor. Con una variable numérica casi todos aparecen una vez. El histograma los agrupa en intervalos." },
+  ];
   R["centro-dispersion"] = [
     { texto: "La persona 7 pasa de ganar 2200 soles a ganar 9000. ¿Qué medida cambia?", ops: ["Solo la media", "Solo la mediana", "Ambas por igual"], correcta: 0,
       porque: "La mediana es el valor de la persona del medio, que sigue siendo la misma. La media usa todos los valores." },
@@ -93,6 +101,14 @@
       porque: "Basta con un ingreso muy alto. Por eso los ingresos suelen describirse con la mediana." },
     { texto: "Consigue que la media quede por debajo de la mediana.", cumple: (e, d) => d.media < d.mediana,
       porque: "Un valor muy bajo reduce la media y apenas cambia la mediana." },
+  ];
+  R["division-n-1"] = [
+    { texto: "Se toman muchas muestras de 4 personas y en cada una la varianza se divide entre n. ¿Cómo es el promedio de esas varianzas?", ops: ["Menor que la varianza de la población", "Igual a la varianza de la población", "Mayor que la varianza de la población"], correcta: 0,
+      porque: "Las distancias se miden desde la media de la propia muestra, que siempre está cerca de sus datos. Con 4 personas, el promedio es unas tres cuartas partes de la varianza real." },
+    { texto: "Con 4 personas, encuentra una muestra cuya varianza con n \u2212 1 sea mayor que 200.", cumple: (e, d) => e.n === 4 && d.conN1 > 200,
+      porque: "Con tan pocas personas la varianza cambia mucho de una muestra a otra. Dividir entre n \u2212 1 corrige el promedio de muchas muestras, y cada una puede quedar lejos de 100." },
+    { texto: "Encuentra un número de personas con el que dividir entre n dé un promedio a menos de 5 puntos de la varianza de la población.", cumple: (e, d) => Math.abs(d.promN - 100) < 5,
+      porque: "Desde unas 20 personas, la diferencia entre dividir entre n y entre n \u2212 1 es menor que 5\u00a0%." },
   ];
   R.percentiles = [
     { texto: "Una estudiante obtuvo un puntaje en el percentil 90 de su promoción. ¿Qué significa?", ops: ["Respondió bien el 90\u00a0% de las preguntas", "Superó a cerca del 90\u00a0% de la promoción", "Su puntaje fue 90"], correcta: 1,
@@ -210,6 +226,14 @@
     { texto: "Con una desviación estándar de 10\u00a0cm, encuentra la media con la que el 84\u00a0% de los hombres mide 180\u00a0cm o menos.", cumple: (e, d) => e.s === 10 && e.fn === "p" && e.x === 180 && Math.abs(d.p - 0.84) < 0.005,
       porque: "Con una media de 170\u00a0cm, 180 está a una desviación estándar por encima. A la izquierda queda el 84.13\u00a0% de cualquier distribución normal." },
   ];
+  R["valor-z"] = [
+    { texto: "La nota de un estudiante es igual a la media de su curso. ¿Cuál es su valor z?", ops: ["1", "0", "Depende de la desviación estándar"], correcta: 1,
+      porque: "La diferencia con la media es 0. Al dividirla entre cualquier desviación estándar, el resultado sigue siendo 0." },
+    { texto: "Sin cambiar las notas de 15 y 16, consigue que las dos tengan el mismo valor z.", cumple: (e, d) => e.a === 15 && e.b === 16 && Math.abs(d.q[0].z - d.q[1].z) < 0.005,
+      porque: "Dos notas distintas ocupan la misma posición si están a la misma cantidad de desviaciones estándar de su media." },
+    { texto: "Encuentra un caso en que la nota más alta de las dos esté por debajo de la media de su curso y la otra, por encima.", cumple: (e, d) => (d.q[0].x - d.q[1].x) * (d.q[0].z - d.q[1].z) < 0 && d.q[0].z * d.q[1].z < 0,
+      porque: "El valor z depende del grupo. Una nota alta en un curso con notas muy altas puede tener un valor z negativo." },
+  ];
   R["limite-central"] = [
     { texto: "Si cada muestra pasa de 5 a 20 casos, ¿qué ocurre con el error estándar?", ops: ["Se reduce a la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
       porque: "El error estándar se divide entre la raíz de <i>n</i>. Para reducirlo a la mitad hay que multiplicar por cuatro el número de casos." },
@@ -236,6 +260,14 @@
       porque: "La misma diferencia de 5 puntos resulta significativa si la muestra es más grande." },
     { texto: "Reúne 1000 encuestas simuladas y compara su proporción de casos extremos con el valor p.", cumple: (e) => e.total >= 1000,
       porque: "Las dos cifras se parecen porque la curva describe lo que ocurre al repetir la encuesta muchas veces." },
+  ];
+  R["distribucion-t"] = [
+    { texto: "Con 5 personas se calcula un intervalo de 95\u00a0% para la media, pero con 1.96 en lugar del valor t. ¿Qué ocurre?", ops: ["Incluye la media de la población en más de 95\u00a0% de las muestras", "Incluye la media de la población en menos de 95\u00a0% de las muestras", "Incluye la media de la población en 95\u00a0% de las muestras"], correcta: 1,
+      porque: "Con 1.96 el intervalo es más corto de lo necesario. Acierta en 87.8\u00a0% de las muestras, porque no considera que la desviación estándar también se estimó." },
+    { texto: "Encuentra el menor número de personas con el que el valor t de un intervalo de 95\u00a0% es menor que 2.1.", cumple: (e, d) => e.conf === 0.95 && e.n === 20,
+      porque: "Con 20 personas hay 19 grados de libertad y el valor es 2.09. Al principio baja rápido y después se acerca despacio a 1.96." },
+    { texto: "Con un nivel de 99\u00a0%, consigue que el intervalo con el valor z incluya la media en 98\u00a0% de las muestras o más.", cumple: (e, d) => e.conf === 0.99 && d.cubre >= 0.98,
+      porque: "Hacen falta unas 18 personas. Con muestras más grandes, usar z o t cambia muy poco el resultado." },
   ];
   R["intervalo-prueba"] = [
     { texto: "Un intervalo de confianza de 95\u00a0% va de 1.73 a 2.01. Con un \u03b1 de 5\u00a0%, ¿qué hipótesis nula se rechaza?", ops: ["Que la media es 1.80", "Que la media es 2.00", "Que la media es 2.10"], correcta: 2,
@@ -468,6 +500,14 @@
     { texto: "Consigue que el intervalo de una de las diferencias incluya el 0.", cumple: (e, d) => d.filas.some((f) => f.desde <= 0 && f.hasta >= 0),
       porque: "Con la misma distancia y las mismas tiendas, los precios esperados de las viviendas de 15 a 30 y de 30 a 45 años son casi iguales." },
   ];
+  R["grafico-coeficientes"] = [
+    { texto: "La distancia pasa de medirse en kilómetros a medirse en metros. ¿Qué ocurre con su coeficiente y su valor p?", ops: ["Los dos se dividen entre 1000", "El coeficiente se divide entre 1000 y el valor p no cambia", "El coeficiente no cambia y el valor p aumenta"], correcta: 1,
+      porque: "El coeficiente y su error estándar se dividen entre el mismo número. El valor t es el cociente de los dos y queda igual." },
+    { texto: "Elige unidades con las que el coeficiente de las tiendas sea el más alejado del 0.", cumple: (e, d) => d.lejos === 1,
+      porque: "Con aumentos de cinco tiendas el coeficiente llega a 1.99. El modelo es el mismo que con una tienda, así que el orden del gráfico depende de las unidades." },
+    { texto: "Compara la distancia y las tiendas con aumentos equivalentes en esta base.", cumple: (e) => e.dist === "de" && e.tiendas === "de",
+      porque: "Con una desviación estándar más, el cambio es de \u22121.98 para la distancia y 1.17 para las tiendas. La comparación vale para estas viviendas: en otra base las desviaciones serían distintas." },
+  ];
   R.interaccion = [
     { texto: "En los datos del capítulo, la satisfacción aumenta más con el ingreso en la zona rural que en la urbana. ¿Qué muestra un modelo aditivo con el ingreso y la zona?", ops: ["Dos rectas con pendientes distintas", "Dos rectas paralelas", "Una sola recta"], correcta: 1,
       porque: "El modelo aditivo permite que cada zona tenga otra altura, pero les asigna la misma pendiente aunque los datos indiquen lo contrario." },
@@ -545,10 +585,18 @@
     "En el eje horizontal hay la misma distancia entre 1000 y 10\u00a0000 dólares que entre 3000 y 30\u00a0000. El informe concluye que ambas diferencias son de la misma cantidad de dólares.",
     [VALIDA, "En una escala logarítmica, distancias iguales indican que el valor se multiplica por el mismo número", "La escala logarítmica cambia el PIB per cápita de los países"], 1,
     "Las dos distancias equivalen a multiplicar el PIB por 10. La primera es de 9000 dólares y la segunda, de 27\u00a0000.", (e) => e.log);
+  revision("eleccion-grafico", { ver: "dos", grafico: "lineas" },
+    "La línea une los 142 países según su PIB per cápita de 2007. Se concluye que, cuando la economía de un país crece, su esperanza de vida sube y baja varias veces.",
+    ["La línea une países distintos en un mismo año", VALIDA, "La esperanza de vida es una categoría y necesita barras"], 0,
+    "Cada subida o bajada compara un país con el siguiente de la lista. Para ver qué ocurre en un país hacen falta sus datos de varios años.");
   revision("centro-dispersion", { caso: "7", x7: 9000 },
     "La media es de 2571 soles. Se concluye que una persona típica de este grupo gana cerca de 2571 soles.",
     [VALIDA, "Falta la desviación estándar para calcular la media", "Seis de las siete personas ganan menos que eso"], 2,
     "Un solo ingreso de 9000 eleva la media. La mediana, 1600 soles, describe mejor a la persona típica.", (e, d, c) => c.includes("2571") && c.includes("1600"));
+  revision("division-n-1", { n: 4, semilla: 1 },
+    "Una muestra de 4 personas tiene una varianza de 37.1, calculada con n \u2212 1. La de la población es 100. Se concluye que dividir entre n \u2212 1 no corrige nada.",
+    ["La corrección se refiere al promedio de muchas muestras", VALIDA, "Había que dividir entre n"], 0,
+    "El promedio de 20\u00a0000 muestras de 4 personas es 99.6 con n \u2212 1 y 74.7 con n. Una sola muestra puede estar por encima o por debajo.", (e, d) => d.conN1.toFixed(1) === "37.1" && d.promN1.toFixed(1) === "99.6" && d.promN.toFixed(1) === "74.7");
   revision("percentiles", { datos: "veinte", max: 28, p: 50 },
     "Los 20 datos van de 1 a 28. Un informe usa el rango, de 27, para afirmar que los datos están muy dispersos.",
     ["El rango debería calcularse sin el dato más bajo", VALIDA, "El rango depende de un solo dato que está lejos de los demás"], 2,
@@ -605,6 +653,10 @@
     "En R, qnorm(0.25, mean = 175, sd = 10) da 168.26. El informe concluye que el 25\u00a0% de los hombres mide más de 168.26\u00a0cm.",
     [VALIDA, "El 25\u00a0% mide 168.26\u00a0cm o menos, y el 75\u00a0% mide más", "El resultado de qnorm() es una probabilidad, no una altura"], 1,
     "La probabilidad que recibe qnorm() es la acumulada desde la izquierda. Para obtener la altura que supera el 25\u00a0% se usa qnorm(0.75).", (e, d) => Math.abs(d.x - 168.255) < 0.01);
+  revision("valor-z", {},
+    "Un estudiante obtuvo 15 en Matemática y 16 en Lectura. El informe concluye que, en comparación con su curso, le fue mejor en Lectura.",
+    [VALIDA, "Las dos notas no se pueden comparar porque son de cursos distintos", "Falta considerar la media y la desviación estándar de cada curso"], 2,
+    "En Matemática está 1.50 desviaciones estándar por encima de la media y en Lectura, 0.67. Su mejor posición es en Matemática.", (e, d) => d.q[0].z > d.q[1].z);
   revision("limite-central", { pob: "asimetrica", n: 60, total: 1000 },
     "La población es asimétrica y cada muestra tiene 60 casos. Se concluye que las medias de las muestras siguen una distribución cercana a la normal.",
     ["La población no es normal, así que las medias tampoco pueden serlo", "Los que siguen una distribución normal son los valores de la población", VALIDA], 2,
@@ -617,6 +669,10 @@
     "El valor p es 0.317. Se concluye que los datos son compatibles con un apoyo de 50\u00a0% en la población.",
     ["El valor p es alto, así que se debe rechazar H\u2080", VALIDA, "Se debe concluir que el apoyo es exactamente de 50\u00a0%"], 1,
     "Los datos también son compatibles con 55 o 60\u00a0%, así que no rechazar H\u2080 no demuestra que sea cierta. Con más personas se podría distinguir entre esos valores.", (e, d, c) => c.includes("0.317"));
+  revision("distribucion-t", { n: 8, conf: 0.95 },
+    "En un estudio con 8 personas, el intervalo se calcula como la media \u00b1 1.96 errores estándar. En el informe se escribe que es un intervalo de 95\u00a0% de confianza.",
+    [VALIDA, "Con 8 personas no se puede calcular un intervalo", "El nivel de confianza real es menor que 95\u00a0%"], 2,
+    "Con 7 grados de libertad corresponde 2.36. Con 1.96, el intervalo incluye la media de la población en 90.9\u00a0% de las muestras.", (e, d) => (100 * d.cubre).toFixed(1) === "90.9");
   revision("intervalo-prueba", { n: 1200 },
     "En una encuesta a 1200 personas, el índice medio de confianza fue 1.87. Como el valor p es menor que 0.001, el informe concluye que la confianza está muy por debajo de 2.",
     [VALIDA, "El intervalo de confianza contiene el valor 2", "Un valor p pequeño no indica que la diferencia sea grande"], 2,
@@ -722,6 +778,10 @@
     "Los coeficientes son \u22121.59 para 15 a 30 años y \u22121.76 para 30 a 45, y los dos son significativos. Se concluye que las viviendas de 30 a 45 años son más baratas que las de 15 a 30.",
     ["Un coeficiente negativo indica que el modelo estima precios negativos", "Cada coeficiente se compara con la referencia, no con el otro grupo", VALIDA], 1,
     "La diferencia entre esos dos grupos es de 0.17, con un valor p de 0.66. Que dos coeficientes sean significativos no indica que difieran entre sí.", (e, d, c) => c.includes("\u22121.59") && c.includes("\u22121.76"));
+  revision("grafico-coeficientes", { dist: "m", tiendas: "una" },
+    "El coeficiente de la distancia es \u22120.0016 y el de 30 a 45 años de antigüedad es \u22121.76. Se concluye que la antigüedad se relaciona con el precio mucho más que la distancia.",
+    [VALIDA, "La distancia no es significativa, porque su coeficiente está cerca de 0", "Un metro más y otro grupo de antigüedad no son cambios equivalentes"], 2,
+    "Con la distancia por kilómetro, el coeficiente es \u22121.57, casi el mismo que el de 15 a 30 años. Lo que se puede comparar sin cambiar las unidades es la dirección de cada relación y su precisión.", (e, d, c) => c.includes("\u22120.0016") && d.filas[3].v.toFixed(2) === "-1.76");
   revision("interaccion", { datos: "libro", modelo: "interaccion", ref: 0 },
     "En el modelo con interacción, el coeficiente de la zona urbana es 0.31. Se concluye que, con el mismo ingreso, las personas de zonas urbanas están 0.31 puntos más satisfechas que las de zonas rurales.",
     [VALIDA, "Ese coeficiente es la diferencia cuando el ingreso es 0", "El 0.31 es la pendiente del ingreso en la zona urbana"], 1,
@@ -771,9 +831,15 @@
   pistas("capas-ggplot",
     ["labs() solo cambia los textos del gráfico.", null, "Así todos los puntos quedan del mismo color."],
     ["Resta los valores en dólares: de 1000 a 10\u00a0000 y de 3000 a 30\u00a0000.", null, "Activa y desactiva la escala. Cambia el lugar de los puntos, no los datos."]);
+  pistas("eleccion-grafico",
+    ["Mira las mismas variables con cajas y compara las medianas.", null, "Todos los valores están entre 39 y 83 años. Piensa cómo se llega a 2850."],
+    [null, "Los datos son de un solo año. Revisa si pueden mostrar el crecimiento de una economía.", "La esperanza de vida se mide en años y es numérica."]);
   pistas("centro-dispersion",
     [null, "La mediana solo cambia si cambia la persona que queda en el centro.", "Una de las dos depende de todos los valores y la otra, solo de la posición."],
     ["Cuenta cuántas personas ganan 2571 soles o más.", "La media se calcula con los ingresos. La desviación estándar se calcula después, a partir de ella.", null]);
+  pistas("division-n-1",
+    [null, "Compara la barra que divide entre n con la línea de la población.", "La media de la muestra es el punto más cercano a sus datos. Piensa si eso aumenta o reduce las distancias."],
+    [null, "Mira el promedio de las 20\u00a0000 muestras con cada división.", "Al dividir entre n, la varianza de esta muestra sería 27.9, más lejos de 100."]);
   pistas("percentiles",
     ["El percentil no cuenta respuestas correctas. Mira qué cambia en el gráfico al mover la línea.", null, "El percentil y el valor son dos números distintos. Compara las dos primeras cifras."],
     ["El dato más bajo está cerca de los demás. Mira el otro extremo.", "Mira dónde se concentran casi todos los puntos.", null]);
@@ -816,6 +882,9 @@
   pistas("funciones-probabilidad",
     [null, "En una variable continua, la probabilidad de un valor exacto es 0.", "Elige Probabilidad y una altura de 175\u00a0cm. Compara el resultado con 0.040."],
     ["Mira en el gráfico de qué lado de 168.26\u00a0cm queda el área de 25\u00a0%.", null, "El resultado está en centímetros. La probabilidad es el valor que recibe la función."]);
+  pistas("valor-z",
+    ["Un valor z de 1 indica una desviación estándar por encima de la media.", null, "Pon la nota igual a la media y cambia la desviación estándar."],
+    ["Compara los dos valores z, no solo las notas.", "El valor z pone las dos notas en una misma escala.", null]);
   pistas("limite-central",
     [null, "El error estándar se divide entre la raíz de <i>n</i>, no entre <i>n</i>.", "Con más casos, las medias varían menos de una muestra a otra."],
     ["Compara la forma de los dos gráficos: el de la población y el de las medias.", "Aumentar el tamaño de la muestra no cambia la forma de la población.", null]);
@@ -825,6 +894,9 @@
   pistas("valor-p",
     ["El valor p se calcula suponiendo que H\u2080 es cierta, así que no puede medir su probabilidad.", null, "El cálculo no se refiere a estudios futuros, sino a lo que ocurriría si H\u2080 fuera cierta."],
     ["Se rechaza H\u2080 cuando el valor p es bajo, no cuando es alto.", null, "Un resultado de 55\u00a0% también es compatible con otros porcentajes, como 52 o 58\u00a0%."]);
+  pistas("distribucion-t",
+    ["Compara el largo de los dos intervalos: el que usa z es más corto.", null, "Mira la cifra del porcentaje de muestras con acierto."],
+    ["Compara el valor t con 1.96 cuando hay 8 personas.", "Se puede calcular, con el valor t de 7 grados de libertad. Busca el error en el 1.96.", null]);
   pistas("intervalo-prueba",
     ["El valor 1.80 está entre 1.73 y 2.01. Un valor dentro del intervalo no se rechaza.", "El valor 2.00 está dentro del intervalo, aunque cerca de su límite.", null],
     ["El valor p dice qué tan compatible es la muestra con H\u2080. Compara además 1.87 con 2.00 en la escala de 1 a 4.", "Mira los límites del intervalo en el gráfico.", null]);
@@ -903,6 +975,9 @@
   pistas("variables-categoricas",
     ["El precio medio de ese grupo se obtiene al sumar el coeficiente al de la referencia.", null, "La comparación es con una sola categoría, la que se eligió como referencia."],
     ["Es una diferencia: el precio esperado de esos grupos es menor que el de la referencia, pero sigue siendo positivo.", null, "Cambia la referencia a 15 a 30 años y mira el intervalo de las viviendas de 30 a 45."]);
+  pistas("grafico-coeficientes",
+    ["El valor p depende del valor t. Cambia la unidad y mira la cifra del valor t.", null, "Cambia la distancia de 1 km a 1 m y compara el coeficiente."],
+    ["Cambia la distancia a 1 km y vuelve a comparar los dos coeficientes.", "Revisa en la lectura si su intervalo incluye el 0.", null]);
   pistas("interaccion",
     ["Para eso hace falta incluir la interacción entre el ingreso y la zona.", null, "Sería el resultado de un modelo que no incluye la zona."],
     ["Mueve el ingreso y mira si la diferencia se mantiene en 0.31.", null, "La pendiente urbana se obtiene al sumar el coeficiente del ingreso y el de la interacción: 0.40."]);

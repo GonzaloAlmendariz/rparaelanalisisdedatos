@@ -29,6 +29,8 @@ const PANEL = 326;
       vistas.forEach(([rotulo, cambios], i) => {
         const sim = Object.create(base), e = { ...base.estado, ...cambios };
         sim.compacto = true;
+        // Una simulación puede quitar de la imagen lo que no se leería en papel
+        sim.impresa = true;
         const d = sim.calcular(e), { alto, svg } = sim.dibujar(e, d, W);
         partes[0].push(`<p class="rotulo">${rotulo}</p>`);
         partes[1].push(`<div class="cifras">${sim.cifras(e, d).map(([n, v]) => `<span>${n}: <b>${v}</b></span>`).join("")}</div>`);

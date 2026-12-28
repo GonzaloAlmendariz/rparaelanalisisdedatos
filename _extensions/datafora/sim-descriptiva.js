@@ -403,7 +403,7 @@
         s += linea(sx(m), ys[k] - alto + 6, sx(m), ys[k], C.magenta, 2.4);
       });
       s += ys.map((y) => linea(sx(e.efecto), y - alto + 4, sx(e.efecto), y, C.tinta, 1.8, 'stroke-dasharray="5 4"')).join("") + texto(Math.max(70, Math.min(W - 80, sx(e.efecto))), 14, `Efecto de las tutorías: ${num(e.efecto, 1)}`, sx(e.efecto) < 90 ? "start" : "middle", 'font-weight="600"');
-      s += ejeX(sx, ys[1], W < 340 ? "Diferencia en cada estudio (puntos)" : "Diferencia entre los grupos en cada estudio (puntos)");
+      s += ejeX(sx, ys[1], W < 316 ? "Diferencia en cada estudio (puntos)" : "Diferencia entre los grupos en cada estudio (puntos)");
       return { alto: ys[1] + 48, svg: s };
     },
     leyenda: (e) => (e.ver === "mil" ? [[C.magenta, "Promedio de los 1000 estudios", "solid"], [C.tinta, "Efecto de las tutorías", "dashed"]] : [[C.ocre, "Lee a diario"], [C.azul, "No lee a diario"], [C.magenta, "Promedio del grupo", "solid"]]),
@@ -1716,15 +1716,17 @@
       const chico = this.compacto, guiado = av !== undefined, k = (i, v) => (guiado ? tramo(av, i, i + 0.8) : v ? 1 : 0);
       const [kEjes, kPuntos, kLog, kColor, kFac, kEti] = [k(1, e.ejes), k(2, e.ejes && e.puntos), k(3, e.log), k(4, e.color === "continente"), k(5, e.ejes && e.facetas), k(6, e.etiquetas)];
       // El código, con una fila por componente
-      const angosto = W < 660, filas = filasR(e, angosto), alto = chico ? 14 : 18, letra = W < 340 ? 9 : chico ? 10.5 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
+      const angosto = W < 660, filas = filasR(e, angosto), alto = chico ? 14 : 18, letra = W < 316 ? 9 : chico ? 10 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
       let s = "", y = 12;
-      filas.forEach(([nombre, si, codigo], i) => {
+      // En papel van solo los nombres, en dos columnas: el código está en el capítulo
+      if (this.impresa) filas.forEach(([nombre, si], i) => { s += texto(i > 3 ? 120 : 0, 12 + (i % 4) * 19, nombre, "start", `style="font-size:13px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.5}"`); });
+      else filas.forEach(([nombre, si, codigo], i) => {
         s += texto(0, y, nombre, "start", `style="font-size:${chico ? 11.5 : 13}px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.55}"`);
         s += capa(si ? (guiado ? sale[i] : 1) : 0, codigo.map((q, j) => `<text x="${xc}" y="${P(y + j * alto)}" class="df-mono" style="font-size:${letra}px;white-space:pre">${sinSignos(q)}${i < ultima && j === codigo.length - 1 ? " +" : ""}</text>`).join(""));
         y += alto * (si ? codigo.length : 1);
       });
       // El gráfico
-      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = 12 + alto * (angosto ? 10 : 8) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
+      const x0 = chico ? 24 : 30, x1 = W - 4, y0 = (this.impresa ? 88 : 12 + alto * (angosto ? 10 : 8)) + (chico ? 16 : 22), y1 = y0 + (chico ? 176 : 262), aire = chico ? 8 : 14, franja = chico ? 15 : 19, w = (x1 - x0 - 2 * aire) / 3, h = (y1 - y0 - aire - 2 * franja) / 2;
       const caja = (g) => { const c = g % 3, f = Math.floor(g / 3), b = y0 + franja + f * (h + franja + aire); return [x0 + c * (w + aire), x0 + c * (w + aire) + w, b, b + h]; };
       const VIDA = [35, 95], lineal = (v) => (v + 1500) / 53000, loga = (v) => (Math.log10(v) - Math.log10(200)) / (Math.log10(75000) - Math.log10(200)), parte = (v) => mezcla(lineal(v), loga(v), kLog);
       const enCaja = (b, x, v) => [b[0] + parte(x) * (b[1] - b[0]), b[3] - (v - VIDA[0]) / (VIDA[1] - VIDA[0]) * (b[3] - b[2])], todo = [x0, x1, y0, y1];
@@ -1776,6 +1778,170 @@
     pie: "Los datos son los de 2007 en datos/gapminder.csv. En R, el signo + une los componentes.",
   };
 
+  // Elección del gráfico ------------------------------------------------------------------------------------------
+  // Para cada par de variables y gráfico: qué tan adecuado es y por qué. Los que no se dibujan devuelven un error en ggplot2.
+  const ANIOS = D.vidaPorAnio.map((v, i) => [1952 + 5 * i, v]), GRAFICOS = { barras: "Barras", histograma: "Histograma", lineas: "Líneas", cajas: "Cajas", dispersion: "Dispersión" };
+  const FALTA_Y = (f) => `R devuelve un error: <code>${f}()</code> necesita una variable en cada eje y aquí hay una sola.`;
+  const PREGUNTAS = {
+    continente: { nombre: "Continente", tipo: "Una categórica", x: "continent", ejes: ["Continente", "Países"], graficos: {
+      barras: ["Adecuado", "Cada barra cuenta los países de un continente. Es un gráfico habitual para una variable categórica."],
+      histograma: ["Con error", "R devuelve un error: el histograma agrupa números en intervalos, y el continente es una categoría."],
+      lineas: ["Con error", FALTA_Y("geom_line")],
+      cajas: ["Inadecuado", "R reemplaza los continentes por los números 1 a 5 y calcula su mediana. Ese resultado depende del orden alfabético y no describe los datos."],
+      dispersion: ["Con error", FALTA_Y("geom_point")] } },
+    vida: { nombre: "Esperanza de vida", tipo: "Una numérica", x: "lifeExp", ejes: ["Esperanza de vida (años)", "Países"], graficos: {
+      barras: ["Inadecuado", "Hay una barra por cada valor distinto. Ningún país repite su esperanza de vida, así que las 142 barras miden 1."],
+      histograma: ["Adecuado", "Cada barra cuenta los países de un intervalo de 5 años. Se ve la forma de la distribución: la mayor parte de los países está entre 70 y 85 años."],
+      lineas: ["Con error", FALTA_Y("geom_line")],
+      cajas: ["Posible", "La caja resume la mediana y los cuartiles. En ella no se ve cuántos países hay en cada intervalo, como en el histograma."],
+      dispersion: ["Con error", FALTA_Y("geom_point")] } },
+    tiempo: { nombre: "Esperanza de vida promedio de cada año", tipo: "Numérica en el tiempo", x: "year", y: "lifeExp", ejes: ["Año", "Esperanza de vida promedio (años)"], graficos: {
+      barras: ["Posible", "Las barras empiezan en 0 y permiten comparar los años. El cambio entre un año y otro se distingue mejor con una línea."],
+      histograma: ["Con error", "R devuelve un error: el histograma usa una sola variable, porque la altura de las barras es el conteo."],
+      lineas: ["Adecuado", "La línea une en orden los valores de una misma serie. Su inclinación indica en qué años el aumento fue más rápido."],
+      cajas: ["Inadecuado", "La caja reúne los 12 años y pierde su orden. No se ve si la esperanza de vida aumentó o disminuyó."],
+      dispersion: ["Posible", "Se ven los 12 valores y su orden. La línea ayuda a seguirlos como una sola serie."] } },
+    grupos: { nombre: "Esperanza de vida y continente", tipo: "Numérica y categórica", x: "continent", y: "lifeExp", ejes: ["Continente", "Esperanza de vida (años)"], graficos: {
+      barras: ["Inadecuado", "<code>geom_col()</code> suma los valores de cada continente. La barra de África llega a 2850 porque reúne 52 países, aunque sea el continente con la esperanza de vida más baja."],
+      histograma: ["Con error", "R devuelve un error: el histograma usa una sola variable. Con <code>facet_wrap()</code> se puede hacer uno por continente."],
+      lineas: ["Inadecuado", "La línea une países distintos de un mismo continente. Solo se distinguen el valor más bajo y el más alto."],
+      cajas: ["Adecuado", "Cada caja resume un continente, y todas usan el mismo eje. Se pueden comparar sus medianas y su dispersión."],
+      dispersion: ["Posible", "Hay un punto por país, pero muchos se superponen. <code>geom_jitter()</code> los separa un poco."] } },
+    dos: { nombre: "PIB per cápita y esperanza de vida", tipo: "Dos numéricas", x: "gdpPercap", y: "lifeExp", ejes: ["PIB per cápita (dólares)", "Esperanza de vida (años)"], graficos: {
+      barras: ["Inadecuado", "Hay una barra por país y muchas se superponen. La relación entre las dos variables se distingue con dificultad."],
+      histograma: ["Con error", "R devuelve un error: el histograma usa una sola variable. Se puede hacer uno para el PIB y otro para la esperanza de vida."],
+      lineas: ["Inadecuado", "La línea une países distintos según su PIB. Las subidas y bajadas son diferencias entre un país y el siguiente."],
+      cajas: ["Inadecuado", "La caja resume solo la esperanza de vida. El PIB está en el eje, pero no se usa."],
+      dispersion: ["Adecuado", "Cada punto es un país. Se ve que la esperanza de vida aumenta con el PIB, y que el aumento es más rápido entre los países con un PIB bajo."] } },
+  };
+  const GEOM = (p, g) => ({ barras: PREGUNTAS[p].y ? "geom_col()" : "geom_bar()", histograma: "geom_histogram(binwidth = 5, boundary = 0)", lineas: "geom_line()", cajas: "geom_boxplot()", dispersion: "geom_point()" })[g];
+  const AES = (p) => { const q = PREGUNTAS[p]; return `aes(x = ${q.x}${q.y ? `, y = ${q.y}` : ""})`; };
+  const RECUENTO = [0, 1, 2, 3, 4].map((g) => PAISES_GG.filter((q) => q[2] === g).length), SUMAS = [0, 1, 2, 3, 4].map((g) => PAISES_GG.reduce((s, q) => s + (q[2] === g ? q[1] : 0), 0));
+  // Intervalos de 5 años que incluyen su límite superior, como en geom_histogram()
+  const INTERVALOS = Array.from({ length: 10 }, (_, i) => D.vida.filter((v) => v > 35 + 5 * i && v <= 40 + 5 * i).length);
+  const cajaDe = (v) => {
+    const o = v.slice().sort((a, b) => a - b), [q1, m, q3] = [0.25, 0.5, 0.75].map((p) => E.cuantil(o, p)), l = 1.5 * (q3 - q1), dentro = o.filter((x) => x >= q1 - l && x <= q3 + l);
+    return { q1, m, q3, a: dentro[0], b: dentro[dentro.length - 1], fuera: o.filter((x) => x < q1 - l || x > q3 + l) };
+  };
+  SIMS["eleccion-grafico"] = {
+    estado: { ver: "continente", grafico: "barras" },
+    miniatura: { ver: "grupos", grafico: "cajas" },
+    controles: [
+      { tipo: "lista", k: "ver", nombre: "Variables", grupos: [["Una variable", ["continente", "vida"].map((k) => [k, PREGUNTAS[k].nombre])], ["Dos variables", ["tiempo", "grupos", "dos"].map((k) => [k, PREGUNTAS[k].nombre])]] },
+      { tipo: "lista", k: "grafico", nombre: "Gráfico", grupos: [[null, Object.entries(GRAFICOS)]] },
+    ],
+    calcular(e) {
+      const [nivel, motivo] = PREGUNTAS[e.ver].graficos[e.grafico];
+      return { nivel, motivo, filas: e.ver === "tiempo" ? 12 : 142, recuento: RECUENTO, sumas: SUMAS, intervalos: INTERVALOS, cajas: [0, 1, 2, 3, 4].map((g) => cajaDe(PAISES_GG.filter((q) => q[2] === g).map((q) => q[1]))), caja: cajaDe(e.ver === "tiempo" ? ANIOS.map((q) => q[1]) : D.vida) };
+    },
+    preparar(e, av) { const [ver, grafico] = [["continente", "barras"], ["vida", "histograma"], ["tiempo", "lineas"], ["grupos", "cajas"], ["dos", "dispersion"], ["grupos", "barras"]][Math.max(0, Math.min(5, Math.ceil(av) - 1))]; return { ...e, ver, grafico }; },
+    pasos: [
+      { titulo: "Una variable categórica", texto: "El continente es una categoría. Las barras cuentan cuántos países hay en cada una." },
+      { titulo: "Una variable numérica", texto: "La esperanza de vida es un número. El histograma cuenta los países en intervalos de 5 años y muestra la forma de la distribución." },
+      { titulo: "Una variable en el tiempo", texto: "Hay un promedio por año, de 1952 a 2007. La línea une los valores en orden y muestra cómo cambian." },
+      { titulo: "Una numérica en varios grupos", texto: "Para comparar la esperanza de vida entre continentes, cada caja resume los países de uno de ellos." },
+      { titulo: "Dos variables numéricas", texto: "Cada punto es un país. La dispersión muestra si la esperanza de vida cambia con el PIB per cápita y qué forma tiene esa relación." },
+      { titulo: "Un gráfico que no responde la pregunta", texto: (e, d) => `Con las mismas variables que las cajas, estas barras suman la esperanza de vida de los países. África llega a ${num(d.sumas[0])} porque tiene 52. R lo dibuja sin ningún aviso.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, q = PREGUNTAS[e.ver], g = e.grafico, sin = d.nivel === "Con error", t = guiado ? tramo(av % 1 || 1, 0, 0.7) : 1;
+      const letra = chico ? 12 : 13.5, y0 = chico ? 62 : 76, y1 = y0 + (chico ? 170 : 250), x0 = chico ? 42 : 44, x1 = W - 8;
+      let s = [`${AES(e.ver)} +`, GEOM(e.ver, g).replace("(binwidth = 5, boundary = 0)", "(binwidth = 5)")].map((c, i) => `<text x="0" y="${P(12 + i * (chico ? 17 : 20))}" class="df-mono" style="font-size:${letra}px;white-space:pre">${c}</text>`).join("");
+      const cat = e.ver === "continente" || e.ver === "grupos", suma = e.ver === "grupos" && g === "barras", lista = (a, b, paso) => Array.from({ length: Math.round((b - a) / paso) + 1 }, (_, i) => a + i * paso);
+      const acostada = e.ver === "vida" && g === "cajas" || e.ver === "continente" && g === "cajas";
+      const rx = cat ? [-0.6, 4.6] : e.ver === "vida" ? [35, 85] : e.ver === "tiempo" ? [1949, 2010] : [-1500, 51500];
+      const [ry, my] = acostada ? [[-1, 1], []] : e.ver === "continente" ? [[0, 56], lista(0, 50, chico ? 25 : 10)] : e.ver === "vida" ? (g === "barras" ? [[0, 1.12], [0, 1]] : [[0, 42], lista(0, 40, 10)]) : suma ? [[0, 3200], lista(0, 2000, 1000)] : g === "barras" ? [[0, 90], lista(0, 80, 20)] : e.ver === "tiempo" ? [[47, 72], [50, 60, 70]] : [[37, 85], [40, 60, 80]];
+      const sx = escala(...rx, x0, x1), sy = escala(...ry, y1, y0), mx = e.ver === "vida" ? lista(40, 80, 10) : e.ver === "tiempo" ? lista(1952, 2002, chico ? 25 : 10) : [0, 20000, 40000], ancho = (sx(1) - sx(0)) * 0.72;
+      // Ejes
+      s += capa(sin ? 0.35 : 1, (sin ? [] : my).map((v) => linea(x0, sy(v), x1, sy(v), C.suave) + texto(x0 - 6, sy(v) + 4, num(v), "end")).join("") + linea(x0, y1, x1, y1, C.tinta, 1));
+      s += capa(1, cat ? NOMBRE_GG.map((n, i) => texto(sx(i), y1 + 17, n, "middle")).join("") : mx.map((v) => texto(sx(v), y1 + 17, e.ver === "tiempo" ? String(v) : num(v), "middle")).join(""));
+      s += texto((x0 + x1) / 2, y1 + (chico ? 35 : 38), q.ejes[0], "middle", 'class="df-eje"') + capa(sin || acostada ? 0 : 1, texto(0, y0 - 10, suma ? "Suma de la esperanza de vida (años)" : q.ejes[1], "start", 'class="df-eje"'));
+      // Un grupo por tipo de gráfico, siempre en el mismo orden
+      const va = (k) => (!sin && g === k ? 1 : 0), azul = C.azul;
+      const alto = (v) => mezcla(y1, sy(v), t), columna = (x, v, w, extra = 'rx="2"') => barra(x - w / 2, alto(v), w, y1 - alto(v), azul, extra);
+      const barras = () => (cat ? (suma ? d.sumas : d.recuento).map((v, i) => columna(sx(i), v, ancho) + texto(sx(i), alto(v) - 6, num(v), "middle", 'font-weight="600"')).join("") : e.ver === "tiempo" ? ANIOS.map(([a, v]) => columna(sx(a), v, (sx(5) - sx(0)) * 0.72)).join("") : trazos((e.ver === "vida" ? D.vida.map((v) => [v, 1]) : PAISES_GG).map(([a, b]) => `M${P(sx(a))} ${P(y1)}V${P(alto(b))}`).join(""), azul, e.ver === "vida" ? 1.4 : chico ? 2 : 3, e.ver === "vida" ? 0.9 : 0.45));
+      s += capa(va("barras"), va("barras") ? barras() : "");
+      s += capa(va("histograma"), va("histograma") ? d.intervalos.map((v, i) => barra(sx(35 + 5 * i) + 0.8, alto(v), sx(5) - sx(0) - 1.6, y1 - alto(v), azul, 'rx="2"')).join("") : "");
+      const orden = e.ver === "grupos" ? [] : (e.ver === "tiempo" ? ANIOS : PAISES_GG.slice().sort((a, b) => a[0] - b[0]));
+      const hasta = Math.max(2, Math.round(orden.length * t));
+      s += capa(va("lineas"), !va("lineas") ? "" : e.ver === "grupos" ? d.cajas.map((c, i) => linea(sx(i), sy(Math.min(c.a, ...c.fuera)), sx(i), sy(Math.max(c.b, ...c.fuera)), azul, 2.4)).join("") : camino(orden.slice(0, hasta).map((p) => [sx(p[0]), sy(p[1])]), azul, e.ver === "tiempo" ? 3 : 1.6));
+      const vertical = (c, x, w) => linea(x, sy(c.a), x, sy(c.q1), C.tinta, 1.4) + linea(x, sy(c.q3), x, sy(c.b), C.tinta, 1.4) + barra(x - w / 2, sy(c.q3), w, sy(c.q1) - sy(c.q3), "#d5dafa", `rx="3" stroke="${C.tinta}" stroke-width="1.4"`) + linea(x - w / 2, sy(c.m), x + w / 2, sy(c.m), C.tinta, 3) + c.fuera.map((v) => punto(x, sy(v), 3, C.tinta)).join("");
+      const horizontal = (c, y, h) => linea(sx(c.a), y, sx(c.q1), y, C.tinta, 1.4) + linea(sx(c.q3), y, sx(c.b), y, C.tinta, 1.4) + barra(sx(c.q1), y - h / 2, sx(c.q3) - sx(c.q1), h, "#d5dafa", `rx="3" stroke="${C.tinta}" stroke-width="1.4"`) + linea(sx(c.m), y - h / 2, sx(c.m), y + h / 2, C.tinta, 3);
+      s += capa(va("cajas") * t, !va("cajas") ? "" : acostada ? horizontal(cat ? cajaDe(PAISES_GG.map((p) => p[2])) : d.caja, (y0 + y1) / 2, chico ? 70 : 100) : e.ver === "grupos" ? d.cajas.map((c, i) => vertical(c, sx(i), ancho)).join("") : vertical(d.caja, (x0 + x1) / 2, (x1 - x0) * 0.6));
+      const puntos = e.ver === "tiempo" ? ANIOS : e.ver === "grupos" ? PAISES_GG.map((p) => [p[2], p[1]]) : PAISES_GG;
+      s += capa(va("dispersion") * t, va("dispersion") ? trazos(puntos.map((p) => `M${P(sx(p[0]))} ${P(sy(p[1]))}h0.01`).join(""), azul, (chico ? 6 : 8) + (e.ver === "tiempo" ? 2 : 0), e.ver === "tiempo" ? 1 : 0.6) : "");
+      s += capa(sin ? 1 : 0, texto((x0 + x1) / 2, (y0 + y1) / 2 - 4, "R devuelve un error", "middle", `font-weight="600" style="font-size:${chico ? 15 : 18}px"`) + texto((x0 + x1) / 2, (y0 + y1) / 2 + 18, "y no dibuja el gráfico", "middle"));
+      if (!guiado && !chico && suma) s += apunte("suma de 52 países", [sx(0.75), sy(2790)], [sx(0.4), sy(2650)], { curva: -0.15 });
+      return { alto: y1 + (chico ? 42 : 46), svg: s };
+    },
+    leyenda: () => [],
+    cifras: (e, d) => [["Variables", PREGUNTAS[e.ver].tipo], ["Gráfico", d.nivel, d.nivel === "Adecuado" ? C.verde : d.nivel === "Posible" ? C.ocre : C.magenta], ["Filas", num(d.filas)]],
+    lectura: (e, d) => d.motivo,
+    codigo(e) {
+      const q = PREGUNTAS[e.ver], sin = q.graficos[e.grafico][0] === "Con error", datos = e.ver === "tiempo" ? 'promedios = read_csv("datos/gapminder.csv") %>%\n  group_by(year) %>%\n  summarise(lifeExp = mean(lifeExp))' : 'paises = read_csv("datos/gapminder.csv") %>%\n  filter(year == 2007)';
+      const grafico = `ggplot(${e.ver === "tiempo" ? "promedios" : "paises"}, ${AES(e.ver)}) +\n  ${GEOM(e.ver, e.grafico)}`;
+      return `${datos}\n\n${sin ? `# Este gráfico devuelve un error\n${grafico.split("\n").map((l) => `# ${l}`).join("\n")}` : grafico}`;
+    },
+    pie: "Los datos son los de datos/gapminder.csv: 142 países en 2007 y, para la serie, el promedio de los países en cada año.",
+  };
+
+  // División entre n - 1 -------------------------------------------------------------------------------------------
+  // Alturas de una población normal con media 170 y desviación estándar 10, como en el capítulo 5: su varianza es 100
+  const VARIAS = 20000, sumaDe = (v, c) => v.reduce((s, x) => s + (x - c) ** 2, 0);
+  SIMS["division-n-1"] = {
+    estado: { n: 4, semilla: 1 },
+    controles: [
+      { tipo: "rango", k: "n", grupo: "Muestra", nombre: "Personas (<i>n</i>)", min: 2, max: 40, paso: 1, fmt: (v) => num(v) },
+      { tipo: "acciones", ops: [["Tomar otra muestra", (e) => { e.semilla++; }]] },
+    ],
+    promedio(n) {
+      this.memoria = this.memoria || new Map();
+      if (!this.memoria.has(n)) {
+        const u = E.azar(n * 15485863 + 11); let total = 0;
+        for (let i = 0; i < VARIAS; i++) { let s = 0, c = 0; for (let j = 0; j < n; j++) { const x = 10 * E.rnorm(u); s += x; c += x * x; } total += c - s * s / n; }
+        this.memoria.set(n, total / VARIAS);
+      }
+      return this.memoria.get(n);
+    },
+    calcular(e) {
+      const u = E.azar(e.semilla * 86028121 + 17), v = Array.from({ length: e.n }, () => Math.max(141, Math.min(199, 170 + 10 * E.rnorm(u)))), m = E.media(v), propia = sumaDe(v, m), real = sumaDe(v, 170), media = this.promedio(e.n);
+      return { v, m, propia, real, conN: propia / e.n, conN1: propia / (e.n - 1), promN: media / e.n, promN1: media / (e.n - 1) };
+    },
+    preparar: (e, av) => ({ ...e, n: av <= 4 ? 4 : Math.round(mezcla(4, 30, tramo(av, 4, 4.9))) }),
+    pasos: [
+      { titulo: "La media de la muestra", texto: (e, d) => `La media de la población es 170 cm. Estas ${e.n} personas tienen una media de ${num(d.m, 1)}, y las distancias se miden desde ella.` },
+      { titulo: "Las distancias", texto: (e, d) => `La media de la muestra es el punto más cercano a sus propios datos. La suma de las distancias al cuadrado es ${num(d.propia)}. Medida desde 170, sería ${num(d.real)}.` },
+      { titulo: "División entre <i>n</i>", texto: (e, d) => `En la población, la varianza es 100. Con muchas muestras de ${e.n} personas, el promedio de las varianzas divididas entre <i>n</i> es ${num(d.promN, 1)}. Queda por debajo.` },
+      { titulo: "División entre <i>n</i> \u2212 1", texto: (e, d) => `Al dividir entre ${e.n - 1} en lugar de ${e.n}, el promedio es ${num(d.promN1, 1)}. La diferencia con la varianza de la población casi desaparece.` },
+      { titulo: "Una muestra más grande", texto: (e, d) => `Con ${e.n} personas, los dos promedios son parecidos: ${num(d.promN, 1)} y ${num(d.promN1, 1)}. La división importa sobre todo en muestras pequeñas.` },
+    ],
+    dibujar(e, d, W, av) {
+      const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = 10, x1 = W - 10, sx = escala(140, 200, x0, x1);
+      const y0 = chico ? 44 : 50, alto = chico ? 96 : 130, y1 = y0 + alto, r = Math.max(2.6, Math.min(chico ? 5 : 6.5, alto / e.n / 1.6)), xm = sx(d.m), xp = sx(170);
+      let s = "";
+      d.v.forEach((v, i) => { const y = y0 + (i + 0.5) * alto / e.n; s += capa(p(0.5, 1), linea(xm, y, mezcla(xm, sx(v), p(0.5, 1)), y, C.verde, Math.max(1.2, Math.min(3, r / 2)))); });
+      d.v.forEach((v, i) => { s += punto(sx(v), y0 + (i + 0.5) * alto / e.n, r, C.azul); });
+      const izq = d.m <= 170;
+      s += linea(xp, y0 - 14, xp, y1, C.tinta, 1.6, 'stroke-dasharray="5 4"') + linea(xm, y0 - 14, xm, y1, C.verde, 2.6);
+      s += texto(xp + (izq ? 4 : -4), y0 - 21, "Población: 170", izq ? "start" : "end", 'font-weight="600"') + texto(xm + (izq ? -4 : 4), y0 - 21, `Muestra: ${num(d.m, 1)}`, izq ? "end" : "start", 'font-weight="600"');
+      s += ejeX(sx, y1, "Altura (cm)", { lista: chico ? [150, 170, 190] : [150, 160, 170, 180, 190] });
+      // Promedio de las varianzas de muchas muestras
+      const by = y1 + (chico ? 78 : 88), cada = chico ? 42 : 46, sb = escala(0, 125, x0, x1), h = chico ? 14 : 17, yb = by + 2 * cada - 8;
+      s += capa(p(2, 2.4), texto(0, by - (chico ? 18 : 20), chico ? "Promedio de 20\u00a0000 varianzas" : "Promedio de las varianzas de 20\u00a0000 muestras", "start", 'class="df-eje"'));
+      [["Entre <tspan font-style=\"italic\">n</tspan>", d.promN, C.gris, p(2, 2.9)], ["Entre <tspan font-style=\"italic\">n</tspan> \u2212 1", d.promN1, C.magenta, p(3, 3.9)]].forEach(([n, v, c, t], i) => {
+        const y = by + i * cada; s += capa(t, texto(0, y + 4, `${n}: ${num(v, 1)}`, "start", 'font-weight="600"') + barra(x0, y + 11, (sb(v) - x0) * t, h, c, 'rx="3"'));
+      });
+      s += capa(p(2, 2.4), linea(sb(100), by, sb(100), yb, C.tinta, 1.6, 'stroke-dasharray="5 4"') + texto(sb(100), yb + 17, chico ? "Población: 100" : "Varianza de la población: 100", "middle", 'font-weight="600"'));
+      if (av === undefined && W > 600 && e.n < 7) s += apunte("falta esta parte", [sb(103), by + 8], [sb((d.promN + 100) / 2), by + 11 + h / 2], { curva: 0.2 });
+      return { alto: yb + 26, svg: s };
+    },
+    leyenda: () => [[C.verde, "Distancia a la media de la muestra", "solid"], [C.tinta, "Población", "dashed"]],
+    cifras: (e, d) => [["Varianza con <i>n</i>", num(d.conN, 1), C.gris], ["Varianza con <i>n</i>\u00a0\u2212\u00a01", num(d.conN1, 1), C.magenta], ["Desviación estándar", num(Math.sqrt(d.conN1), 1)]],
+    lectura: (e, d) => `En esta muestra, la suma de las distancias al cuadrado es ${num(d.propia)} desde su propia media y ${num(d.real)} desde la media de la población. La primera nunca es mayor, y por eso dividir entre <i>n</i> da en promedio una varianza menor que la real: ${num(d.promN, 1)} en lugar de 100.`,
+    codigo: (e) => `# Muchas muestras de una población con varianza 100\nn = ${e.n}\nvarianzas = replicate(20000, {\n  alturas = rnorm(n, mean = 170, sd = 10)\n  suma = sum((alturas - mean(alturas))^2)\n  c(con_n = suma / n, con_n_menos_1 = suma / (n - 1))\n})\nrowMeans(varianzas)\n\n# var() y sd() dividen entre n - 1\nalturas = rnorm(n, mean = 170, sd = 10)\nvar(alturas)\nsum((alturas - mean(alturas))^2) / (n - 1)`,
+    pie: "Las alturas son simuladas, de una población con media de 170 cm y desviación estándar de 10 cm.",
+  };
+
   // Puntos porcentuales y cambio relativo -------------------------------------------------------------------------
   const MIL = 1000, pctCorto = (v) => pct(v / 100, Math.abs(v - Math.round(v)) < 1e-6 ? 0 : 1), relativoCorto = (v) => pctCorto(Math.round(1000 * v) / 10), corto = (v) => num(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1);
   SIMS["cambio-porcentual"] = {
@@ -1793,9 +1959,9 @@
     preparar: (e, av) => { const k = tramo(av, 4, 4.6); return { a: mezcla(4, 6, k), b: mezcla(6, 4, k) }; },
     pasos: [
       { titulo: "Dos porcentajes", texto: "El desempleo de un distrito pasa de 4\u00a0% a 6\u00a0%. Las dos barras se leen en la misma escala, de 0 a 100\u00a0%." },
-      { titulo: "Los puntos porcentuales", texto: "La resta de los dos porcentajes es 2. Se expresa en puntos porcentuales, porque los dos se calculan sobre el mismo total." },
+      { titulo: "Los puntos porcentuales", texto: "La resta de los dos porcentajes es 2. Se expresa en puntos porcentuales, porque es la resta de dos porcentajes." },
       { titulo: "El cambio relativo", texto: "Aquí la diferencia se divide entre el valor inicial. Como 2 es la mitad de 4, el desempleo aumentó un 50\u00a0%." },
-      { titulo: "Las personas", texto: "De cada 1000 personas que trabajan o buscan empleo, antes 40 estaban desempleadas y ahora 60. Son 20 más." },
+      { titulo: "Las personas", texto: "De cada 1000 personas que trabajan o buscan empleo, antes 40 estaban desempleadas y ahora 60. Son 20 más por cada 1000." },
       { titulo: "El cambio inverso", texto: "De 6\u00a0% a 4\u00a0% también hay 2 puntos, pero la disminución es de 33.3\u00a0%. El valor inicial es otro y el cambio relativo se calcula sobre él." },
     ],
     dibujar(e, d, W, av) {

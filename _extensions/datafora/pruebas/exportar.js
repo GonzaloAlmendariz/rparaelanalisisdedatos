@@ -143,6 +143,12 @@ for (const [modelo, x] of [["simple", ""], ["control", "x + n_convenience + "]])
   d.filas.forEach((f, i) => { const k = `nrow(coef(summary(m))) - ${1 - i}`; probar(`${m}coef(summary(m))[${k}, 1]`, f.v); probar(`${m}coef(summary(m))[${k}, 2]`, f.ee); probar(`${m}coef(summary(m))[${k}, 4]`, f.p); probar(`${m}confint(m)[${k}, 1]`, f.desde); });
   probar(`${m}summary(m)$adj.r.squared`, d.m.r2);
 }
+// Gráfico de coeficientes: el mismo modelo con otras unidades
+for (const [dist, x] of [["m", "x"], ["hm", "I(x / 100)"], ["km", "I(x / 1000)"], ["de", "scale(x)"]]) for (const [tiendas, z] of [["una", "n_convenience"], ["cinco", "I(n_convenience / 5)"], ["de", "scale(n_convenience)"]]) {
+  const d = calcular("grafico-coeficientes", { dist, tiendas });
+  const m = `h = read.csv("datos/taiwan_casas.csv"); h$x = round(h$dist_to_mrt_m, 1); h$y = round(h$price_twd_msq, 2); m = lm(y ~ ${x} + ${z} + house_age_years, h); `;
+  d.filas.forEach((f, i) => { if (i > 1 && dist !== "m") return; probar(`${m}coef(m)[${i + 2}]`, f.v); probar(`${m}coef(summary(m))[${i + 2}, 3]`, f.t); probar(`${m}confint(m)[${i + 2}, 1]`, f.desde); probar(`${m}confint(m)[${i + 2}, 2]`, f.hasta); });
+}
 // Asimetría y curtosis, con y sin un caso agregado
 for (const [datos, x] of [["vida", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$lifeExp'], ["pib", 'subset(read.csv("datos/gapminder.csv"), year == 2007)$gdpPercap'], ["exponencial", "qexp(ppoints(1000))"], ["colas", "qt(ppoints(1000), 5)"], ["dos", "c(qnorm(ppoints(500), -2), qnorm(ppoints(500), 2))"]]) for (const extra of [0, -5]) {
   const d = calcular("forma-distribucion", { datos, extra, medida: "asimetria" });
@@ -300,6 +306,33 @@ for (const log of [false, true]) {
 for (const [a, b] of [[4, 6], [97, 24.2], [6, 4], [12.3, 45.6]]) {
   const d = calcular("cambio-porcentual", { a, b });
   probar(`${b} - ${a}`, d.puntos); probar(`(${b} - ${a}) / ${a}`, d.relativo); probar(`round((${b} - ${a}) * 10)`, d.personas);
+}
+// Elección del gráfico: conteos, sumas, intervalos y cajas como los calcula ggplot2
+{
+  const d = calcular("eleccion-grafico", {}), h = 'h = subset(read.csv("datos/gapminder.csv"), year == 2007); ';
+  ["Africa", "Americas", "Asia", "Europe", "Oceania"].forEach((c, i) => {
+    const v = `${h}v = h$lifeExp[h$continent == "${c}"]; `, b = d.cajas[i];
+    probar(`${v}length(v)`, d.recuento[i]); probar(`${v}sum(v)`, d.sumas[i]); probar(`${v}median(v)`, b.m); probar(`${v}unname(quantile(v, 0.25))`, b.q1); probar(`${v}unname(quantile(v, 0.75))`, b.q3);
+    probar(`${v}l = 1.5 * IQR(v); min(v[v >= quantile(v, 0.25) - l])`, b.a); probar(`${v}l = 1.5 * IQR(v); max(v[v <= quantile(v, 0.75) + l])`, b.b);
+  });
+  d.intervalos.forEach((n, i) => probar(`${h}hist(h$lifeExp, breaks = seq(35, 85, 5), plot = FALSE)$counts[${i + 1}]`, n));
+  global.DataforaDatos.vidaPorAnio.forEach((v, i) => probar(`g = read.csv("datos/gapminder.csv"); round(mean(g$lifeExp[g$year == ${1952 + 5 * i}]), 5)`, v));
+}
+// Distribución t: valores críticos y cobertura del intervalo con z
+for (const n of [4, 5, 8, 20, 60]) for (const conf of [0.9, 0.95, 0.99]) {
+  const d = calcular("distribucion-t", { n, conf }), q = 1 - (1 - conf) / 2;
+  probar(`qt(${q}, ${n - 1})`, d.t); probar(`qnorm(${q})`, d.z); probar(`2 * pt(qnorm(${q}), ${n - 1}) - 1`, d.cubre);
+}
+// División entre n - 1: las dos varianzas de cada muestra. El promedio de muchas se compara con el valor exacto, con margen por el azar.
+for (const n of [2, 4, 10, 40]) for (const semilla of [1, 7]) {
+  const d = calcular("division-n-1", { n, semilla }), x = `x = c(${d.v}); `;
+  probar(`${x}var(x)`, d.conN1); probar(`${x}mean((x - mean(x))^2)`, d.conN); probar(`${x}sum((x - 170)^2)`, d.real);
+  if (Math.abs(d.promN1 - 100) > 2.5) throw new Error(`división entre n - 1: promedio ${d.promN1} con ${n} personas`);
+}
+// Valores z
+for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
+  const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);
+  probar(`(${e.a} - ${e.ma}) / ${e.sa}`, d.q[0].z); probar(`pnorm(${e.a}, ${e.ma}, ${e.sa})`, d.q[0].p); probar(`pnorm(${e.b}, ${e.mb}, ${e.sb})`, d.q[1].p);
 }
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
