@@ -537,4 +537,80 @@
     },
     pie: "El cálculo supone que las personas se eligen al azar. Una muestra más grande no corrige una selección sesgada.",
   };
+
+  // Supuesto de normalidad ----------------------------------------------------------------------
+  // Proporción de 20 000 muestras en que Shapiro-Wilk rechaza y en que el intervalo de 95 % incluye la media (pruebas/normalidad.R)
+  const CASOS = [10, 15, 20, 30, 50, 100, 200, 500], MEDIA_VIAJE = 45, TOPE_VIAJE = 150;
+  const MUESTREO = {
+    normal: { nombre: "simétrica", f: (x) => E.dnorm(x, 45, 12), valor: (u) => 45 + 12 * E.rnorm(u), r: (n) => `rnorm(${n}, mean = 45, sd = 12)`,
+      tabla: [[0.050, 0.950], [0.049, 0.952], [0.053, 0.950], [0.049, 0.951], [0.050, 0.949], [0.052, 0.950], [0.051, 0.952], [0.052, 0.949]] },
+    leve: { nombre: "asimétrica", f: (x) => (x <= 0 ? 0 : (x / 11.25) ** 3 * Math.exp(-x / 11.25) / 67.5), valor: (u) => -11.25 * Math.log((1 - u()) * (1 - u()) * (1 - u()) * (1 - u())), r: (n) => `rgamma(${n}, shape = 4, scale = 11.25)`,
+      tabla: [[0.136, 0.936], [0.211, 0.940], [0.291, 0.942], [0.446, 0.941], [0.693, 0.946], [0.957, 0.951], [1.000, 0.947], [1.000, 0.948]] },
+    mucha: { nombre: "muy asimétrica", f: (x) => (x <= 0 ? 0 : E.dnorm(Math.log(x), Math.log(45) - 0.5, 1) / x), valor: (u) => Math.exp(Math.log(45) - 0.5 + E.rnorm(u)), r: (n) => `rlnorm(${n}, meanlog = log(45) - 0.5, sdlog = 1)`,
+      tabla: [[0.608, 0.833], [0.826, 0.857], [0.934, 0.868], [0.992, 0.885], [1.000, 0.899], [1.000, 0.917], [1.000, 0.927], [1.000, 0.937]] },
+  };
+  const entero = (p) => (p >= 0.995 ? "> 99\u00a0%" : pct(p, 0));
+
+  SIMS.normalidad = {
+    estado: { forma: "mucha", i: 0, semilla: 79 },
+    controles: [
+      { tipo: "opciones", k: "forma", grupo: "Población", nombre: "Forma de la distribución", ops: [["normal", "Normal"], ["leve", "Asimétrica"], ["mucha", "Muy asimétrica"]] },
+      { tipo: "rango", k: "i", grupo: "Muestra", nombre: "Número de casos", min: 0, max: CASOS.length - 1, paso: 1, fmt: (v) => num(CASOS[Math.round(v)]) },
+      { tipo: "acciones", nombre: "Selección al azar", ops: [["Extraer otra muestra", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      const clave = `${e.forma}|${e.semilla}`, m = MUESTREO[e.forma], i = Math.round(e.i), n = CASOS[i];
+      if (!this.memoria || this.memoria.clave !== clave) { const u = E.azar(e.semilla * 7368787 + 41); this.memoria = { clave, v: Array.from({ length: 500 }, () => m.valor(u)) }; }
+      const v = this.memoria.v.slice(0, n), media = E.media(v), de = E.desviacion(v), medio = E.qt(0.975, n - 1) * de / Math.sqrt(n), [rechaza, incluye] = m.tabla[i];
+      return { v, n, i, media, de, bajo: media - medio, alto: media + medio, ...E.shapiro(v), rechaza, incluye, tabla: m.tabla };
+    },
+    preparar: (e, av) => ({ forma: av > 5 ? "leve" : "mucha", semilla: 79, i: av <= 4 ? 0 : av <= 5 ? Math.round(mezcla(0, 7, tramo(av, 4, 4.9))) : 5 }),
+    pasos: [
+      { titulo: "La población", texto: `La mayoría de los viajes al trabajo son cortos y unos pocos son muy largos. La distribución es muy asimétrica y su media es ${MEDIA_VIAJE} minutos. En un estudio real no se conoce.` },
+      { titulo: "Una muestra de 10", texto: (e, d) => `En estas 10 personas la media es ${num(d.media, 1)} minutos. El intervalo de 95\u00a0%, calculado con la prueba t, va de ${num(d.bajo, 1)} a ${num(d.alto, 1)} y no incluye la media de la población, porque ningún viaje largo entró en la muestra.` },
+      { titulo: "La prueba de Shapiro-Wilk", texto: (e, d) => `El valor p es ${valorP(d.p)}, así que ${d.p < 0.05 ? "se rechaza la normalidad" : "no se rechaza la normalidad, aunque la población es muy asimétrica. Con 10 casos la prueba tiene poca información"}.` },
+      { titulo: "Muchas muestras de 10", texto: (e, d) => `La prueba rechaza la normalidad en el ${pct(d.rechaza, 0)} de las muestras de 10 casos. El intervalo incluye la media en el ${pct(d.incluye, 0)}, cuando debería hacerlo en el 95\u00a0%.` },
+      { titulo: "Muestras más grandes", texto: (e, d) => `Con más casos, la prueba rechaza casi siempre. A la vez, el intervalo se acerca al 95\u00a0%: con ${num(d.n)} casos incluye la media en el ${pct(d.incluye, 0)} de las muestras.` },
+      { titulo: "Una asimetría menor", texto: (e, d) => `Con ${num(d.n)} casos de una población menos asimétrica, la prueba rechaza en el ${pct(d.rechaza, 0)} de las muestras. El intervalo incluye la media en el ${pct(d.incluye, 0)}: la prueba t es adecuada.` },
+    ],
+    dibujar(e, d, W, av) {
+      const chico = this.compacto, guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), m = MUESTREO[e.forma], x0 = 52, x1 = W - 12, y0 = 32, y1 = chico ? 138 : 186;
+      const sx = escala(0, TOPE_VIAJE + 10, x0, x1), grupos = intervalos(d.v.map((x) => Math.min(x, TOPE_VIAJE + 5)), 0, TOPE_VIAJE + 10, 10), mayor = Math.max(0.42, ...grupos.map((g) => g.cuenta / d.n)), tope = Math.ceil(mayor * 5 + 0.2) / 5;
+      const sy = escala(0, tope, y1, y0), ver = guiado ? t(1, 1.7) : 1;
+      let s = ejeY(sy, x0, x1, "Porcentaje de casos", { lista: Object.assign(tope > 0.65 ? [0, 0.4, 0.8] : [0, 0.2, 0.4], { decimales: 0 }), fmt: (v) => pct(v, 0) });
+      s += capa(ver, grupos.map((g) => { const y = sy(g.cuenta / d.n); return columna(sx(g.desde) + 1, y, sx(10) - sx(0) - 2, y1 - y, C.azul, 'fill-opacity="0.72"'); }).join(""));
+      s += camino(curva((x) => 10 * m.f(x), sx, sy, 0, TOPE_VIAJE), C.tinta, 2, 'stroke-dasharray="7 5"');
+      s += linea(x0, y1, x1, y1, C.gris, 1) + linea(sx(MEDIA_VIAJE), y0, sx(MEDIA_VIAJE), y1 + 14, C.tinta, 1.6);
+      s += texto(sx(MEDIA_VIAJE) + 6, y0 + 8, `Media de la población: ${MEDIA_VIAJE}`);
+      // Intervalo de la muestra, bajo el histograma
+      const yi = y1 + 12, li = (v) => sx(Math.max(0, Math.min(TOPE_VIAJE + 10, v)));
+      s += capa(guiado ? t(1.5, 2) : 1, linea(li(d.bajo), yi, li(d.alto), yi, C.petroleo, 4, 'stroke-linecap="round"') + punto(li(d.media), yi, 5.5, C.petroleo, 'stroke="#fff" stroke-width="1.5"'));
+      s += ejeX(sx, y1 + 22, "Minutos de viaje al trabajo", { lista: Object.assign([0, 30, 60, 90, 120, 155], { decimales: 0 }), fmt: (v) => (v === 155 ? "> 150" : num(v)) });
+      // Resultado de miles de muestras según el número de casos
+      const a0 = y1 + (chico ? 100 : 116), a1 = a0 + (chico ? 104 : 136), px = (i) => x0 + 18 + i * (x1 - x0 - 36) / (CASOS.length - 1), py = escala(0, 1, a1, a0), hasta = guiado ? (av <= 3 ? -1 : av <= 4 ? 0 : av <= 5 ? 7 * tramo(av, 4, 4.9) : 7) : 7;
+      s += ejeY(py, x0, x1, chico ? "Porcentaje de las muestras" : "Porcentaje de las muestras de cada tamaño", { lista: Object.assign([0, 0.5, 1], { decimales: 0 }), fmt: (v) => pct(v, 0) });
+      s += linea(x0, py(0.95), x1, py(0.95), C.tinta, 1.4, 'stroke-dasharray="3 4"');
+      const abre = guiado ? t(3, 3.4) : 1, franja = px(1) - px(0);
+      s += capa(abre, barra(px(d.i) - franja * 0.3, a0 - 6, franja * 0.6, a1 - a0 + 6, C.suave, 'rx="6" fill-opacity="0.8"'));
+      const serie = (k, color) => { const lleno = CASOS.map((_, i) => i).filter((i) => i <= hasta + 0.001);
+        return camino(CASOS.map((_, i) => { const j = Math.min(i, Math.max(0, Math.floor(hasta))); return [px(j), py(d.tabla[j][k])]; }), color, 2.4) + CASOS.map((_, i) => punto(px(i), py(d.tabla[i][k]), i === d.i ? 6 : 3.6, color, `stroke="#fff" stroke-width="1.5" fill-opacity="${lleno.includes(i) ? 1 : 0}" stroke-opacity="${lleno.includes(i) ? 1 : 0}"`)).join(""); };
+      s += capa(abre, serie(0, C.magenta) + serie(1, C.petroleo));
+      s += linea(x0, a1, x1, a1, C.gris, 1) + CASOS.map((n, i) => texto(px(i), a1 + 18, num(n), "middle", i === d.i ? 'font-weight="700"' : "")).join("") + texto((x0 + x1) / 2, a1 + 38, "Casos en cada muestra", "middle", 'class="df-eje"');
+      if (!guiado && !chico && e.forma === "mucha" && d.i <= 1) s += apunte("con pocos casos el intervalo\nfalla más de lo previsto", [px(2.2), py(0.42)], [px(d.i) + 8, py(d.incluye) + 5], { curva: -0.2 });
+      return { alto: a1 + 46, svg: s };
+    },
+    leyenda: [[C.tinta, "Población", "dashed"], [C.petroleo, "Intervalo de 95\u00a0% que incluye la media", "solid"], [C.magenta, "Shapiro-Wilk rechaza la normalidad", "solid"], [C.tinta, "95\u00a0% previsto", "dotted"]],
+    cifras: (e, d) => [["Valor p de Shapiro-Wilk", valorP(d.p), d.p < 0.05 ? C.magenta : undefined], ["Rechazos de la normalidad", entero(d.rechaza)], ["Intervalos con la media", entero(d.incluye), C.petroleo]],
+    lectura(e, d) {
+      const una = `En esta muestra ${d.p < 0.05 ? "se rechaza" : "no se rechaza"} la normalidad.`, m = MUESTREO[e.forma];
+      if (e.forma === "normal") return `${una} La población es normal, así que la prueba la rechaza por error en cerca del 5\u00a0% de las muestras y el intervalo incluye la media en el 95\u00a0%, con cualquier número de casos.`;
+      if (d.incluye < 0.93) return `${una} La población es ${m.nombre} y, con ${num(d.n)} casos, el intervalo incluye la media en el ${pct(d.incluye, 0)} de las muestras, menos del 95\u00a0% previsto. ${d.n < 50 ? "Conviene reunir más casos o usar un método no paramétrico." : "Con una asimetría tan marcada, la mediana puede describir mejor a la mayoría."}`;
+      return `${una} La población es ${m.nombre}. Con ${num(d.n)} casos, la prueba lo detecta en ${d.rechaza >= 0.995 ? "casi todas" : `el ${pct(d.rechaza, 0)} de`} las muestras. El intervalo incluye la media en el ${pct(d.incluye, 0)}${pct(d.incluye, 0) === pct(0.95, 0) ? ", como estaba previsto" : ", cerca del 95\u00a0% previsto"}: la prueba t es adecuada para la media.`;
+    },
+    codigo(e) {
+      const n = CASOS[Math.round(e.i)], r = MUESTREO[e.forma].r(n);
+      return `minutos = ${r}\n\nhist(minutos)\nshapiro.test(minutos)\nt.test(minutos)$conf.int\n\n# Muchas muestras: rechazo de la normalidad e intervalos que incluyen la media\nresultado = replicate(1000, {\n  minutos = ${r}\n  intervalo = t.test(minutos)$conf.int\n  c(rechaza = shapiro.test(minutos)$p.value < 0.05,\n    incluye = intervalo[1] < 45 & intervalo[2] > 45)\n})\nrowMeans(resultado)`;
+    },
+    pie: "Datos simulados. Los porcentajes del gráfico inferior provienen de 20\u00a0000 muestras de cada tamaño, calculadas en R.",
+  };
 })();

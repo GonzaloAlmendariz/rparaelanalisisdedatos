@@ -36,6 +36,7 @@
       "valor-p": "El valor p indica con qué frecuencia el azar daría un resultado como el observado si la hipótesis nula fuera cierta.",
       "tipos-error": "Una prueba puede señalar una diferencia que no existe o pasar por alto una que sí existe.",
       "tamano-muestra": "Cuántas personas encuestar depende de la precisión que se necesita, del diseño de la muestra y de la tasa de respuesta.",
+      normalidad: "Shapiro-Wilk depende mucho del número de casos. Con muchos rechaza la normalidad aunque la prueba t sea adecuada.",
     }],
     ["arena", {
       "comparar-medias": "La prueba t evalúa si la diferencia entre dos grupos es mayor que la que produciría el azar del muestreo.",

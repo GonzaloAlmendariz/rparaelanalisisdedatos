@@ -211,6 +211,14 @@
       cumple: (e) => e.objetivo === "comparar" && igual(e.p, 0.5) && igual(e.dif, 0.05) && igual(e.poder, 0.8),
       porque: "Hacen falta 1565 en cada zona. Para una diferencia de 10 puntos bastan 388: con la mitad de la diferencia se necesitan unas cuatro veces más personas." },
   ];
+  R.normalidad = [
+    { texto: "Si la población es asimétrica y la muestra pasa de 10 a 100 casos, ¿qué ocurre con la prueba de Shapiro-Wilk?", ops: ["Rechaza la normalidad en más muestras", "Rechaza la normalidad en menos muestras", "Rechaza la normalidad en las mismas muestras"], correcta: 0,
+      porque: "Pasa del 14\u00a0% al 96\u00a0% de las muestras. La población no cambió: con más casos la prueba detecta mejor la misma asimetría." },
+    { texto: "Con la población muy asimétrica y 15 casos o menos, encuentra una muestra en la que Shapiro-Wilk rechace la normalidad.", cumple: (e, d) => e.forma === "mucha" && d.n <= 15 && d.p < 0.05,
+      porque: "Con 10 casos la rechaza en 61 de cada 100 muestras. En las demás, el valor p no permite notar que la población es muy asimétrica." },
+    { texto: "Encuentra el menor número de casos con el que el intervalo incluye la media en más del 93\u00a0% de las muestras de la población muy asimétrica.", cumple: (e, d) => e.forma === "mucha" && d.incluye > 0.93,
+      porque: "Hacen falta 500 casos. La referencia de 30 casos sirve cuando la asimetría es moderada." },
+  ];
   R["comparar-medias"] = [
     { texto: "Si la diferencia observada es la misma y aumenta la desviación estándar de cada grupo, ¿qué pasa con <i>t</i>?", ops: ["Aumenta", "Disminuye", "No cambia"], correcta: 1,
       porque: "El error estándar aumenta y la diferencia queda a menos errores estándar de 0." },
@@ -293,6 +301,8 @@
       porque: "Ocurre cuando los tres niveles tienen casi el mismo porcentaje de empleo informal." },
     { texto: "Con 100 personas, rechaza la independencia.", cumple: (e, d) => Math.round(e.n) === 100 && d.p <= 0.05,
       porque: "Con pocas personas, solo se detectan diferencias grandes." },
+    { texto: "Rechaza la independencia con una <i>V</i> de Cramér de 0.05 o menos.", cumple: (e, d) => d.p <= 0.05 && d.v <= 0.05,
+      porque: "Con miles de personas, unos pocos puntos de diferencia bastan para obtener un valor p bajo. La <i>V</i> muestra que la asociación es casi nula." },
   ];
   R.bootstrap = [
     { texto: "¿Por qué algunas personas salen más de una vez en una remuestra?", ops: ["Porque la selección es con reemplazo", "Porque hay personas con la misma estatura", "Porque la muestra es pequeña"], correcta: 0,
@@ -526,6 +536,10 @@
     "Una encuesta a 1068 personas tiene un margen de error de 3 puntos. El informe usa ese mismo margen para describir a las 97 personas mayores de 70 años que respondieron.",
     [VALIDA, "El margen de error de un grupo depende de cuántas personas de ese grupo respondieron", "El margen de error de 3 puntos es demasiado amplio para una encuesta"], 1,
     "Con 97 personas el margen es de 10 puntos. Si interesa describir a un grupo, se decide antes de la encuesta y se entrevista a más personas de ese grupo.", (e, d) => d.n === 97);
+  revision("normalidad", { forma: "leve", i: 6 },
+    "Con 200 casos, Shapiro-Wilk da un valor p menor que 0.001 y el histograma muestra una asimetría moderada. El informe descarta la prueba t para la media.",
+    [VALIDA, "Con 200 casos no se puede usar Shapiro-Wilk", "La prueba t es adecuada: con 200 casos, el intervalo incluye la media cerca del 95\u00a0% de las veces"], 2,
+    "Con muchos casos, Shapiro-Wilk detecta desviaciones que casi no afectan a la media. Conviene mirar también el histograma y el número de casos.", (e, d) => d.p < 0.001);
   revision("comparar-medias", { dif: 0.5, de: 1, n: 100 },
     "El valor p es menor que 0.001. Se concluye que la diferencia de horas de ocio entre hombres y mujeres es muy grande.",
     ["El valor p debe ser mayor que 0.05 para concluir que hay una diferencia", VALIDA, "La diferencia es de media hora por semana, aunque sea significativa"], 2,
@@ -702,6 +716,9 @@
   pistas("tamano-muestra",
     [null, "Elige 34 millones de personas en la población y compara el resultado con 1014.", "Con 20\u00a0000 habitantes se encuesta a cerca del 5\u00a0%. Calcula cuánto sería el 5\u00a0% de 34 millones y compáralo con lo que indica la simulación."],
     ["El margen de 3 puntos corresponde a las 1068 personas. Mira cuántas personas requiere un margen de 10 puntos.", null, "Un margen de 3 puntos es habitual en las encuestas nacionales. Piensa a cuántas personas se refiere cada resultado."]);
+  pistas("normalidad",
+    [null, "Elige la población asimétrica y compara el porcentaje de rechazos con 10 y con 100 casos.", "La forma de la población es la misma, pero cambia cuánta información tiene la prueba."],
+    ["El valor p indica que la población no es normal. Mira en el gráfico inferior con qué frecuencia el intervalo incluye la media.", "Se puede calcular con 200 casos. Piensa qué detecta la prueba cuando hay tantos.", null]);
   pistas("comparar-medias",
     ["<i>t</i> es la diferencia dividida entre el error estándar. Piensa qué le ocurre al error estándar.", null, "La diferencia es la misma, pero cambia el error estándar entre el que se divide."],
     ["Un valor p mayor daría menos evidencia de una diferencia.", "El valor p no mide el tamaño de la diferencia. Mírala en horas.", null]);

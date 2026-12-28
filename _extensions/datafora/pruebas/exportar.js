@@ -241,6 +241,20 @@ for (const caso of [{}, { or: 1.2, n: 100, medio: 3 }, { or: 3, n: 500, x: 8 }])
   probar(`${t}exp(coef(m)[[2]])`, d.or); probar(`${t}coef(m)[[1]]`, d.curva.a); probar(`${t}predict(m, data.frame(x = ${e.x}), type = "response")[[1]]`, d.p0); probar(`${t}predict(m, data.frame(x = ${e.x + 1}), type = "response")[[1]]`, d.p1);
   probar(`${t}predict(lm(y ~ x), data.frame(x = 10))[[1]]`, d.enRecta(10));
 }
+// Tamaño del efecto: V de Cramér y eta cuadrado
+for (const caso of [{}, { n: 200 }, { n: 5000, a: 52, b: 49, c: 47 }]) {
+  const d = calcular("chi-cuadrado", caso), t = `m = matrix(c(${d.tabla.flat()}), ncol = 2, byrow = TRUE); q = chisq.test(m, correct = FALSE); `;
+  probar(`${t}sqrt(q$statistic[[1]] / sum(m))`, d.v); probar(`${t}q$p.value`, d.p);
+}
+for (const caso of [{}, { dentro: 0.8 }]) {
+  const d = calcular("anova", caso);
+  probar(`y = c(${d.grupos.flat()}); g = factor(rep(1:5, each = ${d.grupos[0].length})); summary(lm(y ~ g))$r.squared`, d.eta);
+}
+// Supuesto de normalidad: Shapiro-Wilk e intervalo de la prueba t
+for (const caso of [{}, { i: 1 }, { i: 7 }, { forma: "leve", i: 3 }, { forma: "leve", i: 6 }, { forma: "normal", i: 4 }]) {
+  const d = calcular("normalidad", caso), t = `v = c(${d.v}); `;
+  probar(`${t}shapiro.test(v)$statistic[[1]]`, d.w); probar(`${t}shapiro.test(v)$p.value`, d.p); probar(`${t}t.test(v)$conf.int[1]`, d.bajo); probar(`${t}t.test(v)$conf.int[2]`, d.alto);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;
