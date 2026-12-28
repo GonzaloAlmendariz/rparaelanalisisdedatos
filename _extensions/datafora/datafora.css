@@ -16,6 +16,7 @@
   --df-r-1: 4px; --df-r-2: 10px; --df-r-3: 16px; --df-r-4: 24px; --df-r-capsula: 999px;
   --df-hover: #f1e6ea;
   --df-serif: "Literata", Georgia, serif;
+  --df-mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
   color: var(--df-tinta);
   font-size: var(--df-t-cuerpo);
   line-height: 1.5;
@@ -29,6 +30,7 @@
 
 /* Una sola superficie de color, sin recuadros dentro */
 .datafora {
+  display: flow-root;
   container-type: inline-size;
   margin: 32px 0;
   background: var(--df-fondo);
@@ -68,14 +70,14 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
 /* En una columna, los controles van entre el gráfico y la lectura */
 .df-lado { display: contents; }
 .df-cuerpo > .df-panel { order: 1; }
-.df-lectura, .df-pie { order: 2; }
+.df-lectura { order: 2; }
 .df-vista { min-width: 0; padding: 18px 18px 8px; }
 .df-vista svg { display: block; contain: content; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .df-vista svg text { font: var(--df-t-apoyo) "Inter", system-ui, sans-serif; fill: var(--df-tinta); paint-order: stroke; stroke: var(--df-fondo); stroke-width: 3px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
 .df-vista svg text[fill] { fill: var(--df-magenta); }
 .df-vista svg text[font-weight] { font-weight: 600; }
 .df-vista svg .df-eje { fill: var(--df-tinta-2); }
-.df-vista svg .df-mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: var(--df-t-nota); stroke-width: 0; }
+.df-vista svg .df-mono { font-family: var(--df-mono); font-size: var(--df-t-nota); stroke-width: 0; }
 .df-vista svg .df-claro { fill: #fff; stroke-width: 0; font-weight: 600; }
 .df-vista svg .df-lleno-texto { stroke-width: 0; font-weight: 600; }
 .df-vista svg .df-chico { font-size: var(--df-t-nota); }
@@ -105,7 +107,6 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
 .datafora .df-pie { padding: 0 18px 18px; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
 
 .datafora .df-pie code { font-size: var(--df-t-nota); }
-.datafora .df-lectura[hidden] + .df-pie { padding-top: 14px; }
 
 /* Panel: una vista para explorar, otra para la explicación y otra para los retos */
 .df-panel { min-width: 0; padding: 10px 18px 6px; }
@@ -125,7 +126,26 @@ main.content :is(.datafora, .datafora-panel) :is(p, li, details) { margin-bottom
   .df-vista { padding: 24px 20px 8px 32px; }
   .df-apoyo { padding: 0 20px 6px 32px; }
   .datafora .df-lectura { padding: 14px 20px 24px 32px; }
-  .datafora .df-pie { padding: 0 20px 20px 32px; }
+  /* Fila final: el código a la izquierda y la fuente de los datos a su lado */
+  .df-base { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 6px 32px 28px; }
+  .datafora .df-base .df-pie { order: 1; flex: 1 1 300px; max-width: 92ch; padding: 0; text-wrap: pretty; }
+  .df-base .df-codigo { margin: 0; }
+  .df-base .df-codigo[open] { flex: 1 0 100%; min-width: 0; }
+  /* El código debajo del gráfico ocupa el alto que dejan los controles. El gráfico queda a la vista */
+  .df-con-codigo .df-lado { display: flex; flex-direction: column; position: static; align-self: stretch; }
+  .df-con-codigo .df-vista { position: sticky; top: 0; z-index: 1; background: var(--df-fondo); }
+  .df-con-codigo .df-lectura { order: 0; }
+  .datafora .df-lado > .df-codigo:last-child { margin: 0 20px 22px 32px; }
+  .df-lado .df-base { margin-top: auto; padding: 6px 20px 22px 32px; }
+  .df-lado > .df-codigo[open] { flex: 1 0 auto; }
+  .df-lado .df-codigo pre { overflow: auto; }
+  .df-codigo pre.df-corrido { -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent); mask-image: linear-gradient(#000 calc(100% - 32px), transparent); }
+  /* Los botones finales quedan en el borde inferior de la columna */
+  .df-panel, .df-hoja, .df-mandos:not([hidden]) { display: flex; flex-direction: column; }
+  .df-hoja, .df-mandos { flex: 1 0 auto; }
+  .datafora .df-final { display: grid; grid-template-columns: 1.25fr 1fr; margin-top: auto; }
+  .df-final button { min-height: 36px; padding: 0 6px; }
+  .df-final button:nth-child(3) { grid-column: 1 / -1; }
   .df-panel { padding: 24px 32px 8px 20px; }
 }
 /* Cuatro cifras con rótulos largos también quedan en una fila */
@@ -264,17 +284,34 @@ main.content .datafora .df-reto-tipo, .datafora .df-reto-tipo { margin-bottom: 4
 }
 @container (min-width: 900px) { .df-comparar-cuerpo { grid-template-columns: minmax(0, 1fr) 290px; } }
 
-.df-codigo { position: relative; padding: 0 18px 20px; }
+/* Colores del código, los mismos del libro */
+.datafora .df-r-funcion { color: #3d4eb0; fill: #3d4eb0; }
+.datafora .df-r-texto { color: #2b6a44; fill: #2b6a44; }
+.datafora .df-r-valor { color: #8a4b00; fill: #8a4b00; }
+.datafora .df-r-clave { color: var(--df-magenta); fill: var(--df-magenta); }
+.datafora .df-r-signo { color: var(--df-tinta-2); fill: var(--df-tinta-2); }
+.datafora .df-r-nota { color: #6d5a63; fill: #6d5a63; }
+/* Código dentro de una oración */
+.datafora.datafora :not(pre) > code { padding: 0.08em 0.36em 0.12em; border-radius: 6px; background: #fff; color: inherit; font-family: var(--df-mono); font-size: 0.88em; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Código en R: cerrado es un botón, abierto es una hoja con su encabezado */
+.df-codigo { position: relative; margin: 0 18px 20px; }
+.df-codigo[open] { border-radius: var(--df-r-3); background: #fff; }
 .datafora .df-codigo summary { display: inline-flex; align-items: center; gap: 10px; min-height: var(--df-alto); padding: 0 16px; border-radius: var(--df-r-capsula); background: var(--df-hondo); color: var(--df-tinta); font-size: var(--df-t-control); font-weight: 500; list-style: none; cursor: pointer; }
+.datafora .df-codigo[open] summary { margin: 10px 0 0 6px; background: none; font-weight: 600; }
 .datafora .df-codigo summary::-webkit-details-marker { display: none; }
 .datafora .df-codigo summary::before { content: ""; width: 7px; height: 7px; margin-right: 2px; border: solid var(--df-tinta); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 160ms ease-out; }
 .datafora .df-codigo[open] summary::before { transform: translateY(-2px) rotate(45deg); }
 .datafora .df-codigo summary:hover { background: var(--df-malla); }
-.datafora .df-codigo pre { margin: 12px 0 14px; padding: 18px 20px; border: 0; border-radius: var(--df-r-3); background: #fff; color: var(--df-tinta); font-size: var(--df-t-apoyo); line-height: 1.6; overflow-x: auto; }
-.df-codigo > .df-boton { position: absolute; top: 0; right: 18px; }
-@container (min-width: 700px) { .df-codigo { padding: 0 32px 28px; } .df-codigo > .df-boton { right: 32px; } }
-.df-archivo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
+.datafora .df-codigo[open] summary:hover { background: var(--df-fondo); }
+.datafora.datafora .df-codigo code { background: var(--df-fondo); }
+.datafora .df-codigo pre { margin: 0; padding: 10px 22px 24px; border: 0; border-radius: 0 0 var(--df-r-3) var(--df-r-3); background: none; color: var(--df-tinta); font-family: var(--df-mono); font-size: 14.5px; line-height: 1.75; tab-size: 2; overflow-x: auto; }
+.datafora .df-codigo > .df-boton { position: absolute; top: 10px; right: 10px; background: var(--df-fondo); }
+.datafora .df-codigo > .df-boton:hover { background: var(--df-hondo); }
+@container (max-width: 480px) { .datafora .df-codigo pre { padding: 8px 18px 20px; font-size: var(--df-t-apoyo); } }
+@container (min-width: 700px) { .datafora .df-codigo pre { padding: 12px 26px 28px; } }
+.df-archivo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 22px; padding: 0 0 20px; font-size: var(--df-t-apoyo); color: var(--df-tinta-2); }
 .df-archivo[hidden] { display: none; }
+.datafora .df-archivo .df-boton { background: var(--df-fondo); }
 .df-archivo .df-boton { display: inline-flex; align-items: center; text-decoration: none; }
 .df-codigo:not([open]) > .df-boton { display: none; }
 
@@ -463,8 +500,8 @@ main.content .datafora-panel .df-bienvenida p:not(.df-avance) { margin-bottom: 1
 .df-fija .df-vista { position: sticky; top: 0; z-index: 2; background: var(--df-fondo); border-bottom: 1px solid var(--df-malla); }
 /* Debajo del encabezado del libro cuando este reaparece, y en su lugar durante el recorrido */
 .df-fija .df-vista { transition: top 200ms ease-out; }
-body:has(#quarto-header.fixed-top) :is(.df-fija .df-vista, .df-lado) { top: 57px; }
-.df-en-recorrido :is(.df-fija .df-vista, .df-lado) { position: static; }
+body:has(#quarto-header.fixed-top) :is(.df-fija .df-vista, .df-lado, .df-con-codigo .df-vista) { top: 57px; }
+.df-en-recorrido :is(.df-fija .df-vista, .df-lado, .df-con-codigo .df-vista) { position: static; }
 .df-fija .df-apoyo { padding-top: 8px; }
 @container (max-width: 519px) {
   .df-vista { padding: 9px 18px 1px; }

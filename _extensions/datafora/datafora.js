@@ -141,8 +141,40 @@
     codigo.append(pre, copiar, archivo);
     codigo.dataset.ayuda = "codigo";
     caja.append(cabeza, cuerpo, aviso);
-    if (sim.pie) lectura.after(crear("p", "df-pie", sim.pie));
-    caja.append(codigo);
+    const filaFinal = crear("div", "df-base");
+    filaFinal.append(...(sim.pie ? [crear("p", "df-pie", sim.pie)] : []), codigo);
+    caja.append(filaFinal);
+    // Si los controles ocupan más alto que el gráfico, el código va debajo del gráfico y las dos columnas terminan a la misma altura
+    let abierto = null;
+    const acomodar = () => {
+      const alto = (el) => (el.checkVisibility && !el.checkVisibility() ? 0 : el.offsetHeight), ultimo = [mandos, retos, guia].find((el) => alto(el));
+      let sobra = 0;
+      if (getComputedStyle(lado).display !== "contents" && ultimo) {
+        const fin = ultimo === mandos && mandos.lastElementChild, previo = fin && [...mandos.children].slice(0, -1).reverse().find((el) => alto(el));
+        const suelto = previo ? fin.getBoundingClientRect().top - previo.getBoundingClientRect().bottom - 26 : 0;
+        sobra = ultimo.getBoundingClientRect().bottom - suelto - panel.getBoundingClientRect().top - alto(vista) - alto(apoyo) - alto(lectura);
+      }
+      // Con mucho espacio va el código abierto. Con menos, solo la fila final. Los límites cambian según el lugar actual para no ir y volver
+      const antes = codigo.parentNode === lado ? 2 : filaFinal.parentNode === lado ? 1 : 0, lineas = pre.textContent.split("\n").length;
+      const lugar = sobra > (antes === 2 ? 150 : 190) || (sobra > 110 && 90 + lineas * 25.4 < sobra + (antes === 2 ? 90 : 60)) ? 2 : sobra > (antes === 1 ? 50 : 70) ? 1 : 0, cabe = lugar === 2;
+      if (lugar !== antes) {
+        const activo = filaFinal.contains(document.activeElement) || codigo.contains(document.activeElement) ? document.activeElement : null;
+        (cabe ? lado : filaFinal).append(codigo);
+        if (lugar === 1) lado.append(filaFinal); else cuerpo.after(filaFinal);
+        cuerpo.classList.toggle("df-con-codigo", lugar > 0);
+        if (activo) activo.focus({ preventScroll: true });
+      }
+      codigo.open = cabe ? abierto !== false : abierto === true;
+      // Un código algo más largo que el espacio se muestra entero. Uno mucho más largo se desplaza dentro de su hoja
+      pre.style.maxHeight = "";
+      pre.classList.remove("df-corrido");
+      if (cabe && codigo.open && codigo.offsetHeight > sobra + 110) {
+        pre.classList.add("df-corrido");
+        pre.style.maxHeight = `${Math.max(120, Math.round(sobra - (codigo.offsetHeight - pre.offsetHeight)))}px`;
+      }
+    };
+    codigo.firstElementChild.addEventListener("click", () => { abierto = !codigo.open; });
+    new ResizeObserver(() => requestAnimationFrame(acomodar)).observe(hoja);
     copiar.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pre.textContent);
@@ -477,7 +509,7 @@
         campo.remove();
         enlazar.focus({ preventScroll: true });
       }
-      enlazar.textContent = "Enlace con estos valores copiado";
+      enlazar.textContent = "Enlace copiado";
       setTimeout(() => { enlazar.textContent = "Copiar enlace"; }, 2000);
     });
     const guardarEste = crear("button", "df-discreto", "Guardar para comparar");
@@ -620,7 +652,7 @@
       nota.hidden = !ayuda;
       apoyo.hidden = !sim.leyenda && !ayuda;
       const codigoR = window.Datafora.conPaquetes(sim.codigo(e, d)), tabla = (codigoR.match(/"datos\/([\w-]+\.csv)"/) || [])[1];
-      if (pre.textContent !== codigoR) pre.textContent = codigoR;
+      if (pre.textContent !== codigoR) pre.innerHTML = window.Datafora.colorR(codigoR.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"));
       // Lo que hace falta saber al ejecutar el código: de dónde sale la tabla y si el resultado cambia
       const alAzar = /\b(rnorm|runif|rexp|rbinom|rhyper|sample|slice_sample|replicate)\(/.test(codigoR.replace(/scale\(\w+\([^)]*\)\)/g, ""));
       const clave = `${tabla || ""} ${alAzar}`;
