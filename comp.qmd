@@ -181,7 +181,7 @@ $$
 \text{Error estándar} = \sqrt{(se_1)^2 + (se_2)^2}.
 $$
 
-Cada estimación tiene un error de muestreo, y las variabilidades se suman para determinar el error estándar de la diferencia entre las estimaciones.
+Cada estimación tiene un error de muestreo, y las variabilidades se suman para determinar el error estándar de la diferencia entre las estimaciones [@agresti2023, sec. 10.2].
 
 Recuerda que el error estándar estimado de una media muestral está dado por:
 
@@ -272,7 +272,7 @@ prueba_t = t.test(horas_ocio ~ genero,
 prueba_t$conf.int
 ```
 
-Un detalle: por defecto, `t.test()` no asume que las varianzas sean iguales. Utiliza la **corrección de Welch**, que ajusta los grados de libertad según la varianza de cada grupo. Aquí las varianzas son parecidas, así que el resultado es prácticamente idéntico al que calculamos a mano. Si quisieras asumir varianzas iguales, bastaría con agregar el argumento `var.equal = TRUE`.
+Un detalle: por defecto, `t.test()` no asume que las varianzas sean iguales. Utiliza la **corrección de Welch** [@welch1947generalization], que ajusta los grados de libertad según la varianza de cada grupo. Aquí las varianzas son parecidas, así que el resultado es prácticamente idéntico al que calculamos a mano. Si quisieras asumir varianzas iguales, bastaría con agregar el argumento `var.equal = TRUE`.
 
 El intervalo de confianza **\[2.93, 4.27\]** con un **95% de confianza** nos dice que, si repitiésemos este estudio muchas veces, en el **95% de los casos** el intervalo calculado contendría la diferencia en población de medias en la población. Un punto clave es que el intervalo **no incluye el 0**, lo que implica que una diferencia de **cero** (sean iguales ambos grupos) no es una posibilidad dentro del rango estimado. Esto es relevante porque, si el intervalo incluyera el 0, significaría que la diferencia observada en la muestra podría explicarse por el azar, ya que el valor de **cero** indicaría que no hay una diferencia real entre los grupos en la población. Sin embargo, dado que el intervalo se encuentra completamente por encima de 0, esto sugiere que la diferencia observada **no se explica solo por el azar**. Un rango razonable para la diferencia en la población es que los hombres dediquen entre **2.93 y 4.27 horas más al ocio** que las mujeres.
 
@@ -1438,7 +1438,7 @@ Adicionalmente, tenemos un supuesto específico de la comparación de grupo. La 
 fig_varianzas()
 ```
 
-Para evaluarlo podemos usar la **prueba de Levene**, cuya hipótesis nula es que las varianzas de los grupos son iguales. Veamos qué ocurre con la satisfacción laboral por sector que analizamos con ANOVA:
+Para evaluarlo podemos usar la **prueba de Levene**, cuya hipótesis nula es que las varianzas de los grupos son iguales. La función `leveneTest()` del paquete `car` usa la mediana de cada grupo, una versión más robusta que propusieron @brown1974robust. Veamos qué ocurre con la satisfacción laboral por sector que analizamos con ANOVA:
 
 ```{r, message=FALSE, warning=FALSE}
 library(car)
@@ -1457,7 +1457,7 @@ El valor p sigue siendo muy pequeño, así que nuestra conclusión no cambia: al
 
 {{< datafora varianzas >}}
 
-Con 45 y 10 personas, la prueba clásica comete un error tipo I en 28.0% de los estudios, y la de Welch en 5.8%. **Las varianzas distintas importan sobre todo cuando los grupos también tienen tamaños distintos**. Por eso `t.test()` usa la corrección de Welch por defecto, y conviene informar cuántas personas hay en cada grupo y su desviación estándar.
+Con 45 y 10 personas, la prueba clásica comete un error tipo I en 28.0% de los estudios, y la de Welch en 5.8%. **Las varianzas distintas importan sobre todo cuando los grupos también tienen tamaños distintos**. Por eso `t.test()` usa la corrección de Welch por defecto, como recomiendan @delacre2017welch, y conviene informar cuántas personas hay en cada grupo y su desviación estándar.
 
 ## Pruebas no paramétricas
 
@@ -1480,7 +1480,7 @@ fig_rangos()
 Aquí las principales **alternativas no paramétricas** para el análisis de **medias y proporciones**, incluyendo una alternativa para **ANOVA**, que nos permitirá comparar más de dos grupos sin depender de la normalidad de los datos. Ten en cuenta que estas pruebas no comparan las medias directamente. Al trabajar con rangos, lo que evalúan es si los valores de un grupo tienden a ser mayores que los de otro.
 
 **1. Una muestra: prueba de Wilcoxon de rangos con signo** (*signed-rank*)\
-Esta prueba se usa como alternativa a la prueba t para una muestra cuando no se cumple la normalidad.
+Esta prueba [@wilcoxon1945ranking] se usa como alternativa a la prueba t para una muestra cuando no se cumple la normalidad.
 
 ```{r}
 muestra = read_csv('datos/alturas.csv')
@@ -1495,7 +1495,7 @@ tidy(wilcoxon)
 ```
 
 **2. Comparación entre dos grupos: prueba U de Mann-Whitney**, también llamada prueba de Wilcoxon de suma de rangos (*rank-sum*)\
-La prueba U de Mann-Whitney se usa como alternativa a la prueba t para muestras independientes cuando los grupos son pequeños y no se cumple la normalidad.
+La prueba U de Mann-Whitney [@mann1947test] se usa como alternativa a la prueba t para muestras independientes cuando los grupos son pequeños y no se cumple la normalidad.
 
 ```{r}
 wilcoxon_2 = wilcox.test(horas_ocio ~ genero, 
@@ -1511,7 +1511,7 @@ En la siguiente simulación hay seis personas por grupo. Suma horas al valor má
 Al sumar 60 horas a una sola persona, la diferencia de medias aumenta de 7.2 a 17.2 horas, pero el valor p de la prueba t también aumenta, de 0.019 a 0.196, porque el error estándar crece más que la diferencia. En la prueba de Mann-Whitney el valor p sigue en 0.026, porque esa persona ya tenía el rango más alto. **Un resultado que cambia por una sola persona debe informarse con esa advertencia**, y antes de elegir la prueba conviene revisar si el valor extremo es un error de registro.
 
 **3. Comparación entre Más de Dos Grupos: Prueba de Kruskal-Wallis**\
-Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque son pequeños y no se cumple la normalidad, usamos la **prueba de Kruskal-Wallis**. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
+Cuando queremos comparar más de dos grupos y el ANOVA no es adecuado porque son pequeños y no se cumple la normalidad, usamos la **prueba de Kruskal-Wallis** [@kruskal1952ranks]. Esta prueba no paramétrica evalúa si hay diferencias significativas en la distribución de los grupos, basándose en rangos en lugar de valores absolutos.
 
 ```{r}
 kruskal = kruskal.test(nivel_satisfaccion ~ sector, data = satisfaccion)
@@ -1519,7 +1519,7 @@ kruskal = kruskal.test(nivel_satisfaccion ~ sector, data = satisfaccion)
 tidy(kruskal)
 ```
 
-Al igual que el ANOVA, Kruskal-Wallis solo nos dice si hay diferencias entre los grupos, pero no nos indica cuáles son diferentes entre sí. Para ello, realizamos una **comparación posterior**, como la **prueba de Dunn**, que es equivalente a la prueba de Tukey en ANOVA.
+Al igual que el ANOVA, Kruskal-Wallis solo nos dice si hay diferencias entre los grupos, pero no nos indica cuáles son diferentes entre sí. Para ello, realizamos una **comparación posterior**, como la **prueba de Dunn** [@dunn1964multiple], que cumple aquí el papel de la prueba de Tukey en el ANOVA.
 
 ```{r, warning=FALSE}
 library(FSA)  # Para la prueba de Dunn
@@ -1563,7 +1563,7 @@ tidy(
 
 {{< datafora prueba-fisher >}}
 
-Con 10 personas por zona, el valor p es 0.070 con la prueba de Fisher y 0.025 con chi-cuadrado sin corrección, así que llevan a decisiones distintas. El menor conteo esperado es 4.5, y la aproximación de chi-cuadrado es confiable cuando todos los conteos esperados son de al menos 5. Con 20 personas, los valores son 0.004 y 0.001, y la decisión es la misma. **Con pocos casos se usa la prueba de Fisher, y esa elección se hace a partir de los conteos esperados, no del valor p que se obtiene**.
+Con 10 personas por zona, el valor p es 0.070 con la prueba de Fisher y 0.025 con chi-cuadrado sin corrección, así que llevan a decisiones distintas. El menor conteo esperado es 4.5, y la aproximación de chi-cuadrado es confiable cuando todos los conteos esperados son de al menos 5. Esa cifra es una regla práctica y no un límite exacto [@kroonenberg2018cochran]. Con 20 personas, los valores son 0.004 y 0.001, y la decisión es la misma. **Con pocos casos se usa la prueba de Fisher, y esa elección se hace a partir de los conteos esperados, no del valor p que se obtiene**.
 
 | **Situación** | **Prueba Paramétrica** | **Alternativa No Paramétrica** |
 |------------------------------|---------------------------------|-------------------------------------|
@@ -1586,7 +1586,7 @@ En lugar de suponer una forma específica para la distribución de los datos, es
 
 **Bootstrap: Estimación sin supuestos de normalidad**
 
-El ***bootstrap***, o remuestreo con reemplazo, nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas **con reemplazo** de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.
+El ***bootstrap***, o remuestreo con reemplazo [@efron1979bootstrap], nos permite estimar la variabilidad de un estadístico de interés (media, mediana, proporción, etc.) a partir de múltiples muestras obtenidas **con reemplazo** de los datos originales. La idea es simple: si nuestra muestra es representativa de la población, podemos usarla para generar nuevas muestras y calcular el estadístico de interés muchas veces, obteniendo así una distribución empírica de sus valores.
 
 El bootstrap es particularmente útil para construir **intervalos de confianza** sin asumir normalidad, lo que lo hace muy útil cuando la distribución de los datos es desconocida. Eso sí, con muestras muy pequeñas sus intervalos suelen quedarse cortos, porque una muestra chica no alcanza a mostrar toda la variabilidad de la población. En términos simples, en lugar de confiar en la teoría para estimar la variabilidad de nuestros datos, usamos los propios datos para generar la información que necesitamos.
 
@@ -2297,7 +2297,7 @@ round(prueba_sexo$conf.int * 100, 1)
 
 El **VALOR P** (0.035) es menor que 0.05, por lo que Flor rechaza la **HIPÓTESIS NULA**. Si en la población no hubiera diferencia entre hombres y mujeres, sería poco probable obtener una diferencia como la de su muestra o mayor. La primera pregunta tiene respuesta: **hay evidencia de que la diferencia existe en la población**.
 
-¿Y es grande? El valor p no lo dice. **Un valor p pequeño no mide el tamaño de una diferencia**, y **ESTADÍSTICAMENTE SIGNIFICATIVA** no quiere decir "grande". El valor p depende también de cuántas personas responden. En la simulación {{< datafora ref comparar-medias dif=0.9 >}}, una diferencia de 0.9 horas tiene un valor p de 0.349 con 20 personas por grupo y de 0.035 con 100, aunque la diferencia es la misma. Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **TAMAÑO DEL EFECTO**, y su **INTERVALO DE CONFIANZA**. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
+¿Y es grande? El valor p no lo dice. **Un valor p pequeño no mide el tamaño de una diferencia** [@wasserstein2016asa], y **ESTADÍSTICAMENTE SIGNIFICATIVA** no quiere decir "grande". El valor p depende también de cuántas personas responden. En la simulación {{< datafora ref comparar-medias dif=0.9 >}}, una diferencia de 0.9 horas tiene un valor p de 0.349 con 20 personas por grupo y de 0.035 con 100, aunque la diferencia es la misma. Para juzgar el tamaño, Flor mira la diferencia misma, que se conoce como **TAMAÑO DEL EFECTO**, y su **INTERVALO DE CONFIANZA**. La diferencia estimada es de 2.7 puntos porcentuales, y los valores plausibles para la población van de 0.2 a 5.1. Con estos datos no puede descartar una diferencia casi nula.
 
 También importa la forma de presentar el resultado. Decir que el porcentaje de los hombres es 1.7 veces el de las mujeres es correcto, pero oculta que ambos porcentajes son muy bajos. Un gráfico con todas las personas lo muestra:
 
