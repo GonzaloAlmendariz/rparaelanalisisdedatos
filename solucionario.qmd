@@ -223,6 +223,35 @@ mean(aprobados)
 
 Con pocos datos, contar a mano es una forma rápida de comprobar el código. Con muchos, se puede probar primero con un vector pequeño cuyo resultado ya se conoce.
 
+### Código {.unnumbered .unlisted}
+
+**12.**
+
+i)  Muestra 60, la suma de los precios originales. `total` guardó ese número antes de que los precios se duplicaran, y R no lo actualiza.
+ii) Falta repetir `total = sum(precios)` después de `precios = precios * 2`. Con esa línea, el resultado es 120.
+
+**13.** Una posible función es esta:
+
+``` r
+variacion = function(inicial, final) {
+  round((final - inicial) / inicial * 100, 1)
+}
+
+variacion(100, 150)
+variacion(8400, 9150)
+variacion(9150, 8400)
+```
+
+El primer caso se calcula mentalmente: de 100 a 150 hay un aumento del 50%. La población aumentó 8.9%. Con los argumentos invertidos, el resultado es -8.2%. No es -8.9% porque el cambio, de 750 habitantes en ambos casos, se divide entre un valor inicial distinto.
+
+### Revisión {.unnumbered .unlisted}
+
+**14.**
+
+i)  La carpeta de `setwd()` solo existe en la computadora de Ana. `describe()` pertenece a un paquete, `psych`, que el código no carga. El objeto `edades_validas` se usa sin haberlo creado.
+ii) Porque su computadora tiene esa carpeta y en su sesión de R siguen el paquete, que cargó antes, y el objeto, que creó con código que no está en el documento.
+iii) Reiniciar R y ejecutar todo desde el inicio habría mostrado que faltan el paquete y el objeto. La carpeta, en cambio, no daría error en la computadora de Ana, porque allí sí existe. Para detectarla hay que revisar las rutas o probar el documento en otra computadora.
+
 ## Capítulo 3: Integración {.unnumbered}
 
 ### Comprensión {.unnumbered .unlisted}
@@ -523,6 +552,35 @@ i)  Sube el ingreso de la persona 7 de 2200 a 3000 soles. La media pasa a 1714 y
 ii) Sube el ingreso de la persona 1 de 1000 a 3000 soles. Al pasar de un lado del centro al otro, cambia quién ocupa el lugar del medio: la mediana sube a 1800 y la media, a 1886.
 iii) Acerca los dos extremos al centro en la misma cantidad: la persona 1 pasa a 1400 soles y la persona 7, a 1800. La suma no cambia, así que la media sigue en 1600. La desviación estándar baja a 283. En la simulación {{< datafora ref centro-dispersion >}}, elige a cada una en *Persona* antes de cambiar su ingreso.
 iv) Le falta una medida de dispersión. Dos barrios con la misma media y la misma mediana pueden ser muy distintos: en uno los ingresos se parecen y en el otro hay personas que ganan mucho más que otras.
+
+### Aplicación {.unnumbered .unlisted}
+
+**13.**
+
+i)  En 2023 obtuvo una beca el 5% de los postulantes rurales (10 de 200) y en 2024, el 4% (20 de 500). Disminuyó.
+ii) En 2023 se entregaron 190 becas y 10 fueron para zonas rurales, el 5.3%. En 2024 fueron 20 de 100, el 20%. Aumentó.
+iii) Usa el porcentaje del inciso ii, que pasó de 5.3% a 20%, casi cuatro veces más. Omite que el total de becas se redujo de 190 a 100, que hubo más postulantes rurales y que a cada uno le resultó un poco más difícil obtener una beca.
+iv) Disminuyó 1 punto porcentual, de 5% a 4%. En porcentaje es una reducción del 20%, porque $1 / 5 = 0.20$.
+
+**14.**
+
+i)  Un distrito.
+ii) Los adultos mayores pueden concentrarse en distritos antiguos y céntricos, donde los locales de votación quedan cerca y personas de todas las edades votan más. También es posible que en los distritos con muchos adultos mayores los jóvenes voten más que en otros lugares.
+iii) Datos de personas: la edad de cada una y si votó o no, por ejemplo de una encuesta o del registro electoral.
+iv) Una versión posible: "En los distritos con mayor porcentaje de adultos mayores, la participación electoral es más alta. Los datos son de distritos y no permiten saber qué grupos de edad votan más".
+
+**15.**
+
+i)  El 50%: recibe 5000 de los 10000 soles que suman los cinco ingresos.
+ii) El coeficiente es 0.33.
+
+``` r
+ingresos = c(1000, 1200, 1300, 1500, 5000)
+gini(ingresos)
+```
+
+iii) La desviación estándar no cambia, sigue en 1687 soles, porque las distancias entre los ingresos son las mismas. El coeficiente de Gini baja de 0.33 a 0.27: las mismas diferencias pesan menos cuando el ingreso promedio es más alto.
+iv) La desviación estándar aumenta 20%, de 1687 a 2024 soles. El coeficiente de Gini no cambia, porque cada persona conserva la misma parte del total. La que menos gana recibe 200 soles más y la que más gana, 1000. El reparto en porcentaje es el mismo y la distancia en soles es mayor, así que un informe debería mencionar las dos cosas.
 
 ## Capítulo 5: Probabilidad {.unnumbered}
 

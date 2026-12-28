@@ -1,0 +1,162 @@
+---
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+source("estilos/configurar.R")
+library(tidyverse)
+```
+
+# Respuestas del capítulo de construcción de índices {.unnumbered}
+
+Este archivo acompaña a la propuesta del capítulo. Si el capítulo entra en el libro, su contenido pasa al solucionario.
+
+## Ejercicios {.unnumbered}
+
+### Comprensión {.unnumbered .unlisted}
+
+**1. c.** Quien está satisfecho marcaría un número bajo en esa frase, así que hay que invertirla. En una escala de 1 a 5 se resta de 6, el máximo más uno: el 1 pasa a ser 5 y el 5 pasa a ser 1. Restar de 5 dejaría la escala entre 0 y 4.
+
+**2. b.** Con 40 preguntas, basta una correlación promedio de 0.10 para llegar a 0.82. El alfa no demuestra que haya un solo concepto ni que el índice sea válido.
+
+**3. a.** El ingreso se mide en miles y varía en cientos o miles de soles. El número de parques varía en unas pocas unidades. En el promedio, la segunda variable casi no se nota.
+
+**4. c.** Una centésima de alfa no compensa por sí sola la pérdida de una parte del concepto. La respuesta depende de lo que mide la pregunta.
+
+**5. b.** El 0 indica el valor más bajo entre los países comparados. Con otro grupo de países, el mismo dato podría recibir un valor mayor.
+
+### Código {.unnumbered .unlisted}
+
+**6.** Las frases `C4` y `C5` describen a una persona poco responsable, así que se invierten:
+
+```{r}
+data(bfi, package = "psych")
+
+responsabilidad = bfi %>% 
+  select(C1:C5) %>% 
+  drop_na()
+
+# Sin invertir
+psych::alpha(responsabilidad, warnings = FALSE)$total$raw_alpha
+
+# Con la dirección correcta
+responsabilidad %>% 
+  mutate(across(C4:C5, ~ 7 - .x)) %>% 
+  psych::alpha() %>% 
+  pluck("total", "raw_alpha")
+```
+
+El primer valor es **negativo**. Dos preguntas van en contra de las otras tres, sus respuestas se cancelan al sumarlas y la varianza de la suma resulta menor que la suma de las varianzas. Un alfa negativo no tiene una interpretación útil: indica que hay que revisar la dirección de las preguntas. Con `C4` y `C5` invertidas, el alfa es 0.73.
+
+**7.** No hace falta invertir ninguna, porque las cinco frases describen inestabilidad. El resultado es 0.81 con los dos métodos:
+
+```{r}
+inestabilidad = bfi %>% 
+  select(N1:N5) %>% 
+  drop_na()
+
+suma_varianzas = sum(apply(inestabilidad, 2, var))
+varianza_suma = var(rowSums(inestabilidad))
+
+5 / 4 * (1 - suma_varianzas / varianza_suma)
+
+psych::alpha(inestabilidad)$total$raw_alpha
+```
+
+En el capítulo las invertimos para que un valor alto significara estabilidad. Si se invierten todas, el alfa no cambia.
+
+**8.** La mortalidad infantil va en la dirección contraria a los otros dos indicadores. Tal como está, el índice premia a los países donde mueren más niños. Hay que restarla de 1:
+
+```{r}
+escala_01 = function(x) {
+  (x - min(x)) / (max(x) - min(x))
+}
+
+europa = carData::UN %>% 
+  rownames_to_column("pais") %>% 
+  filter(region == "Europe") %>% 
+  mutate(indice = (escala_01(lifeExpF) + 
+                   escala_01(log(ppgdp)) + 
+                   1 - escala_01(infantMortality)) / 3)
+
+europa %>% 
+  arrange(desc(indice)) %>% 
+  select(pais, indice) %>% 
+  head(4)
+```
+
+Los dos índices tienen una correlación de 0.80 y comparten a los cuatro primeros países, en distinto orden. El error no se nota al mirar los resultados. Se encuentra leyendo qué mide cada columna.
+
+**9.** Con 4 preguntas, el alfa es $4 \times 0.25 / (1 + 3 \times 0.25) = 0.57$. Para llegar a 0.80 hacen falta 12:
+
+```{r}
+r = 0.25
+k = c(4, 11, 12)
+
+round(k * r / (1 + (k - 1) * r), 2)
+```
+
+### Caso {.unnumbered .unlisted}
+
+**10.**
+
+i)  La base tiene 53 países de África. Las Seychelles se eliminan porque les falta un dato, y quedan 52:
+
+```{r}
+africa = carData::UN %>% 
+  rownames_to_column("pais") %>% 
+  filter(region == "Africa") %>% 
+  drop_na(lifeExpF, ppgdp, infantMortality) %>% 
+  mutate(
+    vida_01 = escala_01(lifeExpF),
+    pbi_01 = escala_01(log(ppgdp)),
+    mortalidad_01 = 1 - escala_01(infantMortality),
+    iguales = rank(-(vida_01 + pbi_01 + mortalidad_01) / 3),
+    con_z = rank(-(as.numeric(scale(lifeExpF)) + 
+                   as.numeric(scale(log(ppgdp))) - 
+                   as.numeric(scale(infantMortality))) / 3),
+    mas_pbi = rank(-(0.25 * vida_01 + 0.50 * pbi_01 + 0.25 * mortalidad_01))
+  )
+
+africa %>% 
+  arrange(iguales) %>% 
+  select(pais, iguales, con_z, mas_pbi) %>% 
+  head(5)
+```
+
+Los cinco primeros son Libia, Mauricio, Túnez, Cabo Verde y Argelia.
+
+ii) No cambian. Con valores z, los cinco primeros conservan el mismo orden.
+
+iii) Angola, que sube 12 puestos, del 32 al 20:
+
+```{r}
+africa %>% 
+  mutate(cambio = iguales - mas_pbi) %>% 
+  arrange(desc(abs(cambio))) %>% 
+  select(pais, iguales, mas_pbi, cambio) %>% 
+  head(3)
+```
+
+Su PBI por persona es de 4322 dólares, mayor que el de Túnez, pero la esperanza de vida de las mujeres es de 53 años y mueren 96 de cada mil niños antes de cumplir un año. En un índice, su lugar depende de cuánto pese cada cosa.
+
+iv) Una redacción posible:
+
+> Alrededor de 2010, Libia, Mauricio, Túnez, Cabo Verde y Argelia tenían los valores más altos en un índice que reúne la esperanza de vida de las mujeres, el logaritmo del PBI por persona y la mortalidad infantil, con el mismo peso. Se compararon 52 países. Los cinco primeros son los mismos con otra forma de estandarizar los datos y con más peso en el PBI. En otros países el puesto depende de los pesos: Angola pasa del 32 al 20 cuando el PBI representa la mitad del índice. El resultado describe la posición de cada país respecto a los demás y no permite compararlo con otros años.
+
+### Revisión {.unnumbered .unlisted}
+
+**11.**
+
+i)  Afirma que el alfa demuestra que el índice es válido y que mide una sola dimensión. No demuestra ninguna de las dos cosas. Con 25 preguntas, una correlación promedio de 0.23 basta para obtener 0.88.
+
+ii) La matriz de correlaciones, para ver si las preguntas de cada tema se relacionan más entre sí que con las de los otros. También el alfa de cada tema y el puntaje de cada uno. Limpieza, seguridad, trámites y áreas verdes son servicios distintos, y un vecino puede estar contento con uno y descontento con otro. El promedio general esconde esas diferencias.
+
+iii) Faltan el tamaño de las dos muestras y un intervalo de confianza para la diferencia. Una décima puede deberse al azar del muestreo. También hay que comprobar que las preguntas y la forma de aplicar la encuesta fueron las mismas en los dos años.
+
+iv) Una redacción posible:
+
+> Construimos un índice de satisfacción ciudadana con 25 preguntas sobre limpieza, seguridad, trámites y áreas verdes (alfa de Cronbach de 0.88). Como los temas son distintos, presentamos también el resultado de cada uno. El índice general fue de 3.4 puntos este año y de 3.3 el anterior. Sin el intervalo de confianza de esa diferencia, no podemos afirmar que la satisfacción haya cambiado.

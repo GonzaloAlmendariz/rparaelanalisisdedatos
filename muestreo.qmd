@@ -1,0 +1,603 @@
+---
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+source("estilos/configurar.R")
+source("estilos/conceptos.R")
+source("estilos/figuras.R")
+source("estilos/ampliacion.R")
+source("estilos/muestreo.R")
+```
+
+# Muestreo
+
+El informe de Flor está casi listo. Dice que el 5.0% de los peruanos confiaba en el Congreso en 2023, con un intervalo de confianza de 3.8% a 6.3%. Antes de entregarlo, vuelve a leer la fórmula con la que calculó ese intervalo y encuentra una condición que había pasado por alto. El cálculo supone que las 1194 personas se eligieron al azar, una por una, de una lista de todo el país. ¿Alguien tiene una lista así? ¿Y cómo hace una encuestadora para visitar a personas repartidas por todo el territorio?
+
+En el capítulo 1 conocimos los tipos de muestreo y cuándo conviene cada uno. Ahora que sabemos qué es un error estándar y un intervalo de confianza, podemos hacernos preguntas más interesantes: **cuánta precisión se gana o se pierde con cada método, qué son esos ponderadores que traen las bases de datos y cómo se analiza una encuesta que no se hizo con una muestra aleatoria simple**. Casi todas las encuestas grandes están en ese último caso.
+
+## Marco muestral
+
+Para elegir al azar hace falta un punto de partida: el **marco muestral**, la lista, el mapa o el registro del que se extrae la muestra. Puede ser un padrón de estudiantes, un directorio de empresas o la cartografía de un censo.
+
+El marco pocas veces coincide con la población. Un directorio telefónico no incluye a quienes no tienen teléfono. Un padrón de hace cinco años conserva a personas que se mudaron y omite a las que llegaron después. Esa diferencia se llama **error de cobertura**, y **el azar no la corrige**: quien no está en el marco tiene una probabilidad de cero de ser elegido.
+
+El ejemplo más conocido es de 1936. La revista estadounidense *Literary Digest* envió unos 10 millones de papeletas para anticipar la elección presidencial y recibió casi 2.4 millones. Con esos votos anunció la derrota de Franklin D. Roosevelt, que finalmente ganó con más del 60% del voto popular. Durante años se culpó al marco, que incluía sobre todo a personas acomodadas. Estudios posteriores señalaron otro problema igual de importante: solo respondió una de cada cuatro personas, y quienes lo hicieron no votaban igual que el resto [@lohr2017roosevelt].
+
+**Dos millones de respuestas no compensaron una mala selección.** Guarda esta idea, porque volverá al final del capítulo.
+
+### Marco de una encuesta nacional
+
+¿Y si no existe una lista de personas? La solución es elegir primero lugares y después viviendas. Así trabaja la Encuesta Nacional de Hogares (ENAHO) del Perú. La @tbl-enaho muestra sus elementos según la ficha técnica de 2024 [@inei2024ficha].
+
+| Elemento | En la ENAHO de 2024 |
+|:---------------------|:------------------------------------------------|
+| **Marco muestral** | Información del censo y cartografía actualizada |
+| **Estratificación** | Muestra independiente en cada departamento |
+| **Primera etapa** | 5359 conglomerados, por ejemplo grupos de unas 140 viviendas vecinas en las ciudades |
+| **Etapas siguientes** | Viviendas elegidas dentro de los conglomerados |
+| **Tamaño** | 36 594 viviendas |
+| **Ponderador** | Inverso de la probabilidad de selección, con ajustes por las viviendas que no respondieron y por la población de cada edad y sexo |
+
+: Elementos del diseño de una encuesta nacional {#tbl-enaho tbl-colwidths="[28,72]"}
+
+Aparecen juntos los estratos y los conglomerados que viste en el capítulo 1. También aparece el ponderador, del que hablaremos más adelante. Primero veamos qué hace cada pieza.
+
+## Una población conocida
+
+Para saber si un método se equivoca mucho o poco necesitamos algo que en un estudio real nunca tenemos: el valor verdadero. Por eso vamos a practicar con una población completa. El paquete `survey` [@lumley2004analysis] contiene los datos de 6194 colegios públicos de California en el año 2000, todos los que tenían al menos 100 estudiantes.
+
+```{r}
+library(tidyverse)
+source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
+
+data(api, package = "survey")
+
+colegios = apipop %>% 
+  mutate(nivel = factor(stype, levels = c("E", "M", "H"),
+                        labels = c("Primaria", "Intermedia", 
+                                   "Secundaria"))) %>% 
+  select(condado = cname, distrito = dname, nivel, 
+         estudiantes = enroll, almuerzo = meals) %>% 
+  drop_na()
+
+dim(colegios)
+```
+
+Trabajaremos con los 6157 colegios que tienen todos los datos. Nos interesan dos variables: el número de estudiantes de cada colegio y el porcentaje que recibe un almuerzo gratuito o de precio reducido, que indica cuántos provienen de hogares con menos ingresos.
+
+```{r}
+colegios %>% 
+  summarise(estudiantes = mean(estudiantes),
+            almuerzo = mean(almuerzo))
+```
+
+Estos son nuestros **parámetros**: 619 estudiantes por colegio y 48.0% con almuerzo subsidiado, en promedio. Imagina ahora que no los conocemos y que solo podemos visitar **200 colegios**. ¿Cómo los elegimos?
+
+## Muestreo aleatorio simple
+
+Empecemos por el método más directo. Tomamos la lista completa y elegimos 200 colegios al azar:
+
+```{r}
+set.seed(123)
+
+muestra_simple = colegios %>% 
+  slice_sample(n = 200)
+
+muestra_simple %>% 
+  summarise(estudiantes = mean(estudiantes),
+            almuerzo = mean(almuerzo))
+```
+
+Las dos estimaciones se acercan a los parámetros sin coincidir con ellos. ¿Cuánto se alejaría otra muestra? Lo averiguamos igual que en el capítulo 5, repitiendo la selección muchas veces:
+
+```{r}
+set.seed(123)
+
+medias = replicate(1000, mean(sample(colegios$almuerzo, 200)))
+
+mean(medias)
+sd(medias)
+```
+
+El promedio de las 1000 muestras coincide casi por completo con el valor real. Decimos que el método es **insesgado**: puede equivocarse en una muestra, pero no se equivoca siempre hacia el mismo lado. La desviación estándar de esas medias, cerca de 2 puntos porcentuales, es el **error estándar**.
+
+Hay un detalle que no vimos en el capítulo 6. La fórmula $s/\sqrt{n}$ supone una población muy grande. Si la muestra incluye una parte importante de la población, el error estándar es menor, porque queda menos por conocer. Se corrige al multiplicarlo por este factor, llamado **corrección por población finita**:
+
+$$\sqrt{1 - \frac{n}{N}}$$
+
+Con 200 de 6157 colegios, el factor es 0.98 y casi no cambia nada. Con 3000 sería 0.72. Por eso la corrección se omite cuando se encuesta a mil personas de un país de millones.
+
+## Muestreo estratificado
+
+Los colegios de secundaria son mucho más grandes que los de primaria. Una muestra aleatoria simple puede incluir, por casualidad, demasiados colegios de un nivel, y entonces la media de estudiantes sube o baja. ¿Podemos evitarlo?
+
+Sí, con los **estratos**. Dividimos la población por nivel y elegimos al azar dentro de cada uno. Si queremos que la muestra conserve la composición de la población, repartimos los 200 colegios en proporción al tamaño de cada estrato:
+
+```{r}
+reparto = colegios %>% 
+  count(nivel, name = "poblacion") %>% 
+  mutate(porcentaje = poblacion / sum(poblacion),
+         muestra = round(200 * porcentaje))
+
+reparto
+```
+
+```{r}
+set.seed(123)
+
+muestra_estratos = colegios %>% 
+  left_join(reparto, by = "nivel") %>% 
+  group_by(nivel) %>% 
+  # Conserva las filas con un número de orden menor o igual a la cuota
+  filter(sample(n()) <= first(muestra)) %>% 
+  ungroup()
+
+muestra_estratos %>% 
+  count(nivel)
+```
+
+Con este reparto, llamado **asignación proporcional**, la muestra tendrá siempre 143 colegios de primaria, 33 de intermedia y 24 de secundaria. Una parte del azar desaparece, y con ella una parte del error. En 1934, Jerzy Neyman mostró que esta combinación de estratos y azar permite calcular la precisión de una estimación sin suposiciones sobre la población, algo que no ofrece una muestra elegida a criterio del investigador [@neyman1934representative].
+
+¿Cuánto se gana? **Depende de la variable.** El tamaño de los colegios es muy distinto en cada nivel, así que los estratos ayudan mucho. El porcentaje de estudiantes con almuerzo subsidiado varía sobre todo dentro de cada nivel, y para esa variable la ganancia es pequeña. La regla general es que **los estratos son útiles cuando los grupos son distintos entre sí y parecidos por dentro**.
+
+## Muestreo por conglomerados
+
+Los 200 colegios de una muestra aleatoria pueden quedar repartidos por todo el estado. Visitarlos cuesta tiempo y dinero. Sería más barato elegir algunas zonas y visitar allí varios colegios.
+
+La lista está ordenada por condado y distrito, de modo que los colegios vecinos suelen estar juntos. Formemos con ella zonas de diez colegios consecutivos:
+
+```{r}
+colegios = colegios %>% 
+  mutate(zona = ceiling(row_number() / 10))
+
+max(colegios$zona)
+```
+
+Son 616 zonas. Con 20 de ellas ya tenemos cerca de 200 colegios:
+
+```{r}
+set.seed(123)
+
+zonas_elegidas = sample(1:616, 20)
+
+muestra_zonas = colegios %>% 
+  filter(zona %in% zonas_elegidas)
+
+muestra_zonas %>% 
+  summarise(colegios = n(),
+            estudiantes = mean(estudiantes),
+            almuerzo = mean(almuerzo))
+```
+
+El número de colegios es el mismo, pero no la información que aportan. Los colegios de un mismo barrio atienden a familias con ingresos parecidos. **El segundo colegio de una zona repite parte de lo que ya contó el primero.**
+
+```{r}
+#| label: fig-manzanas
+#| fig-cap: "Hogares con internet (azul) en seis manzanas. En los dos casos tiene internet la mitad de los hogares, y se eligen las mismas dos manzanas (datos de ejemplo)"
+#| fig-asp: 0.44
+#| echo: false
+fig_manzanas()
+```
+
+La @fig-manzanas muestra por qué importa ese parecido. A la izquierda, cada manzana se parece a la población completa, y elegir dos da una estimación cercana al 50%. A la derecha, casi todos los hogares de una manzana están en la misma situación, y las dos manzanas elegidas dan 92%. **Los conglomerados funcionan mejor cuando son parecidos entre sí y diversos por dentro**, justo lo contrario que los estratos. En la práctica suele ocurrir lo que muestra el segundo caso, porque las personas que viven cerca se parecen.
+
+Una solución intermedia es el **muestreo en dos etapas**: elegir más zonas y tomar solo algunos colegios de cada una. Por ejemplo, 40 zonas y 5 colegios por zona. Es lo que hace la ENAHO con los conglomerados y las viviendas.
+
+## Comparación de los diseños
+
+Pongamos a prueba los cuatro métodos. Para cada uno extrajimos 1000 muestras de 200 colegios y calculamos la media de las dos variables.
+
+```{r}
+#| include: false
+simulacion <- simular_disenos(colegios)
+```
+
+```{r}
+#| label: fig-disenos
+#| fig-cap: "Medias de 300 muestras de 200 colegios con cada diseño. La línea magenta es el valor de la población"
+#| fig-asp: 0.75
+#| echo: false
+fig_disenos(simulacion, colegios)
+```
+
+En la @fig-disenos, los cuatro grupos de puntos están centrados en el valor real. **Ningún diseño tiene sesgo.** Lo que cambia es la dispersión. La muestra estratificada es la más precisa para el número de estudiantes, y las 20 zonas completas son la opción menos precisa para las dos variables.
+
+### Efecto de diseño
+
+Podemos resumir esa diferencia en un número. El **efecto de diseño** (*design effect* o *deff*) compara la varianza de una estimación con la que tendría una muestra aleatoria simple del mismo tamaño. El término es de Leslie Kish [@kish1965survey]:
+
+$$\text{deff} = \frac{\text{varianza con el diseño}}{\text{varianza con muestreo aleatorio simple}}$$
+
+```{r}
+#| label: tbl-deff
+#| tbl-cap: "Error estándar y efecto de diseño en 1000 muestras de 200 colegios"
+#| echo: false
+simulacion %>%
+  group_by(diseno) %>%
+  summarise(ee_a = sd(almuerzo), ee_e = sd(estudiantes)) %>%
+  mutate(d_a = (ee_a / ee_a[1])^2, d_e = (ee_e / ee_e[1])^2) %>%
+  transmute(Diseño = diseno,
+            `Error estándar, almuerzo` = sprintf("%.1f", ee_a),
+            `Efecto, almuerzo` = sprintf("%.1f", d_a),
+            `Error estándar, estudiantes` = sprintf("%.0f", ee_e),
+            `Efecto, estudiantes` = sprintf("%.1f", d_e)) %>%
+  knitr::kable(align = "lrrrr")
+```
+
+Un efecto de 1 indica la misma precisión que el muestreo aleatorio simple. Por debajo de 1 hay ganancia y por encima, pérdida. Fíjate en que **cada variable tiene su propio efecto de diseño**, aunque la muestra sea la misma.
+
+Al dividir el número de casos entre el efecto de diseño se obtiene el **tamaño efectivo** de la muestra. Con un efecto de 5.9, los 200 colegios de las 20 zonas informan sobre los almuerzos tanto como unos 34 colegios elegidos al azar.
+
+En una muestra por conglomerados del mismo tamaño, el efecto depende de dos cosas: cuántos casos se toman en cada conglomerado ($b$) y cuánto se parecen entre sí ($\rho$, la **correlación intraclase**, que va de 0 cuando no se parecen más que dos casos cualesquiera a 1 cuando son idénticos):
+
+$$\text{deff} = 1 + (b - 1)\rho$$
+
+En una guía de Naciones Unidas para encuestas de hogares, el ejemplo principal usa 17 hogares por conglomerado y $\rho = 0.05$, un parecido que parece muy pequeño. El efecto es $1 + 16 \times 0.05 = 1.8$ [@kalton2005estimating]. Los intervalos de confianza son entonces un 34% más anchos ($\sqrt{1.8} = 1.34$) que los de la fórmula del capítulo 6.
+
+Esto también cambia el cálculo del tamaño de la muestra. Con un margen de error de 5 puntos necesitábamos 385 personas. Con un efecto de diseño de 1.8 harían falta $385 \times 1.8 = 693$.
+
+## Ponderadores
+
+Hasta ahora, todos los colegios tenían la misma probabilidad de entrar en la muestra. Muchas encuestas no lo hacen así, y con buenos motivos. Si solo el 12% de los colegios es de secundaria, una muestra proporcional tendrá apenas 24. Son muy pocos para describir ese nivel por separado, así que conviene elegir más de los que le corresponden. Se llama **sobremuestreo**.
+
+El problema aparece al calcular un resultado para toda la población, porque el grupo sobremuestreado pesa demasiado. El **ponderador** lo corrige. Es el **inverso de la probabilidad de selección**:
+
+$$w = \frac{1}{\text{probabilidad de ser elegido}}$$
+
+Imagina un distrito con 800 hogares urbanos y 200 rurales, del que se eligen 40 de cada zona. La probabilidad de un hogar urbano es 40 / 800 = 0.05, y su ponderador, 20. La de un hogar rural es 40 / 200 = 0.20, y su ponderador, 5.
+
+```{r}
+#| label: fig-representa
+#| fig-cap: "Hogares de la población que representa cada hogar entrevistado (datos de ejemplo)"
+#| fig-asp: 0.41
+#| echo: false
+fig_representa()
+```
+
+Como se ve en la @fig-representa, el ponderador tiene una lectura sencilla: **el número de hogares de la población que representa cada hogar de la muestra**, incluido él mismo. Por eso las oficinas de estadística lo llaman también **factor de expansión**. Si en la encuesta tienen internet 32 de los 40 hogares urbanos y 12 de los 40 rurales, el cálculo cambia así:
+
+```{r}
+# Sin ponderar: todos los hogares cuentan igual
+(32 + 12) / 80
+
+# Con ponderadores: cada hogar cuenta por los que representa
+(32 * 20 + 12 * 5) / (40 * 20 + 40 * 5)
+```
+
+Sin ponderar diríamos que el 55% de los hogares tiene internet. Con ponderadores es el 70%. Sumar cada valor dividido entre su probabilidad de selección da una estimación insesgada del total con cualquier diseño probabilístico, un resultado que Horvitz y Thompson publicaron en 1952 [@horvitz1952generalization].
+
+Volvamos a los colegios. El paquete incluye una muestra estratificada con 100 colegios de primaria, 50 de intermedia y 50 de secundaria. La variable `pw` es el ponderador:
+
+```{r}
+apistrat %>% 
+  group_by(stype) %>% 
+  summarise(colegios = n(),
+            ponderador = first(pw),
+            estudiantes = mean(enroll))
+```
+
+```{r}
+apistrat %>% 
+  summarise(sin_ponderar = mean(enroll),
+            con_ponderador = weighted.mean(enroll, pw))
+```
+
+El valor real es 619. La media sin ponderar, 747, se aleja mucho porque la cuarta parte de la muestra son colegios de secundaria, que en la población son el 12%. La ponderada, 595, queda bastante más cerca.
+
+### Ajustes de los ponderadores
+
+En una encuesta real, el inverso de la probabilidad es solo el primer paso. Después suelen aplicarse dos ajustes:
+
+-   **Por no respuesta.** Si en una zona respondió la mitad de los hogares elegidos, cada uno de los que respondieron pasa a representar el doble.
+-   **Por posestratificación.** Se corrigen los ponderadores para que la muestra coincida con totales conocidos, por ejemplo la población de cada sexo y edad según el censo. Cuando se usan varias características a la vez, el método más común se llama *raking*.
+
+Veamos el segundo con una encuesta en línea ficticia. Respondieron 200 personas, y 130 tienen educación superior. En la población, ese grupo es el 35%:
+
+```{r}
+encuesta_linea = tibble(
+  educacion = c("Superior", "Sin superior"),
+  personas = c(130, 70),
+  aprueba = c(0.40, 0.70),
+  poblacion = c(0.35, 0.65)
+) %>% 
+  mutate(muestra = personas / sum(personas),
+         ponderador = poblacion / muestra)
+
+encuesta_linea
+
+encuesta_linea %>% 
+  summarise(sin_ponderar = weighted.mean(aprueba, personas),
+            con_ponderador = weighted.mean(aprueba, personas * ponderador))
+```
+
+La aprobación pasa de 50.5% a 59.5%. ¿Está resuelto el problema? Solo en parte. El ajuste supone que las personas con educación superior que respondieron opinan igual que las que no respondieron, y lo mismo en el otro grupo. **Ponderar corrige la composición de la muestra en las variables que se usan para el ajuste, y nada asegura que corrija las demás.**
+
+## Análisis de una encuesta con diseño complejo
+
+Ya podemos trabajar con una encuesta que tiene las tres piezas: estratos, conglomerados y ponderadores. La Encuesta Nacional de Salud y Nutrición de Estados Unidos (NHANES) entrevista y examina a personas de todas las edades. Usaremos los datos de colesterol de 2009 y 2010 que incluye el paquete `survey`.
+
+```{r}
+data(nhanes, package = "survey")
+
+salud = nhanes %>% 
+  mutate(
+    sexo = ifelse(RIAGENDR == 1, "Hombre", "Mujer"),
+    edad = factor(agecat, labels = c("Hasta 19", "20 a 39", 
+                                     "40 a 59", "60 o más")),
+    grupo = factor(race, levels = 1:4,
+                   labels = c("Hispano", "Blanco", 
+                              "Afroamericano", "Otro"))
+  ) %>% 
+  select(estrato = SDMVSTRA, conglomerado = SDMVPSU, 
+         ponderador = WTMEC2YR, colesterol = HI_CHOL, 
+         sexo, edad, grupo)
+
+salud %>% 
+  slice_head(n = 5)
+```
+
+La variable `colesterol` vale 1 si la persona tiene el colesterol total alto (más de 240 mg/dl) y 0 si no. Hay 8591 personas, y sus ponderadores suman 276.5 millones. El valor varía mucho: la persona con el ponderador más bajo representa a unas 4300 y la del más alto, a más de 158 000.
+
+¿Por qué tanta diferencia? Esta encuesta sobremuestrea a la población hispana, a la afroamericana, a las personas de 60 años o más y a las de bajos ingresos, para poder describirlas con suficiente precisión [@nchs2009overview].
+
+```{r}
+#| label: fig-composicion
+#| fig-cap: "Composición de NHANES 2009-2010 según los grupos que define la encuesta, antes y después de ponderar. Base: 8591 personas"
+#| fig-asp: 0.6
+#| echo: false
+composicion <- salud %>%
+  group_by(grupo) %>%
+  summarise(muestra = n() / nrow(salud), ponderado = sum(ponderador) / sum(salud$ponderador))
+fig_composicion(composicion)
+```
+
+En la @fig-composicion, casi una de cada tres personas de la muestra es hispana, aunque en la población son el 15%.
+
+### Declaración del diseño
+
+El primer paso es indicarle a R cómo se hizo la encuesta. El paquete `srvyr` permite usar las funciones de `survey` con el estilo de `dplyr`:
+
+```{r}
+library(srvyr)
+
+diseno = salud %>% 
+  as_survey_design(
+    ids = conglomerado,    # primera etapa de selección
+    strata = estrato,      # estratos
+    weights = ponderador,  # ponderadores
+    nest = TRUE            # los conglomerados se numeran 
+                           # de nuevo en cada estrato
+  )
+
+diseno
+```
+
+El objeto `diseno` contiene los datos y las instrucciones para analizarlos. A partir de aquí usamos `survey_mean()` en lugar de `mean()`:
+
+```{r}
+diseno %>% 
+  summarise(alto = survey_mean(colesterol, na.rm = TRUE,
+                               vartype = c("se", "ci"), 
+                               deff = TRUE)) %>% 
+  as.data.frame()
+```
+
+El 11.2% de la población tiene el colesterol alto, con un intervalo de confianza de 10.1% a 12.4%. El efecto de diseño es 2.3. Comparemos este resultado con lo que habríamos obtenido sin las demás piezas:
+
+```{r}
+#| label: fig-tres-calculos
+#| fig-cap: "Porcentaje de personas con colesterol alto e intervalo de confianza del 95 %, según lo que se tome en cuenta. Base: 7846 personas con examen"
+#| fig-asp: 0.52
+#| echo: false
+x <- na.omit(salud$colesterol)
+ee <- sqrt(mean(x) * (1 - mean(x)) / length(x))
+sin_diseno <- salud %>% as_survey_design(ids = 1, weights = ponderador) %>%
+  summarise(p = survey_mean(colesterol, na.rm = TRUE, vartype = "ci"))
+con_diseno <- diseno %>% summarise(p = survey_mean(colesterol, na.rm = TRUE, vartype = "ci"))
+fig_tres_calculos(data.frame(
+  calculo = c("Sin ponderar", "Con ponderadores", "Con ponderadores,\nestratos y\nconglomerados"),
+  p = c(mean(x), sin_diseno$p, con_diseno$p),
+  bajo = c(mean(x) - 1.96 * ee, sin_diseno$p_low, con_diseno$p_low),
+  alto = c(mean(x) + 1.96 * ee, sin_diseno$p_upp, con_diseno$p_upp)
+))
+```
+
+La @fig-tres-calculos separa los dos problemas:
+
+-   **Los ponderadores cambian la estimación.** Sin ellos es 10.0%, porque la muestra tiene más niños y adolescentes, y más personas de los grupos con porcentajes bajos, que la población.
+-   **Los estratos y los conglomerados cambian el error estándar.** La estimación sigue siendo 11.2%, pero el intervalo es más ancho.
+
+El primer cálculo es el más engañoso. Su intervalo es el más estrecho de los tres y **ni siquiera contiene la mejor estimación**. Una fórmula que no conoce el diseño puede dar un resultado equivocado con mucha seguridad.
+
+### Resultados por grupo
+
+Con `group_by()` obtenemos los resultados de cada grupo. Añadimos el **coeficiente de variación**, que divide el error estándar entre la estimación e indica qué tan grande es el error en relación con ella:
+
+```{r}
+diseno %>% 
+  filter(!is.na(colesterol)) %>% 
+  group_by(edad) %>% 
+  summarise(casos = unweighted(n()),
+            alto = survey_mean(colesterol, 
+                               vartype = c("ci", "cv"))) %>% 
+  as.data.frame()
+```
+
+El porcentaje es más alto entre los 40 y los 59 años (17.8%). Entre quienes tienen hasta 19 es 0.9%, con un coeficiente de variación de 31%. ¿Se puede publicar ese dato? Las oficinas de estadística tienen reglas para decidirlo. En América Latina, el límite más usado para el coeficiente de variación es 15%, y con menor frecuencia 20% o 30% [@cepal2024calidad]. Este resultado los supera todos, aunque el grupo tiene 2150 personas. La razón es que muy pocas de ellas tienen el colesterol alto.
+
+Un consejo práctico: **filtra después de declarar el diseño y no antes**. Si quitas filas de la base original, puedes eliminar conglomerados completos, y R calculará el error estándar como si nunca hubieran existido.
+
+El paquete `survey` tiene versiones de las pruebas y modelos de este libro que toman en cuenta el diseño: `svyttest()` para comparar medias, `svychisq()` para variables categóricas y `svyglm()` para la regresión.
+
+## Muestras no probabilísticas
+
+Todo lo anterior necesita que conozcamos la probabilidad de cada selección. ¿Qué pasa con una encuesta que se difunde por redes sociales y que responde quien quiere?
+
+Hagamos la prueba con los colegios. Supongamos que solo tenemos acceso a los del condado de Los Ángeles, pero a **todos** ellos:
+
+```{r}
+colegios %>% 
+  filter(condado == "Los Angeles") %>% 
+  summarise(colegios = n(),
+            almuerzo = mean(almuerzo))
+```
+
+Son 1440 colegios, siete veces más que en nuestras muestras, y la estimación es 62.0%. El valor real es 48.0%. **La muestra más grande de todo el capítulo es también la que más se equivoca.** Y no hay forma de notarlo desde dentro: con 1440 casos, la fórmula del capítulo 6 daría un margen de error de apenas 1.6 puntos.
+
+Xiao-Li Meng estudió este problema con la elección presidencial de Estados Unidos de 2016. Calculó que unas 2.3 millones de respuestas voluntarias, el 1% de los votantes habilitados, daban una estimación del voto por Donald Trump con el mismo error que una muestra aleatoria simple de unas 400 personas [@meng2018statistical]. Bastaba con que la disposición a responder tuviera una relación muy leve con el voto.
+
+¿Significa que estas muestras no sirven? No. Permiten explorar un tema, probar un cuestionario o llegar a grupos para los que no existe un marco. La Asociación Estadounidense para la Investigación de la Opinión Pública concluyó que también se puede hacer inferencia con ellas, siempre que se declaren los supuestos del modelo que lo permite y se evalúe qué pasaría si no se cumplen [@baker2013nonprobability]. Lo que no se debe hacer es presentar un margen de error como si se tratara de una muestra aleatoria simple.
+
+### Preguntas para evaluar una encuesta
+
+La próxima vez que leas un resultado, busca su ficha técnica y responde estas preguntas:
+
+1.  ¿De qué marco se extrajo la muestra y a quiénes deja fuera?
+2.  ¿Se eligió a las personas al azar en todas las etapas?
+3.  ¿Cuántas de las elegidas respondieron?
+4.  ¿Los resultados están ponderados? ¿Con qué variables?
+5.  ¿El margen de error toma en cuenta los conglomerados?
+
+Si la ficha no responde a las dos primeras, el tamaño de la muestra te dirá muy poco.
+
+## Flor y el diseño de su encuesta
+
+Flor abre otra vez la base del Latinobarómetro. Quiere saber si debía usar **PONDERADORES** y si su intervalo es demasiado estrecho. Encuentra una columna que no había mirado, `WT`, y la revisa en todos los países:
+
+```{r}
+latino = read_csv("datos/latb2023.csv")
+
+latino %>% 
+  group_by(IDENPA) %>% 
+  summarise(minimo = min(WT), maximo = max(WT)) %>% 
+  filter(minimo != maximo)
+```
+
+En seis países el ponderador varía de una persona a otra. El Perú, con el código 604, no está en la lista. Ella lo comprueba:
+
+```{r}
+latino %>% 
+  filter(IDENPA == 604) %>% 
+  count(WT)
+```
+
+En la muestra peruana todas las personas tienen un ponderador de 1, así que el resultado es el mismo con y sin él. **Su 5.0% no cambia.** Si hubiera comparado países sin mirar esta columna, sí se habría equivocado en algunos.
+
+Le queda la segunda duda. Si las entrevistas se hicieron por **CONGLOMERADOS**, el error estándar podría ser mayor. La base no identifica las manzanas, pero sí la localidad. Flor hace una comprobación aproximada y usa las localidades como conglomerados:
+
+```{r}
+peru = latino %>% 
+  filter(IDENPA == 604, P13ST.D > 0) %>% 
+  mutate(confia = ifelse(P13ST.D <= 2, 1, 0))
+
+n_distinct(peru$CIUDAD)
+
+peru %>% 
+  as_survey_design(ids = CIUDAD) %>% 
+  summarise(confia = survey_mean(confia, 
+                                 vartype = c("se", "ci"))) %>% 
+  as.data.frame()
+```
+
+El intervalo va de 3.8% a 6.3%, igual que el que calculó en el capítulo 6. ¿Por qué no cambia? Porque la confianza en el Congreso era baja en casi todas partes, y saber en qué localidad vive una persona ayuda muy poco a anticipar su respuesta. **Con otra pregunta, el resultado podría ser distinto.**
+
+Flor no da el tema por cerrado. Casi un tercio de las personas vive en una misma localidad, y dentro de ella puede haber diferencias entre barrios que la base no permite ver. Añade una nota a su informe:
+
+> La base asigna el mismo ponderador a todas las personas entrevistadas en el Perú. El intervalo de confianza no cambia al agrupar las respuestas por localidad. La base no identifica las manzanas ni los estratos, por lo que no fue posible calcular el error con el diseño completo de la muestra.
+
+## Resumen del capítulo
+
+El **marco muestral** es la lista o el registro del que se extrae la muestra. Quien no está en él no puede ser elegido, y el azar no corrige esa ausencia.
+
+Los diseños probabilísticos no tienen sesgo, pero difieren en su precisión. El **muestreo estratificado** mejora la estimación cuando los estratos son distintos entre sí y parecidos por dentro. El **muestreo por conglomerados** reduce los costos y suele perder precisión, porque los casos de un mismo conglomerado se parecen. El **efecto de diseño** mide esa diferencia respecto al muestreo aleatorio simple y es distinto para cada variable. Al dividir el número de casos entre él se obtiene el **tamaño efectivo** de la muestra.
+
+El **ponderador** es el inverso de la probabilidad de selección e indica cuántos casos de la población representa cada caso de la muestra. Puede ajustarse por no respuesta y por posestratificación. Los ponderadores modifican la estimación. Los estratos y los conglomerados modifican el error estándar. Para analizar una encuesta con estas características se declara primero el diseño, con `srvyr` o `survey`, y después se calculan los resultados.
+
+En una **muestra no probabilística** no se conoce la probabilidad de cada selección. Aumentar su tamaño reduce la variación aleatoria y no corrige el sesgo.
+
+Si vas a trabajar con encuestas de hogares, hay dos manuales en español y de acceso libre que desarrollan estos temas con más detalle: el de la CEPAL sobre encuestas de América Latina [@cepal2023hogares] y las directrices prácticas de Naciones Unidas para el diseño de muestras [@onu2009muestras].
+
+## Ejercicios
+
+Los ejercicios usan datos del paquete `survey`. Las respuestas están en el solucionario.
+
+### Comprensión {.unnumbered .unlisted}
+
+**1.** Una universidad quiere encuestar a sus egresados y usa la lista de quienes actualizaron su correo en los últimos dos años. ¿Cuál es el principal riesgo?
+
+a)  La lista no permite elegir al azar.
+b)  Los egresados que no actualizaron su correo no pueden ser elegidos.
+c)  La muestra será demasiado grande.
+d)  Los correos no son una variable estadística.
+
+**2.** En un distrito con 5000 viviendas se eligen 250 al azar. ¿Cuánto vale el ponderador de cada vivienda?
+
+a)  0.05
+b)  5
+c)  20
+d)  250
+
+**3.** ¿En cuál de estas situaciones los estratos mejoran más la precisión?
+
+a)  El ingreso es muy distinto entre zonas y parecido dentro de cada una.
+b)  El ingreso es parecido en todas las zonas y muy distinto dentro de cada una.
+c)  No se conoce a qué zona pertenece cada hogar.
+d)  Todas las zonas tienen el mismo número de hogares.
+
+**4.** Una encuesta de 1500 personas por conglomerados tiene un efecto de diseño de 2.5 para una pregunta. ¿Qué significa?
+
+a)  La estimación tiene un sesgo de 2.5 puntos.
+b)  La precisión es la de una muestra aleatoria simple de 600 personas.
+c)  Hay que multiplicar el porcentaje por 2.5.
+d)  Cada persona representa a 2.5 personas.
+
+**5.** Un investigador analiza una encuesta nacional con los ponderadores, pero sin declarar los conglomerados. ¿Qué parte de su resultado es más probable que esté mal?
+
+a)  La estimación.
+b)  El error estándar y el intervalo de confianza.
+c)  Las dos.
+d)  Ninguna.
+
+### Código {.unnumbered .unlisted}
+
+**6.** Con `apistrat`, calcula la media de `meals` sin ponderar y ponderada. Compárala con el valor real, `mean(apipop$meals)`. ¿Por qué la diferencia entre las dos es menor que con el número de estudiantes?
+
+**7.** Declara el diseño de `apistrat` con `as_survey_design()`. Los estratos son `stype` y el ponderador, `pw`. Estima la media de `enroll` con su intervalo de confianza. ¿Contiene el valor real?
+
+**8.** El siguiente código quiere estimar el porcentaje de mujeres de 60 años o más con colesterol alto. Funciona, pero no sigue la recomendación del capítulo. Corrígelo.
+
+``` r
+mayores = salud %>% filter(sexo == "Mujer", edad == "60 o más")
+
+mayores %>% 
+  as_survey_design(ids = conglomerado, strata = estrato, 
+                   weights = ponderador, nest = TRUE) %>% 
+  summarise(alto = survey_mean(colesterol, na.rm = TRUE, 
+                               vartype = "ci"))
+```
+
+**9.** Calcula el efecto de diseño de una encuesta con 12 hogares por manzana y una correlación intraclase de 0.10. ¿Cuántos hogares necesitas para tener un margen de error de 5 puntos porcentuales?
+
+### Caso {.unnumbered .unlisted}
+
+**10.** Una municipalidad tiene 60 000 viviendas: 45 000 en la zona urbana, 12 000 en la periurbana y 3000 en la rural. Quiere saber qué porcentaje recibe agua todos los días y puede pagar 900 encuestas. Le interesa tener un resultado para todo el distrito y otro para cada zona.
+
+i)  Reparte las 900 encuestas con asignación proporcional. ¿Cuál es el margen de error en la zona rural?
+ii) Propón otro reparto que permita describir cada zona. Calcula el ponderador de cada una.
+iii) Con tu reparto, supón que recibe agua todos los días el 80% de las viviendas urbanas, el 50% de las periurbanas y el 20% de las rurales. Calcula el porcentaje de todo el distrito con y sin ponderadores.
+iv) Para abaratar el trabajo, el equipo propone visitar 45 manzanas y encuestar 20 viviendas en cada una. ¿Qué le advertirías, si las viviendas de una manzana comparten la misma red de agua?
+
+### Revisión {.unnumbered .unlisted}
+
+**11.** Un medio digital publica este resultado:
+
+> En nuestra encuesta participaron 48 000 lectores, y el 71% rechaza el nuevo impuesto. Con un margen de error de 0.4 puntos porcentuales, es la encuesta más precisa que se ha hecho sobre el tema en el país.
+
+i)  ¿Cómo obtuvo el medio ese margen de error? Compruébalo.
+ii) ¿Por qué ese número no describe la precisión de la encuesta?
+iii) El medio decide ponderar los resultados por sexo y edad. ¿Qué mejora y qué problema queda?
+iv) Escribe una versión de la noticia que informe el resultado de manera correcta.
