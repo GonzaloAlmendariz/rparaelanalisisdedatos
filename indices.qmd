@@ -47,6 +47,7 @@ El paquete `psych` [@psych] contiene las respuestas de 2800 personas a un cuesti
 : Preguntas sobre amabilidad en `bfi` (traducción propia) {#tbl-amabilidad tbl-colwidths="[18,82]"}
 
 ```{r}
+# install.packages(c("psych", "carData"))
 library(tidyverse)
 source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 

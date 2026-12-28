@@ -51,6 +51,7 @@ Aparecen juntos los estratos y los conglomerados que viste en el capítulo 1. Ta
 Para saber si un método se equivoca mucho o poco necesitamos algo que en un estudio real nunca tenemos: el valor verdadero. Por eso vamos a practicar con una población completa. El paquete `survey` [@lumley2004analysis] contiene los datos de 6194 colegios públicos de California en el año 2000, todos los que tenían al menos 100 estudiantes.
 
 ```{r}
+# install.packages(c("survey", "srvyr"))
 library(tidyverse)
 source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
 

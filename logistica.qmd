@@ -23,6 +23,7 @@ Muchas preguntas de las ciencias sociales tienen esa misma forma. Una persona vo
 Vamos a trabajar con una encuesta real. En abril y mayo de 1988, la sede chilena de la Facultad Latinoamericana de Ciencias Sociales (FLACSO) preguntó a 2700 personas qué votarían en el plebiscito de octubre de ese año. La papeleta tenía dos opciones: el **Sí** mantenía a Augusto Pinochet en el poder y el **No** fijaba plazos para el fin de la dictadura [@memoriachilenaplebiscito]. Los datos están en el paquete `carData` [@fox2016applied].
 
 ```{r}
+# install.packages("carData")
 library(tidyverse)
 library(broom)
 source("estilos/tema_libro.R")  # Estilo de los gráficos (capítulo 3)
@@ -260,6 +261,7 @@ mean(p_hombres) - mean(p_mujeres)
 La diferencia es de 13.2 puntos porcentuales. Se conoce como **efecto marginal promedio**. La palabra "efecto" forma parte del nombre y no indica que el sexo sea la causa. El paquete `marginaleffects` hace este cálculo con todas las variables y añade el intervalo de confianza:
 
 ```{r}
+# install.packages("marginaleffects")
 library(marginaleffects)
 
 avg_comparisons(modelo_voto) %>% 
