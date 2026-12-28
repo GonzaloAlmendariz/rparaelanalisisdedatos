@@ -403,7 +403,7 @@
         s += linea(sx(m), ys[k] - alto + 6, sx(m), ys[k], C.magenta, 2.4);
       });
       s += ys.map((y) => linea(sx(e.efecto), y - alto + 4, sx(e.efecto), y, C.tinta, 1.8, 'stroke-dasharray="5 4"')).join("") + texto(Math.max(70, Math.min(W - 80, sx(e.efecto))), 14, `Efecto de las tutorías: ${num(e.efecto, 1)}`, sx(e.efecto) < 90 ? "start" : "middle", 'font-weight="600"');
-      s += ejeX(sx, ys[1], W < 340 ? "Diferencia en cada estudio (puntos)" : "Diferencia entre los grupos en cada estudio (puntos)");
+      s += ejeX(sx, ys[1], W < 316 ? "Diferencia en cada estudio (puntos)" : "Diferencia entre los grupos en cada estudio (puntos)");
       return { alto: ys[1] + 48, svg: s };
     },
     leyenda: (e) => (e.ver === "mil" ? [[C.magenta, "Promedio de los 1000 estudios", "solid"], [C.tinta, "Efecto de las tutorías", "dashed"]] : [[C.ocre, "Lee a diario"], [C.azul, "No lee a diario"], [C.magenta, "Promedio del grupo", "solid"]]),
@@ -1716,7 +1716,7 @@
       const chico = this.compacto, guiado = av !== undefined, k = (i, v) => (guiado ? tramo(av, i, i + 0.8) : v ? 1 : 0);
       const [kEjes, kPuntos, kLog, kColor, kFac, kEti] = [k(1, e.ejes), k(2, e.ejes && e.puntos), k(3, e.log), k(4, e.color === "continente"), k(5, e.ejes && e.facetas), k(6, e.etiquetas)];
       // El código, con una fila por componente
-      const angosto = W < 660, filas = filasR(e, angosto), alto = chico ? 14 : 18, letra = W < 340 ? 9 : chico ? 10.5 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
+      const angosto = W < 660, filas = filasR(e, angosto), alto = chico ? 14 : 18, letra = W < 316 ? 9 : chico ? 10 : 13, xc = chico ? 76 : 104, ultima = filas.reduce((u, q, i) => (q[1] ? i : u), 0), sale = [1, kEjes, kPuntos, 1, kLog, kFac, kEti, kEti];
       let s = "", y = 12;
       filas.forEach(([nombre, si, codigo], i) => {
         s += texto(0, y, nombre, "start", `style="font-size:${chico ? 11.5 : 13}px;font-weight:${si ? 600 : 400};opacity:${si ? 1 : 0.55}"`);

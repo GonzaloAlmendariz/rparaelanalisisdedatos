@@ -37,6 +37,7 @@
       distribuciones: "Una distribución indica qué valores puede tomar una variable y qué tan probables son.",
       normal: "En una distribución normal, la media y la desviación estándar bastan para calcular cualquier probabilidad.",
       "funciones-probabilidad": "La densidad, la probabilidad acumulada y el cuantil describen una misma curva desde tres preguntas distintas.",
+      "valor-z": "El valor z permite comparar resultados de grupos con distinta media y dispersión.",
       "limite-central": "Las medias de muchas muestras siguen una distribución casi normal, aunque los datos no la sigan.",
     }],
     ["cielo", {

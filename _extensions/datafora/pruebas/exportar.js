@@ -301,6 +301,11 @@ for (const [a, b] of [[4, 6], [97, 24.2], [6, 4], [12.3, 45.6]]) {
   const d = calcular("cambio-porcentual", { a, b });
   probar(`${b} - ${a}`, d.puntos); probar(`(${b} - ${a}) / ${a}`, d.relativo); probar(`round((${b} - ${a}) * 10)`, d.personas);
 }
+// Valores z
+for (const c of [{}, { a: 9.5, ma: 13, sa: 2.5, b: 20, mb: 8, sb: 1.5 }]) {
+  const e = { ...SIMS["valor-z"].estado, ...c }, d = calcular("valor-z", c);
+  probar(`(${e.a} - ${e.ma}) / ${e.sa}`, d.q[0].z); probar(`pnorm(${e.a}, ${e.ma}, ${e.sa})`, d.q[0].p); probar(`pnorm(${e.b}, ${e.mb}, ${e.sb})`, d.q[1].p);
+}
 // No respuesta: estimación con y sin ponderadores, a partir de cuántas personas de cada opinión responden
 for (const caso of [{}, { superior: 0.7, resto: 0.1, motivo: "distinto" }, { superior: 0.35, resto: 0.35 }, { superior: 0.1, resto: 0.7, motivo: "distinto" }]) {
   const d = calcular("no-respuesta", caso), [a, b] = d.grupos;

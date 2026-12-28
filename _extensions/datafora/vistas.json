@@ -18,6 +18,7 @@
   "grandes-numeros": [["Dado trucado, 10 lanzamientos", {"dado": "trucado"}], ["Dado trucado, 1000 lanzamientos", {"dado": "trucado", "total": 1000}]],
   "distribuciones": [["Binomial, solo el valor 5", {"a": 5, "b": 5}], ["Normal, solo el valor 0", {"dist": "normal", "m": 0, "s": 2, "a": 0, "b": 0}]],
   "normal": [["Media 50, desviación estándar 10", {}], ["Media 60, desviación estándar 5", {"m": 60, "s": 5}]],
+  "valor-z": [["15 en Matemática y 16 en Lectura", {}], ["La misma nota en dos cursos", {"a": 15, "b": 15}]],
   "limite-central": [["Muestras de 1 caso", {"n": 1}], ["Muestras de 30 casos", {"n": 30}]],
   "intervalos-confianza": [["Nivel de confianza de 95 %", {}], ["Nivel de confianza de 80 %", {"nivel": 0.8}]],
   "valor-p": [["Encuesta de 100 personas", {}], ["Encuesta de 50 personas", {"n": 50}]],

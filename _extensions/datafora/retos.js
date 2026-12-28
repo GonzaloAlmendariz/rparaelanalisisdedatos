@@ -210,6 +210,14 @@
     { texto: "Con una desviación estándar de 10\u00a0cm, encuentra la media con la que el 84\u00a0% de los hombres mide 180\u00a0cm o menos.", cumple: (e, d) => e.s === 10 && e.fn === "p" && e.x === 180 && Math.abs(d.p - 0.84) < 0.005,
       porque: "Con una media de 170\u00a0cm, 180 está a una desviación estándar por encima. A la izquierda queda el 84.13\u00a0% de cualquier distribución normal." },
   ];
+  R["valor-z"] = [
+    { texto: "La nota de un estudiante es igual a la media de su curso. ¿Cuál es su valor z?", ops: ["1", "0", "Depende de la desviación estándar"], correcta: 1,
+      porque: "La diferencia con la media es 0. Al dividirla entre cualquier desviación estándar, el resultado sigue siendo 0." },
+    { texto: "Sin cambiar las notas de 15 y 16, consigue que las dos tengan el mismo valor z.", cumple: (e, d) => e.a === 15 && e.b === 16 && Math.abs(d.q[0].z - d.q[1].z) < 0.005,
+      porque: "Dos notas distintas ocupan la misma posición si están a la misma cantidad de desviaciones estándar de su media." },
+    { texto: "Encuentra un caso en que la nota más alta de las dos esté por debajo de la media de su curso y la otra, por encima.", cumple: (e, d) => (d.q[0].x - d.q[1].x) * (d.q[0].z - d.q[1].z) < 0 && d.q[0].z * d.q[1].z < 0,
+      porque: "El valor z depende del grupo. Una nota alta en un curso con notas muy altas puede tener un valor z negativo." },
+  ];
   R["limite-central"] = [
     { texto: "Si cada muestra pasa de 5 a 20 casos, ¿qué ocurre con el error estándar?", ops: ["Se reduce a la mitad", "Se reduce a la cuarta parte", "No cambia"], correcta: 0,
       porque: "El error estándar se divide entre la raíz de <i>n</i>. Para reducirlo a la mitad hay que multiplicar por cuatro el número de casos." },
@@ -605,6 +613,10 @@
     "En R, qnorm(0.25, mean = 175, sd = 10) da 168.26. El informe concluye que el 25\u00a0% de los hombres mide más de 168.26\u00a0cm.",
     [VALIDA, "El 25\u00a0% mide 168.26\u00a0cm o menos, y el 75\u00a0% mide más", "El resultado de qnorm() es una probabilidad, no una altura"], 1,
     "La probabilidad que recibe qnorm() es la acumulada desde la izquierda. Para obtener la altura que supera el 25\u00a0% se usa qnorm(0.75).", (e, d) => Math.abs(d.x - 168.255) < 0.01);
+  revision("valor-z", {},
+    "Un estudiante obtuvo 15 en Matemática y 16 en Lectura. El informe concluye que, en comparación con su curso, le fue mejor en Lectura.",
+    [VALIDA, "Las dos notas no se pueden comparar porque son de cursos distintos", "Falta considerar la media y la desviación estándar de cada curso"], 2,
+    "En Matemática está 1.50 desviaciones estándar por encima de la media y en Lectura, 0.67. Su mejor posición es en Matemática.", (e, d) => d.q[0].z > d.q[1].z);
   revision("limite-central", { pob: "asimetrica", n: 60, total: 1000 },
     "La población es asimétrica y cada muestra tiene 60 casos. Se concluye que las medias de las muestras siguen una distribución cercana a la normal.",
     ["La población no es normal, así que las medias tampoco pueden serlo", "Los que siguen una distribución normal son los valores de la población", VALIDA], 2,
@@ -816,6 +828,9 @@
   pistas("funciones-probabilidad",
     [null, "En una variable continua, la probabilidad de un valor exacto es 0.", "Elige Probabilidad y una altura de 175\u00a0cm. Compara el resultado con 0.040."],
     ["Mira en el gráfico de qué lado de 168.26\u00a0cm queda el área de 25\u00a0%.", null, "El resultado está en centímetros. La probabilidad es el valor que recibe la función."]);
+  pistas("valor-z",
+    ["Un valor z de 1 indica una desviación estándar por encima de la media.", null, "Pon la nota igual a la media y cambia la desviación estándar."],
+    ["Compara los dos valores z, no solo las notas.", "El valor z pone las dos notas en una misma escala.", null]);
   pistas("limite-central",
     [null, "El error estándar se divide entre la raíz de <i>n</i>, no entre <i>n</i>.", "Con más casos, las medias varían menos de una muestra a otra."],
     ["Compara la forma de los dos gráficos: el de la población y el de las medias.", "Aumentar el tamaño de la muestra no cambia la forma de la población.", null]);

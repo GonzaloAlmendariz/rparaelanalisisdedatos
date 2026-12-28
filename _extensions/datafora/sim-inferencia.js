@@ -294,7 +294,7 @@
         s += capa(cae < 1 && Math.abs(x - H0) < HASTA - H0 ? 1 : 0, punto(sx(x), mezcla(y0 - 10, y1 - 5, cayendo), 4.5, cola[4](x, e.obs) ? C.magenta : C.tinta2, 'stroke="#fff"'));
       }
       s += capa(p(0), camino(curva(f, sx, sy, DESDE, HASTA, 400), C.tinta2, 2));
-      s += ejeX(sx, y1, W < 340 ? "Apoyo si H\u2080 es cierta (50\u00a0%)" : "Apoyo en encuestas simuladas con H\u2080 cierta (50\u00a0%)", { fmt: (v) => pct(v, 0) });
+      s += ejeX(sx, y1, W < 316 ? "Apoyo si H\u2080 es cierta (50\u00a0%)" : "Apoyo en encuestas simuladas con H\u2080 cierta (50\u00a0%)", { fmt: (v) => pct(v, 0) });
       const xo = sx(e.obs), izq = xo > W * 0.6;
       s += capa(p(2), (e.cola === "distinta" ? linea(sx(otro), y1, sx(otro), y0 - 12, C.tinta, 1.2, 'stroke-dasharray="3 4"') : "") +
         linea(xo, y1, xo, y0 - 22, C.tinta, 2) + tirador(xo, y1, C.tinta) + texto(xo + (izq ? -8 : 8), y0 - 22, `Encuesta: ${pct(e.obs)}`, izq ? "end" : "start", 'font-weight="600"'));
