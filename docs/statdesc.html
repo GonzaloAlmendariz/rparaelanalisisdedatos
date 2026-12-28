@@ -114,7 +114,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-e428d85bd32920662eef015daaa2edea.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2909287ad6529bf4221101afec16bae1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-62dbd073de0336aaf1f9af7091d3b6ab.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/datafora-4.0.0/estadistica.js"></script>
 <script src="site_libs/quarto-contrib/datafora-4.0.0/datos.js"></script>
 <script src="site_libs/quarto-contrib/datafora-4.0.0/base.js"></script>
@@ -218,21 +218,14 @@ window.Quarto = {
     <a class="nav-link active" href="./datafora.html" aria-current="page"> 
 <span class="menu-text">Datáfora interactiva</span></a>
   </li>  
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-descargar" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Descargar</span>
-    </a>
-    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-descargar">    
-        <li>
-    <a class="dropdown-item" href="./R-para-el-análisis-de-datos.pdf">
- <span class="dropdown-text">PDF</span></a>
+  <li class="nav-item">
+    <a class="nav-link" href="./R-para-el-análisis-de-datos.pdf"> 
+<span class="menu-text">Descargar el libro</span></a>
   </li>  
-        <li>
-    <a class="dropdown-item" href="./R-para-el-análisis-de-datos.epub">
- <span class="dropdown-text">EPUB</span></a>
+  <li class="nav-item">
+    <a class="nav-link" href="https://gonzaloalmendariz.github.io/ladatafora/"> 
+<span class="menu-text">Web del autor</span></a>
   </li>  
-    </ul>
-  </li>
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -2667,6 +2660,15 @@ Ryu, Choonghyun. 2024. <em><span></span>dlookr<span></span>: Tools for Data Diag
   });
 
 
+  // La página de la Datáfora tiene su propio encabezado, con el camino de vuelta al libro
+  const contenedor = document.querySelector("#quarto-header .navbar-container");
+  if (document.querySelector(".datafora-panel") && contenedor) {
+    const logo = contenedor.querySelector(".navbar-logo")?.getAttribute("src"), pdf = contenedor.querySelector('a[href$=".pdf"]')?.getAttribute("href");
+    contenedor.insertAdjacentHTML("afterbegin", `<div class="df-cabecera">
+      <a class="df-marca" href="#inicio"><img loading="lazy" src="${logo}" alt="" width="34" height="34"><span><b>Datáfora interactiva</b><small>Gráficos del libro R para el análisis de datos</small></span></a>
+      <nav aria-label="Libro"><a href="index.html">Ir al libro</a>${pdf ? `<a href="${pdf}">Descargar el libro</a>` : ""}</nav></div>`);
+  }
+
   // Grupos del menú lateral
   const enlaces = [...document.querySelectorAll("#quarto-sidebar .sidebar-item")];
   const inicio = enlaces.find((li) => li.querySelector('a[href$="index.html"]'));
@@ -2758,6 +2760,10 @@ Ryu, Choonghyun. 2024. <em><span></span>dlookr<span></span>: Tools for Data Diag
     cabeza.addEventListener("touchcancel", soltar);
   }
 
+  // En el teléfono la barra superior no muestra sus enlaces: el menú termina con
+  // la web del autor
+  const webAutor = [...document.querySelectorAll(".navbar-nav .nav-link")].find((a) => a.textContent.trim() === "Web del autor");
+  const AUTOR = webAutor ? `<li class="grupo solo-hoja">Autor</li><li class="sidebar-item solo-hoja"><a class="sidebar-link" href="${webAutor.href}"><span class="menu-text">Web de Gonzalo Almendariz</span></a></li>` : "";
   const TITULO = '<p class="hoja-titulo">R para el análisis de datos</p>';
   const soltarBootstrap = (x) => ["data-bs-toggle", "data-bs-target", "onclick", "role"].forEach((a) => x.removeAttribute(a));
 
@@ -2773,7 +2779,7 @@ Ryu, Choonghyun. 2024. <em><span></span>dlookr<span></span>: Tools for Data Diag
     const capitulos = tarjetas.filter((t) => t.numero).map((t) => t.fila);
     const otras = tarjetas.filter((t) => !t.numero).map((t) => t.fila);
     if (!botonInicio || !capitulos.length) return;
-    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Recursos</li>${otras.join("")}</ul></div></nav>`);
+    document.body.insertAdjacentHTML("beforeend", `<nav id="quarto-sidebar" class="sidebar solo-telefono" aria-label="Menú del libro"><div class="sidebar-menu-container"><ul class="list-unstyled"><li class="grupo">Capítulos</li>${capitulos.join("")}<li class="grupo">Recursos</li>${otras.join("")}${AUTOR}</ul></div></nav>`);
     soltarBootstrap(botonInicio);
     botonInicio.innerHTML = icono("list");
     hoja(document.getElementById("quarto-sidebar"), botonInicio, "Menú del libro", TITULO);
@@ -2782,6 +2788,7 @@ Ryu, Choonghyun. 2024. <em><span></span>dlookr<span></span>: Tools for Data Diag
 
   const menu = document.getElementById("quarto-sidebar"), botonMenu = barra.querySelector(".quarto-btn-toggle");
   if (menu && botonMenu) {
+    menu.querySelector(".sidebar-menu-container > ul")?.insertAdjacentHTML("beforeend", AUTOR);
     // El menú deja de usar el panel lateral de Quarto
     [botonMenu, ...barra.querySelectorAll("[data-bs-toggle]")].forEach(soltarBootstrap);
     botonMenu.innerHTML = icono("list");
@@ -2799,6 +2806,42 @@ Ryu, Choonghyun. 2024. <em><span></span>dlookr<span></span>: Tools for Data Diag
     hoja(indice, barra.querySelector(".barra-indice"), "En este capítulo",
       `${numero ? `<p class="hoja-capitulo">Capítulo ${numero}</p>` : ""}<p class="hoja-titulo">${titulo}</p>`);
   }
+})();
+</script>
+<!-- Ventana para descargar el libro. La abren los enlaces al PDF de la barra y de la
+     página de inicio. Sin JavaScript, esos enlaces abren el PDF. Aspecto en tema.scss. -->
+<script>
+(function () {
+  const enlaces = [...document.querySelectorAll('.navbar a[href$=".pdf"], .portada a[href$=".pdf"], .df-cabecera a[href$=".pdf"]')];
+  if (!enlaces.length || !window.HTMLDialogElement) return;
+  const pdf = enlaces[0].href, epub = pdf.replace(/\.pdf$/, ".epub"), raiz = new URL(".", pdf).href;
+  const ventana = document.createElement("dialog");
+  ventana.className = "descarga";
+  ventana.setAttribute("aria-labelledby", "descarga-titulo");
+  ventana.innerHTML = `<button type="button" class="descarga-cerrar" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <img src="${raiz}images/web/portada.webp" width="900" height="1275" alt="" loading="lazy">
+    <div><h2 id="descarga-titulo">Descargar el libro</h2>
+      <p>R para el análisis de datos, de Gonzalo Almendariz Villanueva. Los dos archivos tienen el libro completo.</p>
+      <ul>
+        <li><div><b>PDF</b><span>Para imprimir o leer en una computadora<small></small></span></div><a class="boton boton-principal" href="${pdf}" target="_blank" rel="noopener" aria-label="Abrir el PDF en otra pestaña">Abrir PDF</a></li>
+        <li><div><b>EPUB</b><span>Para un lector electrónico o un teléfono<small></small></span></div><a class="boton" href="${epub}" download>Descargar EPUB</a></li>
+      </ul></div>`;
+  document.body.append(ventana);
+  let pesos = false;
+  const abrir = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    ventana.showModal();
+    if (pesos) return;
+    pesos = true;
+    // El peso se consulta al servidor, para que no quede desactualizado
+    [pdf, epub].forEach((url, i) => fetch(url, { method: "HEAD" }).then((r) => {
+      const mb = Number(r.headers.get("content-length")) / 1e6;
+      if (r.ok && mb > 0.1) ventana.querySelectorAll("small")[i].textContent = `${Math.round(mb)} MB`;
+    }).catch(() => {}));
+  };
+  enlaces.forEach((a) => { a.setAttribute("aria-haspopup", "dialog"); a.addEventListener("click", abrir); });
+  ventana.addEventListener("click", (e) => { if (e.target === ventana || e.target.closest(".descarga-cerrar")) ventana.close(); });
 })();
 </script>
 <!-- En el celular, las tablas del texto que no caben se muestran como fichas:
