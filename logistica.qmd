@@ -12,7 +12,7 @@ source("estilos/figuras.R")
 source("estilos/logistica.R")
 ```
 
-# Regresión logística
+# Regresión logística y de conteos
 
 Flor cerró su estudio con un índice de confianza que reúne nueve instituciones. Lo usó porque la regresión lineal necesita una variable respuesta numérica. Pero su primera pregunta era otra: ¿quiénes confían en el Congreso? Esa respuesta solo tiene dos valores posibles, confiar o no confiar, y Flor quiere analizarla tal como la planteó.
 
@@ -489,6 +489,77 @@ Si las odds fueran proporcionales, las dos columnas serían parecidas. Con la ed
 
 Con muestras grandes, una prueba estadística puede rechazar el supuesto por diferencias mínimas. Por eso conviene mirar cuánto cambian los coeficientes de un corte a otro y cuánto se alejan los porcentajes estimados de los observados, como acabamos de hacer.
 
+## Respuestas de conteo
+
+Otras veces la respuesta es un número de ocurrencias: hijos por hogar, protestas por mes, días de ausencia en un año escolar. Son números, pero la regresión lineal tampoco es la mejor opción. Un conteo no puede ser negativo, y suele tener muchos valores pequeños y unos pocos muy grandes.
+
+La base `quine`, del paquete `MASS`, registra los días de ausencia de 146 estudiantes de Walgett, un pueblo de Australia, durante un año escolar [@venables2002modern]. Queremos saber si se ausentaban más los hombres o las mujeres:
+
+```{r}
+ausencias = MASS::quine %>% 
+  mutate(sexo = factor(Sex, labels = c("Mujer", "Hombre")),
+         grupo_edad = Age,
+         poblacion = factor(Eth, levels = c("N", "A"), 
+                            labels = c("No aborigen", "Aborigen")),
+         aprendizaje = factor(Lrn, labels = c("Promedio", "Lento")))
+
+ausencias %>% 
+  group_by(sexo) %>% 
+  summarise(estudiantes = n(), 
+            media = mean(Days), 
+            varianza = var(Days))
+```
+
+### Regresión de Poisson
+
+La **regresión de Poisson** relaciona en línea recta las variables explicativas con el logaritmo del conteo esperado. Al aplicar `exp()` a un coeficiente obtenemos una **razón de tasas**: por cuánto se multiplica el conteo esperado. Se lee mejor que una razón de odds, porque compara directamente dos promedios. La ajustamos con `glm()` y `family = poisson`:
+
+```{r}
+modelo_poisson = glm(Days ~ sexo + grupo_edad + poblacion + aprendizaje,
+                     data = ausencias, family = poisson)
+
+tidy(modelo_poisson, exponentiate = TRUE, conf.int = TRUE) %>% 
+  filter(term == "sexoHombre") %>% 
+  select(term, estimate, conf.low, conf.high, p.value)
+```
+
+Al comparar estudiantes del mismo grupo de edad, población y ritmo de aprendizaje, los hombres se ausentaban 1.18 veces los días de las mujeres, un 18% más. El valor p es menor que 0.001. ¿Caso cerrado?
+
+### Sobredispersión
+
+La distribución de Poisson impone una condición muy exigente: **la varianza debe ser igual a la media**. Vuelve a la primera tabla. La media de las mujeres es 15.2 días y su varianza, 253.8. En los hombres, 18.0 y 276.7. No se parecen en nada.
+
+Cuando la varianza es mucho mayor que la media hay **sobredispersión**. Es lo habitual con personas, porque algunas se ausentan mucho y otras casi nunca por razones que no están en la base. El modelo de Poisson no lo sabe, cree que los datos varían poco y calcula errores estándar demasiado pequeños.
+
+```{r}
+#| label: fig-ausencias
+#| fig-cap: "Días de ausencia observados y los que se esperarían si siguieran una distribución de Poisson con la misma media"
+#| fig-asp: 0.5
+#| echo: false
+fig_ausencias(ausencias$Days)
+```
+
+La @fig-ausencias muestra la diferencia. Con una distribución de Poisson, casi todos los estudiantes habrían faltado entre 9 y 25 días. En la base, 26 faltaron menos de 5 días y 14 faltaron más de 40.
+
+La **regresión binomial negativa** añade un parámetro para esa variación adicional. La función `glm.nb()` usa la misma fórmula:
+
+```{r}
+modelo_bn = MASS::glm.nb(Days ~ sexo + grupo_edad + poblacion + aprendizaje,
+                         data = ausencias)
+
+bind_rows("Poisson" = tidy(modelo_poisson, exponentiate = TRUE, 
+                           conf.int = TRUE),
+          "Binomial negativa" = tidy(modelo_bn, exponentiate = TRUE, 
+                                     conf.int = TRUE),
+          .id = "modelo") %>% 
+  filter(term == "sexoHombre") %>% 
+  select(modelo, estimate, conf.low, conf.high, p.value)
+```
+
+Con la misma pregunta y los mismos datos, la razón de tasas es ahora 1.09, con un intervalo de 0.79 a 1.50 y un valor p de 0.607. **La diferencia entre hombres y mujeres que parecía segura no se distingue del azar.** Ningún mensaje de R avisó del problema en el primer modelo. Lo encontramos porque comparamos la varianza con la media, y esa comparación debe hacerse antes de interpretar cualquier regresión de Poisson.
+
+Un último detalle. Si los casos se observaron durante tiempos distintos o en poblaciones de distinto tamaño, los conteos no son comparables. Un distrito de 200 000 habitantes tendrá más denuncias que uno de 5000 aunque sea más seguro. En ese caso se añade a la fórmula `offset(log(habitantes))`, y el modelo pasa a comparar denuncias por habitante.
+
 ## Flor y la confianza en el Congreso
 
 Flor vuelve a la pregunta del inicio con la herramienta que le faltaba. Su **VARIABLE RESPUESTA** será ahora binaria: 1 si la persona tiene mucha o algo de confianza en el Congreso y 0 si tiene poca o ninguna. Mantiene las cuatro variables explicativas del capítulo 8, con las escalas invertidas de la misma manera:
@@ -563,6 +634,8 @@ Las **odds** son el cociente entre la probabilidad de que un evento ocurra y la 
 Los coeficientes se estiman por **máxima verosimilitud**. Para evaluar el modelo se comparan devianzas, se contrastan las probabilidades estimadas con las observadas y se revisa la clasificación de los casos. El porcentaje de aciertos se compara siempre con el que se obtendría al asignar a todos la respuesta más frecuente. Un modelo puede describir bien a los grupos y predecir mal a los individuos.
 
 Cuando la respuesta tiene más de dos categorías ordenadas, la **regresión logística ordinal** analiza todos los cortes a la vez y supone que las razones de odds son las mismas en cada uno. Ese supuesto se revisa ajustando una regresión por corte y comparando los porcentajes estimados con los observados.
+
+Para los conteos se usan la **regresión de Poisson** y la **binomial negativa**, que estiman razones de tasas. La primera supone que la varianza es igual a la media. Cuando no lo es, sus intervalos son demasiado estrechos y corresponde la segunda.
 
 ## Ejercicios
 
@@ -653,3 +726,9 @@ i)  Calcula el porcentaje de cada nivel de satisfacción según la influencia.
 ii) Ajusta un modelo ordinal con `Sat ~ Infl + Type + Cont` y el argumento `weights = Freq`. Interpreta la razón de odds de la influencia alta.
 iii) Ajusta una regresión logística por cada corte y compara los coeficientes de la influencia. ¿Te parece razonable el supuesto de odds proporcionales?
 iv) Un informe concluye: "Si los administradores dan más influencia a los inquilinos, aumentará su satisfacción". ¿Qué otra explicación sería compatible con estos datos?
+
+**13.** Con los datos de `quine` y el modelo binomial negativo del capítulo:
+
+i)  Interpreta la razón de tasas de la población aborigen y su intervalo.
+ii) Un informe concluye: "La cultura aborigen explica las ausencias". ¿Qué información falta en la base para sostener algo así?
+iii) Un compañero usa `lm(Days ~ sexo)` porque "los días son números". Calcula la predicción de una distribución normal con la media y la desviación estándar de `Days`: ¿qué porcentaje de estudiantes tendría un número negativo de ausencias? Usa `pnorm()`.
