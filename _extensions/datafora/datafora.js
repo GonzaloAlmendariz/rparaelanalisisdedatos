@@ -699,7 +699,7 @@
   const RECORTES = {
     muestreo: [30, 14, 400, 286], "no-respuesta": [2, 34, 440, 218], "verbos-dplyr": [0, 0, 460, 250], "datos-faltantes": [35, 50, 420, 235],
     "centro-dispersion": [5, 30, 440, 245], histograma: [30, 40, 420, 305], desigualdad: [-17, 146, 280, 168], "forma-distribucion": [95, 26, 255, 140], "graficos-escalas": [22, 62, 425, 190],
-    "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
+    "tablas-contingencia": [62, 32, 350, 136], correlacion: [25, 20, 435, 235], "grupos-personas": [30, 24, 425, 226], "grandes-numeros": [0, 18, 460, 187], "probabilidad-condicional": [0, 22, 460, 228],
     distribuciones: [45, 45, 412, 242], normal: [10, 40, 440, 240], "limite-central": [10, 25, 440, 345], "intervalos-confianza": [105, 28, 290, 170],
     "valor-p": [10, 36, 440, 232], "tipos-error": [10, 22, 440, 284], "tamano-muestra": [45, 22, 410, 200], "comparar-medias": [90, 16, 290, 162], varianzas: [50, 18, 400, 256],
     "comparar-proporciones": [5, 26, 445, 200], "muestras-relacionadas": [10, 30, 440, 305], anova: [85, 12, 300, 268], "comparaciones-multiples": [130, 10, 325, 208],
@@ -728,6 +728,7 @@
     "tablas-contingencia": "tabla cruzada doble entrada bivariado categóricas frecuencias relativas prop.table margin table count porcentajes condicional",
     "graficos-escalas": "eje cortado barras torta pastel circular puntos visualización geom_col ggplot",
     correlacion: "Pearson dispersión atípico relación asociación cor scatterplot",
+    "grupos-personas": "falacia ecológica paradoja de Simpson agregados nivel de análisis distritos regiones multinivel datos agrupados",
     "grandes-numeros": "dado azar probabilidad proporción frecuencia",
     "probabilidad-condicional": "Bayes teorema tasa base prevalencia sensibilidad especificidad falso positivo focalización independencia prop.table",
     distribuciones: "binomial Poisson geométrica uniforme exponencial normal t chi-cuadrado F densidad dbinom pnorm",

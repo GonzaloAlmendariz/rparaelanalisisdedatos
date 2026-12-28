@@ -17,6 +17,7 @@ const S = {"no-respuesta": [, { superior: 0.3, resto: 0.3 }, { ponderar: true, m
   histograma: [,{serie:"pib",ancho:5000},{ancho:20}],
   "graficos-escalas": [, { inicio: 45 }, { variable: "paises", forma: "torta" }],
   "tablas-contingencia": [, { continente: "3", nivel: "2" }, { baja: 60 }],
+"grupos-personas": [, { dentro: 0 }, { entre: 0.2, dentro: -1.4 }],
 correlacion:[,{r:0,n:10,atipico:true,ax:4,ay:4},{r:.9,n:20,atipico:true,ax:4,ay:-4}],
   "grandes-numeros": [,{dado:"trucado",total:1000}],
   "probabilidad-condicional": [, { base: 0.15 }, { falla: 0.02 }],

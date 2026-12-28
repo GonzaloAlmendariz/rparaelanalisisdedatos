@@ -18,6 +18,7 @@
       histograma: "Los mismos datos se pueden resumir por la cantidad de casos en cada intervalo o por sus cuartiles.",
       "graficos-escalas": "Un eje recortado o una forma inadecuada puede exagerar u ocultar la diferencia entre las mismas cifras.",
       correlacion: "El coeficiente <i>r</i> resume cuánto se acercan los puntos a una línea recta.",
+      "grupos-personas": "Una relación que se observa entre distritos puede ser distinta, o incluso contraria, entre las personas que viven en ellos.",
       "tablas-contingencia": "Un mismo conteo da tres porcentajes distintos según el total entre el que se divide.",
     }],
     ["salvia", {

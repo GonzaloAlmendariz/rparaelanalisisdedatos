@@ -85,6 +85,14 @@
     { texto: "Con los porcentajes por fila, consigue que 70\u00a0% o más de los países de África tenga un nivel bajo.", cumple: (e, d) => e.base === "fila" && d.i === 0 && d.j === 0 && d.v >= 0.7,
       porque: "Los países son los mismos. El resultado cambia porque los niveles se definieron con otros límites, y por eso conviene informarlos." },
   ];
+  R["grupos-personas"] = [
+    { texto: "En los distritos con más ingresos hay más apoyo al programa. Con estos datos, ¿qué se puede afirmar sobre las personas de un mismo distrito?", ops: ["Las que ganan más lo apoyan más", "Las que ganan más lo apoyan menos", "No se puede afirmar nada"], correcta: 2,
+      porque: "Los promedios de los distritos no contienen información sobre las diferencias entre sus habitantes. Para eso hacen falta datos de personas." },
+    { texto: "Consigue que los distritos con más ingresos apoyen más el programa y que dentro de cada uno el ingreso no se relacione con el apoyo.", cumple: (e) => e.entre >= 0.3 && Math.abs(e.dentro) < 0.05,
+      porque: "La diferencia entre los distritos podría deberse a características del lugar, como sus servicios públicos, y no al ingreso de cada persona." },
+    { texto: "Con una pendiente de \u22121.4 o menos dentro de cada distrito, consigue que la recta con todas las personas sea casi horizontal, con una pendiente entre \u22120.05 y 0.05.", cumple: (e, d) => e.dentro <= -1.35 && Math.abs(d.todas.pendiente) <= 0.05,
+      porque: "Al mezclar a las personas de los tres distritos, las dos relaciones se compensan y la recta parece indicar que no hay relación. Conviene mirar también cada grupo." },
+  ];
   R.correlacion = [
     { texto: "Si los puntos forman una U, ¿cuánto vale la correlación?", ops: ["Cerca de 1", "Cerca de 0", "Cerca de \u22121"], correcta: 1,
       porque: "La correlación solo mide la relación lineal. Compruébalo con la relación curva." },
@@ -406,6 +414,10 @@
     "Con esta tabla se informa que 94.7\u00a0% de los países de África tiene una esperanza de vida baja.",
     ["El porcentaje se calculó sobre los países con nivel bajo, no sobre los de África", "El porcentaje debía calcularse sobre el total de los 142 países de la base", VALIDA], 0,
     "De los países con nivel bajo, 94.7\u00a0% está en África. De los países de África, 34.6\u00a0% tiene un nivel bajo.", (e, d, c) => c.includes("94.7") && c.includes("34.6"));
+  revision("grupos-personas", {},
+    "Con promedios por distrito, un análisis encuentra una pendiente de 1.1 puntos por cada mil soles. Se concluye que las personas con más ingresos apoyan más el programa.",
+    [VALIDA, "La pendiente es demasiado pequeña para concluirlo", "Los datos describen distritos y la conclusión se refiere a las personas"], 2,
+    "La conclusión debe referirse a lo que representa cada fila de la base. Con estos datos solo se puede decir que los distritos con más ingresos apoyan más el programa.", (e, d, c) => c.includes("1.1") && e.ver === "distritos");
   revision("correlacion", { forma: "lineal", r: 0, n: 10, atipico: true, ax: 4, ay: 4 },
     "La correlación es de 0.62. Se concluye que las dos variables aumentan juntas.",
     [VALIDA, "El resultado depende de un solo caso", "Una correlación de 0.62 es muy baja para concluir algo"], 1,
@@ -564,6 +576,9 @@
   pistas("tablas-contingencia",
     ["Ese porcentaje se calcularía entre las personas menores de 40 años. Revisa de quiénes habla la frase.", "Ese porcentaje se calcularía entre todas las personas encuestadas. Revisa de quiénes habla la frase.", null],
     [null, "Ese sería el porcentaje del total, que responde otra pregunta. La frase habla solo de los países de África.", "Mira qué celdas suman 100\u00a0% y compáralas con el grupo que nombra la frase."]);
+  pistas("grupos-personas",
+    ["Eso describe a los distritos. Muestra a las personas y compara las rectas.", "Ocurre con los valores iniciales, pero los promedios serían los mismos con otra pendiente dentro de cada distrito.", null],
+    ["Muestra a las personas y mira la recta de cada distrito.", "El problema no depende del tamaño de la pendiente. Mira qué representa cada punto.", null]);
   pistas("correlacion",
     ["Haría falta que los puntos subieran a lo largo de una recta. En una U, la mitad baja.", null, "Haría falta que los puntos bajaran a lo largo de una recta. En una U, la mitad sube."],
     ["Quita el caso atípico y mira cuánto vale la correlación.", null, "El problema no es el tamaño del número. Mira de dónde sale."]);

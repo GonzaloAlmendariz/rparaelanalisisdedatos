@@ -6,6 +6,7 @@
   "centro-dispersion": [["Ingreso de la persona 7: 2200", {}], ["Ingreso de la persona 7: 9000", {"x7": 9000}]],
   "histograma": [["Intervalos de 1 año", {"ancho": 1}], ["Intervalos de 20 años", {"ancho": 20}]],
   "correlacion": [["Sin el caso atípico", {}], ["Con el caso atípico", {"atipico": true}]],
+  "grupos-personas": [["Cada punto es un distrito", {}], ["Cada punto es una persona", {"ver": "personas"}]],
   "grandes-numeros": [["Dado trucado, 10 lanzamientos", {"dado": "trucado"}], ["Dado trucado, 1000 lanzamientos", {"dado": "trucado", "total": 1000}]],
   "distribuciones": [["Binomial, solo el valor 5", {"a": 5, "b": 5}], ["Normal, solo el valor 0", {"dist": "normal", "m": 0, "s": 2, "a": 0, "b": 0}]],
   "normal": [["Media 50, desviación estándar 10", {}], ["Media 60, desviación estándar 5", {"m": 60, "s": 5}]],

@@ -1064,4 +1064,87 @@
       ? `x = rnorm(${e.n})\ny = ${e.r.toFixed(2)} * x + sqrt(1 - ${e.r < 0 ? `(${e.r.toFixed(2)})` : e.r.toFixed(2)}^2) * rnorm(${e.n})\n${e.atipico ? `\n# Caso atípico\nx = c(x, ${e.ax})\ny = c(y, ${e.ay})\n` : ""}\ncor(x, y)\nplot(x, y)`
       : `x = seq(-2.4, 2.4, length.out = ${e.n})\ny = 0.95 * x^2 - 2.3 + rnorm(${e.n}, sd = 0.35)\n${e.atipico ? `\n# Caso atípico\nx = c(x, ${e.ax})\ny = c(y, ${e.ay})\n` : ""}\ncor(x, y)\nplot(x, y)`,
   };
+
+  // Relaciones entre grupos y entre personas ------------------------------------------------------------
+  // Como la figura del capítulo 4: tres distritos y 40 personas en cada uno
+  const DISTRITOS = [1.8, 3.2, 4.6], POR_DISTRITO = 40, CENTRO_Y = 5.2, TONO_D = [C.azul, C.gris, C.magenta];
+  const sentido = (b) => (Math.abs(b) < 0.05 ? 0 : Math.sign(b));
+  SIMS["grupos-personas"] = {
+    estado: { entre: 1.1, dentro: -1.4, ver: "distritos", todas: false, semilla: 3 },
+    controles: [
+      { tipo: "opciones", k: "ver", grupo: "Gráfico", nombre: "Cada punto representa", ops: [["distritos", "Un distrito"], ["personas", "Una persona"]] },
+      { tipo: "interruptor", k: "todas", si: (e) => e.ver === "personas", nombre: "Recta con todas las personas" },
+      { tipo: "rango", k: "entre", grupo: "Pendientes", nombre: "Entre los distritos", min: -1.5, max: 1.5, paso: 0.1, fmt: (v) => num(v, 1) },
+      { tipo: "rango", k: "dentro", nombre: "Dentro de cada distrito", min: -1.5, max: 1.5, paso: 0.1, fmt: (v) => num(v, 1) },
+      { tipo: "acciones", ops: [["Generar otras personas", (e) => { e.semilla++; }]] },
+    ],
+    calcular(e) {
+      if (!this.memoria || this.memoria.semilla !== e.semilla) {
+        // En cada distrito se quita del ruido lo que comparte con el ingreso: así la pendiente es exactamente la elegida
+        const u = E.azar(e.semilla * 15485863 + 11), est = (v) => { const m = E.media(v), s = E.desviacion(v); return v.map((a) => (a - m) / s); };
+        this.memoria = { semilla: e.semilla, partes: DISTRITOS.map(() => {
+          const z = est(Array.from({ length: POR_DISTRITO }, () => E.rnorm(u))), r = z.map(() => E.rnorm(u)), g = E.regresion(z, r);
+          return { z, r: est(r.map((v, i) => v - g.intercepto - g.pendiente * z[i])) };
+        }) };
+      }
+      const centros = DISTRITOS.map((x) => [x, CENTRO_Y + e.entre * (x - DISTRITOS[1])]);
+      const personas = this.memoria.partes.map((q, k) => q.z.map((z, i) => [centros[k][0] + 0.45 * z, centros[k][1] + e.dentro * 0.45 * z + 0.45 * q.r[i]]));
+      const juntas = personas.flat(), todas = E.regresion(juntas.map((q) => q[0]), juntas.map((q) => q[1]));
+      return { centros, personas, todas };
+    },
+    preparar: (e, av) => ({ ...e, entre: 1.1, dentro: -1.4, ver: av > 2 ? "personas" : "distritos", todas: false }),
+    pasos: [
+      { titulo: "Los distritos", texto: "Cada punto es el promedio de un distrito: su ingreso y su apoyo a un programa social." },
+      { titulo: "La relación entre los distritos", texto: "La recta sube. Por cada mil soles más de ingreso promedio, el apoyo del distrito es 1.1 puntos mayor." },
+      { titulo: "Las personas", texto: `Cada distrito resume a ${POR_DISTRITO} personas. Ahora cada una tiene su propio punto, con los mismos datos.` },
+      { titulo: "La relación dentro de cada distrito", texto: "Las tres rectas bajan. En un mismo distrito, quienes ganan mil soles más apoyan el programa 1.4 puntos menos." },
+      { titulo: "La falacia ecológica", texto: "Con los datos por distrito se habría concluido que las personas con más ingresos apoyan más el programa. Atribuir a las personas una relación observada entre grupos se llama falacia ecológica." },
+    ],
+    dibujar(e, d, W, av) {
+      const guiado = av !== undefined, chico = this.compacto, alto = chico ? 292 : 390, x0 = 34, x1 = W - 12, y0 = 34, y1 = alto - 50, sx = escala(0.4, 6, x0, x1), sy = escala(0, 10, y1, y0), gente = e.ver === "personas";
+      const sale = guiado ? tramo(av, 2.1, 2.9) : gente ? 1 : 0, id = "df-recorte-distritos";
+      let s = ejeY(sy, x0, x1, "Apoyo al programa (0 a 10)", { lista: Object.assign([0, 2, 4, 6, 8, 10], { decimales: 0 }) }) + ejeX(sx, y1, "Ingreso mensual (miles de soles)", { lista: Object.assign([1, 2, 3, 4, 5, 6], { decimales: 0 }) });
+      s += `<clipPath id="${id}"><rect x="${x0}" y="${y0 - 6}" width="${x1 - x0}" height="${y1 - y0 + 6}"/></clipPath><g clip-path="url(#${id})">`;
+      const tira = (b, x, y, a, h, color, grosor, extra) => linea(sx(a), sy(y + b * (a - x)), sx(h), sy(y + b * (h - x)), color, grosor, `stroke-linecap="round" ${extra || ""}`);
+      // Las personas salen del promedio de su distrito
+      d.personas.forEach((lista, k) => {
+        const [cx, cy] = d.centros[k];
+        s += capa(sale ? 1 : 0, lista.map(([a, b]) => punto(sx(mezcla(cx, a, sale)), sy(mezcla(cy, b, sale)), chico ? 3 : 3.8, TONO_D[k], 'fill-opacity="0.5"')).join(""));
+      });
+      const verDistritos = guiado ? tramo(av, 1, 1.7) * (1 - 0.72 * tramo(av, 2, 2.4)) : gente ? 0 : 1, largo = guiado ? tramo(av, 1, 1.8) : 1;
+      s += capa(verDistritos, tira(e.entre, DISTRITOS[1], CENTRO_Y, 1, mezcla(1, 5.4, largo), C.tinta, 2.2));
+      const dentro = guiado ? tramo(av, 3, 3.8) : gente ? 1 : 0;
+      d.centros.forEach(([cx, cy], k) => { s += capa(dentro, tira(e.dentro, cx, cy, cx - 0.95, mezcla(cx - 0.95, cx + 0.95, dentro), TONO_D[k], 4)); });
+      s += capa(!guiado && gente && e.todas ? 1 : 0, tira(d.todas.pendiente, DISTRITOS[1], CENTRO_Y, 0.6, 5.8, C.tinta, 2, 'stroke-dasharray="6 5"')) + "</g>";
+      d.centros.forEach(([cx, cy], k) => {
+        const y = sy(cy), abajo = e.entre >= 0;
+        s += capa(1 - sale, punto(sx(cx), y, 10, TONO_D[k], 'stroke="#fff" stroke-width="2"') + texto(sx(cx) + 15, y + (abajo ? 18 : -10), `Distrito ${k + 1}`, "start", 'font-weight="600"'));
+        s += capa(sale, texto(sx(cx), y1 - 9, `Distrito ${k + 1}`, "middle", 'font-weight="600"'));
+      });
+      if (!guiado && !chico && !gente && sentido(e.entre) * sentido(e.dentro) < 0) s += apunte("las personas pueden\nmostrar lo contrario", [sx(0.75), sy(e.entre > 0 ? 8.7 : 2.6)], [sx(2.6) - 4, sy(CENTRO_Y - 0.6 * e.entre) + (e.entre > 0 ? -5 : 5)], { curva: e.entre > 0 ? -0.15 : 0.15 });
+      this.g = { sx, sy, centros: d.centros, activo: !gente };
+      return { alto, svg: s };
+    },
+    arrastre: {
+      empieza(e, g, x, y) {
+        const k = [0, 2].find((i) => g.activo && Math.hypot(x - g.sx(g.centros[i][0]), y - g.sy(g.centros[i][1])) < 26);
+        if (k === undefined) return false;
+        g.cual = k;
+        return true;
+      },
+      mueve(e, g, x, y) { e.entre = Math.round(10 * Math.max(-1.5, Math.min(1.5, (g.sy.inversa(y) - CENTRO_Y) / (DISTRITOS[g.cual] - DISTRITOS[1])))) / 10; },
+    },
+    nota: (e) => (e.ver === "distritos" ? "Los distritos 1 y 3 se pueden arrastrar." : `Cada distrito tiene ${POR_DISTRITO} personas.`),
+    leyenda: (e) => (e.ver === "distritos" ? [[C.tinta, "Recta entre los distritos"]] : [...TONO_D.map((c, k) => [c, `Distrito ${k + 1}`]), ...(e.todas ? [[C.tinta, "Recta con todas las personas"]] : [])]),
+    cifras: (e, d) => [["Entre los distritos", num(e.entre, 1)], ...(e.ver === "personas" ? [["Dentro de cada distrito", num(e.dentro, 1)], ["Todas las personas", num(d.todas.pendiente, 1)]] : [])],
+    lectura(e, d) {
+      const a = sentido(e.entre), b = sentido(e.dentro), mas = (v) => (v > 0 ? "más" : "menos"), pts = (v) => `${num(Math.abs(v), 1)} ${num(Math.abs(v), 1) === "1.0" ? "punto" : "puntos"}`;
+      const entre = a ? `Los distritos con más ingresos apoyan ${mas(a)} el programa: ${pts(e.entre)} por cada mil soles.` : "El apoyo es el mismo en los tres distritos.";
+      if (e.ver === "distritos") return `${entre} Estos datos no indican qué ocurre entre las personas de un mismo distrito.`;
+      const dentro = b ? `dentro de cada uno, quienes ganan más lo apoyan ${mas(b)}: ${pts(e.dentro)} por cada mil soles.` : "dentro de cada uno, el apoyo no depende del ingreso.";
+      return `${entre} ${a === b ? "También" : "En cambio,"} ${dentro}${a && b && a !== b ? " Una conclusión sobre las personas a partir de los distritos sería falsa." : ""}`;
+    },
+    codigo: (e) => `# Tres distritos con ${POR_DISTRITO} personas en cada uno\npersonas = tibble(\n  distrito = rep(1:3, each = ${POR_DISTRITO}),\n  centro = c(1.8, 3.2, 4.6)[distrito],\n  ingreso = centro + rnorm(${3 * POR_DISTRITO}, 0, 0.45),\n  apoyo = 5.2 + ${Number(e.entre.toFixed(1))} * (centro - 3.2) +\n    ${Number(e.dentro.toFixed(1))} * (ingreso - centro) + rnorm(${3 * POR_DISTRITO}, 0, 0.45)\n)\n\n# Relación entre los distritos\npromedios = personas %>%\n  group_by(distrito) %>%\n  summarise(ingreso = mean(ingreso), apoyo = mean(apoyo))\ncoef(lm(apoyo ~ ingreso, data = promedios))\n\n# Relación dentro de cada distrito\ncoef(lm(apoyo ~ ingreso + factor(distrito), data = personas))\n\n# Todas las personas, sin distinguir su distrito\ncoef(lm(apoyo ~ ingreso, data = personas))`,
+    pie: "Los datos son simulados. Las pendientes están en puntos de apoyo por cada mil soles de ingreso.",
+  };
 })();
