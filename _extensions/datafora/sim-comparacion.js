@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 7 (comparación de grupos)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, numCero, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, quieta, tinte, intervalos, apunte } = window.Datafora;
 
   const D = window.DataforaDatos;
@@ -48,7 +48,7 @@
         // Diferencia en desviaciones estándar, y probabilidad de que un hombre al azar supere a una mujer al azar
         cohen: e.dif / e.de, supera: E.pnorm(e.dif / e.de / Math.SQRT2), ...(REPITE(e) ? repetir(e, n) : {}) };
     },
-    preparar: (e, av) => ({ ...e, ver: av > 6 ? "repetir" : av > 5 ? "efecto" : "azar", semilla: 1 }),
+    preparar: (e, av) => ({ ...e, dif: e.dif || 1.5, ver: av > 6 ? "repetir" : av > 5 ? "efecto" : "azar", semilla: 1 }),
     pasos: [
       { titulo: "Dos grupos", texto: (e, d) => `Cada punto es una persona y su posición indica las horas de ocio por semana. Hay ${d.n} mujeres y ${d.n} hombres.` },
       { titulo: "Diferencia observada", texto: (e) => `La media de los hombres supera a la de las mujeres en ${num(e.dif, 1)} horas. Falta saber si una diferencia así podría deberse solo al azar del muestreo.` },
@@ -120,7 +120,7 @@
         const casos = Math.round(100 * d.supera);
         return `La diferencia equivale a ${num(d.cohen, 2)} desviaciones estándar, una medida que se llama <i>d</i> de Cohen y no depende de cuántas personas hay. Si se eligen al azar un hombre y una mujer, él tiene más horas de ocio en ${casos} de cada 100 casos. Sin diferencia serían 50.${d.p <= 0.05 && d.cohen < 0.3 ? " Es una diferencia pequeña, aunque el valor p la señale como significativa." : ""}`;
       }
-      const ic = `El intervalo de confianza de 95\u00a0% para la diferencia va de ${num(d.desde, 1)} a ${num(d.hasta, 1)} horas`;
+      const ic = `El intervalo de confianza de 95\u00a0% para la diferencia va de ${numCero(d.desde)} a ${numCero(d.hasta)} horas`;
       if (e.dif === 0) return `Las dos muestras tienen la misma media, así que el valor p es 1. ${ic} e incluye el 0.`;
       return d.p <= 0.05 ? `Se rechaza H\u2080: una diferencia así sería poco frecuente si en la población no hubiera ninguna. ${ic} y no incluye el 0.`
         : `No se rechaza H\u2080: el azar del muestreo basta para explicar una diferencia como esta. ${ic} e incluye el 0.`;
@@ -137,7 +137,7 @@
     controles: [
       { tipo: "opciones", k: "ver", grupo: "Resultados", nombre: "Estudios que se informan", ops: [["todos", "Todos"], ["sig", "Significativos"]] },
       { tipo: "rango", k: "n", grupo: "Diseño", nombre: "Personas por grupo", min: 10, max: 200, paso: 10, fmt: (v) => num(v) },
-      { tipo: "rango", k: "dif", grupo: "Población", nombre: "Diferencia real", min: 0, max: 2, paso: 0.25, fmt: (v) => `${num(v, 2)} h` },
+      { tipo: "rango", k: "dif", grupo: "Población", nombre: "Diferencia real (horas)", min: 0, max: 2, paso: 0.25, fmt: (v) => num(v, 2) },
       { tipo: "acciones", ops: [["Simular otros mil estudios", (e) => { e.semilla++; }]] },
     ],
     calcular(e) {
@@ -247,7 +247,7 @@
         return texto(x0, y - 16, nombre, "start", `font-weight="600" ${halo}`) + linea(xa, y, xb, y, c, 3) + punto(xa, y, 5.5, "#fff", `stroke="${c}" stroke-width="2.4"`) + punto(xb, y, avanza ? 6 : 0, c) +
           texto(sentido > 0 ? izq - 11 : der + 11, y + 5, va, sentido > 0 ? "end" : "start", halo) + capa(avanza, texto(sentido > 0 ? der + 11 : izq - 11, y + 5, largo ? vb : "", sentido > 0 ? "start" : "end", `font-weight="600" ${halo}`));
       }).join("") + ejeX(sx, fin, "Puntaje promedio de cada examen", { lista }));
-      if (!guiado && !chico && e.r <= 0.8 && e.quien !== "azar") {
+      if (!guiado && !chico && e.r <= 0.8 && (e.quien === "altos" ? d.programa.cambio < -1 : e.quien === "bajos" && d.programa.cambio > 1)) {
         const alto = e.quien === "altos";
         s += alto ? apunte("aquí bajaron", [x1 - 4, y1 - 22], [sx(74), sy(62)], { ancla: "end", curva: 0.2 }) : apunte("aquí subieron", [x0 + 14, y0 + 14], [sx(28), sy(50)], { curva: -0.2 });
       }
@@ -409,7 +409,10 @@
     cifras: (e, d) => [["Diferencia (puntos)", num(100 * d.dif, 1), C.magenta], ["Error estándar (puntos)", num(100 * d.ee, 1)], ["Estadístico z", num(d.z, 2)], ["Valor p", valorP(d.p)]],
     lectura(e, d) {
       const si = d.p <= 0.05, base = `Con un \u03b1 de 5\u00a0%, ${si ? "se rechaza" : "no se rechaza"} que las dos proporciones sean iguales.`;
-      if (si && d.juntos) return `${base} Los intervalos de las dos zonas se superponen, pero el de la diferencia ${d.desde > 0 || d.hasta < 0 ? "no incluye el 0" : "apenas incluye el 0"}. Para comparar dos grupos se usa el intervalo de la diferencia.`;
+      // La prueba reúne las dos muestras para calcular el error estándar y el intervalo no: cerca del límite pueden no coincidir
+      const sinCero = d.desde > 0 || d.hasta < 0;
+      if (si !== sinCero) return `${base} En cambio, el intervalo de la diferencia ${sinCero ? "excluye" : "incluye"} el 0 por muy poco. La prueba y el intervalo calculan el error estándar de forma distinta, y cerca del límite pueden no coincidir.`;
+      if (si && d.juntos) return `${base} Los intervalos de las dos zonas se superponen, pero el de la diferencia no incluye el 0. Para comparar dos grupos se usa el intervalo de la diferencia.`;
       return `${base} ${si ? `La diferencia en la población estaría entre ${num(100 * d.desde, 1)} y ${num(100 * d.hasta, 1)} puntos porcentuales, con 95\u00a0% de confianza.` : `El intervalo va de ${num(100 * d.desde, 1)} a ${num(100 * d.hasta, 1)} puntos porcentuales, así que tampoco se puede afirmar que el apoyo sea igual.`}`;
     },
     codigo: (e, d) => `apoyan = c(urbana = ${d.u.x}, rural = ${d.r.x})\npersonas = c(${d.u.n}, ${d.r.n})\n\n# correct = FALSE omite la corrección por continuidad\nprop.test(apoyan, personas, correct = FALSE)\n\n# Intervalo de cada zona\np = apoyan / personas\nee = sqrt(p * (1 - p) / personas)\ncbind(desde = p - qnorm(0.975) * ee, hasta = p + qnorm(0.975) * ee)`,
@@ -446,7 +449,7 @@
     pasos: [
       { titulo: "Dos mediciones", texto: (e, d) => `Los mismos ${d.n} estudiantes rinden la prueba antes y después de un programa. La media pasa de ${num(E.media(d.antes), 1)} a ${num(E.media(d.despues), 1)} puntos.` },
       { titulo: "Muestras independientes", texto: (e, d) => `Si se tratan como muestras independientes, el error estándar incluye cuánto se diferencian los estudiantes entre sí. El intervalo va de ${num(d.grupos.desde, 1)} a ${num(d.grupos.hasta, 1)} puntos.` },
-      { titulo: "Pares", texto: (e, d) => `Cada línea une los dos puntajes de un estudiante. ${plural(d.suben, "estudiante sube", "estudiantes suben")} su puntaje. Quienes tenían un puntaje alto antes suelen tenerlo también después.`, },
+      { titulo: "Pares", texto: (e, d) => `Cada línea une los dos puntajes de un estudiante. ${plural(d.suben, "estudiante sube", "estudiantes suben")} su puntaje. ${d.r > 0.2 ? "Quienes tenían un puntaje alto antes suelen tenerlo también después." : "Un puntaje alto antes no anticipa uno alto después."}` },
       { titulo: "Diferencias", texto: (e, d) => `De cada estudiante queda un solo dato: después menos antes. Las diferencias tienen una desviación estándar de ${num(d.sd, 1)} puntos.` },
       { titulo: "Prueba para muestras relacionadas", texto: (e, d) => `El error estándar se calcula solo con las diferencias. La media es la misma, ${num(d.pares.diferencia, 1)} puntos, y el intervalo va de ${num(d.pares.desde, 1)} a ${num(d.pares.hasta, 1)}.` },
     ],
@@ -521,6 +524,7 @@
       const a = E.anova(grupos);
       return { grupos, ...a, eta: a.entre / (a.entre + a.dentro) };
     },
+    preparar: (e) => (e.entre ? e : { ...e, entre: 0.5 }),
     pasos: [
       { titulo: "Todas las personas", texto: (e, d) => `Cada punto es la satisfacción de una persona. La línea marca la media general, ${num(d.general, 1)}.` },
       { titulo: "Sectores", texto: "Las mismas personas se separan según el sector donde trabajan." },
@@ -562,11 +566,11 @@
     },
     leyenda: [[C.ocre, "Entre sectores"], [C.azul, "Dentro de los sectores"]],
     cifras: (e, d) => [["Cuadrado medio entre", num(d.cmEntre, 2), C.ocre], ["Cuadrado medio dentro", num(d.cmDentro, 2), C.azul],
-      ["Estadístico F", num(d.f, 1)], ["Valor p", valorP(d.p), C.magenta]],
+      ["Estadístico F", numCero(d.f)], ["Valor p", valorP(d.p), C.magenta]],
     lectura(e, d) {
       if (e.entre === 0) return "Las cinco muestras tienen la misma media: toda la variación está dentro de los sectores y F es 0.";
       return d.p <= 0.05 ? `F compara dos cuadrados medios: el que hay entre sectores es ${num(d.f, 1)} veces el que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, se rechaza que todas las medias sean iguales, aunque no se sabe cuáles difieren. El sector explica el ${pct(d.eta, 0)} de la variación de la satisfacción (eta cuadrado).`
-        : `La variación entre sectores es ${num(d.f, 1)} veces la que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, no se rechaza que las medias sean iguales: diferencias como estas pueden deberse al azar del muestreo.`;
+        : `La variación entre sectores es ${numCero(d.f)} veces la que hay dentro de ellos. Con un \u03b1 de 5\u00a0%, no se rechaza que las medias sean iguales: diferencias como estas pueden deberse al azar del muestreo.`;
     },
     codigo: (e) => `medias = c(${SECTORES.map(([, m]) => Number((5 + e.entre * m).toFixed(3))).join(", ")})\n\ndatos = tibble(\n  sector = rep(c(${SECTORES.map((x) => `"${x[0]}"`).join(", ")}), each = ${e.n}),\n  media = rep(medias, each = ${e.n})\n) %>%\n  group_by(sector) %>%\n  mutate(satisfaccion = media + ${num(e.dentro, 1)} * scale(runif(${e.n}))[, 1]) %>%\n  ungroup()\n\nmodelo = aov(satisfaccion ~ sector, data = datos)\nsummary(modelo)\n\n# Eta cuadrado\nsumas = summary(modelo)[[1]][["Sum Sq"]]\nsumas[1] / sum(sumas)`,
     pie: "Los datos son simulados. Con 100 % de diferencia, las distancias entre sectores son las de datos/base_satisfaccion.csv.",
@@ -801,13 +805,13 @@
       return { n, a, b, M, lo, hi, prob, cuenta, po, fisher, media, de, dist, chi: chi(0), corregido: de ? chi(Math.min(0.5, dist)) : NaN, minimo: Math.min(M, 2 * n - M) / 2 };
     },
     // Si todas las respuestas son iguales no hay tablas que comparar: el recorrido usa los valores iniciales
-    preparar: (e) => (e.a + e.b === 0 || e.a + e.b === 200 ? { ...e, a: 80, b: 30 } : e),
+    preparar: (e) => (e.a === e.b ? { ...e, a: 80, b: 30 } : e),
     pasos: [
       { titulo: "Conteos", texto: (e, d) => `Cada punto es una persona. En la zona urbana, ${d.a} de ${d.n} apoyan la propuesta. En la rural, ${d.b} de ${d.n}.` },
-      { titulo: "Tablas posibles", texto: (e, d) => `En total, ${d.M} personas apoyan la propuesta. Si la zona no influyera, podrían repartirse de varias maneras: en la zona urbana habría entre ${d.lo} y ${d.hi}.` },
+      { titulo: "Tablas posibles", texto: (e, d) => `En total, ${plural(d.M, "persona apoya", "personas apoyan")} la propuesta. Si la zona no influyera, podrían repartirse de varias maneras: en la zona urbana habría entre ${d.lo} y ${d.hi}.` },
       { titulo: "Probabilidad de cada tabla", texto: (e, d) => `Si la zona no influyera, los repartos parejos serían los más probables. El que se observó, con ${d.a} en la zona urbana, tendría una probabilidad de ${num(d.po, 3)}.` },
       { titulo: "Valor p de Fisher", texto: (e, d) => `Se suman las probabilidades de todas las tablas que son igual o menos probables que la observada. El valor p es ${valorP(d.fisher)}.` },
-      { titulo: "Aproximación del chi-cuadrado", texto: (e, d) => `El chi-cuadrado usa una curva y cuenta el área a partir de ${d.a}, así que deja fuera la mitad de esa barra. Con pocos casos, eso importa: su valor p es ${valorP(d.chi)}. La corrección cuenta la barra entera y da ${valorP(d.corregido)}.` },
+      { titulo: "Aproximación del chi-cuadrado", texto: (e, d) => `El chi-cuadrado usa una curva y cuenta el área desde ${d.a} hacia afuera, así que deja fuera la mitad de esa barra. ${e.n <= 30 ? "Con pocos casos, eso importa: su" : "Su"} valor p es ${valorP(d.chi)}. La corrección cuenta la barra entera y da ${valorP(d.corregido)}.` },
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, t = (a, b) => (guiado ? tramo(av, a, b) : 1), chico = this.compacto, col = d.n <= 10 ? 10 : d.n <= 50 ? 25 : chico ? 25 : 50, filas = Math.ceil(d.n / col);
@@ -981,13 +985,13 @@
       const extremas = m.difs.filter((x) => Math.abs(x) >= e.dif - 1e-9).length;
       return { n, horas, orden: m.vista, previa: m.previa, difs: m.difs, extremas, p: extremas / e.total };
     },
-    preparar: (e, av) => ({ ...e, total: Math.round(1 + 999 * tramo(av, 3, 4) ** 2) }),
+    preparar: (e, av) => ({ ...e, dif: e.dif || 2, total: Math.round(1 + 999 * tramo(av, 3, 4) ** 2) }),
     pasos: [
       { titulo: "Diferencia observada", texto: (e, d) => `Hay ${d.n} mujeres y ${d.n} hombres. Sus medias difieren en ${num(e.dif, 1)} horas.` },
       { titulo: "Permutación", texto: "Si el género no tuviera relación con las horas de ocio, las etiquetas serían intercambiables. Se reparten al azar: cada persona conserva sus horas y cambia de grupo." },
       { titulo: "Nueva diferencia", texto: (e, d) => `Con las etiquetas repartidas al azar, la diferencia es ${num(d.difs[0], 1)} horas. Se anota en el gráfico de abajo.` },
       { titulo: "Mil permutaciones", texto: "Al repetirlo 1000 veces se obtiene la distribución nula: las diferencias que produce el azar." },
-      { titulo: "Valor p", texto: (e, d) => `${num(d.extremas)} de las 1000 permutaciones dieron una diferencia de ${num(e.dif, 1)} horas o más, en cualquier sentido. El valor p es ${num(d.p, 3)}.` },
+      { titulo: "Valor p", texto: (e, d) => `${d.extremas ? num(d.extremas) : "Ninguna"} de las 1000 permutaciones ${d.extremas > 1 ? "dieron" : "dio"} una diferencia de ${num(e.dif, 1)} horas o más, en cualquier sentido. El valor p es ${d.extremas ? num(d.p, 3) : "menor que 0.001"}.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));

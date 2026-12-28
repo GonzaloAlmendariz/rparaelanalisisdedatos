@@ -371,7 +371,7 @@
     leyenda: [[C.magenta, "Aprueba la gestión"], [C.petroleo, "No la aprueba"]],
     cifras: (e, d) => [["Respuestas", `${num(d.total)} de ${num(CONTACTADAS)}`], ["Sin ponderar", pct(d.simple), C.ocre], ...(e.ponderar ? [["Ponderada", pct(d.ponderada), C.verde]] : [])],
     lectura(e, d) {
-      const [a] = d.grupos, lejos = (v) => { const q = 100 * (v - REAL_APRUEBA); return Math.abs(q) < 0.05 ? "coincide con el valor de la población" : `queda ${num(Math.abs(q), 1)} puntos por ${q < 0 ? "debajo" : "encima"} del valor de la población`; };
+      const [a] = d.grupos, lejos = (v) => { const q = 100 * (v - REAL_APRUEBA); return Math.abs(q) < 0.05 ? "coincide con el valor de la población" : `queda ${enP(Math.abs(q))} por ${q < 0 ? "debajo" : "encima"} del valor de la población`; };
       const pareja = Math.abs(a.muestra - a.parte) < 0.005;
       if (e.ponderar) return `${pareja ? "Los dos grupos responden en la misma proporción, así que los ponderadores son iguales a 1 y no cambian el resultado." : `El ponderador de las respuestas con educación superior es ${num(a.peso, 2)} y el de las demás, ${num(d.grupos[1].peso, 2)}.`} La estimación ponderada ${lejos(d.ponderada)}.${e.motivo === "distinto" ? " Los ponderadores corrigen el nivel educativo, pero no la diferencia de opinión dentro de cada grupo." : ""}`;
       return `${pareja ? "Los dos grupos responden en la misma proporción, y las respuestas mantienen la composición de la población." : `En la población, el 35\u00a0% tiene educación superior. Entre las respuestas es el ${pct(a.muestra)}.`} La estimación sin ponderar ${lejos(d.simple)}.`;
@@ -1517,7 +1517,10 @@
       const base = (a, b) => ({ conteo: TODO, total: TODO, fila: filas[a], columna: columnas[b] })[e.base];
       return { tabla, filas, columnas, i, j, n, entre, parte: tabla.map((f, a) => f.map((c, b) => c / base(a, b))), v: n / entre[e.base] };
     },
-    preparar: (e, av) => ({ ...e, base: av <= 1 ? "conteo" : av <= 2 ? "total" : av <= 3 ? "fila" : "columna" }),
+    preparar(e, av) {
+      const celda = this.calcular(e).n ? {} : { continente: "0", nivel: "0" };
+      return { ...e, ...celda, base: av <= 1 ? "conteo" : av <= 2 ? "total" : av <= 3 ? "fila" : "columna" };
+    },
     pasos: [
       { titulo: "Conteos", texto: (e, d) => `Cada celda cuenta los países de un continente con un nivel de esperanza de vida. ${plural(d.n, "país", "países")} ${DEL[d.i]} ${d.n === 1 ? "tiene" : "tienen"} un nivel ${NIVEL[d.j]}.` },
       { titulo: "Porcentaje del total", texto: (e, d) => `Cada conteo se divide entre los ${TODO} países. Las 15 celdas suman 100\u00a0%, y la elegida es ${pct(d.n / TODO)}.` },
@@ -1640,7 +1643,12 @@
     lectura(e, d) {
       const [a, b] = [d.mayorCuenta, d.mayorParte], otra = a !== b ? ` La mayor cantidad está en ${d.porNivel ? "el " : ""}${d.donde(a)} y la mayor proporción, en ${d.porNivel ? "el " : ""}${d.donde(b)}.` : "";
       if (e.forma === "agrupadas") return `Todas las barras parten de 0, así que los conteos se comparan con facilidad. En cambio, no se ve cuántos países suma cada ${d.porNivel ? "nivel" : "continente"}.${otra}`;
-      const de = d.porNivel ? DEL[d.elegida] : `del ${d.quien}`, sitio = e.base ? `Los segmentos ${de}, con contorno, están en la base y parten de 0. Por eso se comparan bien entre barras.` : `Los segmentos ${de}, con contorno, empiezan a alturas distintas, y eso dificulta compararlos entre barras.`;
+      const de = d.porNivel ? DEL[d.elegida] : `del ${d.quien}`, con = d.cuenta.flatMap((v, b) => (v ? [b] : []));
+      // Altura en que empieza el segmento de cada barra que lo tiene. Las categorías posteriores se apilan debajo
+      const inicios = con.map((b) => (e.base ? 0 : d.n[b].slice(d.elegida + 1).reduce((x, y) => x + y, 0) / (e.forma === "proporcion" ? d.total[b] : 1)));
+      const sitio = con.length === 1 ? `Los países ${de}, con contorno, están todos en una sola barra.`
+        : inicios.every((v) => v === 0) ? `Los segmentos ${de}, con contorno, están en la base y parten de 0. Por eso se comparan bien entre barras.`
+          : `Los segmentos ${de}, con contorno, empiezan a alturas distintas, y eso dificulta compararlos entre barras.`;
       if (e.forma === "apiladas") return `La altura de cada barra es su total de países. ${sitio}${otra}`;
       const menor = d.total.indexOf(Math.min(...d.total)), mas = d.total.indexOf(Math.max(...d.total));
       return `Todas las barras miden 100\u00a0% y muestran su composición. No indican que ${d.porNivel ? "el " : ""}${d.donde(menor)} reúne ${plural(d.total[menor], "país", "países")} y ${d.porNivel ? "el " : ""}${d.donde(mas)}, ${d.total[mas]}. ${sitio}`;

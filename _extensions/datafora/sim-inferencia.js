@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 6 (estadística inferencial)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
+  const { E, C, P, SIMS, num, pct, pctLimite, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, camino, curva, area,
     ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, quieta, tinte, intervalos, apunte } = window.Datafora;
 
   // Teorema del límite central -------------------------------------------------------------------
@@ -45,7 +45,7 @@
     },
     preparar: (e, av) => ({ ...e, semilla: 5, total: Math.round(1 + 199 * tramo(av, 3, 4) ** 2) }),
     pasos: [
-      { titulo: "Una muestra", texto: (e) => `Se eligen al azar ${plural(e.n, "caso", "casos")} de la población. Salen con más frecuencia los valores donde la curva es más alta.` },
+      { titulo: "Una muestra", texto: (e) => `${e.n === 1 ? "Se elige" : "Se eligen"} al azar ${plural(e.n, "caso", "casos")} de la población. Salen con más frecuencia los valores donde la curva es más alta.` },
       { titulo: "Media de la muestra", texto: "Los casos de la muestra se resumen en un solo número: su media." },
       { titulo: "Distribución muestral", texto: "Esa media se anota en el gráfico de abajo. Los casos se descartan y solo queda la media." },
       { titulo: "Muchas muestras", texto: "El procedimiento se repite 200 veces. Las medias se acumulan alrededor de la media de la población y forman la distribución muestral." },
@@ -189,9 +189,12 @@
           punto(sx(i.est), y, P(mezcla(6, i.contiene ? 1.1 : 2.4, lugar)), i.contiene ? tinte(C.tinta, "#4a5cc4", lugar) : tinte(C.tinta, C.magenta, lugar));
       }).join(""));
       if (av !== undefined) {
-        const i = d.lista[0];
-        s += capa(1 - tramo(av, 3, 3.2), texto(sx(i.est) + (i.est < e.p ? 8 : -8), medio - 16, `Muestra: ${pct(i.est)}`, i.est < e.p ? "end" : "start", 'font-weight="600"') +
-          capa(tramo(av, 1.7, 2), texto(sx(i.a) - 8, medio + 4, pct(i.a), "end") + texto(sx(i.b) + 8, medio + 4, pct(i.b))));
+        // Cerca del borde, las cifras pasan debajo del intervalo y el rótulo se corre hacia adentro
+        const i = d.lista[0], abajo = i.est < e.p, borde = sx(i.est) + (abajo ? 8 : -8);
+        const etiqueta = texto(abajo ? Math.max(134, borde) : Math.min(W - 134, borde), medio - 16, `Muestra: ${pct(i.est)}`, abajo ? "end" : "start", 'font-weight="600" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"');
+        s += capa(1 - tramo(av, 3, 3.2), etiqueta +
+          capa(tramo(av, 1.7, 2), (sx(i.a) > 58 ? texto(sx(i.a) - 8, medio + 4, pct(i.a), "end") : texto(Math.max(4, sx(i.a)), medio + 26, pct(i.a))) +
+            (sx(i.b) < W - 58 ? texto(sx(i.b) + 8, medio + 4, pct(i.b)) : texto(Math.min(W - 4, sx(i.b)), medio + 26, pct(i.b), "end"))));
       }
       s += capa(av === undefined ? 1 : tramo(av, 2, 2.5), linea(sx(e.p), y0 - 6, sx(e.p), y1, C.tinta, 1.8) +
         texto(sx(e.p), y0 - 14, `Población: ${pct(e.p, 0)}`, "middle", 'font-weight="600"'));
@@ -256,7 +259,7 @@
       { titulo: "Encuestas simuladas", texto: (e) => `Se simulan 1000 encuestas de ${num(e.n)} personas con un apoyo de 50\u00a0%. Ninguna da exactamente lo mismo, y casi todas quedan cerca de 50\u00a0%.` },
       { titulo: "Resultado observado", texto: (e) => `La encuesta real dio ${pct(e.obs)}.` },
       { titulo: "Valor p", texto: (e, d) => `De las 1000 encuestas simuladas, ${num(d.extremas)} dieron un resultado igual o más extremo que el observado. El valor p es esa proporción: ${pct(d.p)} según la curva.` },
-      { titulo: "Decisión", texto: (e, d) => `El valor p (${pct(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
+      { titulo: "Decisión", texto: (e, d) => `El valor p (${pctLimite(d.p)}) es ${d.p <= e.alfa ? "menor o igual" : "mayor"} que \u03b1 (${pct(e.alfa, 0)}), así que ${d.p <= e.alfa ? "se rechaza" : "no se rechaza"} H\u2080.` },
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
@@ -461,7 +464,7 @@
       const critico = E.qt(1 - alfa / 2, gl), p = 2 * (1 - E.pt(Math.abs(t), gl)), margen = critico * ee;
       return { gl, ee, alfa, dif, t, critico, p, margen, li: e.media - margen, ls: e.media + margen, rechaza: Math.abs(t) > critico };
     },
-    preparar: (e, av) => ({ ...e, h0: Math.round(100 * (2 + 0.05 * tramo(av, 4, 4.8) - 0.05 * tramo(av, 5, 5.3))) / 100, n: Math.round((60 + 1140 * tramo(av, 5.3, 6) ** 2) / 10) * 10 }),
+    preparar: (e, av) => ({ media: 1.87, s: 0.55, conf: 0.95, h0: Math.round(100 * (2 + 0.05 * tramo(av, 4, 4.8) - 0.05 * tramo(av, 5, 5.3))) / 100, n: Math.round((60 + 1140 * tramo(av, 5.3, 6) ** 2) / 10) * 10 }),
     pasos: [
       { titulo: "Hipótesis nula", texto: (e, d) => `Se parte de que la media de la población es ${num(e.h0, 2)}. La curva muestra qué medias darían las muestras de ${num(e.n)} personas en ese caso. Su error estándar es ${num(d.ee, 3)}.` },
       { titulo: "Zona de rechazo", texto: (e, d) => `Con un \u03b1 de 5\u00a0%, se rechaza H\u2080 si la media de la muestra se aleja más de ${num(d.critico, 2)} errores estándar, es decir, ${num(d.margen, 2)} puntos.` },
@@ -675,8 +678,8 @@
       },
     },
     nota: (e) => `La línea del valor crítico se puede arrastrar.${e.total >= 1000 ? " Las curvas son una aproximación: el porcentaje de encuestas simuladas puede diferir un poco del que ellas indican." : ""}`,
-    cifras: (e, d) => [["Error tipo\u00a0I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo\u00a0II (\u03b2)", d.nula ? "No aplica" : pct(d.beta), C.ocre],
-      ["Poder (1\u00a0\u2212\u00a0\u03b2)", d.nula ? "No aplica" : pct(d.poder), C.verde], e.total ? ["Rechazan H\u2080", `${num(d.rechazan)} de ${num(e.total)}`] : ["Valor crítico", pct(d.critico)]],
+    cifras: (e, d) => [["Error tipo\u00a0I (\u03b1)", pct(d.alfa), C.magenta], ["Error tipo\u00a0II (\u03b2)", d.nula ? "No aplica" : pctLimite(d.beta), C.ocre],
+      ["Poder (1\u00a0\u2212\u00a0\u03b2)", d.nula ? "No aplica" : pctLimite(d.poder), C.verde], e.total ? ["Rechazan H\u2080", `${num(d.rechazan)} de ${num(e.total)}`] : ["Valor crítico", pct(d.critico)]],
     lectura(e, d) {
       const cien = Math.round(100 * d.poder), quedan = e.total - d.rechazan;
       if (e.total === 1) return `Esta encuesta estimó un apoyo de ${pct(d.sims[0])} y ${d.rechazan ? "se rechaza" : "no se rechaza"} H\u2080. ${d.nula === Boolean(d.rechazan) ? `Es un error tipo\u00a0${d.nula ? "I" : "II"}` : "Es la decisión correcta"}, porque el apoyo real es de ${pct(e.h1, 0)}. En una investigación real ese valor no se conoce.`;
@@ -771,13 +774,14 @@
     leyenda: [[C.azul, "Muestra aleatoria simple"], [C.ocre, "Adicionales por el diseño"], [C.magenta, "Adicionales por la no respuesta"]],
     cifras: (e, d) => [[d.compara ? "En cada grupo" : "Muestra aleatoria simple", num(d.n), C.azul], ["Entrevistas", num(d.entrevistas), C.ocre], ["Por contactar", num(d.contactos), C.magenta]],
     lectura(e, d) {
-      const campo = `${e.deff > 1 ? ` Con un efecto de diseño de ${num(e.deff, e.deff % 1 ? 1 : 0)}, las entrevistas necesarias son ${num(d.entrevistas)}.` : ""}${e.responde < 1 ? ` Como responde el ${pct(e.responde, 0)}, hay que contactar a ${num(d.contactos)}.` : ""}`;
+      const ambos = d.compara ? " en total" : "";
+      const campo = `${e.deff > 1 ? ` Con un efecto de diseño de ${num(e.deff, e.deff % 1 ? 1 : 0)}, las entrevistas necesarias son ${num(d.entrevistas)}${ambos}.` : ""}${e.responde < 1 ? ` Como responde el ${pct(e.responde, 0)}, hay que contactar a ${num(d.contactos)} personas${e.deff > 1 ? "" : ambos}.` : ""}`;
       if (d.excede) return `Harían falta ${num(d.contactos)} contactos y la población tiene ${num(e.N)} personas. Se puede aceptar un margen de error mayor o invitar a toda la población.`;
       if (d.compara) return `Para detectar una diferencia de ${puntos(e.dif)} (${pct(e.p, 0)} y ${pct(e.p + e.dif, 0)}) con un poder de ${pct(e.poder, 0)} y un \u03b1 de 5\u00a0% se necesitan ${num(d.n)} personas en cada grupo.${campo}`;
       return `Para estimar un porcentaje cercano a ${pct(e.p, 0)} con un margen de ${puntos(e.margen)} y ${pct(e.nivel, 0)} de confianza se necesitan ${num(d.n)} personas elegidas al azar.${campo}`;
     },
     codigo(e) {
-      const campo = `\n\n# Personas por entrevistar y por contactar\nefecto_diseno = ${e.deff}\ntasa_respuesta = ${e.responde}\nentrevistas = ceiling(n * efecto_diseno)\ncontactos = ceiling(entrevistas / tasa_respuesta)\nc(entrevistas = entrevistas, contactos = contactos)`;
+      const campo = `\n\n# Personas por entrevistar y por contactar${e.objetivo === "comparar" ? " en cada grupo" : ""}\nefecto_diseno = ${e.deff}\ntasa_respuesta = ${e.responde}\nentrevistas = ceiling(n * efecto_diseno)\ncontactos = ceiling(entrevistas / tasa_respuesta)\n${e.objetivo === "comparar" ? "\n# En los dos grupos\n2 * " : ""}c(entrevistas = entrevistas, contactos = contactos)`;
       if (e.objetivo === "comparar") return `resultado = power.prop.test(p1 = ${Number(e.p.toFixed(2))}, p2 = ${Number((e.p + e.dif).toFixed(2))}, power = ${e.poder})\nresultado\n\n# Personas en cada grupo\nn = ceiling(resultado$n)\nn${campo}`;
       return `p = ${Number(e.p.toFixed(2))}\nmargen = ${e.margen}\nz = qnorm(1 - (1 - ${e.nivel}) / 2)\n\nn = z^2 * p * (1 - p) / margen^2${e.N === PAIS ? "" : `\n\n# Corrección por una población de ${num(e.N)} personas\nn = n / (1 + (n - 1) / ${e.N})`}\nn = ceiling(n)\nn${campo}`;
     },

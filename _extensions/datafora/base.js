@@ -18,6 +18,13 @@
     return signo + entero + (decimal ? `.${decimal}` : "");
   }
   const pct = (v, d = 1) => num(100 * v, d) + "\u00a0%";
+  // Una probabilidad que se redondearía a 0 o a 100 % se escribe con su límite
+  const pctLimite = (v, d = 1) => {
+    const t = 10 ** -(d + 2);
+    return v > 0 && v < t / 2 ? `&lt; ${pct(t, d)}` : v < 1 && v > 1 - t / 2 ? `&gt; ${pct(1 - t, d)}` : pct(v, d);
+  };
+  // Un límite que se redondearía a 0 lleva otro decimal, para que se vea si el intervalo incluye el 0
+  const numCero = (v, d = 1) => num(v, v !== 0 && Math.abs(v) < 0.5 * 10 ** -d ? d + 1 : d);
   const plural = (n, uno, varios) => `${num(n)}\u00a0${n === 1 ? uno : varios}`;
 
   // Piezas de los gráficos -----------------------------------------------------
@@ -161,6 +168,6 @@
   // El código se puede copiar y ejecutar solo: incluye los paquetes que necesita
   const conPaquetes = (codigo) => (/%>%|\b(ggplot|read_csv|tibble|slice_sample)\(/.test(codigo) && !codigo.includes("library(tidyverse)") ? `library(tidyverse)\n\n${codigo}` : codigo);
 
-  window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
+  window.Datafora = { conPaquetes, E, C, P, SIMS: {}, RETOS: {}, num, pct, pctLimite, numCero, valorP, plural, escala, marcas, linea, punto, barra, columna, texto, trazo,
     camino, curva, area, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, quieta, tinte, intervalos, apunte, dentro };
 })();

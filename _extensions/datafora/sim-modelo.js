@@ -1,7 +1,7 @@
 // Datáfora interactiva: simulaciones del capítulo 8 sobre la validez de un modelo (residuos, variables de control, variables categóricas e interacción)
 (function () {
   "use strict";
-  const { E, C, P, SIMS, num, pct, valorP, plural, escala, linea, punto, barra, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, apunte } = window.Datafora;
+  const { E, C, P, SIMS, num, pct, numCero, valorP, plural, escala, linea, punto, barra, texto, camino, ejeX, ejeY, tirador, tramo, mezcla, capa, trazos, nube, apunte } = window.Datafora;
 
   // Residuos y supuestos -------------------------------------------------------------------------------------------
   const CASAS = window.DataforaDatos.casas;
@@ -198,7 +198,7 @@
       const m = this.ajustar(e), p = predecir(m, e.metros);
       return { m, ...p, anchoMedia: p.media[1] - p.media[0], anchoUna: p.una[1] - p.una[0], fuera: e.metros < m.rango[0] || e.metros > m.rango[1] };
     },
-    preparar: (e, av) => ({ ...e, n: av > 4.5 ? 200 : 50, ver: av > 3 && av <= 4 ? "nuevas" : "muestra" }),
+    preparar: (e, av) => ({ ...e, metros: Math.min(e.metros, 3000), n: av > 4.5 ? 200 : 50, ver: av > 3 && av <= 4 ? "nuevas" : "muestra" }),
     pasos: [
       { titulo: "Modelo", texto: (e, d) => `La curva estima el precio según la distancia, a partir de ${e.n} viviendas. A ${num(e.metros)} metros del metro, el precio estimado es ${f1(d.centro)}.` },
       { titulo: "Precio promedio", texto: (e, d) => `Con otra muestra la curva cambiaría un poco. La franja oscura es el intervalo de confianza: el promedio de las viviendas que están a ${num(e.metros)} metros estaría entre ${entre(d.media)}.` },
@@ -280,6 +280,7 @@
     },
     preparar(e, av) {
       // El caso recorre tres lugares: arriba en el centro, lejos sobre la recta y lejos fuera de ella
+      e = { ...e, casos: 20, semilla: 4 };
       const { sin } = this.calcular(e), lugar = [[7, 98], [19.5, Math.min(97, sin.intercepto + sin.pendiente * 19.5)], [19.5, 25]], a = tramo(av, 2.1, 2.8), b = tramo(av, 3.1, 3.8);
       return { ...e, falta: av <= 1, x: mezcla(mezcla(lugar[0][0], lugar[1][0], a), lugar[2][0], b), y: mezcla(mezcla(lugar[0][1], lugar[1][1], a), lugar[2][1], b) };
     },
@@ -725,7 +726,7 @@
       { tipo: "rango", k: "n", nombre: "Personas", min: 40, max: 400, paso: 20, si: (e) => e.datos === "simulados" },
       { tipo: "acciones", ops: [["Generar otros datos", (e) => { e.semilla++; }]], si: (e) => e.datos === "simulados" },
       { tipo: "opciones", k: "modelo", grupo: "Modelo", nombre: "Modelo de regresión", ops: Object.entries(MODELOS) },
-      { tipo: "rango", k: "ref", nombre: "Ingreso de comparación", min: 0, max: 5, paso: 0.5, fmt: (v) => `S/\u00a0${num(1000 * v, 0)}` },
+      { tipo: "rango", k: "ref", nombre: "Ingreso de comparación (soles)", min: 0, max: 5, paso: 0.5, fmt: (v) => num(1000 * v, 0) },
     ],
     calcular(e) {
       const { x, y, z } = vecinos(e), n = x.length, de = (k) => x.map((_, i) => i).filter((i) => z[i] === k);
@@ -751,7 +752,7 @@
       const en = (m, v) => rectas[m][1].a + rectas[m][1].b * v - rectas[m][0].a - rectas[m][0].b * v;
       return { x, y, z, n, rectas, ajuste, inter, eeInter, p, en, R: rectas[e.modelo], brecha: en(e.modelo, e.ref) };
     },
-    preparar: (e, av) => ({ ...e, modelo: av <= 2 ? "una" : av <= 3 ? "aditivo" : "interaccion" }),
+    preparar: (e, av) => ({ ...e, datos: Math.abs(e.rural - e.urbana) < 0.25 ? "libro" : e.datos, modelo: av <= 2 ? "una" : av <= 3 ? "aditivo" : "interaccion" }),
     pasos: [
       { titulo: "Una sola recta", texto: (e, d) => `Cada punto es una persona. Por cada 1000 soles más de ingreso, la satisfacción esperada con el gobierno local ${cambio(d.rectas.una[0].b)} ${puntosDe(d.rectas.una[0].b)}.` },
       { titulo: "Dos zonas", texto: "El color indica la zona de cada persona. La recta es la misma para todas, porque el modelo todavía no incluye la zona." },
@@ -795,7 +796,7 @@
       q += fila(0, "Rural", d.R[0].b, A.t * A.ee[0], C.azul, true) + fila(1, "Urbana", d.R[1].b, A.t * A.ee[1], "#8A5A06", true) + fila(2, "Interacción", d.inter, A.t * d.eeInter, C.magenta, e.modelo === "interaccion");
       q += ejeX(sp, py + 2 * cada + 14, chico ? "" : "Pendiente e intervalo", { lista: [-2, -1, 0, 1, 2] });
       s += capa(1, q);
-      if (!guiado && !chico && e.modelo !== "una") {
+      if (!guiado && !chico && (e.modelo === "aditivo" || (e.modelo === "interaccion" && d.p < 0.05))) {
         const k = valor(0, 5) > valor(1, 5) ? 0 : 1;
         s += apunte(e.modelo === "aditivo" ? "la misma pendiente\nen las dos zonas" : "la pendiente cambia\nsegún la zona", [x1 + 30, y1 - 12], [sx(5) + 5, sy(Math.min(10, valor(k, 5)))], { curva: 0.04 });
       }
@@ -1006,7 +1007,7 @@
         : `La varianza es ${num(d.f.dispersion, 1)} veces la media. El modelo de Poisson supone que son iguales, y por eso su intervalo es demasiado corto: con la varianza observada mide ${num(Math.sqrt(d.f.dispersion), 1)} veces más en la escala logarítmica.`;
       const recta = e.ver === "ambas" && d.enRecta(0) < -0.05 ? ` La recta asigna ${conSigno(d.enRecta(0), 1)} reuniones a quien acaba de entrar.` : "";
       if (Math.abs(d.razon - 1) < 0.02) return `La razón de tasas es casi 1: el promedio de reuniones es parecido con cualquier número de años.${recta}`;
-      return `Con un año más en la organización, el promedio de reuniones se multiplica por ${num(d.razon, 2)}. De ${e.x} a ${e.x + 1} años, pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)}.${recta}`;
+      return `Con un año más en la organización, el promedio de reuniones se multiplica por ${num(d.razon, 2)}. De ${e.x} a ${e.x === 0 ? "1 año" : `${e.x + 1} años`}, pasa de ${num(d.m0, 2)} a ${num(d.m1, 2)}.${recta}`;
     },
     codigo: (e) => `# ${e.n} personas con 0 a 10 años en una organización\nanios = round(runif(${e.n}, 0, 10), 1)\npromedio = ${SIN_ANIOS} * ${e.razon}^anios\nreuniones = ${e.varia === 1 ? `rpois(${e.n}, lambda = promedio)` : `rnbinom(${e.n}, mu = promedio, size = promedio / ${e.varia - 1})`}\n\n# Regresión de Poisson y razón de tasas\nmodelo = glm(reuniones ~ anios, family = poisson)\nexp(coef(modelo))\npredict(modelo, data.frame(anios = c(${e.x}, ${e.x + 1})), type = "response")\n\n# Varianza de los conteos en relación con la media\nsum(residuals(modelo, type = "pearson")^2) / df.residual(modelo)\n\n# Intervalos de la razón de tasas\nexp(confint.default(modelo))\najustado = glm(reuniones ~ anios, family = quasipoisson)\nexp(confint.default(ajustado))`,
     pie: "Los datos son simulados. El segundo intervalo multiplica el error estándar por la raíz cuadrada de la varianza entre la media, como hace <code>family = quasipoisson</code>.",
@@ -1025,7 +1026,7 @@
     const tau2 = parecidos ? (msE - msD) / m : 0;
     return { a, b, dif, lineal: intervalo(msT, 2 * k * m - 2), multinivel: intervalo(parecidos ? msE : msT, 2 * k - 2), icc: parecidos ? tau2 / (tau2 + msD) : 0 };
   }
-  const de0 = (q) => q.bajo > 0 || q.alto < 0, rango = (q) => `${num(q.bajo, 1)} a ${num(q.alto, 1)}`;
+  const de0 = (q) => q.bajo > 0 || q.alto < 0, rango = (q) => `${numCero(q.bajo)} a ${numCero(q.alto)}`;
   const enPuntos = (v) => `${num(Math.abs(v), 1)} ${num(Math.abs(v), 1) === "1.0" ? "punto" : "puntos"}`;
   SIMS["observaciones-agrupadas"] = {
     estado: { ver: "uno", k: 8, m: 30, icc: 0.2, dif: 0, semilla: 8 },
