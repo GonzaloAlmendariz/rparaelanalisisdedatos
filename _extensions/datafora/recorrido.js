@@ -7,7 +7,7 @@
     { en: "pestanas", titulo: "Formas de usar el gráfico", texto: "Explorar reúne los controles. Paso a paso explica cómo se obtiene el resultado. Preguntas permite comprobar si el concepto quedó claro." },
     { en: "codigo", titulo: "Código en R", texto: "Este código reproduce en R el resultado que se ve en el gráfico, con los valores elegidos. Se puede copiar." },
     { en: "controles", titulo: "Panel", texto: "Los ejemplos muestran dos resultados que conviene comparar. Si no se ven todos los controles, el panel se desplaza." },
-    { en: "mas", titulo: "Más opciones", texto: "Reúne los términos, los gráficos relacionados y el libro. Con Guardar para comparar, un resultado queda a la vista junto al de los valores que se elijan después." },
+    { en: "mas", titulo: "Ayuda", texto: "Contiene la explicación del concepto en el libro y la definición de sus términos." },
   ];
   const aLaVista = (en) => [...document.querySelectorAll(`[data-ayuda="${en}"]`)].find((e) => e.getClientRects().length);
 

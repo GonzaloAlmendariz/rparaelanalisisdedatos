@@ -58,15 +58,6 @@
   // Un enlace puede llevar los valores de la simulación: #correlacion?r=0.5&n=100
   // Solo se aceptan los que sus controles permiten. "semilla" y "total" repiten el mismo azar.
   const topes = (base) => ({ semilla: 1e6, total: base.tope || 5000 });
-  function escribirValores(base, estado) {
-    const q = new URLSearchParams();
-    const anotar = (k) => q.set(k, typeof estado[k] === "number" ? Number(estado[k].toFixed(6)) : estado[k]);
-    for (const k in estado) if (estado[k] !== base.estado[k]) anotar(k);
-    // Elegir una opción puede cambiar otros valores: se anotan también los que al abrir el enlace serían distintos
-    const leidos = leerValores(base, q.toString());
-    for (const k in estado) if (!q.has(k) && leidos[k] !== estado[k]) anotar(k);
-    return q.size ? `?${q}` : "";
-  }
   function leerValores(base, consulta) {
     const q = new URLSearchParams(consulta), estado = { ...base.estado }, valor = (v) => (typeof v === "function" ? v(estado) : v);
     const controles = base.controles.filter((c) => c.k && q.has(c.k));
@@ -315,7 +306,7 @@
       lectura.hidden = modo === "pasos" || enRevision() || porResponder();
       mandos.hidden = modo === "pasos" || modo === "codigo" || porResponder();
       hojaCodigo.hidden = modo !== "codigo";
-      if (pie) pie.classList.toggle("df-aparte", modo === "pasos" || modo === "retos");
+      if (pie) pie.classList.toggle("df-aparte", modo !== "codigo");
     };
     // Desplaza la página lo necesario para ver desde un elemento hasta otro, debajo del gráfico cuando este se mantiene fijo
     function dejarALaVista(desde, hasta) {
@@ -577,94 +568,9 @@
     }
     const inicial = crear("button", "df-discreto", "Restablecer valores");
     reversible(inicial, () => { tocado = false; Object.assign(estado, base.estado); });
-    const enlazar = crear("button", "df-discreto", "Copiar enlace"), final = crear("div", "df-final");
-    enlazar.type = "button";
-    enlazar.title = "El enlace abre el gráfico con los valores elegidos";
-    enlazar.addEventListener("click", async () => {
-      const pagina = enPagina ? location.href.split("#")[0] : new URL("datafora.html", location.href).href, enlace = `${pagina}#${SIM}${escribirValores(base, estado)}`;
-      try { await navigator.clipboard.writeText(enlace); } catch {
-        // Sin permiso para el portapapeles, se copia desde un campo de texto
-        const campo = crear("textarea", "df-oculto");
-        campo.value = enlace;
-        mandos.append(campo);
-        campo.select();
-        document.execCommand("copy");
-        campo.remove();
-        enlazar.focus({ preventScroll: true });
-      }
-      enlazar.textContent = "Enlace copiado";
-      setTimeout(() => { enlazar.textContent = "Copiar enlace"; }, 2000);
-    });
-    const guardarEste = crear("button", "df-discreto", "Guardar para comparar");
-    guardarEste.type = "button";
-    guardarEste.title = "El resultado queda debajo y se compara con los valores que se elijan después";
-    guardarEste.addEventListener("click", () => {
-      cortar();
-      guardadoAntes = { estado: { ...estado } };
-      pintar();
-      aviso.textContent = "Resultado guardado. Al cambiar un valor se compara con el nuevo.";
-      if (llena()) requestAnimationFrame(() => dejarALaVista(comparar));
-      else if (comparar.getBoundingClientRect().top > window.innerHeight - 60) {
-        guardarEste.textContent = "Guardado debajo";
-        setTimeout(() => { guardarEste.textContent = "Guardar para comparar"; }, 2000);
-      }
-    });
-    // En la página de la Datáfora, guardar y copiar el enlace están en el menú "Más opciones"
-    final.append(...(enPagina ? [] : [guardarEste, enlazar]), inicial);
+    const final = crear("div", "df-final");
+    final.append(inicial);
     mandos.append(final);
-
-    // Un resultado guardado se compara con el actual: los controles que cambiaron, las cifras y el gráfico a la misma escala
-    let guardadoAntes = null;
-    const comparar = crear("section", "df-comparar");
-    comparar.hidden = true;
-    comparar.setAttribute("aria-label", "Comparación con el resultado guardado");
-    cuerpo.after(comparar);
-    comparar.addEventListener("click", (ev) => {
-      const b = ev.target.closest("[data-comparar]");
-      if (!b) return;
-      cortar();
-      olvidar();
-      if (b.dataset.comparar === "quitar") { guardadoAntes = null; pintar(); (guardarEste.isConnected && guardarEste.offsetParent ? guardarEste : pestanas.querySelector("[aria-selected=true]")).focus({ preventScroll: true }); return; }
-      // Intercambia los dos resultados
-      const actual = { ...estado };
-      Object.assign(estado, guardadoAntes.estado);
-      guardadoAntes = { estado: actual };
-      pintar(AL_ELEGIR);
-      comparar.querySelector('[data-comparar="cambiar"]').focus({ preventScroll: true });
-    });
-    // El valor de un control como se lee en pantalla
-    function leido(c, e) {
-      if (c.si && !c.si(e)) return "No aplica";
-      if (c.tipo === "interruptor") return e[c.k] ? "Sí" : "No";
-      const ops = c.tipo === "lista" ? c.grupos.flatMap(([, o]) => o) : c.ops;
-      return ops ? (ops.find(([v]) => v === e[c.k]) || ["", ""])[1] : c.fmt ? c.fmt(e[c.k], e) : num(e[c.k]);
-    }
-    function ponerComparacion(actuales) {
-      // Con la ventana completa, la comparación sigue a los controles y el gráfico guardado toma el ancho del panel
-      if (llena() !== (comparar.parentNode === hoja)) { if (llena()) mandos.after(comparar); else cuerpo.after(comparar); }
-      const g = guardadoAntes, libre = modo === "explorar" || (modo === "retos" && !enRevision() && !porResponder());
-      comparar.hidden = !g || !libre;
-      if (comparar.hidden) return;
-      // Se calcula con una copia para no perder los casos que la simulación tiene en memoria
-      const medio = llena() ? Math.max(ANCHO_MINIMO, hoja.clientWidth - 8) : ancho;
-      if (g.ancho !== medio) {
-        const otra = Object.create(base);
-        otra.compacto = medio < 480;
-        const d = otra.calcular(g.estado), { alto, svg } = otra.dibujar(g.estado, d, medio);
-        g.ancho = medio;
-        g.cifras = otra.cifras(g.estado, d);
-        g.dibujo = `<svg viewBox="0 0 ${medio} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${dentro(svg, medio).replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
-      }
-      const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.completo || c.nombre, leido(c, g.estado), leido(c, estado)]);
-      const antes = new Map(g.cifras.map(([n, v]) => [n, v])), ahora = new Map(actuales.map(([n, v]) => [n, v]));
-      const resultados = [...new Set([...antes.keys(), ...ahora.keys()])].map((n) => [n, antes.get(n) ?? "\u2013", ahora.get(n) ?? "\u2013"]);
-      const filas = (titulo, lista) => (lista.length ? `<tbody><tr><th colspan="3" scope="colgroup">${titulo}</th></tr>${lista.map(([n, a, b]) => `<tr${a === b ? "" : ' class="df-distinto"'}><th scope="row">${n}</th>${[a, b].map((v) => `<td${sinEtiquetas(v).length < 14 ? ' class="df-corto"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody>` : "");
-      const foco = document.activeElement?.dataset?.comparar;
-      comparar.innerHTML = `<div class="df-comparar-cabeza"><p class="df-guia-titulo">Comparación</p><button type="button" class="df-discreto" data-comparar="cambiar">Intercambiar</button><button type="button" class="df-discreto" data-comparar="quitar">Quitar</button></div>
-        <div class="df-comparar-cuerpo"><div class="df-comparar-grafico"><p class="df-sobre">Gráfico guardado</p><div class="df-vista">${g.dibujo}</div></div>
-        <table><thead><tr><td></td><th scope="col">Guardado</th><th scope="col">Actual</th></tr></thead>${filas("Valores que cambiaron", cambios)}${filas("Resultados", resultados)}</table></div>`;
-      if (foco) comparar.querySelector(`[data-comparar="${foco}"]`)?.focus({ preventScroll: true });
-    }
 
     // Dibujo
     // En pantallas muy angostas se dibuja con el ancho mínimo y se reduce todo a la vez, para que los rótulos quepan
@@ -787,7 +693,6 @@
           (alAzar ? "<span>El código usa valores al azar y su resultado cambia en cada ejecución. Con <code>set.seed(123)</code> en la primera línea, se repite.</span>" : "");
       }
       comprobarRetos(d);
-      ponerComparacion(sim.cifras(e, d));
       svg.setAttribute("aria-label", `${lectura.hidden && modo === "retos" ? (enRevision() ? "Gráfico del caso que se revisa" : "Gráfico interactivo") : "Gráfico"}. ${ejesDe(piezasSvg)}${lectura.hidden && modo === "retos" ? "" : lectura.textContent}`.trim());
       if (enPagina && !guiado) {
         clearTimeout(guardar);
@@ -849,7 +754,7 @@
     const hayMas = () => hoja.classList.toggle("df-hay-mas", llena() && hoja.scrollHeight - hoja.clientHeight - hoja.scrollTop > 8);
     hoja.addEventListener("scroll", hayMas, { passive: true });
     const cambiaHoja = new ResizeObserver(hayMas);
-    for (const el of [hoja, ...hoja.children, comparar]) cambiaHoja.observe(el);
+    for (const el of [hoja, ...hoja.children]) cambiaHoja.observe(el);
     // Al pasar de una composición a la otra, por ejemplo al girar la tableta
     amplia.addEventListener("change", () => {
       if (!enPagina) return;
@@ -861,8 +766,8 @@
       acomodar();
       if (medir()) pintar();
     });
-    const menu = { terminos: () => !botonTerminos.hidden && [botonTerminos], guardar: () => [guardarEste, () => { if (modo !== "explorar") abrirModo("explorar"); }], enlazar: () => [enlazar] };
-    caja.datafora = { menu, estado, pintar, sim, abrirModo, mostrarHoja, direccion: direccionActual,
+    const verTerminos = () => (botonTerminos.hidden ? null : () => botonTerminos.click());
+    caja.datafora = { verTerminos, estado, pintar, sim, abrirModo, mostrarHoja, direccion: direccionActual,
       llevarA(consulta) { cortar(); olvidar(); abrirModo("explorar"); Object.assign(estado, leerValores(base, consulta)); pintar(AL_ELEGIR); } };
   }
 
@@ -1070,18 +975,13 @@
       <div class="df-menu" id="df-menu" hidden><div>${grupos.map((g) => { const del = lista.filter((s) => s.capitulo === g); return `<section><p><img src="${imagenes}${del[0].imagen}.webp" alt="" loading="lazy">${g}</p><ul>${del.map((s) =>
         `<li><a href="#${s.id}"><span>${s.titulo}</span><small></small></a></li>`).join("")}</ul></section>`; }).join("")}</div></div></div>
       <div class="df-pasar"><a class="df-redondo" data-pasar="-1"></a><a class="df-redondo" data-pasar="1"></a></div>
-      <div class="df-mas"><button type="button" class="df-mas-boton" data-ayuda="mas" aria-expanded="false" aria-controls="df-mas">Más opciones${flecha("M3 5.5l5 5 5-5")}</button><div class="df-mas-hoja" id="df-mas" hidden></div></div>`;
-    // Más opciones: lo que no hace falta tener siempre a la vista. Se abre al pasar el cursor, con un clic, con el dedo o con el teclado
+      <div class="df-mas"><button type="button" class="df-mas-boton" data-ayuda="mas" aria-expanded="false" aria-controls="df-mas">Ayuda${flecha("M3 5.5l5 5 5-5")}</button><div class="df-mas-hoja" id="df-mas" hidden></div></div>`;
+    // Ayuda: lo que no hace falta tener siempre a la vista. Se abre al pasar el cursor, con un clic, con el dedo o con el teclado
     const mas = barraPagina.querySelector(".df-mas"), masBoton = mas.firstElementChild, masHoja = mas.lastElementChild;
     let abierta = null, espera = 0, fijado = false;
-    const enlaceLibro = (sel) => document.querySelector(`.df-cabecera ${sel}, #quarto-header ${sel}`);
     function llenarMas() {
-      const { menu: acciones } = abierta.caja.datafora, s = abierta.s, pdf = enlaceLibro('a[href$=".pdf"]');
-      const boton = (k, t) => `<button type="button" class="df-boton" data-mas="${k}">${t}</button>`, enlace = (h, t) => `<a class="df-boton" href="${h}">${t}</a>`;
-      const cercanas = (SIMS[s.id].relacionadas || []).map((id) => lista.find((x) => x.id === id)).filter(Boolean);
-      const grupo = (t, h) => (h ? `<section><p>${t}</p>${h}</section>` : "");
-      masHoja.innerHTML = `<div>${grupo("Este gráfico", (acciones.terminos() ? boton("terminos", "Términos") : "") + boton("guardar", "Guardar para comparar") + boton("enlazar", "Copiar enlace") + `<button type="button" class="df-boton" data-mas="ayuda" data-recorrido="simulacion" data-pasos="${recorrido.pasos}">Ver cómo funciona</button>`)}</div>
-        <div>${grupo("Gráficos relacionados", cercanas.map((x) => enlace(`#${x.id}`, x.titulo)).join(""))}${grupo("Libro", (s.enlace ? enlace(s.enlace, "Explicación en el libro") : "") + enlace("index.html", "Ir al libro") + (pdf ? boton("pdf", "Descargar el libro") : ""))}</div>`;
+      const { s, caja } = abierta, boton = (k, t) => `<button type="button" class="df-boton" data-mas="${k}">${t}</button>`;
+      masHoja.innerHTML = `<a class="df-boton" href="${s.enlace || s.pagina}">Explicación en el libro</a>${caja.datafora.verTerminos() ? boton("terminos", "Términos") : ""}<button type="button" class="df-boton" data-mas="ayuda" data-recorrido="simulacion" data-pasos="${recorrido.pasos}">Ver cómo funciona</button>`;
     }
     const mostrarMas = (si) => {
       clearTimeout(espera);
@@ -1101,18 +1001,10 @@
     masHoja.addEventListener("click", (ev) => {
       const b = ev.target.closest("a, [data-mas]"), k = b && b.dataset.mas;
       if (!b) return;
-      if (k === "enlazar") {
-        // La confirmación se lee en el mismo botón
-        abierta.caja.datafora.menu.enlazar()[0].click();
-        b.textContent = "Enlace copiado";
-        setTimeout(() => { b.textContent = "Copiar enlace"; }, 2000);
-        return;
-      }
       mostrarMas(false);
       masBoton.focus({ preventScroll: true });
       if (k === "ayuda") recorrido.iniciar();
-      else if (k === "pdf") enlaceLibro('a[href$=".pdf"]').click();
-      else if (k) { const [original, antes] = abierta.caja.datafora.menu[k](); if (antes) antes(); original.click(); }
+      else if (k === "terminos") abierta.caja.datafora.verTerminos()();
     });
     const abridor = barraPagina.querySelector(".df-elegir-boton"), menu = barraPagina.querySelector(".df-menu"), opciones = [...menu.querySelectorAll("a")];
     const desplegar = (si) => {
