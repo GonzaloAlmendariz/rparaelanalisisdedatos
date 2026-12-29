@@ -51,8 +51,6 @@ for (const [id, S] of Object.entries(SIMS)) {
     ver(`${id}: paso ${i + 1}`, typeof p.texto === "function" ? p.texto.call(S, e, S.calcular(e)) : p.texto, ""); textos++;
   });
   ver(`${id}: pie`, S.pie, "");
-  const cerca = S.relacionadas || [];
-  if (!cerca.length || cerca.length > 3 || cerca.some((x) => !SIMS[x])) fallas.set(`${id}: relacionadas`, `Debe tener de una a tres y tiene ${cerca.length}`);
   (RETOS[id] || []).forEach((r, i) => terminosEn([r.texto, ...(r.ops || [])].join(". "), id, usados));
   S.controles.forEach((c) => [c.nombre, c.completo].forEach((t) => terminosEn(typeof t === "string" ? t : "", id, usados)));
   (RETOS[id] || []).forEach((r, i) => [r.texto, r.porque, ...(r.ops || []), ...(r.pistas || [])].forEach((t) => { ver(`${id}: reto ${i + 1}`, t, ""); textos++; }));
