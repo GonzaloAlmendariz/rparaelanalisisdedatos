@@ -5,6 +5,8 @@
   const { SIMS, RETOS, num, recorrido, lienzo, suave, escribir, dentro } = window.Datafora;
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ORIGEN = (document.currentScript && document.currentScript.src) || document.baseURI; // las ilustraciones están junto a este archivo
+  // En una computadora o una tableta horizontal, el gráfico abierto ocupa el alto de la ventana y la página no se desplaza
+  const amplia = window.matchMedia("(min-width: 1000px) and (min-height: 610px)");
   let contador = 0;
 
   // Retos logrados, guardados en el navegador si este lo permite
@@ -94,6 +96,7 @@
     if (caja.dataset.valores) Object.assign(estado, leerValores(base, caja.dataset.valores));
     else if (enPagina) try { Object.assign(estado, JSON.parse(sessionStorage.getItem(guardado))); } catch { /* sin almacenamiento se usan los iniciales */ }
     const valor = (v) => (typeof v === "function" ? v(estado) : v);
+    const llena = () => enPagina && amplia.matches;
 
     caja.textContent = "";
     caja.classList.add(`df-${base.tono}`);
@@ -130,7 +133,9 @@
     const nota = crear("p", "df-nota"), cifras = crear("dl", `df-cifras${sim.cifrasLargas ? " df-cifras-largas" : ""}`), lectura = crear("p", "df-lectura");
     const aviso = crear("p", "df-oculto");
     aviso.setAttribute("aria-live", "polite");
-    vista.append(cifras, svg);
+    const marco = crear("div", "df-marco");
+    marco.append(svg);
+    vista.append(cifras, marco);
     if (sim.leyenda) apoyo.append(leyenda);
     apoyo.append(nota);
     const lista = RETOS[caja.dataset.sim] || [], SIM = caja.dataset.sim;
@@ -141,13 +146,16 @@
     }
     for (const { texto, ops } of lista) reunirTerminos(texto, ...(ops || []));
     for (const c of base.controles) reunirTerminos(...[c.nombre, c.completo].filter((t) => typeof t === "string"));
-    const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Preguntas <span></span>"]] : [])];
+    const modos = [["explorar", "Explorar"], ...(sim.pasos ? [["pasos", "Paso a paso"]] : []), ...(lista.length ? [["retos", "Preguntas <span></span>"]] : []), ...(enPagina ? [["codigo", "Código"]] : [])];
+    const visibles = () => modos.filter(([k]) => k !== "codigo" || llena());
     pestanas.setAttribute("role", "tablist");
     pestanas.setAttribute("aria-label", "Formas de usar el gráfico");
-    pestanas.innerHTML = modos.map(([k, t]) => `<button type="button" role="tab" id="${id}-${k}" data-modo="${k}" aria-controls="${id}-hoja">${t}</button>`).join("");
+    pestanas.innerHTML = modos.map(([k, t]) => `<button type="button" role="tab" id="${id}-${k}" data-modo="${k}" aria-controls="${id}-hoja"${k === "codigo" ? ' data-ayuda="codigo"' : ""}>${t}</button>`).join("");
     hoja.id = `${id}-hoja`;
     hoja.setAttribute("role", "tabpanel");
-    hoja.append(guia, retos, mandos);
+    // Con la ventana completa, el código es una pestaña más
+    const hojaCodigo = crear("div", "df-hoja-codigo");
+    hoja.append(guia, retos, mandos, ...(enPagina ? [hojaCodigo] : []));
     panel.append(pestanas, hoja);
     // Con el panel al lado, esta columna queda a la vista mientras se recorren los controles
     const lado = crear("div", "df-lado");
@@ -168,11 +176,29 @@
     codigo.dataset.ayuda = "codigo";
     caja.append(cabeza, cuerpo, aviso);
     const filaFinal = crear("div", "df-base");
-    filaFinal.append(...(sim.pie ? [crear("p", "df-pie", sim.pie)] : []), codigo);
+    const pie = sim.pie && crear("p", "df-pie", sim.pie);
+    filaFinal.append(...(pie ? [pie] : []), codigo);
     caja.append(filaFinal);
     // Si los controles ocupan más alto que el gráfico, el código va debajo del gráfico y las dos columnas terminan a la misma altura
     let abierto = null;
     const acomodar = () => {
+      if (llena()) {
+        if (codigo.parentNode === hojaCodigo) return;
+        cuerpo.classList.remove("df-con-codigo", "df-codigo-panel");
+        hojaCodigo.append(codigo);
+        if (pie) hoja.append(pie);
+        filaFinal.remove();
+        codigo.open = true;
+        codigo.classList.remove("df-resumido");
+        pre.classList.remove("df-corrido");
+        pre.style.maxHeight = "";
+        ampliar.hidden = true;
+        return;
+      }
+      if (codigo.parentNode === hojaCodigo) {
+        filaFinal.append(...(pie ? [pie] : []), codigo);
+        cuerpo.after(filaFinal);
+      }
       const alto = (el) => (el.checkVisibility && !el.checkVisibility() ? 0 : el.offsetHeight), ultimo = [mandos, retos, guia].find((el) => alto(el));
       let sobra = 0;
       if (getComputedStyle(lado).display !== "contents" && ultimo) {
@@ -214,7 +240,7 @@
     let anchoLectura = 0;
     new ResizeObserver(() => {
       if (lectura.hidden) return;
-      const enColumna = getComputedStyle(lado).display === "contents", cambia = lectura.offsetWidth !== anchoLectura;
+      const enColumna = llena() || getComputedStyle(lado).display === "contents", cambia = lectura.offsetWidth !== anchoLectura;
       anchoLectura = lectura.offsetWidth;
       if (!enColumna || cambia) lectura.style.removeProperty("--df-alto-lectura");
       if (enColumna) lectura.style.setProperty("--df-alto-lectura", `${lectura.offsetHeight}px`);
@@ -285,10 +311,21 @@
     const enRevision = () => modo === "retos" && verCaso === actual && !(logrados[SIM] || []).includes(actual);
     // Una pregunta se responde antes de probar: los controles aparecen después de la primera respuesta
     const porResponder = () => modo === "retos" && Boolean(lista[actual].ops) && respuestas[actual] === undefined && !(logrados[SIM] || []).includes(actual);
-    const ponerLectura = () => { lectura.hidden = modo === "pasos" || enRevision() || porResponder(); mandos.hidden = modo === "pasos" || porResponder(); };
+    const ponerLectura = () => {
+      lectura.hidden = modo === "pasos" || enRevision() || porResponder();
+      mandos.hidden = modo === "pasos" || modo === "codigo" || porResponder();
+      hojaCodigo.hidden = modo !== "codigo";
+      if (pie) pie.classList.toggle("df-aparte", modo === "pasos" || modo === "retos");
+    };
     // Desplaza la página lo necesario para ver desde un elemento hasta otro, debajo del gráfico cuando este se mantiene fijo
     function dejarALaVista(desde, hasta) {
       if (!desde || desde.closest("[hidden]")) return;
+      if (llena()) {
+        const a = hoja.getBoundingClientRect(), inicio = desde.getBoundingClientRect().top - a.top - 4, fin = (hasta || desde).getBoundingClientRect().bottom - a.bottom + 12;
+        const salto = inicio < 0 ? inicio : fin > 0 ? Math.min(fin, inicio) : 0;
+        if (Math.abs(salto) > 2) hoja.scrollTo({ top: hoja.scrollTop + salto, behavior: quieto.matches ? "instant" : "smooth" });
+        return;
+      }
       const vista = caja.querySelector(".df-vista"), fijo = caja.classList.contains("df-fija") && getComputedStyle(vista).position === "sticky";
       const limite = (fijo ? parseFloat(getComputedStyle(vista).top) + vista.offsetHeight : 64) + 8;
       const inicio = desde.getBoundingClientRect().top, fin = (hasta || desde).getBoundingClientRect().bottom + 12;
@@ -303,6 +340,7 @@
       if (nuevo === modo) return;
       cortar();
       caja.dataset.modo = modo = nuevo;
+      hoja.scrollTop = 0;
       paso = -1;
       pestanas.querySelectorAll("button").forEach((b) => {
         const si = b.dataset.modo === modo;
@@ -322,7 +360,8 @@
       const salto = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
       if (!salto) return;
       ev.preventDefault();
-      abrirModo(modos[(modos.findIndex(([k]) => k === modo) + salto + modos.length) % modos.length][0], true);
+      const lista = visibles();
+      abrirModo(lista[(lista.findIndex(([k]) => k === modo) + salto + lista.length) % lista.length][0], true);
     });
 
     // Explicación paso a paso: el avance va de 0 a la cantidad de pasos y se detiene al final de cada uno
@@ -564,12 +603,14 @@
       guardadoAntes = { estado: { ...estado } };
       pintar();
       aviso.textContent = "Resultado guardado. Al cambiar un valor se compara con el nuevo.";
-      if (comparar.getBoundingClientRect().top > window.innerHeight - 60) {
+      if (llena()) requestAnimationFrame(() => dejarALaVista(comparar));
+      else if (comparar.getBoundingClientRect().top > window.innerHeight - 60) {
         guardarEste.textContent = "Guardado debajo";
         setTimeout(() => { guardarEste.textContent = "Guardar para comparar"; }, 2000);
       }
     });
-    final.append(guardarEste, enlazar, inicial);
+    // En la página de la Datáfora, guardar y copiar el enlace están en el menú "Más opciones"
+    final.append(...(enPagina ? [] : [guardarEste, enlazar]), inicial);
     mandos.append(final);
 
     // Un resultado guardado se compara con el actual: los controles que cambiaron, las cifras y el gráfico a la misma escala
@@ -583,7 +624,7 @@
       if (!b) return;
       cortar();
       olvidar();
-      if (b.dataset.comparar === "quitar") { guardadoAntes = null; pintar(); (guardarEste.offsetParent ? guardarEste : pestanas.querySelector("[aria-selected=true]")).focus({ preventScroll: true }); return; }
+      if (b.dataset.comparar === "quitar") { guardadoAntes = null; pintar(); (guardarEste.isConnected && guardarEste.offsetParent ? guardarEste : pestanas.querySelector("[aria-selected=true]")).focus({ preventScroll: true }); return; }
       // Intercambia los dos resultados
       const actual = { ...estado };
       Object.assign(estado, guardadoAntes.estado);
@@ -599,17 +640,20 @@
       return ops ? (ops.find(([v]) => v === e[c.k]) || ["", ""])[1] : c.fmt ? c.fmt(e[c.k], e) : num(e[c.k]);
     }
     function ponerComparacion(actuales) {
+      // Con la ventana completa, la comparación sigue a los controles y el gráfico guardado toma el ancho del panel
+      if (llena() !== (comparar.parentNode === hoja)) { if (llena()) mandos.after(comparar); else cuerpo.after(comparar); }
       const g = guardadoAntes, libre = modo === "explorar" || (modo === "retos" && !enRevision() && !porResponder());
       comparar.hidden = !g || !libre;
       if (comparar.hidden) return;
       // Se calcula con una copia para no perder los casos que la simulación tiene en memoria
-      if (g.ancho !== ancho) {
+      const medio = llena() ? Math.max(ANCHO_MINIMO, hoja.clientWidth - 8) : ancho;
+      if (g.ancho !== medio) {
         const otra = Object.create(base);
-        otra.compacto = ancho < 480;
-        const d = otra.calcular(g.estado), { alto, svg } = otra.dibujar(g.estado, d, ancho);
-        g.ancho = ancho;
+        otra.compacto = medio < 480;
+        const d = otra.calcular(g.estado), { alto, svg } = otra.dibujar(g.estado, d, medio);
+        g.ancho = medio;
         g.cifras = otra.cifras(g.estado, d);
-        g.dibujo = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${dentro(svg, ancho).replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
+        g.dibujo = `<svg viewBox="0 0 ${medio} ${alto}" role="img" aria-label="Gráfico guardado. ${sinEtiquetas(otra.lectura(g.estado, d)).replaceAll('"', "&quot;")}">${dentro(svg, medio).replaceAll("df-recorte", `${id}-guardado`)}</svg>`;
       }
       const cambios = base.controles.filter((c) => c.k && leido(c, g.estado) !== leido(c, estado)).map((c) => [c.completo || c.nombre, leido(c, g.estado), leido(c, estado)]);
       const antes = new Map(g.cifras.map(([n, v]) => [n, v])), ahora = new Map(actuales.map(([n, v]) => [n, v]));
@@ -627,7 +671,9 @@
     const ANCHO_MINIMO = base.anchoMinimo || 284;
     // Desde este ancho el gráfico se amplía entero, con sus textos, en lugar de estirarse
     const ANCHO_MAXIMO = 820;
-    let ancho = 0, reduccion = 1, medida = "", rotulos = "", detalle = "";
+    // Con la ventana completa, el ancho del dibujo sale del alto disponible: así llena su lugar en las dos direcciones
+    const ANCHO_LLENO = 1000;
+    let ancho = 0, reduccion = 1, medida = "", rotulos = "", detalle = "", altoDibujo = 0;
     const dibujo = lienzo(svg);
     // En el celular, el gráfico queda a la vista mientras se mueven los controles, si deja lugar para ellos
     let altoVentana = window.innerHeight, anchoVentana = window.innerWidth;
@@ -637,7 +683,17 @@
       caja.classList.toggle("df-fija", anchoVentana < 768 && vista.offsetHeight <= 0.68 * altoVentana);
     }
     function medir() {
-      const real = Math.floor(svg.getBoundingClientRect().width), nuevo = real && Math.max(ANCHO_MINIMO, real > ANCHO_MAXIMO ? Math.max(ANCHO_MAXIMO, Math.round(real / 1.4)) : real);
+      if (llena()) {
+        const w = marco.clientWidth, h = marco.clientHeight;
+        if (!w || !h) return false;
+        if (!altoDibujo) { const otra = Object.create(base); altoDibujo = otra.dibujar(estado, otra.calcular(estado), ANCHO_MAXIMO).alto; }
+        const nuevo = Math.round(Math.max(ANCHO_MINIMO, Math.min(ANCHO_LLENO, w / Math.min(1.5, h / altoDibujo)))), escala = Math.min(w / nuevo, h / altoDibujo);
+        if (nuevo === ancho && Math.abs(escala - reduccion) < 0.001) return false;
+        ancho = nuevo;
+        reduccion = escala;
+        return true;
+      }
+      const real = Math.floor(marco.getBoundingClientRect().width), nuevo = real && Math.max(ANCHO_MINIMO, real > ANCHO_MAXIMO ? Math.max(ANCHO_MAXIMO, Math.round(real / 1.4)) : real);
       if (!real || (nuevo === ancho && real / nuevo === reduccion)) return false;
       ancho = nuevo;
       reduccion = real / nuevo;
@@ -661,8 +717,13 @@
         if (!cuadro) { dd.largo = 0; dd.style.minWidth = ""; } else if (dd.textContent.length > (dd.largo || 0)) { dd.largo = dd.textContent.length; dd.style.minWidth = `${0.52 * dd.largo}em`; }
       });
     }
-    function pintar(como = {}) {
+    function pintar(como = {}, ajustado = false) {
       if (!ancho) return;
+      if (llena() && altoDibujo) {
+        // Un control puede cambiar el alto del dibujo: la escala se ajusta para que siga completo
+        const w = marco.clientWidth, h = marco.clientHeight;
+        if (w && h) reduccion = Math.min(w / ancho, h / altoDibujo);
+      }
       sim.fluye = cuadro !== 0 && !(sim.cae < 1);
       sim.compacto = ancho < 480;
       const guiado = paso >= 0, e = guiado && sim.preparar ? sim.preparar(estado, avance) : estado;
@@ -673,11 +734,22 @@
         const nuevo = cuadro ? "" : juntar(typeof t === "function" ? t(e, d) : t), lugar = guia.querySelector(".df-guia-detalle");
         if (nuevo !== detalle || !lugar.innerHTML) lugar.innerHTML = detalle = nuevo;
       }
+      if (alto !== altoDibujo) {
+        altoDibujo = alto;
+        if (llena() && marco.clientHeight) {
+          // Al terminar el movimiento también se ajusta el ancho, una sola vez: en algunos gráficos el alto depende del ancho
+          if (!cuadro && !ajustado && medir()) { pintar(como, true); return; }
+          reduccion = Math.min(marco.clientWidth / ancho, marco.clientHeight / alto);
+        }
+      }
       const nueva = `0 0 ${ancho} ${alto}`;
       if (medida !== nueva + reduccion) {
         medida = nueva + reduccion;
         svg.setAttribute("viewBox", nueva);
+        svg.style.width = llena() ? `${ancho * reduccion}px` : "";
         svg.style.height = `${alto * reduccion}px`;
+        // Un dibujo reducido compensa parte del tamaño de su letra
+        svg.style.setProperty("--df-letra", `${Math.min(15, Math.max(13, 11.6 / reduccion)).toFixed(1)}px`);
       }
       dibujo.pintar(dentro(piezasSvg, ancho).replaceAll("df-recorte", `${id}-recorte`), quieto.matches ? {} : como);
       caja.classList.toggle("df-moviendo", cuadro !== 0);
@@ -769,10 +841,28 @@
       svg.addEventListener("touchstart", (ev) => { if (!sim.arrastre.libre && (activo || puede(ev.touches[0]))) ev.preventDefault(); }, { passive: false });
     }
 
-    new ResizeObserver(() => { if (medir()) pintar(); }).observe(svg);
+    new ResizeObserver(() => { if (medir()) pintar(); }).observe(marco);
+    acomodar();
     medir();
-    abrirModo(modos.some(([k]) => k === caja.dataset.modo) ? caja.dataset.modo : "explorar");
-    caja.datafora = { estado, pintar, sim, abrirModo, mostrarHoja, direccion: direccionActual,
+    abrirModo(visibles().some(([k]) => k === caja.dataset.modo) ? caja.dataset.modo : "explorar");
+    // Si quedan controles por debajo, el borde del panel se desvanece
+    const hayMas = () => hoja.classList.toggle("df-hay-mas", llena() && hoja.scrollHeight - hoja.clientHeight - hoja.scrollTop > 8);
+    hoja.addEventListener("scroll", hayMas, { passive: true });
+    const cambiaHoja = new ResizeObserver(hayMas);
+    for (const el of [hoja, ...hoja.children, comparar]) cambiaHoja.observe(el);
+    // Al pasar de una composición a la otra, por ejemplo al girar la tableta
+    amplia.addEventListener("change", () => {
+      if (!enPagina) return;
+      cortar();
+      ancho = 0;
+      medida = "";
+      lectura.style.removeProperty("--df-alto-lectura");
+      if (modo === "codigo" && !llena()) abrirModo("explorar");
+      acomodar();
+      if (medir()) pintar();
+    });
+    const menu = { terminos: () => !botonTerminos.hidden && [botonTerminos], guardar: () => [guardarEste, () => { if (modo !== "explorar") abrirModo("explorar"); }], enlazar: () => [enlazar] };
+    caja.datafora = { menu, estado, pintar, sim, abrirModo, mostrarHoja, direccion: direccionActual,
       llevarA(consulta) { cortar(); olvidar(); abrirModo("explorar"); Object.assign(estado, leerValores(base, consulta)); pintar(AL_ELEGIR); } };
   }
 
@@ -973,15 +1063,61 @@
     barraPagina.setAttribute("aria-label", "Gráficos interactivos");
     const grupos = [...new Set(lista.map((s) => s.capitulo))];
     const retosDe = (s) => (RETOS[s.id] || []).length;
-    barraPagina.innerHTML = `<a class="df-volver" href="#inicio">Todos los gráficos</a>
-      <button type="button" class="df-ayuda" data-recorrido="simulacion" data-pasos="${recorrido.pasos}"><b aria-hidden="true">?</b><span>Ver cómo funciona</span></button>
+    const flecha = (d) => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    barraPagina.innerHTML = `<a class="df-redondo df-volver" href="#inicio" aria-label="Todos los gráficos"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" fill="currentColor"/></svg><span class="df-globito" aria-hidden="true">Todos los gráficos</span></a>
+      <img class="df-flor-barra" alt="">
       <div class="df-elegir"><button type="button" class="df-elegir-boton" data-ayuda="lista" aria-expanded="false" aria-controls="df-menu"><span><small></small><b></b></span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="df-menu" id="df-menu" hidden><div>${grupos.map((g) => { const del = lista.filter((s) => s.capitulo === g); return `<section><p><img src="${imagenes}${del[0].imagen}.webp" alt="" loading="lazy">${g}</p><ul>${del.map((s) =>
-        `<li><a href="#${s.id}"><span>${s.titulo}</span><small></small></a></li>`).join("")}</ul></section>`; }).join("")}</div></div></div>`;
-    barraPagina.querySelector(".df-ayuda").addEventListener("click", recorrido.iniciar);
+        `<li><a href="#${s.id}"><span>${s.titulo}</span><small></small></a></li>`).join("")}</ul></section>`; }).join("")}</div></div></div>
+      <div class="df-pasar"><a class="df-redondo" data-pasar="-1"></a><a class="df-redondo" data-pasar="1"></a></div>
+      <div class="df-mas"><button type="button" class="df-mas-boton" data-ayuda="mas" aria-expanded="false" aria-controls="df-mas">Más opciones${flecha("M3 5.5l5 5 5-5")}</button><div class="df-mas-hoja" id="df-mas" hidden></div></div>`;
+    // Más opciones: lo que no hace falta tener siempre a la vista. Se abre al pasar el cursor, con un clic, con el dedo o con el teclado
+    const mas = barraPagina.querySelector(".df-mas"), masBoton = mas.firstElementChild, masHoja = mas.lastElementChild;
+    let abierta = null, espera = 0, fijado = false;
+    const enlaceLibro = (sel) => document.querySelector(`.df-cabecera ${sel}, #quarto-header ${sel}`);
+    function llenarMas() {
+      const { menu: acciones } = abierta.caja.datafora, s = abierta.s, pdf = enlaceLibro('a[href$=".pdf"]');
+      const boton = (k, t) => `<button type="button" class="df-boton" data-mas="${k}">${t}</button>`, enlace = (h, t) => `<a class="df-boton" href="${h}">${t}</a>`;
+      const cercanas = (SIMS[s.id].relacionadas || []).map((id) => lista.find((x) => x.id === id)).filter(Boolean);
+      const grupo = (t, h) => (h ? `<section><p>${t}</p>${h}</section>` : "");
+      masHoja.innerHTML = `<div>${grupo("Este gráfico", (acciones.terminos() ? boton("terminos", "Términos") : "") + boton("guardar", "Guardar para comparar") + boton("enlazar", "Copiar enlace") + `<button type="button" class="df-boton" data-mas="ayuda" data-recorrido="simulacion" data-pasos="${recorrido.pasos}">Ver cómo funciona</button>`)}</div>
+        <div>${grupo("Gráficos relacionados", cercanas.map((x) => enlace(`#${x.id}`, x.titulo)).join(""))}${grupo("Libro", (s.enlace ? enlace(s.enlace, "Explicación en el libro") : "") + enlace("index.html", "Ir al libro") + (pdf ? boton("pdf", "Descargar el libro") : ""))}</div>`;
+    }
+    const mostrarMas = (si) => {
+      clearTimeout(espera);
+      if (!si) fijado = false;
+      if (si === !masHoja.hidden || (si && !abierta)) return;
+      if (si) { llenarMas(); desplegar(false); }
+      masHoja.hidden = !si;
+      masBoton.setAttribute("aria-expanded", si);
+    };
+    mas.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") { clearTimeout(espera); espera = setTimeout(() => mostrarMas(true), 90); } });
+    mas.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse" && !fijado) { clearTimeout(espera); espera = setTimeout(() => mostrarMas(false), 280); } });
+    // El primer clic deja abierto lo que el cursor abrió. El siguiente lo cierra
+    masBoton.addEventListener("click", () => { if (fijado) mostrarMas(false); else { mostrarMas(true); fijado = true; } });
+    mas.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !masHoja.hidden) { mostrarMas(false); masBoton.focus(); } });
+    mas.addEventListener("focusout", (ev) => { if (ev.relatedTarget && !mas.contains(ev.relatedTarget)) mostrarMas(false); });
+    document.addEventListener("pointerdown", (ev) => { if (!mas.contains(ev.target)) mostrarMas(false); });
+    masHoja.addEventListener("click", (ev) => {
+      const b = ev.target.closest("a, [data-mas]"), k = b && b.dataset.mas;
+      if (!b) return;
+      if (k === "enlazar") {
+        // La confirmación se lee en el mismo botón
+        abierta.caja.datafora.menu.enlazar()[0].click();
+        b.textContent = "Enlace copiado";
+        setTimeout(() => { b.textContent = "Copiar enlace"; }, 2000);
+        return;
+      }
+      mostrarMas(false);
+      masBoton.focus({ preventScroll: true });
+      if (k === "ayuda") recorrido.iniciar();
+      else if (k === "pdf") enlaceLibro('a[href$=".pdf"]').click();
+      else if (k) { const [original, antes] = abierta.caja.datafora.menu[k](); if (antes) antes(); original.click(); }
+    });
     const abridor = barraPagina.querySelector(".df-elegir-boton"), menu = barraPagina.querySelector(".df-menu"), opciones = [...menu.querySelectorAll("a")];
     const desplegar = (si) => {
       if (si === !menu.hidden) return;
+      if (si) mostrarMas(false);
       menu.hidden = !si;
       abridor.setAttribute("aria-expanded", si);
       if (!si) return;
@@ -1015,7 +1151,10 @@
     function abrir() {
       const [ruta, consulta] = direccionPedida().split("?"), [id, modo] = ruta.split("/"), i = lista.findIndex((x) => x.id === id), s = lista[i];
       if (s && !portada.hidden) altura = window.scrollY;
+      mostrarMas(false);
       panel.classList.toggle("df-en-portada", !s);
+      for (const x of lista) panel.classList.remove(`df-${SIMS[x.id].tono}`);
+      if (s) panel.classList.add(`df-${SIMS[s.id].tono}`);
       document.body.classList.toggle("df-con-grafico", Boolean(s));
       portada.hidden = Boolean(s);
       // Solo la simulación abierta está en la página. Las demás conservan sus valores fuera de ella:
@@ -1027,28 +1166,21 @@
         document.title = titulo;
         if (!primera) window.scrollTo({ top: altura, behavior: "instant" });
         // La tarjeta de la que se vuelve queda a la vista
-        const tarjeta = anterior && portada.querySelector(`.df-tarjeta[href="#${anterior}"]`), r = tarjeta && tarjeta.getBoundingClientRect();
+        const tarjeta = anterior && portada.querySelector(`.df-tarjeta[href$="#${anterior}"]`), r = tarjeta && tarjeta.getBoundingClientRect();
         if (r && r.height && (r.top < 60 || r.bottom > window.innerHeight)) tarjeta.scrollIntoView({ block: "center", behavior: "instant" });
       } else {
         if (!cajas[s.id]) {
           const bloque = crear("div"), caja = crear("section", "datafora"), otra = lista[i + 1];
-          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", imagen: `${imagenes}${s.imagen}.webp`, ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.ejemplos ? { ejemplos: JSON.stringify(s.ejemplos) } : {}), ...(s.enlace ? { enlace: s.enlace, enlaceTexto: "Explicación en el libro" } : {}) });
+          Object.assign(caja.dataset, { sim: s.id, titulo: s.titulo, nivel: "2", ...(modo ? { modo } : {}), ...(consulta ? { valores: consulta } : {}), ...(s.ejemplos ? { ejemplos: JSON.stringify(s.ejemplos) } : {}) });
           const pie = crear("p", "df-siguiente", (i ? `<a href="#${lista[i - 1].id}"><span>Anterior</span>${lista[i - 1].titulo}</a>` : "") + (otra ? `<a class="df-derecha" href="#${otra.id}"><span>Siguiente</span>${otra.titulo}</a>` : ""));
-          const cercanas = (window.Datafora.SIMS[s.id].relacionadas || []).map((id) => lista.find((x) => x.id === id)).filter(Boolean);
-          bloque.append(caja);
-          if (cercanas.length) {
-            const nav = crear("nav", "df-relacionadas", `<p id="df-relacionadas-${s.id}">Gráficos relacionados</p>${cercanas.map((x) => `<a class="df-boton" href="#${x.id}">${x.titulo}</a>`).join("")}`);
-            nav.setAttribute("aria-labelledby", `df-relacionadas-${s.id}`);
-            bloque.append(nav);
-          }
-          bloque.append(pie);
+          bloque.append(caja, pie);
           cajas[s.id] = bloque;
           lugar.append(bloque);
           montar(caja);
         } else {
           const { abrirModo, direccion, llevarA } = cajas[s.id].querySelector(".datafora").datafora;
           if (consulta) llevarA(consulta);
-          if (["pasos", "retos"].includes(modo)) abrirModo(modo);
+          if (["pasos", "retos", ...(amplia.matches ? ["codigo"] : [])].includes(modo)) abrirModo(modo);
           ponerDireccion(direccion());
         }
         document.title = `${s.titulo}. ${titulo}`;
@@ -1061,11 +1193,19 @@
       if (s) {
         abridor.querySelector("small").textContent = s.capitulo;
         abridor.querySelector("b").textContent = s.titulo;
+        barraPagina.querySelector(".df-flor-barra").src = `${imagenes}${s.imagen}.webp`;
+        abierta = { s, caja: cajas[s.id].querySelector(".datafora") };
+        barraPagina.querySelectorAll("[data-pasar]").forEach((a) => {
+          const d = Number(a.dataset.pasar), x = lista[i + d], nombre = d < 0 ? "Anterior" : "Siguiente";
+          a.classList.toggle("df-sin-destino", !x);
+          if (x) { a.href = `#${x.id}`; a.setAttribute("aria-label", `${nombre}: ${x.titulo}`); } else { a.removeAttribute("href"); a.removeAttribute("aria-label"); }
+          a.innerHTML = flecha(d < 0 ? "M10.5 3l-5 5 5 5" : "M5.5 3l5 5-5 5") + (x ? `<span class="df-globito" aria-hidden="true"><small>${nombre}</small>${x.titulo}</span>` : "");
+        });
         opciones.forEach((a, k) => { if (k === i) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
       }
       // Con el teclado, el foco sigue en la simulación abierta o vuelve a su tarjeta
       if (!primera && !document.activeElement.offsetParent) {
-        const destino = s ? cajas[s.id].querySelector(".df-titulo") : portada.querySelector(`.df-tarjeta[href="#${anterior}"]`);
+        const destino = s ? cajas[s.id].querySelector(".df-titulo") : portada.querySelector(`.df-tarjeta[href$="#${anterior}"]`);
         if (destino) { if (s) destino.tabIndex = -1; destino.focus({ preventScroll: true }); }
       }
       anterior = s && s.id;
