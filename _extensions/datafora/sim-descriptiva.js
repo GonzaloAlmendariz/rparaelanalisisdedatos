@@ -357,8 +357,8 @@
       let g = ejeX(sx, y1, "Aprobación de la gestión", { fmt: (v) => pct(v, 0), arriba: y0 - 2, lista: W < 310 ? [0.3, 0.5, 0.7] : [0.3, 0.4, 0.5, 0.6, 0.7] });
       g += linea(sx(REAL_APRUEBA), y0 - 6, sx(REAL_APRUEBA), y1, C.tinta, 1.6, 'stroke-dasharray="4 3"') + texto(sx(REAL_APRUEBA), y0 - 12, `Población: ${pct(REAL_APRUEBA)}`, "middle", 'font-weight="600"');
       const fila = (i, nombre, v, color, op) => {
-        const y = y0 + paso * (i + 0.5), der = v > REAL_APRUEBA;
-        return capa(op, texto(2, y + 4, nombre) + linea(sx(REAL_APRUEBA), y, sx(v), y, color, 3) + punto(sx(v), y, 6.5, color, 'stroke="#fff" stroke-width="2"') + texto(sx(v) + (der ? 12 : -12), y + 4, pct(v), der ? "start" : "end", 'font-weight="600"'));
+        const y = y0 + paso * (i + 0.5), der = v > REAL_APRUEBA && sx(v) + 58 < W, tapa = v > REAL_APRUEBA && !der; // sin espacio a la derecha, la cifra pasa al otro lado de la línea
+        return capa(op, texto(2, y + 4, nombre) + linea(sx(REAL_APRUEBA), y, sx(v), y, color, 3) + punto(sx(v), y, 6.5, color, 'stroke="#fff" stroke-width="2"') + texto(tapa ? sx(REAL_APRUEBA) - 8 : sx(v) + (der ? 12 : -12), y + 4, pct(v), der ? "start" : "end", 'font-weight="600"'));
       };
       g += fila(0, "Sin ponderar", d.simple, C.ocre, t(2, 2.6)) + fila(1, "Ponderada", d.ponderada, C.verde, guiado ? tramo(av, 3.4, 3.9) : e.ponderar ? 1 : 0);
       s += capa(guiado ? tramo(av, 0.4, 0.9) : 1, g);
