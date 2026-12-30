@@ -566,8 +566,8 @@ g_modelo <- ggplot(casas, aes(x = dist_to_mrt_m, y = price_twd_msq)) +
   # Pendiente, entre 2500 y 3500 metros
   annotate("path", x = c(2500, 3500, 3500), y = en_recta(c(2500, 2500, 3500)), colour = azul,
            linewidth = 0.9) +
-  guia(3500, en_recta(2500) + 0.2, 3500, 16.2) +
-  annotate("text", x = 2500, y = 18.6, hjust = 0, size = 2.9, fontface = "bold", colour = azul,
+  guia(3500, en_recta(2500) + 0.2, 3500, 15.6) +
+  annotate("text", x = 2500, y = 19.4, hjust = 0, size = 2.9, fontface = "bold", colour = azul,
            label = sprintf("Pendiente: %.4f por metro\n(%.1f por cada 1000 metros)",
                            recta[2], 1000 * recta[2]) |> gsub(pattern = "-", replacement = "\u2212"),
            lineheight = 1, family = letra) +
@@ -651,7 +651,7 @@ Para ver qué mide el error estándar, tomamos 100 muestras de 50 viviendas de n
 ```{r}
 #| label: fig-pendientes-muestras
 #| fig-cap: "Rectas de 100 muestras de 50 viviendas (simulación). La pendiente $b$ es el cambio del precio por cada 1000 metros. En magenta, abajo, la recta con todas las viviendas"
-#| fig-asp: 0.62
+#| fig-asp: 0.632
 #| echo: false
 fig_pendientes_muestras(casas$dist_to_mrt_m, casas$price_twd_msq)
 ```

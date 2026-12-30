@@ -275,7 +275,7 @@ En el muestreo no probabilístico, la selección de participantes no sigue un pr
     ```{r}
     #| label: fig-muestreo-intencional
     #| fig-cap: "Muestreo intencional: seis líderes comunitarios"
-    #| fig-asp: 0.39
+    #| fig-asp: 0.475
     #| echo: false
     fig_intencional()
     ```

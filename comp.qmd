@@ -1357,7 +1357,7 @@ En cada combinación hay más o menos personas que las esperadas si no hubiera r
 ```{r}
 #| label: fig-aporte-chi
 #| fig-cap: 'Diferencia entre las personas observadas y las esperadas en cada combinación, y su aporte a $\chi^2$. Cada figura equivale a unas cinco personas'
-#| fig-asp: 0.675
+#| fig-asp: 0.687
 #| echo: false
 fig_aporte_chi(table(edu_emp$nivel_educativo, edu_emp$tipo_empleo))
 ```
@@ -1613,7 +1613,7 @@ Si la diferencia observada en nuestros datos es mucho mayor que las diferencias 
 ```{r}
 #| label: fig-esquema-permutacion
 #| fig-cap: "Permutación de las etiquetas de dos grupos. Los valores no cambian de lugar"
-#| fig-asp: 0.435
+#| fig-asp: 0.46
 #| echo: false
 fig_esquema_permutacion()
 ```

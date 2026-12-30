@@ -237,6 +237,28 @@
 \usepackage{float}
 % Las figuras pueden pasar a la página siguiente, pero no salen de su sección
 \usepackage[section]{placeins}
+% Excepción: si al final de una sección queda por imprimir solo un gráfico de la
+% Datáfora y sobran más de 4 cm, la sección siguiente empieza en ese espacio. El
+% gráfico va igual en la página siguiente, y la suya no termina con un vacío.
+\makeatletter
+\newif\ifdatapendiente
+\AtBeginDocument{\let\barreraseccion\@fb@secFB
+  \renewcommand\@fb@secFB{\par\begingroup
+    \@tempcnta\z@ \def\@elt##1{\advance\@tempcnta\@ne}\@deferlist
+    \ifnum\@tempcnta=\@ne\else\global\datapendientefalse\fi
+    \ifdim\dimexpr\pagegoal-\pagetotal\relax<4cm \global\datapendientefalse\fi
+    \endgroup
+    \ifdatapendiente\global\datapendientefalse\else\barreraseccion\fi}}
+% Gráfico en su lugar: si no hay figuras pendientes y cabe en lo que queda de la
+% página, va ahí. Si no, sigue a esas figuras y el texto ocupa el espacio
+\newsavebox\cajafija
+\newcommand\lugarfijo{\par
+  % En una página que solo tiene figuras, \pagegoal todavía no está fijado
+  \dimen@=\ifdim\pagegoal=\maxdimen\@colroom\else\dimexpr\pagegoal-\pagetotal\relax\fi
+  \def\lugar{!htbp}\global\datapendientetrue
+  \ifx\@deferlist\@empty\ifdim\dimexpr\ht\cajafija+3.6cm\relax<\dimen@
+    \def\lugar{H}\global\datapendientefalse\fi\fi}
+\makeatother
 \renewcommand{\topfraction}{0.85}
 \renewcommand{\bottomfraction}{0.7}
 \renewcommand{\textfraction}{0.1}

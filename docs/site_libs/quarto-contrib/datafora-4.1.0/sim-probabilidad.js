@@ -61,6 +61,29 @@
         return `Con 100 lanzamientos, el 3 salió ${dice(dif(100))}. Con ${num(e.total)}, ${dice(dif(e.total))}. La diferencia en número de veces no tiende a desaparecer. La proporción se acerca a la probabilidad porque esa diferencia se divide entre muchos más lanzamientos.`;
       } },
     ],
+    // En la imagen fija, los tres gráficos van uno debajo del otro
+    cifrasAparte: true,
+    secciones(e, d, W) {
+      const ult = d.caras.slice(-9), paso = 32, x = (W - paso * ult.length + 6) / 2;
+      const dados = ult.map((cara, i) => {
+        const tres = cara === 2, xi = x + i * paso;
+        return barra(xi, 1, 26, 26, tres ? C.magenta : "#fff", `rx="5" stroke="${tres ? C.magenta : C.tinta2}"`) + PUNTOS[cara].map(([a, b]) => punto(xi + 13 + 7 * a, 14 + 7 * b, 2.5, tres ? "#fff" : C.tinta)).join("");
+      }).join("");
+      const x0 = 46, x1 = W - 14, alto = 122, y0 = 8, y1 = y0 + alto, justo = 1 / 6, raya = (sy) => linea(x0, sy(justo), x1, sy(justo), C.tinta, 1.5, 'stroke-dasharray="4 4"');
+      const tope = Math.max(0.42, ...d.conteo.map((c) => 1.05 * c / e.total)), sy = escala(0, tope, y1, y0), ancho = (x1 - x0) / 6;
+      const barras = ejeY(sy, x0, x1, "", { fmt: (v) => pct(v, 0), cantidad: 3 }) + d.conteo.map((c, i) => columna(x0 + ancho * (i + 0.14), sy(c / e.total), ancho * 0.72, y1 - sy(c / e.total), i === 2 ? C.magenta : C.gris) + texto(x0 + ancho * (i + 0.5), y1 + 18, i + 1, "middle", i === 2 ? 'font-weight="600"' : "")).join("") +
+        linea(x0, y1, x1, y1, C.tinta) + raya(sy) + texto((x0 + x1) / 2, y1 + 38, "Cara del dado", "middle", 'class="df-eje" data-eje="horizontal"');
+      const fin = Math.max(100, e.total), sx = escala(0, Math.log10(fin), x0, x1), sp = escala(0, 1, y1, y0), pts = [];
+      for (let i = 0; i < e.total; i = Math.max(i + 1, Math.floor(1.012 * i))) pts.push([sx(Math.log10(i + 1)), sp(d.treses[i] / (i + 1))]);
+      pts.push([sx(Math.log10(e.total)), sp(d.treses[e.total - 1] / e.total)]);
+      const lista = [1, 10, 100, 1000, 10000, 100000].filter((v) => v <= fin).map(Math.log10);
+      const linea3 = ejeY(sp, x0, x1, "", { fmt: (v) => pct(v, 0), cantidad: 3 }) + ejeX(sx, y1, "Lanzamientos (escala logarítmica)", { lista, fmt: (v) => num(10 ** v), arriba: y0 }) + raya(sp) + camino(pts, C.magenta, 2) + punto(...pts[pts.length - 1], 5, C.magenta);
+      return [
+        { titulo: `Últimos ${ult.length} lanzamientos`, alto: 28, svg: dados, leyenda: [] },
+        { titulo: "Proporción de veces que salió cada cara", alto: y1 + 44, svg: barras, leyenda: [[C.magenta, "Cara 3"], [C.gris, "Otras caras"], [C.tinta, "Probabilidad con un dado justo: 16.7\u00a0%", "dashed"]] },
+        { titulo: "Proporción acumulada de 3", alto: y1 + 44, svg: linea3, leyenda: [] },
+      ];
+    },
     dibujar(e, d, W, av) {
       const verLinea = av === undefined ? 1 : tramo(av, 1, 2);
       const chico = this.compacto, lado = W >= 620 || chico, wA = lado ? W * 0.38 : W, hA = chico ? 206 : lado ? 300 : 190, hB = chico ? 206 : lado ? 300 : 220;

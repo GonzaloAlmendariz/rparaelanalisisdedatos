@@ -336,17 +336,17 @@ problemas <- matrix(NA, 4, 3)
 problemas[3, ] <- problemas[2, 3] <- problemas[4, 2] <- tono_rosa
 corregidas <- matrix(NA, 3, 3)
 corregidas[2, 3] <- corregidas[3, 2] <- tono_verde
-nota <- function(y, texto) list(guia(4.35, y, 4.8, y), rotulo(4.9, y, texto, h = 0))
+nota <- function(y, texto) list(guia(4.2, y, 4.6, y), rotulo(4.7, y, texto, h = 0))
 lienzo(6) +
   rotulo(0.1, 5.8, "Base original", h = 0, negrita = TRUE) +
-  dibujar_tabla(antes, 0.1, 5.55, c(0.7, 1.1, 2.4), problemas, encabezado = tono_rosa) +
+  dibujar_tabla(antes, 0.1, 5.55, c(0.65, 1.05, 2.3), problemas, encabezado = tono_rosa) +
   nota(5.3, "Nombres de columnas inconsistentes") +
   nota(4.3, "Tipo de dato incorrecto: texto en vez de número") +
   nota(3.8, "Fila duplicada") +
   nota(3.3, "Valor faltante en la edad") +
   flecha(2.2, 2.95, 2.2, 2.5) +
   rotulo(0.1, 2.35, "Base limpia", h = 0, negrita = TRUE) +
-  dibujar_tabla(despues, 0.1, 2.1, c(0.7, 1.1, 2.4), corregidas, encabezado = tono_verde) +
+  dibujar_tabla(despues, 0.1, 2.1, c(0.65, 1.05, 2.3), corregidas, encabezado = tono_verde) +
   nota(1.85, "Nombres uniformes") +
   nota(0.85, "Ingreso convertido en número") +
   nota(0.35, "Valor faltante registrado como NA")
@@ -854,7 +854,7 @@ La función `group_by` le dice a dplyr que realice las operaciones por grupos en
 ```{r}
 #| label: fig-group-by
 #| fig-cap: "Un resumen por cada año con group_by() y summarise()"
-#| fig-asp: 0.41
+#| fig-asp: 0.437
 #| echo: false
 por_anio <- aggregate(as.numeric(lifeExp) ~ year, mini, mean)
 names(por_anio)[2] <- "media"

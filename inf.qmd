@@ -154,7 +154,7 @@ Para obtener un intervalo más angosto con la misma confianza hace falta una mue
 ```{r}
 #| label: fig-ancho-intervalo
 #| fig-cap: "Intervalo de confianza del 95 % para la altura media con muestras de distinto tamaño. Cada punto es una persona"
-#| fig-asp: 0.59
+#| fig-asp: 0.655
 #| echo: false
 fig_ancho_intervalo()
 ```
@@ -671,7 +671,7 @@ Partamos de una población donde el apoyo es exactamente del 50 %, como plantea 
 ```{r}
 #| label: fig-mundo-nulo
 #| fig-cap: "Formación de la distribución nula con cien encuestas simuladas de diez personas. En magenta, quienes apoyan. Cada punto es una encuesta"
-#| fig-asp: 0.475
+#| fig-asp: 0.495
 #| echo: false
 fig_mundo_nulo()
 ```
@@ -833,7 +833,7 @@ El valor p también se puede contar. Simulamos 200 encuestas de 100 personas con
 ```{r}
 #| label: fig-valor-p-conteo
 #| fig-cap: "Valor p como proporción de encuestas simuladas igual de alejadas del 50 % que la observada, o más. Cada punto es una encuesta de 100 personas"
-#| fig-asp: 0.53
+#| fig-asp: 0.55
 #| echo: false
 fig_valor_p_conteo()
 ```
@@ -997,7 +997,7 @@ Un resultado significativo no siempre es importante. Un apoyo del 52 % no permit
 ```{r}
 #| label: fig-significancia-tamano
 #| fig-cap: "Un apoyo del 52 % frente a una hipótesis nula de 50 %, con tres tamaños de muestra"
-#| fig-asp: 0.58
+#| fig-asp: 0.6
 #| echo: false
 fig_significancia_tamano()
 ```
@@ -1152,7 +1152,7 @@ Recuerda que, para inferir sobre una media, la **desviación estándar** ($s$) r
 ```{r}
 #| label: fig-poder-desviacion
 #| fig-cap: "Poder de la prueba según la desviación estándar"
-#| fig-asp: 0.85
+#| fig-asp: 0.66
 #| echo: false
 fig_errores(data.frame(panel = c("Desviación estándar alta", "Desviación estándar baja"),
                        h0 = 0.60, h1 = 0.72, ee = c(0.08, 0.03)))
@@ -1163,7 +1163,7 @@ De la misma forma, el **tamaño de la muestra (**$n$) afecta la precisión de nu
 ```{r}
 #| label: fig-poder-muestra
 #| fig-cap: "Poder de la prueba según el tamaño de la muestra"
-#| fig-asp: 0.85
+#| fig-asp: 0.66
 #| echo: false
 # Error estándar de una proporción de 60 % con cada tamaño de muestra
 fig_errores(data.frame(panel = c("Muestra de 40 personas", "Muestra de 160 personas"),
@@ -1175,7 +1175,7 @@ La diferencia real que suponemos entre la media bajo la hipótesis alternativa (
 ```{r}
 #| label: fig-poder-distancia
 #| fig-cap: 'Poder de la prueba según la distancia entre $H_0$ y $H_1$'
-#| fig-asp: 0.85
+#| fig-asp: 0.66
 #| echo: false
 fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 puntos"),
                        h0 = 0.60, h1 = c(0.63, 0.72), ee = 0.05), 

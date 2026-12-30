@@ -279,10 +279,21 @@ local function resultados(s)
   return ESTADOS[s.id]
 end
 
+-- Los dibujos de la web, con sus títulos, leyendas y cifras (figuras.json, que escribe pruebas/vistas.js)
+local FIGURAS
+local function figura(s)
+  if not FIGURAS then
+    local archivo = assert(io.open(quarto.utils.resolve_path("figuras.json"), "r"))
+    FIGURAS = quarto.json.decode(archivo:read("a"))
+    archivo:close()
+  end
+  return assert(FIGURAS[s.id], "Falta dibujar la figura de " .. s.id .. " con pruebas/vistas.js")
+end
+
 local function descripcion(s)
   local v = resultados(s)
-  return string.format("Dos resultados del gráfico interactivo %s. A la izquierda: %s. A la derecha: %s.",
-    s.titulo, v[1][1], v[2][1])
+  return string.format(figura(s).apilada and "Dos resultados del gráfico interactivo %s. Arriba: %s. Abajo: %s."
+    or "Dos resultados del gráfico interactivo %s. A la izquierda: %s. A la derecha: %s.", s.titulo, v[1][1], v[2][1])
 end
 
 -- Rótulo y valores de los dos resultados, para los botones que llevan a ellos
@@ -298,39 +309,53 @@ end
 -- El color de cada capítulo es el mismo que tiene en la Datáfora
 local TONOS = { ["fundamentos"] = "arena", ["fundamentosR"] = "cielo", ["integración"] = "rosa", ["statdesc"] = "arena",
   ["prob"] = "salvia", ["inf"] = "cielo", ["comp"] = "arena", ["regr"] = "rosa" }
-local FIGURAS
-local function figura(s)
-  if not FIGURAS then
-    local archivo = assert(io.open(quarto.utils.resolve_path("figuras.json"), "r"))
-    FIGURAS = quarto.json.decode(archivo:read("a"))
-    archivo:close()
-  end
-  return assert(FIGURAS[s.id], "Falta dibujar la figura de " .. s.id .. " con pruebas/vistas.js")
-end
-
 local function web(s)
   quarto.doc.add_html_dependency({ name = "datafora-figura", version = "1.0.0", stylesheets = { "figura.css" } })
   local f, v, partes = figura(s), resultados(s), {}
-  for i, r in ipairs(v) do
-    local cifras = {}
-    for _, c in ipairs(f.cifras[i]) do cifras[#cifras + 1] = string.format("<span>%s: <b>%s</b></span>", c[1], c[2]) end
-    partes[i] = string.format('<div class="dff-resultado"><p class="dff-rotulo">%s</p><p class="dff-cifras">%s</p>' ..
-      '<img src="images/datafora/web/%s-%d.webp" width="%d" height="%d" loading="lazy" alt="%s: %s"></div>',
-      r[1], table.concat(cifras, " "), s.id, i, f.medidas[i][1], f.medidas[i][2], s.titulo, r[1])
+  -- Una figura apilada lleva sus dos resultados uno debajo del otro, con otro dibujo para el teléfono
+  if f.apilada then
+    for i = 1, 2 do
+      local m, n = f.medidas[i], f.medidas[i + 2]
+      partes[i] = string.format('<div class="dff-apilada"><p class="dff-rotulo">%s</p><picture><source media="(max-width: 767px)" srcset="images/datafora/web/%s-%d-angosta.webp" width="%d" height="%d">' ..
+        '<img src="images/datafora/web/%s-%d.webp" width="%d" height="%d" loading="lazy" alt="%s, %s"></picture></div>', v[i][1], s.id, i, n[1], n[2], s.id, i, m[1], m[2], s.titulo, v[i][1])
+    end
   end
-  local leyenda = {}
-  for i, l in ipairs(f.leyenda) do
-    leyenda[i] = string.format('<li><span class="dff-marca" style="%s"></span>%s</li>',
-      l[3] ~= "" and "height:0;width:16px;border-radius:0;border-top:2px " .. l[3] .. " " .. l[1] or "background:" .. l[1], l[2])
+  local function fila(clase, celda) return '<div class="dff-fila' .. clase .. '">' .. celda(1) .. celda(2) .. "</div>" end
+  if not f.apilada then partes[1] = fila(" dff-casos", function(i) return '<p class="dff-rotulo">' .. v[i][1] .. "</p>" end) end
+  -- Cada sección lleva su título, sus dos dibujos y su leyenda. En una pantalla angosta los dibujos
+  -- van uno debajo del otro, cada uno con el nombre de su resultado
+  for k, q in ipairs(f.secciones or {}) do
+    local titulo = q.titulos[1]
+    local par = q.titulos[2] and q.titulos[2] ~= titulo
+    local leyenda = {}
+    for i, l in ipairs(q.leyenda) do
+      local linea = l[3] == "solid" or l[3] == "dashed" or l[3] == "dotted"
+      leyenda[i] = string.format('<li><span class="dff-marca %s" style="%s"></span>%s</li>', linea and "dff-linea" or l[3] ~= "" and "dff-" .. l[3] or "",
+        linea and "border-top:2px " .. l[3] .. " " .. l[1] or l[1] ~= "" and "background:" .. l[1] or "", l[2])
+    end
+    partes[#partes + 1] = '<div class="dff-seccion">' .. (not par and titulo ~= "" and '<p class="dff-subtitulo">' .. titulo .. "</p>" or "") ..
+      fila("", function(i)
+        local m = q.medidas[i]
+        if m[2] < 3 then return '<div class="dff-vacio"></div>' end
+        return string.format('<div><p class="dff-caso">%s</p>%s<img src="images/datafora/web/%s-%d%s.webp" width="%d" height="%d" loading="lazy" alt="%s"></div>',
+          v[i][1], par and '<p class="dff-subtitulo">' .. q.titulos[i] .. "</p>" or "", s.id, i, k > 1 and "-" .. k or "", m[1], m[2],
+          (table.concat({ s.titulo, v[i][1], q.titulos[i] or titulo }, ", "):gsub("<[^>]+>", ""):gsub(", $", "")))
+      end) .. (#leyenda > 0 and '<ul class="dff-leyenda">' .. table.concat(leyenda) .. "</ul>" or "") .. "</div>"
+  end
+  if f.cifras and #f.cifras[1] > 0 then
+    partes[#partes + 1] = fila(" dff-cierre", function(i)
+      local cifras = {}
+      for _, c in ipairs(f.cifras[i]) do cifras[#cifras + 1] = string.format("<div><span>%s</span><b>%s</b></div>", c[1], c[2]) end
+      return '<div class="dff-cifras"><p class="dff-caso">' .. v[i][1] .. "</p>" .. table.concat(cifras) .. "</div>"
+    end)
   end
   return pandoc.RawBlock("html", string.format(
     '<figure class="dff dff-%s" id="datafora-%s"><div class="dff-cabeza"><p class="dff-titulo">%s</p>' ..
     '<a class="dff-abrir" role="button" href="datafora.html#%s" target="_blank" rel="noopener">Abrir gráfico interactivo' ..
     '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5v-2M9 2.5h4.5V7M13.2 2.8 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' ..
     '<span class="visually-hidden"> de %s, en otra pestaña</span></a></div>' ..
-    '<div class="dff-dos">%s</div>%s</figure>',
-    TONOS[s.pagina], s.id, s.titulo, s.id, s.titulo, table.concat(partes),
-    #leyenda > 0 and '<ul class="dff-leyenda">' .. table.concat(leyenda) .. "</ul>" or ""))
+    '%s</figure>',
+    TONOS[s.pagina], s.id, s.titulo, s.id, s.titulo, table.concat(partes)))
 end
 
 -- Una simulación puede estar solo en la página de la Datáfora, sin colocarse en su capítulo
@@ -357,8 +382,8 @@ end
 
 -- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
 -- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
--- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
--- en su lugar. La caja vacía permite pasar de página cuando no cabe bajo esas figuras.
+-- {{< datafora id fijo >}} el bloque queda en su lugar si no hay figuras pendientes y
+-- cabe en la página (\lugarfijo, en estilos/include.tex).
 -- Con {{< datafora id breve >}} se imprime solo el QR con el nombre, sin los dos resultados.
 local INDICACION_BREVE = "Gráfico interactivo para explorar en el navegador."
 local function impreso_latex(s, en_capitulo, forma)
@@ -389,10 +414,12 @@ local function impreso_latex(s, en_capitulo, forma)
 \phantomsection\label{datafora-%s}\noindent
 %s
 \par\medskip\noindent\sbox0{\includegraphics[width=\linewidth]{%s}}\rlap{\usebox0}%%
-\href{%s}{\rule{0pt}{\ht0}\hspace*{.5\linewidth}}\href{%s}{\rule{0pt}{\ht0}\hspace*{.5\linewidth}}
+%s\par\vspace{6pt}
 \end{figure}
-]], fijo and "\\FloatBarrier\n\\hbox{}\\vfil\\penalty0\\vfilneg\n\\begin{figure}[H]" or "\\begin{figure}[!htbp]", s.id, ficha, vistas(s),
-    latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2]))))
+]], fijo and string.format("\\sbox\\cajafija{\\includegraphics[width=\\linewidth]{%s}}\\lugarfijo\n\\edef\\abre{\\noexpand\\begin{figure}[\\lugar]}\\abre", vistas(s)) or "\\global\\datapendientetrue\\begin{figure}[!htbp]", s.id, ficha, vistas(s),
+    string.format(figura(s).apilada and "\\rlap{\\raisebox{.5\\ht0}{\\href{%s}{\\rule{0pt}{.5\\ht0}\\hspace*{\\linewidth}}}}\\href{%s}{\\rule{0pt}{.5\\ht0}\\hspace*{\\linewidth}}"
+      or "\\href{%s}{\\rule{0pt}{\\ht0}\\hspace*{.5\\linewidth}}\\href{%s}{\\rule{0pt}{\\ht0}\\hspace*{.5\\linewidth}}",
+      latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2])))))
 end
 
 local function impreso_general(s, en_capitulo, forma)

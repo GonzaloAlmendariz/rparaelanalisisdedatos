@@ -440,9 +440,9 @@ fig_esquema_permutacion <- function(valores = c(9, 11, 12, 15, 16, 18), repartos
   grupo <- c("A", "A", "A", "B", "B", "B")
   diferencia <- function(g) mean(valores[g == "B"]) - mean(valores[g == "A"])
   fondo <- function(g) ifelse(g == "A", "#E3B9CA", "#D5DAFA")
-  p <- lienzo(4.35) +
-    rotulo(0.05, 4.12, "Valores", h = 0) +
-    fichas(2.75, 4.12, valores, "white", gris) +
+  p <- lienzo(4.6) +
+    rotulo(0.05, 4.2, "Valores", h = 0) +
+    fichas(2.75, 4.2, valores, "white", gris) +
     rotulo(0.05, 3.5, "Grupos observados", h = 0, negrita = TRUE) +
     fichas(2.75, 3.5, grupo, fondo(grupo)) +
     rotulo(7.75, 3.5, sprintf("Diferencia: %.1f", diferencia(grupo)), h = 0, negrita = TRUE) +
@@ -677,8 +677,8 @@ fig_estimacion_contraste <- function(p = 0.6, nula = 0.5, n = 350) {
 
 # Los cinco pasos del contraste, con la encuesta del 60 % como ejemplo
 fig_pasos_contraste <- function() {
-  ancho <- 1.84; paso <- 2.04
-  x <- 0 + paso * 0:4; medio <- x + ancho / 2
+  ancho <- 1.78; paso <- 2.03
+  x <- 0.05 + paso * 0:4; medio <- x + ancho / 2
   titulos <- c("1. Hipótesis", "2. Distribución\nnula", "3. Zona de\nrechazo", "4. Valor\nobservado", "5. Decisión")
   rechazo <- list("#C4608A" = c(-Inf, -1.96), "#C4608A" = c(1.96, Inf))
   p <- lienzo(4.1)
@@ -738,15 +738,15 @@ fig_juicio <- function(alfa = 5, beta = 20) {
   }
   lienzo(6.3) +
     rotulo(0.05, 6.05, "Cada figura es una persona acusada", h = 0) +
-    lado(0, "100 personas inocentes", tono_azul, alfa, c(magenta, "#CFC5CA")) +
-    lado(5.3, "100 personas culpables", tono_rosa, beta, c(ocre, verde)) +
+    lado(0.05, "100 personas inocentes", tono_azul, alfa, c(magenta, "#CFC5CA")) +
+    lado(5.25, "100 personas culpables", tono_rosa, beta, c(ocre, verde)) +
     clave(0.3, 0.33, magenta, sprintf("Condenadas: %d", alfa)) + clave(2.4, 0.33, "#CFC5CA", sprintf("Absueltas: %d", 100 - alfa)) +
     clave(5.6, 0.33, ocre, sprintf("Absueltas: %d", beta)) + clave(7.7, 0.33, verde, sprintf("Condenadas: %d", 100 - beta))
 }
 
 # Tres supuestos de la inferencia, cumplidos y no cumplidos
 fig_supuestos <- function() {
-  ancho <- 2.75; x <- 1.35 + c(0, 2.95, 5.9); medio <- x + ancho / 2
+  ancho <- 2.72; x <- 1.33 + c(0, 2.95, 5.9); medio <- x + ancho / 2
   barras <- function(cx, y, alturas, color) {
     a <- 0.2; k <- length(alturas); izq <- cx - a * k / 2 + a * (seq_len(k) - 1)
     annotate("rect", xmin = izq, xmax = izq + a, ymin = y, ymax = y + alturas, fill = color, colour = "white", linewidth = 0.3)
@@ -784,7 +784,7 @@ fig_supuestos <- function() {
 
 # Prueba que corresponde a la variable respuesta y a los grupos
 fig_elegir_prueba <- function() {
-  ancho <- 1.86; x <- 2.035 * 0:4; m <- x + ancho / 2
+  ancho <- 1.84; x <- 0.05 + 2.015 * 0:4; m <- x + ancho / 2
   grupos <- c("Dos grupos", "Mismas personas,\ndos momentos", "Tres grupos\no más", "Dos grupos", "Varias\ncategorías")
   pruebas <- c("Prueba t", "Prueba t\npareada", "ANOVA", "Prueba z", "Chi-cuadrado")
   funciones <- c("t.test()", "t.test(\npaired = TRUE)", "aov()", "prop.test()", "chisq.test()")
@@ -888,7 +888,7 @@ fig_esquema_draw <- function(n = 10, muestras = 3, semilla = 5) {
 
 # Las cuatro funciones de infer y lo que produce cada una
 fig_flujo_infer <- function() {
-  ancho <- 2.15; x <- c(0, 2.61, 5.22, 7.83); m <- x + ancho / 2
+  ancho <- 2.12; x <- 0.05 + c(0, 2.59, 5.18, 7.77); m <- x + ancho / 2
   funciones <- c("specify()", "hypothesize()", "generate()", "calculate()")
   p <- lienzo(4)
   for (i in 1:4) {
@@ -1055,8 +1055,8 @@ fig_misma_distancia <- function(poblacion = 170, muestra = 170.3, ee = 0.51) {
 # Intervalo de la altura media con muestras de distinto tamaño
 fig_ancho_intervalo <- function(n = c(25, 100, 400), media = 170, de = 10) {
   ee <- de / sqrt(n); lim <- c(164.2, 175.8); px <- function(v) 2.7 + (v - lim[1]) / diff(lim) * 7.2
-  y <- c(4.75, 2.95, 0.55); alto <- c(0.5, 0.95, 1.7)
-  p <- lienzo(5.9)
+  y <- c(5.45, 3.5, 0.55); alto <- c(0.5, 0.95, 1.7)
+  p <- lienzo(6.55)
   for (i in seq_along(n)) {
     k <- sqrt(n[i]); g <- expand.grid(c = seq_len(k) - 1, f = seq_len(k) - 1); m <- 1.96 * ee[i]
     p <- p + annotate("point", x = 0.15 + 0.095 * g$c, y = y[i] + 0.05 + 0.095 * g$f, colour = azul, size = 0.55) +
@@ -1106,7 +1106,7 @@ fig_mundo_nulo <- function(encuestas = 100, semilla = 21) {
   gente <- expand.grid(c = 0:6, f = 0:7); apoya <- withr::with_seed(2, sample(rep(c(TRUE, FALSE), 28)))
   filas <- withr::with_seed(9, lapply(c(4, 6, 5), function(k) sample(rep(c(TRUE, FALSE), c(k, 10 - k)))))
   altura <- 0.135; base <- 0.75; px <- function(k) 7.3 + 0.238 * k
-  p <- lienzo(4.75) +
+  p <- lienzo(4.8, 0.15) +
     rotulo(1.1, 4.5, "Población", negrita = TRUE, tam = 3.1) + rotulo(1.1, 4.15, "50 % apoya") +
     rotulo(4.45, 4.5, "Encuestas", negrita = TRUE, tam = 3.1) + rotulo(4.45, 4.15, "10 personas") +
     rotulo(8.49, 4.5, sprintf("%d encuestas", encuestas), negrita = TRUE, tam = 3.1) +
@@ -1121,7 +1121,7 @@ fig_mundo_nulo <- function(encuestas = 100, semilla = 21) {
   bolas <- do.call(rbind, lapply(0:10, function(k) if (pilas[k + 1] > 0) data.frame(x = px(k), y = base + altura * (seq_len(pilas[k + 1]) - 0.5))))
   p + rotulo(4.2, 0.62, "\u22ee", tam = 4) + flecha(6.4, 2.3, 6.85, 2.3) + linea(c(7.1, 9.85), c(base, base) - 0.07, tinta, 0.5) +
     annotate("point", x = bolas$x, y = bolas$y, colour = gris, size = 1.75) +
-    rotulo(px(c(0, 5, 10)), base - 0.27, c("0 %", "50 %", "100 %"), tam = 2.6) + rotulo(8.49, 0.12, "Apoyo en cada encuesta")
+    rotulo(px(c(0, 5, 10)), base - 0.27, c("0 %", "50 %", "100 %"), tam = 2.6) + rotulo(8.49, 0.08, "Apoyo en cada encuesta")
 }
 
 # Errores estándar entre la hipótesis nula y la encuesta
@@ -1145,9 +1145,9 @@ fig_distancia_ee <- function(observado = 60, nula = 50, n = 350) {
 fig_valor_p_conteo <- function(observado = 61, semilla = 99) {
   x <- withr::with_seed(semilla, rbinom(200, 100, 0.5)); d <- apilar(x, 1, 0.5); d$x <- round(d$x)
   lejos <- abs(d$x - 50) >= observado - 50; paso <- 0.235; base <- 0.75; px <- function(v) 5 + (v - 50) * 0.3
-  lienzo(5.3) + linea(c(0.4, 9.7), c(base, base) - 0.03, tinta, 0.5) +
+  lienzo(5.3, 0.2) + linea(c(0.4, 9.7), c(base, base) - 0.03, tinta, 0.5) +
     annotate("point", x = px(d$x), y = base + paso * (d$y - 0.5), colour = ifelse(lejos, magenta, "#BDB2B7"), size = 2.6) +
-    rotulo(px(seq(35, 65, 5)), base - 0.28, paste(seq(35, 65, 5), "%")) + rotulo(5, 0.12, "Apoyo en cada encuesta simulada") +
+    rotulo(px(seq(35, 65, 5)), base - 0.28, paste(seq(35, 65, 5), "%")) + rotulo(5, 0.04, "Apoyo en cada encuesta simulada") +
     linea(px(c(observado, observado) - 0.5), c(base, 3.1), azul, 1) + linea(px(100 - c(observado, observado) + 0.5), c(base, 3.1), azul, 1, linetype = "22") +
     rotulo_color(px(observado - 0.2), 2.85, "Observado:\n61 %", "#4A5BC4", h = 0, tam = 3.1) +
     rotulo_color(px(63.2), 1.75, sprintf("%d encuestas", sum(d$x >= observado)), magenta, tam = 3.1) +
@@ -1175,7 +1175,7 @@ fig_ic_contraste <- function() {
 fig_significancia_tamano <- function(n = c(100, 1000, 10000), nula = 50, observado = 52) {
   ee <- 50 / sqrt(n); lim <- c(41, 59); px <- function(v) 3.7 + (v - lim[1]) / diff(lim) * 4.3; y <- c(3.95, 2.15, 0.35)
   g <- expand.grid(c = 0:9, f = 0:9)
-  p <- lienzo(5.8) + rotulo_color(1.5, 4.75, "52 de cada 100\na favor", magenta, tam = 3.4) +
+  p <- lienzo(5.8, 0.2) + rotulo_color(1.5, 4.75, "52 de cada 100\na favor", magenta, tam = 3.4) +
     dibujar_personas(data.frame(x = 0.2 + 0.29 * g$c, y = 4.05 - 0.36 * g$f, elegida = seq_len(100) <= observado), 0.62)
   for (i in 1:3) {
     m <- 1.96 * ee[i]; fuera <- observado > nula + m
@@ -1232,7 +1232,7 @@ fig_descomposicion <- function(valor, grupo, sector = "Salud", persona = 9, semi
     annotate("segment", x = max(xs) + 0.55, xend = xp + 0.1, y = py(medias[sector]), yend = py(medias[sector]), colour = magenta, linewidth = 0.4) +
     annotate("point", x = xp, y = py(persona), colour = azul, size = 3) +
     flecha(xp, py(total), xp, py(medias[sector]) - 0.03, magenta) + flecha(xp, py(medias[sector]), xp, py(persona) - 0.12, azul) +
-    rotulo_color(xp + 0.18, py(mean(c(total, medias[sector]))), "Entre\ngrupos", magenta, h = 0, tam = 3.1) +
+    rotulo_color(xp + 0.18, py(mean(c(total, medias[sector]))) + 0.04, "Entre\ngrupos", magenta, h = 0, tam = 2.9) +
     rotulo_color(xp + 0.18, py(mean(c(persona, medias[sector]))), "Dentro\ndel grupo", "#4A5BC4", h = 0, tam = 3.1) +
     rotulo_color(xp + 0.18, py(persona), "Una persona", "#4A5BC4", h = 0, tam = 2.7) +
     rotulo(9.95, py(total) - 0.2, "Media general", h = 1, tam = 2.7) +
@@ -1242,10 +1242,10 @@ fig_descomposicion <- function(valor, grupo, sector = "Salud", persona = 9, semi
 # Personas de más y de menos en cada combinación
 fig_aporte_chi <- function(tabla, por_figura = 5) {
   esperado <- outer(rowSums(tabla), colSums(tabla)) / sum(tabla); aporte <- (tabla - esperado)^2 / esperado
-  p <- lienzo(6.75); ancho <- 2.85
+  p <- lienzo(6.75, 0.12); ancho <- 2.8
   for (f in seq_len(ncol(tabla))) for (g in seq_len(nrow(tabla))) {
-    x0 <- 1.05 + 3.02 * (g - 1); y0 <- c(6.1, 3.25)[f]; e <- round(esperado[g, f] / por_figura); o <- round(tabla[g, f] / por_figura)
-    i <- seq_len(max(e, o)); comun <- i <= min(e, o); xs <- x0 + 0.27 + 0.385 * ((i - 1) %% 7); ys <- y0 - 0.35 - 0.5 * ((i - 1) %/% 7)
+    x0 <- 1.24 + 2.95 * (g - 1); y0 <- c(6.1, 3.25)[f]; e <- round(esperado[g, f] / por_figura); o <- round(tabla[g, f] / por_figura)
+    i <- seq_len(max(e, o)); comun <- i <= min(e, o); xs <- x0 + 0.26 + 0.38 * ((i - 1) %% 7); ys <- y0 - 0.35 - 0.5 * ((i - 1) %/% 7)
     p <- p + annotate("rect", xmin = x0, xmax = x0 + ancho, ymin = y0 - 2.7, ymax = y0, fill = "white", colour = gris, linewidth = 0.4) +
       gente_color(xs[comun], ys[comun], azul, 0.85) + (if (any(!comun)) gente_color(xs[!comun], ys[!comun], if (o > e) magenta else "#DDD5D9", 0.85)) +
       rotulo_color(x0 + ancho / 2, y0 - 1.9, con_menos(sprintf("%+.0f personas", tabla[g, f] - esperado[g, f])), if (o > e) magenta else if (o < e) "#7A6A71" else tinta, tam = 3.1) +
@@ -1253,8 +1253,8 @@ fig_aporte_chi <- function(tabla, por_figura = 5) {
     if (f == 1) p <- p + rotulo(x0 + ancho / 2, 6.45, rownames(tabla)[g], negrita = TRUE, tam = 3.1)
     if (g == 1) p <- p + rotulo(0.02, y0 - 1.35, colnames(tabla)[f], h = 0, negrita = TRUE, tam = 3.1)
   }
-  p + gente_color(1.3, 0.22, azul, 0.8) + rotulo(1.55, 0.22, "Esperadas y observadas", h = 0, tam = 2.6) + gente_color(4.75, 0.22, magenta, 0.8) + rotulo(5, 0.22, "De más", h = 0, tam = 2.6) +
-    gente_color(6.45, 0.22, "#DDD5D9", 0.8) + rotulo(6.7, 0.22, "De menos", h = 0, tam = 2.6) + rotulo(9.92, 0.22, sprintf("Suma: %.2f", sum(aporte)), h = 1, negrita = TRUE)
+  p + gente_color(1.42, 0.22, azul, 0.8) + rotulo(1.67, 0.22, "Esperadas y observadas", h = 0, tam = 2.6) + gente_color(4.75, 0.22, magenta, 0.8) + rotulo(5, 0.22, "De más", h = 0, tam = 2.6) +
+    gente_color(6.45, 0.22, "#DDD5D9", 0.8) + rotulo(6.7, 0.22, "De menos", h = 0, tam = 2.6) + rotulo(9.9, 0.22, sprintf("Suma: %.2f", sum(aporte)), h = 1, negrita = TRUE)
 }
 
 # Capítulo 8 --------------------------------------------------------------
@@ -1265,9 +1265,9 @@ fig_pendientes_muestras <- function(x, y, n = 50, muestras = 100, semilla = 4) {
   b <- apply(indices, 2, function(i) coef(lm(y[i] ~ x[i]))); todas <- coef(lm(y ~ x))
   ex <- function(v, x0, w) x0 + v / 6500 * w
   ey <- function(v, y0, h) y0 + (v + 8) / 36 * h
-  p <- lienzo(6.2); ancho <- 2.35; elegidas <- order(b[2, ])[c(4, 38, 66, 97)]
+  p <- lienzo(6.2, 0.12); ancho <- 2.3; elegidas <- order(b[2, ])[c(4, 38, 66, 97)]
   for (i in 1:4) {
-    x0 <- 2.55 * (i - 1); k <- indices[, elegidas[i]]; bk <- b[, elegidas[i]]; visible <- y[k] < 28
+    x0 <- 0.05 + 2.5333 * (i - 1); k <- indices[, elegidas[i]]; bk <- b[, elegidas[i]]; visible <- y[k] < 28
     p <- p + rotulo(x0 + 0.02, 5.95, paste("Muestra", i), h = 0, negrita = TRUE, tam = 3.1) +
       annotate("rect", xmin = x0 + 0.02, xmax = x0 + ancho, ymin = 3.65, ymax = 5.7, fill = "#F7F5F6") +
       annotate("point", x = ex(x[k][visible], x0 + 0.1, ancho - 0.2), y = ey(y[k][visible], 3.65, 2), colour = azul, size = 0.7, alpha = 0.7) +
@@ -1275,7 +1275,7 @@ fig_pendientes_muestras <- function(x, y, n = 50, muestras = 100, semilla = 4) {
       rotulo(x0 + ancho / 2, 3.35, con_menos(sprintf("b = %.1f", 1000 * bk[2])), negrita = TRUE, tam = 3.2)
   }
   y2 <- b[1, ] + b[2, ] * 6500; h <- function(v) ey(v, 0.3, 2.5)
-  p + rotulo(0.02, 2.75, "100 muestras", h = 0, negrita = TRUE, tam = 3.1) +
+  p + rotulo(0.07, 2.75, "100 muestras", h = 0, negrita = TRUE, tam = 3.1) +
     annotate("segment", x = 0.4, xend = 9.6, y = h(b[1, ]), yend = h(y2), colour = gris, linewidth = 0.3, alpha = 0.45) +
     linea(c(0.4, 9.6), h(todas[1] + todas[2] * c(0, 6500)), magenta, 1.2) + linea(c(0.4, 9.6), c(0.42, 0.42), gris, 0.4) +
     rotulo(c(0.4, 9.6), 0.2, c("0 m", "6500 m"), h = c(0, 1)) + rotulo(5, 0.2, "Distancia al metro")

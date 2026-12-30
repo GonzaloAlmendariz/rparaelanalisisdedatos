@@ -246,7 +246,7 @@ fig_grupos <- function(datos, resumen, tonos, anchos) {
   grupos <- split(datos, datos$year)
   ancho <- sum(anchos)
   x2 <- 3.85; x3 <- 8.15
-  lienzo(4.1) +
+  lienzo(4.25, 0.12) +
     rotulo(c(ancho / 2 + 0.05, x2 + ancho / 2, x3 + 0.9), 3.9,
            c("Tabla original", "Un grupo por año", "Resumen"), negrita = TRUE, tam = 2.7) +
     dibujar_tabla(datos, 0.05, 3.1, anchos, por_filas(tonos[as.character(datos$year)], 3), alto = 0.46, tam = 2.5) +
@@ -429,10 +429,10 @@ fig_partes_caja <- function(valores) {
     rotulo(q[1] - 0.1, -0.75, "Q1\nPercentil 25", h = 1, v = 1) +
     rotulo(q[2], -0.75, "Mediana", v = 1, negrita = TRUE) +
     rotulo(q[3] + 0.1, -0.75, "Q3\nPercentil 75", h = 0, v = 1) +
-    rotulo(bigotes[1], 1.3, "Bigote: dato más lejano\nhasta Q1 \u2212 1.5 × IQR", h = 0) +
-    guia(bigotes[1] + 0.5, 0.95, bigotes[1] + 0.12, 0.25) +
-    rotulo(bigotes[2] - 0.15, 1.3, "Bigote: dato más lejano\nhasta Q3 + 1.5 × IQR", h = 1) +
-    guia(bigotes[2] - 0.5, 0.95, bigotes[2] - 0.12, 0.25) +
+    rotulo(bigotes[1] + 0.2, 1.38, "Bigote: dato\nmás lejano hasta\nQ1 \u2212 1.5 × IQR", h = 0) +
+    guia(bigotes[1] + 0.5, 0.8, bigotes[1] + 0.12, 0.25) +
+    rotulo(bigotes[2] - 0.2, 1.38, "Bigote: dato\nmás lejano hasta\nQ3 + 1.5 × IQR", h = 1) +
+    guia(bigotes[2] - 0.5, 0.8, bigotes[2] - 0.12, 0.25) +
     rotulo(valores[lejos], -0.75, "Valor\natípico", v = 1) +
     guia(valores[lejos], -0.68, valores[lejos], -0.2) +
     coord_cartesian(xlim = c(0.3, 14.1), ylim = c(-1.45, 3.3), expand = FALSE) +
@@ -480,7 +480,7 @@ fig_proporciones <- function(tabla) {
 
 # Vector antes y después de una función, una fila por función
 #   casos   lista con codigo, antes y despues, y los fondos de las celdas
-fig_funciones_vector <- function(casos, ancho = 0.5, x_antes = 2.35, x_despues = 6.3, paso = 0.75) {
+fig_funciones_vector <- function(casos, ancho = 0.5, x_antes = 2.5, x_despues = 6.3, paso = 0.75) {
   alto <- paso * length(casos)
   fondo <- function(f) if (is.null(f)) tono_azul else f
   p <- lienzo(alto)
@@ -701,7 +701,7 @@ fig_etapas_estudio <- function() {
     annotate("rect", xmin = c(4.3, 5.35), xmax = c(5.05, 6.1), ymin = 0.65, ymax = 0.65 + c(2.4, 1.6), fill = c(azul, ocre)) +
     linea(c(4.15, 6.25), c(0.65, 0.65)) + palabra(c(4.675, 5.725), 0.9 + c(2.4, 1.6), c("60 %", "40 %"), tam = 3.4) +
     rotulo(c(4.675, 5.725), 0.35, c("A favor", "En contra")) +
-    flecha(6.45, 1.95, 7, 1.95) + gente(data.frame(x = pob$x + 6.85, y = pob$y, color = toda)) +
+    flecha(6.35, 1.95, 6.85, 1.95) + gente(data.frame(x = pob$x + 6.85, y = pob$y, color = toda)) +
     palabra(8.41, 0.3, "≈ 60 % a favor", azul)
 }
 
@@ -718,9 +718,9 @@ fig_sesgo_seleccion <- function() {
 
 # Solo se elige a quienes son líderes
 fig_intencional <- function() {
-  d <- expand.grid(x = 0.65 + 1.24 * 0:7, y = 0.5 + 0.92 * 3:0)
+  d <- expand.grid(x = 0.65 + 1.24 * 0:7, y = 0.5 + 1.18 * 3:0)
   d$elegida <- seq_len(32) %in% c(4, 9, 14, 23, 26, 32)
-  lienzo(3.9) + with(d[d$elegida, ], lapply(seq_along(x), function(i) ovalo(x[i], y[i] - 0.02, 0.82, 0.76))) + dibujar_personas(d, 1.3) +
+  lienzo(4.75) + with(d[d$elegida, ], lapply(seq_along(x), function(i) ovalo(x[i], y[i] - 0.02, 0.82, 0.76))) + dibujar_personas(d, 1.3) +
     palabra(d$x[d$elegida], d$y[d$elegida] + 0.51, "Líder", magenta, 2.9)
 }
 
@@ -741,7 +741,7 @@ fig_instalar_cargar <- function() {
   x <- c(1.25, 5, 8.75)
   paquete <- function(x) list(annotate("rect", xmin = x - 0.62, xmax = x + 0.62, ymin = 1.35, ymax = 1.85, fill = magenta), palabra(x, 1.6, "psych", "white", 3.4))
   nube <- function(x, y) discos(x + c(-0.75, -0.3, 0.35, 0.8, 0), y + c(0, 0.35, 0.3, -0.02, -0.05), 0.45, tono_azul)
-  lienzo(3.1) +
+  lienzo(3.35, 0.2) +
     palabra(x, 2.85, c("Internet", "Tu computadora", "Sesión de R"), tam = 3.6) +
     nube(x[1], 1.6) +
     annotate("rect", xmin = 3.85, xmax = 6.15, ymin = 0.95, ymax = 2.4, fill = "white", colour = tinta, linewidth = 1.3) +
@@ -768,13 +768,13 @@ fig_contar <- function(v, limite) {
 fig_y_o <- function(v) {
   px <- function(z) 0.5 + z / 14 * 9
   recta <- function(y, codigo, zonas, queda) {
-    list(mono(5, y + 1.32, codigo, h = 0.5, v = 0.5, tam = 3.4, negrita = TRUE),
+    list(mono(5, y + 1.2, codigo, h = 0.5, v = 0.5, tam = 3.4, negrita = TRUE),
          lapply(zonas, function(z) annotate("rect", xmin = px(z[1]), xmax = px(z[2]), ymin = y - 0.32, ymax = y + 0.75, fill = tono_rosa)),
          linea(c(0.3, 9.7), c(y, y)), annotate("segment", x = px(c(5, 10)), xend = px(c(5, 10)), y = y - 0.32, yend = y + 0.75, colour = magenta, linewidth = 0.9),
-         rotulo(px(c(5, 10)), y - 0.55, c(5, 10), tam = 3), discos(px(v), y, 0.25, ifelse(queda, magenta, "#B9ADB3")),
+         rotulo(px(c(5, 10)), y - 0.54, c(5, 10), tam = 3), discos(px(v), y, 0.25, ifelse(queda, magenta, "#B9ADB3")),
          annotate("text", x = px(v), y = y, label = v, colour = "white", family = letra, fontface = "bold", size = 3.2))
   }
-  lienzo(4.6) + recta(2.95, "mi_vector > 5 & mi_vector < 10", list(c(5, 10)), v > 5 & v < 10) +
+  lienzo(5.15) + recta(3.5, "mi_vector > 5 & mi_vector < 10", list(c(5, 10)), v > 5 & v < 10) +
     recta(0.75, "mi_vector < 5 | mi_vector > 10", list(c(-0.3, 5), c(10, 14.3)), v < 5 | v > 10)
 }
 
@@ -815,7 +815,7 @@ fig_na_cero <- function() {
                                palabra(x[2], 1.55, "?", magenta, 8)) else palabra(x[2], 1, "0", magenta, 4.5),
          rotulo(x[ok], 1, s[ok], negrita = TRUE, tam = 3), linea(c(x0, x0 + 4.4), c(0.75, 0.75)),
          rotulo(x, 0.48, c("Ana", "Luis", "Rosa"), tam = 3.1),
-         linea(c(x0, x0 + 4.4), rep(alto(media), 2), magenta, 1), palabra(x0 + 0.02, alto(media) + 0.22, sprintf("Media: %.0f", media), magenta, 3, 0))
+         linea(c(x0, x0 + 4.4), rep(alto(media), 2), magenta, 1), palabra(x[2], alto(media) + 0.24, sprintf("Media: %.0f", media), magenta, 3))
   }
   lienzo(4.3) + escena(0.15, "NA", NA) + escena(5.4, "0", 0)
 }

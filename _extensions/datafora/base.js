@@ -98,7 +98,7 @@
       s += linea(x0, sy(v), x1, sy(v), C.suave);
       s += texto(x0 - aire, sy(v) + 4, fmt ? fmt(v, m.decimales) : num(v, m.decimales), "end");
     }
-    if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 12, titulo, "start", 'class="df-eje" data-eje="vertical"');
+    if (titulo) s += texto(izquierda, sy(sy.dominio[1]) - 14, titulo, "start", 'class="df-eje" data-eje="vertical"');
     return capa(1, s);
   }
   // El halo indica que el punto se puede arrastrar
