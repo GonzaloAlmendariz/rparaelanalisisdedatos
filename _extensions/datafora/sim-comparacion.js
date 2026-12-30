@@ -106,7 +106,7 @@
       if (av === undefined && s2(-1.9 * d.ee) > (chico ? 112 : 206)) s += apunte(usual, [4, y0 + (chico ? 16 : 22)], [s2(-0.75 * d.ee), sy(f(0.75 * d.ee))], { curva: -0.2 });
       return { alto: y1 + 46, svg: s };
     },
-    leyenda: (e) => (REPITE(e) ? [[C.magenta, "Se rechaza H\u2080 (\u03b1 = 5\u00a0%)"], [C.gris, "No se rechaza H\u2080"]] : EFECTO(e) ? [[C.azul, "Mujeres"], [C.petroleo, "Hombres"], [C.magenta, "Diferencia entre las medias"]] : [[C.gris, "Diferencias si H\u2080 es cierta"], [C.magenta, "Zona de rechazo (\u03b1 = 5\u00a0%)"]]),
+    leyenda: (e) => (REPITE(e) ? [[C.magenta, "Se rechaza H\u2080 (\u03b1 = 5\u00a0%)"], [C.gris, "No se rechaza H\u2080"]] : EFECTO(e) ? [[C.azul, "Mujeres"], [C.petroleo, "Hombres"], [C.magenta, "Diferencia entre las medias"]] : [[C.gris, "Diferencias si H\u2080 es cierta"], [C.magenta, "Zona de rechazo (\u03b1 = 5\u00a0%)", "", 1]]),
     cifras: (e, d) => (REPITE(e) ? [["Diferencia", num(e.dif, 1)], ["Desviación estándar", num(e.de, 1)], ["Rechazan H\u2080", `${num(d.rechazan)} de ${num(REPETIDOS)}`, C.magenta]]
       : EFECTO(e) ? [["Diferencia", num(e.dif, 1)], ["Desviación estándar", num(e.de, 1)], ["<i>d</i> de Cohen", num(d.cohen, 2), C.magenta], ["Valor p", valorP(d.p)]]
       : [["Diferencia", num(e.dif, 1)], ["Error estándar", num(d.ee, 2)], ["Estadístico <i>t</i>", num(d.t, 2)], ["Valor p", valorP(d.p), C.magenta]]),
@@ -338,7 +338,7 @@
         return texto(2, y + grueso - 3, nombre, "start", activa ? 'font-weight="600"' : "") + capa(ver, barra(xb, y, Math.max(1, (sb(Math.min(0.4, v)) - xb) * ver), grueso, activa ? C.magenta : C.gris, 'rx="3"') + texto(Math.max(sb(Math.min(0.4, v)), sb(0.05)) + 8, y + grueso - 3, pct(v), "start", 'font-weight="600"'));
       };
       s += capa(t(2, 2.4), texto(2, yb - (chico ? 22 : 26), chico ? "Estudios que rechazan la igualdad" : "Estudios que rechazan la igualdad de medias, de un total de 1000", "start", 'class="df-eje" data-eje="vertical"') + fila(0, "Clásica", d.clasica, guiado ? av <= 3 || av > 4 : e.prueba === "clasica", t(2.2, 3)) + fila(1, "Welch", d.welch, guiado ? av > 3 && av <= 4 : e.prueba === "welch", t(3, 3.8)) +
-        linea(sb(0.05), yb - 8, sb(0.05), fin, "#fff", 4) + linea(sb(0.05), yb - 8, sb(0.05), fin, C.tinta, 1.6, 'stroke-dasharray="4 4"') + texto(sb(0.05) + 5, yb - 6, "Esperado: 5\u00a0%", "start") + ejeX(sb, fin, "", { lista: [0, 0.1, 0.2, 0.3, 0.4], fmt: (v) => pct(v, 0) }));
+        (this.impresa ? "" : linea(sb(0.05), yb - 8, sb(0.05), fin, "#fff", 4)) + linea(sb(0.05), yb - 8, sb(0.05), fin, C.tinta, 1.6, 'stroke-dasharray="4 4"') + texto(sb(0.05) + 5, yb - (this.impresa ? 8 : 6), "Esperado: 5\u00a0%", "start") + ejeX(sb, fin, "", { lista: [0, 0.1, 0.2, 0.3, 0.4], fmt: (v) => pct(v, 0) }));
       if (!guiado && !chico) {
         const c = d.clasica, t = c > 0.07 ? "más rechazos\nde lo previsto" : c < 0.03 ? "menos rechazos\nde lo previsto" : "las dos pruebas\nrechazan lo previsto", x = sb(c) + 58;
         if (c < 0.27) s += apunte(t, [Math.max(x + 52, sb(0.17)), yb + 12], [x, yb + (c > 0.07 || c < 0.03 ? 3 : 14)], { curva: 0.1 });
@@ -710,12 +710,12 @@
       s += capa(rangos * 0.75, grupos.map(([v, k, y, c]) => v.map((q, i) => linea(sx(q), y + r, mezcla(sx(q), rx(k[i]), rangos), mezcla(y + r, yr - lado / 2, rangos), c, 1.2)).join("")).join(""));
       s += capa(rangos, grupos.map(([v, k, y, c]) => v.map((q, i) => {
         const cx = mezcla(sx(q), rx(k[i]), rangos), cy = mezcla(y, yr, rangos);
-        return `<rect x="${P(cx - lado / 2)}" y="${P(cy - lado / 2)}" width="${P(lado)}" height="${P(lado)}" rx="3" fill="${tinte(c, "#ffffff", 0.7)}" stroke="${c}"/>` + (paso < 17 && k[i] !== 1 && k[i] % 5 ? "" : texto(cx, cy + 4, String(k[i]), "middle", chico ? "" : 'font-weight="600"'));
+        return `<rect x="${P(cx - lado / 2)}" y="${P(cy - lado / 2)}" width="${P(lado)}" height="${P(lado)}" rx="3" fill="${tinte(c, "#ffffff", 0.7)}" stroke="${c}"/>` + (paso < 17 && k[i] !== 1 && k[i] % 5 ? "" : texto(cx, cy + 4, String(k[i]), "middle", this.impresa ? 'style="font-size:12px"' : chico ? "" : 'font-weight="600"'));
       }).join("")).join(""));
       s += capa(1, grupos.map(([v, k, y, c]) => v.map((q) => punto(sx(q), y, r, c, 'stroke="#fff" stroke-width="1"')).join("") + linea(sx(E.media(v)), y - 12, sx(E.media(v)), y + 12, C.tinta, 3)).join(""));
 
       // Valor p de cada prueba en un mismo eje
-      const yp = yr + lado / 2 + (chico ? 42 : 48), px0 = chico ? 104 : 150, px = escala(0, 1, px0, x1 - 8), cada = chico ? 24 : 30, fin = yp + cada + 16, ver = guiado ? t(4, 4.5) : 1;
+      const yp = yr + lado / 2 + (chico ? 42 : 48), px0 = this.impresa ? 116 : chico ? 104 : 150, px = escala(0, 1, px0, x1 - 8), cada = chico ? 24 : 30, fin = yp + cada + 16, ver = guiado ? t(4, 4.5) : 1;
       const fila = (i, nombre, p, activa) => { const y = yp + i * cada, c = activa ? C.magenta : C.gris; return texto(2, y + 4, nombre, "start", activa ? 'font-weight="600"' : "") + linea(px(0), y, px(p), y, c, activa ? 4 : 2.5) + punto(px(p), y, activa ? 6 : 4.5, c) + texto(px(p) + 11, y + 4, valorP(p), "start", activa ? 'font-weight="600"' : ""); };
       s += capa(ver, `<rect x="${P(px(0))}" y="${P(yp - 14)}" width="${P(px(0.05) - px(0))}" height="${P(fin - yp + 14)}" fill="${tinte(C.magenta, "#ffffff", 0.8)}"/>` + fila(0, "Prueba t", d.t.p, guiado || e.prueba === "t") + fila(1, "Mann-Whitney", d.u.p, guiado || e.prueba === "rangos") + ejeX(px, fin, chico ? "Valor p" : "Valor p. La zona sombreada llega hasta 0.05", { lista: [0, 0.2, 0.4, 0.6, 0.8, 1], fmt: (v) => num(v, v % 1 ? 1 : 0) }));
       if (!guiado && !chico) {
@@ -756,6 +756,34 @@
       { titulo: "Diferencias", texto: "La diferencia entre lo observado y lo esperado se eleva al cuadrado y se divide entre lo esperado. El área de cada cuadrado magenta es ese resultado, sumado por fila." },
       { titulo: "Estadístico", texto: (e, d) => `La suma es ${num(d.chi, 2)}. Con ${d.gl} grados de libertad, si no hubiera relación, se superaría ese valor en ${d.p < 0.001 ? "menos de 0.1\u00a0%" : pct(d.p)} de las muestras.` },
     ],
+    // Para el libro: las mismas partes en secciones
+    secciones(e, d, W) {
+      const x0 = 0, xs = W - 40, sx = escala(0, 1, x0, W), total = d.columnas[0] / d.total, h = 26, fila = 84;
+      let a = "";
+      d.tabla.forEach(([inf, formal], i) => {
+        const y = 22 + i * fila, corte = sx(inf / d.filas[i]), esp = d.esperados[i], [da, dw] = [Math.min(corte, sx(total)), Math.abs(corte - sx(total))];
+        a += texto(0, y - 7, `<tspan font-weight="600">${NIVELES[i][0]}</tspan>, ${plural(d.filas[i], "persona", "personas")}`);
+        a += barra(0, y, corte, h, C.azul) + barra(corte, y, W - corte, h, "#cbc2c6") + linea(sx(total), y, sx(total), y + h, C.tinta, 2.4) + linea(da, y + h + 7, da + dw, y + h + 7, C.magenta, 2) + [da, da + dw].map((q) => linea(q, y + h + 3, q, y + h + 11, C.magenta, 2)).join("");
+        a += `<text x="8" y="${y + 17}" class="df-claro">${inf}</text><text x="${W - 8}" y="${y + 17}" text-anchor="end" class="df-lleno-texto">${formal}</text>`;
+        a += texto(0, y + h + 19, `Esperado: ${num(esp[0], 1)}`) + texto(W, y + h + 19, `Esperado: ${num(esp[1], 1)}`, "end") + texto(da + dw / 2, y + h + 26, `${inf > esp[0] ? "+" : ""}${num(inf - esp[0], 1)}`, "middle", 'font-weight="600" class="df-dif"');
+      });
+      const izq = 74, ap = d.aportes.map((q) => q[0] + q[1]), sb = escala(0, 6.5, izq, W - 40);
+      let b = "";
+      ap.forEach((v, i) => { const y = 1 + i * 25; b += texto(0, y + 14, NIVELES[i][0]) + barra(izq, y, Math.max(1.5, sb(v) - izq), 18, C.magenta) + texto(sb(v) + 7, y + 14, num(v, 2)); });
+      b += linea(0, 80, W, 80, "#cbc2c6") + texto(0, 98, "Suma: valor de \u03c7²", "start", 'font-weight="600"') + texto(sb(ap[0]) < 0 ? 0 : W, 98, num(d.chi, 2), "end", 'font-weight="600"');
+      const y0 = 4, y1 = y0 + 92, crit = 5.991, fin = 16, s2 = escala(0, fin, 4, W), f = (x) => E.dchisq(x, d.gl), sy = escala(0, 0.52, y1, y0), x = Math.min(d.chi, fin), der = d.chi > crit;
+      let c = barra(s2(crit), y0, s2(fin) - s2(crit), y1 - y0, C.magenta, 'fill-opacity="0.09"') + texto((s2(crit) + s2(fin)) / 2, y0 + 19, "Se rechaza H\u2080", "middle");
+      c += area(f, s2, sy, 0, fin, C.suave, 1) + area(f, s2, sy, x, fin, C.magenta, 0.85) + camino(curva(f, s2, sy, 0, fin, 200), C.tinta2, 2);
+      c += linea(s2(x), y1, s2(x), y0 + 50, C.tinta, 2.4) + punto(s2(x), y1, 5, C.tinta) + texto(s2(x) - (der ? 0 : 8), y0 + 43, `\u03c7²: ${num(d.chi, 2)}`, "middle", 'font-weight="600"');
+      c += ejeX(s2, y1, "", { lista: [0, crit, 10, 15], fmt: (v) => (v === crit ? "Límite: 5.99" : num(v)) }) + [0, crit, 10, 15].map((v) => linea(s2(v), y1, s2(v), y1 + 5, C.tinta)).join("");
+      c += linea(0, y1 + 34, W, y1 + 34, "#cbc2c6") + texto(0, y1 + 53, "Valor p") + texto(W, y1 + 53, valorP(d.p), "end", 'font-weight="600"');
+      c += texto(0, y1 + 75, "Fuerza de la relación, V de Cramér") + texto(W, y1 + 75, num(d.v, 2), "end", 'font-weight="600"');
+      return [
+        { titulo: "Personas con empleo informal y formal", alto: 3 * fila - 6, svg: a, leyenda: [[C.azul, "Informal"], ["#cbc2c6", "Formal"], [C.tinta, "Informal en el total", "solid"], [C.magenta, "Diferencia con lo esperado", "solid"]] },
+        { titulo: "Aporte de cada nivel educativo a \u03c7²", alto: 102, svg: b },
+        { titulo: `Valores de \u03c7² si no hay relación, con ${d.gl} grados de libertad`, alto: y1 + 80, svg: c, leyenda: [[C.magenta, "Valor p: área desde el \u03c7² observado"]] },
+      ];
+    },
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
       const x0 = 2, xs = W - 46, x1 = xs - 44, sx = escala(0, 1, x0, x1), total = d.columnas[0] / d.total, chico = this.compacto, h = chico ? 22 : 26, fila = chico ? 69 : 77, ty = h / 2 + 4.5;

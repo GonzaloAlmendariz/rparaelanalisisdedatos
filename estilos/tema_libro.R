@@ -36,7 +36,8 @@ tema_libro <- function(base_size = 9.5,
       panel.spacing         = unit(10, "pt"),
       strip.text            = element_text(face = "bold", hjust = 0),
       legend.position       = "top",
-      legend.justification  = "left",
+      legend.justification  = "center",
+      legend.key.spacing.x  = unit(12, "pt"),
       legend.title          = element_text(margin = margin(r = 8)),
       legend.key.size       = unit(11, "pt")
     )

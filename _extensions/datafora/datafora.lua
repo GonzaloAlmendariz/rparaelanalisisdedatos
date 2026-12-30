@@ -311,26 +311,42 @@ end
 local function web(s)
   quarto.doc.add_html_dependency({ name = "datafora-figura", version = "1.0.0", stylesheets = { "figura.css" } })
   local f, v, partes = figura(s), resultados(s), {}
-  for i, r in ipairs(v) do
-    local cifras = {}
-    for _, c in ipairs(f.cifras[i]) do cifras[#cifras + 1] = string.format("<span>%s: <b>%s</b></span>", c[1], c[2]) end
-    partes[i] = string.format('<div class="dff-resultado"><p class="dff-rotulo">%s</p><p class="dff-cifras">%s</p>' ..
-      '<img src="images/datafora/web/%s-%d.webp" width="%d" height="%d" loading="lazy" alt="%s: %s"></div>',
-      r[1], table.concat(cifras, " "), s.id, i, f.medidas[i][1], f.medidas[i][2], s.titulo, r[1])
+  local function fila(clase, celda) return '<div class="dff-fila' .. clase .. '">' .. celda(1) .. celda(2) .. "</div>" end
+  partes[1] = fila(" dff-casos", function(i) return '<p class="dff-rotulo">' .. v[i][1] .. "</p>" end)
+  -- Cada sección lleva su título, sus dos dibujos y su leyenda. En una pantalla angosta los dibujos
+  -- van uno debajo del otro, cada uno con el nombre de su resultado
+  for k, q in ipairs(f.secciones) do
+    local titulo = q.titulos[1]
+    local par = q.titulos[2] and q.titulos[2] ~= titulo
+    local leyenda = {}
+    for i, l in ipairs(q.leyenda) do
+      local linea = l[3] == "solid" or l[3] == "dashed" or l[3] == "dotted"
+      leyenda[i] = string.format('<li><span class="dff-marca %s" style="%s"></span>%s</li>', linea and "dff-linea" or l[3] ~= "" and "dff-" .. l[3] or "",
+        linea and "border-top:2px " .. l[3] .. " " .. l[1] or l[1] ~= "" and "background:" .. l[1] or "", l[2])
+    end
+    partes[#partes + 1] = '<div class="dff-seccion">' .. (not par and titulo ~= "" and '<p class="dff-subtitulo">' .. titulo .. "</p>" or "") ..
+      fila("", function(i)
+        local m = q.medidas[i]
+        if m[2] < 3 then return '<div class="dff-vacio"></div>' end
+        return string.format('<div><p class="dff-caso">%s</p>%s<img src="images/datafora/web/%s-%d%s.webp" width="%d" height="%d" loading="lazy" alt="%s"></div>',
+          v[i][1], par and '<p class="dff-subtitulo">' .. q.titulos[i] .. "</p>" or "", s.id, i, k > 1 and "-" .. k or "", m[1], m[2],
+          (table.concat({ s.titulo, v[i][1], q.titulos[i] or titulo }, ", "):gsub("<[^>]+>", ""):gsub(", $", "")))
+      end) .. (#leyenda > 0 and '<ul class="dff-leyenda">' .. table.concat(leyenda) .. "</ul>" or "") .. "</div>"
   end
-  local leyenda = {}
-  for i, l in ipairs(f.leyenda) do
-    leyenda[i] = string.format('<li><span class="dff-marca" style="%s"></span>%s</li>',
-      l[3] ~= "" and "height:0;width:16px;border-radius:0;border-top:2px " .. l[3] .. " " .. l[1] or "background:" .. l[1], l[2])
+  if #f.cifras[1] > 0 then
+    partes[#partes + 1] = fila(" dff-cierre", function(i)
+      local cifras = {}
+      for _, c in ipairs(f.cifras[i]) do cifras[#cifras + 1] = string.format("<div><span>%s</span><b>%s</b></div>", c[1], c[2]) end
+      return '<div class="dff-cifras"><p class="dff-caso">' .. v[i][1] .. "</p>" .. table.concat(cifras) .. "</div>"
+    end)
   end
   return pandoc.RawBlock("html", string.format(
     '<figure class="dff dff-%s" id="datafora-%s"><div class="dff-cabeza"><p class="dff-titulo">%s</p>' ..
     '<a class="dff-abrir" role="button" href="datafora.html#%s" target="_blank" rel="noopener">Abrir gráfico interactivo' ..
     '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5v-2M9 2.5h4.5V7M13.2 2.8 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' ..
     '<span class="visually-hidden"> de %s, en otra pestaña</span></a></div>' ..
-    '<div class="dff-dos">%s</div>%s</figure>',
-    TONOS[s.pagina], s.id, s.titulo, s.id, s.titulo, table.concat(partes),
-    #leyenda > 0 and '<ul class="dff-leyenda">' .. table.concat(leyenda) .. "</ul>" or ""))
+    '%s</figure>',
+    TONOS[s.pagina], s.id, s.titulo, s.id, s.titulo, table.concat(partes)))
 end
 
 -- Una simulación puede estar solo en la página de la Datáfora, sin colocarse en su capítulo

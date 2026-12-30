@@ -364,7 +364,7 @@
       // Los dos intervalos, en la misma escala que las curvas
       const paso = chico ? 36 : 42, ya = y1 + (chico ? 34 : 40), yb = ya + paso, halo = 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
       const fila = (y, v, color, op, nombre, cubre) => capa(op, linea(sx(-v), y1, sx(-v), y, color, 1.4, 'stroke-dasharray="3 4"') + linea(sx(v), y1, sx(v), y, color, 1.4, 'stroke-dasharray="3 4"') +
-        linea(sx(-v), y, sx(v), y, color, 5, 'stroke-linecap="round"') + texto(sx(0), y - 10, `Con <tspan font-style="italic">${nombre}</tspan>: \u00b1${num(v, 2)}`, "middle", 'font-weight="600"') + (sx(v) > W - 58 ? texto(sx(v) - 6, y - 10, cubre, "end", halo) : texto(sx(sx(Math.max(v, d.t)) > W - 58 ? v : Math.max(v, d.t)) + 10, y + 5, cubre, "start", halo)));
+        linea(sx(-v), y, sx(v), y, color, 5, 'stroke-linecap="round"') + texto(...(this.impresa ? [sx(-Math.max(v, d.t)) - 7, y + 5] : [sx(0), y - 10]), `Con <tspan font-style="italic">${nombre}</tspan>: \u00b1${num(v, 2)}`, this.impresa ? "end" : "middle", `font-weight="600"${this.impresa ? ' style="font-size:13px"' : ""}`) + (sx(v) > W - 58 ? texto(sx(v) - 6, y - 10, cubre, "end", halo) : texto(sx(sx(Math.max(v, d.t)) > W - 58 ? v : Math.max(v, d.t)) + 10, y + 5, cubre, "start", halo)));
       s += fila(yb, d.t, C.azul, p(2, 2.6), "t", pct(e.conf, 0)) + fila(ya, d.z, C.ocre, av === undefined ? 1 : av < 1 ? tramo(av, 0.3, 0.9) : 1, "z", av !== undefined && av < 3 ? "" : pct(d.cubre));
       s += ejeX(sx, yb + 20, chico ? "Distancia en errores estándar" : "Distancia a la media de la población, en errores estándar", { lista: chico ? [-6, -3, 0, 3, 6] : [-6, -4, -2, 0, 2, 4, 6] });
       if (av === undefined && !chico && d.t - d.z > 0.35) s += apunte("el intervalo con z\nno incluye la media", [sx(3.1), sy(0.27)], [sx((d.z + d.t) / 2), sy(f((d.z + d.t) / 2)) - 5], { curva: 0.2 });
@@ -851,7 +851,7 @@
       if (!guiado && !chico && e.forma === "mucha" && d.i <= 1) s += apunte("con pocos casos, menos intervalos\nincluyen la media", [px(2.2), py(0.42)], [px(d.i) + 8, py(d.incluye) + 5], { curva: -0.2 });
       return { alto: a1 + 46, svg: s };
     },
-    leyenda: [[C.tinta, "Población", "dashed"], [C.petroleo, "Intervalo de 95\u00a0% que incluye la media", "solid"], [C.magenta, "Shapiro-Wilk rechaza la normalidad", "solid"], [C.tinta, "95\u00a0% previsto", "dotted"]],
+    leyenda: [[C.tinta, "Población", "dashed"], [C.petroleo, "Intervalo de 95\u00a0% que incluye la media", "solid"], [C.magenta, "Shapiro-Wilk rechaza la normalidad", "solid"], [C.tinta, "95\u00a0% previsto", "dotted", 1]],
     cifras: (e, d) => [["Valor p de Shapiro-Wilk", valorP(d.p), d.p < 0.05 ? C.magenta : undefined], ["Rechazos de la normalidad", entero(d.rechaza)], ["Intervalos con la media", entero(d.incluye), C.petroleo]],
     lectura(e, d) {
       const una = `En esta muestra ${d.p < 0.05 ? "se rechaza" : "no se rechaza"} la normalidad.`, m = MUESTREO[e.forma];

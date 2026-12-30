@@ -231,6 +231,40 @@
       const lejos = Object.fromEntries(Object.entries(todas).map(([k, v]) => [k, E.media(v.map((x) => Math.abs(x - REAL)))]));
       return { muestra, est: prop(muestra), todas, lejos };
     },
+    // Para el libro: las mismas partes en secciones, cada una con su título y su leyenda
+    secciones(e, d, W) {
+      const elegidas = new Set(d.muestra), aire = 10, lado = (W - 2 * aire) / 3, m = 8, c = (lado - 2 * m) / 9, fila = lado + 32, lugar = (i) => [(i % 3) * (lado + aire), 20 + Math.floor(i / 3) * fila];
+      const px = (q) => lugar(q.barrio)[0] + m + (q.x - (q.barrio % 3) * 10.8) * c, py = (q) => lugar(q.barrio)[1] + m + (q.y - (q.barrio > 2 ? 12 : 0)) * c;
+      let mapa = "";
+      BARRIOS.forEach((b, i) => { const [x, y] = lugar(i); mapa += texto(x + lado / 2, y - 7, `Barrio ${b}`, "middle") + barra(x + 0.5, y, lado - 1, lado, "none", `stroke="#c9bfc4" rx="6"`); });
+      for (const si of [false, true]) PERSONAS.forEach((q, i) => { if (elegidas.has(i) === si) mapa += punto(px(q), py(q), P(c * (si ? 0.45 : 0.2)), q.apoya ? C.magenta : C.petroleo, si ? "" : 'fill-opacity="0.6"'); });
+      const fin = lugar(5)[1] + lado;
+      if (e.metodo === "conveniencia") {
+        const [x, y] = [lugar(5)[0] + m + 8 * c, lugar(5)[1] + m + 7 * c], r = 1.65 * c;
+        mapa += punto(x, y, P(r), "none", `stroke="${C.tinta}" stroke-width="2.2"`) + linea(x, y + r, x, fin + 7, C.tinta, 1.4) + texto(x - 2, fin + 20, "Plaza", "middle", 'font-weight="600"');
+      }
+      const izq = 134, sx = escala(0, 1, izq, W - 56), h = 20;
+      let apoyo = "";
+      [["Valor real", REAL, C.tinta2], ["Esta muestra", d.est, C.verde]].forEach(([t, v, color], i) => {
+        const y = 28 * i;
+        apoyo += texto(0, y + 15, t) + barra(izq, y, sx(1) - izq, h, C.suave) + barra(izq, y, sx(v) - izq, h, color) + texto(W, y + 15, pct(v), "end", 'font-weight="600"');
+      });
+      const s3 = escala(0.12, 1, izq, W), y0 = 50, paso = 27, claves = Object.keys(METODOS), fin3 = y0 + paso * claves.length, y1 = fin3 + 7;
+      let rep = texto(W / 2, 12, `${num(e.n)} personas en cada encuesta`, "middle") + barra(izq, y0 + paso * claves.indexOf(e.metodo), W - izq, paso, C.suave, 'rx="4"');
+      rep += ejeX(s3, y1, "", { fmt: (v) => pct(v, 0), lista: [0.25, 0.5, 0.75] }) + [0.25, 0.5, 0.75].map((v) => linea(s3(v), y1, s3(v), y1 + 5, C.tinta)).join("");
+      claves.forEach((k, j) => {
+        const y = y0 + paso * (j + 0.5), activo = k === e.metodo, u = E.azar(j + 1);
+        rep += texto(0, y + 5, METODOS[k].nombre, "start", activo ? 'font-weight="600"' : "") + d.todas[k].map((v) => punto(s3(v), y + (u() - 0.5) * (paso - 11), 2.1, activo ? C.verde : C.gris, 'fill-opacity="0.55"')).join("");
+      });
+      rep += linea(s3(REAL), y0 - 4, s3(REAL), y1, C.tinta, 1.6, 'stroke-dasharray="4 3"') + texto(s3(REAL), y0 - 10, `Valor real: ${pct(REAL)}`, "middle");
+      rep += punto(s3(d.est), y0 + paso * (claves.indexOf(e.metodo) + 0.5), 6, C.verde, `stroke="${C.tinta}" stroke-width="1.8"`);
+      rep += linea(0, y1 + 34, W, y1 + 34, "#cbc2c6") + texto(0, y1 + 53, "Distancia media al valor real") + texto(W, y1 + 53, `${num(100 * d.lejos[e.metodo], 1)} puntos`, "end", 'font-weight="600"');
+      return [
+        { titulo: "Personas elegidas", alto: fin + 24, svg: mapa, leyenda: [[C.magenta, "Apoya la propuesta"], [C.petroleo, "No la apoya"], ["", "Persona no elegida", "par"]] },
+        { titulo: "Porcentaje que apoya la propuesta", alto: 48, svg: apoyo },
+        { titulo: `Resultados de ${REPETICIONES} encuestas con cada método`, alto: y1 + 58, svg: rep, leyenda: [[C.verde, "Esta muestra", "borde"], [C.verde, "Otras muestras del mismo método", "chico"], [C.gris, "Otros métodos", "chico"]] },
+      ];
+    },
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
       const chico = this.compacto, c = Math.min(chico ? 8.6 : 12, (W - 26) / 31.8), oy = chico ? 20 : 24;
@@ -823,7 +857,7 @@
     dibujar(e, d, W, av) {
       const chico = this.compacto, guiado = av !== undefined, t = guiado ? tramo(av - Math.ceil(av - 0.001) + 1, 0.1, 0.8) : 1, h = chico ? 19 : 25, y0 = 24, ht = h / 2 + 4.5, angosto = W < 310, m0 = angosto ? 3 : chico ? 4 : 6, w1 = W * (angosto ? 0.61 : chico ? 0.565 : 0.5), w2 = W * (angosto ? 0.36 : chico ? 0.385 : 0.3), x2 = W - w2, borde = 5;
       const c1 = (angosto ? [0, 0.285, 0.575] : chico ? [0, 0.285, 0.592] : [0, 0.25, 0.6]).map((q) => q * w1), xz = w1, wz = W * (chico ? 0.24 : 0.2), k2 = w2 * (chico && !angosto ? 0.48 : 0.45);
-      const dato = (x, y, q, ancla = "start", extra = "") => texto(x, y, q, ancla, `${extra} style="stroke-width:0"`), letra = chico ? 'style="font-size:11.5px"' : "";
+      const dato = (x, y, q, ancla = "start", extra = "") => texto(x, y, q, ancla, `${extra} style="stroke-width:0${this.impresa ? ";font-size:12.2px" : ""}"`), letra = chico ? 'style="font-size:11.5px"' : "";
       const mono = (x, y, q) => `<text x="${P(x)}" y="${P(y)}" class="df-mono" style="font-size:${chico ? 12 : 13}px" font-weight="600">${q}</text>`;
       const cabeza = (x, y, w, cols) => barra(x, y, w, h, C.tinta, `rx="${borde}"`) + cols.map(([cx, n]) => `<text x="${P(cx)}" y="${P(y + ht)}" class="df-claro" ${letra}>${n}</text>`).join("");
       // La celda de la llave lleva el color de su distrito. Si no tiene pareja, solo un borde
@@ -994,6 +1028,40 @@
     calcular(e) {
       const v = CASOS.map((i) => e[`x${i}`]);
       return { v, media: E.media(v), mediana: E.cuantil(v, 0.5), de: E.desviacion(v) };
+    },
+    // Para el libro: las mismas partes en secciones, con un solo eje para los ingresos y las distancias
+    secciones(e, d, W) {
+      const x0 = 28, x1 = W - 30, sx = escala(0, 10000, x0, x1), xm = sx(d.media), xd = sx(d.mediana), y = 92, r = 8.5, puestos = [], lista = [0, 5000, 10000];
+      const color = (i) => (i === 6 ? C.ocre : C.gris), num7 = (x, yy, i) => punto(x, yy, r, color(i)) + `<text x="${P(x)}" y="${P(yy + 4.5)}" text-anchor="middle" class="df-claro" style="font-size:12px">${i + 1}</text>`;
+      let a = "";
+      d.v.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]).forEach(([v, i]) => {
+        let n = 0;
+        while (puestos.some((q) => q[1] === n && Math.abs(q[0] - sx(v)) < 18)) n++;
+        puestos.push([sx(v), n]);
+        a += num7(sx(v), y - 11 - 18 * n, i);
+      });
+      a = ejeX(sx, y, "", { lista }) + a;
+      const marca = (x, yy, t, v, c) => linea(x, y, x, yy, c, 2) + punto(x, y, 4, c) + texto(x + 8, yy + 1, `${t}: <tspan font-weight="600">${num(v)}</tspan>`);
+      a += Math.abs(xm - xd) < 3 ? marca(xm, y + 42, "Media y mediana", d.media, C.tinta) : marca(xd, y + 64, "Mediana", d.mediana, C.azul) + marca(xm, y + 42, "Media", d.media, C.magenta);
+      const paso = 21;
+      let b = linea(xm, 0, xm, 7 * paso, C.magenta, 2);
+      d.v.forEach((v, i) => {
+        const yy = paso * (i + 0.5), dif = v - d.media, der = dif >= 0;
+        b += barra(Math.min(xm, sx(v)), yy - 5, Math.abs(sx(v) - xm), 10, color(i)) + num7(9, yy, i) + texto(W, yy + 5, dif > 0 ? `+${num(dif)}` : num(dif), "end");
+      });
+      // La escala y el lugar de cada cuadrado son los mismos en los dos casos
+      const k = 60 / 6500, base = 64, xp = 252, l = d.de * k, ym = base - l - 9;
+      let s = "";
+      d.v.forEach((v, i) => { const q = Math.abs(v - d.media) * k, x = i < 6 ? 9 + 29 * i : 190; s += barra(x - q / 2, base - q, q, q, color(i)) + texto(x, base + 18, i + 1, "middle"); });
+      s += linea(0, base + 0.5, W, base + 0.5, "#cbc2c6") + barra(xp - l / 2, base - l, l, l, C.petroleo) + texto(xp, base + 18, "Promedio", "middle");
+      // Medida del lado del cuadrado promedio
+      s += linea(xp - l / 2, ym, xp + l / 2, ym, C.tinta, 1.4) + [-1, 1].map((q) => linea(xp + q * l / 2, ym - 4, xp + q * l / 2, ym + 4, C.tinta, 1.4)).join("") + texto(xp, ym - 9, num(d.de), "middle", 'font-weight="600"');
+      s += linea(0, base + 34, W, base + 34, "#cbc2c6") + texto(0, base + 53, "Desviación estándar") + texto(W, base + 53, `${num(d.de)} soles`, "end", 'font-weight="600"');
+      return [
+        { titulo: "Ingreso mensual de siete personas (soles)", alto: y + 70, svg: a },
+        { titulo: "Distancia de cada persona a la media (soles)", alto: 7 * paso + 2, svg: b, leyenda: [[C.magenta, "Media", "solid"], [C.gris, "Personas 1 a 6"], [C.ocre, "Persona 7"]] },
+        { titulo: "Cuadrado de cada distancia", alto: base + 58, svg: s, leyenda: [[C.petroleo, "Cuadrado promedio, cuyo lado es la desviación estándar", "cuadro"]] },
+      ];
     },
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
@@ -1383,7 +1451,7 @@
         abajo += ve ? barra(a + 0.5, Math.min(h, cero), w, Math.abs(h - cero), c) : barra(sx(0), cero, 0, 0, c);
       });
       s += capa(1, arriba) + capa(1, linea(sx(0), y0 - 4, sx(0), y1, C.tinta, 1.6, 'stroke-dasharray="5 4"') + texto(sx(0) + 6, y0 + 4, "Media"));
-      s += capa(d.zx ? 1 : 0, punto(sx(d.zx), y1 - 6, 5.5, C.tinta, 'stroke="#fff" stroke-width="1.5"') + texto(sx(d.zx), y1 - 18, "Caso agregado", d.zx > 0 ? "end" : "start"));
+      s += capa(d.zx ? 1 : 0, punto(sx(d.zx), y1 - 6, 5.5, C.tinta, 'stroke="#fff" stroke-width="1.5"') + (this.impresa ? "" : texto(sx(d.zx), y1 - 18, "Caso agregado", d.zx > 0 ? "end" : "start")));
       s += ejeX(sx, y1, "", { lista: ticks });
       // Aporte de cada intervalo
       s += capa(t(1, 1.3), ejeY(sc, x0, x1, g > 0.5 ? "Aporte a la curtosis" : "Aporte a la asimetría", { cantidad: 4 }) + capa(1, abajo) + linea(x0, sc(0), x1, sc(0), C.tinta, 1.2));
@@ -1397,7 +1465,7 @@
       }
       return { alto: y3 + 48, svg: s };
     },
-    leyenda: (e) => (e.medida === "curtosis" ? [[C.gris, "Hasta 2 desviaciones estándar"], [C.magenta, "Más de 2"]] : [[C.azul, "Debajo de la media"], [C.magenta, "Encima de la media"]]),
+    leyenda: (e, d, impresa) => [...(e.medida === "curtosis" ? [[C.gris, "Hasta 2 desviaciones estándar"], [C.magenta, "Más de 2"]] : [[C.azul, "Debajo de la media"], [C.magenta, "Encima de la media"]]), ...(impresa && e.extra ? [[C.tinta, "Caso agregado"]] : [])],
     cifras: (e, d) => [["Asimetría", num(d.f.A, 2)], ["Curtosis", num(d.f.K, 2)], ["Media", num(d.f.m, d.S.dec)], ["Mediana", num(d.mediana, d.S.dec)]],
     lectura(e, d) {
       const { A, K } = d.f, k = e.medida === "curtosis", antes = num(k ? d.base.K : d.base.A, 2), hoy = num(k ? K : A, 2);
@@ -1825,7 +1893,7 @@
       d.centros.forEach(([cx, cy], k) => {
         const y = sy(cy), abajo = e.entre >= 0;
         s += capa(1 - sale, punto(sx(cx), y, 10, TONO_D[k], 'stroke="#fff" stroke-width="2"') + texto(sx(cx) + 15, y + (abajo ? 18 : -10), `Distrito ${k + 1}`, "start", 'font-weight="600"'));
-        s += capa(sale, texto(sx(cx), y1 - 9, `Distrito ${k + 1}`, "middle", 'font-weight="600"'));
+        if (!this.impresa) s += capa(sale, texto(sx(cx), y1 - 9, `Distrito ${k + 1}`, "middle", 'font-weight="600"'));
       });
       if (!guiado && !chico && !gente && sentido(e.entre) * sentido(e.dentro) < 0) s += apunte("dentro de un distrito, la\nrelación puede ser la contraria", [sx(0.75), sy(e.entre > 0 ? 8.7 : 2.6)], [sx(2.6) - 4, sy(CENTRO_Y - 0.6 * e.entre) + (e.entre > 0 ? -5 : 5)], { curva: e.entre > 0 ? -0.15 : 0.15 });
       this.g = { sx, sy, centros: d.centros, activo: !gente };

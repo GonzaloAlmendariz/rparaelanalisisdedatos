@@ -429,10 +429,10 @@ fig_partes_caja <- function(valores) {
     rotulo(q[1] - 0.1, -0.75, "Q1\nPercentil 25", h = 1, v = 1) +
     rotulo(q[2], -0.75, "Mediana", v = 1, negrita = TRUE) +
     rotulo(q[3] + 0.1, -0.75, "Q3\nPercentil 75", h = 0, v = 1) +
-    rotulo(bigotes[1], 1.3, "Bigote: dato más lejano\nhasta Q1 \u2212 1.5 × IQR", h = 0) +
-    guia(bigotes[1] + 0.5, 0.95, bigotes[1] + 0.12, 0.25) +
-    rotulo(bigotes[2] - 0.15, 1.3, "Bigote: dato más lejano\nhasta Q3 + 1.5 × IQR", h = 1) +
-    guia(bigotes[2] - 0.5, 0.95, bigotes[2] - 0.12, 0.25) +
+    rotulo(bigotes[1] + 0.2, 1.38, "Bigote: dato\nmás lejano hasta\nQ1 \u2212 1.5 × IQR", h = 0) +
+    guia(bigotes[1] + 0.5, 0.8, bigotes[1] + 0.12, 0.25) +
+    rotulo(bigotes[2] - 0.2, 1.38, "Bigote: dato\nmás lejano hasta\nQ3 + 1.5 × IQR", h = 1) +
+    guia(bigotes[2] - 0.5, 0.8, bigotes[2] - 0.12, 0.25) +
     rotulo(valores[lejos], -0.75, "Valor\natípico", v = 1) +
     guia(valores[lejos], -0.68, valores[lejos], -0.2) +
     coord_cartesian(xlim = c(0.3, 14.1), ylim = c(-1.45, 3.3), expand = FALSE) +
@@ -815,7 +815,7 @@ fig_na_cero <- function() {
                                palabra(x[2], 1.55, "?", magenta, 8)) else palabra(x[2], 1, "0", magenta, 4.5),
          rotulo(x[ok], 1, s[ok], negrita = TRUE, tam = 3), linea(c(x0, x0 + 4.4), c(0.75, 0.75)),
          rotulo(x, 0.48, c("Ana", "Luis", "Rosa"), tam = 3.1),
-         linea(c(x0, x0 + 4.4), rep(alto(media), 2), magenta, 1), palabra(x0 + 0.02, alto(media) + 0.22, sprintf("Media: %.0f", media), magenta, 3, 0))
+         linea(c(x0, x0 + 4.4), rep(alto(media), 2), magenta, 1), palabra(x[2], alto(media) + 0.24, sprintf("Media: %.0f", media), magenta, 3))
   }
   lienzo(4.3) + escena(0.15, "NA", NA) + escena(5.4, "0", 0)
 }

@@ -137,7 +137,7 @@
       mueve(e, g, x) { const [a, b] = g.k.valor; e.donde = Math.max(0, Math.min(1, Math.round((g.sx.inversa(x) - a) / (b - a) * 100) / 100)); },
     },
     nota: () => "El valor por estimar se puede arrastrar sobre el eje.",
-    leyenda: [[C.azul, "Caso"], [C.tinta, "Modelo"], [C.magenta, "Promedio de los residuos"]],
+    leyenda: [[C.azul, "Caso"], [C.tinta, "Modelo"], [C.magenta, "Promedio de los residuos", "", 1]],
     cifras: (e, d) => [["<i>R</i>²", pct(d.r2)], ["Valor p de la pendiente", valorP(d.p)], [`Estimado en ${num(d.valor)}${CONJUNTOS[e.datos].unidad}`, num(d.estimado, 2), C.magenta]],
     lectura: (e, d) => `${patron(e, d)}${esCasas(e) && d.estimado < 0 ? ` A ${num(d.valor)} metros estima un precio de ${num(d.estimado, 2)}, que es imposible.` : ""}`,
     codigo(e) {

@@ -1232,7 +1232,7 @@ fig_descomposicion <- function(valor, grupo, sector = "Salud", persona = 9, semi
     annotate("segment", x = max(xs) + 0.55, xend = xp + 0.1, y = py(medias[sector]), yend = py(medias[sector]), colour = magenta, linewidth = 0.4) +
     annotate("point", x = xp, y = py(persona), colour = azul, size = 3) +
     flecha(xp, py(total), xp, py(medias[sector]) - 0.03, magenta) + flecha(xp, py(medias[sector]), xp, py(persona) - 0.12, azul) +
-    rotulo_color(xp + 0.18, py(mean(c(total, medias[sector]))), "Entre\ngrupos", magenta, h = 0, tam = 3.1) +
+    rotulo_color(xp + 0.18, py(mean(c(total, medias[sector]))) + 0.04, "Entre\ngrupos", magenta, h = 0, tam = 2.9) +
     rotulo_color(xp + 0.18, py(mean(c(persona, medias[sector]))), "Dentro\ndel grupo", "#4A5BC4", h = 0, tam = 3.1) +
     rotulo_color(xp + 0.18, py(persona), "Una persona", "#4A5BC4", h = 0, tam = 2.7) +
     rotulo(9.95, py(total) - 0.2, "Media general", h = 1, tam = 2.7) +
