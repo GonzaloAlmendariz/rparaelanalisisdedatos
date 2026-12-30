@@ -1152,7 +1152,7 @@ Recuerda que, para inferir sobre una media, la **desviación estándar** ($s$) r
 ```{r}
 #| label: fig-poder-desviacion
 #| fig-cap: "Poder de la prueba según la desviación estándar"
-#| fig-asp: 0.85
+#| fig-asp: 0.66
 #| echo: false
 fig_errores(data.frame(panel = c("Desviación estándar alta", "Desviación estándar baja"),
                        h0 = 0.60, h1 = 0.72, ee = c(0.08, 0.03)))
@@ -1163,7 +1163,7 @@ De la misma forma, el **tamaño de la muestra (**$n$) afecta la precisión de nu
 ```{r}
 #| label: fig-poder-muestra
 #| fig-cap: "Poder de la prueba según el tamaño de la muestra"
-#| fig-asp: 0.85
+#| fig-asp: 0.66
 #| echo: false
 # Error estándar de una proporción de 60 % con cada tamaño de muestra
 fig_errores(data.frame(panel = c("Muestra de 40 personas", "Muestra de 160 personas"),
@@ -1175,7 +1175,7 @@ La diferencia real que suponemos entre la media bajo la hipótesis alternativa (
 ```{r}
 #| label: fig-poder-distancia
 #| fig-cap: 'Poder de la prueba según la distancia entre $H_0$ y $H_1$'
-#| fig-asp: 0.85
+#| fig-asp: 0.66
 #| echo: false
 fig_errores(data.frame(panel = c("Diferencia de 3 puntos", "Diferencia de 12 puntos"),
                        h0 = 0.60, h1 = c(0.63, 0.72), ee = 0.05), 

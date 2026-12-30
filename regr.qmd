@@ -1248,8 +1248,7 @@ casas %>%
   labs(x = "Distancia al metro (metros)",
        y = "Precio (10 000 TWD/m²)",
        color = "Tiendas cercanas") +
-  theme(legend.key.width = unit(1, "cm"),
-        legend.title = element_text(margin = margin(r = 14)))
+  theme(legend.key.width = unit(1, "cm"))
 ```
 ```{r}
 #| label: fig-rectas-control

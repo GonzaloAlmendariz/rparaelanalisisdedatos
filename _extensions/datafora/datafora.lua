@@ -382,8 +382,8 @@ end
 
 -- QR a la izquierda y texto a la derecha. Dentro de un capítulo lleva además los
 -- dos resultados, en un bloque que LaTeX puede pasar a la página siguiente. Con
--- {{< datafora id fijo >}} se imprimen antes las figuras pendientes y el bloque queda
--- en su lugar. La caja vacía permite pasar de página cuando no cabe bajo esas figuras.
+-- {{< datafora id fijo >}} el bloque queda en su lugar si no hay figuras pendientes y
+-- cabe en la página (\lugarfijo, en estilos/include.tex).
 -- Con {{< datafora id breve >}} se imprime solo el QR con el nombre, sin los dos resultados.
 local INDICACION_BREVE = "Gráfico interactivo para explorar en el navegador."
 local function impreso_latex(s, en_capitulo, forma)
@@ -414,9 +414,9 @@ local function impreso_latex(s, en_capitulo, forma)
 \phantomsection\label{datafora-%s}\noindent
 %s
 \par\medskip\noindent\sbox0{\includegraphics[width=\linewidth]{%s}}\rlap{\usebox0}%%
-%s
+%s\par\vspace{6pt}
 \end{figure}
-]], fijo and "\\FloatBarrier\n\\hbox{}\\vfil\\penalty0\\vfilneg\n\\begin{figure}[H]" or "\\begin{figure}[!htbp]", s.id, ficha, vistas(s),
+]], fijo and string.format("\\sbox\\cajafija{\\includegraphics[width=\\linewidth]{%s}}\\lugarfijo\n\\edef\\abre{\\noexpand\\begin{figure}[\\lugar]}\\abre", vistas(s)) or "\\global\\datapendientetrue\\begin{figure}[!htbp]", s.id, ficha, vistas(s),
     string.format(figura(s).apilada and "\\rlap{\\raisebox{.5\\ht0}{\\href{%s}{\\rule{0pt}{.5\\ht0}\\hspace*{\\linewidth}}}}\\href{%s}{\\rule{0pt}{.5\\ht0}\\hspace*{\\linewidth}}"
       or "\\href{%s}{\\rule{0pt}{\\ht0}\\hspace*{.5\\linewidth}}\\href{%s}{\\rule{0pt}{\\ht0}\\hspace*{.5\\linewidth}}",
       latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2])))))
