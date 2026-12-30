@@ -64,8 +64,8 @@
       s += area(pob.f, sx, sy, 0, 100, C.azul, 0.4) + camino(curva(pob.f, sx, sy, 0, 100, 400), C.azul, 2);
       s += linea(x0, y1, x1, y1, C.tinta);
       const ultima = E.media(d.ultima);
-      s += texto(2, y1 + (chico ? 18 : 20), `Última muestra: ${plural(e.n, "caso", "casos")}`, "start", 'class="df-eje"');
-      const ym = y1 + (chico ? 34 : 38);
+      s += texto(2, y1 + (chico ? 22 : 24), `Última muestra: ${plural(e.n, "caso", "casos")}`, "start", 'class="df-eje"');
+      const ym = y1 + (chico ? 39 : 42);
       let casos = "";
       d.ultima.forEach((v, i) => {
         if (v < 0 || v > 100) return;
@@ -302,7 +302,7 @@
       s += capa(p(2), (e.cola === "distinta" ? linea(sx(otro), y1, sx(otro), y0 - 12, C.tinta, 1.2, 'stroke-dasharray="3 4"') : "") +
         linea(xo, y1, xo, y0 - 22, C.tinta, 2) + tirador(xo, y1, C.tinta) + texto(xo + (izq ? -8 : 8), y0 - 22, `Encuesta: ${pct(e.obs)}`, izq ? "end" : "start", 'font-weight="600"'));
       // Comparación del valor p con el nivel de significancia
-      const yb = y1 + (chico ? 78 : 84), sp = escala(0, 0.25, x0, x1), si = d.p <= e.alfa;
+      const yb = y1 + (chico ? 86 : 88), sp = escala(0, 0.25, x0, x1), si = d.p <= e.alfa;
       s += capa(p(4), texto(x0, yb - 14, `Valor p: ${d.p < 0.001 ? "menos de 0.1\u00a0%" : pct(d.p)}`, "start", 'font-weight="600"') + barra(x0, yb, x1 - x0, 12, C.suave, 'rx="6"') +
         barra(x0, yb, Math.max(4, sp(Math.min(0.25, d.p)) - x0), 12, si ? C.magenta : C.tinta2, 'rx="6"') +
         linea(sp(e.alfa), yb - 5, sp(e.alfa), yb + 18, C.tinta, 2) + texto(sp(e.alfa) - 3, yb + 34, `\u03b1 = ${pct(e.alfa, 0)}`, "start") +
@@ -364,7 +364,7 @@
       // Los dos intervalos, en la misma escala que las curvas
       const paso = chico ? 36 : 42, ya = y1 + (chico ? 34 : 40), yb = ya + paso, halo = 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
       const fila = (y, v, color, op, nombre, cubre) => capa(op, linea(sx(-v), y1, sx(-v), y, color, 1.4, 'stroke-dasharray="3 4"') + linea(sx(v), y1, sx(v), y, color, 1.4, 'stroke-dasharray="3 4"') +
-        linea(sx(-v), y, sx(v), y, color, 5, 'stroke-linecap="round"') + texto(sx(0), y - 10, `Con <tspan font-style="italic">${nombre}</tspan>: \u00b1${num(v, 2)}`, "middle", 'font-weight="600"') + (sx(v) > W - 58 ? texto(sx(v) - 6, y - 10, cubre, "end", halo) : texto(sx(v) + 10, y + 5, cubre, "start", halo)));
+        linea(sx(-v), y, sx(v), y, color, 5, 'stroke-linecap="round"') + texto(...(this.impresa ? [sx(-Math.max(v, d.t)) - 7, y + 5] : [sx(0), y - 10]), `Con <tspan font-style="italic">${nombre}</tspan>: \u00b1${num(v, 2)}`, this.impresa ? "end" : "middle", `font-weight="600"${this.impresa ? ' style="font-size:13px"' : ""}`) + (sx(v) > W - 58 ? texto(sx(v) - 6, y - 10, cubre, "end", halo) : texto(sx(sx(Math.max(v, d.t)) > W - 58 ? v : Math.max(v, d.t)) + 10, y + 5, cubre, "start", halo)));
       s += fila(yb, d.t, C.azul, p(2, 2.6), "t", pct(e.conf, 0)) + fila(ya, d.z, C.ocre, av === undefined ? 1 : av < 1 ? tramo(av, 0.3, 0.9) : 1, "z", av !== undefined && av < 3 ? "" : pct(d.cubre));
       s += ejeX(sx, yb + 20, chico ? "Distancia en errores estándar" : "Distancia a la media de la población, en errores estándar", { lista: chico ? [-6, -3, 0, 3, 6] : [-6, -4, -2, 0, 2, 4, 6] });
       if (av === undefined && !chico && d.t - d.z > 0.35) s += apunte("el intervalo con z\nno incluye la media", [sx(3.1), sy(0.27)], [sx((d.z + d.t) / 2), sy(f((d.z + d.t) / 2)) - 5], { curva: 0.2 });
@@ -418,7 +418,7 @@
       const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = 6, x1 = W - 16;
       const tope = [0.1, 0.2, 0.4, 0.8].find((v) => v >= 1.02 * Math.max(d.normal[1], d.wilson[1])), sx = escala(-0.22 * tope, tope, x0, x1);
       const ya = 40, yb = ya + (chico ? 46 : 52), yc = yb + 24, signo = (v) => (v < -0.0005 ? `\u2212${pct(-v)}` : pct(Math.abs(v)));
-      let s = barra(x0, 8, sx(0) - x0, yc - 8, C.azul, 'rx="0" fill-opacity="0.2"') + linea(sx(d.p), 8, sx(d.p), yc, C.tinta2, 1.4, 'stroke-dasharray="4 4"');
+      let s = barra(x0, 8, sx(0) - x0, yc - 8, C.azul, 'rx="0" fill-opacity="0.2"') + [[ya - 8, yb - 27], [yb - 8, yc]].map(([a, b]) => linea(sx(d.p), a, sx(d.p), b, C.tinta2, 1.4, 'stroke-dasharray="4 4"')).join("");
       const fila = (y, nombre, [a, b], color, op) => {
         const izq = Math.max(x0, sx(a)), tx = Math.min(x1 - (chico ? 176 : 200), Math.max(sx(0) + 6, izq));
         return capa(op, linea(izq, y, sx(b), y, color, 6, 'stroke-linecap="round"') + punto(sx(d.p), y, 5.5, color, 'stroke="#fff" stroke-width="2"') + texto(tx, y - 13, `${nombre}: ${signo(a)} a ${pct(b)}`, "start", 'font-weight="600" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"'));
@@ -485,10 +485,12 @@
       s += capa(p(0), linea(xh, ye, xh, 24, C.tinta, 1.4, 'stroke-dasharray="4 4"') + texto(xh, 16, `H\u2080: ${num(e.h0, 2)}`, "middle", 'font-weight="600"'));
       const izq = xm < xh || (xm === xh && e.h0 > 2);
       s += capa(p(2), linea(xm, yi, xm, 38, color, 2) + texto(xm + (izq ? -8 : 8), 46, `Muestra: ${num(e.media, 2)}`, izq ? "end" : "start", 'font-weight="600"'));
+      // Un límite que quedaría sobre la línea de la hipótesis pasa al otro lado de ella
+      const junto = (x, lado) => (lado * (xh - x) > -3 && lado * (xh - x) < 32 ? xh + 8 * lado : x);
       const largo = p(3), halo = 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
       s += capa(largo, linea(xm - (xm - sx(d.li)) * largo, yi, xm + (sx(d.ls) - xm) * largo, yi, color, 5, 'stroke-linecap="round"') +
-        (sx(d.li) < 42 ? texto(sx(d.li), yi - 10, num(d.li, 2), "start") : texto(sx(d.li) - 9, yi + 5, num(d.li, 2), "end", halo)) +
-        (sx(d.ls) > W - 42 ? texto(sx(d.ls), yi - 10, num(d.ls, 2), "end") : texto(sx(d.ls) + 9, yi + 5, num(d.ls, 2), "start", halo)));
+        (sx(d.li) < 42 ? texto(sx(d.li), yi - 10, num(d.li, 2), "start") : texto(junto(sx(d.li) - 9, -1), yi + 5, num(d.li, 2), "end", halo)) +
+        (sx(d.ls) > W - 42 ? texto(sx(d.ls), yi - 10, num(d.ls, 2), "end") : texto(junto(sx(d.ls) + 9, 1), yi + 5, num(d.ls, 2), "start", halo)));
       s += capa(p(2), punto(xm, yi, 7, color, 'stroke="#fff" stroke-width="2"'));
       if (av === undefined && !chico) {
         // La nota va del lado de la muestra, donde la curva ya bajó
@@ -547,7 +549,7 @@
       { titulo: "Muchos estudios iguales", texto: (e, d) => `De cada 1000 estudios de un programa sin efecto, ${num(1000 * d.error)} obtienen un resultado significativo en alguna de las revisiones. Con una sola prueba al final serían ${num(1000 * d.unaVez)}.` },
     ],
     dibujar(e, d, W, av) {
-      const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = chico ? 34 : 40, x1 = W - 14, y0 = 34, y1 = y0 + (chico ? 150 : 210), sx = escala(0, e.max, x0, x1);
+      const p = (a, b) => (av === undefined ? 1 : tramo(av, a, b)), chico = this.compacto, x0 = chico ? 38 : 40, x1 = W - 14, y0 = 34, y1 = y0 + (chico ? 150 : 210), sx = escala(0, e.max, x0, x1);
       // La raíz cuadrada separa los valores p pequeños, que son los que importan
       const sy = (v) => y1 - Math.sqrt(v) * (y1 - y0), fin = d.corte && e.cada ? d.corte : e.max, visto = av === undefined ? 1 : p(1, 1.9);
       let s = barra(x0, sy(0.05), x1 - x0, y1 - sy(0.05), C.magenta, 'fill-opacity="0.13" rx="0"');
@@ -565,7 +567,7 @@
         s += texto(sx(fin) + (izq ? -14 : 14), y1 - 9, `${e.cada ? "Se detiene" : "Significativo"} con ${fin}`, izq ? "end" : "start", h);
       }
       // Todos los estudios
-      const by = y1 + (chico ? 84 : 88), cada = chico ? 40 : 44, h = chico ? 13 : 16, sb = escala(0, 0.4, 4, W - 60);
+      const by = y1 + (chico ? 90 : 92), cada = chico ? 40 : 44, h = chico ? 13 : 16, sb = escala(0, 0.4, 4, W - 60);
       let q = texto(0, by - 20, chico ? "Resultados significativos por azar" : `Estudios de un programa sin efecto que obtienen un resultado significativo`, "start", 'class="df-eje"');
       [["Una prueba al final", d.unaVez, C.gris], ...(e.cada ? [[`Revisiones cada ${e.cada} participantes`, d.error, C.magenta]] : [])].forEach(([n, v, c], i) => { const y = by + i * cada; q += texto(0, y + 4, `${n}: ${pct(v)}`, "start", 'font-weight="600"') + barra(4, y + 11, (sb(v) - 4) * p(3, 3.8), h, c, 'rx="3"'); });
       s += capa(p(3, 3.3), q);
@@ -761,7 +763,7 @@
         s += apunte("con márgenes pequeños,\nla muestra aumenta mucho", cerca ? [xs + 84, Math.min(y1 - 40, ys - 4)] : [xs + 62, ys - 12], [xs + 5, ys], { curva: -0.15 });
       }
       this.g = { sx, px, py, compara };
-      return { alto: y + 20 + celda * Math.ceil(PUNTOS / columnas), svg: s };
+      return { alto: y + 20 + celda * Math.ceil((this.impresa ? c : PUNTOS) / columnas), svg: s };
     },
     arrastre: {
       empieza: (e, g, x, y) => Math.hypot(x - g.px, y - g.py) < 28,
@@ -771,7 +773,7 @@
       },
     },
     nota: () => "El punto se puede arrastrar sobre la curva.",
-    leyenda: [[C.azul, "Muestra aleatoria simple"], [C.ocre, "Adicionales por el diseño"], [C.magenta, "Adicionales por la no respuesta"]],
+    leyenda: (e) => [[C.azul, "Muestra aleatoria simple"], ...(e.deff > 1 ? [[C.ocre, "Adicionales por el diseño"]] : []), ...(e.responde < 1 ? [[C.magenta, "Adicionales por la no respuesta"]] : [])],
     cifras: (e, d) => [[d.compara ? "En cada grupo" : "Muestra aleatoria simple", num(d.n), C.azul], ["Entrevistas", num(d.entrevistas), C.ocre], ["Por contactar", num(d.contactos), C.magenta]],
     lectura(e, d) {
       const ambos = d.compara ? " en total" : "";
@@ -831,13 +833,13 @@
       s += capa(ver, grupos.map((g) => { const y = sy(g.cuenta / d.n); return columna(sx(g.desde) + 1, y, sx(10) - sx(0) - 2, y1 - y, C.azul, 'fill-opacity="0.72"'); }).join(""));
       s += camino(curva((x) => 10 * m.f(x), sx, sy, 0, TOPE_VIAJE), C.tinta, 2, 'stroke-dasharray="7 5"');
       s += linea(x0, y1, x1, y1, C.gris, 1) + linea(sx(MEDIA_VIAJE), y0, sx(MEDIA_VIAJE), y1 + 14, C.tinta, 1.6);
-      s += texto(sx(MEDIA_VIAJE) + 6, y0 + 8, `Media de la población: ${MEDIA_VIAJE}`);
+      s += texto(sx(MEDIA_VIAJE) + 8, y0 + 20, `Media de la población: ${MEDIA_VIAJE}`);
       // Intervalo de la muestra, bajo el histograma
       const yi = y1 + 12, li = (v) => sx(Math.max(0, Math.min(TOPE_VIAJE + 10, v)));
       s += capa(guiado ? t(1.5, 2) : 1, linea(li(d.bajo), yi, li(d.alto), yi, C.petroleo, 4, 'stroke-linecap="round"') + punto(li(d.media), yi, 5.5, C.petroleo, 'stroke="#fff" stroke-width="1.5"'));
       s += ejeX(sx, y1 + 22, "Minutos de viaje al trabajo", { lista: Object.assign([0, 30, 60, 90, 120, 155], { decimales: 0 }), fmt: (v) => (v === 155 ? "> 150" : num(v)) });
       // Resultado de miles de muestras según el número de casos
-      const a0 = y1 + (chico ? 100 : 116), a1 = a0 + (chico ? 92 : 136), px = (i) => x0 + 18 + i * (x1 - x0 - 36) / (CASOS.length - 1), py = escala(0, 1, a1, a0), hasta = guiado ? (av <= 3 ? -1 : av <= 4 ? 0 : av <= 5 ? 7 * tramo(av, 4, 4.9) : 7) : 7;
+      const a0 = y1 + (chico ? 106 : 118), a1 = a0 + (chico ? 92 : 136), px = (i) => x0 + 18 + i * (x1 - x0 - 36) / (CASOS.length - 1), py = escala(0, 1, a1, a0), hasta = guiado ? (av <= 3 ? -1 : av <= 4 ? 0 : av <= 5 ? 7 * tramo(av, 4, 4.9) : 7) : 7;
       s += ejeY(py, x0, x1, chico ? "Porcentaje de las muestras" : "Porcentaje de las muestras de cada tamaño", { lista: Object.assign([0, 0.5, 1], { decimales: 0 }), fmt: (v) => pct(v, 0) });
       s += linea(x0, py(0.95), x1, py(0.95), C.tinta, 1.4, 'stroke-dasharray="3 4"');
       const abre = guiado ? t(3, 3.4) : 1, franja = px(1) - px(0);
@@ -849,7 +851,7 @@
       if (!guiado && !chico && e.forma === "mucha" && d.i <= 1) s += apunte("con pocos casos, menos intervalos\nincluyen la media", [px(2.2), py(0.42)], [px(d.i) + 8, py(d.incluye) + 5], { curva: -0.2 });
       return { alto: a1 + 46, svg: s };
     },
-    leyenda: [[C.tinta, "Población", "dashed"], [C.petroleo, "Intervalo de 95\u00a0% que incluye la media", "solid"], [C.magenta, "Shapiro-Wilk rechaza la normalidad", "solid"], [C.tinta, "95\u00a0% previsto", "dotted"]],
+    leyenda: [[C.tinta, "Población", "dashed"], [C.petroleo, "Intervalo de 95\u00a0% que incluye la media", "solid"], [C.magenta, "Shapiro-Wilk rechaza la normalidad", "solid"], [C.tinta, "95\u00a0% previsto", "dotted", 1]],
     cifras: (e, d) => [["Valor p de Shapiro-Wilk", valorP(d.p), d.p < 0.05 ? C.magenta : undefined], ["Rechazos de la normalidad", entero(d.rechaza)], ["Intervalos con la media", entero(d.incluye), C.petroleo]],
     lectura(e, d) {
       const una = `En esta muestra ${d.p < 0.05 ? "se rechaza" : "no se rechaza"} la normalidad.`, m = MUESTREO[e.forma];
