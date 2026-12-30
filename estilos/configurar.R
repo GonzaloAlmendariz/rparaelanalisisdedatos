@@ -224,10 +224,11 @@ fig_familia <- function(funciones, lim, alto, eje_x, leyenda = "Grados de libert
 # Diagramas ---------------------------------------------------------------
 
 # Lienzo sin ejes. Las unidades son décimas del ancho del gráfico: el eje
-# horizontal va de 0 a 10 y el vertical, de 0 a la altura indicada.
-lienzo <- function(alto) {
+# horizontal va de 0 a 10 y el vertical, de 0 a la altura indicada. 'abajo'
+# agrega espacio debajo del 0, para los textos del borde inferior.
+lienzo <- function(alto, abajo = 0) {
   ggplot() +
-    coord_fixed(xlim = c(0, 10), ylim = c(0, alto), expand = FALSE, clip = "off") +
+    coord_fixed(xlim = c(0, 10), ylim = c(-abajo, alto), expand = FALSE, clip = "off") +
     theme_void(base_family = letra)
 }
 

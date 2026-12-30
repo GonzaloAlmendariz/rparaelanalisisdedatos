@@ -72,10 +72,10 @@
         s += capa(p(1), linea(sx(m), y - riel, sx(m), y + riel, C.tinta, 3.5, 'stroke-linecap="round"'));
       });
       const yd = chico ? 130 : 165;
-      s += capa(p(1), linea(sx(12), (chico ? 40 : 48) + riel, sx(12), yd, C.tinta, 1.2, 'stroke-dasharray="3 4"') + linea(sx(12), yd, sx(12 + e.dif), yd, C.magenta, 4));
+      s += capa(p(1), (chico ? [[40 + riel, 64], [84, yd]] : [[48 + riel, yd]]).map(([a, b]) => linea(sx(12), a, sx(12), b, C.tinta, 1.2, 'stroke-dasharray="3 4"')).join("") + linea(sx(12), yd, sx(12 + e.dif), yd, C.magenta, 4));
       s += ejeX(sx, yd + 6, "Horas de ocio por semana");
       // Diferencias que daría el azar, con la misma escala de horas
-      const y0 = yd + (chico ? 80 : 82), y1 = y0 + (chico ? 80 : 116), mitad = 14, s2 = escala(-mitad, mitad, x0, x1), gl = 2 * d.n - 2;
+      const y0 = yd + (chico ? 88 : 90), y1 = y0 + (chico ? 80 : 116), mitad = 14, s2 = escala(-mitad, mitad, x0, x1), gl = 2 * d.n - 2;
       const f = (x) => E.dt(x / d.ee, gl), sy = escala(0, f(0) * 1.05, y1, y0), c = d.critico * d.ee;
       if (REPITE(e)) {
         const ver = av === undefined ? 1 : tramo(av, 6, 6.9), sp = escala(0, 1, x0, x1), tope = Math.max(100, ...d.franjas), sc = escala(0, tope * 1.08, y1, y0 + 6), w = sp(1 / FRANJAS) - sp(0) - 2;
@@ -241,7 +241,11 @@
       // Promedio de cada grupo en los dos exámenes
       const yb = y1 + 78, paso = 42, filas = [[e.compara || e.efecto ? "Con el programa" : "Estudiantes elegidos", d.programa, C.magenta], ...(d.sin ? [["Sin el programa", d.sin, C.petroleo]] : [])], fin = yb + filas.length * paso - 8;
       const ver = guiado ? (av <= 1 ? 0 : av < 2 ? t(1.5, 2) : 1) : 1, avanza = guiado ? (av <= 2 ? 0 : av <= 3 ? t(2, 3) : av <= 4 ? t(3.2, 4) : t(4.2, 5)) : 1;
-      s += capa(ver, linea(sx(MEDIA_EXAMEN), yb - 14, sx(MEDIA_EXAMEN), fin, C.tinta2, 1.4, 'stroke-dasharray="2 4"') + (W < 310 ? texto(x1, yb, `Media: ${MEDIA_EXAMEN}`, "end", 'class="df-eje"') : texto(sx(MEDIA_EXAMEN) + 7, yb, `Media de todos: ${MEDIA_EXAMEN}`, "start", 'class="df-eje"')) + filas.map(([nombre, g, c], i) => {
+      s += capa(ver, filas.reduce((q, [, g], i) => {
+        // La línea se interrumpe donde cae una cifra
+        const y = yb + i * paso + 16, xm = sx(MEDIA_EXAMEN), der = Math.max(sx(g.antes), sx(g.despues)), izq = Math.min(sx(g.antes), sx(g.despues));
+        return (xm > der + 6 && xm < der + 48) || (xm < izq - 6 && xm > izq - 48) ? [...q.slice(0, -1), [q[q.length - 1][0], y - 9], [y + 12, fin]] : q;
+      }, [[yb - 14, fin]]).map(([a, b]) => linea(sx(MEDIA_EXAMEN), a, sx(MEDIA_EXAMEN), b, C.tinta2, 1.4, 'stroke-dasharray="2 4"')).join("") + (W < 310 ? texto(x1, yb, `Media: ${MEDIA_EXAMEN}`, "end", 'class="df-eje"') : texto(sx(MEDIA_EXAMEN) + 7, yb, `Media de todos: ${MEDIA_EXAMEN}`, "start", 'class="df-eje"')) + filas.map(([nombre, g, c], i) => {
         const y = yb + i * paso + 16, xa = sx(g.antes), xb = mezcla(xa, sx(g.despues), avanza), sentido = Math.sign(xb - xa) || 1, largo = Math.abs(xb - xa);
         const izq = Math.min(xa, xb), der = Math.max(xa, xb), va = `${num(g.antes, 1)}`, vb = num(g.despues, 1), halo = 'style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
         return texto(x0, y - 16, nombre, "start", `font-weight="600" ${halo}`) + linea(xa, y, xb, y, c, 3) + punto(xa, y, 5.5, "#fff", `stroke="${c}" stroke-width="2.4"`) + punto(xb, y, avanza ? 6 : 0, c) +
@@ -385,7 +389,10 @@
       const zonas = [["Zona urbana", d.u, C.petroleo], ["Zona rural", d.r, C.azul]], yc = (i) => y0 + i * cada + alto + (chico ? 13 : 17);
       // La diferencia usa la misma escala, con el 0 en la proporción rural
       const yd = y0 + 2 * cada + (chico ? 38 : 48), fin = yd + (chico ? 18 : 24), sd = (v) => sx(acota(d.r.p + v)), ver = t(1, 1.6), dentro = d.desde <= 0 && d.hasta >= 0;
-      s += capa(ver, linea(sx(d.r.p), y0 + cada + alto, sx(d.r.p), fin, C.tinta, 1.4, 'stroke-dasharray="4 4"') + linea(sx(d.u.p), y0 + alto, sx(d.u.p), yd, C.magenta, 1.2, 'stroke-dasharray="4 4"'));
+      // Cada línea se interrumpe donde pasaría por encima de un rótulo
+      const rotulo = yd - (chico ? 21 : 26), baja = (x, tramos, color, g) => tramos.map(([a, b]) => linea(x, a, x, b, color, g, 'stroke-dasharray="4 4"')).join("");
+      const conLugar = (x, desde, hasta) => (x > x1 - (dentro ? 92 : 112) ? [[desde, rotulo - 15], [rotulo + 7, hasta]] : [[desde, hasta]]), xu = sx(d.u.p), arriba = y0 + cada;
+      s += capa(ver, baja(sx(d.r.p), conLugar(sx(d.r.p), arriba + alto, fin), C.tinta, 1.4) + baja(xu, xu > x1 - 132 ? [[y0 + alto, arriba - 24], ...conLugar(xu, arriba + alto, yd)] : [[y0 + alto, arriba], ...conLugar(xu, arriba + alto, yd)], C.magenta, 1.2));
       zonas.forEach(([nombre, q, c], i) => {
         const y = y0 + i * cada;
         s += texto(2, y - 9, `${nombre}: ${pct(q.p)}`, "start", 'font-weight="600"') + texto(x1, y - 9, `${num(q.x)} de ${num(q.n)}${W < 310 ? "" : " personas"}`, "end", 'class="df-eje" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"');
@@ -492,7 +499,7 @@
       }
       return { alto: Math.max(y1 + 34, fin + 50), svg: s };
     },
-    leyenda: (e) => (e.analisis === "pares" ? [[C.azul, "Sube"], [C.ocre, "Baja"], [C.tinta, "Media"], [C.magenta, "Intervalo de la prueba elegida"]] : [[C.azul, "Puntaje"], [C.tinta, "Media"], [C.magenta, "Intervalo de la prueba elegida"]]),
+    leyenda: (e) => (e.analisis === "pares" ? [[C.azul, "Sube"], [C.ocre, "Baja"], [C.tinta, "Media"], [C.magenta, "Intervalo de la prueba elegida"]] : [[C.tinta, "Media"], [C.magenta, "Intervalo de la prueba elegida"]]),
     cifras: (e, d) => [["Diferencia de medias", num(d.actual.diferencia, 1)], ["Error estándar", num(d.actual.ee, 2), C.magenta], ["Estadístico t", num(d.actual.t, 2)], ["Valor p", valorP(d.actual.p)]],
     lectura(e, d) {
       const [a, b] = [d.pares, d.grupos], si = (q) => q.p <= 0.05, veces = b.ee / a.ee;
@@ -551,7 +558,7 @@
       });
       s += ejeX(sx, y1, "Satisfacción laboral (0 a 10)", { lista: [0, 2, 4, 6, 8, 10] });
       // Las dos variaciones, con la misma escala
-      const yb = y1 + (chico ? 68 : 70), cada = chico ? 36 : 42, tope = Math.max(d.cmEntre, d.cmDentro), k = (x1 - x0 - 60) / tope;
+      const yb = y1 + (chico ? 76 : 78), cada = chico ? 36 : 42, tope = Math.max(d.cmEntre, d.cmDentro), k = (x1 - x0 - 60) / tope;
       let b = "";
       [["Variación entre sectores", d.cmEntre, C.ocre], ["Variación dentro de los sectores", d.cmDentro, C.azul]].forEach(([t, v, color], i) => {
         const y = yb + i * cada;
@@ -639,7 +646,7 @@
       });
       s += capa(verQ, q);
       // Un cuadrado por estudio
-      const col = chico ? 20 : 10, lado = chico ? Math.min(16, (W - 4) / 20) : Math.min(24, (W - corte - 24) / 10), gx = chico ? (W - 20 * lado) / 2 : W - 10 * lado - 2, gy = chico ? y1 + 71 : y0 + 26;
+      const col = chico ? 20 : 10, lado = chico ? Math.min(16, (W - 4) / 20) : Math.min(24, (W - corte - 24) / 10), gx = chico ? (W - 20 * lado) / 2 : W - 10 * lado - 2, gy = chico ? y1 + 80 : y0 + 26;
       let c = chico ? texto(2, gy - 10, `Con error tipo I: ${d.con} de 100 estudios`, "start", 'font-weight="600"') : texto(gx, gy - 28, "Estudios con error tipo I", "start", 'class="df-eje"') + texto(gx, gy - 9, `${d.con} de 100`, "start", 'font-weight="600"');
       d.errores.forEach((n, i) => {
         const x = gx + (i % col) * lado, y = gy + Math.floor(i / col) * lado, este = i === e.estudio - 1;
@@ -751,19 +758,19 @@
     ],
     dibujar(e, d, W, av) {
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
-      const x0 = 2, xs = W - 46, x1 = xs - 44, sx = escala(0, 1, x0, x1), total = d.columnas[0] / d.total, chico = this.compacto, h = chico ? 22 : 26, fila = chico ? 65 : 74, ty = h / 2 + 4.5;
+      const x0 = 2, xs = W - 46, x1 = xs - 44, sx = escala(0, 1, x0, x1), total = d.columnas[0] / d.total, chico = this.compacto, h = chico ? 22 : 26, fila = chico ? 69 : 77, ty = h / 2 + 4.5;
       let s = "";
       d.tabla.forEach(([inf, formal], i) => {
         const y = 24 + i * fila, corte = sx(inf / d.filas[i]), esp = d.esperados[i];
-        s += texto(x0, y - 7, `${NIVELES[i][0]} (${plural(d.filas[i], "persona", "personas")})`, "start", 'font-weight="600"');
+        s += texto(x0, y - 9, `${NIVELES[i][0]} (${plural(d.filas[i], "persona", "personas")})`, "start", 'font-weight="600"');
         s += capa(p(0), barra(x0, y, corte - x0, h, C.azul) + barra(corte, y, x1 - corte, h, C.gris, 'fill-opacity="0.6"') +
           `<text x="${x0 + 8}" y="${y + ty}" class="df-claro">${inf}</text>` + `<text x="${x1 - 8}" y="${y + ty}" text-anchor="end" class="df-lleno-texto">${formal}</text>`);
         // Lo que separa a la fila del porcentaje total
         const [da, dw] = [Math.min(corte, sx(total)), Math.abs(corte - sx(total))];
         s += capa(p(2), barra(da, y, dw, h, "#fff") + barra(da, y, dw, h, C.magenta, 'fill-opacity="0.5"'));
-        s += capa(p(1), linea(sx(total), y - 5, sx(total), y + h + 5, C.tinta, 2) + texto(x0 + 8, y + h + 16, `Esperado: ${num(esp[0], 1)}`) + texto(x1 - 8, y + h + 16, num(esp[1], 1), "end"));
-        const aporte = d.aportes[i][0] + d.aportes[i][1], l = Math.min(chico ? 36 : 44, 14 * Math.sqrt(aporte));
-        s += capa(p(2), barra(xs + 22 - l / 2, y + h / 2 - l / 2, l, l, C.magenta, 'fill-opacity="0.8" rx="2"') + texto(xs + 22, y + h + (chico ? 20 : 24), num(aporte, 2), "middle"));
+        s += capa(p(1), linea(sx(total), y - 3, sx(total), y + h + 3, C.tinta, 2) + texto(x0 + 8, y + h + 16, `Esperado: ${num(esp[0], 1)}`) + texto(x1 - 8, y + h + 16, num(esp[1], 1), "end"));
+        const aporte = d.aportes[i][0] + d.aportes[i][1], l = Math.min(chico ? 30 : 38, (chico ? 11.5 : 12.5) * Math.sqrt(aporte));
+        s += capa(p(2), barra(xs + 22 - l / 2, y + h / 2 - l / 2, l, l, C.magenta, 'fill-opacity="0.8" rx="2"') + texto(xs + 22, y + h + (chico ? 16 : 19), num(aporte, 2), "middle"));
       });
       const y0 = 24 + 3 * fila + (chico ? 16 : 26), y1 = y0 + (chico ? 70 : 92), xa = 12, xb = W - 12, fin = 20, s2 = escala(0, fin, xa, xb), f = (x) => E.dchisq(x, d.gl), sy = escala(0, 0.52, y1, y0);
       const crit = 5.991, x = Math.min(d.chi, fin);
@@ -902,13 +909,13 @@
       const p = (i) => (av === undefined ? 1 : tramo(av, i, i + 1));
       const chico = this.compacto, cae = this.cae ?? 1, fase = (a, b, a2, b2) => (av === undefined ? tramo(cae, a2, b2) : tramo(av, a, b));
       const x0 = 20, x1 = W - 20, sx = escala(145, 205, x0, x1), r = (chico ? { 12: 5.4, 50: 3, 350: 1.35 } : { 12: 6, 50: 3.6, 350: 1.7 })[e.n], ancho = 2 * r / (sx(1) - sx(0));
-      const h = chico ? 48 : e.n === 12 ? 62 : 72, ya = 24 + h, yb = ya + h + (chico ? 28 : 36), color = (i) => (d.veces[i] ? C.azul : C.gris);
+      const h = chico ? 48 : e.n === 12 ? 62 : 72, ya = 24 + h, yb = ya + h + (chico ? 36 : 42), color = (i) => (d.veces[i] ? C.azul : C.gris);
       const n1 = apilar(d.original, ancho), copia = d.ultima.map((i) => d.original[i]), n2 = apilar(copia, ancho);
       let s = texto(2, 14, `Muestra original: ${e.n} personas`, "start", 'class="df-eje"') + linea(x0, ya, x1, ya, C.tinta);
       // Los dos conjuntos comparten la escala, distinta de la del gráfico de abajo
       for (const y of [ya, yb]) s += texto(2, y - 5, "145", "start", 'class="df-chico df-eje"') + texto(W - 2, y - 5, "205", "end", 'class="df-chico df-eje"');
       d.original.forEach((v, i) => { s += punto(sx(v), ya - r - 1 - n1[i] * 2 * r, r, av === undefined ? color(i) : tinte(C.azul, color(i), tramo(av, 1.7, 2)), 'stroke="#fff" stroke-width="0.6"'); });
-      s += texto(2, ya + (chico ? 18 : 22), "Última remuestra", "start", 'class="df-eje"') + linea(x0, yb, x1, yb, C.tinta);
+      s += texto(2, ya + (chico ? 25 : 27), "Última remuestra", "start", 'class="df-eje"') + linea(x0, yb, x1, yb, C.tinta);
       copia.forEach((v, j) => {
         const a = fase(1 + 0.75 * j / e.n, 1.25 + 0.75 * j / e.n, 0.35 * j / e.n, 0.35 * j / e.n + 0.2);
         if (a <= 0) return;
@@ -1011,7 +1018,7 @@
       const marcar = (quien, op) => capa(op, [0, 1].map((g) => { const m = mediaDe(g, quien); return linea(sx(m), filas[g] - 17, sx(m), filas[g] + 19, C.tinta, 3) + texto(sx(m) + (g ? 6 : -6), filas[g] - 20, num(m, 1), g ? "start" : "end"); }).join(""));
       s += av !== undefined && av < 1.9 ? marcar((i) => (i < n ? 0 : 1), 1 - tramo(av, 1, 1.2)) : marcar((i) => nueva[i], av === undefined ? tramo(cae, 0.45, 0.6) : tramo(av, 2, 2.4));
       s += ejeX(sx, chico ? 134 : 164, "Horas de ocio por semana");
-      const y0 = chico ? 214 : 250, y1 = chico ? 294 : 366, baja = tramo(cae, 0.6, 1), s2 = escala(-5.5, 5.5, x0, x1);
+      const y0 = chico ? 222 : 256, y1 = chico ? 314 : 384, baja = tramo(cae, 0.6, 1), s2 = escala(-5.5, 5.5, x0, x1);
       s += texto(2, y0 - 14, `Diferencias en ${plural(e.total, "permutación", "permutaciones")}`, "start", 'class="df-eje"');
       const pv = p(4), extrema = (x) => Math.abs(x) >= e.dif - 1e-9;
       if (e.total < 30) {
@@ -1021,7 +1028,7 @@
         // Las barras parten de 0 y del valor observado para no mezclar los dos colores
         const paso = 0.25, cajas = new Map();
         for (const x of cae < 1 ? d.difs.slice(0, -1) : d.difs) { const k = Math.floor(x / paso), c = cajas.get(k) || [0, 0]; c[extrema(x) ? 1 : 0]++; cajas.set(k, c); }
-        const tope = Math.max(...[...cajas.values()].map((c) => c[0] + c[1])), sy = escala(0, tope * 1.05, y1, y0);
+        const tope = Math.max(...[...cajas.values()].map((c) => c[0] + c[1])), sy = escala(0, tope * 1.05, y1, y0 + 12);
         for (let k = -21; k <= 21; k++) {
           const c = cajas.get(k) || [0, 0], a = s2(k * paso) + 0.5, w = s2(paso) - s2(0) - 1, h0 = y1 - sy(c[0]), h1 = y1 - sy(c[1]);
           s += columna(a, y1 - h0 - h1, w, h0 + h1, C.gris, 'fill-opacity="0.75"') + columna(a, y1 - h0 - h1, w, h1, C.magenta, `fill-opacity="${P(pv)}"`);

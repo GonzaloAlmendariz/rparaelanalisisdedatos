@@ -23,6 +23,10 @@ tema_libro <- function(base_size = 9.5,
     theme(
       text                  = element_text(colour = tinta),
       axis.text             = element_text(colour = tinta, size = rel(0.85)),
+      # Aire entre los números de cada eje y su título
+      axis.title.x          = element_text(margin = margin(t = 7)),
+      axis.title.x.top      = element_text(margin = margin(b = 7)),
+      axis.title.y          = element_text(margin = margin(r = 7), angle = 90),
       plot.title            = element_text(face = "bold", size = rel(1.1)),
       plot.title.position   = "plot",
       plot.caption          = element_text(size = rel(0.75), hjust = 0),
@@ -33,6 +37,7 @@ tema_libro <- function(base_size = 9.5,
       strip.text            = element_text(face = "bold", hjust = 0),
       legend.position       = "top",
       legend.justification  = "left",
+      legend.title          = element_text(margin = margin(r = 8)),
       legend.key.size       = unit(11, "pt")
     )
 }

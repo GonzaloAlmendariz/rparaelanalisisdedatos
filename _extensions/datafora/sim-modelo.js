@@ -305,7 +305,7 @@
       s += capa(llega, linea(sx(e.x), sy(e.y), sx(e.x), sy(Math.max(0, Math.min(100, v(e.x)))), C.magenta, 1.8, 'stroke-dasharray="3 4"') + (guiado ? punto(sx(e.x), sy(e.y), 7, C.magenta, 'stroke="#fff" stroke-width="2"') : tirador(sx(e.x), sy(e.y), C.magenta)));
       this.g = { sx, sy };
       // Apalancamiento y residuo, con las curvas de la distancia de Cook
-      const a0 = chico ? 36 : Math.round(W * 0.56) + hueco, a1 = W - 16, b0 = chico ? y1 + 74 : y0, b1 = b0 + (chico ? 96 : 262), hm = Math.max(0.25, Math.min(1, d.h * 1.25)), rm = Math.max(3.4, Math.ceil(Math.max(...d.puntos.map((p) => Math.abs(p[1])))) + 0.4), ax = escala(0, hm, a0, a1), ay = escala(-rm, rm, b1, b0);
+      const a0 = chico ? 36 : Math.round(W * 0.56) + hueco, a1 = W - 16, b0 = chico ? y1 + 86 : y0, b1 = b0 + (chico ? 96 : 262), hm = Math.max(0.25, Math.min(1, d.h * 1.25)), rm = Math.max(3.4, Math.ceil(Math.max(...d.puntos.map((p) => Math.abs(p[1])))) + 0.4), ax = escala(0, hm, a0, a1), ay = escala(-rm, rm, b1, b0);
       const dos = guiado ? tramo(av, 4.3, 4.7) : 1;
       let q = ejeY(ay, a0, a1, "Residuo estandarizado", { lista: rm > 6 ? [-6, -3, 0, 3, 6] : [-3, 0, 3], izquierda: chico ? 2 : a0 - 30 }) + ejeX(ax, b1, "Apalancamiento", { fmt: (z) => num(z, 2) });
       for (const D of [0.5, 1]) for (const lado of [1, -1]) {
@@ -399,7 +399,7 @@
     ],
     dibujar(e, d, W, av) {
       const guiado = av !== undefined, chico = W < 600, ocupa = chico ? 98 : 0;
-      const alto = chico ? 400 : 340, x0 = 34, x1 = chico ? W - 8 : Math.round(W * 0.6), y0 = ocupa + 30, y1 = chico ? 262 : alto - 50;
+      const alto = chico ? 410 : 340, x0 = 34, x1 = chico ? W - 8 : Math.round(W * 0.6), y0 = ocupa + 30, y1 = chico ? 262 : alto - 50;
       const sx = escala(2, 22, x0, x1), sy = escala(0, 10, y1, y0);
       const color = guiado ? tramo(av, 1, 1.5) : 1, junta = guiado ? tramo(av, 3, 3.8) : e.controla ? 1 : 0;
       let s = ejeY(sy, x0, x1, "Participación electoral (índice)", { lista: chico ? [0, 5, 10] : [0, 2, 4, 6, 8, 10] }) + ejeX(sx, y1, "Años de educación");
@@ -435,7 +435,7 @@
       s += capa(guiado ? tramo(av, 1, 1.4) : 1, esquema);
 
       // Pendientes de los dos modelos y valor real, en un mismo eje
-      const px0 = chico ? 104 : ex0, px1 = chico ? W - 14 : ex1 - 6, py = chico ? 358 : 226, se = escala(-0.4, 0.6, px0, px1), yf = (i) => py - 14 + i * (chico ? 22 : 36);
+      const px0 = chico ? 104 : ex0, px1 = chico ? W - 14 : ex1 - 6, py = chico ? 368 : 226, se = escala(-0.4, 0.6, px0, px1), yf = (i) => py - 14 + i * (chico ? 22 : 36);
       let q = texto(chico ? 2 : ex0, py - (chico ? 38 : 56), "Pendiente de la educación", "start", 'class="df-eje"') + (chico ? texto(W - 2, yf(1) + 27, `Línea punteada: valor real, ${num(REAL, 2)}`, "end", 'class="df-eje"') : "");
       const filas = [["Sin control", d.simple.pendiente, C.tinta, !e.controla], ["Con control", d.dentro.pendiente, C.magenta, e.controla]];
       q += linea(se(0), py - (chico ? 26 : 38), se(0), yf(1) + 12, C.suave, 1) + linea(se(REAL), py - (chico ? 26 : 38), se(REAL), yf(1) + 12, C.tinta, 1.6, 'stroke-dasharray="4 4"');
@@ -526,7 +526,7 @@
       s += capa(t(1, 1.5), q);
       s += capa(t(3, 3.3), punto(bx(dentro(d.b1)), by(dentro(d.b2)), chico ? 5 : 6.5, C.magenta, 'stroke="#fff" stroke-width="1.8"'));
       // Intervalos de la muestra resaltada
-      const py = y1 + (chico ? 84 : 98), cada = chico ? 22 : 28, p0 = chico ? 92 : 150, p1 = W - (chico ? 44 : 58), sp = escala(-5, 9, p0, p1);
+      const py = y1 + (chico ? 91 : 102), cada = chico ? 22 : 28, p0 = chico ? 92 : 150, p1 = W - (chico ? 44 : 58), sp = escala(-5, 9, p0, p1);
       let f = texto(2, py - (chico ? 20 : 26), chico ? "Puntos por hora, con intervalo de 95\u00a0%" : "Puntos por cada hora adicional, con su intervalo de confianza de 95\u00a0%", "start", 'class="df-eje" data-eje="vertical"') + linea(sp(0), py - 12, sp(0), py + 2 * cada + 12, C.tinta, 1.4, 'stroke-dasharray="5 4"');
       [["Estudio", d.b1, d.ee], ["Clases", d.b2, d.ee], [chico ? "La suma" : "Suma de los dos", d.b1 + d.b2, d.eeSuma]].forEach(([nombre, v, ee], i) => {
         const y = py + i * cada, h = d.t * ee, c = i === 2 ? C.tinta : C.magenta;
@@ -610,7 +610,7 @@
       });
       s += ejeX(sx, y1, chico ? "Precio (10\u00a0000 TWD/m²)" : g > 0.5 ? "Precio con la distancia y las tiendas promedio (10\u00a0000 TWD/m²)" : "Precio (10\u00a0000 TWD/m²)", { lista: [0, 10, 20, 30] });
       // Los coeficientes de la tabla, con su intervalo
-      const py = y1 + (chico ? 84 : 96), cada = chico ? 24 : 30, px0 = chico ? 100 : 150, px1 = W - (chico ? 50 : 66), sp = escala(-4, 4, px0, px1), lim = (v) => Math.max(-4, Math.min(4, v));
+      const py = y1 + (chico ? 92 : 100), cada = chico ? 24 : 30, px0 = chico ? 100 : 150, px1 = W - (chico ? 50 : 66), sp = escala(-4, 4, px0, px1), lim = (v) => Math.max(-4, Math.min(4, v));
       let q = texto(2, py - (chico ? 20 : 24), `${chico ? "Diferencia" : "Diferencia de precio"} con las viviendas de ${EDADES[d.r]}`, "start", 'class="df-eje" data-eje="vertical"') + linea(sp(0), py - 11, sp(0), py + cada + 12, C.tinta, 1.4, 'stroke-dasharray="5 4"');
       d.filas.forEach((f, i) => { const y = py + i * cada; q += texto(2, y + 4, EDADES[f.g]) + linea(sp(lim(f.desde)), y, sp(lim(f.hasta)), y, C.magenta, 3, 'stroke-linecap="round"') + punto(sp(lim(f.v)), y, 5.5, C.magenta) + texto(W - 2, y + 4, num(f.v, 2), "end", 'font-weight="600"'); });
       q += ejeX(sp, py + cada + 13, chico ? "" : "Coeficiente e intervalo de confianza de 95\u00a0%", { lista: [-4, -2, 0, 2, 4] });
@@ -667,14 +667,14 @@
       const va = guiado && av > 3 ? [mezcla(av > 4 ? 1 : 1000, d.por[0][0], tramo(av, av > 4 ? 4 : 3, av > 4 ? 4.8 : 3.8)) / d.por[0][0], mezcla(1, d.por[1][0], tramo(av, 4, 4.8)) / d.por[1][0], 1, 1] : [1, 1, 1, 1];
       const x0 = chico ? 8 : 14, x1 = W - (chico ? 56 : 128), sx = escala(-3, 3, x0, x1), y0 = chico ? 26 : 34, cada = chico ? 50 : 60, y1 = y0 + 4 * cada - (chico ? 10 : 14);
       const nombres = [["Distancia al metro", d.por[0][1]], ["Tiendas cercanas", d.por[1][1]], ["De 15 a 30 años", "frente a 0 a 15 años"], ["De 30 a 45 años", "frente a 0 a 15 años"]];
-      let s = capa(1, [-2, 2].map((v) => linea(sx(v), y0 - 14, sx(v), y1, C.suave)).join(""));
-      s += capa(t(2, 2.6), linea(sx(0), y0 - 14, sx(0), y1, C.tinta, 1.6, 'stroke-dasharray="5 4"'));
+      // Las líneas verticales solo cruzan los intervalos: donde va un nombre se interrumpen
+      const vertical = (v, color, g, extra) => d.filas.map((_, i) => { const y = y0 + i * cada + (chico ? 21 : 24); return linea(sx(v), y - (chico ? 6 : 8), sx(v), i < 3 ? y + cada - (chico ? 27 : 30) : y1, color, g, extra); }).join("");
+      let s = capa(1, [-2, 2].map((v) => vertical(v, C.suave, 1)).join(""));
+      s += capa(t(2, 2.6), vertical(0, C.tinta, 1.6, 'stroke-dasharray="5 4"'));
       s += texto(chico ? W - 2 : W - 62, y0 - 14, "Coef.", "end", 'class="df-eje"') + capa(chico ? 0 : 1, texto(W - 2, y0 - 14, "Valor t", "end", 'class="df-eje"'));
       d.filas.forEach((f, i) => {
         const y = y0 + i * cada + (chico ? 21 : 24), v = f.v * va[i], a = f.desde * va[i], b = f.hasta * va[i], c = i < 2 ? C.magenta : C.azul;
-        const halo = "paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px";
-        // El fondo del rótulo va en otra pieza: en la misma, el borde de la segunda parte taparía el final de la primera
-        for (const estilo of [halo, ""]) s += texto(x0 - 6, y - (chico ? 12 : 14), `${nombres[i][0]}<tspan style="font-weight:400">, ${nombres[i][1]}</tspan>`, "start", `font-weight="600" style="${estilo}"${estilo ? ' aria-hidden="true"' : ""}`);
+        s += texto(x0 - 6, y - (chico ? 12 : 14), `${nombres[i][0]}<tspan style="font-weight:400">, ${nombres[i][1]}</tspan>`, "start", 'font-weight="600"');
         s += capa(t(1, 1.7), linea(mezcla(sx(v), sx(a), t(1, 1.7)), y + 4, mezcla(sx(v), sx(b), t(1, 1.7)), y + 4, c, 2.6, 'stroke-linecap="round"'));
         s += punto(sx(v), y + 4, chico ? 4 : 5.5, c);
         s += texto(chico ? W - 2 : W - 62, y + 8, coef(v), "end", 'font-weight="600"') + capa(chico ? 0 : 1, texto(W - 2, y + 8, num(f.t, 1), "end"));
@@ -786,7 +786,7 @@
         + texto(sx(v) + (izq ? -8 : 8), y0 + 10, `Diferencia: ${num(b - a, 2)}`, izq ? "end" : "start", 'font-weight="600"'));
 
       // Pendientes con su intervalo de confianza
-      const px0 = chico ? 92 : x1 + 116, px1 = W - (chico ? 44 : 46), py = chico ? y1 + 78 : y0 + 44, cada = chico ? 21 : 52, sp = escala(-2, 2, px0, px1), lim = (q) => Math.max(-2, Math.min(2, q)), A = d.ajuste[e.modelo];
+      const px0 = chico ? 92 : x1 + 116, px1 = W - (chico ? 44 : 46), py = chico ? y1 + 88 : y0 + 44, cada = chico ? 21 : 52, sp = escala(-2, 2, px0, px1), lim = (q) => Math.max(-2, Math.min(2, q)), A = d.ajuste[e.modelo];
       let q = chico ? texto(2, py - 20, "Puntos por cada 1000 soles más", "start", 'class="df-eje" data-eje="vertical"') : texto(x1 + 28, y0 - 12, "Puntos por cada 1000 soles más", "start", 'class="df-eje" data-eje="vertical"');
       q += linea(sp(0), py - 12, sp(0), py + 2 * cada + 12, C.tinta, 1.3, 'stroke-dasharray="4 4"');
       const fila = (i, nombre, m, h, c, si) => {
@@ -992,7 +992,7 @@
       s += capa(ver, texto(2, by - 8, "Promedio de reuniones según el modelo", "start", 'class="df-eje" data-eje="vertical"') + media(by + 4, e.x, d.m0, "") + media(by + 4 + fila, e.x + 1, d.m1, ` (se multiplica por ${num(d.razon, 2)})`.replace("se multiplica por ", "\u00d7\u00a0")));
       const li = Math.min(1, d.icAjustado[0], d.icPoisson[0]) - 0.03, ls = Math.max(1.4, d.icAjustado[1], d.icPoisson[1]) + 0.02, si = escala(li, ls, 8, W - 14), halo = 'font-weight="600" style="paint-order:stroke;stroke:var(--df-fondo, #fff);stroke-width:6px"';
       const intervalo = (y, nombre, [a, b], color) => texto(Math.min(si(a), W - (chico ? 268 : 286)), y - 12, `${nombre}: ${num(a, 2)} a ${num(b, 2)}`, "start", halo) + linea(si(a), y, si(b), y, color, 6, 'stroke-linecap="round"') + punto(si(d.razon), y, 5.5, color, 'stroke="#fff" stroke-width="2"');
-      s += capa(franja ? t(6, 6.6) : 0, linea(si(e.razon), by - 6, si(e.razon), by + 84, C.tinta, 1.4, raya) + intervalo(by + 20, "Poisson", d.icPoisson, C.magenta) + intervalo(by + 64, "Con la varianza observada", d.icAjustado, C.azul) + ejeX(si, by + 84, "Razón de tasas por cada año", { lista: Object.assign([1, 1.1, 1.2, 1.3, 1.4].filter((v) => v < ls), { decimales: 1 }) }));
+      s += capa(franja ? t(6, 6.6) : 0, [[by + 13, by + 38], [by + 57, by + 84]].map(([a, b]) => linea(si(e.razon), a, si(e.razon), b, C.tinta, 1.4, raya)).join("") + intervalo(by + 20, "Poisson", d.icPoisson, C.magenta) + intervalo(by + 64, "Con la varianza observada", d.icAjustado, C.azul) + ejeX(si, by + 84, "Razón de tasas por cada año", { lista: Object.assign([1, 1.1, 1.2, 1.3, 1.4].filter((v) => v < ls), { decimales: 1 }) }));
       return { alto: by + (guiado || franja ? 128 : 2 * fila + 6), svg: s };
     },
     arrastre: {
@@ -1200,7 +1200,7 @@
       s += capa(1, nube(d.x.map((x, i) => [sx(x), sy(d.y[i])]), chico ? 3 : 4));
       s += camino(ruta(RELACION[e.rel]), C.tinta, 1.8, 'stroke-dasharray="7 5"') + camino(ruta(d.en), C.petroleo, 2.8) + "</g>";
       // Error por grado, en la muestra y en casos nuevos
-      const a0 = y1 + (chico ? 68 : 80), a1 = a0 + (chico ? 84 : 116), px = (k) => x0 + 22 + (k - 1) * (x1 - x0 - 44) / (GRADOS - 1), py = escala(0, ERROR_MAX, a1, a0), alto = (v) => py(Math.min(ERROR_MAX, v)), ks = Array.from({ length: GRADOS }, (_, i) => i + 1);
+      const a0 = y1 + (chico ? 82 : 88), a1 = a0 + (chico ? 84 : 116), px = (k) => x0 + 22 + (k - 1) * (x1 - x0 - 44) / (GRADOS - 1), py = escala(0, ERROR_MAX, a1, a0), alto = (v) => py(Math.min(ERROR_MAX, v)), ks = Array.from({ length: GRADOS }, (_, i) => i + 1);
       const hasta = guiado && av <= 5 ? (av <= 4 ? d.g : 9) : 9, verFuera = guiado ? t(3.3, 3.8) : 1, ancho = Math.min(40, px(2) - px(1) - 6);
       s += ejeY(py, x0, x1, "Error del modelo (puntos)", { lista: Object.assign([0, 1, 2], { decimales: 0 }) }) + barra(px(d.g) - ancho / 2, a0 - 4, ancho, a1 - a0 + 4, C.suave, 'rx="6" fill-opacity="0.9"');
       const serie = (v, color, op, todos) => capa(op, camino(ks.map((k) => { const q = todos ? k : Math.min(k, hasta); return [px(q), alto(v[q])]; }), color, 2.4) + ks.map((k) => capa(todos || k <= hasta ? 1 : 0, punto(px(k), alto(v[k]), k === d.g ? 6 : 3.6, color, 'stroke="#fff" stroke-width="1.5"'))).join(""));

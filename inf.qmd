@@ -154,7 +154,7 @@ Para obtener un intervalo más angosto con la misma confianza hace falta una mue
 ```{r}
 #| label: fig-ancho-intervalo
 #| fig-cap: "Intervalo de confianza del 95 % para la altura media con muestras de distinto tamaño. Cada punto es una persona"
-#| fig-asp: 0.59
+#| fig-asp: 0.655
 #| echo: false
 fig_ancho_intervalo()
 ```
@@ -671,7 +671,7 @@ Partamos de una población donde el apoyo es exactamente del 50 %, como plantea 
 ```{r}
 #| label: fig-mundo-nulo
 #| fig-cap: "Formación de la distribución nula con cien encuestas simuladas de diez personas. En magenta, quienes apoyan. Cada punto es una encuesta"
-#| fig-asp: 0.475
+#| fig-asp: 0.495
 #| echo: false
 fig_mundo_nulo()
 ```
@@ -833,7 +833,7 @@ El valor p también se puede contar. Simulamos 200 encuestas de 100 personas con
 ```{r}
 #| label: fig-valor-p-conteo
 #| fig-cap: "Valor p como proporción de encuestas simuladas igual de alejadas del 50 % que la observada, o más. Cada punto es una encuesta de 100 personas"
-#| fig-asp: 0.53
+#| fig-asp: 0.55
 #| echo: false
 fig_valor_p_conteo()
 ```
@@ -997,7 +997,7 @@ Un resultado significativo no siempre es importante. Un apoyo del 52 % no permit
 ```{r}
 #| label: fig-significancia-tamano
 #| fig-cap: "Un apoyo del 52 % frente a una hipótesis nula de 50 %, con tres tamaños de muestra"
-#| fig-asp: 0.58
+#| fig-asp: 0.6
 #| echo: false
 fig_significancia_tamano()
 ```

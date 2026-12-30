@@ -21,13 +21,13 @@ const PANEL = 326, WEB = path.join(SALIDA, "web"), FIGURAS = path.join(EXT, "fig
   await pagina.addStyleTag({ path: path.join(EXT, "datafora.css") });
   await pagina.addStyleTag({ content: `body { margin: 0; background: none; }
     #todo.papel { --df-fondo: #fff; --df-malla: #ece7e9; --df-hondo: #e2dade; background: #fff; }
-    #todo { min-height: 0; width: ${2 * PANEL + 28}px; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-family: Inter, sans-serif; }
+    #todo { min-height: 0; box-sizing: border-box; width: ${2 * PANEL + 40}px; margin: 0; padding: 4px 6px; border: 0; border-radius: 0; box-shadow: none; font-family: Inter, sans-serif; }
     .dos { display: grid; grid-template-columns: ${PANEL}px ${PANEL}px; column-gap: 28px; }
     .dos .df-vista { padding: 0; } .dos svg { overflow: hidden; } .df-halo, .df-apunte { display: none; } .df-tirador:not(:has(+ .df-claro)) { r: 5px; }
-    .rotulo { margin: 0 0 9px; padding-bottom: 6px; border-bottom: 2px solid #a0134f; font: 600 14.5px Inter, sans-serif; }
-    .cifras { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 0 0 12px; font: 13px Inter, sans-serif; align-content: start; }
+    #todo .rotulo { margin: 0 0 8px; padding-bottom: 7px; border-bottom: 1.5px solid #a0134f; font: 600 14.5px/1.3 Inter, sans-serif; }
+    .cifras { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 0 0 16px; font: 13px/1.4 Inter, sans-serif; align-content: start; }
     .cifras span { white-space: nowrap; } .cifras b { font-weight: 600; }
-    #todo .df-leyenda { justify-content: center; margin: 6px 0 0; padding: 0; }` });
+    #todo .df-leyenda { justify-content: center; margin: 12px 0 2px; padding: 0; }` });
   for (const s of scripts) await pagina.addScriptTag({ path: path.join(EXT, s) });
   for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(VISTAS)) {
     figuras[id] = await pagina.evaluate(([id, vistas, W]) => {

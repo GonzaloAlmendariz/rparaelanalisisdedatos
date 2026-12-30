@@ -651,7 +651,7 @@ Para ver qué mide el error estándar, tomamos 100 muestras de 50 viviendas de n
 ```{r}
 #| label: fig-pendientes-muestras
 #| fig-cap: "Rectas de 100 muestras de 50 viviendas (simulación). La pendiente $b$ es el cambio del precio por cada 1000 metros. En magenta, abajo, la recta con todas las viviendas"
-#| fig-asp: 0.62
+#| fig-asp: 0.632
 #| echo: false
 fig_pendientes_muestras(casas$dist_to_mrt_m, casas$price_twd_msq)
 ```
@@ -1248,7 +1248,8 @@ casas %>%
   labs(x = "Distancia al metro (metros)",
        y = "Precio (10 000 TWD/m²)",
        color = "Tiendas cercanas") +
-  theme(legend.key.width = unit(1, "cm"))
+  theme(legend.key.width = unit(1, "cm"),
+        legend.title = element_text(margin = margin(r = 14)))
 ```
 ```{r}
 #| label: fig-rectas-control
