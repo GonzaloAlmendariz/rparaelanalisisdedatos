@@ -234,6 +234,14 @@
      "340 de 1000"
     ],
     [
+     "Superior en el total",
+     "35.0 %"
+    ],
+    [
+     "Superior en las respuestas",
+     "61.8 %"
+    ],
+    [
      "Sin ponderar",
      "51.5 %"
     ]
@@ -242,6 +250,22 @@
     [
      "Respuestas",
      "340 de 1000"
+    ],
+    [
+     "Superior en el total",
+     "35.0 %"
+    ],
+    [
+     "Superior en las respuestas",
+     "61.8 %"
+    ],
+    [
+     "Ponderador, superior",
+     "0.57"
+    ],
+    [
+     "Ponderador, sin superior",
+     "1.70"
     ],
     [
      "Sin ponderar",
@@ -471,127 +495,45 @@
   ]
  },
  "union-tablas": {
-  "cifras": [
+  "apilada": true,
+  "medidas": [
    [
-    [
-     "Filas del resultado",
-     "5"
-    ],
-    [
-     "Personas en el resultado",
-     "5"
-    ],
-    [
-     "Promedio de satisfacción",
-     "3.40"
-    ]
+    652,
+    259
    ],
    [
-    [
-     "Filas del resultado",
-     "7"
-    ],
-    [
-     "Personas en el resultado",
-     "5"
-    ],
-    [
-     "Promedio de satisfacción",
-     "3.14"
-    ]
+    652,
+    285
+   ],
+   [
+    352,
+    518
+   ],
+   [
+    352,
+    566
    ]
-  ],
-  "secciones": [
-   {
-    "titulos": [
-     "Tablas iniciales"
-    ],
-    "leyenda": [],
-    "medidas": [
-     [
-      300,
-      140
-     ],
-     [
-      300,
-      140
-     ]
-    ]
-   },
-   {
-    "titulos": [
-     "Tabla unida"
-    ],
-    "leyenda": [],
-    "medidas": [
-     [
-      300,
-      177
-     ],
-     [
-      300,
-      177
-     ]
-    ]
-   }
   ]
  },
  "verbos-dplyr": {
-  "cifras": [
+  "apilada": true,
+  "medidas": [
    [
-    [
-     "Filas",
-     "9"
-    ],
-    [
-     "Columnas",
-     "4"
-    ]
+    652,
+    375
    ],
    [
-    [
-     "Filas",
-     "4"
-    ],
-    [
-     "Columnas",
-     "2"
-    ]
+    652,
+    335
+   ],
+   [
+    352,
+    704
+   ],
+   [
+    352,
+    576
    ]
-  ],
-  "secciones": [
-   {
-    "titulos": [
-     "Código"
-    ],
-    "leyenda": [],
-    "medidas": [
-     [
-      300,
-      121
-     ],
-     [
-      300,
-      121
-     ]
-    ]
-   },
-   {
-    "titulos": [
-     "Resultado"
-    ],
-    "leyenda": [],
-    "medidas": [
-     [
-      300,
-      224
-     ],
-     [
-      300,
-      224
-     ]
-    ]
-   }
   ]
  },
  "datos-faltantes": {

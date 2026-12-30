@@ -27,6 +27,8 @@ main.content .dff-leyenda li { display: flex; align-items: center; gap: 7px; mar
 .dff-borde { box-shadow: 0 0 0 1.8px #331723; }
 .dff-cuadro { border-radius: 1px; }
 .dff-par { width: 15px; height: 5px; border-radius: 0; background: radial-gradient(circle at 2.5px 2.5px, #c67f98 2.4px, transparent 2.7px), radial-gradient(circle at 12.5px 2.5px, #6d9ebc 2.4px, transparent 2.7px); }
+.dff-apilada + .dff-apilada { margin-top: 26px; }
+main.content .dff .dff-apilada img { max-width: 740px; margin-top: 14px; }
 .dff-cierre { margin-top: 18px; }
 .dff-cifras { padding-top: 8px; border-top: 1px solid var(--dff-linea); }
 .dff-cifras div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; line-height: 1.7; }

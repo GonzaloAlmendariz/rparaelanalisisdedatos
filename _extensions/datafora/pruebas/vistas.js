@@ -18,10 +18,11 @@ const lua = fs.readFileSync(path.join(EXT, "datafora.lua"), "utf8");
 const scripts = lua.match(/scripts = \{([^}]*)\}/)[1].match(/[\w-]+\.js/g).filter((s) => !["textos.js", "glosario.js", "retos.js", "recorrido.js", "datafora.js"].includes(s));
 const paginas = Object.fromEntries([...lua.matchAll(/\{ id = "([\w-]+)"[\s\S]*?pagina = "([^"]+)"/g)].map((m) => [m[1], m[2]]));
 const tonos = Object.fromEntries([...lua.match(/TONOS = \{([^}]*)\}/)[1].matchAll(/\["(.+?)"\] = "(\w+)"/g)].map((m) => [m[1], m[2]]));
-const PANEL = 300, HUECO = 30, MARGEN = 6, WEB = path.join(SALIDA, "web"), FIGURAS = path.join(EXT, "figuras.json");
+const ANCHA = 652, ANGOSTA = 352, PANEL = 300, HUECO = 30, MARGEN = 6, WEB = path.join(SALIDA, "web"), FIGURAS = path.join(EXT, "figuras.json");
 const ESTILO = `body { margin: 0; background: none; }
   #todo.papel { --df-fondo: #fff; --df-malla: #ece7e9; --df-hondo: #e2dade; background: #fff; }
   #todo { --df-t-apoyo: 14px; --df-t-nota: 12.5px; --df-letra: 14px; min-height: 0; box-sizing: border-box; width: ${2 * (PANEL + MARGEN) + HUECO}px; margin: 0; padding: ${MARGEN}px; border: 0; border-radius: 0; box-shadow: none; font: 14px/1.35 Inter, sans-serif; color: #331723; }
+  #todo .caso + .caso { margin-top: 20px; } #todo .caso .rotulo { margin-bottom: 14px; } .caso .df-vista { padding: 0; } .caso svg { display: block; }
   .fila { display: grid; grid-template-columns: ${PANEL}px ${PANEL}px; column-gap: ${HUECO}px; }
   .fila .df-vista { padding: 0; } .fila svg { display: block; overflow: hidden; } .df-halo, .df-apunte { display: none; } .df-tirador:not(:has(+ .df-claro)) { r: 5px; }
   #todo tspan[font-weight] { font-weight: 600; } #todo .df-dif { fill: #a0134f; }
@@ -44,12 +45,57 @@ const ESTILO = `body { margin: 0; background: none; }
   await pagina.addStyleTag({ path: path.join(EXT, "datafora.css") });
   await pagina.addStyleTag({ content: ESTILO });
   for (const s of scripts) await pagina.addScriptTag({ path: path.join(EXT, s) });
+  // Guarda un dibujo sin fondo para la web y devuelve sus medidas
+  const guardar = async (dibujo, nombre) => {
+    await pagina.addStyleTag({ content: "#todo:not(.papel), #todo:not(.papel) .df-vista { background: none; }" });
+    const { width, height } = await dibujo.boundingBox(), png = await dibujo.screenshot({ omitBackground: true });
+    const webp = await pagina.evaluate(async (datos) => {
+      const imagen = new Image();
+      imagen.src = `data:image/png;base64,${datos}`;
+      await imagen.decode();
+      const lienzo = document.createElement("canvas");
+      lienzo.width = imagen.naturalWidth;
+      lienzo.height = imagen.naturalHeight;
+      lienzo.getContext("2d").drawImage(imagen, 0, 0);
+      return lienzo.toDataURL("image/webp", 0.88).split(",")[1];
+    }, png.toString("base64"));
+    fs.writeFileSync(path.join(WEB, `${nombre}.webp`), Buffer.from(webp, "base64"));
+    return [Math.round(width), Math.round(height)];
+  };
   for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(VISTAS)) {
+    // Una simulación con "apilada" ocupa todo el ancho, con un resultado debajo del otro
+    const apilar = (ancho) => pagina.evaluate(([id, vistas, W]) => {
+      const base = window.Datafora.SIMS[id], todo = document.getElementById("todo");
+      if (!base.apilada) return false;
+      const estilo = getComputedStyle(todo);
+      todo.style.width = `${W + parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight)}px`;
+      todo.innerHTML = vistas.map(([r, cambios]) => {
+        const e = { ...base.estado, ...cambios }, q = base.apilada(e, base.calcular(e), W);
+        return `<div class="caso" style="width:${W}px"><p class="rotulo">${r}</p><div class="df-vista"><svg viewBox="0 0 ${W} ${q.alto}" width="${W}" height="${q.alto}">${q.svg}</svg></div></div>`;
+      }).join("");
+      return true;
+    }, [id, VISTAS[id], ancho]);
+    await pagina.evaluate(() => { document.getElementById("todo").className = "datafora papel"; });
+    if (await apilar(ANCHA)) {
+      await pagina.locator("#todo").screenshot({ path: path.join(SALIDA, `${id}.png`) });
+      if (process.env.SOLO_PAPEL) {
+        await pagina.evaluate(() => { document.getElementById("todo").style.width = ""; });
+        continue;
+      }
+      figuras[id] = { apilada: true, medidas: [] };
+      for (const [ancho, sufijo] of [[ANCHA, ""], [ANGOSTA, "-angosta"]]) {
+        await pagina.evaluate((tono) => { document.getElementById("todo").className = `datafora df-${tono}`; }, tonos[paginas[id]]);
+        await apilar(ancho);
+        for (const i of [0, 1]) figuras[id].medidas.push(await guardar(pagina.locator("#todo svg").nth(i), `${id}-${i + 1}${sufijo}`));
+      }
+      await pagina.evaluate(() => { document.getElementById("todo").style.width = ""; });
+      continue;
+    }
     figuras[id] = await pagina.evaluate(([id, vistas, W, ajuste]) => {
       const C = window.Datafora.C, conTono = (lista) => (lista || []).map(([c, ...q]) => [C[c] || c, ...q]), base = window.Datafora.SIMS[id], todo = document.getElementById("todo"), avisos = [];
       todo.className = "datafora papel";
       const casos = vistas.map(([, cambios]) => {
-        const sim = Object.create(base), e = { ...base.estado, ...cambios };
+        const sim = Object.create(base), e = { ...base.estado, ...cambios, enPapel: true };
         sim.compacto = true;
         // Una simulación puede quitar de la imagen lo que no se leería en papel
         sim.impresa = true;
@@ -149,18 +195,7 @@ const ESTILO = `body { margin: 0; background: none; }
       (figuras[id].secciones[seccion].medidas ||= []).push([Math.round(width), Math.round(height)]);
       // Un resultado puede no tener dibujo en una sección
       if (height < 3) continue;
-      const png = await dibujos.nth(k).screenshot({ omitBackground: true });
-      const webp = await pagina.evaluate(async (datos) => {
-        const imagen = new Image();
-        imagen.src = `data:image/png;base64,${datos}`;
-        await imagen.decode();
-        const lienzo = document.createElement("canvas");
-        lienzo.width = imagen.naturalWidth;
-        lienzo.height = imagen.naturalHeight;
-        lienzo.getContext("2d").drawImage(imagen, 0, 0);
-        return lienzo.toDataURL("image/webp", 0.88).split(",")[1];
-      }, png.toString("base64"));
-      fs.writeFileSync(path.join(WEB, `${id}-${i + 1}${seccion ? `-${seccion + 1}` : ""}.webp`), Buffer.from(webp, "base64"));
+      await guardar(dibujos.nth(k), `${id}-${i + 1}${seccion ? `-${seccion + 1}` : ""}`);
     }
   }
   if (!process.env.SOLO_PAPEL) fs.writeFileSync(FIGURAS, `${JSON.stringify(Object.fromEntries(Object.keys(VISTAS).filter((k) => figuras[k]).map((k) => [k, figuras[k]])), null, 1)}\n`);

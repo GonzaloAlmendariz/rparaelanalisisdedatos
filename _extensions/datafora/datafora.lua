@@ -279,10 +279,21 @@ local function resultados(s)
   return ESTADOS[s.id]
 end
 
+-- Los dibujos de la web, con sus títulos, leyendas y cifras (figuras.json, que escribe pruebas/vistas.js)
+local FIGURAS
+local function figura(s)
+  if not FIGURAS then
+    local archivo = assert(io.open(quarto.utils.resolve_path("figuras.json"), "r"))
+    FIGURAS = quarto.json.decode(archivo:read("a"))
+    archivo:close()
+  end
+  return assert(FIGURAS[s.id], "Falta dibujar la figura de " .. s.id .. " con pruebas/vistas.js")
+end
+
 local function descripcion(s)
   local v = resultados(s)
-  return string.format("Dos resultados del gráfico interactivo %s. A la izquierda: %s. A la derecha: %s.",
-    s.titulo, v[1][1], v[2][1])
+  return string.format(figura(s).apilada and "Dos resultados del gráfico interactivo %s. Arriba: %s. Abajo: %s."
+    or "Dos resultados del gráfico interactivo %s. A la izquierda: %s. A la derecha: %s.", s.titulo, v[1][1], v[2][1])
 end
 
 -- Rótulo y valores de los dos resultados, para los botones que llevan a ellos
@@ -298,24 +309,22 @@ end
 -- El color de cada capítulo es el mismo que tiene en la Datáfora
 local TONOS = { ["fundamentos"] = "arena", ["fundamentosR"] = "cielo", ["integración"] = "rosa", ["statdesc"] = "arena",
   ["prob"] = "salvia", ["inf"] = "cielo", ["comp"] = "arena", ["regr"] = "rosa" }
-local FIGURAS
-local function figura(s)
-  if not FIGURAS then
-    local archivo = assert(io.open(quarto.utils.resolve_path("figuras.json"), "r"))
-    FIGURAS = quarto.json.decode(archivo:read("a"))
-    archivo:close()
-  end
-  return assert(FIGURAS[s.id], "Falta dibujar la figura de " .. s.id .. " con pruebas/vistas.js")
-end
-
 local function web(s)
   quarto.doc.add_html_dependency({ name = "datafora-figura", version = "1.0.0", stylesheets = { "figura.css" } })
   local f, v, partes = figura(s), resultados(s), {}
+  -- Una figura apilada lleva sus dos resultados uno debajo del otro, con otro dibujo para el teléfono
+  if f.apilada then
+    for i = 1, 2 do
+      local m, n = f.medidas[i], f.medidas[i + 2]
+      partes[i] = string.format('<div class="dff-apilada"><p class="dff-rotulo">%s</p><picture><source media="(max-width: 767px)" srcset="images/datafora/web/%s-%d-angosta.webp" width="%d" height="%d">' ..
+        '<img src="images/datafora/web/%s-%d.webp" width="%d" height="%d" loading="lazy" alt="%s, %s"></picture></div>', v[i][1], s.id, i, n[1], n[2], s.id, i, m[1], m[2], s.titulo, v[i][1])
+    end
+  end
   local function fila(clase, celda) return '<div class="dff-fila' .. clase .. '">' .. celda(1) .. celda(2) .. "</div>" end
-  partes[1] = fila(" dff-casos", function(i) return '<p class="dff-rotulo">' .. v[i][1] .. "</p>" end)
+  if not f.apilada then partes[1] = fila(" dff-casos", function(i) return '<p class="dff-rotulo">' .. v[i][1] .. "</p>" end) end
   -- Cada sección lleva su título, sus dos dibujos y su leyenda. En una pantalla angosta los dibujos
   -- van uno debajo del otro, cada uno con el nombre de su resultado
-  for k, q in ipairs(f.secciones) do
+  for k, q in ipairs(f.secciones or {}) do
     local titulo = q.titulos[1]
     local par = q.titulos[2] and q.titulos[2] ~= titulo
     local leyenda = {}
@@ -333,7 +342,7 @@ local function web(s)
           (table.concat({ s.titulo, v[i][1], q.titulos[i] or titulo }, ", "):gsub("<[^>]+>", ""):gsub(", $", "")))
       end) .. (#leyenda > 0 and '<ul class="dff-leyenda">' .. table.concat(leyenda) .. "</ul>" or "") .. "</div>"
   end
-  if #f.cifras[1] > 0 then
+  if f.cifras and #f.cifras[1] > 0 then
     partes[#partes + 1] = fila(" dff-cierre", function(i)
       local cifras = {}
       for _, c in ipairs(f.cifras[i]) do cifras[#cifras + 1] = string.format("<div><span>%s</span><b>%s</b></div>", c[1], c[2]) end
@@ -405,10 +414,12 @@ local function impreso_latex(s, en_capitulo, forma)
 \phantomsection\label{datafora-%s}\noindent
 %s
 \par\medskip\noindent\sbox0{\includegraphics[width=\linewidth]{%s}}\rlap{\usebox0}%%
-\href{%s}{\rule{0pt}{\ht0}\hspace*{.5\linewidth}}\href{%s}{\rule{0pt}{\ht0}\hspace*{.5\linewidth}}
+%s
 \end{figure}
 ]], fijo and "\\FloatBarrier\n\\hbox{}\\vfil\\penalty0\\vfilneg\n\\begin{figure}[H]" or "\\begin{figure}[!htbp]", s.id, ficha, vistas(s),
-    latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2]))))
+    string.format(figura(s).apilada and "\\rlap{\\raisebox{.5\\ht0}{\\href{%s}{\\rule{0pt}{.5\\ht0}\\hspace*{\\linewidth}}}}\\href{%s}{\\rule{0pt}{.5\\ht0}\\hspace*{\\linewidth}}"
+      or "\\href{%s}{\\rule{0pt}{\\ht0}\\hspace*{.5\\linewidth}}\\href{%s}{\\rule{0pt}{\\ht0}\\hspace*{.5\\linewidth}}",
+      latex(direccion(s, v[1][2])), latex(direccion(s, v[2][2])))))
 end
 
 local function impreso_general(s, en_capitulo, forma)
